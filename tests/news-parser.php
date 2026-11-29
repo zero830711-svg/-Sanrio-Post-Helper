@@ -329,3 +329,14 @@ check(!in_array('price',array_column($mixed['facts'],'kind'),true));
 $puroDraft=news_groq_validate(json_encode(['body'=>"🧵【ピューロランドの刺繍キーホルダー】🎀\nハローキティやクロミがラインナップ。"],JSON_UNESCAPED_UNICODE),$puro);
 foreach(['12月4日','各880円','エントランスショップ','ハローキティ'] as $term)check(str_contains($puroDraft,$term));
 echo "Puroland official feature materials and draft passed\n";
+
+$lawsonUrl='https://www.lawson.co.jp/lab/entertainment/art/20261124_kujisanrio.html';
+$lawsonImage='https://www.lawson.co.jp/lab/entertainment/art/__icsFiles/afieldfile/2026/11/24/kuji_sanrio.jpg';
+$lawson=news_parse('<div id="subhead"><time>2026.11.24</time></div><h1 class="article_title_top">サンリオ当りくじが12月4日(金)～発売開始！</h1><div class="blockTemplateArea"><img src="'.$lawsonImage.'"></div>',$lawsonUrl);
+check($lawson['source']==='ローソン'&&$lawson['date']==='2026-11-24'&&$lawson['image']===$lawsonImage&&$lawson['schedule']==='12月4日(金)～発売開始');
+$sevenUrl='https://www.sej.co.jp/cmp/snr2610/';
+$seven=news_parse('<main><h1>サンリオキャラクターズ</h1><img src="img/yokoku.png"><img src="img/item.png"></main>',$sevenUrl);
+check($seven['source']==='セブン‐イレブン'&&$seven['images']===[$sevenUrl.'img/item.png']);
+$morinagaUrl='https://www.morinaga.co.jp/company/newsrelease/detail.php?no=3220';
+$morinaga=news_parse('<h2 class="mainColumnTitleNews">サンリオ チョコボール 11月4日（水）新発売</h2><div class="releaseDetail"><div class="releaseDetailHeader"><p class="date">2026年10月15日</p></div><img src="/public/newsrelease/web/fix/picture123.jpg"></div>',$morinagaUrl);
+check($morinaga['source']==='森永製菓'&&$morinaga['date']==='2026-10-15'&&$morinaga['schedule']==='11月4日（水）新発売'&&$morinaga['image']!=='');
