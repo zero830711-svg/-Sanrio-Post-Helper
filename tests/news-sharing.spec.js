@@ -208,7 +208,7 @@ test('不要なAI設定とお試しボタンを表示せず、設定APIも呼ば
   return route.fulfill({json:{ok:true,items:[]}});
  });
  await page.goto('/');await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();
- await expect(page.locator('#newsStatus')).toContainText('0 / 0件');
+ await expect(page.locator('#newsStatus')).toContainText('表示するニュースはありません');
  for(const id of ['newsAiSettings','newsAiKey','newsAiSave','newsAiRemove','newsExample'])await expect(page.locator('#'+id)).toHaveCount(0);
  expect(settingsCalls).toBe(0);
 });

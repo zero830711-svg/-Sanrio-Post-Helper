@@ -36,11 +36,32 @@ test('一覧から見送りと復元ができ、詳細や写真を取得しな�
  await page.locator('#newsList').getByRole('button',{name:'戻す',exact:true}).click();await page.locator('#newsFilterButtons').getByRole('button',{name:'未投稿',exact:true}).click();await expect(page.locator('#newsList article')).toHaveCount(1);expect(detailCalls).toBe(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
-test('情報元ごとの更新待ちを表示し、取得できたニュースを残す',async({page})=>{
- await setup(page,r=>r.fulfill({json:{ok:true,items:[item],warnings:['内部エラー詳細'],sourceStatuses:{'サンリオ公式':{state:'ok',count:0},'PR TIMES':{state:'partial',count:1},'サンキューマート':{state:'failed',count:0}}}}));
- await expect(page.locator('#newsList article')).toHaveCount(1);await expect(page.locator('#newsStatus')).toContainText('PR TIMES：一部更新待ち');await expect(page.locator('#newsStatus')).toContainText('サンキューマート：更新待ち');await expect(page.locator('#newsStatus')).not.toContainText('内部エラー');
- await expect(page.locator('#newsSourceFilter')).toBeHidden();await expect(page.locator('#newsSourceButtons').getByRole('button',{name:'すべて',exact:true})).toHaveAttribute('aria-pressed','true');await page.locator('#newsSourceButtons').getByRole('button',{name:'サンキューマート',exact:true}).click();await expect(page.locator('#newsSourceButtons').getByRole('button',{name:'サンキューマート',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.locator('#newsList article')).toHaveCount(0);await expect(page.locator('#newsStatus')).toContainText('サンキューマート：更新待ち');await expect(page.locator('#newsStatus')).not.toContainText('PR TIMES');
- await page.locator('#newsSourceButtons').getByRole('button',{name:'すべて',exact:true}).click();await expect(page.locator('#newsList article')).toHaveCount(1);
+test('情報元を折りたたみ、待機状況から1社だけ再試行できる',async({page})=>{
+ let retried='';
+ await setup(page,r=>{
+  const u=new URL(r.request().url());
+  if(u.searchParams.get('action')==='list-source'){
+   retried=u.searchParams.get('source');
+   return r.fulfill({json:{ok:true,items:[],sourceStatuses:{[retried]:{state:'ok',count:0}}}});
+  }
+  return r.fulfill({json:{ok:true,items:[item],warnings:['内部エラー詳細'],sourceStatuses:{'サンリオ公式':{state:'ok',count:0},'PR TIMES':{state:'partial',count:1},'サンキューマート':{state:'failed',count:0}}}});
+ });
+ await expect(page.locator('#newsList article')).toHaveCount(1);
+ await expect(page.locator('#newsSourceButtons')).toBeHidden();
+ await expect(page.locator('#newsStatus')).toHaveText('1件中1件表示');
+ await page.locator('#newsUpdateSummary').click();
+ await expect(page.locator('#newsUpdateSources')).toContainText('PR TIMES：一部更新待ち');
+ await page.getByRole('button',{name:'サンキューマートを再試行'}).click();
+ await expect(page.locator('#newsUpdateSummary')).toHaveText('更新待ち 1件');
+ expect(retried).toBe('サンキューマート');
+ await expect(page.locator('#newsList article')).toHaveCount(1);
+ await page.locator('#newsSourceDetails summary').click();
+ await page.locator('#newsSourceButtons').getByRole('button',{name:'サンキューマート',exact:true}).click();
+ await page.locator('#newsSourceDetails summary').click();
+ await expect(page.locator('#newsSourceQuick').getByRole('button',{name:'サンキューマート',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#newsList article')).toHaveCount(0);
+ await page.locator('#newsSourceQuick').getByRole('button',{name:'すべて',exact:true}).click();
+ await expect(page.locator('#newsList article')).toHaveCount(1);
 });
 
 
@@ -79,4 +100,53 @@ test('容量超過時も詳細から投稿済みを保存し、再読込後に�
  await expect(page.locator('#newsActionNotice')).toHaveText('一覧に戻しました');
  await page.reload();await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();
  await expect(page.locator('#newsList article')).toHaveCount(1);
+});
+
+test('日程をまとめ、一覧の位置と展開件数を保ったまま下書きから戻る',async({page})=>{
+ const items=Array.from({length:12},(_,i)=>({...item,title:i===0?'12/5（土）～アベイルに新作グッズが登場♪':'サンリオ商品 '+i,url:'https://prtimes.jp/main/html/rd/p/'+(200+i)+'.000013308.html',date:'2026-11-27',facts:i===0?[{kind:'schedule',text:'発売日：12月5日（土） ※オンラインストアは同日12:00～'}]:[],images:[]}));
+ await setup(page,r=>{
+  const u=new URL(r.request().url());
+  return r.fulfill({json:u.searchParams.get('action')==='list'?{ok:true,items}:{ok:true,item:items.find(i=>i.url===u.searchParams.get('url'))}});
+ });
+ await expect(page.locator('.news-schedule').first()).toHaveText('12/5発売・オンライン 12:00');
+ await page.locator('#newsMore').click();
+ const row=page.locator('#newsList article').nth(7);
+ await row.locator('button').first().scrollIntoViewIfNeeded();
+ const top=await row.evaluate(el=>el.getBoundingClientRect().top);
+ await row.getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#newsText').fill('保存する下書き');
+ await page.locator('#newsBack').click();
+ await expect(page.locator('#newsStatus')).toHaveText('12件中10件表示');
+ await expect(row).toContainText('下書きあり');
+ const restored=await row.evaluate(el=>el.getBoundingClientRect().top);
+ expect(Math.abs(restored-top)).toBeLessThan(10);
+});
+test('まとめ投稿は下部から準備でき、代表画像と順番を変えても編集した本文を保持する',async({page})=>{
+ const items=[item,{...item,title:'クロミのポーチ',url:'https://prtimes.jp/main/html/rd/p/000000123.000013308.html'}];
+ const images=[];
+ await page.route('https://example.invalid/**',r=>r.fulfill({contentType:'image/png',body:png}));
+ await setup(page,r=>{
+  const u=new URL(r.request().url());
+  if(u.searchParams.get('action')==='image'){
+   images.push(u.searchParams.get('index'));
+   return r.fulfill({contentType:'image/png',body:png});
+  }
+  return r.fulfill({json:u.searchParams.get('action')==='list'?{ok:true,items}:{ok:true,item:items.find(i=>i.url===u.searchParams.get('url'))}});
+ });
+ await page.locator('#newsBatchToggle').click();
+ await page.locator('#newsList article').nth(0).getByRole('button',{name:'選ぶ'}).click();
+ await page.locator('#newsList article').nth(1).getByRole('button',{name:'選ぶ'}).click();
+ await expect(page.locator('#newsBatchCount')).toHaveText('2件選択');
+ const bar=await page.locator('#newsBatchBar').evaluate(el=>({position:getComputedStyle(el).position,visible:el.getBoundingClientRect().bottom<=innerHeight+1}));
+ expect(bar).toEqual({position:'fixed',visible:true});
+ await page.locator('#newsBatchOpen').click();
+ const photo=page.getByRole('combobox',{name:'代表画像 1を選ぶ'});
+ await expect(photo).toBeEnabled();
+ await photo.selectOption('2');await expect(photo).toBeEnabled();await expect(photo).toHaveValue('2');expect(images).toContain('2');
+ await page.locator('#newsBatchText').fill('編集済みのまとめ');
+ await page.getByRole('button',{name:'2件目を前へ'}).click();
+ await expect(page.locator('#newsBatchItems strong').first()).toHaveText('クロミのポーチ');
+ await expect(page.locator('#newsBatchText')).toHaveValue('編集済みのまとめ');
+ await page.locator('#newsBatchApplyOrder').click();
+ await expect(page.locator('#newsBatchText')).toHaveValue(/クロミのポーチ[\s\S]*ハローキティのリボンバッグ/);
 });

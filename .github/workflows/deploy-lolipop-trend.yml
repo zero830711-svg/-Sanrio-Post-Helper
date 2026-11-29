@@ -234,7 +234,7 @@ jobs:
           PYVERIFY
 
       - name: Verify retail news on the deployed API
-        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]')
+        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]') || contains(github.event.head_commit.message, '[verify-news-ui]')
         env:
           NEWS_VERIFY_MODE: ${{ github.event.head_commit.message }}
         shell: bash
@@ -251,7 +251,9 @@ jobs:
           get config.php -o "$retail_tmp/config.php"
           bye
           LFTP
-          if [[ "$NEWS_VERIFY_MODE" == *"[verify-venue-news]"* ]]; then
+          if [[ "$NEWS_VERIFY_MODE" == *"[verify-news-ui]"* ]]; then
+            sources=(list-source)
+          elif [[ "$NEWS_VERIFY_MODE" == *"[verify-venue-news]"* ]]; then
             sources=(ドリームズ ツリービレッジ ナムコ限定プライズ)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-maker-news]"* ]]; then
             sources=(マリモクラフト エンスカイ イオンファンタジー)
@@ -270,6 +272,15 @@ jobs:
             if($code!==200||empty($data["ok"]))throw new RuntimeException("Deployed news API HTTP $code ".($data["error"]??""));
             return $data;
           };
+          if(($argv[2]??"")==="list-source"){
+            $data=$request(["action"=>"list-source","source"=>"ドリームズ"]);
+            $status=$data["sourceStatuses"]["ドリームズ"]??[];
+            $items=$data["items"]??[];
+            echo "Dreams targeted retry: ".($status["state"]??"missing").", ".count($items)." candidates\n";
+            if(($status["state"]??"")!=="ok"||!$items||count($data["sourceStatuses"])!==1)exit(1);
+            foreach($items as $item)if(($item["source"]??"")!=="ドリームズ")exit(1);
+            exit(0);
+          }
           $makerMode=in_array("マリモクラフト",$argv,true);
           $venueMode=in_array("ドリームズ",$argv,true);
           $shopMode=in_array("アベイル",$argv,true)||$makerMode||$venueMode;

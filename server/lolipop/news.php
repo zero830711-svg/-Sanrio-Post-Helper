@@ -760,7 +760,7 @@ function news_village_rows(string $json,int $now):array{
  }
  return array_values($rows);
 }
-function news_retail_rows(array $feeds,array $bodies):array{
+function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):array{
  $candidates=[];$cruxDates=[];$storeDates=[];$storeCounts=[];$aeonDates=[];$namcoDates=[];$now=time();
  foreach($feeds as $i=>$feed){
   $kind=$feed['kind'];
@@ -794,7 +794,7 @@ function news_retail_rows(array $feeds,array $bodies):array{
  $candidates+=array_fill_keys(array_keys($cruxDates+$aeonDates+$namcoDates),'');
  // The search results can differ by region. Recheck the verified release while it is recent.
  $tz=new DateTimeZone('Asia/Tokyo');
- if(new DateTimeImmutable('now',$tz)<new DateTimeImmutable('2027-01-14',$tz)){
+ if(($onlySource===''||$onlySource==='森永製菓')&&new DateTimeImmutable('now',$tz)<new DateTimeImmutable('2027-01-14',$tz)){
   $candidates+=['https://www.morinaga.co.jp/company/newsrelease/detail.php?no=3220'=>''];
  }
  $pages=news_fetch_feeds(array_map(static fn($url)=>['url'=>news_retail_detail_endpoint($url)],array_keys($candidates)));
@@ -953,7 +953,7 @@ function news_fetch_feeds(array $feeds):array{
  foreach($feeds as $i=>$feed){
   $village=($feed['kind']??'')==='village';
   $cache=$village?sys_get_temp_dir().'/sph-village-news-v1-'.hash('sha256',__DIR__).'.json':'';
-  if($cache&&is_file($cache)&&filemtime($cache)>time()-3600){
+  if($cache&&empty($feed['force'])&&is_file($cache)&&filemtime($cache)>time()-3600){
    $saved=@file_get_contents($cache);
    if($saved!==false&&is_array(json_decode($saved,true))){$results[$i]=$saved;continue;}
   }
@@ -1007,10 +1007,25 @@ function news_feed_source(array $feed):string{
 function news_source_statuses(array $attempts,array $rows):array{
  $result=[];foreach($attempts as $source=>$counts){$count=count(array_filter($rows,static fn($row)=>($row['source']??'')===$source||($row['publisher']??'')===$source||($row['retailer']??'')===$source));$failed=(int)($counts['failed']??0);$ok=(int)($counts['ok']??0);$result[$source]=['state'=>$failed?($ok&&$count?'partial':'failed'):'ok','count'=>$count];}return $result;
 }
-function news_list():array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v36-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
- $crux=news_crux_snapshot(time());
- $feeds=news_feeds($crux!==null);$bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies);$lists=[$retail['official_shop']??[],$retail['aeonfantasy']??[],$retail['namco']??[]];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
+function news_select_source_feeds(array $feeds,string $source):array{
+ $names=array_unique(array_map('news_feed_source',$feeds));
+ if(!in_array($source,$names,true)&&!in_array($source,news_sanrio_stores(),true))return [];
+ $required=[$source];
+ if(in_array($source,news_sanrio_stores(),true))$required[]='サンリオ公式';
+ if(in_array($source,['ガシャポン公式','リーメント','キタンクラブ'],true))$required=['ガシャポン公式','リーメント','キタンクラブ'];
+ if(in_array($source,['ナムコ限定プライズ','フリュー'],true))$required=['ナムコ限定プライズ','フリュー'];
+ return array_values(array_filter($feeds,static fn($feed)=>in_array(news_feed_source($feed),$required,true)));
+}
+function news_list(string $onlySource=''):array{
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v36-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $crux=$onlySource===''?news_crux_snapshot(time()):null;
+ $feeds=news_feeds($crux!==null);
+ if($onlySource!==''){
+  $feeds=news_select_source_feeds($feeds,$onlySource);
+  if(!$feeds)throw new InvalidArgumentException('指定の情報元を確認できませんでした。');
+  $feeds=array_map(static fn($feed)=>$feed+['force'=>true],$feeds);
+ }
+ $bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies,$onlySource);$lists=[$retail['official_shop']??[],$retail['aeonfantasy']??[],$retail['namco']??[]];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
  if($crux!==null){
   $lists[]=$crux['items'];$attempts['クラックス']=['ok'=>1,'failed'=>0];
  }
@@ -1053,7 +1068,14 @@ function news_list():array{
   $official=$attempts['サンリオ公式']??['ok'=>0,'failed'=>1];
   if(!isset($attempts[$store])||($attempts[$store]['ok']===0&&$official['ok']>0))$attempts[$store]=$official;
  }
- $rows=news_link_namco_products(news_merge_feeds($lists,time()));$result=['items'=>$rows,'sourceStatuses'=>news_source_statuses($attempts,$rows),'warnings'=>array_values(array_unique($errors)),'fetchedAt'=>gmdate('c')];file_put_contents($cache,json_encode($result),LOCK_EX);@chmod($cache,0600);return $result;
+ $rows=news_link_namco_products(news_merge_feeds($lists,time()));
+ if($onlySource!==''){
+  $attempts=array_intersect_key($attempts,[$onlySource=>true]);
+  $rows=array_values(array_filter($rows,static fn($item)=>in_array($onlySource,[$item['source']??'',$item['publisher']??'',$item['retailer']??''],true)));
+ }
+ $result=['items'=>$rows,'sourceStatuses'=>news_source_statuses($attempts,$rows),'warnings'=>array_values(array_unique($errors)),'fetchedAt'=>gmdate('c')];
+ if($onlySource===''){file_put_contents($cache,json_encode($result),LOCK_EX);@chmod($cache,0600);}
+ return $result;
 }
 
 function news_ai_settings():array{
@@ -1647,6 +1669,12 @@ try{
   if(strlen($raw)>65536||!is_array($input))news_out(['ok'=>false,'error'=>'資料の形式を確認してください。'],400);
   news_out(['ok'=>true]+news_ai_draft(post_ai_input($input)));
  }
-if(($_SERVER['REQUEST_METHOD']??'')!=='GET')news_out(['ok'=>false,'error'=>'GET required'],405);$action=$_GET['action']??'list';if($action==='list')news_out(['ok'=>true]+news_list_metadata(news_instagram_list(news_list())));$u=news_url((string)($_GET['url']??''));if(!$u)news_out(['ok'=>false,'error'=>'対応している公式ニュース・商品ページのURLを入力してください。'],400);$item=news_detail($u);if($action==='detail')news_out(['ok'=>true,'item'=>$item]);if($action!=='image')news_out(['ok'=>false,'error'=>'Unknown action'],400);$i=filter_var($_GET['index']??0,FILTER_VALIDATE_INT);if($i===false||!isset($item['images'][$i]))news_out(['ok'=>false,'error'=>'画像がありません。'],400);$bytes=news_fetch($item['images'][$i],6000000);$size=@getimagesizefromstring($bytes);if(!$size||!in_array($size['mime'],['image/jpeg','image/png','image/webp'],true)||$size[0]*$size[1]>30000000)throw new RuntimeException('画像形式を確認できませんでした。');header('Content-Type: '.$size['mime']);header('X-Content-Type-Options: nosniff');echo $bytes;}catch(Throwable $e){news_out(['ok'=>false,'error'=>$e->getMessage(),'retryable'=>$e->getCode()===503],502);}
+if(($_SERVER['REQUEST_METHOD']??'')!=='GET')news_out(['ok'=>false,'error'=>'GET required'],405);$action=$_GET['action']??'list';if($action==='list')news_out(['ok'=>true]+news_list_metadata(news_instagram_list(news_list())));if($action==='list-source'){
+ try{
+  $source=trim((string)($_GET['source']??''));
+  if($source==='')throw new InvalidArgumentException('情報元を指定してください。');
+  news_out(['ok'=>true]+news_list_metadata(news_list($source)));
+ }catch(InvalidArgumentException $e){news_out(['ok'=>false,'error'=>$e->getMessage()],400);}
+}$u=news_url((string)($_GET['url']??''));if(!$u)news_out(['ok'=>false,'error'=>'対応している公式ニュース・商品ページのURLを入力してください。'],400);$item=news_detail($u);if($action==='detail')news_out(['ok'=>true,'item'=>$item]);if($action!=='image')news_out(['ok'=>false,'error'=>'Unknown action'],400);$i=filter_var($_GET['index']??0,FILTER_VALIDATE_INT);if($i===false||!isset($item['images'][$i]))news_out(['ok'=>false,'error'=>'画像がありません。'],400);$bytes=news_fetch($item['images'][$i],6000000);$size=@getimagesizefromstring($bytes);if(!$size||!in_array($size['mime'],['image/jpeg','image/png','image/webp'],true)||$size[0]*$size[1]>30000000)throw new RuntimeException('画像形式を確認できませんでした。');header('Content-Type: '.$size['mime']);header('X-Content-Type-Options: nosniff');echo $bytes;}catch(Throwable $e){news_out(['ok'=>false,'error'=>$e->getMessage(),'retryable'=>$e->getCode()===503],502);}
 
 

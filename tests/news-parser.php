@@ -387,3 +387,7 @@ $furyuMatch=['url'=>'https://furyuprize.com/item/22921','title'=>'サンリオ�
 $furyuOther=array_replace($furyuMatch,['url'=>'https://furyuprize.com/item/22922','title'=>'サンリオキャラクターズ 星まみれ(ブルー) ミニマスコット']);
 $merged=news_link_namco_products([$namco,$furyuMatch,$furyuOther]);
 check(count($merged)===2&&$merged[0]['relatedPressUrl']===$namcoUrl&&!isset($merged[1]['relatedPressUrl']));
+
+$retryDreams=news_select_source_feeds(news_feeds(),'ドリームズ');
+check(count($retryDreams)===1&&$retryDreams[0]['kind']==='dreams');
+check(news_select_source_feeds(news_feeds(),'https://example.com/')===[]);
