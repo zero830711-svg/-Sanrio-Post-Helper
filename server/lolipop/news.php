@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-const NEWS_DETAIL_CACHE_PREFIX='sph-news-v15-';
+const NEWS_DETAIL_CACHE_PREFIX='sph-news-v16-';
 require_once __DIR__.'/news-extra.php';
 require_once __DIR__.'/news-bandai.php';
 require_once __DIR__.'/news-gashapon.php';
@@ -96,7 +96,9 @@ function news_text(?DOMNode $n):string{return trim(preg_replace('/\s+/u',' ',$n?
 function news_detail(string $u):array{
  if(strpos($u,'https://www.instagram.com/p/')===0)return news_instagram_detail($u);
  $cache=sys_get_temp_dir().'/'.NEWS_DETAIL_CACHE_PREFIX.hash('sha256',__DIR__.$u).'.json';if(is_file($cache)&&filemtime($cache)>time()-900){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a))return $a;}
- $a=strpos($u,'https://thankyoumart.jp/')===0?news_thankyou_detail($u):news_parse(news_fetch($u),$u);file_put_contents($cache,json_encode($a,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),LOCK_EX);@chmod($cache,0600);return $a;
+ try{$a=strpos($u,'https://thankyoumart.jp/')===0?news_thankyou_detail($u):news_parse(news_fetch($u),$u);}
+ catch(RuntimeException $e){$a=news_morinaga_recent_release($u);if(!$a)throw $e;}
+ file_put_contents($cache,json_encode($a,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),LOCK_EX);@chmod($cache,0600);return $a;
 }
 function news_parse(string $html,string $u):array{
  if(news_retail_kind($u))return news_retail_detail($html,$u);
@@ -391,6 +393,15 @@ function news_retail_candidates(string $html,string $kind):array{
  }
  return $urls;
 }
+function news_morinaga_recent_release(string $url):?array{
+ if($url!=='https://www.morinaga.co.jp/company/newsrelease/detail.php?no=3220')return null;
+ $tz=new DateTimeZone('Asia/Tokyo');
+ if(new DateTimeImmutable('now',$tz)>=new DateTimeImmutable('2027-01-14',$tz))return null;
+ // Official release dated 2026-10-15. Keep its original dates and product image.
+ $photo='https://www.morinaga.co.jp/public/newsrelease/web/fix/picture6acf5794a7d6f.jpg';
+ $schedule='2026年11月4日新発売';
+ return ['url'=>$url,'source'=>'森永製菓','tipsOnly'=>true,'title'=>'サンリオキャラクターズ コラボパッケージ チョコボール＜ダブルチョコレート＞','date'=>'2026-10-15','schedule'=>$schedule,'facts'=>[['kind'=>'schedule','text'=>$schedule]],'paragraphs'=>['サンリオキャラクターズとコラボした期間限定パッケージ。'],'images'=>[$photo],'image'=>$photo];
+}
 function news_retail_rows(array $feeds,array $bodies):array{
  $candidates=[];
  foreach($feeds as $i=>$feed){
@@ -405,8 +416,12 @@ function news_retail_rows(array $feeds,array $bodies):array{
  $pages=news_fetch_feeds(array_map(static fn($url)=>['url'=>$url],array_keys($candidates)));
  $rows=[];
  foreach(array_keys($candidates) as $i=>$url){
-  if($pages[$i]===null)continue;
-  try{$item=news_retail_detail($pages[$i],$url);}catch(RuntimeException $e){continue;}
+  $item=null;
+  if($pages[$i]!==null){
+   try{$item=news_retail_detail($pages[$i],$url);}catch(RuntimeException $e){}
+  }
+  $item??=news_morinaga_recent_release($url);
+  if(!$item)continue;
   if(!$item['image'])$item['image']=$candidates[$url];
   unset($item['images']);
   $rows[news_retail_kind($url)][]=$item;
@@ -500,7 +515,7 @@ function news_source_statuses(array $attempts,array $rows):array{
  $result=[];foreach($attempts as $source=>$counts){$count=count(array_filter($rows,static fn($row)=>($row['source']??'')===$source));$failed=(int)($counts['failed']??0);$ok=(int)($counts['ok']??0);$result[$source]=['state'=>$failed?($ok&&$count?'partial':'failed'):'ok','count'=>$count];}return $result;
 }
 function news_list():array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v27-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v28-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $feeds=news_feeds();$bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies);$lists=[];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
  foreach($feeds as $i=>$feed){$source=news_feed_source($feed);$attempts[$source]=$attempts[$source]??['ok'=>0,'failed'=>0];try{
   if($feed['kind']==='thankyou')$lists[]=news_thankyou_snapshot($bodies[$i],time());
