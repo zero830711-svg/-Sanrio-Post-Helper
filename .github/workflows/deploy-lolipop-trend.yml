@@ -260,7 +260,18 @@ jobs:
             $item=$request(["action"=>"detail","url"=>$items[0]["url"]])["item"];
             echo "$source detail: ".count($item["images"]??[])." photos, ".(empty($item["schedule"])?"date unspecified":"dated")."\n";
           }
-          ' "$retail_tmp/config.php" ハーモニーランド タイトー ブシカプ！
+          $samples=[
+            "クラックス"=>"https://crux.jp/character/post-12246/",
+            "3COINS"=>"https://www.palcloset.jp/shared/pc_pal/event/3coins/2026/hellokitty/",
+            "ヴィレッジヴァンガード"=>"https://www.village-v.co.jp/online/029784/",
+          ];
+          foreach($samples as $source=>$url){
+            $item=$request(["action"=>"detail","url"=>$url])["item"];
+            $photos=count($item["images"]??[]);
+            echo "$source archived example: $photos photos\n";
+            if(!$photos)exit(1);
+          }
+          ' "$retail_tmp/config.php" クラックス 3COINS ヴィレッジヴァンガード
 
       - name: Verify live Skater JAN match and product photo
         shell: bash
