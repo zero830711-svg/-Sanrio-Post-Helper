@@ -654,7 +654,7 @@ function news_tree_detail(string $html,string $url):array{
   $lines=strip_tags(preg_replace('~<br\s*/?>~i',"\n",$p->ownerDocument->saveHTML($p)));
   foreach(explode("\n",$lines) as $line){
    $line=trim(html_entity_decode($line,ENT_QUOTES|ENT_HTML5,'UTF-8'));
-   if(preg_match('/(?:20[0-9]{2}[/年])?[0-9]{1,2}(?:月|\/)[0-9]{1,2}/u',$line))$periods[$line]=$line;
+   if(preg_match('~(?:20[0-9]{2}[/年])?[0-9]{1,2}(?:月|\/)[0-9]{1,2}~u',$line))$periods[$line]=$line;
   }
  }
  $periods=array_values($periods);$images=array_slice(array_values($images),0,12);
