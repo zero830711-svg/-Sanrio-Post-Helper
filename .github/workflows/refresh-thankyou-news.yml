@@ -1,4 +1,4 @@
-name: Refresh official Thankyou news
+name: Refresh official Thankyou and CRUX news
 on:
   schedule:
     - cron: '13 * * * *'
@@ -21,10 +21,16 @@ jobs:
       - uses: actions/checkout@v6
       - name: Prepare verified official feed
         run: php scripts/build-thankyou-feed.php
-      - name: Upload public feed over FTPS
+      - name: Refresh CRUX and upload public feeds over FTPS
         shell: bash
         run: |
           set -euo pipefail
+          crux_upload=""
+          if php scripts/build-crux-feed.php; then
+            printf -v crux_upload 'put server/lolipop/.crux-news-feed.json -o .crux-news-feed.json.%s.tmp\nmv .crux-news-feed.json.%s.tmp .crux-news-feed.json' "$GITHUB_RUN_ID" "$GITHUB_RUN_ID"
+          else
+            echo "::warning::CRUX official feed was unavailable on the refresh runner."
+          fi
           sudo apt-get update
           sudo apt-get install --yes lftp
           lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
@@ -35,5 +41,6 @@ jobs:
           cd "$LOLIPOP_TREND_DIR"
           put server/lolipop/.thankyou-news-feed.xml -o .thankyou-news-feed.xml.tmp
           mv .thankyou-news-feed.xml.tmp .thankyou-news-feed.xml
+          $crux_upload
           bye
           LFTP

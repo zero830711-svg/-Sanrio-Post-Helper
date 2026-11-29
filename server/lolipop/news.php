@@ -112,6 +112,10 @@ function news_text(?DOMNode $n):string{return trim(preg_replace('/\s+/u',' ',$n?
 function news_detail(string $u):array{
  if(strpos($u,'https://www.instagram.com/p/')===0)return news_instagram_detail($u);
  $cache=sys_get_temp_dir().'/'.NEWS_DETAIL_CACHE_PREFIX.hash('sha256',__DIR__.$u).'.json';if(is_file($cache)&&filemtime($cache)>time()-900){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a))return $a;}
+ if(news_retail_kind($u)==='crux'){
+  $official=news_crux_snapshot(time());
+  if(isset($official['details'][$u]))return $official['details'][$u];
+ }
  try{$a=strpos($u,'https://thankyoumart.jp/')===0?news_thankyou_detail($u):news_parse(news_fetch($u,news_retail_kind($u)==='village'?6000000:2000000),$u);}
  catch(RuntimeException $e){$a=news_morinaga_recent_release($u);if(!$a)throw $e;}
  file_put_contents($cache,json_encode($a,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),LOCK_EX);@chmod($cache,0600);return $a;
@@ -438,6 +442,12 @@ function news_recent_retail_date(string $value,int $now):string{
  $time=strtotime($date);
  return $time>=$now-90*86400&&$time<=$now+86400?$date:'';
 }
+function news_crux_snapshot(int $now):?array{
+ $path=__DIR__.'/.crux-news-feed.json';
+ if(!is_file($path)||filemtime($path)<$now-10800||filesize($path)>1000000)return null;
+ $data=json_decode((string)file_get_contents($path),true);
+ return is_array($data['items']??null)&&is_array($data['details']??null)?$data:null;
+}
 function news_crux_candidates(string $json,int $now):array{
  $data=json_decode($json,true);
  if(!is_array($data)||!array_is_list($data))throw new RuntimeException('クラックスの公式一覧を確認できませんでした。');
@@ -598,7 +608,7 @@ function news_harmony_rows(string $html):array{
  if(!$rows)throw new RuntimeException('ハーモニーランドの新商品一覧を確認できませんでした。');
  return array_values($rows);
 }
-function news_feeds():array{
+function news_feeds(bool $useCruxSnapshot=false):array{
  $feeds=[['url'=>'https://thankyoumart.jp/blogs/news.atom','kind'=>'thankyou']];$fields='link,title,date,acf.publication_dt,acf.invisible,acf.base.image_main.url';
  for($page=1;$page<=2;$page++)$feeds[]=['url'=>'https://www.sanrio.co.jp/wp-json/wp/v2/news?per_page=30&page='.$page.'&_fields='.$fields,'kind'=>'official'];
  foreach(['サンリオ','ハローキティ','マイメロディ','クロミ','シナモロール','ポムポムプリン','ポチャッコ','ウサハナ'] as $keyword)$feeds[]=['url'=>'https://prtimes.jp/topics/keywords/'.rawurlencode($keyword),'kind'=>'html'];
@@ -615,7 +625,10 @@ function news_feeds():array{
  $feeds[]=['url'=>'https://segaplaza.jp/calendar/','kind'=>'segaplaza'];
  $feeds[]=['url'=>'https://www.h-kuji.com/goods/','kind'=>'happy'];
  $feeds[]=['url'=>'https://kitan.jp/products_category/%e3%82%b5%e3%83%b3%e3%83%aa%e3%82%aa/','kind'=>'kitan'];
- foreach(news_retail_sources() as $kind=>$source)$feeds[]=['url'=>$source['feed'],'kind'=>$kind];
+ foreach(news_retail_sources() as $kind=>$source){
+  if($useCruxSnapshot&&in_array($kind,['crux','crux_character'],true))continue;
+  $feeds[]=['url'=>$source['feed'],'kind'=>$kind];
+ }
  $feeds[]=['kind'=>'taito','url'=>'https://www.taito.co.jp/api/Prize/?keyword=&offset=0&limit=40&sortName=PrizeItem&isDesc=true&date='];
  foreach(news_maker_catalogs() as $kind=>$maker)$feeds[]=['url'=>$maker['feed'],'kind'=>$kind];
  $feeds[]=['url'=>'https://tokyo-yumeya.co.jp/goods/','kind'=>'yumeya'];
@@ -679,8 +692,12 @@ function news_source_statuses(array $attempts,array $rows):array{
  $result=[];foreach($attempts as $source=>$counts){$count=count(array_filter($rows,static fn($row)=>($row['source']??'')===$source));$failed=(int)($counts['failed']??0);$ok=(int)($counts['ok']??0);$result[$source]=['state'=>$failed?($ok&&$count?'partial':'failed'):'ok','count'=>$count];}return $result;
 }
 function news_list():array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v31-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
- $feeds=news_feeds();$bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies);$lists=[];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v32-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $crux=news_crux_snapshot(time());
+ $feeds=news_feeds($crux!==null);$bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies);$lists=[];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
+ if($crux!==null){
+  $lists[]=$crux['items'];$attempts['クラックス']=['ok'=>1,'failed'=>0];
+ }
  foreach($feeds as $i=>$feed){$source=news_feed_source($feed);$attempts[$source]=$attempts[$source]??['ok'=>0,'failed'=>0];try{
   if($feed['kind']==='thankyou')$lists[]=news_thankyou_snapshot($bodies[$i],time());
   elseif($bodies[$i]===null)throw new RuntimeException('公式情報に接続できませんでした。');

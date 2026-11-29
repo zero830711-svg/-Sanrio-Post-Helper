@@ -18,6 +18,7 @@ on:
       - "scripts/verify-thankyou-news.php"
       - "server/lolipop/product-flow.php"
       - "server/lolipop/news.php"
+      - "scripts/build-crux-feed.php"
       - "server/lolipop/news-instagram.php"
       - "server/lolipop/news-extra.php"
       - "server/lolipop/news-seven.php"
@@ -62,6 +63,7 @@ jobs:
           php -l server/lolipop/competitor.php
           php -l scripts/verify-competitor.php
           php -l server/lolipop/news.php
+          php -l scripts/build-crux-feed.php
           php -l server/lolipop/news-instagram.php
           php -l server/lolipop/news-extra.php
           php -l server/lolipop/news-seven.php
@@ -97,6 +99,12 @@ jobs:
           fi
 
           php scripts/build-thankyou-feed.php
+          crux_upload=""
+          if php scripts/build-crux-feed.php; then
+            printf -v crux_upload 'put server/lolipop/.crux-news-feed.json -o .crux-news-feed.json.%s.tmp\nmv .crux-news-feed.json.%s.tmp .crux-news-feed.json' "$GITHUB_RUN_ID" "$GITHUB_RUN_ID"
+          else
+            echo "::warning::CRUX official feed was unavailable on the refresh runner."
+          fi
           sudo apt-get update
           sudo apt-get install --yes lftp
           lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
@@ -112,6 +120,7 @@ jobs:
           put server/lolipop/news-gashapon.php
           put server/lolipop/.thankyou-news-feed.xml -o .thankyou-news-feed.xml.tmp
           mv .thankyou-news-feed.xml.tmp .thankyou-news-feed.xml
+          $crux_upload
           put server/lolipop/news-thankyou.php
           put server/lolipop/news-instagram.php
           put server/lolipop/news.php
