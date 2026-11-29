@@ -451,6 +451,7 @@ function newsReleaseWindow(period, now=new Date()){
 function newsReleaseDates(item, today){
  const typedSchedule=item.retailerSchedule||item.schedule;
  const timingKind=item.retailerSchedule?'deployment':item.timingKind;
+ const isRange=timingKind==='event'||timingKind==='order';
  const lines=timingKind?[typedSchedule]:[item.schedule,...(item.facts||[]).filter(f=>f.kind==='schedule').map(f=>f.text),item.title];
  const currentYear=new Date(today).getUTCFullYear();
  const publishedYear=String(item.date||'').match(/^(\d{4})[-/.]/)?.[1];
@@ -460,7 +461,7 @@ function newsReleaseDates(item, today){
   for(const line of String(raw).split(/[。！？\n]/)){
    const dateCount=dates.length;
    const normalized=line.normalize('NFKC');
-   const eventYear=timingKind==='event'?normalized.match(/(20\d{2})(?:年|\/)/)?.[1]:null;
+   const eventYear=isRange?normalized.match(/(20\d{2})(?:年|\/)/)?.[1]:null;
    if(!/発売|販売(?:開始|年月)|予約|登場|入荷/.test(normalized)&&raw!==typedSchedule)continue;
    if(/受付終了|予約締切|販売終了|発売中|予約受付中|予約期間|予約受付期間/.test(normalized)&&!/発売日|予約開始日|予約受付開始/.test(normalized))continue;
    for(const match of normalized.matchAll(/(?:(20\d{2})年\s*)?(\d{1,2})月\s*(?:(\d{1,2})日|(上旬|中旬|下旬|第?[1-6]週))?|(?:(20\d{2})[-/])?(\d{1,2})\/(\d{1,2})(?!\d)/g)){
@@ -483,13 +484,13 @@ function newsReleaseDates(item, today){
     const release=/発売|販売(?:開始|年月)/.test(normalized);
     if(Number(arrival)+Number(reservationStart)+Number(release)>1)continue;
     if(/予約/.test(normalized)&&!arrival&&!reservationStart&&!release)continue;
-    const kind=timingKind==='shipping'?'初回出荷予定':timingKind==='deployment'?'展開開始':timingKind==='event'?'開催':arrival?'入荷予定':reservationStart?'予約開始':item.prize||!release&&/登場/.test(normalized)?'登場':'発売';
+    const kind=timingKind==='shipping'?'初回出荷予定':timingKind==='deployment'?'展開開始':timingKind==='event'?'開催':timingKind==='order'?'事後通販受付':arrival?'入荷予定':reservationStart?'予約開始':item.prize||!release&&/登場/.test(normalized)?'登場':'発売';
     const when=match[0].trim();
     const label=kind+' '+when+(/順次/.test(normalized)?'から順次':'')+(!timingKind&&!arrival&&/予定/.test(normalized)?'予定':'');
     const online=kind==='発売'&&day&&/オンライン|パシオスNet/.test(normalized)?normalized.match(/同日\s*([0-9]{1,2}:[0-9]{2})/u)?.[1]:'';
     dates.push({label,start:Date.UTC(year,month-1,first),end:Date.UTC(year,month-1,end),kind,online});
    }
-   if(timingKind==='event'&&dates.length===dateCount+2&&/[～〜~]/.test(normalized)){
+   if(isRange&&dates.length===dateCount+2&&/[～〜~]/.test(normalized)){
     const last=dates.pop(),first=dates[dateCount];
     if(last.end<first.start)last.end=Date.UTC(new Date(last.end).getUTCFullYear()+1,new Date(last.end).getUTCMonth(),new Date(last.end).getUTCDate());
     first.end=last.end;first.label=line;
