@@ -20,6 +20,8 @@ on:
       - "server/lolipop/news.php"
       - "server/lolipop/news-partners.php"
       - "scripts/build-crux-feed.php"
+      - "scripts/build-uniqlo-feed.php"
+      - "scripts/uniqlo-news-initial.json"
       - "server/lolipop/news-instagram.php"
       - "server/lolipop/news-extra.php"
       - "server/lolipop/news-seven.php"
@@ -66,6 +68,7 @@ jobs:
           php -l server/lolipop/news.php
           php -l server/lolipop/news-partners.php
           php -l scripts/build-crux-feed.php
+          php -l scripts/build-uniqlo-feed.php
           php -l server/lolipop/news-instagram.php
           php -l server/lolipop/news-extra.php
           php -l server/lolipop/news-seven.php
@@ -107,6 +110,12 @@ jobs:
           else
             echo "::warning::CRUX official feed was unavailable on the refresh runner."
           fi
+          ut_upload=""
+          if php scripts/build-uniqlo-feed.php || php scripts/build-uniqlo-feed.php --seed; then
+            printf -v ut_upload 'put server/lolipop/.uniqlo-news-feed.json -o .uniqlo-news-feed.json.%s.tmp\nmv .uniqlo-news-feed.json.%s.tmp .uniqlo-news-feed.json' "$GITHUB_RUN_ID" "$GITHUB_RUN_ID"
+          else
+            echo "::warning::UT official feed was unavailable on the refresh runner."
+          fi
           sudo apt-get update
           sudo apt-get install --yes lftp
           lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
@@ -123,6 +132,7 @@ jobs:
           put server/lolipop/.thankyou-news-feed.xml -o .thankyou-news-feed.xml.tmp
           mv .thankyou-news-feed.xml.tmp .thankyou-news-feed.xml
           $crux_upload
+          $ut_upload
           put server/lolipop/news-thankyou.php
           put server/lolipop/news-instagram.php
           put server/lolipop/news-partners.php

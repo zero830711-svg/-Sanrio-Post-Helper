@@ -1,4 +1,4 @@
-name: Refresh official Thankyou and CRUX news
+name: Refresh official Thankyou, CRUX and UT news
 on:
   schedule:
     - cron: '13 * * * *'
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Prepare verified official feed
         run: php scripts/build-thankyou-feed.php
-      - name: Refresh CRUX and upload public feeds over FTPS
+      - name: Refresh CRUX and UT and upload public feeds over FTPS
         shell: bash
         run: |
           set -euo pipefail
@@ -30,6 +30,12 @@ jobs:
             printf -v crux_upload 'put server/lolipop/.crux-news-feed.json -o .crux-news-feed.json.%s.tmp\nmv .crux-news-feed.json.%s.tmp .crux-news-feed.json' "$GITHUB_RUN_ID" "$GITHUB_RUN_ID"
           else
             echo "::warning::CRUX official feed was unavailable on the refresh runner."
+          fi
+          ut_upload=""
+          if php scripts/build-uniqlo-feed.php; then
+            printf -v ut_upload 'put server/lolipop/.uniqlo-news-feed.json -o .uniqlo-news-feed.json.%s.tmp\nmv .uniqlo-news-feed.json.%s.tmp .uniqlo-news-feed.json' "$GITHUB_RUN_ID" "$GITHUB_RUN_ID"
+          else
+            echo "::warning::UT official feed was unavailable on the refresh runner."
           fi
           sudo apt-get update
           sudo apt-get install --yes lftp
@@ -42,5 +48,6 @@ jobs:
           put server/lolipop/.thankyou-news-feed.xml -o .thankyou-news-feed.xml.tmp
           mv .thankyou-news-feed.xml.tmp .thankyou-news-feed.xml
           $crux_upload
+          $ut_upload
           bye
           LFTP

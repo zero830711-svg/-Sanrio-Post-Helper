@@ -142,6 +142,10 @@ function news_detail(string $u):array{
   throw new RuntimeException('フルタ製菓の公式告知を確認できませんでした。');
  }
  $cache=sys_get_temp_dir().'/'.NEWS_DETAIL_CACHE_PREFIX.hash('sha256',__DIR__.$u).'.json';if(is_file($cache)&&filemtime($cache)>time()-900){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a))return $a;}
+ if(news_retail_kind($u)==='uniqlo'){
+  $official=news_uniqlo_snapshot(time());
+  if(isset($official[$u]))return $official[$u];
+ }
  if(news_retail_kind($u)==='crux'){
   $official=news_crux_snapshot(time());
   if(isset($official['details'][$u]))return $official['details'][$u];
@@ -864,8 +868,7 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
   if(isset($namcoDates[$url])&&$item['source']==='ナムコ限定プライズ'){$kind='namco';$item['date']=$namcoDates[$url];}
   if($kind==='uniqlo'){
    $listedDay=$uniqloDays[$url]??'';
-   $days=array_map(static fn($date)=>substr($date,5),$item['releaseDays']??[]);
-   if($listedDay!==''&&!in_array($listedDay,$days,true))continue;
+   if(!news_uniqlo_matches_list_day($item,$listedDay))continue;
    unset($item['releaseDays']);
   }
   if(isset($fleurDates[$url])&&$item['source']==='Maison de FLEUR'){$kind='fleur';$item['date']=$fleurDates[$url];}
@@ -1080,15 +1083,21 @@ function news_select_source_feeds(array $feeds,string $source):array{
  return array_values(array_filter($feeds,static fn($feed)=>in_array(news_feed_source($feed),$required,true)));
 }
 function news_list(string $onlySource=''):array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v39-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v40-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $crux=$onlySource===''?news_crux_snapshot(time()):null;
+ $ut=($onlySource===''||$onlySource==='ユニクロUT')?news_uniqlo_snapshot(time()):null;
  $feeds=news_feeds($crux!==null);
  if($onlySource!==''){
   $feeds=news_select_source_feeds($feeds,$onlySource);
   if(!$feeds)throw new InvalidArgumentException('指定の情報元を確認できませんでした。');
   $feeds=array_map(static fn($feed)=>$feed+['force'=>true],$feeds);
  }
+ if($ut!==null)$feeds=array_values(array_filter($feeds,static fn($feed)=>$feed['kind']!=='uniqlo'));
  $bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies,$onlySource);$lists=[$retail['official_shop']??[],$retail['aeonfantasy']??[],$retail['namco']??[],$retail['pal']??[],$retail['qbb']??[],$retail['fleur']??[]];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
+ if($ut!==null){
+  $lists[]=array_map(static function($item){unset($item['images']);return $item;},array_values($ut));
+  $attempts['ユニクロUT']=['ok'=>1,'failed'=>0];
+ }
  if($crux!==null){
   $lists[]=$crux['items'];$attempts['クラックス']=['ok'=>1,'failed'=>0];
  }

@@ -361,3 +361,18 @@ function news_fleur_detail(array $item):array{
  }
  return $item;
 }
+
+function news_uniqlo_matches_list_day(array $item,string $listedDay):bool{
+ if($listedDay==='')return true;
+ $days=array_map(static fn($day)=>substr($day,5),$item['releaseDays']??[]);
+ return in_array($listedDay,$days,true);
+}
+
+function news_uniqlo_snapshot(int $now):?array{
+ $path=__DIR__.'/.uniqlo-news-feed.json';
+ if(!is_file($path)||filesize($path)>250000)return null;
+ $data=json_decode((string)file_get_contents($path),true);
+ $checkedAt=$data['checkedAt']??null;
+ if(!is_int($checkedAt)||$checkedAt<$now-86400||$checkedAt>$now+60||!is_array($data['details']??null))return null;
+ return $data['details'];
+}
