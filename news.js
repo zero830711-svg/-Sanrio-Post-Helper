@@ -628,7 +628,9 @@ function newsRender(){
  $('newsList').append(row);
  }
  const more=$('newsMore');more.hidden=visibleRows.length<=newsState.limit;more.textContent='もっと見る（あと'+Math.max(0,visibleRows.length-newsState.limit)+'件）';
- $('newsStatus').textContent=visibleRows.length?visibleRows.length+'件中'+Math.min(newsState.limit,visibleRows.length)+'件表示':'表示するニュースはありません';
+ const count=visibleRows.length?visibleRows.length+'件中'+Math.min(newsState.limit,visibleRows.length)+'件表示':'表示するニュースはありません';
+ $('newsStatus').textContent=newsState.listError&&!newsState.items.length?newsState.listError:
+  count+(newsState.listError?' ・ 更新できなかったため前回の一覧を表示中':newsState.cachedList?' ・ 前回の一覧を表示中・最新情報を確認中':newsState.busy?' ・ 最新情報を確認中':'');
  newsRenderUpdateStatus();
 }
 function newsKeepDraft(){
@@ -687,7 +689,65 @@ async function newsMark(url,kind,batchUrls){
  return true;
  }finally{newsMarkPending=false;}
 }
-async function newsLoad(){if(newsState.busy||newsState.retrySource)return;newsState.busy=true;newsRenderUpdateStatus();$('newsStatus').textContent='ニュースを確認中…';try{const [d]=await Promise.all([newsRequest('list'),newsRestoreMarks(),newsRestoreDrafts()]);const firstCheck=!newsState.seen;newsTrackItems(d.items);newsRecordSourceChecks(d,firstCheck);newsState.items=d.items;domesticCandidates.ingest(d.items);newsState.instagramAccounts=d.instagramAccounts||[];newsState.accountsLoaded=true;instagramUpdateDropdown();newsState.history=await dbGetAll().catch(()=>[]);newsState.warnings=d.warnings||[];newsState.sourceStatuses=d.sourceStatuses||{};newsState.instagramStatuses=d.instagramStatuses||[];newsState.instagramCollection=d.instagramCollection||{};newsRender();return true;}catch(e){$('newsStatus').textContent=e.message;return false;}finally{newsState.busy=false;newsRenderUpdateStatus();}}
+function newsReadListCache(key){
+ try{
+  const cache=JSON.parse(localStorage.getItem(key)||'null');
+  if(cache?.version!==1||!Number.isFinite(cache.savedAt)||Date.now()-cache.savedAt>48*60*60*1000||!Array.isArray(cache.items))return null;
+  return cache.items.length?cache:null;
+ }catch{return null;}
+}
+function newsSaveListCache(key,data){
+ const items=data.items.filter(item=>!item.instagram);
+ if(!items.length)return;
+ const sourceStatuses=Object.fromEntries(Object.entries(data.sourceStatuses||{}).filter(([source])=>source!=='Instagram'));
+ try{localStorage.setItem(key,JSON.stringify({version:1,savedAt:Date.now(),items,sourceStatuses}));}catch{}
+}
+async function newsLoad(){
+ if(newsState.busy||newsState.retrySource)return;
+ newsState.busy=true;newsState.listError='';
+ newsRenderUpdateStatus();
+ $('newsStatus').textContent=newsState.items.length?'最新情報を確認中…':'ニュースを確認中…';
+ const cacheKey=newsStorageKey('ListCache');
+ try{
+  const restored=Promise.all([newsRestoreMarks(),newsRestoreDrafts()]).then(()=>{
+   if(newsState.items.length||!cloudSettings().key)return;
+   const cache=newsReadListCache(cacheKey);
+   if(!cache)return;
+   newsState.items=cache.items;
+   newsState.sourceStatuses=cache.sourceStatuses||{};
+   newsState.cachedList=true;
+   newsRender();
+  });
+  const [result]=await Promise.all([newsRequest('list').then(data=>({data}),error=>({error})),restored]);
+  if(result.error)throw result.error;
+  const {data}=result;
+  const firstCheck=!newsState.seen;
+  newsTrackItems(data.items);newsRecordSourceChecks(data,firstCheck);
+  newsState.items=data.items;newsState.cachedList=false;
+  newsState.instagramAccounts=data.instagramAccounts||[];newsState.accountsLoaded=true;instagramUpdateDropdown();
+  newsState.warnings=data.warnings||[];newsState.sourceStatuses=data.sourceStatuses||{};
+  newsState.instagramStatuses=data.instagramStatuses||[];newsState.instagramCollection=data.instagramCollection||{};
+  newsState.busy=false;
+  newsRender();
+  newsSaveListCache(cacheKey,data);
+  domesticCandidates.ingest(data.items);
+  if(data.items.some(item=>item.instagram)){
+   const items=data.items;
+   dbGetAll().then(history=>{
+    if(newsState.items!==items)return;
+    newsState.history=history;
+    if(newsHomeView==='instagram')newsRender();
+   }).catch(()=>{});
+  }
+  return true;
+ }catch(error){
+  newsState.listError=error.message;
+  newsRender();
+  return false;
+ }finally{
+  newsState.busy=false;newsRenderUpdateStatus();
+ }
+}
 async function newsPrepare(url){
  if(newsExternalPending&&newsExternalPending.owner!==url)newsExternalForget();
  newsInlineReset();

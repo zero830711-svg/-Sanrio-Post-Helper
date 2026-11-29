@@ -22,3 +22,31 @@ test('編集文と写真の順番・AI案を再読み込み後に復元し、再
 test('初回をNEWにせず、発表日なしの追加情報を上に表示する',async({page})=>{
  const a={...make('4582770054712000','既存ニュース'),source:'サンキューマート',date:'2026-09-25'};const b=make('4570118183781000','新しく見つけた商品');let items=[a];await setup(page,()=>items);await expect(page.locator('#newsList')).not.toContainText('NEW');await expect(page.locator('#newsList')).toContainText('発表 9/25');items=[a,b];await page.locator('#newsRefresh').click();await expect(page.locator('#newsList article')).toHaveCount(2);await expect(page.locator('#newsList article').first()).toContainText('NEW');await expect(page.locator('#newsList article').first()).toContainText(b.title);await page.reload();await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();await expect(page.locator('#newsList')).not.toContainText('NEW');await expect(page.locator('#newsList article').first()).toContainText(b.title);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+test('前回のニュースを先に表示し、通信失敗後も保持して再更新できる',async({page})=>{
+ const previous=make('4582770054712000','保存済みのニュース');
+ const updated=make('4570118183781000','最新のニュース');
+ await setup(page,[previous]);
+ await expect(page.locator('#newsList')).toContainText(previous.title);
+ await page.unroute('**/news.php?**');
+ let releaseRequest;
+ const pending=new Promise(resolve=>{releaseRequest=resolve;});
+ let requests=0;
+ await page.route('**/news.php?**',async route=>{
+  if(new URL(route.request().url()).searchParams.get('action')!=='list')return route.fulfill({json:{ok:true,item:previous}});
+  if(++requests===1){
+   await pending;
+   await route.fulfill({status:503,json:{ok:false,error:'一時的な通信エラー'}});
+  }else await route.fulfill({json:{ok:true,items:[previous,updated]}});
+ });
+ await page.reload();
+ await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();
+ try{
+  await expect(page.locator('#newsList')).toContainText(previous.title);
+  await expect(page.locator('#newsStatus')).toContainText('前回の一覧を表示中・最新情報を確認中');
+ }finally{releaseRequest();}
+ await expect(page.locator('#newsStatus')).toContainText('更新できなかったため前回の一覧を表示中');
+ await expect(page.locator('#newsList')).toContainText(previous.title);
+ await page.locator('#newsRefresh').click();
+ await expect(page.locator('#newsList')).toContainText(updated.title);
+ await expect(page.locator('#newsStatus')).not.toContainText('前回の一覧');
+});
