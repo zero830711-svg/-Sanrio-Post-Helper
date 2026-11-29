@@ -224,6 +224,28 @@ jobs:
               print('Overseas endpoint retired: HTTP 410; no candidates returned.')
           PYVERIFY
 
+      - name: Inspect Bushicup public catalog
+        if: contains(github.event.head_commit.message, '[inspect-bushicup]')
+        shell: bash
+        run: |
+          public_catalog=$(mktemp)
+          curl -LsS --max-time 20 -w 'Bushicup HTTP %{http_code}\n' https://capsule.bushiroad-creative.com/product/ -o "$public_catalog"
+          python3 - "$public_catalog" <<'PY'
+          import re, sys
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class CatalogForm(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  d = dict(attrs)
+                  if tag == 'form': print('form', d.get('action'), d.get('method'))
+                  if tag in ('input', 'select') and d.get('name'): print(tag, d.get('name'), d.get('value'))
+          html = Path(sys.argv[1]).read_text(errors='replace')
+          print(len(html), re.findall(r'<title[^>]*>(.*?)</title>', html, re.S)[:1])
+          for match in list(re.finditer('サンリオ', html))[:5]:
+              print(html[max(0, match.start()-180):match.end()+80].strip())
+          CatalogForm().feed(html)
+          PY
+
       - name: Verify retail news on the deployed API
         if: contains(github.event.head_commit.message, '[verify-retail-news]')
         shell: bash
