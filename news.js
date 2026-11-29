@@ -507,6 +507,7 @@ function newsDisplaySchedules(dates){
  }
  const sold=new Set([...byDay.values()].filter(date=>date.kind==='発売'&&date.start===date.end).map(date=>date.start));
  return [...byDay.values()].filter(date=>!(date.kind==='登場'&&date.start===date.end&&sold.has(date.start))).map(date=>{
+  if(date.kind==='登場')return date.label.replace(/^登場 (.+?)(から順次)?(予定)?$/u,(_,when,sequence,planned)=>when+(sequence||'')+'登場'+(planned||''));
   if(date.kind!=='発売'||date.start!==date.end)return date.label;
   const day=new Date(date.start);
   return (day.getUTCMonth()+1)+'/'+day.getUTCDate()+(date.label.includes('順次')?'から順次':'')+'発売'+(date.label.includes('予定')?'予定':'')+(date.online?'・オンライン '+date.online:'');
@@ -709,8 +710,8 @@ async function newsPrepare(url){
    const item={...d.item,images:d.item.images||[]};
    entry={item,text:newsDraft(item),files:item.images.map(()=>null),selected:item.images.map((_,i)=>i).slice(0,4),errors:[],loading:[],savedAt:Date.now()};
    newsState.drafts.set(url,entry);newsState.drafts.set(item.url,entry);
-  }else{
-   // Add newly available article photos while preserving saved text, order and selections.
+  }else if(!entry.loading?.some(Boolean)){
+   // Let in-flight photo requests finish when reopening the same draft.
    try{
     const d=await newsRequest('detail',url);if(seq!==newsState.seq)return;
     const previous=entry.item.images,files=entry.files,images=[...new Set([...previous,...(d.item.images||[])])];
