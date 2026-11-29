@@ -224,6 +224,44 @@ jobs:
               print('Overseas endpoint retired: HTTP 410; no candidates returned.')
           PYVERIFY
 
+      - name: Verify retail news on the deployed API
+        if: contains(github.event.head_commit.message, '[verify-retail-news]')
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          retail_tmp=$(mktemp -d)
+          trap 'rm -rf "$retail_tmp"' EXIT
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set ftp:ssl-force true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          get config.php -o "$retail_tmp/config.php"
+          bye
+          LFTP
+          php -r '
+          $config=require $argv[1];
+          $request=static function(array $query)use($config):array{
+            $ch=curl_init("https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/news.php?".http_build_query($query));
+            curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>45,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$config["sync_key"]]]);
+            $body=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);
+            $data=json_decode((string)$body,true);
+            if($code!==200||empty($data["ok"]))throw new RuntimeException("Deployed news API HTTP $code");
+            return $data;
+          };
+          $list=$request(["action"=>"list"]);
+          foreach(["ローソン","セブン‐イレブン","森永製菓"] as $source){
+            $status=$list["sourceStatuses"][$source]??[];
+            $items=array_values(array_filter($list["items"]??[],static fn($item)=>$item["source"]===$source));
+            echo "$source: ".($status["state"]??"missing").", ".count($items)." candidates\n";
+            if(($status["state"]??"missing")==="missing")exit(1);
+            if(!$items)continue;
+            $item=$request(["action"=>"detail","url"=>$items[0]["url"]])["item"];
+            echo "$source detail: ".count($item["images"]??[])." photos, ".(empty($item["schedule"])?"date unspecified":"dated")."\n";
+          }
+          ' "$retail_tmp/config.php"
+
       - name: Verify live Skater JAN match and product photo
         shell: bash
         run: |
