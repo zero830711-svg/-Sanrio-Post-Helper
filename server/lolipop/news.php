@@ -779,7 +779,7 @@ function news_village_rows(string $json,int $now):array{
  return array_values($rows);
 }
 function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):array{
- $candidates=[];$cruxDates=[];$storeDates=[];$storeCounts=[];$aeonDates=[];$namcoDates=[];$palDates=[];$now=time();
+ $candidates=[];$cruxDates=[];$storeDates=[];$storeCounts=[];$aeonDates=[];$namcoDates=[];$palDates=[];$partnerPages=[];$now=time();
  foreach($feeds as $i=>$feed){
   $kind=$feed['kind'];
   if($bodies[$i]===null)continue;
@@ -803,6 +803,9 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
    try{$aeonDates+=news_company_release_candidates($bodies[$i],$now,'news_is_aeon_release');}catch(RuntimeException $e){}
   }elseif($kind==='namco'){
    try{$namcoDates+=news_company_release_candidates($bodies[$i],$now,'news_is_namco_release');}catch(RuntimeException $e){}
+  }elseif($kind==='movic_campaign'){
+   $candidates[$feed['url']]='';
+   $partnerPages[$feed['url']]=$bodies[$i];
   }elseif($kind==='pal_press'){
    try{$palDates+=news_company_release_candidates($bodies[$i],$now,'news_is_pal_release');}catch(RuntimeException $e){}
   }elseif($kind==='ensky'){
@@ -821,12 +824,17 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
  if(($onlySource===''||$onlySource==='森永製菓')&&new DateTimeImmutable('now',$tz)<new DateTimeImmutable('2027-01-14',$tz)){
   $candidates+=['https://www.morinaga.co.jp/company/newsrelease/detail.php?no=3220'=>''];
  }
- $pages=news_fetch_feeds(array_map(static fn($url)=>['url'=>news_retail_detail_endpoint($url)],array_keys($candidates)));
+ $requests=[];
+ foreach(array_keys($candidates) as $i=>$url){
+  if(!isset($partnerPages[$url]))$requests[$i]=['url'=>news_retail_detail_endpoint($url)];
+ }
+ $pages=news_fetch_feeds($requests);
  $rows=[];
  foreach(array_keys($candidates) as $i=>$url){
   $item=null;
-  if($pages[$i]!==null){
-   try{$item=news_parse($pages[$i],$url);}catch(RuntimeException $e){}
+  $page=$partnerPages[$url]??$pages[$i]??null;
+  if($page!==null){
+   try{$item=news_parse($page,$url);}catch(RuntimeException $e){}
   }
   $item??=news_morinaga_recent_release($url);
   if(!$item)continue;
@@ -966,6 +974,7 @@ function news_feeds(bool $useCruxSnapshot=false):array{
  $feeds[]=['url'=>'https://kitan.jp/products_category/%e3%82%b5%e3%83%b3%e3%83%aa%e3%82%aa/','kind'=>'kitan'];
  foreach(news_retail_sources() as $kind=>$source){
   if($useCruxSnapshot&&in_array($kind,['crux','crux_character'],true))continue;
+  if($kind==='movic_campaign'&&time()>=strtotime('2026-12-14T00:00:00+09:00'))continue;
   $feeds[]=['url'=>$source['feed'],'kind'=>$kind];
  }
  $feeds[]=['kind'=>'taito','url'=>'https://www.taito.co.jp/api/Prize/?keyword=&offset=0&limit=40&sortName=PrizeItem&isDesc=true&date='];
@@ -1079,6 +1088,7 @@ function news_list(string $onlySource=''):array{
   elseif($feed['kind']==='taito')$lists[]=news_taito_rows($bodies[$i]);
   elseif($feed['kind']==='harmonyland')$lists[]=news_harmony_rows($bodies[$i]);
   elseif(isset(news_maker_catalogs()[$feed['kind']]))$lists[]=news_maker_rows($bodies[$i],news_maker_catalogs()[$feed['kind']]);
+  elseif($feed['kind']==='movic_campaign')$lists[]=$retail['movic']??[];
   elseif(isset(news_retail_sources()[$feed['kind']]))$lists[]=$retail[$feed['kind']]??[];
   elseif($feed['kind']==='yumeya')$lists[]=news_yumeya_rows($bodies[$i]);
   elseif($feed['kind']==='eikoh')$lists[]=news_eikoh_rows($bodies[$i]);

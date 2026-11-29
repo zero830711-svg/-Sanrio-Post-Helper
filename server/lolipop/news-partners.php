@@ -9,6 +9,7 @@ function news_partner_sources():array{
   'pal'=>['name'=>'PAL CLOSET','feed'=>'https://www.palcloset.jp/display/article/list/?b=ciaopanic%2Ctypy'],
   'animate'=>['name'=>'アニメイト','feed'=>'https://www.animate.co.jp/onlyshop/'],
   'movic'=>['name'=>'ムービック','feed'=>'https://www.movic.jp/shop/r/r301003/'],
+  'movic_campaign'=>['name'=>'ムービック','feed'=>'https://www.movic.jp/shop/special/gokinjomonogatarixsanriocharacters.aspx'],
   'parco'=>['name'=>'心斎橋PARCO','feed'=>'https://shinsaibashi.parco.jp/event/'],
  ];
 }
@@ -16,7 +17,7 @@ function news_partner_sources():array{
 function news_partner_request_options(CurlHandle $curl,string $url):void{
  $host=parse_url($url,PHP_URL_HOST);
  if(isset(news_partner_sources()[news_retail_kind($url)])||in_array($host,['image.parco.jp','contents.palcloset.jp'],true)
-  ||$url===news_partner_sources()['pal_press']['feed']||preg_match('~\.000011430\.html$~D',$url)){
+  ||in_array($url,[news_partner_sources()['pal_press']['feed'],news_partner_sources()['pal']['feed']],true)||preg_match('~\.000011430\.html$~D',$url)){
   curl_setopt_array($curl,[CURLOPT_CONNECTTIMEOUT=>12,CURLOPT_TIMEOUT=>15,CURLOPT_ENCODING=>'']);
  }
 }
