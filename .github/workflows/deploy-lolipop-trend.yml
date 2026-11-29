@@ -234,7 +234,7 @@ jobs:
           PYVERIFY
 
       - name: Verify retail news on the deployed API
-        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]')
+        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]')
         env:
           NEWS_VERIFY_MODE: ${{ github.event.head_commit.message }}
         shell: bash
@@ -251,7 +251,9 @@ jobs:
           get config.php -o "$retail_tmp/config.php"
           bye
           LFTP
-          if [[ "$NEWS_VERIFY_MODE" == *"[verify-maker-news]"* ]]; then
+          if [[ "$NEWS_VERIFY_MODE" == *"[verify-venue-news]"* ]]; then
+            sources=(ドリームズ ツリービレッジ ナムコ限定プライズ)
+          elif [[ "$NEWS_VERIFY_MODE" == *"[verify-maker-news]"* ]]; then
             sources=(マリモクラフト エンスカイ イオンファンタジー)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-shop-news]"* ]]; then
             sources=(キデイランド アベイル しまむら パシオス)
@@ -269,20 +271,29 @@ jobs:
             return $data;
           };
           $makerMode=in_array("マリモクラフト",$argv,true);
-          $shopMode=in_array("アベイル",$argv,true)||$makerMode;
+          $venueMode=in_array("ドリームズ",$argv,true);
+          $shopMode=in_array("アベイル",$argv,true)||$makerMode||$venueMode;
           $start=microtime(true);
           $list=$request(["action"=>"list"]);
           echo "News API list time: ".round(microtime(true)-$start,1)." sec\n";
           foreach(array_slice($argv,2) as $source){
             $status=$list["sourceStatuses"][$source]??[];
-            $items=array_values(array_filter($list["items"]??[],static fn($item)=>$item["source"]===$source));
+            $items=array_values(array_filter($list["items"]??[],static fn($item)=>($item["source"]??"")===$source||($item["retailer"]??"")===$source));
             echo "$source: ".($status["state"]??"missing").", ".count($items)." candidates\n";
             if(in_array(($status["state"]??"missing"),["missing","failed"],true))exit(1);
             if(!$items){if($shopMode)exit(1);continue;}
             $item=$request(["action"=>"detail","url"=>$items[0]["url"]])["item"];
             echo "$source detail: ".count($item["images"]??[])." photos, ".(empty($item["schedule"])?"date unspecified":"dated")."\n";
           }
-          $samples=$makerMode?[
+          if($venueMode){
+            $merged=array_values(array_filter($list["items"],static fn($item)=>($item["relatedPressUrl"]??"")==="https://prtimes.jp/main/html/rd/p/000000535.000159118.html"));
+            echo "Matched Namco product variants: ".count($merged)."\n";
+          }
+          $samples=$venueMode?[
+            "ドリームズ"=>"https://www.dreams6.com/products/mugyuuus/261112.html",
+            "ツリービレッジ"=>"https://tree-village.jp/news/014499.html",
+            "ナムコ限定プライズ"=>"https://prtimes.jp/main/html/rd/p/000000535.000159118.html",
+          ]:($makerMode?[
             "マリモクラフト"=>"https://marimocraft.co.jp/event/krm1201/",
             "エンスカイ"=>"https://www.enskyshop.com/products/detail/32959",
             "イオンファンタジー"=>"https://prtimes.jp/main/html/rd/p/000001375.000060567.html",
@@ -295,7 +306,7 @@ jobs:
             "クラックス"=>"https://crux.jp/character/post-12246/",
             "3COINS"=>"https://www.palcloset.jp/shared/pc_pal/event/3coins/2026/hellokitty/",
             "ヴィレッジヴァンガード"=>"https://www.village-v.co.jp/online/029784/",
-          ]);
+          ]));
           $failed=false;
           foreach($samples as $source=>$url){
             try{

@@ -373,3 +373,17 @@ check($ensky['timingKind']==='shipping'&&$ensky['date']===''&&$ensky['schedule']
 $aeonUrl='https://prtimes.jp/main/html/rd/p/000001375.000060567.html';
 $aeon=news_parse('<h1>サンリオキャラクターズのカプセルトイ</h1><div id="press-release-body"><p>展開期間：2026年11月11日(水) ～ 無くなり次第終了</p><img src="https://prcdn.freetls.fastly.net/release_image/60567/1375/product.jpg"></div>',$aeonUrl);
 check($aeon['source']==='イオンファンタジー'&&$aeon['publisher']==='PR TIMES'&&$aeon['schedule']==='展開開始：2026年11月11日(水)'&&count($aeon['images'])===1);
+
+$dreamsUrl='https://www.dreams6.com/products/mugyuuus/261112.html';
+$dreams=news_parse('<main><div><div class="psot-head"><h3 class="psot-head__title">サンリオキャラクターズのむぎゅーずが11月26日(木)より発売。</h3><p class="psot-head__date">2026.11.12</p></div><img src="../../assets/images/products/mugyuuus-sanrio/sample.jpg"></div></main>',$dreamsUrl);
+check($dreams['date']==='2026-11-12'&&$dreams['schedule']==='11月26日(木)より発売'&&count($dreams['images'])===1);
+$treeUrl='https://tree-village.jp/news/014499.html';
+$tree=news_parse('<section id="tvo"><h2>Charaforio POP-UP STORE</h2><div class="top"><p>【開催日程】<br>東京：2026/11/20(金)～12/3(木)<br>横浜：2027/1/27(水)～2/11(木)</p></div><div class="goods"><figure><img src="/news/2026/11/06/goods.jpg"></figure></div></section>',$treeUrl);
+check($tree['timingKind']==='event'&&count($tree['facts'])===2&&count($tree['images'])===1);
+$namcoUrl='https://prtimes.jp/main/html/rd/p/000000535.000159118.html';
+$namco=news_parse('<h1>サンリオキャラクターズのナムコ限定プライズ</h1><div id="press-release-body"><p>2026年11月13日(金)より全国の「ナムコ」で順次展開します。</p><p>サンリオキャラクターズ 星まみれ（ブルー） ぬいぐるみ</p></div>',$namcoUrl);
+check($namco['source']==='ナムコ限定プライズ'&&$namco['schedule']==='展開開始：2026年11月13日(金)から順次');
+$furyuMatch=['url'=>'https://furyuprize.com/item/22921','title'=>'サンリオキャラクターズ 星まみれ(ブルー) ぬいぐるみ','source'=>'フリュー','schedule'=>'2026年11月2週','date'=>''];
+$furyuOther=array_replace($furyuMatch,['url'=>'https://furyuprize.com/item/22922','title'=>'サンリオキャラクターズ 星まみれ(ブルー) ミニマスコット']);
+$merged=news_link_namco_products([$namco,$furyuMatch,$furyuOther]);
+check(count($merged)===2&&$merged[0]['relatedPressUrl']===$namcoUrl&&!isset($merged[1]['relatedPressUrl']));

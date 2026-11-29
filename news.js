@@ -160,7 +160,8 @@ function newsDraft(item){
 function newsDateLabel(value){const m=String(value||'').match(/^(\d{4})[-/](\d{2})[-/](\d{2})/);return m?Number(m[2])+'/'+Number(m[3]):value;}
 
 function newsScheduleLabel(item){
- if(item.timingKind&&item.schedule)return item.schedule;
+ if(item.retailerSchedule)return item.retailerSchedule;
+ if(item.timingKind&&item.schedule)return item.schedule.split('\n')[0];
  if(item.tipsOnly)return item.schedule||'';
  if(item.prize)return item.schedule?item.schedule+'登場予定':'';
  const texts=[...(item.facts||[]).filter(f=>f.kind==='schedule').map(f=>f.text),item.title||''];
@@ -254,13 +255,16 @@ function newsGroups(){
  const result=groups.map(g=>{const item=g.members.find(m=>newsHasSource(m,'サンリオ公式'))||g.members[0];return {...item,members:g.members};});
  newsGroupsCache={items:newsState.items,key,accounts:newsState.instagramAccounts,groups:result};return result;
 }
-function newsHasSource(item,source){return item.source===source||item.publisher===source;}
+function newsHasSource(item,source){return item.source===source||item.publisher===source||item.retailer===source;}
 function newsGroupMark(item){return item.members.map(m=>newsState.marks[m.url]).find(Boolean);}
 function newsSourceLinks(url){
  const box=$('newsRelatedSources');box.replaceChildren();
  const group=newsGroups().find(g=>g.members.some(m=>m.url===url));
- if(!group||group.members.length<2){box.hidden=true;return;}
+ const retailer=group?.members.find(member=>member.relatedPressUrl);
+ if(!group||(group.members.length<2&&!retailer)){box.hidden=true;return;}
  box.hidden=false;
+ if(retailer){const link=document.createElement('a');link.href=retailer.relatedPressUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='ナムコ限定の公式告知';box.append(link);}
+ if(group.members.length<2)return;
  for(const member of group.members){const link=document.createElement('a');link.href=member.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=(member.publisher||member.source)+'の記事';box.append(link);if(member.instagram){const img=document.createElement('img');img.src=member.image||member.images?.[0]||'';img.alt=member.title;img.loading='lazy';img.referrerPolicy='no-referrer';img.style.cssText='width:100%;max-width:160px;height:120px;object-fit:contain';if(img.src)box.append(img);const prepare=document.createElement('button');prepare.type='button';prepare.className='small-btn';prepare.textContent=member.source+'の写真・本文を使う';prepare.onclick=()=>newsPrepare(member.url);box.append(prepare);}}
 }
 
@@ -376,16 +380,19 @@ function newsReleaseWindow(period, now=new Date()){
  return [start,start+(period==='today'?1:7)*oneDay];
 }
 function newsReleaseDates(item, today){
- const lines=item.timingKind?[item.schedule]:[item.schedule,...(item.facts||[]).filter(f=>f.kind==='schedule').map(f=>f.text),item.title];
+ const typedSchedule=item.retailerSchedule||item.schedule;
+ const timingKind=item.retailerSchedule?'deployment':item.timingKind;
+ const lines=timingKind?[typedSchedule]:[item.schedule,...(item.facts||[]).filter(f=>f.kind==='schedule').map(f=>f.text),item.title];
  const currentYear=new Date(today).getUTCFullYear();
  const publishedYear=String(item.date||'').match(/^(\d{4})[-/.]/)?.[1];
  const publishedMonth=Number(String(item.date||'').match(/^\d{4}[-/.](\d{1,2})/)?.[1]);
  const dates=[];
  for(const raw of lines.filter(Boolean)){
-  const dateCount=dates.length;
   for(const line of String(raw).split(/[。！？\n]/)){
+   const dateCount=dates.length;
    const normalized=line.normalize('NFKC');
-   if(!/発売|販売(?:開始|年月)|予約|登場|入荷/.test(normalized)&&raw!==item.schedule)continue;
+   const eventYear=timingKind==='event'?normalized.match(/(20\d{2})(?:年|\/)/)?.[1]:null;
+   if(!/発売|販売(?:開始|年月)|予約|登場|入荷/.test(normalized)&&raw!==typedSchedule)continue;
    if(/受付終了|予約締切|販売終了|発売中|予約受付中|予約期間|予約受付期間/.test(normalized)&&!/発売日|予約開始日|予約受付開始/.test(normalized))continue;
    for(const match of normalized.matchAll(/(?:(20\d{2})年\s*)?(\d{1,2})月\s*(?:(\d{1,2})日|(上旬|中旬|下旬|第?[1-6]週))?|(?:(20\d{2})[-/])?(\d{1,2})\/(\d{1,2})(?!\d)/g)){
     const month=Number(match[2]||match[6]), day=Number(match[3]||match[7]||0);
@@ -393,7 +400,7 @@ function newsReleaseDates(item, today){
     const explicitYear=match[1]||match[5];
     const referenceMonth=publishedMonth||new Date(today).getUTCMonth()+1;
     const futureHint=/予定|順次|入荷\s+予約|予約商品/.test(normalized);
-    const year=Number(explicitYear||publishedYear||currentYear)+
+    const year=Number(explicitYear||eventYear||publishedYear||currentYear)+
      (!explicitYear&&futureHint&&referenceMonth>=10&&month<=3?1:0);
     const last=new Date(Date.UTC(year,month,0)).getUTCDate();
     if(day>last)continue;
@@ -407,16 +414,16 @@ function newsReleaseDates(item, today){
     const release=/発売|販売(?:開始|年月)/.test(normalized);
     if(Number(arrival)+Number(reservationStart)+Number(release)>1)continue;
     if(/予約/.test(normalized)&&!arrival&&!reservationStart&&!release)continue;
-    const kind=item.timingKind==='shipping'?'初回出荷予定':item.timingKind==='deployment'?'展開開始':item.timingKind==='event'?'開催':arrival?'入荷予定':reservationStart?'予約開始':/登場/.test(normalized)||item.prize?'登場':'発売';
+    const kind=timingKind==='shipping'?'初回出荷予定':timingKind==='deployment'?'展開開始':timingKind==='event'?'開催':arrival?'入荷予定':reservationStart?'予約開始':/登場/.test(normalized)||item.prize?'登場':'発売';
     const when=match[0].trim();
-    const label=kind+' '+when+(/順次/.test(normalized)?'から順次':'')+(!item.timingKind&&!arrival&&/予定/.test(normalized)?'予定':'');
+    const label=kind+' '+when+(/順次/.test(normalized)?'から順次':'')+(!timingKind&&!arrival&&/予定/.test(normalized)?'予定':'');
     dates.push({label,start:Date.UTC(year,month-1,first),end:Date.UTC(year,month-1,end)});
    }
-  }
-  if(item.timingKind==='event'&&dates.length===dateCount+2&&/[～〜~]/.test(String(raw).normalize('NFKC'))){
-   const last=dates.pop(),first=dates[dateCount];
-   if(last.end<first.start)last.end=Date.UTC(new Date(last.end).getUTCFullYear()+1,new Date(last.end).getUTCMonth(),new Date(last.end).getUTCDate());
-   first.end=last.end;first.label=String(raw);
+   if(timingKind==='event'&&dates.length===dateCount+2&&/[～〜~]/.test(normalized)){
+    const last=dates.pop(),first=dates[dateCount];
+    if(last.end<first.start)last.end=Date.UTC(new Date(last.end).getUTCFullYear()+1,new Date(last.end).getUTCMonth(),new Date(last.end).getUTCDate());
+    first.end=last.end;first.label=line;
+   }
   }
  }
  return dates;
@@ -482,7 +489,7 @@ function newsRender(){
  const title=document.createElement('strong');title.textContent=item.title;
  const source=document.createElement('span');source.className='backup-note';
  const mark=newsGroupMark(item);
- source.textContent=(item.instagram?'地域：'+instagramRegion(item.instagramAccount)+' ・ ':'')+(newsGroupNew(item)?'NEW ・ ':'')+(newsGroupDraft(item)&&!mark?'準備中 ・ ':'')+[...new Set(item.members.map(m=>m.source))].join('・')+' ・ '+(item.gashapon?(item.resale?'再販':'ガシャポン情報'):item.tipsOnly?'公式新作情報'+(item.date?' ・ 発表 '+newsDateLabel(item.date):''):item.prize?'プライズ情報':item.date?'発表 '+newsDateLabel(item.date):'発表日未確認')+(mark?' ・ '+(mark.kind==='done'?'投稿済み':'見送り'):'');
+ source.textContent=(item.instagram?'地域：'+instagramRegion(item.instagramAccount)+' ・ ':'')+(newsGroupNew(item)?'NEW ・ ':'')+(newsGroupDraft(item)&&!mark?'準備中 ・ ':'')+[...new Set(item.members.map(m=>m.source))].join('・')+(item.retailer?'・'+item.retailer:'')+' ・ '+(item.gashapon?(item.resale?'再販':'ガシャポン情報'):item.tipsOnly?'公式新作情報'+(item.date?' ・ 発表 '+newsDateLabel(item.date):''):item.prize?'プライズ情報':item.date?'発表 '+newsDateLabel(item.date):'発表日未確認')+(mark?' ・ '+(mark.kind==='done'?'投稿済み':'見送り'):'');
  info.append(source);
  const scheduleLabels=[...new Set((datesByItem.get(item)||[]).map(date=>date.label))];
  const schedule=scheduleLabels.join(' ／ ')||item.members.map(newsScheduleLabel).find(Boolean);
@@ -625,7 +632,7 @@ async function newsPrepare(url){
   $('newsDone').disabled=false;$('newsSkip').disabled=false;
   domesticCandidates.ingest([entry.item]);domesticCandidates.editor(entry.item,'newsEvidenceEditor');
   $('newsTitle').textContent=entry.item.title;$('newsSource').href=entry.item.url;$('newsSource').textContent=(entry.item.publisher||entry.item.source)+'の記事を確認';
-  $('newsDate').textContent=entry.item.tipsOnly?(entry.item.schedule||'発売時期は公式ページで確認'):entry.item.prize?(entry.item.schedule?entry.item.schedule+'登場予定（店舗により時期が前後します）':'登場時期は公式ページで確認'):entry.item.date?'発表日：'+entry.item.date+'（発売日とは別）':'発表日を元記事で確認';
+  $('newsDate').textContent=listedItem?.retailerSchedule||(entry.item.timingKind&&entry.item.schedule?entry.item.schedule:entry.item.tipsOnly?(entry.item.schedule||'発売時期は公式ページで確認'):entry.item.prize?(entry.item.schedule?entry.item.schedule+'登場予定（店舗により時期が前後します）':'登場時期は公式ページで確認'):entry.item.date?'発表日：'+entry.item.date+'（発売日とは別）':'発表日を元記事で確認');
   newsSetupReply(entry);newsExtrasRender(entry);newsReplyRender(entry);$('newsText').value=entry.text;$('newsAiChoiceLabel').hidden=!entry.aiDrafts?.length;$('newsAiChoice').value=String(entry.aiChoice||0);$('newsFacts').textContent=(entry.item.paragraphs||[]).slice(0,6).join('\n\n');
   $('newsPhotoUseLabel').hidden=!entry.item.instagram;$('newsPhotoUse').checked=entry.item.images.length>0;newsPhotoReadingsRender(entry);
   newsSaveDrafts();if(entry.restored&&$('newsDraftStatus'))$('newsDraftStatus').textContent='保存した準備を復元しました。日程は元記事で確認してください。';
