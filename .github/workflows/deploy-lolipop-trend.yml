@@ -237,7 +237,7 @@ jobs:
           PYVERIFY
 
       - name: Verify retail news on the deployed API
-        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]') || contains(github.event.head_commit.message, '[verify-news-ui]') || contains(github.event.head_commit.message, '[verify-partner-news]')
+        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]') || contains(github.event.head_commit.message, '[verify-news-ui]') || contains(github.event.head_commit.message, '[verify-partner-news]') || contains(github.event.head_commit.message, '[verify-patio-cando-qbb]')
         env:
           NEWS_VERIFY_MODE: ${{ github.event.head_commit.message }}
         shell: bash
@@ -256,6 +256,8 @@ jobs:
           LFTP
           if [[ "$NEWS_VERIFY_MODE" == *"[verify-news-ui]"* ]]; then
             sources=(list-source)
+          elif [[ "$NEWS_VERIFY_MODE" == *"[verify-patio-cando-qbb]"* ]]; then
+            sources=(むにゅぐるみパティオ キャンドゥ QBB)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-partner-news]"* ]]; then
             sources=(ハート フルタ製菓 "PAL CLOSET" アニメイト ムービック 心斎橋PARCO)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-venue-news]"* ]]; then
@@ -289,7 +291,8 @@ jobs:
           $makerMode=in_array("マリモクラフト",$argv,true);
           $venueMode=in_array("ドリームズ",$argv,true);
           $partnerMode=in_array("フルタ製菓",$argv,true);
-          $shopMode=in_array("アベイル",$argv,true)||$makerMode||$venueMode||$partnerMode;
+          $storeMode=in_array("キャンドゥ",$argv,true);
+          $shopMode=in_array("アベイル",$argv,true)||$makerMode||$venueMode||$partnerMode||$storeMode;
           $start=microtime(true);
           $list=$request(["action"=>"list"]);
           echo "News API list time: ".round(microtime(true)-$start,1)." sec\n";
@@ -306,7 +309,11 @@ jobs:
             $merged=array_values(array_filter($list["items"],static fn($item)=>($item["relatedPressUrl"]??"")==="https://prtimes.jp/main/html/rd/p/000000535.000159118.html"));
             echo "Matched Namco product variants: ".count($merged)."\n";
           }
-          $samples=$partnerMode?[
+          $samples=$storeMode?[
+            "むにゅぐるみパティオ"=>"https://kthings.jp/news/news_2-12-1/",
+            "キャンドゥ"=>"https://www.cando-web.co.jp/special/post-46.html",
+            "QBB"=>"https://prtimes.jp/main/html/rd/p/000000138.000097662.html",
+          ]:($partnerMode?[
             "ハート"=>"https://heart-ltd.jp/product/111483/",
             "フルタ製菓"=>"https://furuta.co.jp/api/download.php?type=topic&id=28",
             "PAL CLOSET"=>"https://prtimes.jp/main/html/rd/p/000001209.000011430.html",
@@ -330,7 +337,7 @@ jobs:
             "クラックス"=>"https://crux.jp/character/post-12246/",
             "3COINS"=>"https://www.palcloset.jp/shared/pc_pal/event/3coins/2026/hellokitty/",
             "ヴィレッジヴァンガード"=>"https://www.village-v.co.jp/online/029784/",
-          ])));
+          ]))));
           $failed=false;
           foreach($samples as $source=>$url){
             try{
