@@ -266,17 +266,19 @@ jobs:
             if($code!==200||empty($data["ok"]))throw new RuntimeException("Deployed news API HTTP $code ".($data["error"]??""));
             return $data;
           };
+          $shopMode=in_array("アベイル",$argv,true);
+          $start=microtime(true);
           $list=$request(["action"=>"list"]);
+          echo "News API list time: ".round(microtime(true)-$start,1)." sec\n";
           foreach(array_slice($argv,2) as $source){
             $status=$list["sourceStatuses"][$source]??[];
             $items=array_values(array_filter($list["items"]??[],static fn($item)=>$item["source"]===$source));
             echo "$source: ".($status["state"]??"missing").", ".count($items)." candidates\n";
             if(in_array(($status["state"]??"missing"),["missing","failed"],true))exit(1);
-            if(!$items)continue;
+            if(!$items){if($shopMode)exit(1);continue;}
             $item=$request(["action"=>"detail","url"=>$items[0]["url"]])["item"];
             echo "$source detail: ".count($item["images"]??[])." photos, ".(empty($item["schedule"])?"date unspecified":"dated")."\n";
           }
-          $shopMode=in_array("アベイル",$argv,true);
           $samples=$shopMode?[
             "キデイランド"=>"https://www.kiddyland.co.jp/event/202611masyumaro/",
             "アベイル"=>"https://www.sanrio.co.jp/news/goods/mx-avail-20261127/",
