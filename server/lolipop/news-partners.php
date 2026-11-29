@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 function news_partner_sources():array{
  return [
+  'uniqlo'=>['name'=>'ユニクロUT','feed'=>'https://www.uniqlo.com/jp/ja/special-feature/ut/lineup'],
+  'fleur'=>['name'=>'Maison de FLEUR','feed'=>'https://prtimes.jp/companyrdf.php?company_id=36659'],
+  'taisho'=>['name'=>'大正製薬','feed'=>'https://www.taisho.co.jp/company/news/'.date('Y').'/'],
   'kthings'=>['name'=>'むにゅぐるみパティオ','feed'=>'https://kthings.jp/news-cat/new-product/'],
   'cando'=>['name'=>'キャンドゥ','feed'=>'https://www.cando-web.co.jp/'],
   'qbb'=>['name'=>'QBB','feed'=>'https://prtimes.jp/companyrdf.php?company_id=97662'],
@@ -19,9 +22,9 @@ function news_partner_sources():array{
 
 function news_partner_request_options(CurlHandle $curl,string $url):void{
  $host=parse_url($url,PHP_URL_HOST);
- if(isset(news_partner_sources()[news_retail_kind($url)])||in_array($host,['image.parco.jp','contents.palcloset.jp'],true)
-  ||in_array($url,[news_partner_sources()['pal_press']['feed'],news_partner_sources()['pal']['feed'],news_partner_sources()['qbb']['feed']],true)||preg_match('~\.(?:000011430|000097662)\.html$~D',$url)
-  ||($host==='prcdn.freetls.fastly.net'&&str_starts_with((string)parse_url($url,PHP_URL_PATH),'/release_image/97662/'))){
+ if(isset(news_partner_sources()[news_retail_kind($url)])||in_array($host,['image.parco.jp','contents.palcloset.jp','image.uniqlo.com','im.uniqlo.com','taisho.scene7.com'],true)
+  ||in_array($url,[news_partner_sources()['pal_press']['feed'],news_partner_sources()['pal']['feed'],news_partner_sources()['qbb']['feed'],news_partner_sources()['fleur']['feed']],true)||preg_match('~\.(?:000011430|000097662|000036659)\.html$~D',$url)
+  ||($host==='prcdn.freetls.fastly.net'&&preg_match('~^/release_image/(?:97662|36659)/~',(string)parse_url($url,PHP_URL_PATH)))){
   curl_setopt_array($curl,[CURLOPT_CONNECTTIMEOUT=>12,CURLOPT_TIMEOUT=>15,CURLOPT_ENCODING=>'']);
  }
 }
@@ -31,6 +34,8 @@ function news_partner_url(string $host,string $path,array $query):string{
   return 'https://furuta.co.jp/api/download.php?type=topic&id='.$query['id'];
  }
  $pattern=match($host){
+  'www.uniqlo.com'=>'~^/jp/ja/spl/ut-graphic-tees/[a-z0-9_-]+/?$~iD',
+  'www.taisho.co.jp'=>'~^/company/news/(20[0-9]{2})/\1[0-9]{10}/?$~D',
   'kthings.jp'=>'~^/news/[a-z0-9_-]+/?$~iD',
   'www.cando-web.co.jp'=>'~^/special/[a-z0-9_-]+\.html$~iD',
   'heart-ltd.jp'=>'~^/product/[0-9]+/?$~D',
@@ -39,7 +44,7 @@ function news_partner_url(string $host,string $path,array $query):string{
   default=>'',
  };
  if(!$pattern||!preg_match($pattern,$path))return '';
- return 'https://'.$host.rtrim($path,'/').(str_ends_with($path,'.html')||$host==='www.movic.jp'?'':'/');
+ return 'https://'.$host.rtrim($path,'/').(str_ends_with($path,'.html')||in_array($host,['www.movic.jp','www.uniqlo.com'],true)?'':'/');
 }
 
 function news_partner_date(string $text):string{
@@ -55,6 +60,8 @@ function news_partner_field(DOMXPath $x,string $label):string{
 function news_partner_detail(string $html,string $url,string $kind):array{
  $x=news_doc($html);
  $titlePath=match($kind){
+  'uniqlo'=>'//h1',
+  'taisho'=>'//meta[@property="og:title"]/@content',
   'kthings'=>'//*[@class="news_detail"]/h1',
   'cando'=>'//article[@class="c-special-article"]/h1',
   'heart'=>'//h1[@class="c-section-title__ja"]',
@@ -68,6 +75,40 @@ function news_partner_detail(string $html,string $url,string $kind):array{
  $images=[];$facts=[];$date='';$lines=[];$timingKind='';
  $value=static fn(string $path)=>news_text($x->query($path)->item(0));
  switch($kind){
+  case 'uniqlo':
+   $identity=news_url($value('//link[@rel="canonical"]/@href'));
+   if($identity!==$url)throw new RuntimeException('UTコレクションを確認できませんでした。');
+   $section='//h2[normalize-space(.)="販売開始日"]/../following-sibling::p';
+   $releases=news_uniqlo_releases(news_partner_paragraphs($x,$section),time());
+   $schedule=implode("\n",array_column($releases,'label'));
+   $lines=array_column($releases,'label');
+   if(count($releases)===1&&$releases[0]['product']!=='')$title.='｜'.$releases[0]['product'];
+   // The collection hero appears before the release section and shares the title’s alt text.
+   $photoPath='//h2[normalize-space(.)="販売開始日"]/preceding::img[@alt=normalize-space((//h1)[1]) and contains(@src,"/imagesother/UT/")][1]/@src';
+   break;
+  case 'taisho':
+   $date=news_partner_date($value('(//div[@class="starter-kit_text" or @class="starter-kit_pctext"]//p[contains(., "年") and contains(., "日")])[1]'));
+   if(!$date&&preg_match('~/news/[0-9]{4}/([0-9]{4})([0-9]{2})([0-9]{2})[0-9]{6}/$~D',$url,$published)){
+    $date=news_partner_date($published[1].'-'.$published[2].'-'.$published[3]);
+   }
+   $lines=news_partner_paragraphs($x,'//div[contains(concat(" ",normalize-space(@class)," ")," starter-kit_pctext ")]//p');
+   $lines=array_values(array_filter($lines,static fn($line)=>preg_match('/サンリオ|マルチケース|コラボ/u',$line)&&!preg_match('/効能・効果|服用|使用上の注意/u',$line)));
+   $schedule='';
+   foreach($lines as $line){
+    if(!preg_match('/((?:20[0-9]{2}年)?[0-9]{1,2}月[0-9]{1,2}日(?:[（(][月火水木金土日][）)])?)\s*(?:より|から)?\s*(数量限定)?(?:で)?(?:発売|販売開始)/u',$line,$release))continue;
+    $schedule=$release[1].(!empty($release[2])?' 数量限定':'').'発売';
+    break;
+   }
+   if(!$schedule){
+    foreach($x->query('//div[@class="cmp-title__text"]/h2') as $h2){
+     $headline=news_text($h2);
+     if(preg_match('/^[0-9]{1,2}月[0-9]{1,2}日[^0-9]{0,24}発売$/u',$headline)){$schedule=$headline;break;}
+    }
+   }
+   if(preg_match('~/(20[0-9]{6})[0-9]{6}/$~D',$url,$identity)){
+    $photoPath='//img[starts-with(@src,"https://taisho.scene7.com/is/image/taisho/R'.$identity[1].'")]/@src';
+   }else $photoPath='//img[starts-with(@src,"https://taisho.scene7.com/is/image/taisho/R")]/@src';
+   break;
   case 'kthings':
    $root='//*[@class="news_detail"]';
    $date=news_partner_date($value($root.'//span[@class="postdate"]'));
@@ -150,7 +191,7 @@ function news_partner_detail(string $html,string $url,string $kind):array{
  $facts=array_merge(array_map(static fn($line)=>['kind'=>'schedule','text'=>$line],explode("\n",$schedule)),$facts);
  return ['url'=>$url,'source'=>news_partner_sources()[$kind]['name'],'title'=>$title,'date'=>$date,'schedule'=>$schedule,
   'timingKind'=>$timingKind,'tipsOnly'=>!in_array($kind,['animate','parco'],true),'facts'=>$facts,
-  'paragraphs'=>array_values(array_unique(array_merge(array_column($facts,'text'),$lines))),'image'=>$images[0]??'','images'=>$images];
+  'paragraphs'=>array_values(array_unique(array_merge(array_column($facts,'text'),$lines))),'image'=>$images[0]??'','images'=>$images]+($kind==='uniqlo'?['releaseDays'=>array_column($releases,'day')]:[]);
 }
 
 function news_furuta_rows(string $json,int $now):array{
@@ -261,6 +302,62 @@ function news_qbb_detail(array $item):array{
   $item['schedule']=$match[1].(!empty($match[2])?'から順次':'').'発売';
   array_unshift($item['facts'],['kind'=>'schedule','text'=>$item['schedule']]);
   break;
+ }
+ return $item;
+}
+
+function news_uniqlo_candidates(string $html):array{
+ $x=news_doc($html);$rows=[];
+ foreach($x->query('//a[(starts-with(@data-label,"Lineup_comingsoon_") or starts-with(@data-label,"Lineup_new_")) and contains(@data-label,"_SeeMore_")]') as $link){
+  $url=news_url($link->getAttribute('href'));
+  $label=news_text($link->parentNode);
+  if(!$url||news_retail_kind($url)!=='uniqlo'||!news_catalog_character($label))continue;
+  $day=preg_match('/([0-9]{1,2})月([0-9]{1,2})日[（(][月火水木金土日][）)]販売予定/u',$label,$match)
+   ?sprintf('%02d-%02d',$match[1],$match[2]):'';
+  if($day!==''||!isset($rows[$url]))$rows[$url]=$day;
+ }
+ uasort($rows,static fn($a,$b)=>($b!=='')<=>($a!==''));
+ return array_slice($rows,0,6,true);
+}
+
+function news_uniqlo_releases(array $lines,int $now):array{
+ $since=$now-90*86400;$until=$now+120*86400;$rows=[];
+ foreach($lines as $line){
+  if(!preg_match('~^(?:(.{1,70}?)[：:]\s*)?(20[0-9]{2})[/.年]([0-9]{1,2})[/.月]([0-9]{1,2})日?(?:[（(]([月火水木金土日])[）)])?\s*[～〜]?$~u',$line,$match))continue;
+  if(!checkdate((int)$match[3],(int)$match[4],(int)$match[2]))continue;
+  $day=sprintf('%04d-%02d-%02d',$match[2],$match[3],$match[4]);
+  $date=new DateTimeImmutable($day,new DateTimeZone('Asia/Tokyo'));
+  $weekday=['日','月','火','水','木','金','土'][(int)$date->format('w')];
+  if(!empty($match[5])&&$match[5]!==$weekday)continue;
+  if($date->getTimestamp()<$since||$date->getTimestamp()>$until)continue;
+  $product=trim($match[1]);
+  $label=($product!==''?$product.'：':'').$date->format('Y年n月j日').'（'.$weekday.'）発売'.($date->getTimestamp()>$now?'予定':'');
+  $rows[]=['label'=>$label,'day'=>$day,'product'=>$product];
+ }
+ return $rows;
+}
+
+function news_is_fleur_release(string $url,string $title):bool{
+ return preg_match('~^https://prtimes\.jp/main/html/rd/p/[0-9]+\.000036659\.html$~D',$url)===1
+  &&stripos($title,'Maison de FLEUR')!==false&&news_catalog_character($title);
+}
+
+function news_fleur_detail(array $item):array{
+ $item['source']='Maison de FLEUR';
+ $item['publisher']='PR TIMES';
+ $item['image']=$item['images'][0]??'';
+ $schedule=[];
+ foreach($item['paragraphs'] as $line){
+  if(preg_match('/^(?:発売日|受注期間|受注販売期間|先行予約期間)[：:]\s*(.+)$/u',$line,$match))$schedule[]=$line;
+ }
+ if(!$schedule){
+  foreach($item['facts'] as $fact){
+   if($fact['kind']==='schedule')$schedule[]=$fact['text'];
+  }
+ }
+ if($schedule){
+  $item['schedule']=implode("\n",array_unique($schedule));
+  $item['facts']=array_merge(array_map(static fn($line)=>['kind'=>'schedule','text'=>$line],$schedule),array_values(array_filter($item['facts'],static fn($fact)=>$fact['kind']!=='schedule')));
  }
  return $item;
 }
