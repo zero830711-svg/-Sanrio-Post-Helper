@@ -456,7 +456,7 @@ function news_retail_detail(string $html,string $url):array{
  if(!$title||($kind!=='harmony_announcement'&&!news_catalog_character($title)&&!preg_match('/キキ[＆&と]ララ|はぴだんぶい/u',$title)))throw new RuntimeException('公式ページの商品を確認できませんでした。');
  $body=news_text($x->query($scope)->item(0));
  $date=news_text($x->query('//*[@id="subhead"]//time | //*[@class="releaseDetailHeader"]//*[@class="date"] | //*[@class="news-list-date"]')->item(0));
- $date=preg_match('/^(20[0-9]{2})[.年/]([0-9]{1,2})[.月/]([0-9]{1,2})日?$/u',$date,$m)?sprintf('%04d-%02d-%02d',$m[1],$m[2],$m[3]):'';
+ $date=preg_match('~^(20[0-9]{2})[.年/]([0-9]{1,2})[.月/]([0-9]{1,2})日?$~u',$date,$m)?sprintf('%04d-%02d-%02d',$m[1],$m[2],$m[3]):'';
  $facts=[];$schedule='';
  if(preg_match('/((?:20[0-9]{2}年)?[0-9]{1,2}月[0-9]{1,2}日)(?:\s*[0-9]{1,2}[：:][0-9]{2})?(?:\s*[（(][月火水木金土日](?:曜日)?[）)])?\s*(?:(?:より|から|[～〜])\s*)?(?:新発売|順次発売|発売開始|発売|販売開始|予約開始|配布開始|キャンペーン開始)(?:予定)?/u',$title.' '.$body,$m)){
   $schedule=$m[0];$facts[]=['kind'=>'schedule','text'=>$schedule];
