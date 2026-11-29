@@ -70,7 +70,14 @@ function news_image_url(string $u): string {
  if($h==='capsule.bushiroad-creative.com'&&preg_match('/logo|coming[-_ ]?soon|no[-_ ]?image|placeholder/u',strtolower(rawurldecode(basename($path)))))return '';
  if($h==='tokyo-yumeya.co.jp'&&preg_match('~(?:64966d32235486c18dc500d66a48e8f6|coming[-_ ]?soon)~i',rawurldecode($path)))return '';
  if(!isset($p['query'])&&!isset($p['fragment'])){
+  if($h==='kthings.jp'&&preg_match('~^/wp/wp-content/uploads/(20[0-9]{2}/[0-9]{2})/([^/]+\.(?:jpe?g|png|webp))$~iuD',$path,$m)){
+   $filename=rawurldecode($m[2]);
+   if(!str_contains($filename,'/')&&!str_contains($filename,chr(92))&&!preg_match('~[\x00-\x1f]|logo|banner|coming[-_]?soon|placeholder|no[-_]?image~iu',$filename)){
+    return 'https://kthings.jp/wp/wp-content/uploads/'.$m[1].'/'.rawurlencode($filename);
+   }
+  }
   $retailPaths=[
+   'www.cando-web.co.jp'=>'~^/special/[a-z0-9_-]+\.(?:jpe?g|png|webp)$~iD',
    'heart-ltd.jp'=>'~^/wp-content/uploads/20[0-9]{2}/[0-9]{2}/[a-z0-9_.-]+\.(?:jpe?g|png|webp)$~iD',
    'www.animate.co.jp'=>'~^/assets/uploads/20[0-9]{2}/[0-9]{2}/[a-z0-9_.-]+\.(?:jpe?g|png|webp)$~iD',
    'www.movic.jp'=>'~^/special/[a-z0-9_-]+/img/(?:[a-z0-9_-]+/)*[a-z0-9_.-]+\.(?:jpe?g|png|webp)$~iD',
@@ -186,6 +193,7 @@ function news_parse(string $html,string $u):array{
  if(news_is_aeon_release($u,$title))return news_aeon_detail($a);
  if(news_is_namco_release($u,$title))return news_namco_detail($a);
  if(news_is_pal_release($u,$title))return news_pal_press_detail($a);
+ if(news_is_qbb_release($u,$title))return news_qbb_detail($a);
  return $a;
 }
 function news_furyu_character(string $text):bool{
@@ -703,6 +711,7 @@ function news_retail_kind(string $url):string{
  if(preg_match('~^https://www\.palcloset\.jp/(?:display/article/detail/\?acd=[0-9]{6}3co[a-z0-9_-]*$|shared/pc_pal/event/3coins/)~i',$url))return 'threecoins';
  if(str_starts_with($url,'https://www.palcloset.jp/display/article/detail/?acd='))return 'pal';
  return match(parse_url($url,PHP_URL_HOST)){
+  'kthings.jp'=>'kthings','www.cando-web.co.jp'=>'cando',
   'heart-ltd.jp'=>'heart','furuta.co.jp'=>'furuta','www.animate.co.jp'=>'animate','www.movic.jp'=>'movic','shinsaibashi.parco.jp'=>'parco',
   'crux.jp'=>'crux','www.village-v.co.jp'=>'village','www.kiddyland.co.jp'=>'kiddyland','marimocraft.co.jp'=>'marimo','www.enskyshop.com'=>'ensky','www.dreams6.com'=>'dreams','tree-village.jp'=>'treevillage',
   'www.lawson.co.jp'=>'lawson','www.sej.co.jp'=>'seveneleven','www.morinaga.co.jp'=>'morinaga',default=>'',
@@ -779,7 +788,7 @@ function news_village_rows(string $json,int $now):array{
  return array_values($rows);
 }
 function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):array{
- $candidates=[];$cruxDates=[];$storeDates=[];$storeCounts=[];$aeonDates=[];$namcoDates=[];$palDates=[];$partnerPages=[];$now=time();
+ $candidates=[];$cruxDates=[];$storeDates=[];$storeCounts=[];$aeonDates=[];$namcoDates=[];$palDates=[];$qbbDates=[];$partnerPages=[];$now=time();
  foreach($feeds as $i=>$feed){
   $kind=$feed['kind'];
   if($bodies[$i]===null)continue;
@@ -806,6 +815,8 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
   }elseif($kind==='movic_campaign'){
    $candidates[$feed['url']]='';
    $partnerPages[$feed['url']]=$bodies[$i];
+  }elseif($kind==='qbb'){
+   try{$qbbDates+=news_company_release_candidates($bodies[$i],$now,'news_is_qbb_release');}catch(RuntimeException $e){}
   }elseif($kind==='pal_press'){
    try{$palDates+=news_company_release_candidates($bodies[$i],$now,'news_is_pal_release');}catch(RuntimeException $e){}
   }elseif($kind==='ensky'){
@@ -818,7 +829,7 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
  if(($onlySource===''||$onlySource==='PAL CLOSET')&&news_recent_retail_date('2026-10-24',$now)){
   $palDates+=['https://prtimes.jp/main/html/rd/p/000001209.000011430.html'=>'2026-10-24'];
  }
- $candidates+=array_fill_keys(array_keys($cruxDates+$aeonDates+$namcoDates+$palDates),'');
+ $candidates+=array_fill_keys(array_keys($cruxDates+$aeonDates+$namcoDates+$palDates+$qbbDates),'');
  // The search results can differ by region. Recheck the verified release while it is recent.
  $tz=new DateTimeZone('Asia/Tokyo');
  if(($onlySource===''||$onlySource==='森永製菓')&&new DateTimeImmutable('now',$tz)<new DateTimeImmutable('2027-01-14',$tz)){
@@ -843,6 +854,7 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
    $kind='aeonfantasy';$item['date']=$aeonDates[$url];
   }
   if(isset($namcoDates[$url])&&$item['source']==='ナムコ限定プライズ'){$kind='namco';$item['date']=$namcoDates[$url];}
+  if(isset($qbbDates[$url])&&$item['source']==='QBB'){$kind='qbb';$item['date']=$qbbDates[$url];}
   if(isset($palDates[$url])&&$item['source']==='PAL CLOSET'){$kind='pal';$item['date']=$palDates[$url];}
   if($kind==='ensky'&&(!$item['schedule']||!$item['image']))continue;
   if($kind==='official_shop'){
@@ -850,7 +862,7 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
    $item['image']=$item['images'][0]??'';
   }
   if($kind==='crux')$item['date']=$cruxDates[$url]??$item['date'];
-  if(in_array($kind,['crux','threecoins','kiddyland','marimo','dreams','pal'],true)&&!news_recent_retail_date($item['date'],$now))continue;
+  if(in_array($kind,['crux','threecoins','kiddyland','marimo','dreams','pal','kthings'],true)&&!news_recent_retail_date($item['date'],$now))continue;
   if(!$item['image'])$item['image']=$candidates[$url];
   if(isset(news_partner_sources()[$kind])&&!$item['image'])continue;
   unset($item['images']);
@@ -1025,7 +1037,7 @@ function news_official_rows(string $json):array{
  $rows[]=$row;}return $rows;
 }
 function news_html_rows(string $html):array{
- $x=news_doc($html);$rows=[];foreach($x->query('//a[@href]')as $a){$u=$a->getAttribute('href');if(strpos($u,'/news/')===0)$u='https://www.sanrio.co.jp'.$u;if(strpos($u,'/main/html/rd/p/')===0)$u='https://prtimes.jp'.$u;$u=news_url($u);if(!$u||isset($rows[$u]))continue;$tn=$x->query('.//*[contains(concat(" ",normalize-space(@class)," ")," c-title ")]',$a)->item(0);$title=news_text($tn?:$a);if(!$title)$title=$a->getAttribute('title');if(!$title){$im=$x->query('.//img',$a)->item(0);$title=$im?$im->getAttribute('alt'):'';}if(mb_strlen($title)<5)continue;$im=$x->query('.//img',$a)->item(0);$thumb=$im?news_image_url($im->getAttribute('src')?:$im->getAttribute('data-src')):'';$container=$x->query('ancestor::article[1]',$a)->item(0)?:$a;$date=news_text($x->query('.//time/@datetime | .//*[contains(concat(" ",normalize-space(@class)," ")," c-date ")]',$container)->item(0));if(!$date){$parent=$a->parentNode;$date=news_text($x->query('.//time/@datetime | .//time',$parent)->item(0));}if(!$thumb){$thumbNode=$x->query('.//a[@style]',$container)->item(0);if($thumbNode&&preg_match('~url\\(([^)]+)\\)~',$thumbNode->getAttribute('style'),$tm)){$tu=trim($tm[1],"\"' ");if(strpos($tu,'/i/')===0)$tu='https://prtimes.jp'.$tu;$thumb=news_image_url($tu);}}$store=news_sanrio_store($u);$rows[$u]=['url'=>$u,'title'=>mb_substr($title,0,160),'source'=>$store?:(strpos($u,'prtimes.jp')!==false?'PR TIMES':'サンリオ公式'),'image'=>$thumb,'date'=>$date];if($store)$rows[$u]['publisher']='サンリオ公式';if(news_is_aeon_release($u,$title)){$rows[$u]['source']='イオンファンタジー';$rows[$u]['publisher']='PR TIMES';}if(news_is_namco_release($u,$title)){$rows[$u]['source']='ナムコ限定プライズ';$rows[$u]['publisher']='PR TIMES';}if(news_is_pal_release($u,$title)){$rows[$u]['source']='PAL CLOSET';$rows[$u]['publisher']='PR TIMES';}if(count($rows)>=30)break;}
+ $x=news_doc($html);$rows=[];foreach($x->query('//a[@href]')as $a){$u=$a->getAttribute('href');if(strpos($u,'/news/')===0)$u='https://www.sanrio.co.jp'.$u;if(strpos($u,'/main/html/rd/p/')===0)$u='https://prtimes.jp'.$u;$u=news_url($u);if(!$u||isset($rows[$u]))continue;$tn=$x->query('.//*[contains(concat(" ",normalize-space(@class)," ")," c-title ")]',$a)->item(0);$title=news_text($tn?:$a);if(!$title)$title=$a->getAttribute('title');if(!$title){$im=$x->query('.//img',$a)->item(0);$title=$im?$im->getAttribute('alt'):'';}if(mb_strlen($title)<5)continue;$im=$x->query('.//img',$a)->item(0);$thumb=$im?news_image_url($im->getAttribute('src')?:$im->getAttribute('data-src')):'';$container=$x->query('ancestor::article[1]',$a)->item(0)?:$a;$date=news_text($x->query('.//time/@datetime | .//*[contains(concat(" ",normalize-space(@class)," ")," c-date ")]',$container)->item(0));if(!$date){$parent=$a->parentNode;$date=news_text($x->query('.//time/@datetime | .//time',$parent)->item(0));}if(!$thumb){$thumbNode=$x->query('.//a[@style]',$container)->item(0);if($thumbNode&&preg_match('~url\\(([^)]+)\\)~',$thumbNode->getAttribute('style'),$tm)){$tu=trim($tm[1],"\"' ");if(strpos($tu,'/i/')===0)$tu='https://prtimes.jp'.$tu;$thumb=news_image_url($tu);}}$store=news_sanrio_store($u);$rows[$u]=['url'=>$u,'title'=>mb_substr($title,0,160),'source'=>$store?:(strpos($u,'prtimes.jp')!==false?'PR TIMES':'サンリオ公式'),'image'=>$thumb,'date'=>$date];if($store)$rows[$u]['publisher']='サンリオ公式';if(news_is_aeon_release($u,$title)){$rows[$u]['source']='イオンファンタジー';$rows[$u]['publisher']='PR TIMES';}if(news_is_namco_release($u,$title)){$rows[$u]['source']='ナムコ限定プライズ';$rows[$u]['publisher']='PR TIMES';}if(news_is_pal_release($u,$title)){$rows[$u]['source']='PAL CLOSET';$rows[$u]['publisher']='PR TIMES';}if(news_is_qbb_release($u,$title)){$rows[$u]['source']='QBB';$rows[$u]['publisher']='PR TIMES';}if(count($rows)>=30)break;}
  return array_values($rows);
 }
 function news_merge_feeds(array $lists,int $now):array{
@@ -1053,7 +1065,7 @@ function news_select_source_feeds(array $feeds,string $source):array{
  return array_values(array_filter($feeds,static fn($feed)=>in_array(news_feed_source($feed),$required,true)));
 }
 function news_list(string $onlySource=''):array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v37-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v38-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $crux=$onlySource===''?news_crux_snapshot(time()):null;
  $feeds=news_feeds($crux!==null);
  if($onlySource!==''){
@@ -1061,7 +1073,7 @@ function news_list(string $onlySource=''):array{
   if(!$feeds)throw new InvalidArgumentException('指定の情報元を確認できませんでした。');
   $feeds=array_map(static fn($feed)=>$feed+['force'=>true],$feeds);
  }
- $bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies,$onlySource);$lists=[$retail['official_shop']??[],$retail['aeonfantasy']??[],$retail['namco']??[],$retail['pal']??[]];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
+ $bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies,$onlySource);$lists=[$retail['official_shop']??[],$retail['aeonfantasy']??[],$retail['namco']??[],$retail['pal']??[],$retail['qbb']??[]];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
  if($crux!==null){
   $lists[]=$crux['items'];$attempts['クラックス']=['ok'=>1,'failed'=>0];
  }
@@ -1082,6 +1094,7 @@ function news_list(string $onlySource=''):array{
   }
   elseif($feed['kind']==='aeonfantasy')news_company_release_candidates($bodies[$i],time(),'news_is_aeon_release');
   elseif($feed['kind']==='namco')news_company_release_candidates($bodies[$i],time(),'news_is_namco_release');
+  elseif($feed['kind']==='qbb')news_company_release_candidates($bodies[$i],time(),'news_is_qbb_release');
   elseif($feed['kind']==='pal_press'){
    news_company_release_candidates($bodies[$i],time(),'news_is_pal_release');
   }
