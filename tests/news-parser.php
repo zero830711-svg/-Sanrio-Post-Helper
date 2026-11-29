@@ -346,3 +346,8 @@ $taito=news_taito_rows($taitoFixture);
 check(count($taito)===1&&$taito[0]['prize']&&$taito[0]['schedule']==='12月3日登場！');
 $harmony=news_parse('<h2 class="news-title">35周年グッズ発売日</h2><p class="news-list-date">2026/11/13</p><div class="news-detail-content">11月17日10：00より発売予定です。</div>','https://shop.harmonyland.jp/view/news/20261113111821');
 check($harmony['date']==='2026-11-13'&&$harmony['schedule']==='11月17日10：00より発売予定');
+
+$threeCoinsUrl='https://www.palcloset.jp/display/article/detail/?acd=2611293co_002';
+$threeCoinsImage='https://contents.palcloset.jp/static/images/article/2611293co_002_01.webp';
+$threeCoins=news_parse('<section id="news_detail_l"><div class="detail_title"><p class="title_days">2026.11.27 <span>NEW</span></p><h2>ハローキティ 12月5日発売</h2></div><img src="'.$threeCoinsImage.'"></section>',$threeCoinsUrl);
+check($threeCoins['date']==='2026-11-27'&&$threeCoins['schedule']==='12月5日発売'&&$threeCoins['images']===[$threeCoinsImage]);

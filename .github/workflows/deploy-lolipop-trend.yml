@@ -247,7 +247,7 @@ jobs:
             curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>45,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$config["sync_key"]]]);
             $body=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);
             $data=json_decode((string)$body,true);
-            if($code!==200||empty($data["ok"]))throw new RuntimeException("Deployed news API HTTP $code");
+            if($code!==200||empty($data["ok"]))throw new RuntimeException("Deployed news API HTTP $code ".($data["error"]??""));
             return $data;
           };
           $list=$request(["action"=>"list"]);
@@ -265,12 +265,19 @@ jobs:
             "3COINS"=>"https://www.palcloset.jp/shared/pc_pal/event/3coins/2026/hellokitty/",
             "ヴィレッジヴァンガード"=>"https://www.village-v.co.jp/online/029784/",
           ];
+          $failed=false;
           foreach($samples as $source=>$url){
-            $item=$request(["action"=>"detail","url"=>$url])["item"];
-            $photos=count($item["images"]??[]);
-            echo "$source archived example: $photos photos\n";
-            if(!$photos)exit(1);
+            try{
+              $item=$request(["action"=>"detail","url"=>$url])["item"];
+              $photos=count($item["images"]??[]);
+              echo "$source archived example: $photos photos\n";
+              if(!$photos)$failed=true;
+            }catch(RuntimeException $e){
+              echo "$source archived example: ".$e->getMessage()."\n";
+              $failed=true;
+            }
           }
+          if($failed)exit(1);
           ' "$retail_tmp/config.php" クラックス 3COINS ヴィレッジヴァンガード
 
       - name: Verify live Skater JAN match and product photo

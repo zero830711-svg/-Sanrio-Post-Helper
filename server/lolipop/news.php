@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-const NEWS_DETAIL_CACHE_PREFIX='sph-news-v16-';
+const NEWS_DETAIL_CACHE_PREFIX='sph-news-v17-';
 require_once __DIR__.'/news-extra.php';
 require_once __DIR__.'/news-bandai.php';
 require_once __DIR__.'/news-gashapon.php';
@@ -98,7 +98,14 @@ function news_image_url(string $u): string {
 }
 function news_fetch(string $u,int $limit=2000000):string {
  $c=curl_init($u);$body='';curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>true,CURLOPT_MAXREDIRS=>4,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>20,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_USERAGENT=>'SanrioPostHelper News/1.0',CURLOPT_WRITEFUNCTION=>static function($c,$chunk)use(&$body,$limit){if(strlen($body)+strlen($chunk)>$limit)return 0;$body.=$chunk;return strlen($chunk);}]);
+ news_crux_request_options($c,$u);
  $ok=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);if($ok===false||$status!==200)throw new RuntimeException('ニュースを取得できませんでした。時間をおいて再試行してください。');return $body;
+}
+function news_crux_request_options($curl,string $url):void{
+ if(parse_url($url,PHP_URL_HOST)!=='crux.jp')return;
+ curl_setopt_array($curl,[CURLOPT_IPRESOLVE=>CURL_IPRESOLVE_V4,CURLOPT_ENCODING=>'',
+  CURLOPT_USERAGENT=>'Mozilla/5.0 (compatible; SanrioPostHelper/1.0)',
+  CURLOPT_HTTPHEADER=>['Accept: application/json, text/html;q=0.9, */*;q=0.8','Accept-Language: ja']]);
 }
 function news_doc(string $s):DOMXPath{$d=new DOMDocument();libxml_use_internal_errors(true);$d->loadHTML('<?xml encoding="UTF-8">'.str_replace("\0",'',$s),LIBXML_NONET);libxml_clear_errors();return new DOMXPath($d);}
 function news_text(?DOMNode $n):string{return trim(preg_replace('/\s+/u',' ',$n?$n->textContent:'')??'');}
@@ -383,7 +390,7 @@ function news_retail_sources():array{
  return [
   'crux'=>['name'=>'クラックス','feed'=>'https://crux.jp/wp-json/wp/v2/posts'.$cruxQuery],
   'crux_character'=>['name'=>'クラックス','feed'=>'https://crux.jp/wp-json/wp/v2/character'.$cruxQuery],
-  'threecoins'=>['name'=>'3COINS','feed'=>'https://www.palcloset.jp/3coins/'],
+  'threecoins'=>['name'=>'3COINS','feed'=>'https://www.palcloset.jp/display/article/list/?b=3coins'],
   'village'=>['name'=>'ヴィレッジヴァンガード','feed'=>'https://www.village-v.co.jp/common/js/topics.json'],
   'harmony_announcement'=>['name'=>'ハーモニーランド','feed'=>'https://shop.harmonyland.jp/'],
   'lawson'=>['name'=>'ローソン','feed'=>'https://www.lawson.co.jp/lab/entertainment/'],
@@ -502,7 +509,7 @@ function news_retail_detail(string $html,string $url):array{
  $kind=news_retail_kind($url);$x=news_doc($html);
  $scope=match($kind){
   'crux'=>'(//*[@class="p-character-content"] | //*[@class="post_body"])',
-  'threecoins'=>'(//main | //*[@id="main"] | //*[@id="articleDetail"] | //article)',
+  'threecoins'=>str_contains($url,'?acd=')?'//*[@id="news_detail_l"]':'//main',
   'village'=>'//*[@id="articleMain"]//*[@class="articleBody"]',
   'harmony_announcement'=>'//*[@class="news-detail-content"]',
   'lawson'=>'//*[@class="blockTemplateArea"]',
@@ -511,7 +518,7 @@ function news_retail_detail(string $html,string $url):array{
  };
  $titleScope=match($kind){
   'crux'=>'(//main | //article)//h1 | //h1[@class="c-page-title"]',
-  'threecoins'=>'(//main | //*[@id="main"] | //*[@id="articleDetail"] | //article)//h1',
+  'threecoins'=>'//*[@id="news_detail_l"]//*[@class="detail_title"]/h2',
   'village'=>'//*[@id="articleMain"]//*[@class="titleArea"]//h3',
   'harmony_announcement'=>'//h2[@class="news-title"]',
   'lawson'=>'//h1[@class="article_title_top"]',
@@ -523,11 +530,11 @@ function news_retail_detail(string $html,string $url):array{
  if(!$title||($kind!=='harmony_announcement'&&!news_catalog_character($title)&&!preg_match('/キキ[＆&と]ララ|はぴだんぶい/u',$title)))throw new RuntimeException('公式ページの商品を確認できませんでした。');
  $body=news_text($x->query($scope)->item(0));
  $date=news_text($x->query('//*[@id="subhead"]//time | //*[@class="releaseDetailHeader"]//*[@class="date"] | //*[@class="news-list-date"] | //*[@id="articleMain"]//*[@class="dateTab"]/p')->item(0));
- if(in_array($kind,['crux','threecoins'],true)){
+ if($kind==='threecoins')$date=news_text($x->query('//*[@id="news_detail_l"]//*[@class="title_days"]/text()[normalize-space()][1]')->item(0));
+ if(in_array($kind,['crux','threecoins'],true)&&!$date){
   $date=news_text($x->query('//meta[@property="article:published_time"]/@content | '.$scope.'//time/@datetime')->item(0));
  }
  $date=preg_match('~^(20[0-9]{2})[.年/-]([0-9]{1,2})[.月/-]([0-9]{1,2})(?:日?$|[T ])~u',$date,$m)?sprintf('%04d-%02d-%02d',$m[1],$m[2],$m[3]):'';
- if(!$date&&$kind==='threecoins'&&preg_match('/[?&]acd=([0-9]{2})([0-9]{2})([0-9]{2})3co/i',$url,$m)&&checkdate((int)$m[2],(int)$m[3],2000+(int)$m[1]))$date='20'.$m[1].'-'.$m[2].'-'.$m[3];
  $schedule=news_retail_schedule($title.' '.$body);
  $facts=$schedule?[['kind'=>'schedule','text'=>$schedule]]:[];
  $images=[];
@@ -628,6 +635,7 @@ function news_fetch_feeds(array $feeds):array{
   $state=(object)['body'=>''];$c=curl_init($feed['url']);
   curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>true,CURLOPT_MAXREDIRS=>4,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>$village?20:10,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_USERAGENT=>'SanrioPostHelper News/1.0',CURLOPT_WRITEFUNCTION=>static function($c,$chunk)use($state,$limit){if(strlen($state->body)+strlen($chunk)>$limit)return 0;$state->body.=$chunk;return strlen($chunk);}]);
   if($village)curl_setopt($c,CURLOPT_ENCODING,'');
+  news_crux_request_options($c,$feed['url']);
   if(isset($feed['post']))curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$feed['post']]);
   curl_multi_add_handle($multi,$c);$requests[$i]=[$c,$state,$cache];
  }
@@ -671,7 +679,7 @@ function news_source_statuses(array $attempts,array $rows):array{
  $result=[];foreach($attempts as $source=>$counts){$count=count(array_filter($rows,static fn($row)=>($row['source']??'')===$source));$failed=(int)($counts['failed']??0);$ok=(int)($counts['ok']??0);$result[$source]=['state'=>$failed?($ok&&$count?'partial':'failed'):'ok','count'=>$count];}return $result;
 }
 function news_list():array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v30-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v31-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $feeds=news_feeds();$bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies);$lists=[];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
  foreach($feeds as $i=>$feed){$source=news_feed_source($feed);$attempts[$source]=$attempts[$source]??['ok'=>0,'failed'=>0];try{
   if($feed['kind']==='thankyou')$lists[]=news_thankyou_snapshot($bodies[$i],time());
