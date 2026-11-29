@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 function news_partner_sources():array{
- return [
+ $press=array_map(static fn($source)=>['name'=>$source['name'],'feed'=>'https://prtimes.jp/companyrdf.php?company_id='.$source['company']],news_brand_press_sources());
+ return $press+[
   'uniqlo'=>['name'=>'ユニクロUT'],
   'fleur'=>['name'=>'Maison de FLEUR','feed'=>'https://prtimes.jp/companyrdf.php?company_id=36659'],
   'taisho'=>['name'=>'大正製薬','feed'=>'https://www.taisho.co.jp/company/news/'.date('Y').'/'],
@@ -22,7 +23,10 @@ function news_partner_sources():array{
 
 function news_partner_request_options(CurlHandle $curl,string $url):void{
  $host=parse_url($url,PHP_URL_HOST);
- if(isset(news_partner_sources()[news_retail_kind($url)])||in_array($host,['image.parco.jp','contents.palcloset.jp','image.uniqlo.com','im.uniqlo.com','taisho.scene7.com'],true)
+ $companyFeed=$host==='prtimes.jp'&&preg_match('~^/companyrdf\.php\?company_id=(?:84518|2372|78611|151165)$~D',(string)parse_url($url,PHP_URL_PATH).'?'.(string)parse_url($url,PHP_URL_QUERY));
+ $companyPress=$host==='prtimes.jp'&&preg_match('~\.(?:000084518|000002372|000078611|000151165)\.html$~D',$url);
+ $companyImage=$host==='prcdn.freetls.fastly.net'&&preg_match('~^/release_image/(?:84518|2372|78611|151165)/~',(string)parse_url($url,PHP_URL_PATH));
+ if($companyFeed||$companyPress||$companyImage||isset(news_partner_sources()[news_retail_kind($url)])||in_array($host,['image.parco.jp','contents.palcloset.jp','image.uniqlo.com','im.uniqlo.com','taisho.scene7.com'],true)
   ||in_array($url,[news_partner_sources()['pal_press']['feed'],news_partner_sources()['pal']['feed'],news_partner_sources()['qbb']['feed'],news_partner_sources()['fleur']['feed']],true)||preg_match('~\.(?:000011430|000097662|000036659)\.html$~D',$url)
   ||($host==='prcdn.freetls.fastly.net'&&preg_match('~^/release_image/(?:97662|36659)/~',(string)parse_url($url,PHP_URL_PATH)))){
   curl_setopt_array($curl,[CURLOPT_CONNECTTIMEOUT=>12,CURLOPT_TIMEOUT=>15,CURLOPT_ENCODING=>'']);
@@ -365,5 +369,65 @@ function news_sanrio_ut_detail(array $item,DOMXPath $x):array{
   array_unshift($item['facts'],['kind'=>'schedule','text'=>$schedule]);
   break;
  }
+ return $item;
+}
+
+function news_brand_press_sources():array{
+ return [
+  'rainmakers'=>['name'=>'Rainmakers','company'=>84518],
+  'shufunotomo'=>['name'=>'主婦の友社','company'=>2372],
+  'branchout'=>['name'=>'ブランチ・アウト','company'=>78611],
+  'yokohamaporta'=>['name'=>'横浜ポルタ','company'=>151165],
+ ];
+}
+
+function news_brand_press_kind(string $url,string $title):string{
+ if(!news_catalog_character($title)||!preg_match('~^https://prtimes\.jp/main/html/rd/p/[0-9]+\.([0-9]+)\.html$~D',$url,$match))return '';
+ foreach(news_brand_press_sources() as $kind=>$source){
+  if((int)$match[1]!==$source['company'])continue;
+  if($kind==='yokohamaporta'&&!str_contains($title,'横浜ポルタ'))return '';
+  return $kind;
+ }
+ return '';
+}
+
+function news_brand_press_detail(array $item,DOMXPath $x,string $kind):array{
+ $item['source']=news_brand_press_sources()[$kind]['name'];
+ $item['publisher']='PR TIMES';
+ $schedule=[];
+ if($kind==='yokohamaporta'){
+  $item['timingKind']='event';
+  $body='//*[@id="press-release-body"]';
+  $intro=$item['paragraphs'][0]??'';
+  $range='((?:20[0-9]{2}年)?[0-9]{1,2}月[0-9]{1,2}日(?:[（(][月火水木金土日][）)])?)';
+  if(preg_match('/'.$range.'(?:から|[～〜])'.$range.'まで開催/u',$intro,$dates))$schedule[]='キャンペーン：'.$dates[1].'～'.$dates[2];
+  $heading=$x->query($body.'//*[self::h2 or self::h3 or self::h4][contains(., "POP-UP STORE")]')->item(0);
+  for($node=$heading?->nextSibling;$node;$node=$node->nextSibling){
+   if(in_array($node->nodeName,['h2','h3','h4'],true))break;
+   if($node->nodeName==='p'&&preg_match('/^'.$range.'\s*[～〜]\s*'.$range.'/u',news_text($node),$dates)){
+    $schedule[]='POP-UP STORE：'.$dates[1].'～'.$dates[2];break;
+   }
+  }
+ }elseif($kind==='shufunotomo'){
+  foreach($item['paragraphs'] as $line){
+   if(preg_match('/^発売日[：:]\s*(?:20[0-9]{2}年)?[0-9]{1,2}月[0-9]{1,2}日/u',$line)){$schedule[]=$line;break;}
+  }
+  $cover=$x->query('//*[@id="press-release-body"]//*[self::h2 or self::h3 or self::h4][contains(., "書誌情報")]/following::img[1]/@src')->item(0);
+  $coverUrl=$cover?news_image_url($cover->nodeValue):'';
+  if($coverUrl&&in_array($coverUrl,$item['images'],true))$item['images']=array_values(array_unique(array_merge([$coverUrl],$item['images'])));
+ }else{
+  foreach($item['paragraphs'] as $line){
+   if(!preg_match('~((?:20[0-9]{2}年)?[0-9]{1,2}(?:月|/)[0-9]{1,2}日?(?:[（(][月火水木金土日][）)])?(?:\s*[0-9]{1,2}[:：][0-9]{2})?)\s*(?:より|から)?\s*((?:数量限定で)?(?:順次)?(?:全国)?(?:発売|販売開始)(?:予定)?)~u',$line,$release))continue;
+   $schedule[]=$release[1].' '.$release[2];
+   if($kind==='rainmakers'&&preg_match('/([0-9]{1,2}[:：][0-9]{2})より[^。]*オンライン[^。]*販売を開始/u',$line,$online))$schedule[0].='（公式オンラインは同日'.$online[1].'から）';
+   break;
+  }
+ }
+ if($schedule){
+  $item['schedule']=implode("\n",$schedule);
+  $item['facts']=array_merge(array_map(static fn($line)=>['kind'=>'schedule','text'=>$line],$schedule),
+   array_values(array_filter($item['facts'],static fn($fact)=>$fact['kind']!=='schedule')));
+ }
+ $item['image']=$item['images'][0]??'';
  return $item;
 }

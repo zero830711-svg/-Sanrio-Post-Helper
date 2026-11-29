@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.11.29-3573";
+const APP_VERSION="2026.11.29-3574";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
