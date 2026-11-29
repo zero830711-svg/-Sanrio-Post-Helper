@@ -1024,7 +1024,7 @@ function lw_retailer_enriched(string $html,string $url,string $source): array {
 
 function lw_official_sources(): array {
     return lw_retailer_sources()+[
-        'nakajima'=>['name'=>'ナカジママーケット','list'=>'https://nakajima-market.com/view/news/list?page=1','detail'=>'~^https://nakajima-market\.com/view/news/[0-9]{14}$~D'],
+        'nakajima'=>['name'=>'ナカジママーケット','list'=>'https://nakajima-market.com/','detail'=>'~^https://nakajima-market\.com/view/(?:news/[0-9]{14}|item/[0-9]{12})$~D'],
         'takarajima'=>['name'=>'宝島チャンネル','list'=>'https://store.tkj.jp/shop/shopbrand.html?search=%E3%82%B5%E3%83%B3%E3%83%AA%E3%82%AA','detail'=>'~^https://store\.tkj\.jp/shopdetail/[0-9]{12}/$~D'],
     ];
 }
@@ -1059,15 +1059,15 @@ function lw_official_list(string $html,string $source): array {
     if(isset(lw_retailer_sources()[$source]))return lw_retailer_list($html,$source);
     $x=lw_doc($html);$items=[];
     if($source==='nakajima'){
-        $links=$x->query('//dl[@class="information-list"]/dd/a');
+        $links=$x->query('//div[contains(concat(" ",normalize-space(@class)," ")," new-product-wrap ")]//a[@class="product-image-link"]');
         foreach($links as $link){
-            $title=lw_text($link);
-            if(!preg_match('/サンリオ|キティ|クロミ|マイメロ|シナモ|ポムポムプリン|ポチャッコ|ハンギョドン|タキシードサム|けろけろけろっぴ|こぎみゅん|バッドばつ丸|ぐでたま|マシュマロみたいなふわふわにゃんこ/u',$title))continue;
-            if(!preg_match('/新商品|新登場|発売|予約|再販|再入荷/u',$title)||preg_match('/終了|延期|中止/u',$title))continue;
-            $url='https://nakajima-market.com'.$link->getAttribute('href');
-            $date=str_replace('/','-',lw_text($x->query('../../dt',$link)->item(0)));
-            if(lw_official_source($url)!==$source||!preg_match('/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/D',$date))continue;
-            $items[$url]=lw_official_item($source,$url,$title,$date);
+            $url=lw_retailer_url('https://nakajima-market.com/',$link->getAttribute('href'));
+            if(!preg_match('~^https://nakajima-market\.com/view/item/[0-9]{12}$~D',$url))continue;
+            $title=lw_text($x->query('../a[@class="product-name-link"]//span[@class="product-caption"]',$link)->item(0));
+            if(!preg_match('/サンリオ|キティ|クロミ|マイメロ|シナモ|ポムポムプリン|ポチャッコ|ハンギョドン|タキシードサム|けろけろけろっぴ|けろっぴ|こぎみゅん|バッドばつ丸|ばつ丸|ぐでたま|ウサハナ|はぴだんぶい|あひるのペックル|リトルツインスターズ|キキララ|マシュマロみたいなふわふわにゃんこ/u',$title))continue;
+            $photo=$x->query('.//img[@src]',$link)->item(0);
+            $image=lw_official_image($photo?->getAttribute('src')??'');
+            if($image)$items[$url]=lw_official_item($source,$url,$title,'',$image);
         }
     } else {
         $links=$x->query('//*[@id="r_searchList"]//p[@class="name"]/a');
@@ -1086,6 +1086,20 @@ function lw_official_detail(string $html,string $url,string $source): array {
     if(isset(lw_epoch_announcements()[$url]))return lw_epoch_announcement($html,$url);
     if(isset(lw_retailer_sources()[$source]))return lw_retailer_enriched($html,$url,$source);
     $x=lw_doc($html);
+    if($source==='nakajima'&&str_contains($url,'/view/item/')){
+        $title=lw_text($x->query('//div[@class="detail-right"]//h2[@class="product-name"]')->item(0));
+        if(!$title)throw new RuntimeException('公式の商品名を確認できませんでした。');
+        $images=[];
+        foreach($x->query('//figure[@class="detail-image"]//img[@src]') as $photo){
+            $image=lw_official_image($photo->getAttribute('src'));
+            if($image)$images[$image]=true;
+        }
+        $item=lw_official_item($source,$url,$title,'',array_key_first($images)??'');
+        $checked=gmdate('c');
+        $item['productInfo']=['images'=>array_slice(array_keys($images),0,12),'checkedAt'=>$checked];
+        $item['manufacturerInfo']=['url'=>$url,'facts'=>['商品名'=>$title],'text'=>$title,'checkedAt'=>$checked];
+        return $item;
+    }
     $title=lw_meta($x,'property','og:title');
     if($title==='')throw new RuntimeException('公式の商品情報を確認できませんでした。');
     $title=preg_replace('/-宝島チャンネル$/u','',$title);
