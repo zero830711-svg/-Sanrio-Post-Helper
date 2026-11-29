@@ -703,6 +703,7 @@ function lw_retailer_sources(): array {
         'epoch'=>['name'=>'エポック社','list'=>'https://epoch.jp/ty/whip/catalog.php','detail'=>'~^https://epoch\.jp/ty/whip/item/w[0-9]{2,4}\.php$~D'],
         'sunstar'=>['name'=>'サンスター文具','list'=>'https://shop.sun-star-st.jp/c/character/sanrio?sort=latest','detail'=>'~^https://shop\.sun-star-st\.jp/c/character/sanrio(?:/[a-z0-9_-]+){0,3}/s[0-9]{5,9}(?:-[a-z0-9]+)?$~Di'],
         'kawada'=>['name'=>'カワダ','detail'=>'~^https://kawadabase\.com/shop/products/4972825[0-9]{6}$~D'],
+        'hashy'=>['name'=>'ハシートップイン','list'=>'https://www.hashy-topin.com/list.php?c_id=12','detail'=>'~^https://www\.hashy-topin\.com/product\.php\?id=[1-9][0-9]{0,5}$~D'],
         'gakken'=>['name'=>'学研ステイフル','list'=>'https://www.gakkensf.co.jp/product/a11457/','detail'=>'~^https://www\.gakkensf\.co\.jp/product/[a-z]?[0-9]{5}/$~D'],
         'bandai_toys'=>['name'=>'バンダイ（玩具・コスメ）','list'=>'https://toy.bandai.co.jp/ja/series/sanrio/item/','detail'=>'~^https://toy\.bandai\.co\.jp/ja/series/sanrio/item/01_[0-9]{1,8}/$~D'],
         'beverly'=>['name'=>'ビバリー','list'=>'https://be-en.co.jp/collections/sanrio-characters','detail'=>'~^https://be-en\.co\.jp/products/[a-z0-9][a-z0-9_-]{1,80}$~D'],
@@ -742,6 +743,7 @@ function lw_retailer_list(string $html,string $source,bool $mallFallback=false,i
         'shobido'=>'//*[contains(concat(" ",normalize-space(@class)," ")," fs-c-productListItem__productName ")]/a[@href]',
         'sunstar'=>'//*[contains(concat(" ",normalize-space(@class)," ")," fs-c-productListItem__productName ")]/a[@href]',
         'epoch'=>'//div[@class="item_box"]/div[@class="itemname"]/a[starts-with(@href,"item/w")]',
+        'hashy'=>'//li[contains(@class,"__item--")]/a[h2[@class="__title"]][.//img]',
         'bandai_toys'=>'//ul[contains(@class,"productLists")]/li/a[.//img]',
         'beverly'=>'//*[@id="product-grid"]//a[starts-with(@href,"/products/")][.//img]',
     ];
@@ -777,6 +779,7 @@ function lw_retailer_list(string $html,string $source,bool $mallFallback=false,i
             $thumbnail=lw_official_image(lw_retailer_url($base,$raw));if($thumbnail)break;
         }
         $title=$source==='rement'?lw_text($x->query('./p[@class="name"]',$a)->item(0)):($shopList||$source==='epoch'?lw_text($a):$name);
+        if($source==='hashy')$title=lw_text($x->query('./h2[@class="__title"]',$a)->item(0));
         if($title===''||!$thumbnail)continue;
         if($source==='takara'&&!preg_match('/サンリオ|さんりお|キティ|クロミ|マイメロ|シナモ|ポムポムプリン|ポチャッコ|ハンギョドン|タキシードサム|ウサハナ|はなまるおばけ|シュガーバニーズ|けろけろけろっぴ|ぐでたま|リトルツインスターズ/u',$title))continue;
         $item=lw_official_item($source,$url,$title,'',$thumbnail);
@@ -808,6 +811,7 @@ function lw_retailer_detail(string $html,string $url,string $source): array {
     if($source==='sunstar')$title=preg_replace('/\s*\|\s*サンスター文具公式オンラインストア$/u','',$title);
     if($source==='rement')$title=lw_text($x->query('//h4')->item(0));
     if($source==='shobido')$title=lw_meta($x,'property','og:description')?preg_split('/。/u',lw_meta($x,'property','og:description'),2)[0]:$title;
+    if($source==='hashy')$title=lw_text($x->query('//section[@class="__information"]//img[@alt]/@alt')->item(0));
     if($source==='gakken')$title=lw_text($x->query('//h1[@class="c-article__title"]')->item(0));
     if($source==='bandai_toys')$title=lw_text($x->query('//div[@class="item_title"]/p')->item(0));
     if(!$title)throw new RuntimeException('公式の商品名を確認できませんでした。');
@@ -837,8 +841,8 @@ function lw_retailer_detail(string $html,string $url,string $source): array {
         }
         $thumbnail=$images[0]??'';
     }
-    if(in_array($source,['gakken','bandai_toys'],true)){
-        $scope=$source==='gakken'?'//div[@class="gallery__for"]':'//ul[contains(@class,"main_itemImgGallery")]';
+    if(in_array($source,['gakken','bandai_toys','hashy'],true)){
+        $scope=$source==='gakken'?'//div[@class="gallery__for"]':($source==='hashy'?'//section[@class="__information"]//div[@class="__photo"]':'//ul[contains(@class,"main_itemImgGallery")]');
         foreach($x->query($scope.'//img[@src]') as $node){
             $raw=$node->getAttribute('src');
             if($image=lw_official_image($raw))$images[]=$image;
@@ -846,6 +850,19 @@ function lw_retailer_detail(string $html,string $url,string $source): array {
         $thumbnail=$images[0]??'';
     }
     $facts=['商品名'=>$title];$ids=[];
+    if($source==='hashy'){
+        $scope='//dl[@class="__jan"]/dd';
+        foreach($x->query($scope) as $value){
+            $code=lw_text($value);
+            if(preg_match('/^[0-9]{13}$/D',$code))$ids[]=$code;
+        }
+        $models=[];
+        foreach($x->query('//dl[@class="__no"]/dd') as $value){
+            $model=lw_text($value);
+            if($model!=='')$models[$model]=true;
+        }
+        if(count($models)===1)$facts['型番']=array_key_first($models);
+    }
     if($source==='gakken'){
         $facts['型番']=strtoupper(basename($url));
         if($facts['型番']==='A11457'&&str_contains($title,'マイメロ＆クロミのキラキラセット'))$ids[]='4905426716909';
@@ -949,7 +966,7 @@ function lw_retailer_enriched(string $html,string $url,string $source): array {
     $item=lw_retailer_detail($html,$url,$source);$jan=$item['jan'];
     if(!$jan)return $item;
     $settings=lw_settings();
-    $shop=['takara'=>'','smallplanet'=>'sp-rendez-vous','rement'=>'','shobido'=>'cocobeaumo','epoch'=>'','sunstar'=>'','kawada'=>'','beverly'=>'','gakken'=>'','bandai_toys'=>''][$source];
+    $shop=['takara'=>'','smallplanet'=>'sp-rendez-vous','rement'=>'','shobido'=>'cocobeaumo','epoch'=>'','sunstar'=>'','kawada'=>'','beverly'=>'','gakken'=>'','bandai_toys'=>'','hashy'=>''][$source];
     $item['retailerStatus']='同じJANの商品リンクを確認できませんでした。検索から確認できます。';
     if($settings){
         try{
@@ -986,6 +1003,7 @@ function lw_official_source(string $url): string {
     return '';
 }
 function lw_official_image(string $url): string {
+    if(preg_match('~^https://files\.bcart\.jp/hashy-topin/uploads/shop/product/[a-z0-9_-]+/[a-z0-9_.-]+\.(?:jpe?g|png|webp)$~Di',$url))return $url;
     if(preg_match('~^https://(?:assets-toy\.bandai\.co\.jp/toy/ja/product/20[0-9]{2}/[0-9]{2}/[a-z0-9]+/[a-z0-9_-]+|bandai-a\.akamaihd\.net/bc/img/model/xl/[0-9]+_[0-9]+)\.(?:jpe?g|png|webp)$~Di',$url))return $url;
     if(str_starts_with($url,'https://www.gakkensf.co.jp/wps/wp-content/uploads/')){
         $url=preg_replace_callback('~[^\x21-\x7E]+~u',static fn(array $m):string=>rawurlencode($m[0]),$url)??'';
