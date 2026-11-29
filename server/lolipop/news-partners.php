@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function news_partner_sources():array{
  return [
-  'uniqlo'=>['name'=>'ユニクロUT','feed'=>'https://www.uniqlo.com/jp/ja/special-feature/ut/lineup'],
+  'uniqlo'=>['name'=>'ユニクロUT'],
   'fleur'=>['name'=>'Maison de FLEUR','feed'=>'https://prtimes.jp/companyrdf.php?company_id=36659'],
   'taisho'=>['name'=>'大正製薬','feed'=>'https://www.taisho.co.jp/company/news/'.date('Y').'/'],
   'kthings'=>['name'=>'むにゅぐるみパティオ','feed'=>'https://kthings.jp/news-cat/new-product/'],
@@ -191,7 +191,7 @@ function news_partner_detail(string $html,string $url,string $kind):array{
  $facts=array_merge(array_map(static fn($line)=>['kind'=>'schedule','text'=>$line],explode("\n",$schedule)),$facts);
  return ['url'=>$url,'source'=>news_partner_sources()[$kind]['name'],'title'=>$title,'date'=>$date,'schedule'=>$schedule,
   'timingKind'=>$timingKind,'tipsOnly'=>!in_array($kind,['animate','parco'],true),'facts'=>$facts,
-  'paragraphs'=>array_values(array_unique(array_merge(array_column($facts,'text'),$lines))),'image'=>$images[0]??'','images'=>$images]+($kind==='uniqlo'?['releaseDays'=>array_column($releases,'day')]:[]);
+  'paragraphs'=>array_values(array_unique(array_merge(array_column($facts,'text'),$lines))),'image'=>$images[0]??'','images'=>$images];
 }
 
 function news_furuta_rows(string $json,int $now):array{
@@ -306,20 +306,6 @@ function news_qbb_detail(array $item):array{
  return $item;
 }
 
-function news_uniqlo_candidates(string $html):array{
- $x=news_doc($html);$rows=[];
- foreach($x->query('//a[(starts-with(@data-label,"Lineup_comingsoon_") or starts-with(@data-label,"Lineup_new_")) and contains(@data-label,"_SeeMore_")]') as $link){
-  $url=news_url($link->getAttribute('href'));
-  $label=news_text($link->parentNode);
-  if(!$url||news_retail_kind($url)!=='uniqlo'||!news_catalog_character($label))continue;
-  $day=preg_match('/([0-9]{1,2})月([0-9]{1,2})日[（(][月火水木金土日][）)]販売予定/u',$label,$match)
-   ?sprintf('%02d-%02d',$match[1],$match[2]):'';
-  if($day!==''||!isset($rows[$url]))$rows[$url]=$day;
- }
- uasort($rows,static fn($a,$b)=>($b!=='')<=>($a!==''));
- return array_slice($rows,0,6,true);
-}
-
 function news_uniqlo_releases(array $lines,int $now):array{
  $since=$now-90*86400;$until=$now+120*86400;$rows=[];
  foreach($lines as $line){
@@ -362,17 +348,22 @@ function news_fleur_detail(array $item):array{
  return $item;
 }
 
-function news_uniqlo_matches_list_day(array $item,string $listedDay):bool{
- if($listedDay==='')return true;
- $days=array_map(static fn($day)=>substr($day,5),$item['releaseDays']??[]);
- return in_array($listedDay,$days,true);
+function news_is_sanrio_ut_announcement(string $url,string $title):bool{
+ return preg_match('~^https://www\.sanrio\.co\.jp/news/goods/(?:mx-)?uniqlo(?:-[a-z0-9]+)+/$~iD',$url)===1
+  &&preg_match('/ユニクロ|UNIQLO/iu',$title)===1;
 }
 
-function news_uniqlo_snapshot(int $now):?array{
- $path=__DIR__.'/.uniqlo-news-feed.json';
- if(!is_file($path)||filesize($path)>250000)return null;
- $data=json_decode((string)file_get_contents($path),true);
- $checkedAt=$data['checkedAt']??null;
- if(!is_int($checkedAt)||$checkedAt<$now-86400||$checkedAt>$now+60||!is_array($data['details']??null))return null;
- return $data['details'];
+function news_sanrio_ut_detail(array $item,DOMXPath $x):array{
+ $item['source']='ユニクロUT';
+ $item['publisher']='サンリオ公式';
+ $item['image']=$item['images'][0]??'';
+ foreach($x->query('//span[contains(@class,"c-label") and contains(.,"発売日")]') as $label){
+  $schedule=news_text($label);
+  if(!preg_match('/発売日[：:]\s*(?:20[0-9]{2}年)?[0-9]{1,2}月[0-9]{1,2}日/u',$schedule))continue;
+  $item['schedule']=$schedule;
+  $item['facts']=array_values(array_filter($item['facts'],static fn($fact)=>$fact['kind']!=='schedule'));
+  array_unshift($item['facts'],['kind'=>'schedule','text'=>$schedule]);
+  break;
+ }
+ return $item;
 }
