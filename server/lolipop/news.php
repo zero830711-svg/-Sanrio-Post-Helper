@@ -79,6 +79,7 @@ function news_image_url(string $u): string {
    }
   }
   $retailPaths=[
+   'www.tokyo-skytree.jp'=>'~^/datas/cache/images/20[0-9]{2}/[0-9]{2}/[0-9]{2}/[a-z0-9_]+\.(?:png|jpe?g|webp)$~iD',
    'www.cando-web.co.jp'=>'~^/special/[a-z0-9_-]+\.(?:jpe?g|png|webp)$~iD',
    'heart-ltd.jp'=>'~^/wp-content/uploads/20[0-9]{2}/[0-9]{2}/[a-z0-9_.-]+\.(?:jpe?g|png|webp)$~iD',
    'www.animate.co.jp'=>'~^/assets/uploads/20[0-9]{2}/[0-9]{2}/[a-z0-9_.-]+\.(?:jpe?g|png|webp)$~iD',
@@ -155,6 +156,8 @@ function news_retail_detail_endpoint(string $url):string{
 }
 function news_parse(string $html,string $u):array{
  $partner=news_retail_kind($u);
+ if($partner==='kumon')return news_kumon_detail($html,$u);
+ if($partner==='skytree')return news_skytree_detail($html,$u);
  if(isset(news_partner_sources()[$partner])&&$partner!=='furuta')return news_partner_detail($html,$u,$partner);
  if(news_retail_kind($u)==='dreams')return news_dreams_detail($html,$u);
  if(news_retail_kind($u)==='treevillage')return news_tree_detail($html,$u);
@@ -717,6 +720,7 @@ function news_retail_kind(string $url):string{
  if(preg_match('~^https://www\.palcloset\.jp/(?:display/article/detail/\?acd=[0-9]{6}3co[a-z0-9_-]*$|shared/pc_pal/event/3coins/)~i',$url))return 'threecoins';
  if(str_starts_with($url,'https://www.palcloset.jp/display/article/detail/?acd='))return 'pal';
  return match(parse_url($url,PHP_URL_HOST)){
+  'shop.kumonshuppan.com'=>'kumon','www.tokyo-skytree.jp'=>'skytree',
   'www.uniqlo.com'=>'uniqlo','www.taisho.co.jp'=>'taisho',
   'kthings.jp'=>'kthings','www.cando-web.co.jp'=>'cando',
   'heart-ltd.jp'=>'heart','furuta.co.jp'=>'furuta','www.animate.co.jp'=>'animate','www.movic.jp'=>'movic','shinsaibashi.parco.jp'=>'parco',
@@ -725,7 +729,7 @@ function news_retail_kind(string $url):string{
  };
 }
 function news_retail_candidates(string $html,string $kind):array{
- $source=news_retail_sources()[$kind];$x=news_doc($html);$urls=[];
+ $source=news_retail_sources()[$kind];$x=news_doc($html);$urls=[];$events=[];
  foreach($x->query('//a[@href]') as $link){
   $href=$link->getAttribute('href');
   if(str_starts_with($href,'/')&&!str_starts_with($href,'//'))$href='https://'.parse_url($source['feed'],PHP_URL_HOST).$href;
@@ -737,6 +741,11 @@ function news_retail_candidates(string $html,string $kind):array{
   if(in_array($kind,['marimo','dreams'],true)&&!news_kiddyland_character($label))continue;
   if($kind==='treevillage'&&!news_tree_character($label))continue;
   if(!in_array($kind,['harmony_announcement','marimo','dreams','treevillage'],true)&&!news_catalog_character($label)&&!preg_match('/キキ[＆&と]ララ|はぴだんぶい/u',$label)&&!($kind==='seveneleven'&&preg_match('~/cmp/(?:snr[0-9]|sanrio)~i',$url)))continue;
+  if($kind==='skytree'&&preg_match('/「([^」]+)」/u',$label,$headline)){
+   $event=trim(preg_replace('/\s*in\s+TOKYO SKYTREE.*$/iu','',$headline[1]));
+   if(isset($events[$event]))continue;
+   $events[$event]=true;
+  }
   $urls[$url]=news_catalog_thumbnail($x,$link,$url);
   if(count($urls)>=6)break;
  }
@@ -830,6 +839,8 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
    try{$qbbDates+=news_company_release_candidates($bodies[$i],$now,'news_is_qbb_release');}catch(RuntimeException $e){}
   }elseif($kind==='pal_press'){
    try{$palDates+=news_company_release_candidates($bodies[$i],$now,'news_is_pal_release');}catch(RuntimeException $e){}
+  }elseif($kind==='kumon'){
+   $candidates+=news_kumon_candidates($bodies[$i]);
   }elseif($kind==='ensky'){
    try{$candidates+=news_ensky_candidates($bodies[$i]);}catch(RuntimeException $e){}
   }elseif(in_array($kind,['kiddyland','kiddyland_more'],true)){
@@ -879,7 +890,7 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
    $item['image']=$item['images'][0]??'';
   }
   if($kind==='crux')$item['date']=$cruxDates[$url]??$item['date'];
-  if(in_array($kind,['crux','threecoins','kiddyland','marimo','dreams','pal','kthings','taisho'],true)&&!news_recent_retail_date($item['date'],$now))continue;
+  if(in_array($kind,['crux','threecoins','kiddyland','marimo','dreams','pal','kthings','taisho','skytree'],true)&&!news_recent_retail_date($item['date'],$now))continue;
   if(!$item['image'])$item['image']=$candidates[$url];
   if(isset(news_partner_sources()[$kind])&&!$item['image'])continue;
   unset($item['images']);
@@ -1084,7 +1095,7 @@ function news_select_source_feeds(array $feeds,string $source):array{
  return array_values(array_filter($feeds,static fn($feed)=>in_array(news_feed_source($feed),$required,true)));
 }
 function news_list(string $onlySource=''):array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v43-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v44-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $crux=$onlySource===''?news_crux_snapshot(time()):null;
  $feeds=news_feeds($crux!==null);
  if($onlySource!==''){

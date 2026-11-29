@@ -238,7 +238,7 @@ jobs:
           PYVERIFY
 
       - name: Verify retail news on the deployed API
-        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]') || contains(github.event.head_commit.message, '[verify-news-ui]') || contains(github.event.head_commit.message, '[verify-partner-news]') || contains(github.event.head_commit.message, '[verify-patio-cando-qbb]') || contains(github.event.head_commit.message, '[verify-ut-fleur-taisho]') || contains(github.event.head_commit.message, '[verify-four-brand-news]')
+        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]') || contains(github.event.head_commit.message, '[verify-news-ui]') || contains(github.event.head_commit.message, '[verify-partner-news]') || contains(github.event.head_commit.message, '[verify-patio-cando-qbb]') || contains(github.event.head_commit.message, '[verify-ut-fleur-taisho]') || contains(github.event.head_commit.message, '[verify-four-brand-news]') || contains(github.event.head_commit.message, '[verify-collab-news]')
         env:
           NEWS_VERIFY_MODE: ${{ github.event.head_commit.message }}
         shell: bash
@@ -257,6 +257,8 @@ jobs:
           LFTP
           if [[ "$NEWS_VERIFY_MODE" == *"[verify-news-ui]"* ]]; then
             sources=(list-source)
+          elif [[ "$NEWS_VERIFY_MODE" == *"[verify-collab-news]"* ]]; then
+            sources=(くもん出版 "SNIDEL HOME" カフェ・ド・クリエ 東京スカイツリー)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-four-brand-news]"* ]]; then
             sources=(Rainmakers 主婦の友社 ブランチ・アウト 横浜ポルタ)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-ut-fleur-taisho]"* ]]; then
@@ -297,7 +299,7 @@ jobs:
           $venueMode=in_array("ドリームズ",$argv,true);
           $partnerMode=in_array("フルタ製菓",$argv,true);
           $storeMode=in_array("キャンドゥ",$argv,true);
-          $shopMode=in_array("アベイル",$argv,true)||$makerMode||$venueMode||$partnerMode||$storeMode||in_array("ユニクロUT",$argv,true)||in_array("Rainmakers",$argv,true);
+          $shopMode=in_array("アベイル",$argv,true)||$makerMode||$venueMode||$partnerMode||$storeMode||in_array("ユニクロUT",$argv,true)||in_array("Rainmakers",$argv,true)||in_array("くもん出版",$argv,true);
           $start=microtime(true);
           $list=$request(["action"=>"list"]);
           echo "News API list time: ".round(microtime(true)-$start,1)." sec\n";
@@ -355,6 +357,12 @@ jobs:
             "ブランチ・アウト"=>"https://prtimes.jp/main/html/rd/p/000000297.000078611.html",
             "横浜ポルタ"=>"https://prtimes.jp/main/html/rd/p/000000035.000151165.html",
           ];
+          if(in_array("くもん出版",$argv,true))$samples=[
+            "くもん出版"=>"https://shop.kumonshuppan.com/view/item/000000003812",
+            "SNIDEL HOME"=>"https://prtimes.jp/main/html/rd/p/000004564.000018505.html",
+            "カフェ・ド・クリエ"=>"https://prtimes.jp/main/html/rd/p/000000193.000079423.html",
+            "東京スカイツリー"=>"https://www.tokyo-skytree.jp/press/post/731/",
+          ];
           $failed=$missingSource;
           foreach($samples as $source=>$url){
             try{
@@ -362,7 +370,7 @@ jobs:
               $photos=count($item["images"]??[]);
               $schedule=$item["schedule"]??"";
               echo "$source example: $photos photos / $schedule\n";
-              if(!$photos||($shopMode&&($schedule===""||$item["source"]!==$source)))$failed=true;
+              if(!$photos||($shopMode&&(($schedule===""&&$source!=="くもん出版")||$item["source"]!==$source)))$failed=true;
               if($shopMode&&$photos){
                 $ch=curl_init("https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/news.php?".http_build_query(["action"=>"image","url"=>$url,"index"=>0]));
                 curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>25,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$config["sync_key"]]]);
