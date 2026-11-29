@@ -251,7 +251,7 @@ jobs:
             return $data;
           };
           $list=$request(["action"=>"list"]);
-          foreach(["ローソン","セブン‐イレブン","森永製菓"] as $source){
+          foreach(array_slice($argv,2) as $source){
             $status=$list["sourceStatuses"][$source]??[];
             $items=array_values(array_filter($list["items"]??[],static fn($item)=>$item["source"]===$source));
             echo "$source: ".($status["state"]??"missing").", ".count($items)." candidates\n";
@@ -260,7 +260,7 @@ jobs:
             $item=$request(["action"=>"detail","url"=>$items[0]["url"]])["item"];
             echo "$source detail: ".count($item["images"]??[])." photos, ".(empty($item["schedule"])?"date unspecified":"dated")."\n";
           }
-          ' "$retail_tmp/config.php"
+          ' "$retail_tmp/config.php" ハーモニーランド タイトー ブシカプ！
 
       - name: Verify live Skater JAN match and product photo
         shell: bash
