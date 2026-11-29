@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-const NEWS_DETAIL_CACHE_PREFIX='sph-news-v14-';
+const NEWS_DETAIL_CACHE_PREFIX='sph-news-v15-';
 require_once __DIR__.'/news-extra.php';
 require_once __DIR__.'/news-bandai.php';
 require_once __DIR__.'/news-gashapon.php';
@@ -57,6 +57,7 @@ function news_image_url(string $u): string {
  $u=html_entity_decode($u,ENT_QUOTES|ENT_HTML5,'UTF-8');$p=parse_url($u);
  if(($p['scheme']??'')!=='https'||isset($p['user'])||isset($p['pass'])||isset($p['port']))return '';
  $h=$p['host']??'';$path=$p['path']??'';
+ if($h==='tokyo-yumeya.co.jp'&&preg_match('~(?:64966d32235486c18dc500d66a48e8f6|coming[-_ ]?soon)~i',rawurldecode($path)))return '';
  $catalogHosts=array_map(static fn($maker)=>parse_url($maker['prefix'],PHP_URL_HOST),news_maker_catalogs());
  $catalogHosts[]='tokyo-yumeya.co.jp';
  if(in_array($h,$catalogHosts,true)&&preg_match('~^/(?:[a-z0-9_./-]|%[0-9a-f]{2})+\.(?:jpe?g|png|webp)$~iD',$path)&&!str_contains(rawurldecode($path),'..')&&!isset($p['query'])&&!isset($p['fragment']))return 'https://'.$h.$path;
@@ -215,24 +216,33 @@ function news_catalog_detail_images(DOMXPath $xpath,string $url):array{
  }
  return array_slice(array_values($images),0,20);
 }
-function news_yumeya_rows(string $html):array{
- $x=news_doc($html);
- $rows=[];$thumbs=[];
- foreach($x->query('//a[@href]') as $a){
-  $href=$a->getAttribute('href');
+function news_yumeya_products(string $html):array{
+ $x=news_doc($html);$products=[];
+ foreach($x->query('//ul[contains(concat(" ",normalize-space(@class)," ")," goodslist_list ")]//a[@href][.//img]') as $link){
+  $href=$link->getAttribute('href');
   if(str_starts_with($href,'/goods/'))$href='https://tokyo-yumeya.co.jp'.$href;
   $url=news_url($href);
-  if(!str_starts_with($url,'https://tokyo-yumeya.co.jp/goods/'))continue;
-  $thumb=news_catalog_thumbnail($x,$a,$url);
-  if($thumb&&!isset($thumbs[$url]))$thumbs[$url]=$thumb;
-  $title=news_text($a);
-  if(!str_contains($title,'サンリオ'))$title=news_text($x->query('.//img/@alt',$a)->item(0));
-  if(!str_contains($title,'サンリオ'))continue;
-  $rows[$url]=['url'=>$url,'source'=>'夢屋','tipsOnly'=>true,'title'=>$title,'image'=>'','date'=>''];
+  if(!str_starts_with($url,'https://tokyo-yumeya.co.jp/goods/')||isset($products[$url]))continue;
+  $image=news_catalog_thumbnail($x,$link,$url);
+  if($image)$products[$url]=$image;
+  if(count($products)>=24)break;
  }
- foreach($rows as $url=>&$row)$row['image']=$thumbs[$url]??'';
- unset($row);
- return array_values($rows);
+ return $products;
+}
+function news_yumeya_rows(string $html):array{
+ $products=news_yumeya_products($html);
+ if(!$products)throw new RuntimeException('夢屋の商品画像一覧を確認できませんでした。');
+ $pages=news_fetch_feeds(array_map(static fn($url)=>['url'=>$url],array_keys($products)));
+ if(!array_filter($pages))throw new RuntimeException('夢屋の商品ページに接続できませんでした。');
+ $rows=[];
+ foreach(array_keys($products) as $i=>$url){
+  if($pages[$i]===null)continue;
+  try{$item=news_yumeya_detail($pages[$i],$url);}catch(RuntimeException $e){continue;}
+  $item['image']=$products[$url];
+  unset($item['images']);
+  $rows[]=$item;
+ }
+ return $rows;
 }
 function news_yumeya_detail(string $html,string $url):array{
  $x=news_doc($html);
@@ -246,7 +256,12 @@ function news_yumeya_detail(string $html,string $url):array{
   $facts[]=['kind'=>'schedule','text'=>$schedule];
  }
  if(preg_match('/価格\s*(各?\s*[０-９0-9,，]+\s*円)/u',$body,$m))$facts[]=['kind'=>'price','text'=>'価格：'.$m[1]];
- $images=news_catalog_detail_images($x,$url);
+ $images=[];
+ foreach($x->query('//div[@class="goodsdetail_img"]//a/@href | //div[@class="goodsdetail_img"]//img/@src') as $attribute){
+  $image=news_catalog_image($attribute->nodeValue,$url);
+  if($image)$images[$image]=$image;
+ }
+ $images=array_values($images)?:news_catalog_detail_images($x,$url);
  return ['url'=>$url,'source'=>'夢屋','tipsOnly'=>true,'title'=>$title,'date'=>'','schedule'=>$schedule,'facts'=>$facts,'paragraphs'=>array_column($facts,'text'),'images'=>$images,'image'=>$images[0]??''];
 }
 function news_maker_catalogs():array{
@@ -356,7 +371,7 @@ function news_feeds():array{
  $feeds[]=['url'=>'https://www.h-kuji.com/goods/','kind'=>'happy'];
  $feeds[]=['url'=>'https://kitan.jp/products_category/%e3%82%b5%e3%83%b3%e3%83%aa%e3%82%aa/','kind'=>'kitan'];
  foreach(news_maker_catalogs() as $kind=>$maker)$feeds[]=['url'=>$maker['feed'],'kind'=>$kind];
- $feeds[]=['url'=>'https://tokyo-yumeya.co.jp/','kind'=>'yumeya'];
+ $feeds[]=['url'=>'https://tokyo-yumeya.co.jp/goods/','kind'=>'yumeya'];
  $feeds[]=['url'=>'https://www.qualia-45.jp/','kind'=>'qualia'];
  $feeds[]=['url'=>'https://www.sanrio.co.jp/news/','kind'=>'html'];return $feeds;
 }
@@ -391,7 +406,7 @@ function news_source_statuses(array $attempts,array $rows):array{
  $result=[];foreach($attempts as $source=>$counts){$count=count(array_filter($rows,static fn($row)=>($row['source']??'')===$source));$failed=(int)($counts['failed']??0);$ok=(int)($counts['ok']??0);$result[$source]=['state'=>$failed?($ok&&$count?'partial':'failed'):'ok','count'=>$count];}return $result;
 }
 function news_list():array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v24-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v25-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $feeds=news_feeds();$bodies=news_fetch_feeds($feeds);$lists=[];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
  foreach($feeds as $i=>$feed){$source=news_feed_source($feed);$attempts[$source]=$attempts[$source]??['ok'=>0,'failed'=>0];try{
   if($feed['kind']==='thankyou')$lists[]=news_thankyou_snapshot($bodies[$i],time());

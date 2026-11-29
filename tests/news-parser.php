@@ -146,6 +146,13 @@ foreach(array_keys(news_maker_catalogs()) as $kind){
  check(count(array_keys($configuredFeeds,$kind,true))===1);
 }
 check(count(array_keys($configuredFeeds,'yumeya',true))===1);
+$yumeyaProduct='https://tokyo-yumeya.co.jp/goods/sanriocharactersnuikeyholder/';
+$yumeyaPhoto='https://tokyo-yumeya.co.jp/wp/wp-content/uploads/2026/10/rabbit-200x233.webp';
+$yumeyaComingSoon='https://tokyo-yumeya.co.jp/wp/wp-content/uploads/2025/02/64966d32235486c18dc500d66a48e8f6-200x233.webp';
+$catalog='<ul class="goodslist_list"><li><a href="'.$yumeyaProduct.'"><img src="'.$yumeyaComingSoon.'"></a></li><li><a href="'.$yumeyaProduct.'"><img src="'.$yumeyaPhoto.'"></a></li></ul>';
+check(news_yumeya_products($catalog)===[$yumeyaProduct=>$yumeyaPhoto]);
+$yumeya=news_yumeya_detail('<h2>サンリオキャラクターズ ぬいぐるみキーホルダー</h2><div class="goodsdetail_img"><a href="'.$yumeyaPhoto.'"><img src="'.$yumeyaPhoto.'"></a></div><p>販売年月 2026年 11月</p>',$yumeyaProduct);
+check($yumeya['images']===[$yumeyaPhoto]&&$yumeya['schedule']==='発売予定：2026年11月');
 $photoUrl='https://item-shopping.c.yimg.jp/i/n/tsfa-shop_sr5549443-46';
 $photoProduct='https://store.shopping.yahoo.co.jp/tsfa-shop/sr5549443-46.html';
 $catalogRows=news_maker_rows('<a href="'.$photoProduct.'"><img data-lazy-src="'.$photoUrl.'"></a><a href="'.$photoProduct.'">サンリオ マスコット</a>',news_maker_catalogs()['tsfactory']);
