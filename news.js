@@ -160,6 +160,7 @@ function newsDraft(item){
 function newsDateLabel(value){const m=String(value||'').match(/^(\d{4})[-/](\d{2})[-/](\d{2})/);return m?Number(m[2])+'/'+Number(m[3]):value;}
 
 function newsScheduleLabel(item){
+ if(item.timingKind&&item.schedule)return item.schedule;
  if(item.tipsOnly)return item.schedule||'';
  if(item.prize)return item.schedule?item.schedule+'登場予定':'';
  const texts=[...(item.facts||[]).filter(f=>f.kind==='schedule').map(f=>f.text),item.title||''];
@@ -188,6 +189,7 @@ function newsSameStory(a,b){
  const ua=newsArticleKey(a.url),ub=newsArticleKey(b.url);if(ua&&ua===ub)return true;
  if((ua&&ua===newsArticleKey(b.relatedStoreUrl))||(ub&&ub===newsArticleKey(a.relatedStoreUrl)))return true;
  const ida=newsProductId(a.url),idb=newsProductId(b.url);if(ida&&idb&&ida!==idb)return false;
+ if(a.source==='エンスカイ'&&b.source==='エンスカイ'&&ua!==ub)return false;
  const x=newsTitleKey(a.title),y=newsTitleKey(b.title);
  const published=i=>{const m=String(i.date||'').match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);return m?Date.UTC(+m[1],+m[2]-1,+m[3]):null;};
  const pa=published(a),pb=published(b);if(pa!==null&&pb!==null&&Math.abs(pa-pb)>45*86400000)return false;
@@ -374,12 +376,13 @@ function newsReleaseWindow(period, now=new Date()){
  return [start,start+(period==='today'?1:7)*oneDay];
 }
 function newsReleaseDates(item, today){
- const lines=[item.schedule,...(item.facts||[]).filter(f=>f.kind==='schedule').map(f=>f.text),item.title];
+ const lines=item.timingKind?[item.schedule]:[item.schedule,...(item.facts||[]).filter(f=>f.kind==='schedule').map(f=>f.text),item.title];
  const currentYear=new Date(today).getUTCFullYear();
  const publishedYear=String(item.date||'').match(/^(\d{4})[-/.]/)?.[1];
  const publishedMonth=Number(String(item.date||'').match(/^\d{4}[-/.](\d{1,2})/)?.[1]);
  const dates=[];
  for(const raw of lines.filter(Boolean)){
+  const dateCount=dates.length;
   for(const line of String(raw).split(/[。！？\n]/)){
    const normalized=line.normalize('NFKC');
    if(!/発売|販売(?:開始|年月)|予約|登場|入荷/.test(normalized)&&raw!==item.schedule)continue;
@@ -404,11 +407,16 @@ function newsReleaseDates(item, today){
     const release=/発売|販売(?:開始|年月)/.test(normalized);
     if(Number(arrival)+Number(reservationStart)+Number(release)>1)continue;
     if(/予約/.test(normalized)&&!arrival&&!reservationStart&&!release)continue;
-    const kind=arrival?'入荷予定':reservationStart?'予約開始':/登場/.test(normalized)||item.prize?'登場':'発売';
+    const kind=item.timingKind==='shipping'?'初回出荷予定':item.timingKind==='deployment'?'展開開始':item.timingKind==='event'?'開催':arrival?'入荷予定':reservationStart?'予約開始':/登場/.test(normalized)||item.prize?'登場':'発売';
     const when=match[0].trim();
-    const label=kind+' '+when+(/順次/.test(normalized)?'から順次':'')+(!arrival&&/予定/.test(normalized)?'予定':'');
+    const label=kind+' '+when+(/順次/.test(normalized)?'から順次':'')+(!item.timingKind&&!arrival&&/予定/.test(normalized)?'予定':'');
     dates.push({label,start:Date.UTC(year,month-1,first),end:Date.UTC(year,month-1,end)});
    }
+  }
+  if(item.timingKind==='event'&&dates.length===dateCount+2&&/[～〜~]/.test(String(raw).normalize('NFKC'))){
+   const last=dates.pop(),first=dates[dateCount];
+   if(last.end<first.start)last.end=Date.UTC(new Date(last.end).getUTCFullYear()+1,new Date(last.end).getUTCMonth(),new Date(last.end).getUTCDate());
+   first.end=last.end;first.label=String(raw);
   }
  }
  return dates;

@@ -234,7 +234,7 @@ jobs:
           PYVERIFY
 
       - name: Verify retail news on the deployed API
-        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]')
+        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]')
         env:
           NEWS_VERIFY_MODE: ${{ github.event.head_commit.message }}
         shell: bash
@@ -251,7 +251,9 @@ jobs:
           get config.php -o "$retail_tmp/config.php"
           bye
           LFTP
-          if [[ "$NEWS_VERIFY_MODE" == *"[verify-shop-news]"* ]]; then
+          if [[ "$NEWS_VERIFY_MODE" == *"[verify-maker-news]"* ]]; then
+            sources=(マリモクラフト エンスカイ イオンファンタジー)
+          elif [[ "$NEWS_VERIFY_MODE" == *"[verify-shop-news]"* ]]; then
             sources=(キデイランド アベイル しまむら パシオス)
           else
             sources=(クラックス 3COINS ヴィレッジヴァンガード)
@@ -266,7 +268,8 @@ jobs:
             if($code!==200||empty($data["ok"]))throw new RuntimeException("Deployed news API HTTP $code ".($data["error"]??""));
             return $data;
           };
-          $shopMode=in_array("アベイル",$argv,true);
+          $makerMode=in_array("マリモクラフト",$argv,true);
+          $shopMode=in_array("アベイル",$argv,true)||$makerMode;
           $start=microtime(true);
           $list=$request(["action"=>"list"]);
           echo "News API list time: ".round(microtime(true)-$start,1)." sec\n";
@@ -279,7 +282,11 @@ jobs:
             $item=$request(["action"=>"detail","url"=>$items[0]["url"]])["item"];
             echo "$source detail: ".count($item["images"]??[])." photos, ".(empty($item["schedule"])?"date unspecified":"dated")."\n";
           }
-          $samples=$shopMode?[
+          $samples=$makerMode?[
+            "マリモクラフト"=>"https://marimocraft.co.jp/event/krm1201/",
+            "エンスカイ"=>"https://www.enskyshop.com/products/detail/32959",
+            "イオンファンタジー"=>"https://prtimes.jp/main/html/rd/p/000001375.000060567.html",
+          ]:($shopMode?[
             "キデイランド"=>"https://www.kiddyland.co.jp/event/202611masyumaro/",
             "アベイル"=>"https://www.sanrio.co.jp/news/goods/mx-avail-20261127/",
             "しまむら"=>"https://www.sanrio.co.jp/news/goods/mx-shimamura-20261124/",
@@ -288,7 +295,7 @@ jobs:
             "クラックス"=>"https://crux.jp/character/post-12246/",
             "3COINS"=>"https://www.palcloset.jp/shared/pc_pal/event/3coins/2026/hellokitty/",
             "ヴィレッジヴァンガード"=>"https://www.village-v.co.jp/online/029784/",
-          ];
+          ]);
           $failed=false;
           foreach($samples as $source=>$url){
             try{

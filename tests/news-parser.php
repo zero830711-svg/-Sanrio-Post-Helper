@@ -362,3 +362,14 @@ $store=news_parse('<h1>パシオスのサンリオ新商品</h1><section class="
 check($store['source']==='パシオス'&&$store['publisher']==='サンリオ公式'&&count($store['images'])===1&&str_contains($store['facts'][0]['text'],'同日10:00'));
 check(news_sanrio_store('https://www.sanrio.co.jp/news/goods/mx-avail-20261127/')==='アベイル');
 check(news_sanrio_store('https://www.sanrio.co.jp/news/goods/mx-shimamura-20261124/')==='しまむら');
+
+$marimoUrl='https://marimocraft.co.jp/event/krm1201/';
+$marimo=news_parse('<article class="c-single01"><time datetime="2026-11-26"></time><h1>クロミ POP-UP STORE</h1><div class="c-single01__thum"><img src="/cms_test/wp-content/uploads/2026/11/banner.jpg"></div><table><tr><th>期間</th><td>2026年12月1日(火)～12月13日(日)</td></tr><tr><th>場所</th><td>横浜ポルタ</td></tr></table><h4 id="goods">グッズ</h4><figure><img src="/cms_test/wp-content/uploads/2026/11/product.jpg"></figure><h4>他の情報</h4><img src="/cms_test/wp-content/uploads/2026/11/unrelated.jpg"></article>',$marimoUrl);
+check($marimo['timingKind']==='event'&&$marimo['date']==='2026-11-26'&&$marimo['image']==='https://marimocraft.co.jp/cms_test/wp-content/uploads/2026/11/product.jpg');
+check($marimo['schedule']==='開催期間：2026年12月1日(火)～12月13日(日)'&&count($marimo['images'])===2);
+$enskyUrl='https://www.enskyshop.com/products/detail/32959';
+$ensky=news_parse(json_encode(['item_id'=>32959,'name'=>'【予約商品】キティのペーパーシアター ※2027年1月','shipping_start'=>'2027年1月','product_code'=>'4970381534790','characters'=>[['id'=>323]],'price'=>3740,'images'=>['item.jpg']]),$enskyUrl);
+check($ensky['timingKind']==='shipping'&&$ensky['date']===''&&$ensky['schedule']==='初回出荷予定：2027年1月'&&$ensky['productCode']==='4970381534790');
+$aeonUrl='https://prtimes.jp/main/html/rd/p/000001375.000060567.html';
+$aeon=news_parse('<h1>サンリオキャラクターズのカプセルトイ</h1><div id="press-release-body"><p>展開期間：2026年11月11日(水) ～ 無くなり次第終了</p><img src="https://prcdn.freetls.fastly.net/release_image/60567/1375/product.jpg"></div>',$aeonUrl);
+check($aeon['source']==='イオンファンタジー'&&$aeon['publisher']==='PR TIMES'&&$aeon['schedule']==='展開開始：2026年11月11日(水)'&&count($aeon['images'])===1);
