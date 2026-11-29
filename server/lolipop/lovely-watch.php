@@ -744,7 +744,7 @@ function lw_retailer_list(string $html,string $source,bool $mallFallback=false,i
         'shobido'=>'//*[contains(concat(" ",normalize-space(@class)," ")," fs-c-productListItem__productName ")]/a[@href]',
         'sunstar'=>'//*[contains(concat(" ",normalize-space(@class)," ")," fs-c-productListItem__productName ")]/a[@href]',
         'epoch'=>'//div[@class="item_box"]/div[@class="itemname"]/a[starts-with(@href,"item/w")]',
-        'tsfa'=>'//a[contains(@class,"ItemImageLink_SearchResultItemImageLink")][.//img]',
+        'tsfa'=>'//a[contains(@href,"/tsfa-shop/")][.//img]',
         'hashy'=>'//li[contains(@class,"__item--")]/a[h2[@class="__title"]][.//img]',
         'bandai_toys'=>'//ul[contains(@class,"productLists")]/li/a[.//img]',
         'beverly'=>'//*[@id="product-grid"]//a[starts-with(@href,"/products/")][.//img]',
@@ -768,7 +768,7 @@ function lw_retailer_list(string $html,string $source,bool $mallFallback=false,i
             continue;
         }
         $url=lw_retailer_url($base,$a->getAttribute('href'));
-        if($mallFallback)$url=explode('?',$url,2)[0];
+        if($mallFallback||$source==='tsfa')$url=preg_split('/[?#]/',$url,2)[0];
         if(!preg_match(lw_retailer_sources()[$source]['detail'],$url))continue;
         $shopList=in_array($source,['shobido','sunstar'],true);
         $imageScope=$shopList?$a->parentNode->parentNode->parentNode->parentNode:($source==='epoch'?$a->parentNode->parentNode:$a);
@@ -781,8 +781,7 @@ function lw_retailer_list(string $html,string $source,bool $mallFallback=false,i
             $thumbnail=lw_official_image(lw_retailer_url($base,$raw));if($thumbnail)break;
         }
         $title=$source==='rement'?lw_text($x->query('./p[@class="name"]',$a)->item(0)):($shopList||$source==='epoch'?lw_text($a):$name);
-        if($source==='tsfa')$title=preg_replace('/\s*:\s*ティーズファクトリーオンラインショップ.*$/u','',$title);
-    if($source==='hashy')$title=lw_text($x->query('./h2[@class="__title"]',$a)->item(0));
+        if($source==='hashy')$title=lw_text($x->query('./h2[@class="__title"]',$a)->item(0));
         if($source==='tsfa'){
             $code=basename($url,'.html');
             if(!preg_match('~/tsfa-shop_'.preg_quote($code,'~').'(?:_|\?|$)~D',$thumbnail))continue;
@@ -803,6 +802,20 @@ function lw_retailer_list(string $html,string $source,bool $mallFallback=false,i
         $next=$x->query('//a[@class="prev_next" and contains(., "次へ")]')->length?$page+1:null;
         return ['items'=>array_values($items),'nextPage'=>$next];
     }
+    if(!$items&&$source==='tsfa'){
+        $data=json_decode($x->query('//script[@id="__NEXT_DATA__"]')->item(0)?->textContent??'',true);
+        $pages=$data['props']['initialState']['bff']['searchResults']['items']??[];
+        foreach($pages as $sections)foreach($sections as $section)foreach($section['content']['items']??[] as $row){
+            $url=(string)($row['url']??'');
+            if(!preg_match(lw_retailer_sources()[$source]['detail'],$url))continue;
+            $code=basename($url,'.html');
+            $photo=lw_official_image((string)($row['image']['imageUrl']??''));
+            $title=trim((string)($row['name']??''));
+            if($title===''||!preg_match('~/tsfa-shop_'.preg_quote($code,'~').'(?:_|\?|$)~D',$photo))continue;
+            $items[$url]=lw_official_item($source,$url,$title,'',$photo);
+            if(count($items)>=24)break 3;
+        }
+    }
     if(!$items)throw new RuntimeException('公式の商品一覧から写真付きの候補を取得できませんでした。');
     return ['items'=>array_values($items),'nextPage'=>null];
 }
@@ -818,6 +831,7 @@ function lw_retailer_detail(string $html,string $url,string $source): array {
     if($source==='sunstar')$title=preg_replace('/\s*\|\s*サンスター文具公式オンラインストア$/u','',$title);
     if($source==='rement')$title=lw_text($x->query('//h4')->item(0));
     if($source==='shobido')$title=lw_meta($x,'property','og:description')?preg_split('/。/u',lw_meta($x,'property','og:description'),2)[0]:$title;
+    if($source==='tsfa')$title=preg_replace('/\s*:\s*ティーズファクトリーオンラインショップ.*$/u','',$title);
     if($source==='hashy')$title=lw_text($x->query('//section[@class="__information"]//img[@alt]/@alt')->item(0));
     if($source==='gakken')$title=lw_text($x->query('//h1[@class="c-article__title"]')->item(0));
     if($source==='bandai_toys')$title=lw_text($x->query('//div[@class="item_title"]/p')->item(0));
