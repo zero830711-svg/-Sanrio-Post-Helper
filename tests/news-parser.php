@@ -340,3 +340,9 @@ check($seven['source']==='セブン‐イレブン'&&$seven['images']===[$sevenU
 $morinagaUrl='https://www.morinaga.co.jp/company/newsrelease/detail.php?no=3220';
 $morinaga=news_parse('<h2 class="mainColumnTitleNews">サンリオ チョコボール 11月4日（水）新発売</h2><div class="releaseDetail"><div class="releaseDetailHeader"><p class="date">2026年10月15日</p></div><img src="/public/newsrelease/web/fix/picture123.jpg"></div>',$morinagaUrl);
 check($morinaga['source']==='森永製菓'&&$morinaga['date']==='2026-10-15'&&$morinaga['schedule']==='11月4日（水）新発売'&&$morinaga['image']!=='');
+
+$taitoFixture=json_encode([['BaseShoppingProductData'=>['ProductName'=>'クロミ マスコット','ProductID'=>'0480439610','ImagePath'=>'www.taito.co.jp/Content/images/zone/prize/','ImageName01'=>'480439610.jpg'],'PrizeNaviItemReleaseDateFields'=>'12月3日登場！']],JSON_UNESCAPED_UNICODE);
+$taito=news_taito_rows($taitoFixture);
+check(count($taito)===1&&$taito[0]['prize']&&$taito[0]['schedule']==='12月3日登場！');
+$harmony=news_parse('<h2 class="news-title">35周年グッズ発売日</h2><p class="news-list-date">2026/11/13</p><div class="news-detail-content">11月17日10：00より発売予定です。</div>','https://shop.harmonyland.jp/view/news/20261113111821');
+check($harmony['date']==='2026-11-13'&&$harmony['schedule']==='11月17日10：00より発売予定');
