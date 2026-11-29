@@ -164,6 +164,7 @@ jobs:
             return [$status,$raw];
           };
           $failed=false;
+          $missingSource=false;
           foreach(array_slice($argv,2) as $source){
             [$status,$raw]=$request(["action"=>"list","source"=>$source]);
             $data=json_decode((string)$raw,true);
@@ -300,12 +301,13 @@ jobs:
           $start=microtime(true);
           $list=$request(["action"=>"list"]);
           echo "News API list time: ".round(microtime(true)-$start,1)." sec\n";
+          $missingSource=false;
           foreach(array_slice($argv,2) as $source){
             $status=$list["sourceStatuses"][$source]??[];
             $items=array_values(array_filter($list["items"]??[],static fn($item)=>($item["source"]??"")===$source||($item["retailer"]??"")===$source));
             echo "$source: ".($status["state"]??"missing").", ".count($items)." candidates\n";
-            if(in_array(($status["state"]??"missing"),["missing","failed"],true))exit(1);
-            if(!$items){if($shopMode)exit(1);continue;}
+            if(in_array(($status["state"]??"missing"),["missing","failed"],true))$missingSource=true;
+            if(!$items){if($shopMode)$missingSource=true;continue;}
             $item=$request(["action"=>"detail","url"=>$items[0]["url"]])["item"];
             echo "$source detail: ".count($item["images"]??[])." photos, ".(empty($item["schedule"])?"date unspecified":"dated")."\n";
           }
@@ -353,7 +355,7 @@ jobs:
             "ブランチ・アウト"=>"https://prtimes.jp/main/html/rd/p/000000297.000078611.html",
             "横浜ポルタ"=>"https://prtimes.jp/main/html/rd/p/000000035.000151165.html",
           ];
-          $failed=false;
+          $failed=$missingSource;
           foreach($samples as $source=>$url){
             try{
               $item=$request(["action"=>"detail","url"=>$url])["item"];
