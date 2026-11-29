@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-const NEWS_DETAIL_CACHE_PREFIX='sph-news-v17-';
+const NEWS_DETAIL_CACHE_PREFIX='sph-news-v18-';
 require_once __DIR__.'/news-extra.php';
 require_once __DIR__.'/news-bandai.php';
 require_once __DIR__.'/news-gashapon.php';
@@ -39,6 +39,7 @@ function news_url(string $u): string {
  if($h==='shop.harmonyland.jp'&&preg_match('~^/view/item/[0-9]+/?$~D',$path))return 'https://'.$h.$path;
  if($h==='amnibus.com'&&preg_match('~^/products/detail/[0-9]+/?$~D',$path))return 'https://'.$h.$path;
  if($h==='premiumstore.jp'&&$path==='/item_Detail.php'&&is_string($query['@DB_ID@']??null)&&ctype_digit($query['@DB_ID@']))return 'https://'.$h.$path.'?%40DB_ID%40='.$query['@DB_ID@'];
+ if($h==='www.kiddyland.co.jp'&&preg_match('~^/event/[a-z0-9_-]+/?$~iD',$path))return 'https://'.$h.rtrim($path,'/').'/';
  if($h==='crux.jp'&&preg_match('~^/(?:(?:news|character)/)?post-[0-9]+/?$~D',$path))return 'https://'.$h.rtrim($path,'/').'/';
  if(in_array($h,['www.palcloset.jp','palcloset.jp'],true)&&preg_match('~^/shared/pc_pal/event/3coins/20[0-9]{2}/[a-z0-9_-]+/?$~iD',$path))return 'https://www.palcloset.jp'.rtrim($path,'/').'/';
  if($h==='www.sk-japan.co.jp'&&preg_match('~^/charatoru/(?:item|prize|news)/(?:detail[-/]?)?[a-zA-Z0-9_-]+/?$~D',$path))return 'https://'.$h.$path;
@@ -66,6 +67,7 @@ function news_image_url(string $u): string {
  if($h==='tokyo-yumeya.co.jp'&&preg_match('~(?:64966d32235486c18dc500d66a48e8f6|coming[-_ ]?soon)~i',rawurldecode($path)))return '';
  if(!isset($p['query'])&&!isset($p['fragment'])){
   $retailPaths=[
+   'www.kiddyland.co.jp'=>'~^/wp-content/uploads/(?:20[0-9]{2}/[0-9]{2}/)?(?:[a-z0-9_.-]|%[0-9a-f]{2})+\.(?:jpe?g|png|webp)$~iD',
    'crux.jp'=>'~^/wordpress/wp-content/uploads/20[0-9]{2}/[0-9]{2}/(?:[a-z0-9_.-]|%[0-9a-f]{2})+\.(?:jpe?g|png|webp)$~iD',
    'www.palcloset.jp'=>'~^/shared/pc_pal/event/3coins/20[0-9]{2}/[a-z0-9_-]+/images/(?:[a-z0-9_-]+/)*[a-z0-9_.-]+\.(?:jpe?g|png|webp)$~iD',
    'palcloset.jp'=>'~^/shared/pc_pal/event/3coins/20[0-9]{2}/[a-z0-9_-]+/images/(?:[a-z0-9_-]+/)*[a-z0-9_.-]+\.(?:jpe?g|png|webp)$~iD',
@@ -122,6 +124,7 @@ function news_detail(string $u):array{
 }
 function news_parse(string $html,string $u):array{
  if(str_starts_with($u,'https://www.taito.co.jp/prize/'))return news_taito_detail($html,$u);
+ if(news_retail_kind($u)==='kiddyland')return news_kiddyland_detail($html,$u);
  if(news_retail_kind($u))return news_retail_detail($html,$u);
  if(str_starts_with($u,'https://tokyo-yumeya.co.jp/goods/'))return news_yumeya_detail($html,$u);
  foreach(news_maker_catalogs() as $maker)if(!isset($maker['companyId'])&&str_starts_with($u,$maker['prefix']))return news_maker_detail($html,$u,$maker['name'],!empty($maker['allProducts']));
@@ -149,7 +152,10 @@ function news_parse(string $html,string $u):array{
  $kind='';if(preg_match('/[0-9０-９][0-9０-９,，]*(?:円|万円)/u',$s)&&preg_match('/価格|税込|税抜|販売|各|円/u',$s)&&!preg_match('/送料|送料無料|購入すると|以上.*購入/u',$s))$kind='price';
  if($kind&&!isset($facts[$kind]))$facts[$kind]=['kind'=>$kind,'text'=>$s];
  }}
- $a=['url'=>$u,'source'=>$pr?'PR TIMES':'サンリオ公式','title'=>$title,'date'=>$date,'paragraphs'=>array_slice($lines,0,60),'facts'=>array_values($facts),'images'=>$images];return $a;
+ $a=['url'=>$u,'source'=>$pr?'PR TIMES':'サンリオ公式','title'=>$title,'date'=>$date,'paragraphs'=>array_slice($lines,0,60),'facts'=>array_values($facts),'images'=>$images];
+ $store=news_sanrio_store($u);
+ if($store)return news_sanrio_store_detail($a,$store,$x);
+ return $a;
 }
 function news_furyu_character(string $text):bool{
  return (bool)preg_match('/サンリオ|ハローキティ|マイメロディ|クロミ|シナモロール|ポムポムプリン|ポチャッコ|ハンギョドン|リトルツインスターズ|キキララ|ウサハナ|けろけろけろっぴ|タキシードサム|バッドばつ丸|こぎみゅん|ぐでたま|あひるのペックル|チャーミーキティ/u',$text);
@@ -389,9 +395,95 @@ function news_maker_detail(string $html,string $url,string $name,bool $allProduc
  }
  return ['url'=>$url,'source'=>$name,'tipsOnly'=>true,'title'=>$title,'date'=>'','schedule'=>$schedule,'facts'=>$schedule?[['kind'=>'schedule','text'=>$schedule]]:[],'paragraphs'=>$description?[mb_substr($description,0,600)]:[],'images'=>$images,'image'=>$images[0]??''];
 }
+function news_sanrio_stores():array{
+ return ['kiddyland'=>'キデイランド','avail'=>'アベイル','shimamura'=>'しまむら','paseos'=>'パシオス'];
+}
+function news_sanrio_store(string $url):string{
+ if(!preg_match('~^https://www\.sanrio\.co\.jp/news/goods/(?:[a-z0-9]+-)*(kiddyland|avail|shimamura|paseos)(?:-[a-z0-9]+)*-20[0-9]{6}/$~D',$url,$match))return '';
+ return news_sanrio_stores()[$match[1]];
+}
+function news_sanrio_store_detail(array $item,string $store,DOMXPath $x):array{
+ $item['source']=$store;$item['publisher']='サンリオ公式';
+ foreach($x->query('//*[contains(concat(" ",normalize-space(@class)," ")," c-label ")]') as $label){
+  $schedule=news_text($label);
+  if(!preg_match('/^(?:店頭\s*)?(?:発売日|先行発売|販売開始日|予約開始日)[：:]/u',$schedule))continue;
+  $item['schedule']=$schedule;
+  $item['facts']=array_values(array_filter($item['facts'],static fn($fact)=>$fact['kind']!=='schedule'));
+  array_unshift($item['facts'],['kind'=>'schedule','text'=>$schedule]);
+  break;
+ }
+ if($store==='キデイランド'){
+  foreach($x->query('//section[contains(@class,"c-detail-content")]//a/@href') as $link){
+   $url=news_url($link->nodeValue);
+   if($url&&news_retail_kind($url)==='kiddyland'){$item['relatedStoreUrl']=$url;break;}
+  }
+ }
+ return $item;
+}
+function news_kiddyland_character(string $title):bool{
+ return news_catalog_character($title)||preg_match('/マシュマロみたいなふわふわにゃんこ|はなまるおばけ|シュガーバニーズ|ウィッシュミーメル|ニャニィニュニェニョン|マロンクリーム|コロコロクリリン|Little\s+Twin\s+Stars/iu',$title)===1;
+}
+function news_kiddyland_detail(string $html,string $url):array{
+ $x=news_doc($html);
+ $article=$x->query('//article[contains(concat(" ",normalize-space(@class)," ")," full-content ")]')->item(0);
+ $title=news_text($article?$x->query('.//h1',$article)->item(0):null);
+ $body=$article?$x->query('.//*[contains(concat(" ",normalize-space(@class)," ")," entry ")]',$article)->item(0):null;
+ if(!$body||!news_kiddyland_character($title))throw new RuntimeException('キデイランドの商品告知を確認できませんでした。');
+ $rawDate=news_text($x->query('//meta[@property="article:published_time"]/@content')->item(0));
+ $stamp=$rawDate?strtotime($rawDate):false;
+ $date=$stamp===false?'':(new DateTimeImmutable('@'.$stamp))->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d');
+ $images=[];$lines=[];
+ foreach($x->query('.//img/@src | .//img/@data-src',$body) as $attribute){
+  $image=news_catalog_image($attribute->nodeValue,$url);
+  if($image&&parse_url($image,PHP_URL_HOST)==='www.kiddyland.co.jp')$images[$image]=$image;
+ }
+ $images=array_slice(array_values($images),0,12);
+ foreach($x->query('.//p | .//h2 | .//h3 | .//li | .//td',$body) as $node){
+  $line=news_text($node);
+  if($line!==''&&mb_strlen($line)<=550&&!in_array($line,$lines,true))$lines[]=$line;
+  if(count($lines)>=45)break;
+ }
+ $schedule=news_retail_schedule($title);
+ if(!$schedule&&preg_match('/(20[0-9]{2}年[0-9]{1,2}月[0-9]{1,2}日[（(][月火水木金土日][）)])\s*[～〜]/u',$title,$match)){
+  $schedule=$match[1].(str_contains($title,'新商品')?' 新商品発売':' イベント開始');
+ }
+ $facts=$schedule?[['kind'=>'schedule','text'=>$schedule]]:[];
+ return ['url'=>$url,'source'=>'キデイランド','title'=>$title,'date'=>$date,'schedule'=>$schedule,'facts'=>$facts,'paragraphs'=>$lines,'image'=>$images[0]??'','images'=>$images];
+}
+function news_kiddyland_candidates(string $html):array{
+ $x=news_doc($html);$urls=[];
+ foreach($x->query('//article//h2/a[@href]') as $link){
+  $url=news_url($link->getAttribute('href'));
+  if($url&&news_retail_kind($url)==='kiddyland'&&news_kiddyland_character(news_text($link)))$urls[$url]=news_catalog_thumbnail($x,$link,$url);
+ }
+ return $urls;
+}
+function news_enrich_sanrio_stores(array $rows):array{
+ $targets=[];$counts=[];
+ foreach($rows as $index=>$row){
+  if(empty($row['publisher'])||!news_sanrio_store($row['url']))continue;
+  $source=$row['source'];
+  if(($counts[$source]??0)>=8)continue;
+  $counts[$source]=($counts[$source]??0)+1;
+  $targets[$index]=['url'=>$row['url']];
+ }
+ $indexes=array_keys($targets);
+ foreach(news_fetch_feeds(array_values($targets)) as $i=>$html){
+  if($html===null)continue;
+  $index=$indexes[$i];$row=$rows[$index];
+  try{$item=news_parse($html,$row['url']);}catch(RuntimeException $e){continue;}
+  $rows[$index]['image']=$row['image']?:($item['images'][0]??'');
+  $rows[$index]['facts']=$item['facts'];
+  $rows[$index]['schedule']=$item['schedule']??'';
+  if(isset($item['relatedStoreUrl']))$rows[$index]['relatedStoreUrl']=$item['relatedStoreUrl'];
+ }
+ return $rows;
+}
 function news_retail_sources():array{
  $cruxQuery='?per_page=50&_fields=date,link,title';
  return [
+  'kiddyland'=>['name'=>'キデイランド','feed'=>'https://www.kiddyland.co.jp/event/'],
+  'kiddyland_more'=>['name'=>'キデイランド','feed'=>'https://www.kiddyland.co.jp/event/page/2/'],
   'crux'=>['name'=>'クラックス','feed'=>'https://crux.jp/wp-json/wp/v2/posts'.$cruxQuery],
   'crux_character'=>['name'=>'クラックス','feed'=>'https://crux.jp/wp-json/wp/v2/character'.$cruxQuery],
   'threecoins'=>['name'=>'3COINS','feed'=>'https://www.palcloset.jp/display/article/list/?b=3coins'],
@@ -406,7 +498,7 @@ function news_retail_kind(string $url):string{
  if(str_starts_with($url,'https://shop.harmonyland.jp/view/news/'))return 'harmony_announcement';
  if(preg_match('~^https://www\.palcloset\.jp/(?:display/article/detail/\?acd=[0-9]{6}3co[a-z0-9_-]*$|shared/pc_pal/event/3coins/)~i',$url))return 'threecoins';
  return match(parse_url($url,PHP_URL_HOST)){
-  'crux.jp'=>'crux','www.village-v.co.jp'=>'village',
+  'crux.jp'=>'crux','www.village-v.co.jp'=>'village','www.kiddyland.co.jp'=>'kiddyland',
   'www.lawson.co.jp'=>'lawson','www.sej.co.jp'=>'seveneleven','www.morinaga.co.jp'=>'morinaga',default=>'',
  };
 }
@@ -485,6 +577,8 @@ function news_retail_rows(array $feeds,array $bodies):array{
   if($bodies[$i]===null||!isset(news_retail_sources()[$kind])||$kind==='village')continue;
   if(in_array($kind,['crux','crux_character'],true)){
    try{$cruxDates+=news_crux_candidates($bodies[$i],$now);}catch(RuntimeException $e){}
+  }elseif(in_array($kind,['kiddyland','kiddyland_more'],true)){
+   $candidates+=news_kiddyland_candidates($bodies[$i]);
   }else $candidates+=news_retail_candidates($bodies[$i],$kind);
  }
  $candidates+=array_fill_keys(array_keys($cruxDates),'');
@@ -498,13 +592,13 @@ function news_retail_rows(array $feeds,array $bodies):array{
  foreach(array_keys($candidates) as $i=>$url){
   $item=null;
   if($pages[$i]!==null){
-   try{$item=news_retail_detail($pages[$i],$url);}catch(RuntimeException $e){}
+   try{$item=news_retail_kind($url)==='kiddyland'?news_kiddyland_detail($pages[$i],$url):news_retail_detail($pages[$i],$url);}catch(RuntimeException $e){}
   }
   $item??=news_morinaga_recent_release($url);
   if(!$item)continue;
   $kind=news_retail_kind($url);
   if($kind==='crux')$item['date']=$cruxDates[$url]??$item['date'];
-  if(in_array($kind,['crux','threecoins'],true)&&!news_recent_retail_date($item['date'],$now))continue;
+  if(in_array($kind,['crux','threecoins','kiddyland'],true)&&!news_recent_retail_date($item['date'],$now))continue;
   if(!$item['image'])$item['image']=$candidates[$url];
   unset($item['images']);
   $rows[$kind][]=$item;
@@ -670,14 +764,17 @@ function news_fetch_feeds(array $feeds):array{
 function news_official_rows(string $json):array{
  $data=json_decode($json,true);if(!is_array($data)||!array_is_list($data))throw new RuntimeException('公式ニュース一覧を確認できませんでした。');$rows=[];
  foreach($data as $item){if(!is_array($item)||!empty($item['acf']['invisible']))continue;$u=news_url((string)($item['link']??''));$title=trim(html_entity_decode(strip_tags((string)($item['title']['rendered']??'')),ENT_QUOTES|ENT_HTML5,'UTF-8'));if(!$u||mb_strlen($title)<5)continue;
- $rows[]=['url'=>$u,'title'=>mb_substr($title,0,160),'source'=>'サンリオ公式','image'=>news_image_url((string)($item['acf']['base']['image_main']['url']??'')),'date'=>(string)($item['acf']['publication_dt']??$item['date']??'')];}return $rows;
+ $store=news_sanrio_store($u);
+ $row=['url'=>$u,'title'=>mb_substr($title,0,160),'source'=>$store?:'サンリオ公式','image'=>news_image_url((string)($item['acf']['base']['image_main']['url']??'')),'date'=>(string)($item['acf']['publication_dt']??$item['date']??'')];
+ if($store)$row['publisher']='サンリオ公式';
+ $rows[]=$row;}return $rows;
 }
 function news_html_rows(string $html):array{
- $x=news_doc($html);$rows=[];foreach($x->query('//a[@href]')as $a){$u=$a->getAttribute('href');if(strpos($u,'/news/')===0)$u='https://www.sanrio.co.jp'.$u;if(strpos($u,'/main/html/rd/p/')===0)$u='https://prtimes.jp'.$u;$u=news_url($u);if(!$u||isset($rows[$u]))continue;$tn=$x->query('.//*[contains(concat(" ",normalize-space(@class)," ")," c-title ")]',$a)->item(0);$title=news_text($tn?:$a);if(!$title)$title=$a->getAttribute('title');if(!$title){$im=$x->query('.//img',$a)->item(0);$title=$im?$im->getAttribute('alt'):'';}if(mb_strlen($title)<5)continue;$im=$x->query('.//img',$a)->item(0);$thumb=$im?news_image_url($im->getAttribute('src')?:$im->getAttribute('data-src')):'';$container=$x->query('ancestor::article[1]',$a)->item(0)?:$a;$date=news_text($x->query('.//time/@datetime | .//*[contains(concat(" ",normalize-space(@class)," ")," c-date ")]',$container)->item(0));if(!$date){$parent=$a->parentNode;$date=news_text($x->query('.//time/@datetime | .//time',$parent)->item(0));}if(!$thumb){$thumbNode=$x->query('.//a[@style]',$container)->item(0);if($thumbNode&&preg_match('~url\\(([^)]+)\\)~',$thumbNode->getAttribute('style'),$tm)){$tu=trim($tm[1],"\"' ");if(strpos($tu,'/i/')===0)$tu='https://prtimes.jp'.$tu;$thumb=news_image_url($tu);}}$rows[$u]=['url'=>$u,'title'=>mb_substr($title,0,160),'source'=>strpos($u,'prtimes.jp')!==false?'PR TIMES':'サンリオ公式','image'=>$thumb,'date'=>$date];if(count($rows)>=30)break;}
+ $x=news_doc($html);$rows=[];foreach($x->query('//a[@href]')as $a){$u=$a->getAttribute('href');if(strpos($u,'/news/')===0)$u='https://www.sanrio.co.jp'.$u;if(strpos($u,'/main/html/rd/p/')===0)$u='https://prtimes.jp'.$u;$u=news_url($u);if(!$u||isset($rows[$u]))continue;$tn=$x->query('.//*[contains(concat(" ",normalize-space(@class)," ")," c-title ")]',$a)->item(0);$title=news_text($tn?:$a);if(!$title)$title=$a->getAttribute('title');if(!$title){$im=$x->query('.//img',$a)->item(0);$title=$im?$im->getAttribute('alt'):'';}if(mb_strlen($title)<5)continue;$im=$x->query('.//img',$a)->item(0);$thumb=$im?news_image_url($im->getAttribute('src')?:$im->getAttribute('data-src')):'';$container=$x->query('ancestor::article[1]',$a)->item(0)?:$a;$date=news_text($x->query('.//time/@datetime | .//*[contains(concat(" ",normalize-space(@class)," ")," c-date ")]',$container)->item(0));if(!$date){$parent=$a->parentNode;$date=news_text($x->query('.//time/@datetime | .//time',$parent)->item(0));}if(!$thumb){$thumbNode=$x->query('.//a[@style]',$container)->item(0);if($thumbNode&&preg_match('~url\\(([^)]+)\\)~',$thumbNode->getAttribute('style'),$tm)){$tu=trim($tm[1],"\"' ");if(strpos($tu,'/i/')===0)$tu='https://prtimes.jp'.$tu;$thumb=news_image_url($tu);}}$store=news_sanrio_store($u);$rows[$u]=['url'=>$u,'title'=>mb_substr($title,0,160),'source'=>$store?:(strpos($u,'prtimes.jp')!==false?'PR TIMES':'サンリオ公式'),'image'=>$thumb,'date'=>$date];if($store)$rows[$u]['publisher']='サンリオ公式';if(count($rows)>=30)break;}
  return array_values($rows);
 }
 function news_merge_feeds(array $lists,int $now):array{
- $sources=array_fill_keys(array_column(news_retail_sources(),'name'),[])+array_fill_keys(array_column(news_maker_catalogs(),'name'),[])+['タイトー'=>[],'サンリオ公式'=>[],'PR TIMES'=>[],'フリュー'=>[],'タカラトミーアーツ'=>[],'リーメント'=>[],'バンダイ キャンディ'=>[],'バンダイ おもちゃ'=>[],'ガシャポン公式'=>[],'サンキューマート'=>[],'エイコープライズ'=>[],'エフトイズ'=>[],'IP4'=>[],'セガプラザ'=>[],'Happyくじ'=>[],'キタンクラブ'=>[],'Qualia'=>[],'夢屋'=>[],'ケイカンパニー'=>[],'ティーズファクトリー'=>[],'ロフト'=>[],'ピューロランド'=>[],'バンプレストナビ'=>[],'ファミリーマート'=>[],'eeo Store'=>[],'ベネリックカプセルトイ'=>[],'サンスター文具'=>[]];
+ $sources=array_fill_keys(array_values(news_sanrio_stores()),[])+array_fill_keys(array_column(news_retail_sources(),'name'),[])+array_fill_keys(array_column(news_maker_catalogs(),'name'),[])+['タイトー'=>[],'サンリオ公式'=>[],'PR TIMES'=>[],'フリュー'=>[],'タカラトミーアーツ'=>[],'リーメント'=>[],'バンダイ キャンディ'=>[],'バンダイ おもちゃ'=>[],'ガシャポン公式'=>[],'サンキューマート'=>[],'エイコープライズ'=>[],'エフトイズ'=>[],'IP4'=>[],'セガプラザ'=>[],'Happyくじ'=>[],'キタンクラブ'=>[],'Qualia'=>[],'夢屋'=>[],'ケイカンパニー'=>[],'ティーズファクトリー'=>[],'ロフト'=>[],'ピューロランド'=>[],'バンプレストナビ'=>[],'ファミリーマート'=>[],'eeo Store'=>[],'ベネリックカプセルトイ'=>[],'サンスター文具'=>[]];
  foreach($lists as $list)foreach($list as $item){$u=news_url((string)($item['url']??''));$source=$item['source']??'';if(!$u||!isset($sources[$source]))continue;
  $date=strtotime(str_replace('/','-',(string)($item['date']??'')))?:0;if($date&&($date<$now-90*86400||$date>$now+86400))continue;
  if(!isset($sources[$source][$u]))$sources[$source][$u]=$item;}
@@ -689,10 +786,10 @@ function news_feed_source(array $feed):string{
  return news_retail_sources()[$feed['kind']??'']['name']??news_maker_catalogs()[$feed['kind']??'']['name']??$names[$feed['kind']??'']??(strpos($feed['url']??'','https://prtimes.jp/')===0?'PR TIMES':'サンリオ公式');
 }
 function news_source_statuses(array $attempts,array $rows):array{
- $result=[];foreach($attempts as $source=>$counts){$count=count(array_filter($rows,static fn($row)=>($row['source']??'')===$source));$failed=(int)($counts['failed']??0);$ok=(int)($counts['ok']??0);$result[$source]=['state'=>$failed?($ok&&$count?'partial':'failed'):'ok','count'=>$count];}return $result;
+ $result=[];foreach($attempts as $source=>$counts){$count=count(array_filter($rows,static fn($row)=>($row['source']??'')===$source||($row['publisher']??'')===$source));$failed=(int)($counts['failed']??0);$ok=(int)($counts['ok']??0);$result[$source]=['state'=>$failed?($ok&&$count?'partial':'failed'):'ok','count'=>$count];}return $result;
 }
 function news_list():array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v32-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v33-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $crux=news_crux_snapshot(time());
  $feeds=news_feeds($crux!==null);$bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies);$lists=[];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
  if($crux!==null){
@@ -707,6 +804,7 @@ function news_list():array{
    news_crux_candidates($bodies[$i],time());
    $lists[]=$retail['crux']??[];
   }
+  elseif(in_array($feed['kind'],['kiddyland','kiddyland_more'],true))$lists[]=$retail['kiddyland']??[];
   elseif($feed['kind']==='taito')$lists[]=news_taito_rows($bodies[$i]);
   elseif($feed['kind']==='harmonyland')$lists[]=news_harmony_rows($bodies[$i]);
   elseif(isset(news_maker_catalogs()[$feed['kind']]))$lists[]=news_maker_rows($bodies[$i],news_maker_catalogs()[$feed['kind']]);
@@ -722,7 +820,11 @@ function news_list():array{
  }catch(Throwable $e){$attempts[$source]['failed']++;$errors[]=$source.'の情報を更新できませんでした。';}}
  $before=count($errors);if($gashapon||$rement||$kitan)$lists[]=news_gashapon_enrich(array_values($gashapon),$errors,$rement,$kitan);
  foreach(array_slice($errors,$before) as $error){foreach(['リーメント','ガシャポン公式','キタンクラブ'] as $source)if(strpos($error,$source)!==false)$attempts[$source]['failed']++;}
- $rows=news_merge_feeds($lists,time());$result=['items'=>$rows,'sourceStatuses'=>news_source_statuses($attempts,$rows),'warnings'=>array_values(array_unique($errors)),'fetchedAt'=>gmdate('c')];file_put_contents($cache,json_encode($result),LOCK_EX);@chmod($cache,0600);return $result;
+ foreach(news_sanrio_stores() as $store){
+  $official=$attempts['サンリオ公式']??['ok'=>0,'failed'=>1];
+  if(!isset($attempts[$store])||($attempts[$store]['ok']===0&&$official['ok']>0))$attempts[$store]=$official;
+ }
+ $rows=news_enrich_sanrio_stores(news_merge_feeds($lists,time()));$result=['items'=>$rows,'sourceStatuses'=>news_source_statuses($attempts,$rows),'warnings'=>array_values(array_unique($errors)),'fetchedAt'=>gmdate('c')];file_put_contents($cache,json_encode($result),LOCK_EX);@chmod($cache,0600);return $result;
 }
 
 function news_ai_settings():array{

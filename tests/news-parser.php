@@ -351,3 +351,14 @@ $threeCoinsUrl='https://www.palcloset.jp/display/article/detail/?acd=2611293co_0
 $threeCoinsImage='https://contents.palcloset.jp/static/images/article/2611293co_002_01.webp';
 $threeCoins=news_parse('<section id="news_detail_l"><div class="detail_title"><p class="title_days">2026.11.27 <span>NEW</span></p><h2>ハローキティ 12月5日発売</h2></div><img src="'.$threeCoinsImage.'"></section>',$threeCoinsUrl);
 check($threeCoins['date']==='2026-11-27'&&$threeCoins['schedule']==='12月5日発売'&&$threeCoins['images']===[$threeCoinsImage]);
+
+$kiddyUrl='https://www.kiddyland.co.jp/event/202611masyumaro/';
+$kiddyPhoto='https://www.kiddyland.co.jp/wp-content/uploads/fuwanyan202611_1.jpg';
+$kiddy=news_parse('<meta property="article:published_time" content="2026-11-12T16:00:00Z"><article class="full-content"><h1>2026年11月27日(金)～「マシュマロみたいなふわふわにゃんこ」新商品</h1><div class="entry clearfix"><img src="/wp-content/uploads/fuwanyan202611_1.jpg"></div></article><img src="/wp-content/uploads/unrelated.jpg">',$kiddyUrl);
+check($kiddy['date']==='2026-11-13'&&$kiddy['schedule']==='2026年11月27日(金) 新商品発売'&&$kiddy['images']===[$kiddyPhoto]);
+check(news_url('https://www.kiddyland.co.jp/event/page/2/')==='');
+$storeUrl='https://www.sanrio.co.jp/news/goods/mx-paseos-apparel-20261111/';
+$store=news_parse('<h1>パシオスのサンリオ新商品</h1><section class="c-detail-head"><img src="https://www.sanrio.co.jp/wp-content/uploads/2026/11/test.jpg"></section><section class="c-detail-content"><span class="c-label">発売日：11月21日（土） ※「パシオスNet」は同日10:00～</span></section>',$storeUrl);
+check($store['source']==='パシオス'&&$store['publisher']==='サンリオ公式'&&count($store['images'])===1&&str_contains($store['facts'][0]['text'],'同日10:00'));
+check(news_sanrio_store('https://www.sanrio.co.jp/news/goods/mx-avail-20261127/')==='アベイル');
+check(news_sanrio_store('https://www.sanrio.co.jp/news/goods/mx-shimamura-20261124/')==='しまむら');

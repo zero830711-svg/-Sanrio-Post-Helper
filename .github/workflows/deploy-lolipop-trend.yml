@@ -234,7 +234,9 @@ jobs:
           PYVERIFY
 
       - name: Verify retail news on the deployed API
-        if: contains(github.event.head_commit.message, '[verify-retail-news]')
+        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]')
+        env:
+          NEWS_VERIFY_MODE: ${{ github.event.head_commit.message }}
         shell: bash
         run: |
           set -euo pipefail
@@ -249,6 +251,11 @@ jobs:
           get config.php -o "$retail_tmp/config.php"
           bye
           LFTP
+          if [[ "$NEWS_VERIFY_MODE" == *"[verify-shop-news]"* ]]; then
+            sources=(キデイランド アベイル しまむら パシオス)
+          else
+            sources=(クラックス 3COINS ヴィレッジヴァンガード)
+          fi
           php -r '
           $config=require $argv[1];
           $request=static function(array $query)use($config):array{
@@ -264,12 +271,18 @@ jobs:
             $status=$list["sourceStatuses"][$source]??[];
             $items=array_values(array_filter($list["items"]??[],static fn($item)=>$item["source"]===$source));
             echo "$source: ".($status["state"]??"missing").", ".count($items)." candidates\n";
-            if(($status["state"]??"missing")==="missing")exit(1);
+            if(in_array(($status["state"]??"missing"),["missing","failed"],true))exit(1);
             if(!$items)continue;
             $item=$request(["action"=>"detail","url"=>$items[0]["url"]])["item"];
             echo "$source detail: ".count($item["images"]??[])." photos, ".(empty($item["schedule"])?"date unspecified":"dated")."\n";
           }
-          $samples=[
+          $shopMode=in_array("アベイル",$argv,true);
+          $samples=$shopMode?[
+            "キデイランド"=>"https://www.kiddyland.co.jp/event/202611masyumaro/",
+            "アベイル"=>"https://www.sanrio.co.jp/news/goods/mx-avail-20261127/",
+            "しまむら"=>"https://www.sanrio.co.jp/news/goods/mx-shimamura-20261124/",
+            "パシオス"=>"https://www.sanrio.co.jp/news/goods/mx-paseos-apparel-20261111/",
+          ]:[
             "クラックス"=>"https://crux.jp/character/post-12246/",
             "3COINS"=>"https://www.palcloset.jp/shared/pc_pal/event/3coins/2026/hellokitty/",
             "ヴィレッジヴァンガード"=>"https://www.village-v.co.jp/online/029784/",
@@ -279,15 +292,24 @@ jobs:
             try{
               $item=$request(["action"=>"detail","url"=>$url])["item"];
               $photos=count($item["images"]??[]);
-              echo "$source archived example: $photos photos\n";
-              if(!$photos)$failed=true;
+              $schedule=$item["schedule"]??"";
+              echo "$source example: $photos photos / $schedule\n";
+              if(!$photos||($shopMode&&($schedule===""||$item["source"]!==$source)))$failed=true;
+              if($shopMode&&$photos){
+                $ch=curl_init("https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/news.php?".http_build_query(["action"=>"image","url"=>$url,"index"=>0]));
+                curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>25,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$config["sync_key"]]]);
+                $bytes=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);
+                $image=$bytes!==false?@getimagesizefromstring($bytes):false;
+                if($code!==200||!$image)$failed=true;
+                echo "$source first image: HTTP $code ".($image?$image[0]."×".$image[1]:"unavailable")."\n";
+              }
             }catch(RuntimeException $e){
               echo "$source archived example: ".$e->getMessage()."\n";
               $failed=true;
             }
           }
           if($failed)exit(1);
-          ' "$retail_tmp/config.php" クラックス 3COINS ヴィレッジヴァンガード
+          ' "$retail_tmp/config.php" "${sources[@]}"
 
       - name: Verify live Skater JAN match and product photo
         shell: bash
