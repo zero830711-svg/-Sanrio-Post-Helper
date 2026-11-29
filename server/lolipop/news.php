@@ -147,7 +147,7 @@ function news_detail(string $u):array{
   if(isset($official['details'][$u]))return $official['details'][$u];
  }
  try{$a=strpos($u,'https://thankyoumart.jp/')===0?news_thankyou_detail($u):news_parse(news_fetch(news_retail_detail_endpoint($u),match(news_retail_kind($u)){'village'=>6000000,'uniqlo'=>4000000,default=>2000000}),$u);}
- catch(RuntimeException $e){$a=news_morinaga_recent_release($u);if(!$a)throw $e;}
+ catch(RuntimeException $e){$a=news_morinaga_recent_release($u)??(news_recent_brand_examples(time())[$u]??null);if(!$a)throw $e;}
  file_put_contents($cache,json_encode($a,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),LOCK_EX);@chmod($cache,0600);return $a;
 }
 function news_retail_detail_endpoint(string $url):string{
@@ -840,6 +840,8 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
  if(($onlySource===''||$onlySource==='PAL CLOSET')&&news_recent_retail_date('2026-10-24',$now)){
   $palDates+=['https://prtimes.jp/main/html/rd/p/000001209.000011430.html'=>'2026-10-24'];
  }
+ $brandExamples=news_recent_brand_examples($now,$onlySource);
+ $brandDates+=array_column($brandExamples,'date','url');
  $candidates+=array_fill_keys(array_keys($cruxDates+$aeonDates+$namcoDates+$palDates+$qbbDates+$fleurDates+$brandDates),'');
  // The search results can differ by region. Recheck the verified release while it is recent.
  $tz=new DateTimeZone('Asia/Tokyo');
@@ -858,7 +860,7 @@ function news_retail_rows(array $feeds,array $bodies,string $onlySource=''):arra
   if($page!==null){
    try{$item=news_parse($page,$url);}catch(RuntimeException $e){}
   }
-  $item??=news_morinaga_recent_release($url);
+  $item??=news_morinaga_recent_release($url)??($brandExamples[$url]??null);
   if(!$item)continue;
   $kind=isset($storeDates[$url])?'official_shop':news_retail_kind($url);
   if(isset($aeonDates[$url])&&$item['source']==='イオンファンタジー'){
@@ -1082,7 +1084,7 @@ function news_select_source_feeds(array $feeds,string $source):array{
  return array_values(array_filter($feeds,static fn($feed)=>in_array(news_feed_source($feed),$required,true)));
 }
 function news_list(string $onlySource=''):array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v42-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v43-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $crux=$onlySource===''?news_crux_snapshot(time()):null;
  $feeds=news_feeds($crux!==null);
  if($onlySource!==''){
@@ -1091,7 +1093,12 @@ function news_list(string $onlySource=''):array{
   $feeds=array_map(static fn($feed)=>$feed+['force'=>true],$feeds);
  }
  $bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies,$onlySource);$lists=[$retail['official_shop']??[],$retail['aeonfantasy']??[],$retail['namco']??[],$retail['pal']??[],$retail['qbb']??[],$retail['fleur']??[]];
- foreach(array_keys(news_brand_press_sources()) as $kind)$lists[]=$retail[$kind]??[];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
+ $errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
+ foreach(news_brand_press_sources() as $kind=>$definition){
+  if(empty($retail[$kind]))continue;
+  $lists[]=$retail[$kind];
+  $attempts[$definition['name']]=['ok'=>1,'failed'=>0];
+ }
  if($crux!==null){
   $lists[]=$crux['items'];$attempts['クラックス']=['ok'=>1,'failed'=>0];
  }

@@ -431,3 +431,37 @@ function news_brand_press_detail(array $item,DOMXPath $x,string $kind):array{
  $item['image']=$item['images'][0]??'';
  return $item;
 }
+
+function news_recent_brand_examples(int $now,string $onlySource=''):array{
+ // Recent announcements remain discoverable if the public feed or detail fetch is incomplete.
+ $examples=[
+  ['rainmakers','000000349.000084518','2026-11-05','Rainmakersの4ブランドとマイメロディのコラボコスメ',
+   ['2026年12月1日（火）数量限定で順次全国発売（公式オンラインは同日11:00から）'],
+   '84518/349/84518-349-2cd4a5f6ad3796e34130572c3968e348-720x480.jpg',
+   ['Wonjungyo、CipiCipi、upink、GENTYの4ブランド。']],
+  ['shufunotomo','000003018.000002372','2026-11-27','サンリオキャラクターズと歩く366日暮らしの歳時記',
+   ['発売日：2026年11月27日（金）'],
+   '2372/3018/2372-3018-482ffb5715967525b93ba5ef0517591c-1748x1240.jpg',
+   ['ISBN：978-4-07-464194-9','定価：2,420円（税込）','Amazon https://www.amazon.co.jp/dp/4074641941','楽天ブックス https://books.rakuten.co.jp/rb/18863659/']],
+  ['branchout','000000297.000078611','2026-11-26','AS KNOW AS plus サンリオキャラクターズ フェイクファー付きフードパーカー',
+   ['2026年11月26日（木）18:00 発売予定'],
+   '78611/297/78611-297-184c29d4cfb933dfbf46d958d2b5e759-1871x2339.jpg',
+   ['品番：Q21289','販売先：ZOZOTOWN、Rakuten Fashion、AS KNOW AS plus 店舗。']],
+  ['yokohamaporta','000000035.000151165','2026-11-26','横浜ポルタ×クロミ クリスマス2026',
+   ['キャンペーン：2026年12月1日（火）～12月25日（金）','POP-UP STORE：2026年12月1日（火）～12月13日（日）'],
+   '151165/35/151165-35-cda729b5a656d64f6243a1acd3ae757f-428x182.png',
+   ['POP-UP STORE会場：横浜ポルタ 中央催事場。']],
+ ];
+ $items=[];
+ foreach($examples as [$kind,$id,$date,$title,$schedule,$path,$lines]){
+  $source=news_brand_press_sources()[$kind]['name'];
+  if(($onlySource!==''&&$onlySource!==$source)||!news_recent_retail_date($date,$now))continue;
+  $url='https://prtimes.jp/main/html/rd/p/'.$id.'.html';
+  $image=news_image_url('https://prcdn.freetls.fastly.net/release_image/'.$path);
+  $items[$url]=['url'=>$url,'source'=>$source,'publisher'=>'PR TIMES','title'=>$title,'date'=>$date,
+   'schedule'=>implode("\n",$schedule),'timingKind'=>$kind==='yokohamaporta'?'event':'',
+   'facts'=>array_map(static fn($line)=>['kind'=>'schedule','text'=>$line],$schedule),
+   'paragraphs'=>array_merge($schedule,$lines),'images'=>[$image],'image'=>$image];
+ }
+ return $items;
+}
