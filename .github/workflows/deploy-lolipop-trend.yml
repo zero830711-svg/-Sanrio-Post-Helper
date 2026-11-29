@@ -237,7 +237,7 @@ jobs:
           PYVERIFY
 
       - name: Verify retail news on the deployed API
-        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]') || contains(github.event.head_commit.message, '[verify-news-ui]') || contains(github.event.head_commit.message, '[verify-partner-news]') || contains(github.event.head_commit.message, '[verify-patio-cando-qbb]')
+        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]') || contains(github.event.head_commit.message, '[verify-news-ui]') || contains(github.event.head_commit.message, '[verify-partner-news]') || contains(github.event.head_commit.message, '[verify-patio-cando-qbb]') || contains(github.event.head_commit.message, '[verify-ut-fleur-taisho]')
         env:
           NEWS_VERIFY_MODE: ${{ github.event.head_commit.message }}
         shell: bash
@@ -256,6 +256,8 @@ jobs:
           LFTP
           if [[ "$NEWS_VERIFY_MODE" == *"[verify-news-ui]"* ]]; then
             sources=(list-source)
+          elif [[ "$NEWS_VERIFY_MODE" == *"[verify-ut-fleur-taisho]"* ]]; then
+            sources=(ユニクロUT "Maison de FLEUR" 大正製薬)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-patio-cando-qbb]"* ]]; then
             sources=(むにゅぐるみパティオ キャンドゥ QBB)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-partner-news]"* ]]; then
@@ -292,7 +294,7 @@ jobs:
           $venueMode=in_array("ドリームズ",$argv,true);
           $partnerMode=in_array("フルタ製菓",$argv,true);
           $storeMode=in_array("キャンドゥ",$argv,true);
-          $shopMode=in_array("アベイル",$argv,true)||$makerMode||$venueMode||$partnerMode||$storeMode;
+          $shopMode=in_array("アベイル",$argv,true)||$makerMode||$venueMode||$partnerMode||$storeMode||in_array("ユニクロUT",$argv,true);
           $start=microtime(true);
           $list=$request(["action"=>"list"]);
           echo "News API list time: ".round(microtime(true)-$start,1)." sec\n";
@@ -338,6 +340,11 @@ jobs:
             "3COINS"=>"https://www.palcloset.jp/shared/pc_pal/event/3coins/2026/hellokitty/",
             "ヴィレッジヴァンガード"=>"https://www.village-v.co.jp/online/029784/",
           ]))));
+          if(in_array("ユニクロUT",$argv,true))$samples=[
+            "ユニクロUT"=>"https://www.uniqlo.com/jp/ja/spl/ut-graphic-tees/sanrio-27ss",
+            "Maison de FLEUR"=>"https://prtimes.jp/main/html/rd/p/000001327.000036659.html",
+            "大正製薬"=>"https://www.taisho.co.jp/company/news/2026/20261117001043/",
+          ];
           $failed=false;
           foreach($samples as $source=>$url){
             try{
