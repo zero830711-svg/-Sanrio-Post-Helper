@@ -397,6 +397,11 @@ function news_retail_rows(array $feeds,array $bodies):array{
   $kind=$feed['kind'];
   if($bodies[$i]!==null&&isset(news_retail_sources()[$kind]))$candidates+=news_retail_candidates($bodies[$i],$kind);
  }
+ // The search results can differ by region. Recheck the verified release while it is recent.
+ $tz=new DateTimeZone('Asia/Tokyo');
+ if(new DateTimeImmutable('now',$tz)<new DateTimeImmutable('2027-01-14',$tz)){
+  $candidates+=['https://www.morinaga.co.jp/company/newsrelease/detail.php?no=3220'=>''];
+ }
  $pages=news_fetch_feeds(array_map(static fn($url)=>['url'=>$url],array_keys($candidates)));
  $rows=[];
  foreach(array_keys($candidates) as $i=>$url){
@@ -495,7 +500,7 @@ function news_source_statuses(array $attempts,array $rows):array{
  $result=[];foreach($attempts as $source=>$counts){$count=count(array_filter($rows,static fn($row)=>($row['source']??'')===$source));$failed=(int)($counts['failed']??0);$ok=(int)($counts['ok']??0);$result[$source]=['state'=>$failed?($ok&&$count?'partial':'failed'):'ok','count'=>$count];}return $result;
 }
 function news_list():array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v26-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v27-'.hash('sha256',__DIR__).'.json';if(is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $feeds=news_feeds();$bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies);$lists=[];$errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
  foreach($feeds as $i=>$feed){$source=news_feed_source($feed);$attempts[$source]=$attempts[$source]??['ok'=>0,'failed'=>0];try{
   if($feed['kind']==='thankyou')$lists[]=news_thankyou_snapshot($bodies[$i],time());
