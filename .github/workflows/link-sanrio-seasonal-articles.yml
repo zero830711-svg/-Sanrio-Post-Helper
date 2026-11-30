@@ -1,0 +1,72 @@
+name: Link Sanrio seasonal articles
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/link-sanrio-seasonal-articles.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-wordpress-rest
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - name: Add and verify related article links
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          from urllib.request import Request, urlopen
+
+          base = "https://sanrio-fan.site"
+          user = os.environ["SANRIO_WP_USER"]
+          password = os.environ["SANRIO_WP_APP_PASSWORD"]
+          auth = base64.b64encode(f"{user}:{password}".encode()).decode()
+
+          def post(post_id, content=None):
+              url = f"{base}/wp-json/wp/v2/posts/{post_id}?context=edit"
+              headers = {"Authorization": f"Basic {auth}", "Content-Type": "application/json"}
+              data = json.dumps({"content": content}).encode() if content is not None else None
+              with urlopen(Request(url, data=data, headers=headers), timeout=40) as response:
+                  return json.load(response)
+
+          links = [
+              (362, "sanrio-goods-buying-guide", 8285, "sanrio-gashapon-2026-11",
+               "ガシャポンの発売週や価格を調べるときは、",
+               "2026年11月のサンリオ ガシャポン新作まとめ", "も参考にしてください。"),
+              (8632, "yongsan-iparkmall-sanrio-christmas-photo-spots-2026",
+               8541, "korea-starbucks-hello-kitty-christmas-2026",
+               "韓国のクリスマス限定コラボを探している方は、",
+               "韓国スタバ×ハローキティのクリスマス2026", "もあわせてどうぞ。"),
+          ]
+          updates = []
+          for source_id, source_slug, target_id, target_slug, before, label, after in links:
+              source, target = post(source_id), post(target_id)
+              for item, slug in ((source, source_slug), (target, target_slug)):
+                  if item["status"] != "publish" or item["link"] != f"{base}/{slug}/":
+                      raise RuntimeError(f"Unexpected WordPress post for {slug}")
+              link = f'<a href="{target["link"]}">{label}</a>'
+              paragraph = f"<p>{before}{link}{after}</p>"
+              raw = source["content"]["raw"]
+              if target["link"] not in raw:
+                  if re.search(r"<!-- wp:", raw):
+                      paragraph = "<!-- wp:paragraph -->\n" + paragraph + "\n<!-- /wp:paragraph -->"
+                  updates.append((source_id, raw, raw + "\n\n" + paragraph, link))
+              elif target["link"] not in source["content"]["rendered"]:
+                  raise RuntimeError(f"Existing link is not rendered for {source_slug}")
+
+          for source_id, original, updated, link in updates:
+              if post(source_id)["content"]["raw"] != original:
+                  raise RuntimeError(f"Concurrent edit on post {source_id}")
+              saved = post(source_id, updated)
+              if saved["content"]["raw"] != updated or link not in saved["content"]["rendered"]:
+                  raise RuntimeError(f"Could not verify the saved link on post {source_id}")
+              print("Updated", saved["link"])
+          PY
