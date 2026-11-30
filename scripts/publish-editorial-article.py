@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib import error, parse, request
 
@@ -311,13 +312,193 @@ def publish(article, wp):
     print('PUBLISHED:' if verified['status'] == 'publish' else 'DRAFT:', verified['link'])
 
 
+
+REVIEW_BATCH = 'publish-reviewed-sanrio-20261201.json'
+REVIEW_MARKER = '[sanrio-reviewed-20261201]'
+
+
+def is_reviewed_run(path):
+    event_path = os.environ.get('GITHUB_EVENT_PATH')
+    if not event_path:
+        return path.name == REVIEW_BATCH
+    event = json.loads(Path(event_path).read_text(encoding='utf-8'))
+    head = event.get('head_commit') or {}
+    return REVIEW_MARKER in head.get('message', '')
+
+
+def article_post(wp, article):
+    query = parse.urlencode({
+        'slug': article['slug'], 'context': 'edit',
+        'status': 'draft,publish,pending,private,future',
+        '_fields': 'id,slug,status,link',
+    })
+    matches = wp.call('/wp/v2/posts?' + query)
+    if len(matches) > 1:
+        raise RuntimeError('More than one post has the requested slug.')
+    return matches[0] if matches else None
+
+
+def verify_reviewed_draft(wp, article, row):
+    item = wp.call(f"/wp/v2/posts/{row['id']}?context=edit")
+    media_id = item['featured_media']
+    if not media_id or item['slug'] != article['slug'] or item['title']['raw'] != article['title']:
+        raise RuntimeError('The article title, slug or featured image differs from the reviewed draft.')
+    media = wp.call(f'/wp/v2/media/{media_id}?context=edit')
+    url = media['source_url']
+    site_media = SITE + '/wp-content/uploads/'
+    expected_content = article['content'].replace('{{image_url}}', url)
+    if (not url.startswith(site_media) or media['alt_text'] != article['alt_text']
+            or item['content']['raw'].strip() != expected_content.strip()
+            or any(source not in item['content']['rendered'] for source in article['sources'])):
+        raise RuntimeError('The saved content, links or media alt text differs from the reviewed draft.')
+    return item, media
+
+
+def seo_metadata(article):
+    return {'_seopress_titles_title': article['seo_title'], '_seopress_titles_desc': article['excerpt']}
+
+
+def require_seo(item, article):
+    if any(item['meta'].get(key) != value for key, value in seo_metadata(article).items()):
+        raise RuntimeError('SEOPress title or description differs from the reviewed draft.')
+
+
+def stage_reviewed(wp, article):
+    row = article_post(wp, article)
+    if row is None:
+        for term in article['match_terms']:
+            query = parse.urlencode({
+                'search': term, 'context': 'edit', '_fields': 'id',
+                'status': 'draft,publish,pending,private,future', 'per_page': 1,
+            })
+            if wp.call('/wp/v2/posts?' + query):
+                raise RuntimeError(f'Related post requires review for: {term}')
+        publish(article, wp)
+        row = article_post(wp, article)
+    if not row or row['status'] != 'draft':
+        raise RuntimeError('Expected a new or previously staged draft.')
+    item, media = verify_reviewed_draft(wp, article, row)
+    wp.call(f"/wp/v2/media/{media['id']}", data={
+        'caption': '図解作成：Sanrio fan info JP。データ出典は本文の図解下に記載。',
+    })
+    item = wp.call(f"/wp/v2/posts/{item['id']}", data={'meta': seo_metadata(article)})
+    require_seo(item, article)
+    print('REVIEWED DRAFT', item['id'], article['slug'], 'MEDIA', media['id'], flush=True)
+
+
+class PublishedPage(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_title = False
+        self.titles = []
+        self.descriptions = []
+        self.canonicals = []
+        self.links = set()
+        self.alts = set()
+        self.images = set()
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if tag == 'title':
+            self.in_title = True
+        if tag == 'meta' and attrs.get('name', '').lower() == 'description':
+            self.descriptions.append(attrs.get('content'))
+        if tag == 'link' and attrs.get('rel') == 'canonical':
+            self.canonicals.append(attrs.get('href'))
+        if tag == 'a':
+            self.links.add(attrs.get('href'))
+        if tag == 'img':
+            self.alts.add(attrs.get('alt'))
+            self.images.update(value for key, value in attributes if key in ('src', 'data-src'))
+
+    def handle_endtag(self, tag):
+        if tag == 'title':
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.titles.append(data)
+
+
+def public_request(url):
+    return request.urlopen(request.Request(url, headers={'User-Agent': 'SanrioEditorialPublisher/1.0'}), timeout=35)
+
+
+def verify_anonymous(article, item, media):
+    expected_url = f"{SITE}/{article['slug']}/"
+    if item['link'] != expected_url:
+        raise RuntimeError('WordPress returned an unexpected public URL.')
+    with public_request(f"{SITE}/wp-json/wp/v2/posts/{item['id']}") as response:
+        public_post = json.load(response)
+    if (public_post['status'] != 'publish' or public_post['link'] != expected_url
+            or public_post['featured_media'] != media['id']
+            or media['source_url'] not in public_post['content']['rendered']):
+        raise RuntimeError('The anonymous WordPress REST response failed verification.')
+    with public_request(expected_url) as response:
+        if response.geturl() != expected_url:
+            raise RuntimeError('The public article URL unexpectedly redirects.')
+        public_html = response.read().decode('utf-8')
+    page = PublishedPage()
+    page.feed(public_html)
+    if (''.join(page.titles).strip() != article['seo_title']
+            or page.descriptions != [article['excerpt']] or page.canonicals != [expected_url]):
+        raise RuntimeError('The public title, meta description or canonical URL failed verification.')
+    if (article['alt_text'] not in page.alts
+            or not set(article['sources']).issubset(page.links)):
+        raise RuntimeError('The public article is missing its image alt text or sources.')
+    if not any(media['source_url'] in url for url in page.images if url):
+        raise RuntimeError('The public article HTML is missing the reviewed image URL.')
+    with public_request(media['source_url']) as response:
+        if not response.headers.get_content_type().startswith('image/') or not response.read(32):
+            raise RuntimeError('The anonymous image URL did not return an image.')
+    print('PUBLISHED AND VERIFIED', item['id'], expected_url, 'MEDIA', media['id'], flush=True)
+
+
+def process_reviewed_batch(batch, wp):
+    mode = batch['mode']
+    articles = batch['articles']
+    if len(articles) != 3 or len({article['slug'] for article in articles}) != 3:
+        raise RuntimeError('The reviewed batch must contain three distinct drafts.')
+    if mode == 'draft':
+        failures = []
+        for article in articles:
+            try:
+                stage_reviewed(wp, article)
+            except (RuntimeError, error.URLError, ValueError, KeyError, OSError) as exc:
+                detail = str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__
+                print('DRAFT FAILED', article['slug'], detail, file=sys.stderr, flush=True)
+                failures.append(article['slug'])
+        if failures:
+            raise RuntimeError('One or more reviewed drafts failed.')
+        return
+    article = next((article for article in articles if article['slug'] == batch.get('active_slug')), None)
+    if mode != 'publish' or article is None:
+        raise RuntimeError('A reviewed article must be selected explicitly for publication.')
+    row = article_post(wp, article)
+    if not row or row['id'] != batch.get('reviewed_post_id') or row['status'] not in ('draft', 'publish'):
+        raise RuntimeError('The reviewed WordPress post ID or status could not be verified.')
+    draft, media = verify_reviewed_draft(wp, article, row)
+    require_seo(draft, article)
+    if draft['status'] == 'draft':
+        wp.call(f"/wp/v2/posts/{draft['id']}", data={'status': 'publish'})
+    saved = wp.call(f"/wp/v2/posts/{draft['id']}?context=edit")
+    if saved['status'] != 'publish':
+        raise RuntimeError('WordPress did not publish the selected draft.')
+    require_seo(saved, article)
+    verify_anonymous(article, saved, media)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('article_json')
     args = parser.parse_args()
     try:
-        article = json.loads(Path(args.article_json).read_text(encoding='utf-8'))
-        publish(article, WordPress())
+        path = Path(args.article_json)
+        reviewed_run = is_reviewed_run(path)
+        if reviewed_run and path.name == REVIEW_BATCH:
+            process_reviewed_batch(json.loads(path.read_text(encoding='utf-8')), WordPress())
+        elif not reviewed_run and path.name != REVIEW_BATCH:
+            publish(json.loads(path.read_text(encoding='utf-8')), WordPress())
     except (RuntimeError, error.URLError, ValueError, KeyError, OSError) as exc:
         print(str(exc) if isinstance(exc, RuntimeError) else 'Operation failed; inspect configuration and article data.', file=sys.stderr)
         sys.exit(1)
