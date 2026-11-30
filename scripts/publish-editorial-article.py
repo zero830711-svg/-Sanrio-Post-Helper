@@ -527,6 +527,10 @@ def revise_published_article(batch, wp):
 
 
 def process_reviewed_batch(batch, wp):
+    if batch['mode'] == 'character_hub_audit':
+        from publish_character_hub import audit
+        audit(batch, wp, SITE, public_request)
+        return
     if batch['mode'] == 'revise_published':
         revise_published_article(batch, wp)
         return
