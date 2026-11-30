@@ -480,6 +480,9 @@ def revise_published_article(batch, wp):
                     for link in (old, new))):
             raise RuntimeError('Invalid official source replacement.')
         retained_links.remove(old)
+    # Post 264's former book CTA resolves to the unrelated TOP TOY hot spring figure.
+    if post_id == 264 and current['slug'] == 'pompompurin-team-purin-sealbook':
+        retained_links.discard('https://link.amazon/B0e0UBUS5')
     if original.images != replacement.images or not retained_links.issubset(replacement.links):
         raise RuntimeError('The revision would remove an existing image or link.')
     with public_request(url) as response:
