@@ -313,17 +313,18 @@ def publish(article, wp):
 
 
 
-REVIEW_BATCH = 'publish-reviewed-sanrio-20261201.json'
-REVIEW_MARKER = '[sanrio-reviewed-20261201]'
+REVIEW_BATCH = re.compile(r'publish-reviewed-sanrio-(\d{8}(?:-\d{2})?)\.json')
+REVIEW_MARKER = re.compile(r'\[sanrio-reviewed-(\d{8}(?:-\d{2})?)\]$')
 
 
-def is_reviewed_run(path):
+def reviewed_batch_target(path):
     event_path = os.environ.get('GITHUB_EVENT_PATH')
     if not event_path:
-        return path.name == REVIEW_BATCH
+        return path.name if REVIEW_BATCH.fullmatch(path.name) else None
     event = json.loads(Path(event_path).read_text(encoding='utf-8'))
     head = event.get('head_commit') or {}
-    return REVIEW_MARKER in head.get('message', '')
+    marker = REVIEW_MARKER.search(head.get('message', '').strip())
+    return f'publish-reviewed-sanrio-{marker[1]}.json' if marker else None
 
 
 def article_post(wp, article):
@@ -495,10 +496,10 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         path = Path(args.article_json)
-        reviewed_run = is_reviewed_run(path)
-        if reviewed_run and path.name == REVIEW_BATCH:
+        reviewed_target = reviewed_batch_target(path)
+        if path.name == reviewed_target:
             process_reviewed_batch(json.loads(path.read_text(encoding='utf-8')), WordPress())
-        elif not reviewed_run and path.name != REVIEW_BATCH:
+        elif not reviewed_target and not REVIEW_BATCH.fullmatch(path.name):
             publish(json.loads(path.read_text(encoding='utf-8')), WordPress())
     except (RuntimeError, error.URLError, ValueError, KeyError, OSError) as exc:
         print(str(exc) if isinstance(exc, RuntimeError) else 'Operation failed; inspect configuration and article data.', file=sys.stderr)
