@@ -118,7 +118,7 @@ def audit(batch, wp, site, send):
     registry = {normalized(site,p['link']):('posts',p) for p in posts}
     registry.update({normalized(site,p['link']):('pages',p) for p in pages})
     seeds = ['/','/characters/',f'/{character_slug}/','/category/news/',
-             '/category/gacha/','/product-details/']
+             '/category/gacha/','/product-details/','/articles/']
     candidates = [p for p in posts if batch.get('include_slug_regex') and re.search(batch['include_slug_regex'], p['slug'])]
     candidates = candidates[:6]
     emit('RELATED_CANDIDATES', [[p['id'], p['link'], html.unescape(p['title']['rendered'])]
@@ -304,7 +304,7 @@ def verify_hub(site, send, article, item):
 def publish_hub(batch, wp, site, send, seo_metadata, require_seo, upload_media):
     article = batch['article']
     url = site + '/' + article['slug'] + '/'
-    if article['slug'] not in ('hello-kitty-new-goods', 'kuromi-new-goods') or Markup(article['content']).headings['h1']:
+    if article['slug'] not in ('hello-kitty-new-goods', 'kuromi-new-goods', 'cinnamoroll-new-goods') or Markup(article['content']).headings['h1']:
         raise RuntimeError('Unexpected hub article identity or heading structure.')
     links = internal_links(site,article['content'])
     for target in batch['targets']:
