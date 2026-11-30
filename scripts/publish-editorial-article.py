@@ -456,7 +456,67 @@ def verify_anonymous(article, item, media):
     print('PUBLISHED AND VERIFIED', item['id'], expected_url, 'MEDIA', media['id'], flush=True)
 
 
+def revise_published_article(batch, wp):
+    article = batch['article']
+    post_id = int(article['id'])
+    route = f'/wp/v2/posts/{post_id}'
+    url = f"{SITE}/{article['slug']}/"
+    current = wp.call(route + '?context=edit')
+    if (current['id'] != post_id or current['status'] != 'publish' or current['link'] != url
+            or current['modified_gmt'] != article['expected_modified_gmt']):
+        raise RuntimeError('The reviewed post changed before publication.')
+    old_content = current['content']['raw']
+    old_meta = {key: current['meta'].get(key, '') for key in seo_metadata(article)}
+    if old_meta != article['expected_seo']:
+        raise RuntimeError('SEO settings changed since review.')
+    original = PublishedPage()
+    original.feed(old_content)
+    replacement = PublishedPage()
+    replacement.feed(article['content'])
+    if original.images != replacement.images or not original.links.issubset(replacement.links):
+        raise RuntimeError('The revision would remove an existing image or link.')
+    with public_request(url) as response:
+        html = response.read().decode()
+        before = PublishedPage()
+        before.feed(html)
+        if (response.status != 200 or response.geturl() != url or set(before.canonicals) != {url}
+                or 'noindex' in str(response.headers.get('X-Robots-Tag', '')).lower()
+                or re.search(r'<meta[^>]*(?:robots|googlebot)[^>]*noindex', html, re.I)):
+            raise RuntimeError('The original page has an indexing or canonical issue.')
+    with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+        from html import escape
+        summary.write(f"Original published post {post_id}, {current['modified_gmt']} UTC\n\n")
+        summary.write('<details><summary>Previous public content and SEO settings</summary><pre>')
+        summary.write(escape(old_content) + '\n' + escape(json.dumps(old_meta, ensure_ascii=False)))
+        summary.write('</pre></details>\n')
+    latest = wp.call(route + '?context=edit')
+    if any(latest[key] != current[key] for key in ('modified_gmt','content','meta','featured_media','status','link')):
+        raise RuntimeError('A concurrent edit was detected.')
+    wp.call(route, data={'content': article['content'], 'excerpt': article['excerpt'], 'meta': seo_metadata(article)})
+    saved = wp.call(route + '?context=edit')
+    require_seo(saved, article)
+    with public_request(SITE + '/wp-json' + route) as response:
+        public = json.load(response)
+    if (public['status'] != 'publish' or public['link'] != url or public['id'] != post_id
+            or public['featured_media'] != current['featured_media']
+            or article['verify_text'] not in public['content']['rendered']):
+        raise RuntimeError('Public REST verification failed.')
+    with public_request(url) as response:
+        html = response.read().decode()
+        page = PublishedPage()
+        page.feed(html)
+        if (response.status != 200 or response.geturl() != url or set(page.canonicals) != {url}
+                or set(page.descriptions) != {article['excerpt']} or article['verify_text'] not in html
+                or ''.join(page.titles).strip() != article['seo_title']
+                or not replacement.links.issubset(page.links)):
+            raise RuntimeError('Anonymous public HTML verification failed.')
+    print('Verified published revision', post_id, url)
+
+
 def process_reviewed_batch(batch, wp):
+    if batch['mode'] == 'revise_published':
+        revise_published_article(batch, wp)
+        return
     mode = batch['mode']
     articles = batch['articles']
     if len(articles) != 3 or len({article['slug'] for article in articles}) != 3:
