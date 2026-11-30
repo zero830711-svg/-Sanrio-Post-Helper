@@ -182,7 +182,7 @@ def public_checks(send, url):
     return source, doc
 
 
-def link_changes(wp, site, targets):
+def link_changes(wp, site, send, targets):
     changes = []
     for target in targets:
         route, original = get_item(wp, target)
@@ -190,6 +190,11 @@ def link_changes(wp, site, targets):
         present = internal_links(site, raw)
         missing = [(url,label) for url,label in target['links'] if not present[normalized(site,url)]]
         if not missing:
+            _, page = public_checks(send,target['url'])
+            public_keys = {normalized(site, link) for link in page.links}
+            if any(normalized(site,url) not in public_keys for url,_ in target['links']):
+                raise RuntimeError(f"Saved link is missing from the public page: {target['id']}")
+            emit('LINK_ALREADY_PRESENT', {'id':target['id'],'url':target['url'],'verified':len(target['links'])})
             continue
         if original['modified_gmt'] != target['modified']:
             raise RuntimeError(f"A link target was edited after review: {target['id']}")
@@ -218,8 +223,18 @@ def save_links(wp, site, send, change):
     _, current = get_item(wp, target)
     if (current['modified_gmt'],current['content']['raw']) != (original['modified_gmt'],original['content']['raw']):
         raise RuntimeError(f"Concurrent content edit detected: {target['id']}")
-    wp.call(route, data={'content':updated})
-    _, saved = get_item(wp, target)
+    try:
+        wp.call(route, data={'content':updated})
+    except RuntimeError as exc:
+        if 'HTTP 500' not in str(exc):
+            raise
+        # WordPress can persist content before a response-side hook fails.
+        _, saved = get_item(wp, target)
+        if saved['content']['raw'] != updated:
+            raise
+        print(f"WordPress saved the content despite HTTP 500: {target['id']}", flush=True)
+    else:
+        _, saved = get_item(wp, target)
     if (saved['content']['raw'] != updated or saved['meta'] != current['meta']
             or saved['featured_media'] != current['featured_media'] or saved['title'] != current['title']):
         raise RuntimeError(f"Link-only update did not preserve original fields: {target['id']}")
@@ -291,7 +306,7 @@ def publish_hub(batch, wp, site, send, seo_metadata, require_seo):
             raise RuntimeError('A related post is missing a link from the hub.')
         if not any(destination == url for destination,_ in target['links']):
             raise RuntimeError('A link edit is outside the hub scope.')
-    changes = link_changes(wp,site,batch['targets'])
+    changes = link_changes(wp,site,send,batch['targets'])
     terms = wp.call(query('/wp/v2/categories',slug='news',_fields='id'))
     if len(terms) != 1:
         raise RuntimeError('The existing news category could not be identified.')
