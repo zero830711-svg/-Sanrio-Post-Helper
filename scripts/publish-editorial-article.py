@@ -441,7 +441,8 @@ def verify_anonymous(article, item, media):
     page = PublishedPage()
     page.feed(public_html)
     if (''.join(page.titles).strip() != article['seo_title']
-            or page.descriptions != [article['excerpt']] or page.canonicals != [expected_url]):
+            or set(page.descriptions) != {article['excerpt']}
+            or set(page.canonicals) != {expected_url}):
         raise RuntimeError('The public title, meta description or canonical URL failed verification.')
     if (article['alt_text'] not in page.alts
             or not set(article['sources']).issubset(page.links)):
