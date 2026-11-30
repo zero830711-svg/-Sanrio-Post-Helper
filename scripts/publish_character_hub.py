@@ -301,7 +301,7 @@ def verify_hub(site, send, article, item):
          'seopress_sitemaps':included,'unified_sitemap':url in unified})
 
 
-def publish_hub(batch, wp, site, send, seo_metadata, require_seo):
+def publish_hub(batch, wp, site, send, seo_metadata, require_seo, upload_media):
     article = batch['article']
     url = site + '/' + article['slug'] + '/'
     if article['slug'] not in ('hello-kitty-new-goods', 'kuromi-new-goods') or Markup(article['content']).headings['h1']:
@@ -316,14 +316,28 @@ def publish_hub(batch, wp, site, send, seo_metadata, require_seo):
     terms = wp.call(query('/wp/v2/categories',slug='news',_fields='id'))
     if len(terms) != 1:
         raise RuntimeError('The existing news category could not be identified.')
-    cover = wp.call(f"/wp/v2/media/{article['featured_media']}?_fields=id,source_url,alt_text")
-    if not cover['source_url'].startswith(site+'/wp-content/uploads/') or not cover['alt_text']:
-        raise RuntimeError('The existing cover did not pass media verification.')
     statuses = 'draft,publish,pending,private,future'
     lookup = query('/wp/v2/posts',context='edit',status=statuses,slug=article['slug'],_fields='id,status')
     rows = wp.call(lookup)
     if len(rows) > 1:
         raise RuntimeError('More than one post matches the hub slug.')
+    lookup_page = query('/wp/v2/pages',context='edit',status=statuses,slug=article['slug'],_fields='id')
+    if not rows and wp.call(lookup_page):
+        raise RuntimeError('A fixed page already uses the requested hub slug.')
+    artwork = article.get('cover')
+    if artwork:
+        uploaded = upload_media(wp,article['slug']+'-cover',artwork['filename'],artwork['alt'],artwork['jpeg_base64'])
+        cover_id = uploaded['id']
+    else:
+        cover_id = article['featured_media']
+    cover = wp.call(f'/wp/v2/media/{cover_id}?_fields=id,source_url,alt_text')
+    if not cover['source_url'].startswith(site+'/wp-content/uploads/') or not cover['alt_text']:
+        raise RuntimeError('The featured image did not pass media verification.')
+    if artwork and artwork['alt'] != cover['alt_text']:
+        raise RuntimeError('The featured image alt text differs from the approved text.')
+    with send(cover['source_url']) as response:
+        if response.status != 200 or not response.headers.get_content_type().startswith('image/'):
+            raise RuntimeError('The featured image is unavailable to readers.')
     data = {'title':article['title'],'content':article['content'],'excerpt':article['excerpt'],
             'slug':article['slug'],'categories':[terms[0]['id']],'featured_media':cover['id'],
             'meta':seo_metadata(article)}
