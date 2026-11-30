@@ -40,7 +40,7 @@ def query(route, **fields):
 def collection(wp, kind):
     route = '/wp/v2/' + kind
     rows = []
-    for offset in range(0, 2000, 100):
+    for offset in range(0, 6000, 100):
         batch = wp.call(query(route, status='publish', per_page=100, offset=offset,
                               _fields='id,slug,link,title,featured_media,categories'))
         rows.extend(batch)
@@ -73,6 +73,7 @@ def emit(label, data):
 
 def audit(batch, wp, site, send):
     posts = collection(wp, 'posts')
+    emit('POST_COUNT',len(posts))
     pages = collection(wp, 'pages')
     settings = wp.call('/wp/v2/settings?context=edit&_fields=show_on_front,page_on_front')
     home = wp.call(f"/wp/v2/pages/{settings['page_on_front']}?context=edit")

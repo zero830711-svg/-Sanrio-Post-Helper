@@ -1,0 +1,26 @@
+{
+  "mode": "character_hub_audit",
+  "names": {
+    "シナモロール": "シナモロール|cinnamoroll",
+    "クロミ": "クロミ|kuromi",
+    "ハローキティ": "ハローキティ|hello\\s*kitty",
+    "マイメロディ": "マイメロディ|my\\s*melody",
+    "ポチャッコ": "ポチャッコ|pochacco",
+    "ハンギョドン": "ハンギョドン|hangyodon",
+    "ポムポムプリン": "ポムポムプリン|pompompurin",
+    "リトルツインスターズ": "リトルツインスターズ|キキ[＆&と]?ララ",
+    "バッドばつ丸": "ばつ丸|バツ丸|badtz",
+    "けろけろけろっぴ": "けろっぴ|けろけろけろっぴ|keroppi"
+  },
+  "paths": [
+    "/sanrio-finale-party-55th-2026/",
+    "/avail-sanrio-fukubukuro-2027/",
+    "/yumeya-hello-kitty-drawstring-pouch-202701-011/",
+    "/hello-kitty-favorite-ribbon-2026-guide/",
+    "/hello-kitty-kuji-tartan-2026-11/",
+    "/soap-studio-sanrio-rotating-flower-clicker/",
+    "/korea-starbucks-hello-kitty-christmas-2026/",
+    "/sanrio-gacha-character-lineup-guide-b04/",
+    "/hello-kitty-new-goods/"
+  ]
+}
