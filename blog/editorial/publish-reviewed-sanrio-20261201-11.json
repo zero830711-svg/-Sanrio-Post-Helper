@@ -1,0 +1,30 @@
+{
+  "mode": "character_hub_audit",
+  "character": "クロミ",
+  "catalog_slug": "character-kuromi",
+  "names": {
+    "シナモロール": "シナモロール|cinnamoroll",
+    "クロミ": "クロミ|kuromi",
+    "ハローキティ": "ハローキティ|hello\\s*kitty",
+    "マイメロディ": "マイメロディ|my\\s*melody",
+    "ポチャッコ": "ポチャッコ|pochacco",
+    "ハンギョドン": "ハンギョドン|hangyodon",
+    "ポムポムプリン": "ポムポムプリン|pompompurin",
+    "リトルツインスターズ": "リトルツインスターズ|キキ[＆&と]?ララ",
+    "バッドばつ丸": "ばつ丸|バツ丸|badtz",
+    "けろけろけろっぴ": "けろっぴ|けろけろけろっぴ|keroppi"
+  },
+  "include_slug_regex": "(?:kuromi.*(?:202612|202702)|moetch-kuromi|kuromi.*(?:ribbon-charm|plush-charm)|sanrio.*holiday.*kuji)",
+  "paths": [
+    "/kuromi-new-goods/",
+    "/hello-kitty-new-goods/",
+    "/kuromi-all-black-mode-2026-guide/",
+    "/avail-sanrio-fukubukuro-2027/",
+    "/kuromi-atarikuji-2026-october/",
+    "/sanrio-finale-party-55th-2026/",
+    "/miniso-kuromi-girls-club-plush-blind-box/",
+    "/soap-studio-sanrio-rotating-flower-clicker/",
+    "/korea-sanrio-q-christmas-gift-shop-2026/",
+    "/sanrio-zodiac-swing-part1/"
+  ]
+}

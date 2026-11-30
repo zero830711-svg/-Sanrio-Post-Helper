@@ -1,4 +1,4 @@
-"""Read and publish the reviewed Hello Kitty release hub through WordPress REST."""
+"""Read and publish the reviewed character release hubs through WordPress REST."""
 import concurrent.futures
 import html
 import json
@@ -85,21 +85,23 @@ def audit(batch, wp, site, send):
     title_counts = {name:sum(bool(pat.search(html.unescape(row['title']['rendered']))) for row in posts)
                     for name,pat in names.items()}
     emit('TITLE_COUNTS', title_counts)
-    kitty = names['ハローキティ']
+    character = batch.get('character', 'ハローキティ')
+    character_slug = batch.get('catalog_slug', 'character-hellokitty')
+    character_name = names[character]
     guides = [[p['id'], p['slug'], html.unescape(p['title']['rendered'])]
-              for p in posts + pages if kitty.search(html.unescape(p['title']['rendered']))
+              for p in posts + pages if character_name.search(html.unescape(p['title']['rendered']))
               and (re.search('新作|新商品|発売予定|まとめ|一覧', p['title']['rendered'])
                    or p['slug'].startswith('character-'))]
     emit('POTENTIAL_OVERLAP', guides[:32])
     emit('CATALOG_PAGES', [[p['id'], p['slug'],p['link']] for p in pages
-                           if p['slug'] in ('character-hellokitty','characters','goods','product-details')])
-    terms = ('ハローキティ新作グッズ', 'ハローキティの新作グッズ', 'ハローキティ 新作グッズ')
+                           if p['slug'] in (character_slug,'characters','goods','product-details')])
+    terms = (character+'新作グッズ', character+'の新作グッズ', character+' 新作グッズ')
     for kind in ('posts','pages'):
         status = 'publish,draft,pending,private,future'
         for term in terms:
             rows = wp.call(query('/wp/v2/' + kind, context='edit', status=status, search=term,
                                  per_page=30, _fields='id,slug,status,title'))
-            titles = [p for p in rows if kitty.search(html.unescape(p['title']['rendered']))
+            titles = [p for p in rows if character_name.search(html.unescape(p['title']['rendered']))
                       and re.search('新作|新商品|発売予定', p['title']['rendered'])]
             emit('OVERLAP_SEARCH', {'kind':kind,'term':term,'matches':len(titles),
                  'public_slugs':[p['slug'] for p in titles if p['status']=='publish']})
@@ -115,9 +117,13 @@ def audit(batch, wp, site, send):
         unified = []
     registry = {normalized(site,p['link']):('posts',p) for p in posts}
     registry.update({normalized(site,p['link']):('pages',p) for p in pages})
-    seeds = ['/','/characters/','/character-hellokitty/','/category/news/',
-             '/category/gacha/','/product-details/','/posts/']
-    source_paths = list(dict.fromkeys(seeds + batch['paths']))
+    seeds = ['/','/characters/',f'/{character_slug}/','/category/news/',
+             '/category/gacha/','/product-details/']
+    candidates = [p for p in posts if batch.get('include_slug_regex') and re.search(batch['include_slug_regex'], p['slug'])]
+    candidates = candidates[:6]
+    emit('RELATED_CANDIDATES', [[p['id'], p['link'], html.unescape(p['title']['rendered'])]
+                                for p in candidates])
+    source_paths = list(dict.fromkeys(seeds + batch['paths'] + [parse.urlsplit(p['link']).path for p in candidates]))
     def read(path):
         try:
             code, end, headers, source = public_html(send,site+path)
@@ -298,7 +304,7 @@ def verify_hub(site, send, article, item):
 def publish_hub(batch, wp, site, send, seo_metadata, require_seo):
     article = batch['article']
     url = site + '/' + article['slug'] + '/'
-    if article['slug'] != 'hello-kitty-new-goods' or Markup(article['content']).headings['h1']:
+    if article['slug'] not in ('hello-kitty-new-goods', 'kuromi-new-goods') or Markup(article['content']).headings['h1']:
         raise RuntimeError('Unexpected hub article identity or heading structure.')
     links = internal_links(site,article['content'])
     for target in batch['targets']:
