@@ -473,7 +473,14 @@ def revise_published_article(batch, wp):
     original.feed(old_content)
     replacement = PublishedPage()
     replacement.feed(article['content'])
-    if original.images != replacement.images or not original.links.issubset(replacement.links):
+    retained_links = original.links.copy()
+    for old, new in article.get('official_link_replacements', {}).items():
+        if (old not in retained_links or new not in replacement.links or
+                any(parse.urlsplit(link).scheme != 'https' or parse.urlsplit(link).netloc != 'www.sanrio.co.jp'
+                    for link in (old, new))):
+            raise RuntimeError('Invalid official source replacement.')
+        retained_links.remove(old)
+    if original.images != replacement.images or not retained_links.issubset(replacement.links):
         raise RuntimeError('The revision would remove an existing image or link.')
     with public_request(url) as response:
         html = response.read().decode()
@@ -492,7 +499,10 @@ def revise_published_article(batch, wp):
     latest = wp.call(route + '?context=edit')
     if any(latest[key] != current[key] for key in ('modified_gmt','content','meta','featured_media','status','link')):
         raise RuntimeError('A concurrent edit was detected.')
-    wp.call(route, data={'content': article['content'], 'excerpt': article['excerpt'], 'meta': seo_metadata(article)})
+    fields = {'content': article['content'], 'excerpt': article['excerpt'], 'meta': seo_metadata(article)}
+    if article.get('post_title'):
+        fields['title'] = article['post_title']
+    wp.call(route, data=fields)
     saved = wp.call(route + '?context=edit')
     require_seo(saved, article)
     with public_request(SITE + '/wp-json' + route) as response:
