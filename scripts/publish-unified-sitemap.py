@@ -29,7 +29,10 @@ def build():
     index = ET.fromstring(fetch(BASE + "sitemaps.xml"))
     if index.tag != TAG + "sitemapindex":
         raise ValueError("Expected the SEOPress sitemap index")
-    sources = [item.findtext(TAG + "loc") for item in index.findall(TAG + "sitemap")]
+    sitemap_urls = [item.findtext(TAG + "loc") for item in index.findall(TAG + "sitemap")]
+    # WordPress attachment pages redirect to their media files. Image entries
+    # embedded in the post and page sitemaps still flow through unchanged.
+    sources = [url for url in sitemap_urls if not url.startswith(BASE + "attachment-sitemap")]
     required = ("post-sitemap", "page-sitemap")
     if not all(any(url.startswith(BASE + prefix) for url in sources) for prefix in required):
         raise ValueError("Missing post or page sitemap")
