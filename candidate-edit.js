@@ -3,24 +3,86 @@ const candidateEditCache=new Map();
 let candidateEditOpenSeq=0;
 function candidateEditDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('sanrioCandidateEdits',1);req.onupgradeneeded=()=>req.result.createObjectStore('edits',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function candidateReadEdit(id){if(candidateEditCache.has(id))return candidateEditCache.get(id);const db=await candidateEditDB();try{return await new Promise((resolve,reject)=>{const req=db.transaction('edits').objectStore('edits').get(id);req.onsuccess=()=>{candidateEditCache.set(id,req.result||null);resolve(req.result||null);};req.onerror=()=>reject(req.error);});}finally{db.close();}}
-async function candidateWriteEdit(item,patch){const id=canonicalPostKey(item);const previous=await candidateReadEdit(id);const edit={...previous,...patch,id,updatedAt:Date.now()};const db=await candidateEditDB();try{await new Promise((resolve,reject)=>{const tx=db.transaction('edits','readwrite');tx.objectStore('edits').put(edit);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('保存できませんでした'));});candidateEditCache.set(id,edit);return edit;}finally{db.close();}}
-function candidateLinkKind(raw){let u;try{u=new URL(raw);}catch{return '';}
+async function candidateWriteEdit(item,patch){
+ const id=canonicalPostKey(item),db=await candidateEditDB();
+ try{
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('edits','readwrite'),store=tx.objectStore('edits');
+   const request=store.get(id);
+   let edit;
+   request.onsuccess=()=>{
+    edit={...request.result,...patch,id,updatedAt:Date.now()};
+    store.put(edit);
+   };
+   tx.oncomplete=()=>{candidateEditCache.set(id,edit);resolve(edit);};
+   tx.onerror=tx.onabort=()=>reject(tx.error||new Error('保存できませんでした'));
+  });
+ }finally{db.close();}
+}
+function candidateLinkKind(raw){if(/\s/.test(raw))return '';let u;try{u=new URL(raw);}catch{return '';}
  if(u.protocol!=='https:'||u.username||u.password)return '';
  const host=u.hostname.toLowerCase();if(/^(?:[a-z0-9-]+\.)*(?:amazon\.(?:co\.jp|com|jp|co\.uk|de|fr|it|es|ca|com\.au)|amzn\.(?:to|asia)|link\.amazon|a\.co)$/.test(host))return 'amazon';if(/^(?:[a-z0-9-]+\.)*rakuten\.(?:co\.jp|com)$/.test(host)||host==='r10.to'||host==='a.r10.to')return 'rakuten';return '';
 }
-function candidateReplaceLinks(item,lines){const old=todayAffiliateLinks(item);let text=String(item.text||'');
- const replacements=new Map(old.map((link,i)=>[link.url,lines[i]||'']));
- text=text.replace(/https?:\/\/[^\s<>"']+/g,raw=>{const end=raw.match(/[.,!?。，！？;；:：)）\]】」』]+$/)?.[0]||'';const url=end?raw.slice(0,-end.length):raw;return replacements.has(url)?replacements.get(url)+end:raw;});
- return {text:text.replace(/\n{3,}/g,'\n\n').trim(),amazon:lines.filter(u=>candidateLinkKind(u)==='amazon').join('\n'),rakuten:lines.filter(u=>candidateLinkKind(u)==='rakuten').join('\n'),affiliateUrl:''};
+function candidateReplaceLinks(item,updates){
+ const replacements=new Map(todayAffiliateLinks(item)
+  .filter(link=>updates[link.kind]).map(link=>[link.url,link.kind]));
+ const replaceUrls=(value,keepReplacement)=>{
+  const used=new Set();
+  return String(value||'').replace(/https?:\/\/[^\s<>"']+/gi,raw=>{
+   const end=raw.match(/[.,!?。，！？;；:：)）\]】」』]+$/)?.[0]||'';
+   const url=end?raw.slice(0,-end.length):raw;
+   const kind=replacements.get(url);
+   if(!kind)return raw;
+   if(!keepReplacement||used.has(kind))return '';
+   used.add(kind);
+   return updates[kind]+end;
+  });
+ };
+ return {
+  text:replaceUrls(item.text,true),
+  amazon:updates.amazon||item.amazon,
+  rakuten:updates.rakuten||item.rakuten,
+  affiliateUrl:replaceUrls(item.affiliateUrl,false)
+ };
 }
 function candidateApplyEdit(item,edit){if(!edit)return item;const additions=Array.isArray(edit.photos)?edit.photos:[];const base=mediaArray(item._candidateBaseImages||item.images||(item.image?[item.image]:[]));
  return {...item,...(edit.links||{}),image:'',images:[...base,...additions],_candidateBaseImages:base,_candidateAddedPhotos:additions};}
 async function candidateLoadItem(item){try{return candidateApplyEdit(item,await candidateReadEdit(canonicalPostKey(item)));}catch{candidateEditCache.delete(canonicalPostKey(item));return item;}}
-function candidateEditRender(item){$('candidateLinks').value=todayAffiliateLinks(item).map(x=>x.url).join('\n');$('candidateEditStatus').textContent='変更はこの端末・ブラウザに保存し、共有へ反映します。';$('candidatePhotoStatus').textContent='追加写真も含め、共有する写真を4枚まで選べます。';}
+function candidateEditRender(){
+ $('candidateLinkEditor').open=false;
+ $('candidateAmazonLink').value='';
+ $('candidateRakutenLink').value='';
+ $('candidateEditStatus').textContent='';
+ $('candidatePhotoStatus').textContent='';
+}
 async function candidateRefresh(item,edit,selection){if(detailCurrentItem!==item)return;const next=candidateApplyEdit(item,edit);await showTodayDetail(next,true);if(selection){detailPhotoSelection=selection;keepDetailPhotoChoice();}}
-$('candidateLinksSave').addEventListener('click',async()=>{const item=detailCurrentItem;if(!item)return;const button=$('candidateLinksSave');button.disabled=true;
- try{const lines=$('candidateLinks').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(lines.length>12)throw new Error('リンクは12本までです。');if(lines.some(u=>!candidateLinkKind(u)))throw new Error('Amazon・楽天のhttpsリンクを1行に1本入力してください。');const patch=candidateReplaceLinks(item,[...new Set(lines)]);const selection=detailPhotoSelection.slice();const edit=await candidateWriteEdit(item,{links:patch});await candidateRefresh(item,edit,selection);if(detailCurrentItem&&canonicalPostKey(detailCurrentItem)===canonicalPostKey(item))$('candidateEditStatus').textContent='リンクを保存しました。ChatGPT・Threads・ブログ共有に反映します。';}
- catch(e){$('candidateEditStatus').textContent=e.message||'保存できませんでした。';}finally{button.disabled=false;}});
+$('candidateLinkForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const item=detailCurrentItem,button=$('candidateLinksSave');
+ if(!item||button.disabled)return;
+ const amazon=$('candidateAmazonLink'),rakuten=$('candidateRakutenLink'),status=$('candidateEditStatus');
+ const updates={amazon:amazon.value.trim(),rakuten:rakuten.value.trim()};
+ if(!updates.amazon&&!updates.rakuten){status.textContent='保存済みのリンクを使います。';return;}
+ for(const [kind,input,label] of [['amazon',amazon,'Amazon'],['rakuten',rakuten,'楽天']]){
+  if(updates[kind]&&candidateLinkKind(updates[kind])!==kind){
+   status.textContent=label+'のHTTPSリンクを入力してください。';
+   input.focus();
+   return;
+  }
+ }
+ button.disabled=true;
+ try{
+  const links=candidateReplaceLinks(item,updates);
+  await candidateWriteEdit(item,{links});
+  if(detailCurrentItem!==item)return;
+  Object.assign(item,links);
+  renderTodayDetailLinks(item);
+  amazon.value='';rakuten.value='';
+  status.textContent='リンクを更新しました。コピー・共有に反映済みです。';
+ }catch(error){
+  if(detailCurrentItem===item)status.textContent=error.message||'リンクを保存できませんでした。';
+ }finally{button.disabled=false;}
+});
 function candidateDataURL(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});}
 $('candidatePhotos').addEventListener('change',async()=>{const item=detailCurrentItem,files=Array.from($('candidatePhotos').files||[]);$('candidatePhotos').value='';if(!item||!files.length)return;$('candidatePhotos').disabled=true;
  try{const existing=item._candidateAddedPhotos||[];if(existing.length+files.length>X_PHOTO_LIMIT)throw new Error('追加写真は20枚までです。');const photos=[];for(const file of files){if(!file.type.startsWith('image/'))throw new Error('写真ファイルを選んでください。');if(file.size>15*1024*1024)throw new Error('写真は1枚15MB以下にしてください。');photos.push(await candidateDataURL(await sharePhotoPng(file)));}

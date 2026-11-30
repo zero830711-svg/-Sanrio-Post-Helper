@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.11.30-3576";
+const APP_VERSION="2026.11.30-3577";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2935,10 +2935,16 @@ function keepDetailPhotoChoice(){
  detailWholeImageBlob=null;detailWholeImagePromise=null;
  renderDetailPhotos();
 }
+function renderTodayDetailLinks(item){
+  $("detailCandidateTools").innerHTML='<div class="today-affiliate-badges">'+todayAffiliateBadges(item)+'</div>'+todayAffiliateLinkButtons(item,true)+xOpenButton(item,"Xアプリ")+
+    '<p class="recommend-reason">選定理由：'+esc([...recommendationReasons(item),item._diverseReason].filter(Boolean).join("・"))+'</p>';
+  $("detailText").textContent=item.text||"";
+  $("detailTextPreview").textContent=String(item.text||"").replace(/\n{3,}/g,"\n\n");
+}
 async function showTodayDetail(item,continueQueue=false){
   if(!item)return;
   const openSeq=++candidateEditOpenSeq;
-  item=await candidateLoadItem(item);
+  item={...await candidateLoadItem(item)};
   if(openSeq!==candidateEditOpenSeq)return;
   if(!continueQueue){
     const candidates=[...todayPicksById.values()];
@@ -2946,18 +2952,15 @@ async function showTodayDetail(item,continueQueue=false){
     detailCandidateQueue=index>=0?[...candidates.slice(index+1),...candidates.slice(0,index)]:candidates;
   }
   detailCurrentItem=item;
-  candidateEditRender(item);
+  candidateEditRender();
   if($("detailChatGPTStatus"))$("detailChatGPTStatus").textContent="写真＋投稿依頼文をChatGPTへ共有します（動画は対象外）。";
   const imgs=mediaArray(item.images||(item.image?[item.image]:[]));
   const vids=mediaArray(item.videos);
   $("detailTitle").textContent=item.title||shortLabel(item);
   $("detailMeta").textContent=[formatPostedMeta(item),item.impressions?("表示 "+metricNumber(item.impressions).toLocaleString()):"",item.likes?("♥ "+metricNumber(item.likes).toLocaleString()):"",item.bookmarks?("保存 "+metricNumber(item.bookmarks).toLocaleString()):"",metricNumber(item.impressions)&&item.bookmarks!==null&&item.bookmarks!==undefined&&String(item.bookmarks).trim()!==""?("保存率 "+percentText(metricRate(item.bookmarks,item.impressions))):"",metricNumber(item.urlClicks)?("クリック "+metricNumber(item.urlClicks).toLocaleString()):""].filter(Boolean).join(" ・ ");
-  $("detailCandidateTools").innerHTML='<div class="today-affiliate-badges">'+todayAffiliateBadges(item)+'</div>'+todayAffiliateLinkButtons(item,true)+xOpenButton(item,"Xアプリ")+
-    '<p class="recommend-reason">選定理由：'+esc([...recommendationReasons(item),item._diverseReason].filter(Boolean).join("・"))+'</p>';
+  renderTodayDetailLinks(item);
   const currentEvidence=domesticCandidates.context(item);
   $("detailFreshness").textContent=[freshnessReviewReason(item),currentEvidence].filter(Boolean).join("\n\n");$("detailFreshness").hidden=!$("detailFreshness").textContent;
-  $("detailText").textContent=item.text||"";
-  $("detailTextPreview").textContent=String(item.text||"").replace(/\n{3,}/g,"\n\n");
   $("detailTextMore").open=false;
   detailImageBlobs=imgs.map(()=>null);
   detailJpegBlobs=imgs.map(()=>null);
