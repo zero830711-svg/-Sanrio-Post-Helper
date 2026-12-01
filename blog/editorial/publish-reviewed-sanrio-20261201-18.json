@@ -1,0 +1,31 @@
+{
+  "mode": "character_hub_audit",
+  "character": "マイメロディ",
+  "catalog_slug": "character-mymelody",
+  "names": {
+    "シナモロール": "シナモロール|cinnamoroll",
+    "クロミ": "クロミ|kuromi",
+    "ハローキティ": "ハローキティ|hello\\s*kitty",
+    "マイメロディ": "マイメロディ|my\\s*melody",
+    "ポチャッコ": "ポチャッコ|pochacco",
+    "ハンギョドン": "ハンギョドン|hangyodon",
+    "ポムポムプリン": "ポムポムプリン|pompompurin",
+    "リトルツインスターズ": "リトルツインスターズ|キキ[＆&と]?ララ",
+    "バッドばつ丸": "ばつ丸|バツ丸|badtz",
+    "けろけろけろっぴ": "けろっぴ|keroppi"
+  },
+  "include_slug_regex": "(?:my-?melody|mymelo|my-melo|melokuro|melo-kuromi)",
+  "paths": [
+    "/mymelody-new-goods/",
+    "/cinnamoroll-new-goods/",
+    "/pompompurin-new-goods/",
+    "/kuromi-new-goods/",
+    "/hello-kitty-new-goods/",
+    "/avail-sanrio-fukubukuro-2027/",
+    "/sanrio-finale-party-55th-2026/",
+    "/areax-mini-sanrio-wish-tree/",
+    "/korea-sanrio-q-christmas-gift-shop-2026/",
+    "/sanrio-gacha-character-lineup-guide-b04/",
+    "/sanrio-everyone-becomes-tooth-plush/"
+  ]
+}
