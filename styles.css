@@ -599,3 +599,6 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 }
 #candidateLinkForm button { justify-self: start; }
 #candidateEditStatus:empty { display: none; }
+
+#newsCollagePreview.news-collage-compact{grid-template-columns:minmax(0,1fr)}
+#newsCollagePreview.news-collage-compact img{width:100%;max-height:none}

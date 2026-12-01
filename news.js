@@ -32,7 +32,7 @@ function newsRestoreDrafts(){
 }
 function newsSaveDrafts(){
  const unique=[...new Set(newsState.drafts.values())].filter(e=>!newsState.marks[e.item.url]).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)).slice(0,40);
- const entries=unique.map(e=>({item:e.item,text:e.text,replyText:e.replyText,includeLink:e.includeLink,searchQuery:e.searchQuery,affiliateLinks:e.affiliateLinks,affiliatePlacement:e.affiliatePlacement,affiliateBlock:e.affiliateBlock,confirmedRegion:e.confirmedRegion,regionBlock:e.regionBlock,postedUrl:e.postedUrl,selected:e.selected,collageMode:!!e.collageMode,collageSize:e.collageSize,aiDrafts:e.aiDrafts,aiChoice:e.aiChoice,aiAttempted:e.aiAttempted,aiStatus:e.aiStatus,photoReadings:e.photoReadings,savedAt:e.savedAt||Date.now()}));
+ const entries=unique.map(e=>({item:e.item,text:e.text,replyText:e.replyText,includeLink:e.includeLink,searchQuery:e.searchQuery,affiliateLinks:e.affiliateLinks,affiliatePlacement:e.affiliatePlacement,affiliateBlock:e.affiliateBlock,confirmedRegion:e.confirmedRegion,regionBlock:e.regionBlock,postedUrl:e.postedUrl,selected:e.selected,collageMode:!!e.collageMode,collageSize:e.collageSize,collageCompact:e.collageCompact===true,aiDrafts:e.aiDrafts,aiChoice:e.aiChoice,aiAttempted:e.aiAttempted,aiStatus:e.aiStatus,photoReadings:e.photoReadings,savedAt:e.savedAt||Date.now()}));
  const key=newsStorageKey('Drafts'),data={version:1,entries};
  newsRestoreDrafts();
  const store=newsDraftStorage.get(key),revision=++store.revision;
@@ -275,14 +275,14 @@ function newsCollageGroups(){
  if(size)for(let i=0;i<newsState.selected.length;i+=size)groups.push(newsState.selected.slice(i,i+size));
  return groups;
 }
-function newsCollageKey(){return newsCollageSize()+':'+newsState.selected.join(',');}
+function newsCollageKey(){return newsCollageSize()+':'+(newsCollageEntry()?.collageCompact?'compact:':'')+newsState.selected.join(',');}
 function newsChosenFiles(){const e=newsCollageEntry();if(!newsCollageSize(e)||!newsState.selected.length)return newsState.selected.map(i=>newsState.files[i]).filter(Boolean);return e.collageKey===newsCollageKey()?e.collageFiles||[]:[];}
 function newsPhotoReady(){const e=newsCollageEntry();return newsState.selected.every(i=>!!newsState.files[i])&&(!newsCollageSize(e)||!newsState.selected.length||e.collageKey===newsCollageKey()&&!!e.collageFiles);}
 function newsClearCollagePreview(){const box=$('newsCollagePreview');for(const img of box.querySelectorAll('img'))URL.revokeObjectURL(img.src);box.replaceChildren();box.hidden=true;box.dataset.key='';}
 function newsComposePhotos(entry){
  const key=newsCollageKey(),groups=newsCollageGroups();if(entry.collageKey===key&&entry.collageFiles||entry.collagePending||entry.collageFailed===key)return;
  entry.collagePending=key;
- newsCollageFiles(groups.flat().map(i=>entry.files[i]),newsCollageSize(entry)).then(result=>{if(entry.collagePending===key){entry.collageKey=key;entry.collageFiles=result;}}).catch(()=>{if(entry.collagePending===key)entry.collageFailed=key;}).finally(()=>{
+ newsCollageFiles(groups.flat().map(i=>entry.files[i]),newsCollageSize(entry),entry.collageCompact===true).then(result=>{if(entry.collagePending===key){entry.collageKey=key;entry.collageFiles=result;}}).catch(()=>{if(entry.collagePending===key)entry.collageFailed=key;}).finally(()=>{
   if(entry.collagePending===key)entry.collagePending=null;
   if(newsCollageEntry()===entry)newsPhotoStatus();
  });
@@ -298,7 +298,7 @@ function newsPhotoStatus(){
  if(mode&&total&&loaded===total&&!failed)$('newsEditorStatus').textContent=entry.collageFailed===newsCollageKey()?'まとめ画像を作れませんでした。再作成するか、個別写真に切り替えてください。':ready?'共有する写真を'+groups.length+'枚にまとめました。完成画像を確認してください。':'写真をまとめています…';
  $('newsCollageRetry').hidden=!(mode&&entry.collageFailed===newsCollageKey());
  const preview=$('newsCollagePreview'),previewKey=mode&&ready&&total?newsCollageKey()+'|'+newsState.selected.join(','):'';
- if(preview.dataset.key!==previewKey){newsClearCollagePreview();if(previewKey){preview.hidden=false;preview.dataset.key=previewKey;for(const [i,file] of newsChosenFiles().entries()){const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt=groups[i].length>1?'共有するまとめ画像 '+(i+1):'共有する個別写真 '+(i+1);preview.append(img);}}}
+ if(preview.dataset.key!==previewKey){newsClearCollagePreview();if(previewKey){preview.hidden=false;preview.dataset.key=previewKey;preview.classList.toggle('news-collage-compact',entry.collageCompact===true);for(const [i,file] of newsChosenFiles().entries()){const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt=groups[i].length>1?'共有するまとめ画像 '+(i+1):'共有する個別写真 '+(i+1);preview.append(img);}}}
  entry?.item.images.forEach((_,i)=>{const status=$('newsPhotoStatus'+i),retry=$('newsPhotoRetry'+i);if(status)status.textContent=entry.loading?.[i]?'写真を準備中…':entry.errors?.[i]?'取得失敗。再試行できます。':entry.files[i]?'写真を準備しました':'';if(retry){retry.hidden=!entry.errors?.[i];retry.disabled=!!entry.loading?.[i]||!newsState.selected.includes(i);}});
 }
 function newsPhotoArrived(entry,index){
@@ -1060,13 +1060,24 @@ window.addEventListener('pagehide',newsKeepDraft);
 
 function newsSyncCollageMode(entry){
  const size=newsCollageSize(entry);
- for(const button of $('newsCollageControls').querySelectorAll('button'))button.setAttribute('aria-pressed',String(Number(button.dataset.collageSize)===size));
+ for(const button of $('newsCollageControls').querySelectorAll('[data-collage-size]'))button.setAttribute('aria-pressed',String(Number(button.dataset.collageSize)===size));
+ $('newsCollageCompact').setAttribute('aria-pressed',String(Boolean(size&&entry.collageCompact)));
  $('newsPhotoHint').textContent=(entry.photoRefreshWarning||'')+(size?'チェックした順に'+size+'枚ずつ自動でまとめます。余りも共有できます。':'個別写真は20枚まで。「前へ／後へ」で並べ替えできます。');
 }
-for(const button of $('newsCollageControls').querySelectorAll('button'))button.addEventListener('click',()=>{
- const entry=newsCollageEntry(),size=Number(button.dataset.collageSize);if(!entry||size===newsCollageSize(entry))return;
+for(const button of $('newsCollageControls').querySelectorAll('[data-collage-size]'))button.addEventListener('click',()=>{
+ const entry=newsCollageEntry(),size=Number(button.dataset.collageSize);if(!entry||size===newsCollageSize(entry)&&!entry.collageCompact)return;
  const limit=size?4*size:X_PHOTO_LIMIT;if(newsState.selected.length>limit){$('newsEditorStatus').textContent='この設定では'+limit+'枚までです。先に写真の選択を減らしてください。';return;}
- entry.collageSize=size;entry.collageMode=!!size;entry.collageFailed=null;
+ entry.collageSize=size;entry.collageMode=!!size;entry.collageCompact=false;entry.collageFailed=null;
+ newsSyncCollageMode(entry);newsKeepDraft();newsPhotosRender();newsLoadPhotos(entry);newsPhotoStatus();
+});
+$('newsCollageCompact').addEventListener('click',()=>{
+ const entry=newsCollageEntry();if(!entry)return;
+ if(!newsCollageSize(entry)){
+  entry.collageSize=newsState.selected.length>16?6:4;
+  entry.collageMode=true;
+ }
+ entry.collageCompact=!entry.collageCompact;
+ entry.collageFailed=null;
  newsSyncCollageMode(entry);newsKeepDraft();newsPhotosRender();newsLoadPhotos(entry);newsPhotoStatus();
 });
 $('newsCollageRetry').addEventListener('click',()=>{const entry=newsCollageEntry();if(entry){entry.collageFailed=null;newsPhotoStatus();}});
