@@ -115,7 +115,7 @@
 <label>商品名<input id="amazonManualTitle" maxlength="500" placeholder="商品名を入力"></label><label>自分のAmazon紹介リンク・商品URL<input id="amazonManualUrl" type="url" maxlength="4096" placeholder="https://www.amazon.co.jp/…"></label>
 <label><input id="amazonManualConfirmed" type="checkbox">商品名とリンク先の商品・検索内容を確認しました</label><button id="amazonManualAdd" class="small-btn" type="button">候補に追加して投稿準備</button><p id="amazonManualStatus" class="backup-note" aria-live="polite"></p>
 </details></details>
-<p id="amazonFlowStatus" class="backup-note" aria-live="polite"></p><p class="backup-note">1回最大10件。「次の10件」で追加検索できます（最大10ページ）。実際の件数は検索結果によって変わります。</p>
+<p id="amazonFlowStatus" class="backup-note" aria-live="polite"></p><p class="backup-note">ブランド検索は最初に最大30件を順次表示します。続きは「次の10件」で検索できます。</p>
 <div id="amazonFlowResults"></div><button id="amazonFlowMore" class="small-btn" type="button" hidden>次の10件を検索</button>
 </section>
 <h3>自動検索したAmazon候補</h3>
@@ -621,7 +621,7 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=20261128-kawada-beverly"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.02-3587"></script>
+<script src="./app.js?v=2026.12.02-3588"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
@@ -648,7 +648,7 @@ window.addEventListener("load",()=>{
 </script>
 <script src="./blog-export.js?v=20261018-catalog2"></script>
 <script src="./product-flow.js?v=20261120-photos20"></script>
-<script src="./amazon-product-search.js?v=20261126-amazon-photo"></script>
+<script src="./amazon-product-search.js?v=2026.12.02-3588"></script>
 </body>
 </html>
 
