@@ -529,12 +529,7 @@ def revise_published_article(batch, wp):
 def process_reviewed_batch(batch, wp):
     if batch['mode'] == 'character_hub_publish':
         from publish_character_hub import publish_hub
-        try:
-            publish_hub(batch, wp, SITE, public_request, seo_metadata, require_seo, upload_media)
-        except (error.URLError, ValueError, KeyError, OSError) as exc:
-            import traceback
-            steps = ' > '.join(f'{frame.name}:{frame.lineno}' for frame in traceback.extract_tb(exc.__traceback__) if '/scripts/' in frame.filename)
-            raise RuntimeError(f'Hub publishing failed ({type(exc).__name__}) at {steps}.') from None
+        publish_hub(batch, wp, SITE, public_request, seo_metadata, require_seo, upload_media)
         return
     if batch['mode'] == 'character_hub_audit':
         from publish_character_hub import audit
