@@ -432,6 +432,9 @@ function news_sanrio_ut_detail(array $item,DOMXPath $x):array{
 
 function news_brand_press_sources():array{
  return [
+  'honeys'=>['name'=>'Honeys','company'=>168340],
+  'aeonretail'=>['name'=>'イオン／イオンスタイル','company'=>7505],
+  'andst'=>['name'=>'and ST','company'=>1304],
   'snidelhome'=>['name'=>'SNIDEL HOME','company'=>18505],
   'cafecrie'=>['name'=>'カフェ・ド・クリエ','company'=>79423],
   'rainmakers'=>['name'=>'Rainmakers','company'=>84518],
@@ -445,6 +448,7 @@ function news_brand_press_kind(string $url,string $title):string{
  if(!news_catalog_character($title)||!preg_match('~^https://prtimes\.jp/main/html/rd/p/[0-9]+\.([0-9]+)\.html$~D',$url,$match))return '';
  foreach(news_brand_press_sources() as $kind=>$source){
   if((int)$match[1]!==$source['company'])continue;
+  if($kind==='aeonretail'&&!preg_match('/イオン(?:限定|文具祭|スタイル|リテール)/u',$title))return '';
   if($kind==='snidelhome'&&!preg_match('/SNIDEL\s*HOME/iu',$title))return '';
   if($kind==='cafecrie'&&!str_contains($title,'カフェ・ド・クリエ'))return '';
   if($kind==='yokohamaporta'&&!str_contains($title,'横浜ポルタ'))return '';
