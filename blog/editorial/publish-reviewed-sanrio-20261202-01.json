@@ -1,0 +1,27 @@
+{
+  "mode": "character_hub_audit",
+  "character": "けろけろけろっぴ",
+  "catalog_slug": "character-keroppi",
+  "names": {
+    "シナモロール": "シナモロール|cinnamoroll",
+    "クロミ": "クロミ|kuromi",
+    "ハローキティ": "ハローキティ|hello\\s*kitty",
+    "マイメロディ": "マイメロディ|my\\s*melody",
+    "ポチャッコ": "ポチャッコ|pochacco",
+    "ハンギョドン": "ハンギョドン|hangyodon",
+    "ポムポムプリン": "ポムポムプリン|pompompurin",
+    "リトルツインスターズ": "リトルツインスターズ|キキ[＆&と]?ララ",
+    "バッドばつ丸": "ばつ丸|バツ丸|badtz",
+    "けろけろけろっぴ": "けろっぴ|keroppi"
+  },
+  "include_slug_regex": "keroppi|kero-?kero|child-seat|hapidanbui",
+  "paths": [
+    "/keroppi-new-goods/",
+    "/little-twin-stars-new-goods/",
+    "/hangyodon-new-goods/",
+    "/pochacco-new-goods/",
+    "/sanrio-gacha-character-lineup-guide-b04/",
+    "/sanrio-books/",
+    "/korea-sanrio-q-christmas-gift-shop-2026/"
+  ]
+}
