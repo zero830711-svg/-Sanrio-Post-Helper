@@ -197,21 +197,47 @@ function searchControls(){
  u.searchParams.set('nodl','1');
  $('amazonSearchWeb').href=u.href;
 }
-async function search(more=false){
- if(busy||autoBusy)return;const keywords=$('amazonFlowQuery').value.trim();if(!keywords||keywords.length>120){$('amazonFlowStatus').textContent='商品名を120文字以内で入力してください。';return;}
+const BRAND_SEARCH_PAGES=3,SEARCH_INTERVAL_MS=5000;
+async function search(more=false,pages=1){
+ if(busy||autoBusy)return;
+ const query=$('amazonFlowQuery'),status=$('amazonFlowStatus'),keywords=query.value.trim();
+ if(!keywords||keywords.length>120){status.textContent='商品名を120文字以内で入力してください。';return;}
  if(more&&(!searchMore||keywords!==searchKeyword||searchPage>=10))return;
- if(Date.now()<searchReadyAt){$('amazonFlowStatus').textContent='続けて検索する場合は5秒以上間隔をあけてください。取得済み結果は保持しています。';return;}
- const key=cloudSettings().key;if(!key){$('amazonFlowStatus').textContent='管理画面で同期キーを設定してください。';return;}
- const page=more?searchPage+1:1,started=Date.now();busy=true;searchControls();$('amazonFlowStatus').textContent='「'+keywords+'」の'+page+'ページ目を検索しています…';
+ if(Date.now()<searchReadyAt){status.textContent='続けて検索する場合は5秒以上間隔をあけてください。取得済み結果は保持しています。';return;}
+ if(!cloudSettings().key){status.textContent='管理画面で同期キーを設定してください。';return;}
+ const firstPage=more?searchPage+1:1;
+ busy=true;searchControls();
  try{
-  const d=await amazonRequest('search',{keywords,page});
-  const items=(d.items||[]).filter(item=>amazonUrl(item.url)&&text(item.title));
-  const unique=new Map((more?searchItems:[]).map(i=>[productAsin(i.url)||i.url,i]));for(const item of items){const id=productAsin(item.url)||item.url;if(!unique.has(id))unique.set(id,item);}
-  searchItems=[...unique.values()];searchPage=page;searchKeyword=keywords;searchTag=d.partnerTag||'';searchMore=d.hasMore===true&&page<10;searchReadyAt=started+5000;
-  renderSearch();
-  $('amazonFlowStatus').textContent=searchItems.length?searchItems.length+'件を取得しました（重複を除く・'+page+'ページ取得済み／1回最大10件）。'+(searchMore?'次の10件を追加検索できます。':page===10?'APIの検索範囲は10ページまでです。':'この検索結果の取得は完了しました。')+'価格・在庫は商品ページで確認してください。':'条件に合う商品はありませんでした。検索語を変えるか、Amazonで探したリンクを下から追加してください。';
- }catch(e){$('amazonFlowStatus').textContent=e.name==='TimeoutError'?'Amazonへの接続が時間切れになりました。もう一度検索してください。':e.message;}
- finally{busy=false;searchControls();}
+  for(let offset=0;offset<pages;offset++){
+   if(offset){
+    status.textContent=searchItems.length+'件を表示中。続きの商品を順次検索します…';
+    await new Promise(resolve=>setTimeout(resolve,Math.max(0,searchReadyAt-Date.now())));
+    if(query.value.trim()!==keywords||$('flowProvider').value!=='amazon'||$('productFlowPanel').hidden){
+     status.textContent=searchItems.length+'件を取得しました。追加検索を停止しました。';return;
+    }
+   }
+   const page=firstPage+offset;
+   if(!offset)status.textContent='「'+keywords+'」の'+page+'ページ目を検索しています…';
+   searchReadyAt=Date.now()+SEARCH_INTERVAL_MS;
+   const d=await amazonRequest('search',{keywords,page});
+   const items=(d.items||[]).filter(item=>amazonUrl(item.url)&&text(item.title));
+   const unique=new Map((page===1?[]:searchItems).map(item=>[productAsin(item.url)||item.url,item]));
+   for(const item of items){
+    const id=productAsin(item.url)||item.url;
+    if(!unique.has(id))unique.set(id,item);
+   }
+   searchItems=[...unique.values()];
+   searchPage=page;searchKeyword=keywords;searchTag=d.partnerTag||'';searchMore=d.hasMore===true&&page<10;
+   renderSearch();
+   if(!searchMore)break;
+  }
+  status.textContent=searchItems.length
+   ?searchItems.length+'件を取得しました（重複を除く・'+searchPage+'ページ取得済み）。'+(searchMore?'次の10件を追加検索できます。':searchPage===10?'APIの検索範囲は10ページまでです。':'この検索結果の取得は完了しました。')+'価格・在庫は商品ページで確認してください。'
+   :'条件に合う商品はありませんでした。検索語を変えるか、Amazonで探したリンクを下から追加してください。';
+ }catch(error){
+  const message=error.name==='TimeoutError'?'Amazonへの接続が時間切れになりました。もう一度検索してください。':error.message;
+  status.textContent=message+(searchKeyword===keywords&&searchItems.length?' 取得済みの'+searchItems.length+'件を表示しています。':'');
+ }finally{busy=false;searchControls();}
 }
 async function manualAdd(){
  const title=$('amazonManualTitle').value.trim(),url=amazonUrl($('amazonManualUrl').value);
@@ -232,7 +258,7 @@ $('amazonFlowBack').onclick=backToList;
 document.addEventListener('sph-candidates-restored',()=>{current=null;$('amazonFlowEditor').hidden=true;renderDrafts();renderAuto();renderSearch();});
 document.addEventListener('sph-product-flow-tab',()=>{if($('flowProvider').value==='amazon')loadAuto();});
 setInterval(()=>{if(!document.hidden&&!$('productFlowPanel').hidden&&$('flowProvider').value==='amazon'&&autoNextAt<=Date.now())loadAuto();},60000);
-for(const b of $('amazonBrandButtons').querySelectorAll('button'))b.onclick=()=>{for(const other of $('amazonBrandButtons').querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===b));$('amazonFlowQuery').value=b.dataset.amazonBrand+' サンリオ';searchControls();search();};
+for(const b of $('amazonBrandButtons').querySelectorAll('button'))b.onclick=()=>{for(const other of $('amazonBrandButtons').querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===b));$('amazonFlowQuery').value=b.dataset.amazonBrand+' サンリオ';searchControls();search(false,BRAND_SEARCH_PAGES);};
 $('amazonFlowSearch').onclick=()=>search();$('amazonFlowMore').onclick=()=>search(true);$('amazonFlowQuery').oninput=()=>{for(const b of $('amazonBrandButtons').querySelectorAll('button'))b.setAttribute('aria-pressed','false');searchControls();};$('amazonFlowQuery').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search();}};
 $('amazonManualAdd').onclick=manualAdd;for(const id of ['amazonManualTitle','amazonManualUrl'])$(id).oninput=()=>{$('amazonManualConfirmed').checked=false;};
 $('amazonFlowFilter').onchange=renderDrafts;

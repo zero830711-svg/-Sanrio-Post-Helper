@@ -241,3 +241,26 @@ test('Amazonアプリで商品・検索を開く導線とブラウザの代替�
  expect(await page.evaluate(()=>{const a=document.createElement('a');return amazonAppAnchor(a,'https://user@www.amazon.co.jp/dp/B000000001');})).toBe(false);
  await expect(page.locator('#lovelyPostText')).toHaveValue(new RegExp('https://www.amazon.co.jp/dp/B000000001'));
 });
+
+test('ブランド検索は最初の10件から3ページを自動取得し、続きは手動で検索できる',async({page})=>{
+ await setup(page);
+ const pages=[];
+ await page.route('**/amazon-creators.php?action=search',route=>{
+  const {page:number}=route.request().postDataJSON();
+  pages.push(number);
+  const items=Array.from({length:10},(_,index)=>{
+   const id=(number-1)*10+index;
+   return {title:'TOP TOY サンリオ 商品'+id,url:'https://www.amazon.co.jp/dp/B'+String(id).padStart(9,'0')};
+  });
+  return route.fulfill({json:{ok:true,items,hasMore:true,partnerTag:'test-22'}});
+ });
+ await page.getByRole('button',{name:'TOPTOY',exact:true}).click();
+ await expect(page.locator('#amazonFlowResults .flow-card')).toHaveCount(10);
+ expect(pages).toEqual([1]);
+ await expect(page.locator('#amazonFlowResults .flow-card')).toHaveCount(30,{timeout:13000});
+ expect(pages).toEqual([1,2,3]);
+ await expect(page.locator('#amazonFlowMore')).toBeEnabled({timeout:7000});
+ await page.locator('#amazonFlowMore').click();
+ await expect(page.locator('#amazonFlowResults .flow-card')).toHaveCount(40);
+ expect(pages).toEqual([1,2,3,4]);
+});
