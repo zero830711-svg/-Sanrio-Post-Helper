@@ -18,16 +18,9 @@ jobs:
       SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - name: Publish changed editorial articles through WordPress REST API
-        env:
-          PREVIOUS_COMMIT: ${{ github.event.before }}
+      - name: Publish queued editorial articles through WordPress REST API
         run: |
           set -euo pipefail
-          changed_files="$(git diff --name-only --diff-filter=AM "$PREVIOUS_COMMIT" "$GITHUB_SHA" -- 'blog/editorial/publish-*.json')"
-          while IFS= read -r article; do
-            [[ -n "$article" ]] || continue
-            printf 'Processing editorial manifest %s\n' "$article"
+          for article in blog/editorial/publish-*.json; do
             python3 scripts/publish-editorial-article.py "$article"
-          done <<< "$changed_files"
+          done
