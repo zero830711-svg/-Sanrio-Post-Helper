@@ -436,11 +436,9 @@ function news_brand_press_sources():array{
   'aeonretail'=>['name'=>'イオン／イオンスタイル','company'=>7505],
   'andst'=>['name'=>'and ST','company'=>1304],
   'snidelhome'=>['name'=>'SNIDEL HOME','company'=>18505],
-  'cafecrie'=>['name'=>'カフェ・ド・クリエ','company'=>79423],
   'rainmakers'=>['name'=>'Rainmakers','company'=>84518],
   'shufunotomo'=>['name'=>'主婦の友社','company'=>2372],
   'branchout'=>['name'=>'ブランチ・アウト','company'=>78611],
-  'yokohamaporta'=>['name'=>'横浜ポルタ','company'=>151165],
  ];
 }
 

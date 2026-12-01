@@ -725,7 +725,7 @@ function news_tree_detail(string $html,string $url):array{
 }
 function news_retail_sources():array{
  $cruxQuery='?per_page=50&_fields=date,link,title';
- return news_partner_sources()+[
+ return array_diff_key(news_partner_sources(),['taisho'=>true,'parco'=>true])+[
   'dreams'=>['name'=>'ドリームズ','feed'=>'https://www.dreams6.com/'],
   'treevillage'=>['name'=>'ツリービレッジ','feed'=>'https://tree-village.jp/'],
   'namco'=>['name'=>'ナムコ限定プライズ','feed'=>'https://prtimes.jp/companyrdf.php?company_id=159118'],
@@ -1173,7 +1173,7 @@ function news_select_source_feeds(array $feeds,string $source):array{
  return array_values(array_filter($feeds,static fn($feed)=>in_array(news_feed_source($feed),$required,true)));
 }
 function news_list(string $onlySource=''):array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v47-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v48-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $crux=$onlySource===''?news_crux_snapshot(time()):null;
  $feeds=news_feeds($crux!==null);
  if($onlySource!==''){
