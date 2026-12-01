@@ -40,13 +40,24 @@ function news_eikoh_utf8(string $html):string{
  return $html;
 }
 function news_eikoh_rows(string $html):array{
- $x=news_doc(news_eikoh_utf8($html));$rows=[];
- foreach($x->query('//a[@href]') as $a){$url=$a->getAttribute('href');if(strpos($url,'/')===0)$url='https://www.eikoh-prize.jp'.$url;$url=news_url($url);if(!$url||isset($rows[$url]))continue;
-  $title=news_text($a);if(!$title||!preg_match('/サンリオ/u',$title))continue;
-  $image='';$img=$x->query('.//img[@src]',$a)->item(0);if($img)$image=news_image_url($img->getAttribute('src'));
-  $rows[$url]=['url'=>$url,'source'=>'エイコープライズ','tipsOnly'=>true,'title'=>$title,'date'=>'','image'=>$image];
-  if(count($rows)>=30)break;
- }return array_values($rows);
+ $x=news_doc(news_eikoh_utf8($html));$rows=[];$images=[];
+ foreach($x->query('//a[contains(@href,"/shopdetail/")]') as $link){
+  $url=$link->getAttribute('href');
+  if(str_starts_with($url,'/'))$url='https://www.eikoh-prize.jp'.$url;
+  $url=news_url($url);
+  if(!$url||!preg_match('~^https://www\.eikoh-prize\.jp/shopdetail/([0-9]{12})/~',$url,$id))continue;
+  $img=$x->query('.//img/@src',$link)->item(0);
+  $image=$img?news_image_url($img->nodeValue):'';
+  if($image&&str_starts_with($image,'https://makeshop-multi-images.akamaized.net/eikohprize/itemimages/'.$id[1]))$images[$url]=$image;
+  $title=news_text($link);
+  if(!isset($rows[$url])&&str_contains($title,'サンリオ')){
+   $rows[$url]=['url'=>$url,'source'=>'エイコープライズ','tipsOnly'=>true,'title'=>$title,'date'=>'','image'=>''];
+  }
+ }
+ $rows=array_slice($rows,0,30,true);
+ foreach($rows as $url=>&$row)$row['image']=$images[$url]??'';
+ unset($row);
+ return array_values($rows);
 }
 function news_rement_rows(string $html):array{
  $x=news_doc($html);$rows=[];

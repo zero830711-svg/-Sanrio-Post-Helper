@@ -271,6 +271,11 @@ foreach([
  str_replace(mb_convert_encoding($live['title'],'EUC-JP','UTF-8'),'unrelated product',$eikohFixture),
  str_replace('detailTxt','unrelated',$eikohFixture),
 ] as $invalid){$rejected=false;try{news_parse($invalid,$liveUrl);}catch(RuntimeException $ex){$rejected=true;}check($rejected);}
+$eikohThumb='https://makeshop-multi-images.akamaized.net/eikohprize/itemimages/0000000027323_KYSmCwj.jpg';
+$eikohHref='/shopdetail/000000002732/ct200/page1/recommend/';
+$eikohSplit='<a href="'.$eikohHref.'"><img src="'.$eikohThumb.'"></a><a href="'.$eikohHref.'">サンリオキャラクターズ ふわもにコラージュフェイスマスコット</a>';
+check(news_eikoh_rows($eikohSplit)[0]['image']===$eikohThumb);
+check(news_eikoh_rows(str_replace('0000000027323_KY','0000000027333_KY',$eikohSplit))[0]['image']==='');
 echo "Eikoh EUC-JP product identity and scoped images passed\n";
 
 // A listed set of A-F variants does not authorize model-calculated quantities.

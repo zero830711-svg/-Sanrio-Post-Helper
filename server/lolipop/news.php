@@ -1173,7 +1173,7 @@ function news_select_source_feeds(array $feeds,string $source):array{
  return array_values(array_filter($feeds,static fn($feed)=>in_array(news_feed_source($feed),$required,true)));
 }
 function news_list(string $onlySource=''):array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v48-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v49-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $crux=$onlySource===''?news_crux_snapshot(time()):null;
  $feeds=news_feeds($crux!==null);
  if($onlySource!==''){
