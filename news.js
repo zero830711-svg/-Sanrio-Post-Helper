@@ -98,19 +98,44 @@ function newsExtrasRender(entry){
  $('newsPostedUrl').value=entry.postedUrl||'';$('newsAffiliateStatus').textContent='';
 }
 
-function newsReadSeen(){try{const d=JSON.parse(localStorage.getItem(newsStorageKey('Seen'))||'null');return d?.version===1&&d.known&&typeof d.known==='object'?d.known:null;}catch{return null;}}
+function newsReadSeen(){
+ try{
+  const data=JSON.parse(localStorage.getItem(newsStorageKey('Seen'))||'null');
+  if(data?.version===1&&data.known&&typeof data.known==='object')return data;
+ }catch{}
+ return null;
+}
+function newsSaveSeen(){
+ const known=Object.fromEntries(Object.entries(newsState.seen||{}).slice(-2000));
+ const unread=[...newsState.unread].filter(key=>Object.hasOwn(known,key));
+ try{localStorage.setItem(newsStorageKey('Seen'),JSON.stringify({version:1,known,unread,unreadOnly:newsState.unreadOnly}));}catch{}
+}
 function newsTrackItems(items){
+ if(!items.length)return;
  const previous=newsState.seen,known={...(previous||{})},added=new Set(),now=Date.now();
- for(const item of items){const key=newsArticleKey(item.url);if(!key)continue;if(!Object.prototype.hasOwnProperty.call(known,key)){known[key]=previous?now:0;if(previous)added.add(key);}}
- newsState.seen=known;newsState.added=added;
- try{localStorage.setItem(newsStorageKey('Seen'),JSON.stringify({version:1,known:Object.fromEntries(Object.entries(known).slice(-2000))}));}catch{}
+ for(const item of items){
+  const key=newsArticleKey(item.url);
+  if(!key||Object.hasOwn(known,key))continue;
+  known[key]=previous?now:0;
+  if(previous){added.add(key);if(!item.instagram)newsState.unread.add(key);}
+ }
+ newsState.seen=known;newsState.added=added;newsSaveSeen();
+}
+function newsUnread(item){return item.members.some(member=>newsState.unread.has(newsArticleKey(member.url)));}
+function newsMarkReviewed(items){
+ let changed=false;
+ for(const item of items)for(const member of item.members){
+  if(newsState.unread.delete(newsArticleKey(member.url)))changed=true;
+ }
+ if(changed)newsSaveSeen();
 }
 function newsGroupNew(item){return item.members.some(m=>newsState.added.has(newsArticleKey(m.url)));}
 function newsGroupDraft(item){return item.members.some(m=>newsState.drafts.has(m.url));}
 function newsGroupTime(item){return Math.max(0,...item.members.map(m=>Math.max(Date.parse(m.date||'')||0,newsState.seen?.[newsArticleKey(m.url)]||0)));}
 function newsReadMarks(){try{return JSON.parse(localStorage.getItem('sanrioNewsMarks')||'{}')||{};}catch{return {};}}
 /* News preparation: fetch files before the user taps native share. */
-const newsState={item:null,files:[],selected:[],seq:0,busy:false,limit:5,items:[],warnings:[],sourceStatuses:{},marks:newsReadMarks(),drafts:newsReadDrafts(),seen:newsReadSeen(),added:new Set(),browseY:0};
+const newsSeenState=newsReadSeen();
+const newsState={item:null,files:[],selected:[],seq:0,busy:false,limit:5,items:[],warnings:[],sourceStatuses:{},marks:newsReadMarks(),drafts:newsReadDrafts(),seen:newsSeenState?.known??null,unread:new Set(Array.isArray(newsSeenState?.unread)?newsSeenState.unread:[]),unreadOnly:newsSeenState?.unreadOnly===true,retryAll:false,added:new Set(),browseY:0};
 function newsApiUrl(action,url='',index=0){const u=new URL((cloudSettings().url||DEFAULT_CLOUD_API_URL).replace(/\/api[0-9]*\.php(?:\?.*)?$/,'/news.php'));u.searchParams.set('action',action);if(url)u.searchParams.set(action==='list-source'?'source':'url',url);if(action==='image')u.searchParams.set('index',String(index));return u.toString();}
 async function newsRequest(action,url='',index=0){const {key}=cloudSettings();if(!key)throw new Error('同期キーを設定してください。');const r=await fetch(newsApiUrl(action,url,index),{headers:{Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(['list','list-source'].includes(action)?35000:25000)});if(action==='image'&&r.ok){const b=await r.blob();if(!/^image\/(jpeg|png|webp)$/.test(b.type))throw new Error('画像形式を確認できません。');const png=await sharePhotoPng(b);return new File([png],'news-'+(index+1)+'.png',{type:'image/png'});}const d=await r.json();if(!r.ok||d.ok===false)throw new Error(d.error||'ニュースを取得できませんでした。');return d;}
 function newsHighlight(item){
@@ -398,6 +423,9 @@ function newsRecordSourceChecks(data,firstCheck){
  newsState.sourceChecks=history;
  try{localStorage.setItem(key,JSON.stringify(history));}catch{}
 }
+function newsWaitingSources(){
+ return Object.entries(newsState.sourceStatuses).filter(([name,status])=>name!=='Instagram'&&['partial','failed'].includes(status.state)).map(([name])=>name);
+}
 function newsRenderUpdateStatus(){
  const details=$('newsUpdateDetails'),body=$('newsUpdateSources');
  if(!details||!body)return;
@@ -406,6 +434,10 @@ function newsRenderUpdateStatus(){
  const selected=$('newsSourceFilter').value;
  const selectedStatus=statusEntries.find(([name])=>name===selected);
  const entries=waiting.length?waiting:(selectedStatus?[selectedStatus]:[]);
+ const retryAll=$('newsRetryAll');
+ retryAll.hidden=newsHomeView!=='news'||(!waiting.length&&!newsState.retryAll);
+ retryAll.disabled=newsState.busy||Boolean(newsState.retrySource)||newsState.retryAll;
+ $('newsBatchRetryProgress').hidden=newsHomeView!=='news'||!$('newsBatchRetryProgress').textContent;
  details.hidden=newsHomeView!=='news'||!entries.length;
  if(details.hidden)return;
  $('newsUpdateSummary').textContent=waiting.length?'更新待ち '+waiting.length+'件':'取得状況';
@@ -418,29 +450,55 @@ function newsRenderUpdateStatus(){
   line.append(label);
   if(status.state!=='ok'){
    const retry=document.createElement('button');retry.type='button';retry.className='news-filter-button';retry.textContent=newsState.retrySource===name?'取得中…':'再試行';
-   retry.setAttribute('aria-label',name+'を再試行');retry.disabled=newsState.busy||Boolean(newsState.retrySource);retry.onclick=()=>newsRetrySource(name);
+   retry.setAttribute('aria-label',name+'を再試行');retry.disabled=newsState.busy||Boolean(newsState.retrySource)||newsState.retryAll;retry.onclick=()=>newsRetrySource(name);
    line.append(retry);
   }
   body.append(line);
  }
 }
+async function newsRefreshSource(source){
+ const data=await newsRequest('list-source',source);
+ const status=data.sourceStatuses?.[source];
+ if(!status||!Array.isArray(data.items))throw new Error('取得状況を確認できませんでした。');
+ const recent=newsState.added;newsTrackItems(data.items);
+ const refreshed=new Set(data.items.map(item=>item.url));
+ newsState.items=newsState.items.filter(item=>!(item.source===source&&status.state==='ok')&&!refreshed.has(item.url)).concat(data.items);
+ newsState.sourceStatuses={...newsState.sourceStatuses,[source]:status};
+ newsRecordSourceChecks(data,false);
+ for(const key of recent)newsState.added.add(key);
+ return status.state==='ok';
+}
 async function newsRetrySource(source){
- if(newsState.busy||newsState.retrySource)return;
+ if(newsState.busy||newsState.retrySource||newsState.retryAll)return;
  newsState.retrySource=source;newsRenderUpdateStatus();
  try{
-  const data=await newsRequest('list-source',source);
-  const status=data.sourceStatuses?.[source];
-  if(!status)throw new Error('取得状況を確認できませんでした。');
-  const recent=newsState.added;newsTrackItems(data.items);
-  const refreshed=new Map(data.items.map(item=>[item.url,item]));
-  newsState.items=newsState.items.filter(item=>!(item.source===source&&status.state==='ok')&&!refreshed.has(item.url)).concat(data.items);
-  newsState.sourceStatuses={...newsState.sourceStatuses,[source]:status};
-  newsRecordSourceChecks(data,false);
-  for(const key of recent)newsState.added.add(key);
-  newsShowMarkNotice(status.state==='ok'?source+'を更新しました。':source+'は引き続き更新待ちです。',status.state!=='ok');
+  const ok=await newsRefreshSource(source);
+  newsShowMarkNotice(ok?source+'を更新しました。':source+'は引き続き更新待ちです。',!ok);
+  newsSaveListCache(newsStorageKey('ListCacheV3'),newsState);
  }catch(error){newsShowMarkNotice(source+'の再試行に失敗しました。'+error.message,true);}
  finally{newsState.retrySource='';newsRender();}
 }
+$('newsRetryAll').addEventListener('click',async()=>{
+ if(newsState.busy||newsState.retrySource||newsState.retryAll)return;
+ const sources=newsWaitingSources();
+ if(!sources.length)return;
+ newsState.retryAll=true;newsRenderUpdateStatus();
+ let updated=0,checked=0;
+ const progress=$('newsBatchRetryProgress');
+ progress.hidden=false;
+ progress.textContent='再試行中 0 / '+sources.length+'件';
+ try{
+  for(let start=0;start<sources.length;start+=3){
+   const results=await Promise.allSettled(sources.slice(start,start+3).map(newsRefreshSource));
+   updated+=results.filter(result=>result.status==='fulfilled'&&result.value).length;
+   checked+=results.length;
+   progress.textContent='再試行中 '+checked+' / '+sources.length+'件 ・ 更新成功 '+updated+'件';
+   newsRender();
+  }
+  newsSaveListCache(newsStorageKey('ListCacheV3'),newsState);
+  progress.textContent='更新成功 '+updated+'件 ・ 更新待ち '+(sources.length-updated)+'件';
+ }finally{newsState.retryAll=false;newsRenderUpdateStatus();}
+});
 function newsReleaseWindow(period, now=new Date()){
  const [year,month,day]=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now).filter(part=>['year','month','day'].includes(part.type)).sort((a,b)=>['year','month','day'].indexOf(a.type)-['year','month','day'].indexOf(b.type)).map(part=>Number(part.value));
  const today=Date.UTC(year,month-1,day), oneDay=86400000;
@@ -553,7 +611,13 @@ function newsRender(){
  instagramRenderStatuses();instagramRenderCollection();
  instagramRenderAccounts();
  newsBatchToolbar();
- const filter=$('newsFilter').value;const sourceFilter=$('newsSourceFilter')?.value||'all';const rows=newsGroups().filter(i=>(sourceFilter==='all'||i.members.some(m=>newsHasSource(m,sourceFilter)))).filter(i=>filter==='draft'?newsGroupDraft(i)&&!newsGroupMark(i):filter==='all'||(filter==='hidden'?!!newsGroupMark(i):!newsGroupMark(i)));
+ const groups=newsGroups(),fresh=groups.filter(newsUnread);
+ const unreadControl=$('newsUnreadOnly'),reviewAll=$('newsReviewAll');
+ unreadControl.hidden=reviewAll.hidden=newsHomeView!=='news';
+ unreadControl.setAttribute('aria-pressed',String(newsState.unreadOnly));
+ unreadControl.textContent='前回チェック後の新着（'+fresh.length+'件）';
+ reviewAll.disabled=!fresh.length;
+ const filter=$('newsFilter').value;const sourceFilter=$('newsSourceFilter')?.value||'all';const rows=groups.filter(i=>(newsHomeView!=='news'||!newsState.unreadOnly||newsUnread(i))).filter(i=>(sourceFilter==='all'||i.members.some(m=>newsHasSource(m,sourceFilter)))).filter(i=>filter==='draft'?newsGroupDraft(i)&&!newsGroupMark(i):filter==='all'||(filter==='hidden'?!!newsGroupMark(i):!newsGroupMark(i)));
  const period=$('newsReleasePeriod').value;
  const releaseWindow=period!=='all'&&newsHomeView!=='instagram'?newsReleaseWindow(period):null;
  const today=newsReleaseWindow('today')[0];
@@ -585,7 +649,7 @@ function newsRender(){
  const title=document.createElement('strong');title.textContent=item.title;
  const source=document.createElement('span');source.className='backup-note';
  const mark=newsGroupMark(item);
- source.textContent=(item.instagram?'地域：'+instagramRegion(item.instagramAccount)+' ・ ':'')+(newsGroupNew(item)?'NEW ・ ':'')+(newsGroupDraft(item)&&!mark?'下書きあり ・ ':'')+[...new Set(item.members.map(m=>m.source))].join('・')+(item.retailer?'・'+item.retailer:'')+' ・ '+(item.gashapon?(item.resale?'再販':'ガシャポン情報'):item.tipsOnly?'公式新作情報'+(item.date?' ・ 発表 '+newsDateLabel(item.date):''):item.prize?'プライズ情報':item.date?'発表 '+newsDateLabel(item.date):'発表日未確認')+(mark?' ・ '+(mark.kind==='done'?'投稿済み':'見送り'):'');
+ source.textContent=(item.instagram?'地域：'+instagramRegion(item.instagramAccount)+' ・ ':'')+((item.instagram?newsGroupNew(item):newsUnread(item))?'NEW ・ ':'')+(newsGroupDraft(item)&&!mark?'下書きあり ・ ':'')+[...new Set(item.members.map(m=>m.source))].join('・')+(item.retailer?'・'+item.retailer:'')+' ・ '+(item.gashapon?(item.resale?'再販':'ガシャポン情報'):item.tipsOnly?'公式新作情報'+(item.date?' ・ 発表 '+newsDateLabel(item.date):''):item.prize?'プライズ情報':item.date?'発表 '+newsDateLabel(item.date):'発表日未確認')+(mark?' ・ '+(mark.kind==='done'?'投稿済み':'見送り'):'');
  info.append(source);
  const scheduleLabels=newsDisplaySchedules(datesByItem.get(item)||[]);
  const schedule=scheduleLabels.join(' ／ ')||item.members.map(newsScheduleLabel).find(Boolean);
@@ -703,8 +767,8 @@ function newsSaveListCache(key,data){
  try{localStorage.setItem(key,JSON.stringify({version:1,savedAt:Date.now(),items,sourceStatuses}));}catch{}
 }
 async function newsLoad(){
- if(newsState.busy||newsState.retrySource)return;
- newsState.busy=true;newsState.listError='';
+ if(newsState.busy||newsState.retrySource||newsState.retryAll)return;
+ newsState.busy=true;newsState.listError='';$('newsBatchRetryProgress').textContent='';
  newsRenderUpdateStatus();
  $('newsStatus').textContent=newsState.items.length?'最新情報を確認中…':'ニュースを確認中…';
  const cacheKey=newsStorageKey('ListCacheV3');
@@ -785,6 +849,7 @@ async function newsPrepare(url){
   $('newsCollageControls').hidden=entry.item.images.length<2;
   newsSyncCollageMode(entry);
   const listedItem=newsState.items.find(i=>i.url===url||i.url===entry.item.url);if(listedItem){listedItem.facts=entry.item.facts||[];newsGroupsCache=null;}
+  if(!entry.item.instagram)newsMarkReviewed(newsGroups().filter(group=>group.members.some(member=>member.url===url||member.url===entry.item.url)));
   newsSourceLinks(url);
   $('newsDone').disabled=false;$('newsSkip').disabled=false;
   domesticCandidates.ingest([entry.item]);domesticCandidates.editor(entry.item,'newsEvidenceEditor');
@@ -1055,6 +1120,12 @@ $('newsMore').addEventListener('click',()=>{const y=window.scrollY;newsState.lim
 $('newsSourceFilter').addEventListener('change',()=>{newsState.limit=5;newsRender();});
 $('newsReleaseSort').addEventListener('change',()=>{newsState.limit=5;newsRender();});
 $('newsReleasePeriod').addEventListener('change',()=>{newsState.limit=5;newsRender();});
+$('newsUnreadOnly').addEventListener('click',()=>{
+ newsState.unreadOnly=!newsState.unreadOnly;newsState.limit=5;newsSaveSeen();newsRender();
+});
+$('newsReviewAll').addEventListener('click',()=>{
+ newsMarkReviewed(newsGroups());newsRender();
+});
 $('newsFilter').addEventListener('change',()=>{newsState.limit=5;newsRender();});
 $('newsDone').addEventListener('click',()=>{if(newsState.item)newsMark(newsState.item.url,'done');});
 $('newsSkip').addEventListener('click',()=>{if(newsState.item)newsMark(newsState.item.url,'skip');});
