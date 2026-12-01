@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.02-3588";
+const APP_VERSION="2026.12.02-3589";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -204,7 +204,7 @@ function sharedPostText(item,withReasons){
   const role=String(item._role||item.recommendedRole||"").slice(0,40);
   const reason=[...recommendationReasons(item),item._diverseReason].filter(Boolean).join("・").slice(0,320);
   if(!role&&!reason)return original.slice(0,16000);
-  const prefix="SPH_META_V1:"+JSON.stringify({role,reason})+"\n";
+  const prefix="SPH_META_V1:"+JSON.stringify({role,reason,review:todayTimeReview(item)})+"\n";
   return prefix+original.slice(0,Math.max(0,16000-prefix.length));
 }
 async function createCodexReviewLink(button){
@@ -2506,6 +2506,14 @@ function additionalTodayPicks(pool,base,groups=groupTodayPosts([...base,...[...p
   .filter(group=>!baseIds.has(String(group[0].id)))
   .map(([item])=>({...item,_role:"追加候補"}));
 }
+function todayTimeReview(item){
+  if(!freshnessReviewReason(item))return "";
+  const text=String(item.text||"");
+  if(/予約|受注/.test(text))return "予約状況を要確認";
+  if(/発売|販売中|新登場|新商品/.test(text))return "発売・販売状況を要確認";
+  if(/開催/.test(text))return "開催状況を要確認";
+  return "";
+}
 async function renderToday(){
   const root=$("todayList");
   if(todayListDay!==localDayKey()){todayAdditionalLimit=0;todayListDay=localDayKey();}
@@ -2531,7 +2539,13 @@ async function renderToday(){
   await stampRecommendations(items);
   todayPicksById=new Map(items.map(x=>[String(x.id),x]));
   todayRepresentativeById=new Map(items.flatMap(x=>(groupById.get(String(x.id))||[x]).map(member=>[String(member.id),String(x.id)])));
-  root.innerHTML=items.map((x,i)=>{
+  const comparison=items.slice(0,5).map(x=>{
+    const src=mediaArray(x.images||(x.image?[x.image]:[]))[0];
+    const clicks=metricNullable(x.urlClicks??x.clicks);
+    const meta=[clicks==null?"":"過去"+clicks+"クリック",...new Set(todayAffiliateLinks(x).map(l=>l.kind==="amazon"?"Amazon":"楽天")),todayTimeReview(x)].filter(Boolean);
+    return '<button type="button" class="compare-pick" data-today-action="detail" data-id="'+esc(x.id)+'"><span>'+(src?listImageHtml(src,"",""):"")+'</span><span><strong>'+esc(x.title||shortLabel(x))+'</strong><small>'+esc(meta.join(" ・ "))+'</small></span></button>';
+  }).join("");
+  root.innerHTML='<section class="compare-picks" aria-label="候補を比較">'+comparison+'</section>'+items.map((x,i)=>{
     const imgs=mediaArray(x.images||(x.image?[x.image]:[]));
     const vids=mediaArray(x.videos);
     const thumbs=imgs.slice(0,4).map((src,n)=>
