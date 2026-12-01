@@ -1,0 +1,28 @@
+{
+  "mode": "character_hub_audit",
+  "character": "ハンギョドン",
+  "catalog_slug": "character-hangyodon",
+  "names": {
+    "シナモロール": "シナモロール|cinnamoroll",
+    "クロミ": "クロミ|kuromi",
+    "ハローキティ": "ハローキティ|hello\\s*kitty",
+    "マイメロディ": "マイメロディ|my\\s*melody",
+    "ポチャッコ": "ポチャッコ|pochacco",
+    "ハンギョドン": "ハンギョドン|hangyodon",
+    "ポムポムプリン": "ポムポムプリン|pompompurin",
+    "リトルツインスターズ": "リトルツインスターズ|キキ[＆&と]?ララ",
+    "バッドばつ丸": "ばつ丸|バツ丸|badtz",
+    "けろけろけろっぴ": "けろっぴ|keroppi"
+  },
+  "include_slug_regex": "hangyodon|hangyo|イカさん",
+  "paths": [
+    "/hangyodon-new-goods/",
+    "/pochacco-new-goods/",
+    "/mymelody-new-goods/",
+    "/pompompurin-new-goods/",
+    "/avail-sanrio-fukubukuro-2027/",
+    "/areax-mini-sanrio-wish-tree/",
+    "/korea-sanrio-q-christmas-gift-shop-2026/",
+    "/sanrio-finale-party-55th-2026/"
+  ]
+}
