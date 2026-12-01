@@ -260,7 +260,7 @@ jobs:
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-donki-news]"* ]]; then
             sources=(donki)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-collab-news]"* ]]; then
-            sources=(くもん出版 "SNIDEL HOME" カフェ・ド・クリエ 東京スカイツリー)
+            sources=("SNIDEL HOME" カフェ・ド・クリエ 東京スカイツリー)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-four-brand-news]"* ]]; then
             sources=(Rainmakers 主婦の友社 ブランチ・アウト 横浜ポルタ)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-ut-fleur-taisho]"* ]]; then

@@ -348,7 +348,7 @@ const newsDefaultPins=['サンリオ公式','アベイル','キデイランド']
 function newsSourcePins(){
  try{
   const pins=JSON.parse(localStorage.getItem('sanrioNewsSourcePins')||'null');
-  if(Array.isArray(pins))return pins.filter(value=>typeof value==='string').slice(0,4);
+  if(Array.isArray(pins))return pins.filter(value=>Array.from($('newsSourceFilter').options).some(option=>option.value===value)).slice(0,4);
  }catch{}
  return newsDefaultPins.slice();
 }
@@ -707,7 +707,7 @@ async function newsLoad(){
  newsState.busy=true;newsState.listError='';
  newsRenderUpdateStatus();
  $('newsStatus').textContent=newsState.items.length?'最新情報を確認中…':'ニュースを確認中…';
- const cacheKey=newsStorageKey('ListCache');
+ const cacheKey=newsStorageKey('ListCacheV2');
  try{
   const restored=Promise.all([newsRestoreMarks(),newsRestoreDrafts()]).then(()=>{
    if(newsState.items.length||!cloudSettings().key)return;

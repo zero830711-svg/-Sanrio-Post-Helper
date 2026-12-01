@@ -4,7 +4,6 @@ declare(strict_types=1);
 function news_partner_sources():array{
  $press=array_map(static fn($source)=>['name'=>$source['name'],'feed'=>'https://prtimes.jp/companyrdf.php?company_id='.$source['company']],news_brand_press_sources());
  return $press+[
-  'kumon'=>['name'=>'くもん出版','feed'=>'https://shop.kumonshuppan.com/view/category/ct1336?sort=order'],
   'skytree'=>['name'=>'東京スカイツリー','feed'=>'https://www.tokyo-skytree.jp/press/'],
   'uniqlo'=>['name'=>'ユニクロUT'],
   'fleur'=>['name'=>'Maison de FLEUR','feed'=>'https://prtimes.jp/companyrdf.php?company_id=36659'],
