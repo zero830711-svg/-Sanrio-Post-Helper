@@ -195,7 +195,9 @@ def link_changes(wp, site, send, targets):
         raw = original['content']['raw']
         present = internal_links(site, raw)
         missing = [(url,label) for url,label in target['links'] if not present[normalized(site,url)]]
-        if not missing:
+        rename = target.get('rename_heading')
+        rename_needed = rename and rename[1] not in raw
+        if not missing and not rename_needed:
             _, page = public_checks(send,target['url'])
             public_keys = {normalized(site, link) for link in page.links}
             if any(normalized(site,url) not in public_keys for url,_ in target['links']):
@@ -208,10 +210,24 @@ def link_changes(wp, site, send, targets):
         paragraph = '<p>' + ' · '.join(items) + '</p>'
         anchor = target.get('insert_before')
         after = target.get('insert_after')
-        if after:
+        if rename_needed and not missing:
+            if raw.count(rename[0]) != 1:
+                raise RuntimeError(f"Expected heading was not found: {target['id']}")
+            updated = raw.replace(*rename, 1)
+        elif after:
             if raw.count(after) != 1 or len(missing) != 1:
                 raise RuntimeError(f"Expected home navigation placement was not found: {target['id']}")
             updated = raw.replace(after, after + items[0].replace('<a ', '<a class="sf-pill" ', 1), 1)
+        elif target.get('section_heading'):
+            heading = html.escape(target['section_heading'])
+            layout = target.get('section_class')
+            if layout != 'sf-cats':
+                raise RuntimeError('Unexpected editorial navigation layout.')
+            section = '<section><h2>' + heading + '</h2><div class="' + layout + '">' + ''.join(
+                item.replace('<a ', '<a class="sf-pill" ', 1) for item in items) + '</div></section>'
+            if not anchor or raw.count(anchor) != 1:
+                raise RuntimeError(f"Expected navigation placement was not found: {target['id']}")
+            updated = raw.replace(anchor, section + '\n' + anchor, 1)
         elif anchor:
             if raw.count(anchor) != 1:
                 raise RuntimeError(f"Expected placement was not found: {target['id']}")
@@ -244,7 +260,11 @@ def save_links(wp, site, send, change):
     if (saved['content']['raw'] != updated or saved['meta'] != current['meta']
             or saved['featured_media'] != current['featured_media'] or saved['title'] != current['title']):
         raise RuntimeError(f"Link-only update did not preserve original fields: {target['id']}")
-    _, public = public_checks(send,target['url'])
+    source, public = public_checks(send,target['url'])
+    if target.get('rename_heading'):
+        expected = re.sub(r'<[^>]+>','',target['rename_heading'][1])
+        if expected not in html.unescape(source):
+            raise RuntimeError(f"New heading is missing from the public HTML: {target['id']}")
     live = {normalized(site, link) for link in public.links}
     if any(normalized(site,url) not in live for url,_ in missing):
         raise RuntimeError(f"New link is missing from the public HTML: {target['id']}")
@@ -363,5 +383,52 @@ def publish_hub(batch, wp, site, send, seo_metadata, require_seo, upload_media):
     require_seo(item,article)
     emit('HUB_PUBLISHED',{'id':item['id'],'url':url,'status':item['status']})
     verify_hub(site,send,article,item)
+    for change in changes:
+        save_links(wp,site,send,change)
+
+
+def audit_hub_links(batch, wp, site, send):
+    posts = {normalized(site, p['link']): p for p in collection(wp, 'posts')}
+    front_id = wp.call('/wp/v2/settings?context=edit&_fields=page_on_front')['page_on_front']
+    chars = wp.call(query('/wp/v2/pages', slug='characters', _fields='id,link'))
+    pages = {p['link']: p['id'] for p in chars}
+    def read(spec):
+        path, kind, post_id = spec
+        url = site + path
+        _, item = get_item(wp, {'kind':kind,'id':post_id,'url':url})
+        body = item['content']['raw']
+        rendered = item['content']['rendered']
+        doc = Markup(body)
+        return {'path':path,'id':post_id,'kind':kind,'modified':item['modified_gmt'],
+                'title':item['title']['raw'],
+                'links':[p for p in internal_links(site,body) if p in posts or p.endswith('-new-goods') or p in ('/','/characters')],
+                'lead':html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<(?:style|script)\\b.*?</(?:style|script)>','',rendered,flags=re.S|re.I)))[:430],
+                'headings':re.findall(r'<h[23]\\b[^>]*>[^<]{1,100}</h[23]>',body)[:10],
+                'markers':re.findall(r'<!-- sf-[^>]{1,80} -->',body)[:12]}
+    specs = [(p,'posts',posts[normalized(site,p)]['id']) for p in batch['hubs']]
+    specs.extend([('/','pages',front_id),('/characters/','pages',pages[site+'/characters/'])])
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+        hubs = list(pool.map(read,specs))
+        for h in hubs:
+            emit('HUB_LINK_AUDIT',h)
+        keys = {normalized(site,p) for p in batch['hubs']}
+        linked = set(p for h in hubs[:len(keys)] for p in h['links'] if p in posts and p not in keys)
+        for pattern in batch['names']:
+            recent = [key for key,p in posts.items() if key not in keys and re.search(pattern,html.unescape(p['title']['rendered']),re.I)]
+            linked.update(recent[:3])
+        for h in pool.map(read,((key+'/','posts',posts[key]['id']) for key in sorted(linked))):
+            emit('RELATED_LINK_AUDIT',h)
+
+
+def apply_hub_links(batch, wp, site, send):
+    targets = batch['targets']
+    if len({target['id'] for target in targets}) != len(targets):
+        raise RuntimeError('Duplicate reviewed link target.')
+    destinations = {url for target in targets for url,_ in target['links']}
+    for url in sorted(destinations | {target['url'] for target in targets}):
+        if not normalized(site,url):
+            raise RuntimeError('An editorial link is outside the site.')
+        public_checks(send,url)
+    changes = link_changes(wp,site,send,targets)
     for change in changes:
         save_links(wp,site,send,change)
