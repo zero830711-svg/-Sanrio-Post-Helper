@@ -42,3 +42,45 @@ test('6枚ずつ選択順に自動でまとめ、7枚目と並べ替えを再読
  expect(await page.evaluate(()=>newsCollageGroups())).toEqual([[0,1,2,7,3,5],[6]]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test('余白を詰めるボタンと既存レイアウトを切り替えられる',async({page})=>{
+ await setup(page,{...item,images:item.images.slice(0,4)});
+ await mode(page,4).click();
+ const compact=page.getByRole('button',{name:'余白を詰める',exact:true});
+ const preview=page.locator('#newsCollagePreview');
+ await compact.click();
+ await expect(compact).toHaveAttribute('aria-pressed','true');
+ await expect(preview).toHaveClass(/news-collage-compact/);
+ await page.locator('#newsShare').click();
+ expect(await page.evaluate(()=>window.sharedCollage)).toEqual([{name:'news-collage-1.png',type:'image/png'}]);
+ await mode(page,4).click();
+ await expect(compact).toHaveAttribute('aria-pressed','false');
+ await expect(preview).not.toHaveClass(/news-collage-compact/);
+});
+
+test('横長の4〜6枚を詰め、5枚の先頭は全幅にする',async({page})=>{
+ await page.goto('/');
+ const result=await page.evaluate(async()=>{
+  const source=document.createElement('canvas');
+  source.width=320;source.height=180;
+  const ctx=source.getContext('2d');
+  const files=[];
+  for(const color of ['red','lime','blue','yellow','aqua','fuchsia']){
+   ctx.fillStyle=color;ctx.fillRect(0,0,320,180);
+   files.push(new File([await new Promise(resolve=>source.toBlob(resolve))],color+'.png'));
+  }
+  const results=[];
+  for(const count of [4,5,6]){
+   const [output]=await newsCollageFiles(files.slice(0,count),count===4?4:6,true);
+   const image=await createImageBitmap(output);
+   const canvas=document.createElement('canvas');
+   canvas.width=image.width;canvas.height=image.height;
+   const context=canvas.getContext('2d');
+   context.drawImage(image,0,0);
+   results.push([image.width,image.height,[...context.getImageData(1500,30,1,1).data]]);
+   image.close();
+  }
+  return results;
+ });
+ expect(result).toEqual([[1600,916,[0,255,0,255]],[1600,1815,[255,0,0,255]],[1600,1368,[0,255,0,255]]]);
+});
