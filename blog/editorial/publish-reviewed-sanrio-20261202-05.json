@@ -1,0 +1,25 @@
+{
+  "mode": "character_hub_audit",
+  "character": "バッドばつ丸",
+  "catalog_slug": "bad-badtz-maru-goods",
+  "names": {
+    "シナモロール": "シナモロール|cinnamoroll",
+    "クロミ": "クロミ|kuromi",
+    "ハローキティ": "ハローキティ|hello\\s*kitty",
+    "マイメロディ": "マイメロディ|my\\s*melody",
+    "ポチャッコ": "ポチャッコ|pochacco",
+    "ハンギョドン": "ハンギョドン|hangyodon",
+    "ポムポムプリン": "ポムポムプリン|pompompurin",
+    "リトルツインスターズ": "リトルツインスターズ|キキ[＆&と]?ララ",
+    "バッドばつ丸": "ばつ丸|バツ丸|badtz",
+    "けろけろけろっぴ": "けろっぴ|keroppi"
+  },
+  "include_slug_regex": "badtz|batz|batsumaru|hapidanbui|avail.*(december|1205)|quest-of-wonders|ghost-costume|re-ment.*maru",
+  "paths": [
+    "/bad-badtz-maru-new-goods/",
+    "/keroppi-new-goods/",
+    "/hangyodon-new-goods/",
+    "/hapidanbui-thankyoumart-november-2026/",
+    "/yumeya-hapidanbui-plush-charm-202605-045/"
+  ]
+}
