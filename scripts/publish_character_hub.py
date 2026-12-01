@@ -223,7 +223,7 @@ def link_changes(wp, site, send, targets):
             layout = target.get('section_class')
             if layout != 'sf-cats':
                 raise RuntimeError('Unexpected editorial navigation layout.')
-            section = '<section><h2>' + heading + '</h2><div class="' + layout + '">' + ''.join(
+            section = '<section class="sf-box"><h2>' + heading + '</h2><div class="' + layout + '" style="display:flex;flex-wrap:wrap;gap:.45rem">' + ''.join(
                 item.replace('<a ', '<a class="sf-pill" ', 1) for item in items) + '</div></section>'
             if not anchor or raw.count(anchor) != 1:
                 raise RuntimeError(f"Expected navigation placement was not found: {target['id']}")
@@ -402,8 +402,8 @@ def audit_hub_links(batch, wp, site, send):
         return {'path':path,'id':post_id,'kind':kind,'modified':item['modified_gmt'],
                 'title':item['title']['raw'],
                 'links':[p for p in internal_links(site,body) if p in posts or p.endswith('-new-goods') or p in ('/','/characters')],
-                'lead':html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<(?:style|script)\\b.*?</(?:style|script)>','',rendered,flags=re.S|re.I)))[:430],
-                'headings':re.findall(r'<h[23]\\b[^>]*>[^<]{1,100}</h[23]>',body)[:10],
+                'lead':html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<(?:style|script)\b.*?</(?:style|script)>','',rendered,flags=re.S|re.I)))[:430],
+                'headings':re.findall(r'<h[23]\b[^>]*>[^<]{1,100}</h[23]>',body)[:10],
                 'markers':re.findall(r'<!-- sf-[^>]{1,80} -->',body)[:12]}
     specs = [(p,'posts',posts[normalized(site,p)]['id']) for p in batch['hubs']]
     specs.extend([('/','pages',front_id),('/characters/','pages',pages[site+'/characters/'])])
@@ -416,7 +416,7 @@ def audit_hub_links(batch, wp, site, send):
         for pattern in batch['names']:
             recent = [key for key,p in posts.items() if key not in keys and re.search(pattern,html.unescape(p['title']['rendered']),re.I)]
             linked.update(recent[:3])
-        for h in pool.map(read,((key+'/','posts',posts[key]['id']) for key in sorted(linked))):
+        for h in pool.map(read,((parse.urlsplit(posts[key]['link']).path,'posts',posts[key]['id']) for key in sorted(linked))):
             emit('RELATED_LINK_AUDIT',h)
 
 
