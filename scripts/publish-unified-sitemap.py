@@ -2,10 +2,11 @@
 from concurrent.futures import ThreadPoolExecutor
 import ftplib
 import io
+import json
 import os
 import ssl
 import uuid
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
@@ -25,6 +26,49 @@ def fetch(url):
         return response.read()
 
 
+# (preferred tag, alternate spelling, shared post). Keep alternates eligible
+# again if the reviewed terms or their published post membership change.
+REVIEWED_TAG_ALIASES = (
+    (150, 153, 215),  # 10x10 / テンバイ텐
+    (152, 151, 215),  # アイディアス / idus
+    (97, 98, 170),    # 85度C / 85cafe
+    (102, 107, 180),  # アナスイ / ANNASUI
+    (63, 60, 119),    # ビープル / Biople
+    (64, 59, 119),    # chantacharm / チャントアチャーム
+    (65, 62, 119),    # コスメキッチン / CosmeKitchen
+    (54, 55, 116),    # チャーミーキティ / Charmmykitty
+    (53, 57, 116),    # SPAO / スパオ
+    (143, 144, 209),  # エヴァンゲリオン / EVANGELION
+    (172, 166, 224),  # ジェンティ / GENTii
+    (87, 83, 153),    # リトルツインスターズ / キキララ
+)
+
+
+def taxonomy_rows(kind, ids, fields):
+    params = urlencode({"include": ",".join(map(str, sorted(ids))),
+                        "per_page": len(ids), "_fields": fields})
+    data = json.loads(fetch(BASE + f"wp-json/wp/v2/{kind}?{params}"))
+    return {row["id"]: row for row in data}
+
+
+def reviewed_tag_aliases():
+    tag_ids = {tag for preferred, alias, _ in REVIEWED_TAG_ALIASES for tag in (preferred, alias)}
+    post_ids = {post for _, _, post in REVIEWED_TAG_ALIASES}
+    terms = taxonomy_rows("tags", tag_ids, "id,count,link")
+    posts = taxonomy_rows("posts", post_ids, "id,tags")
+    aliases = {}
+    for preferred, alias, post_id in REVIEWED_TAG_ALIASES:
+        primary = terms.get(preferred, {})
+        alternate = terms.get(alias, {})
+        post_tags = posts.get(post_id, {}).get("tags", ())
+        if (primary.get("count") == alternate.get("count") == 1
+                and preferred in post_tags and alias in post_tags
+                and primary.get("link", "").startswith(BASE + "tag/")
+                and alternate.get("link", "").startswith(BASE + "tag/")):
+            aliases[alternate["link"]] = primary["link"]
+    return aliases
+
+
 def build():
     index = ET.fromstring(fetch(BASE + "sitemaps.xml"))
     if index.tag != TAG + "sitemapindex":
@@ -38,6 +82,8 @@ def build():
         raise ValueError("Missing post or page sitemap")
     root = ET.Element(TAG + "urlset")
     entries = {}
+    tag_aliases = reviewed_tag_aliases()
+    excluded = set()
     with ThreadPoolExecutor(max_workers=4) as pool:
         for url, data in zip(sources, pool.map(fetch, sources)):
             child = ET.fromstring(data)
@@ -46,10 +92,15 @@ def build():
             items = child.findall(TAG + "url")
             if not items and not url.startswith(BASE + "post_format-sitemap"):
                 raise ValueError(f"Unexpected empty sitemap at {url}")
+            tag_locations = ({item.findtext(TAG + "loc") for item in items}
+                             if url.startswith(BASE + "post_tag-sitemap") else set())
             for item in items:
                 location = item.findtext(TAG + "loc")
                 if not location or not location.startswith(BASE):
                     raise ValueError(f"Invalid page URL in {url}")
+                if location in tag_locations and tag_aliases.get(location) in tag_locations:
+                    excluded.add(location)
+                    continue
                 if location in entries:
                     existing = entries[location]
                     known = {ET.tostring(node) for node in existing}
@@ -62,6 +113,7 @@ def build():
     data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     if not 0 < len(entries) <= 50000 or len(data) > 52428800:
         raise ValueError("Sitemap is outside protocol limits")
+    print(f"Excluded {len(excluded - entries.keys())} reviewed duplicate tag URLs")
     print(f"Built {len(entries)} unique URLs from {len(sources)} files. Bytes: {len(data)}")
     return data
 
