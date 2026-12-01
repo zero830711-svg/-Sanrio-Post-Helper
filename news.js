@@ -822,6 +822,51 @@ function newsBatchBody(items){
   ...Array.from(sections,([label,titles])=>[label?'📅 '+label:'',...titles].filter(Boolean).join('\n')),
   '#サンリオ'].join('\n\n');
 }
+function newsBatchAiMaterial(draft){
+ const items=draft.items.map(item=>({...item,...draft.photos.get(item.url)?.detail}));
+ const titles=items.map(item=>item.title.replace(/^サンリオキャラクターズ\s+/u,'').trim());
+ let series=titles[0].match(/^[^「『【\s]+(?:シリーズ|コラージュ)/u)?.[0]||'';
+ if(!series||!titles.every(title=>title.startsWith(series)&&title.length>series.length))series='';
+ const groups=new Map();
+ for(const [index,item] of items.entries()){
+  const time=String(item.schedule||item.facts?.find(fact=>fact.kind==='schedule'&&fact.text)?.text||'').trim().replace(/^(?:登場時期|発売時期|発売日)[：:]\s*/u,'');
+  const key=time||'日程は公式情報をご確認ください';
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push('🧸 '+titles[index].slice(series.length).trim());
+ }
+ const source=items.every(item=>item.source===items[0].source)?items[0].source:'';
+ const topic=series||'サンリオ';
+ const prize=items.every(item=>item.prize||/登場時期|順次登場/.test(item.schedule||''));
+ const theme=prize?'プライズ':'新作ニュース';
+ const openings=[
+  ['🎀【'+topic+' '+theme+'まとめ】🎀', (source?source+'の':'')+'注目アイテムを'+items.length+'件まとめました💖'],
+  ['🗓️【'+topic+' '+theme+'の日程まとめ】🗓️', (source?source+'の':'')+'気になるアイテムは、日程とあわせてチェック✨'],
+  ['✨【'+topic+' '+theme+'チェック】✨', (source?source+'の':'')+'ラインナップをまとめてチェック🛍️']
+ ];
+ const body=Array.from(groups,([time,products])=>['🗓️ '+time,...products].join('\n')).join('\n\n');
+ return {titles,openings,body};
+}
+$('newsBatchAi').addEventListener('click',async()=>{
+ const draft=newsBatch.draft,button=$('newsBatchAi'),input=$('newsBatchText'),status=$('newsBatchAiStatus');
+ if(!draft||button.disabled)return;
+ const before=input.value,order=draft.items.map(item=>item.url).join('\n');
+ const {titles,openings,body}=newsBatchAiMaterial(draft);
+ button.disabled=true;status.textContent='AIでまとめ投稿文を作成中…';
+ try{
+  const response=await newsAiPost('batch-ai-draft',{titles,openings});
+  if(newsBatch.draft!==draft)return;
+  if(!response.configured){status.textContent='単品ニュースの「AI設定」でGroqのAPIキーを保存してください。';return;}
+  if(!Number.isInteger(response.choice)||!openings[response.choice])throw new Error('AI文を取得できませんでした。');
+  if(input.value!==before||draft.items.map(item=>item.url).join('\n')!==order){
+   status.textContent='編集中の本文を保持しました。必要に応じて再生成してください。';return;
+  }
+  const [headline,intro]=openings[response.choice];
+  input.value=[headline,response.hook?[intro,response.hook].join('\n'):intro,body,'#サンリオ'].join('\n\n');
+  $('newsBatchApplyOrder').hidden=true;
+  status.textContent='AI投稿文を作成しました。本文を編集できます。';
+ }catch(error){if(newsBatch.draft===draft)status.textContent=error.message;}
+ finally{if(newsBatch.draft===draft)button.disabled=false;}
+});
 function newsBatchPreview(files){
  const preview=$('newsBatchPreview');
  for(const image of preview.querySelectorAll('img'))URL.revokeObjectURL(image.src);
@@ -927,6 +972,7 @@ $('newsBatchOpen').addEventListener('click',()=>{
  if(groups.length<2){newsShowMarkNotice('未投稿の記事を2件以上選んでください。',true);return;}
  const draft={items:groups.map(group=>group.item),urls:[...new Set(groups.flatMap(group=>group.urls))],photos:new Map(),files:[]};
  newsBatch.draft=draft;newsCaptureBrowse();
+ $('newsBatchAi').disabled=false;$('newsBatchAiStatus').textContent='';
  $('newsBrowse').hidden=true;$('newsBatchEditor').hidden=false;
  draft.generatedText=newsBatchBody(draft.items);$('newsBatchText').value=draft.generatedText;$('newsBatchApplyOrder').hidden=true;$('newsBatchDone').disabled=true;
  $('newsBatchEditor').scrollIntoView({block:'start',behavior:'instant'});
@@ -1008,7 +1054,7 @@ $('newsSkip').addEventListener('click',()=>{if(newsState.item)newsMark(newsState
 
 async function newsAiPost(action,data){
  const {key}=cloudSettings();if(!key)throw new Error('同期キーを設定してください。');
- const drafting=action==='ai-draft'||action==='post-ai-draft'||action==='product-groq-draft';
+ const drafting=action==='batch-ai-draft'||action==='ai-draft'||action==='post-ai-draft'||action==='product-groq-draft';
  const r=await fetch(newsApiUrl(action),{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(action==='instagram-photo-read'?125000:(drafting||action==='instagram-fetch')?85000:25000)});
  const d=await r.json();if(!r.ok||d.ok===false){const e=new Error(d.error||'AIを利用できません。');e.retryable=drafting&&d.retryable===true;throw e;}return d;
 }
