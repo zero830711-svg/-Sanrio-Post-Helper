@@ -391,3 +391,27 @@ check(count($merged)===2&&$merged[0]['relatedPressUrl']===$namcoUrl&&!isset($mer
 $retryDreams=news_select_source_feeds(news_feeds(),'ドリームズ');
 check(count($retryDreams)===1&&$retryDreams[0]['kind']==='dreams');
 check(news_select_source_feeds(news_feeds(),'https://example.com/')===[]);
+
+$donkiOfficial='https://www.sanrio.co.jp/news/campaign/mx-donki-xmascharm-20261130/';
+$donkiDirect='https://www.donki.com/products/sanrio-example/';
+$donkiImage=$donkiDirect.'img/title.jpg';
+$donkiArticle='<h1>ドン・キホーテ＆アピタ限定！クリスマスチャーム</h1><section class="c-detail-head"><span class="c-label">実施期間：12月3日（木）～なくなり次第終了</span><span class="c-label">配付条件：1会計2,000円（税込み）ごとに1個</span><p>対象商品を税込2,000円購入。</p></section><section class="c-detail-content"><a href="'.$donkiDirect.'">店舗公式</a></section>';
+$donki=news_parse($donkiArticle,$donkiOfficial);
+check($donki['source']==='ドン・キホーテ'&&$donki['publisher']==='サンリオ公式');
+check($donki['schedule']==='実施期間：12月3日（木）～なくなり次第終了');
+check(in_array('配付条件：1会計2,000円（税込み）ごとに1個',$donki['paragraphs'],true));
+check(array_column($donki['facts'],'kind')===['schedule']);
+check($donki['relatedStoreUrl']===$donkiDirect);
+$donkiList='<a class="bnrCaption" href="../sanrio-example/">クロミ コラボ<span class="term">2026年12月3日(木)～なくなり次第終了</span></a>'
+ .'<a class="bnrCaption" href="../old-sanrio/">サンリオ<span class="term">2025年12月3日</span></a>'
+ .'<a class="bnrCaption" href="../other/">他作品<span class="term">2026年12月3日</span></a>';
+check(news_donki_candidates($donkiList,strtotime('2026-12-02T12:00:00+09:00'))===[$donkiDirect=>'']);
+$donkiDetail=news_parse('<div class="desc_ttl">クロミ コラボ</div><div class="ivent_in"><p>2026年12月3日(木)～なくなり次第終了</p></div><img src="img/title.jpg">',$donkiDirect);
+check($donkiDetail['images']===[$donkiImage]&&$donkiDetail['date']==='');
+check($donkiDetail['schedule']==='2026年12月3日(木)～なくなり次第終了');
+check(news_url('https://www.donki.com/products/contents/')==='');
+check(news_url('https://www.donki.com.evil.example/products/sanrio-example/')==='');
+check(news_image_url($donkiDirect.'img/../title.jpg')==='');
+$donkiFeeds=array_map('news_feed_source',news_select_source_feeds(news_feeds(),'ドン・キホーテ'));
+check(in_array('ドン・キホーテ',$donkiFeeds,true)&&in_array('サンリオ公式',$donkiFeeds,true));
+echo "Don Quijote direct and partner news passed\n";
