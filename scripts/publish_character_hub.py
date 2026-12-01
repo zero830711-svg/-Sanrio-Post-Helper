@@ -304,7 +304,7 @@ def verify_hub(site, send, article, item):
 def publish_hub(batch, wp, site, send, seo_metadata, require_seo, upload_media):
     article = batch['article']
     url = site + '/' + article['slug'] + '/'
-    if article['slug'] not in ('hello-kitty-new-goods', 'kuromi-new-goods', 'cinnamoroll-new-goods') or Markup(article['content']).headings['h1']:
+    if article['slug'] not in ('hello-kitty-new-goods', 'kuromi-new-goods', 'cinnamoroll-new-goods', 'pompompurin-new-goods') or Markup(article['content']).headings['h1']:
         raise RuntimeError('Unexpected hub article identity or heading structure.')
     links = internal_links(site,article['content'])
     for target in batch['targets']:
