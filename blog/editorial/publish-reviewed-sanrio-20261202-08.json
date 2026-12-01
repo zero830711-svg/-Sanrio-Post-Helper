@@ -1,0 +1,307 @@
+{
+  "mode": "hub_links_apply",
+  "targets": [
+    {
+      "id": 821,
+      "kind": "pages",
+      "url": "https://sanrio-fan.site/characters/",
+      "modified": "2026-10-20T13:51:47",
+      "links": [
+        [
+          "https://sanrio-fan.site/hello-kitty-new-goods/",
+          "ハローキティの新作グッズ"
+        ],
+        [
+          "https://sanrio-fan.site/kuromi-new-goods/",
+          "クロミの新作グッズ"
+        ],
+        [
+          "https://sanrio-fan.site/cinnamoroll-new-goods/",
+          "シナモロールの新作グッズ"
+        ],
+        [
+          "https://sanrio-fan.site/pompompurin-new-goods/",
+          "ポムポムプリンの新作グッズ"
+        ],
+        [
+          "https://sanrio-fan.site/mymelody-new-goods/",
+          "マイメロディの新作グッズ"
+        ],
+        [
+          "https://sanrio-fan.site/pochacco-new-goods/",
+          "ポチャッコの新作グッズ"
+        ],
+        [
+          "https://sanrio-fan.site/hangyodon-new-goods/",
+          "ハンギョドンの新作グッズ"
+        ],
+        [
+          "https://sanrio-fan.site/little-twin-stars-new-goods/",
+          "キキ＆ララの新作グッズ"
+        ],
+        [
+          "https://sanrio-fan.site/keroppi-new-goods/",
+          "けろけろけろっぴの新作グッズ"
+        ],
+        [
+          "https://sanrio-fan.site/bad-badtz-maru-new-goods/",
+          "バッドばつ丸の新作グッズ"
+        ]
+      ],
+      "insert_before": "<p id=\"sf-character-count\"",
+      "section_class": "sf-cats",
+      "section_heading": "キャラクター別・新作グッズ一覧"
+    },
+    {
+      "id": 805,
+      "kind": "pages",
+      "url": "https://sanrio-fan.site/",
+      "modified": "2026-12-01T16:19:33",
+      "links": [],
+      "rename_heading": [
+        "<h2>新商品・コラボ情報を読む</h2>",
+        "<h2>キャラクター別・新作グッズ一覧</h2>"
+      ]
+    },
+    {
+      "id": 8743,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/hello-kitty-new-goods/",
+      "modified": "2026-12-01T11:07:41",
+      "links": [
+        [
+          "https://sanrio-fan.site/little-twin-stars-new-goods/",
+          "キキ＆ララの新作グッズ・発売予定一覧"
+        ],
+        [
+          "https://sanrio-fan.site/picocici-hello-kitty-sweet-cool-earphone-pouch/",
+          "ハローキティのミニリュック型イヤホンポーチ全15種"
+        ]
+      ]
+    },
+    {
+      "id": 8839,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/little-twin-stars-new-goods/",
+      "modified": "2026-12-01T11:59:04",
+      "links": [
+        [
+          "https://sanrio-fan.site/hello-kitty-new-goods/",
+          "ハローキティの新作グッズ・発売予定一覧"
+        ],
+        [
+          "https://sanrio-fan.site/kuromi-new-goods/",
+          "クロミの新作グッズ・発売予定一覧"
+        ],
+        [
+          "https://sanrio-fan.site/cinnamoroll-new-goods/",
+          "シナモロールの新作グッズ・発売予定一覧"
+        ]
+      ]
+    },
+    {
+      "id": 8754,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/kuromi-new-goods/",
+      "modified": "2026-12-01T11:19:45",
+      "links": [
+        [
+          "https://sanrio-fan.site/little-twin-stars-new-goods/",
+          "キキ＆ララの新作グッズ・発売予定一覧"
+        ],
+        [
+          "https://sanrio-fan.site/sanrio-gashapon-202511-4582769916694000/",
+          "マイメロディ＆クロミのフロッキーフィギュア全4種"
+        ]
+      ]
+    },
+    {
+      "id": 8769,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/cinnamoroll-new-goods/",
+      "modified": "2026-12-01T11:29:09",
+      "links": [
+        [
+          "https://sanrio-fan.site/little-twin-stars-new-goods/",
+          "キキ＆ララの新作グッズ・発売予定一覧"
+        ],
+        [
+          "https://sanrio-fan.site/areax-mini-sanrio-dream-spirits-egg-light/",
+          "AREAX miniのたまご型ライト・シナモロールのデザイン"
+        ]
+      ]
+    },
+    {
+      "id": 8813,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/pochacco-new-goods/",
+      "modified": "2026-12-01T16:00:43",
+      "links": [
+        [
+          "https://sanrio-fan.site/bad-badtz-maru-new-goods/",
+          "バッドばつ丸の新作グッズ・発売予定一覧"
+        ]
+      ]
+    },
+    {
+      "id": 8858,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/bad-badtz-maru-new-goods/",
+      "modified": "2026-12-01T16:19:16",
+      "links": [
+        [
+          "https://sanrio-fan.site/pochacco-new-goods/",
+          "ポチャッコの新作グッズ・発売予定一覧"
+        ],
+        [
+          "https://sanrio-fan.site/characters/",
+          "キャラクター別の新作グッズ一覧"
+        ],
+        [
+          "https://sanrio-fan.site/goods-jan-4973307662812/",
+          "バッドばつ丸の竹箸21cmの素材・手入れ方法"
+        ]
+      ]
+    },
+    {
+      "id": 8849,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/keroppi-new-goods/",
+      "modified": "2026-12-01T16:19:53",
+      "links": [
+        [
+          "https://sanrio-fan.site/characters/",
+          "キャラクター別の新作グッズ一覧"
+        ],
+        [
+          "https://sanrio-fan.site/goods-jan-4973307755040/",
+          "けろけろけろっぴのスタッキングコップの容量・サイズ"
+        ]
+      ]
+    },
+    {
+      "id": 8596,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/areax-mini-sanrio-dream-spirits-egg-light/",
+      "modified": "2026-11-18T12:42:22",
+      "links": [
+        [
+          "https://sanrio-fan.site/cinnamoroll-new-goods/",
+          "シナモロールの新作グッズ・発売予定一覧"
+        ]
+      ]
+    },
+    {
+      "id": 8066,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/picocici-hello-kitty-sweet-cool-earphone-pouch/",
+      "modified": "2026-11-04T11:36:15",
+      "links": [
+        [
+          "https://sanrio-fan.site/hello-kitty-new-goods/",
+          "ハローキティの新作グッズ・発売予定一覧"
+        ]
+      ]
+    },
+    {
+      "id": 7579,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/sanrio-gashapon-202511-4582769916694000/",
+      "modified": "2026-10-25T14:13:48",
+      "links": [
+        [
+          "https://sanrio-fan.site/kuromi-new-goods/",
+          "クロミの新作グッズ・発売予定一覧"
+        ],
+        [
+          "https://sanrio-fan.site/mymelody-new-goods/",
+          "マイメロディの新作グッズ・発売予定一覧"
+        ]
+      ]
+    },
+    {
+      "id": 8800,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/mymelody-new-goods/",
+      "modified": "2026-12-01T11:45:08",
+      "links": [
+        [
+          "https://sanrio-fan.site/sanrio-gashapon-202511-4582769916694000/",
+          "マイメロディ＆クロミのフロッキーフィギュア全4種"
+        ]
+      ]
+    },
+    {
+      "id": 8787,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/pompompurin-new-goods/",
+      "modified": "2026-12-01T11:45:13",
+      "links": [
+        [
+          "https://sanrio-fan.site/sanrio-gashapon-202604-4582769818608000/",
+          "ポムポムプリンのめじるしアクセサリー全7種"
+        ]
+      ]
+    },
+    {
+      "id": 7593,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/sanrio-gashapon-202604-4582769818608000/",
+      "modified": "2026-10-25T14:14:43",
+      "links": [
+        [
+          "https://sanrio-fan.site/pompompurin-new-goods/",
+          "ポムポムプリンの新作グッズ・発売予定一覧"
+        ]
+      ]
+    },
+    {
+      "id": 8826,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/hangyodon-new-goods/",
+      "modified": "2026-12-01T16:19:57",
+      "links": [
+        [
+          "https://sanrio-fan.site/yumeya-hangyodon-plush-pouch-202602-062/",
+          "ハンギョドンのぬいぐるみポーチ全4種"
+        ]
+      ]
+    },
+    {
+      "id": 7495,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/yumeya-hangyodon-plush-pouch-202602-062/",
+      "modified": "2026-11-06T16:44:29",
+      "links": [
+        [
+          "https://sanrio-fan.site/hangyodon-new-goods/",
+          "ハンギョドンの新作グッズ・発売予定一覧"
+        ]
+      ]
+    },
+    {
+      "id": 862,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/goods-jan-4973307755040/",
+      "modified": "2026-12-01T03:10:47",
+      "links": [
+        [
+          "https://sanrio-fan.site/keroppi-new-goods/",
+          "けろけろけろっぴの新作グッズ・発売予定一覧"
+        ]
+      ]
+    },
+    {
+      "id": 880,
+      "kind": "posts",
+      "url": "https://sanrio-fan.site/goods-jan-4973307662812/",
+      "modified": "2026-12-01T03:10:49",
+      "links": [
+        [
+          "https://sanrio-fan.site/bad-badtz-maru-new-goods/",
+          "バッドばつ丸の新作グッズ・発売予定一覧"
+        ]
+      ]
+    }
+  ]
+}
