@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.02-3586";
+const APP_VERSION="2026.12.02-3587";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2195,7 +2195,7 @@ function candidatePoolAnalysis(all){
   });
   return {total:all.length,posts:new Set(all.map(canonicalPostKey)).size,counts,ready};
 }
-async function getReadyItems(){return candidatePoolAnalysis(await dbGetAll()).ready;}
+async function getReadyItems(analysis){return (analysis||candidatePoolAnalysis(await dbGetAll())).ready;}
 function renderCandidateCounts(analysis,base,extra){
   const summary=$("todayCountsSummary"),root=$("todayCounts");
   if(!summary||!root)return;
@@ -2313,9 +2313,9 @@ function singleCandidateCharacter(item){
   return found.size===1?[...found][0]:"";
 }
 
-async function getRoleBasedPicks(){
+async function getRoleBasedPicks(candidates){
   const revenueIndex=productRevenueIndex();
-  const pool=await getReadyItems();
+  const pool=candidates||groupTodayPosts((await getReadyItems()).sort(compareTodayPosts)).map(group=>group[0]);
   if(!pool.length)return [];
   const all=await dbGetAll();
   const today=localDayKey();
@@ -2446,25 +2446,76 @@ async function renderTodayProgress(){
   const skipped=new Set(items.filter(x=>x.skippedAt&&localDayKey(new Date(x.skippedAt))===today).map(canonicalPostKey)).size;
   root.innerHTML='<span>今日：再投稿 <strong>'+reposted+'</strong>件</span><span>見送り <strong>'+skipped+'</strong>件</span>';
 }
-function additionalTodayPicks(pool,base){
- const posts=new Set(base.map(canonicalPostKey));
- const keysFor=x=>[...productGroupKeys(x).filter(key=>key.startsWith("name:")),...revenueProductIds(x)];
- const products=new Set(base.flatMap(keysFor));
- const result=[];
- for(const x of [...pool].sort((a,b)=>Number(todayAffiliateLinks(b).length>0)-Number(todayAffiliateLinks(a).length>0)||Number(candidateHasPhotos(b))-Number(candidateHasPhotos(a))||recommendationScore(b)-recommendationScore(a))){
-  const keys=keysFor(x);
-  if(posts.has(canonicalPostKey(x))||keys.some(key=>products.has(key)))continue;
-  result.push({...x,_role:"追加候補"});
-  posts.add(canonicalPostKey(x));keys.forEach(key=>products.add(key));
+function todayProductIdentity(item){
+ const post=canonicalPostKey(item);
+ if(separatedProductIds.has(String(item.id)))return {post,ids:[],keys:[post],variants:''};
+ const ids=new Set(revenueProductIds(item));
+ const normalize=value=>String(value||"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+ const raw=[item.title,item.text].filter(Boolean).join("\n").replace(/https?:\/\/\S+/gi," ");
+ for(const match of raw.normalize("NFKC").matchAll(/(?:ISBN(?:-13)?|JAN(?:コード)?)[\s:：]*((?:[0-9][ -]?){12}[0-9])(?![0-9])/gi)){
+  const code=match[1].replace(/[^0-9]/g,"");
+  const sum=[...code].reduce((total,digit,index)=>total+Number(digit)*(index%2?3:1),0);
+  if(sum%10===0)ids.add("gtin:"+code);
  }
- return result;
+ const names=[normalize(item.title)];
+ const book=raw.match(/サンリオ(?:キャラクターズ|キャラ)?(?:の)?[ 　]*(?:ボールペン[ 　]*)?イラスト[帖帳]/u);
+ if(book)names.push("サンリオイラスト帖");
+ const variants=[...new Set(raw.normalize("NFKC").match(/(?:第\s*[0-9]+\s*[巻弾]|[0-9]+\s*巻|(?:vol\.?|ver\.?)\s*[0-9]+|限定版|特装版|改訂版|新版|増補版|電子版)/giu)||[])].map(normalize).sort().join("|");
+ const photos=mediaArray(item.images||(item.image?[item.image]:[])).filter(url=>/^https?:\/\//i.test(url)).map(url=>{
+  try{
+   const parsed=new URL(url);
+   const archive=parsed.pathname.match(/\/media\/\d+\/([a-f0-9]{64})\.[a-z]+$/i);
+   if(archive)return "hash:"+archive[1].toLowerCase();
+   if(parsed.hostname==="pbs.twimg.com"&&parsed.pathname.startsWith("/media/"))return parsed.origin+parsed.pathname.replace(/\.(?:jpe?g|png|webp)$/i,"");
+   return parsed.origin+parsed.pathname+parsed.search;
+  }catch{return url;}
+ });
+ const photoKeys=names.filter(name=>name.length>=8).flatMap(name=>photos.map(photo=>"photo:"+name+":"+variants+":"+photo));
+ const productIds=[...ids],namespaces=productIds.map(id=>id.split(":")[0]);
+ const singleProduct=namespaces.length===new Set(namespaces).size;
+ return {post,ids:productIds,variants,keys:[...new Set([post,...(singleProduct?[...productIds,...photoKeys]:[])])]};
+}
+function groupTodayPosts(items){
+ const identities=new Map(),index=new Map(),groups=[];
+ for(const item of items){
+  const identity=todayProductIdentity(item);
+  identities.set(item,identity);
+  const candidates=new Set(identity.keys.flatMap(key=>[...(index.get(key)||[])]));
+  let group=[...candidates].find(candidate=>candidate.every(member=>{
+   const other=identities.get(member);
+   if(identity.post===other.post)return true;
+   const conflicting=identity.ids.some(id=>other.ids.some(otherId=>id!==otherId&&id.split(":")[0]===otherId.split(":")[0]));
+   return !conflicting&&identity.variants===other.variants&&identity.keys.some(key=>other.keys.includes(key));
+  }));
+  if(!group){group=[];groups.push(group);}
+  group.push(item);
+  for(const key of identity.keys){
+   if(!index.has(key))index.set(key,new Set());
+   index.get(key).add(group);
+  }
+ }
+ return groups;
+}
+function compareTodayPosts(a,b){
+ return Number(todayAffiliateLinks(b).length>0)-Number(todayAffiliateLinks(a).length>0)||
+  Number(candidateHasPhotos(b))-Number(candidateHasPhotos(a))||recommendationScore(b)-recommendationScore(a);
+}
+function additionalTodayPicks(pool,base,groups=groupTodayPosts([...base,...[...pool].sort(compareTodayPosts)])){
+ const baseIds=new Set(base.map(item=>String(item.id)));
+ return groups
+  .filter(group=>!baseIds.has(String(group[0].id)))
+  .map(([item])=>({...item,_role:"追加候補"}));
 }
 async function renderToday(){
   const root=$("todayList");
   if(todayListDay!==localDayKey()){todayAdditionalLimit=0;todayListDay=localDayKey();}
-  const base=await getRoleBasedPicks();
   const analysis=candidatePoolAnalysis(await dbGetAll());
-  const extra=additionalTodayPicks(await getReadyItems(),base);
+  const pool=await getReadyItems(analysis);
+  const groups=groupTodayPosts([...pool].sort(compareTodayPosts));
+  const representatives=groups.map(group=>group[0]);
+  const base=await getRoleBasedPicks(representatives);
+  const extra=additionalTodayPicks(pool,base,groups);
+  const groupById=new Map(groups.map(group=>[String(group[0].id),group]));
   renderCandidateCounts(analysis,base,extra);
   const ranked=[...base,...extra].sort((a,b)=>Number(todayAffiliateLinks(b).length>0)-Number(todayAffiliateLinks(a).length>0)||Number(candidateHasPhotos(b))-Number(candidateHasPhotos(a)));
   const items=ranked.slice(0,base.length+todayAdditionalLimit);
@@ -2473,12 +2524,13 @@ async function renderToday(){
   more.textContent="もっと見る（あと"+Math.max(0,extra.length-todayAdditionalLimit)+"件）";
   status.textContent=todayAdditionalLimit?(items.length+"件を表示"+(more.hidden?" ・ すべて表示しました":"")):"";
   if(!items.length){
-    todayPicksById=new Map();
+    todayPicksById=new Map();todayRepresentativeById.clear();
     root.innerHTML='<div class="empty">今すぐ出せる候補はありません。</div>';
     return;
   }
   await stampRecommendations(items);
   todayPicksById=new Map(items.map(x=>[String(x.id),x]));
+  todayRepresentativeById=new Map(items.flatMap(x=>(groupById.get(String(x.id))||[x]).map(member=>[String(member.id),String(x.id)])));
   root.innerHTML=items.map((x,i)=>{
     const imgs=mediaArray(x.images||(x.image?[x.image]:[]));
     const vids=mediaArray(x.videos);
@@ -2490,11 +2542,17 @@ async function renderToday(){
     const mediaBox=(thumbs||vids.length)
       ?'<div class="today-media-grid">'+thumbs+(vids.length?'<div class="today-video-tile">🎬<span>'+vids.length+'動画</span></div>':'')+'</div>'
       :'<div class="today-rank today-rank-inline">'+(i+1)+'</div>';
-    const plainText=String(x.text||"").replace(/https?:\/\/[^\s]+/g,"[リンク]").replace(/\s+/g," ").trim();
-    const excerpt=plainText.length>64?plainText.slice(0,64)+"…":plainText;
+    const group=groupById.get(String(x.id))||[x];
+    const linkText=item=>[...new Set(todayAffiliateLinks(item).map(link=>link.kind==='amazon'?'Amazon':'楽天'))].join('・');
+    const links=[...new Set(group.flatMap(item=>linkText(item).split('・').filter(Boolean)))].join('・');
+    const originals=group.length<2?'':'<details class="today-originals"><summary>元投稿'+group.length+'件を見る</summary>'+
+      group.map((item,index)=>'<div class="today-original"><span>'+esc((index===0?'おすすめ ・ ':'')+formatPostedMeta(item))+'</span>'+
+        '<strong>'+esc(item.title||shortLabel(item))+'</strong>'+
+        (linkText(item)?'<span>'+esc(linkText(item))+'リンクあり</span>':'')+
+        '<button type="button" class="small-btn" data-today-action="detail" data-id="'+esc(item.id)+'">この元投稿で準備</button></div>').join('')+'</details>';
     return '<article class="today-item today-news-row">'+
       mediaBox+'<div class="today-summary"><div class="today-rank-label">'+esc(x._role||("おすすめ "+(i+1)))+'</div>'+
-      '<h3>'+esc(x.title||shortLabel(x))+'</h3><div class="today-meta">'+esc(formatPostedMeta(x))+'</div>'+((todayAffiliateLinks(x).length)?'<div class="today-meta">'+[...new Set(todayAffiliateLinks(x).map(link=>link.kind==='amazon'?'Amazon':'楽天'))].join('・')+'リンクあり</div>':'')+'</div>'+
+      '<h3>'+esc(x.title||shortLabel(x))+'</h3><div class="today-meta">'+esc(formatPostedMeta(x))+'</div>'+(links?'<div class="today-meta">'+esc(links)+'リンクあり'+(group.length>1?'（元投稿）':'')+'</div>':'')+originals+'</div>'+
       '<button class="small-btn" data-today-action="detail" data-id="'+esc(x.id)+'">投稿準備</button></article>';
 
   }).join("");
@@ -2901,7 +2959,7 @@ const detailPhotoChoices=new Map();
 let detailImageBlobErrors=[];
 let detailWholeImageBlob=null;
 let detailWholeImagePromise=null;
-let todayPicksById=new Map();
+let todayPicksById=new Map(),todayRepresentativeById=new Map();
 let todayAdditionalLimit=0;
 let todayListDay="";
 function candidateHasPhotos(item){return mediaArray(item.images||(item.image?[item.image]:[])).length>0;}
@@ -2948,7 +3006,8 @@ async function showTodayDetail(item,continueQueue=false){
   if(openSeq!==candidateEditOpenSeq)return;
   if(!continueQueue){
     const candidates=[...todayPicksById.values()];
-    const index=candidates.findIndex(x=>canonicalPostKey(x)===canonicalPostKey(item));
+    const representative=todayRepresentativeById.get(String(item.id));
+    const index=candidates.findIndex(x=>String(x.id)===representative||canonicalPostKey(x)===canonicalPostKey(item));
     detailCandidateQueue=index>=0?[...candidates.slice(index+1),...candidates.slice(0,index)]:candidates;
   }
   detailCurrentItem=item;

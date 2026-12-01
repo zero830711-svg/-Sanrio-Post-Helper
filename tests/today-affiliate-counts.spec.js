@@ -43,3 +43,29 @@ test('もっと見るでも先頭枠とリンク優先を保持し件数を表�
  await page.locator('#todayCountsSummary').click();await expect(page.locator('#todayCounts')).toContainText('リンクあり：8件');
  await page.locator('#todayMore').click();await expect(page.locator('.today-news-row')).toHaveCount(9);await expect(page.locator('#todayMore')).toBeHidden();
 });
+
+test('同じ本の元投稿を展開し、元ごとの商品リンクで投稿準備できる',async({page})=>{
+ await boot(page);
+ await page.evaluate(async()=>{
+  await dbDeleteMany((await dbGetAll()).map(item=>item.id));
+  const postedAt=new Date(Date.now()-100*86400000).toISOString();
+  const photo='https://pbs.twimg.com/media/shared-book.jpg';
+  const make=(id,title,extra={})=>({
+   id,title,postedAt,text:title+'。サンリオのキャラクターを描く楽しさを紹介する本です。',
+   images:[photo],...extra
+  });
+  await dbPutMany([
+   make('first','マネするだけ！サンリオキャラのイラスト帖',{amazon:'https://amzn.to/first',rakuten:'https://a.r10.to/first',impressions:15000}),
+   make('second','サンリオキャラクターズ ボールペンイラスト帖',{images:[photo+'?name=small'],amazon:'https://amzn.to/second'}),
+   make('edition','サンリオキャラクターズ ボールペンイラスト帖 限定版',{amazon:'https://amzn.to/edition'})
+  ]);
+  await renderToday();
+ });
+ await expect(page.locator('.today-news-row')).toHaveCount(2);
+ await page.getByText('元投稿2件を見る',{exact:true}).click();
+ const alternative=page.locator('.today-original').filter({hasText:'サンリオキャラクターズ ボールペンイラスト帖'});
+ await alternative.getByRole('button',{name:'この元投稿で準備',exact:true}).click();
+ await expect(page.locator('#detailTitle')).toHaveText('サンリオキャラクターズ ボールペンイラスト帖');
+ await expect(page.locator('#detailCandidateTools a[href="https://amzn.to/second"]')).toHaveCount(1);
+ await expect(page.locator('#detailCandidateTools a[href="https://a.r10.to/first"]')).toHaveCount(0);
+});

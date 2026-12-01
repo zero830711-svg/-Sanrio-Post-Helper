@@ -602,3 +602,8 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 
 #newsCollagePreview.news-collage-compact{grid-template-columns:minmax(0,1fr)}
 #newsCollagePreview.news-collage-compact img{width:100%;max-height:none}
+
+.today-originals{margin-top:6px;font-size:12px;color:var(--muted)}
+.today-originals summary{cursor:pointer;padding:5px 0;overflow-wrap:anywhere}
+.today-original{display:grid;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.today-original .small-btn{justify-self:start;max-width:100%;white-space:normal}
