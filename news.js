@@ -707,7 +707,7 @@ async function newsLoad(){
  newsState.busy=true;newsState.listError='';
  newsRenderUpdateStatus();
  $('newsStatus').textContent=newsState.items.length?'最新情報を確認中…':'ニュースを確認中…';
- const cacheKey=newsStorageKey('ListCacheV2');
+ const cacheKey=newsStorageKey('ListCacheV3');
  try{
   const restored=Promise.all([newsRestoreMarks(),newsRestoreDrafts()]).then(()=>{
    if(newsState.items.length||!cloudSettings().key)return;
