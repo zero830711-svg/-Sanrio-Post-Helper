@@ -1,0 +1,27 @@
+{
+  "mode": "hub_links_audit",
+  "hubs": [
+    "/hello-kitty-new-goods/",
+    "/kuromi-new-goods/",
+    "/cinnamoroll-new-goods/",
+    "/pompompurin-new-goods/",
+    "/mymelody-new-goods/",
+    "/pochacco-new-goods/",
+    "/hangyodon-new-goods/",
+    "/little-twin-stars-new-goods/",
+    "/keroppi-new-goods/",
+    "/bad-badtz-maru-new-goods/"
+  ],
+  "names": [
+    "ハローキティ|キティちゃん|hello\\s*kitty",
+    "クロミ|kuromi",
+    "シナモロール|cinnamoroll",
+    "ポムポムプリン|pompompurin",
+    "マイメロディ|my\\s*melody",
+    "ポチャッコ|pochacco",
+    "ハンギョドン|hangyodon",
+    "リトルツインスターズ|キキ[＆&と]?ララ",
+    "けろっぴ|keroppi",
+    "ばつ丸|バツ丸|badtz"
+  ]
+}
