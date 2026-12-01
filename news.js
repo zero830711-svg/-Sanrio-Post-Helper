@@ -853,19 +853,26 @@ $('newsBatchAi').addEventListener('click',async()=>{
  const {titles,openings,body}=newsBatchAiMaterial(draft);
  button.disabled=true;status.textContent='AIでまとめ投稿文を作成中…';
  try{
-  const response=await newsAiPost('batch-ai-draft',{titles,openings});
+  let choice=0,hook='',notice='';
+  try{
+   const response=await newsAiPost('batch-ai-draft',{titles,openings});
+   const selected=typeof response.choice==='string'&&/^[0-2]$/.test(response.choice.trim())?Number(response.choice):response.choice;
+   if(!response.configured)notice='GroqのAPIキーは単品ニュースの「AI設定」で保存できます。';
+   else if(response.fallback||!Number.isInteger(selected)||!openings[selected])notice='AIの応答形式が合いませんでした。';
+   else{
+    choice=selected;
+    hook=typeof response.hook==='string'?response.hook:'';
+   }
+  }catch(error){notice=error.message||'AIに接続できませんでした。';}
   if(newsBatch.draft!==draft)return;
-  if(!response.configured){status.textContent='単品ニュースの「AI設定」でGroqのAPIキーを保存してください。';return;}
-  if(!Number.isInteger(response.choice)||!openings[response.choice])throw new Error('AI文を取得できませんでした。');
   if(input.value!==before||draft.items.map(item=>item.url).join('\n')!==order){
    status.textContent='編集中の本文を保持しました。必要に応じて再生成してください。';return;
   }
-  const [headline,intro]=openings[response.choice];
-  input.value=[headline,response.hook?[intro,response.hook].join('\n'):intro,body,'#サンリオ'].join('\n\n');
+  const [headline,intro]=openings[choice];
+  input.value=[headline,hook?[intro,hook].join('\n'):intro,body,'#サンリオ'].join('\n\n');
   $('newsBatchApplyOrder').hidden=true;
-  status.textContent='AI投稿文を作成しました。本文を編集できます。';
- }catch(error){if(newsBatch.draft===draft)status.textContent=error.message;}
- finally{if(newsBatch.draft===draft)button.disabled=false;}
+  status.textContent=notice?'確認済みの情報から下書きを作成しました。'+notice:'AI投稿文を作成しました。本文を編集できます。';
+ }finally{if(newsBatch.draft===draft)button.disabled=false;}
 });
 function newsBatchPreview(files){
  const preview=$('newsBatchPreview');
