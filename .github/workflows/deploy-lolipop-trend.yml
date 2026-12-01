@@ -238,7 +238,7 @@ jobs:
           PYVERIFY
 
       - name: Verify retail news on the deployed API
-        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]') || contains(github.event.head_commit.message, '[verify-news-ui]') || contains(github.event.head_commit.message, '[verify-partner-news]') || contains(github.event.head_commit.message, '[verify-patio-cando-qbb]') || contains(github.event.head_commit.message, '[verify-ut-fleur-taisho]') || contains(github.event.head_commit.message, '[verify-four-brand-news]') || contains(github.event.head_commit.message, '[verify-collab-news]')
+        if: contains(github.event.head_commit.message, '[verify-retail-news]') || contains(github.event.head_commit.message, '[verify-shop-news]') || contains(github.event.head_commit.message, '[verify-maker-news]') || contains(github.event.head_commit.message, '[verify-venue-news]') || contains(github.event.head_commit.message, '[verify-news-ui]') || contains(github.event.head_commit.message, '[verify-partner-news]') || contains(github.event.head_commit.message, '[verify-patio-cando-qbb]') || contains(github.event.head_commit.message, '[verify-ut-fleur-taisho]') || contains(github.event.head_commit.message, '[verify-four-brand-news]') || contains(github.event.head_commit.message, '[verify-collab-news]') || contains(github.event.head_commit.message, '[verify-donki-news]')
         env:
           NEWS_VERIFY_MODE: ${{ github.event.head_commit.message }}
         shell: bash
@@ -257,6 +257,8 @@ jobs:
           LFTP
           if [[ "$NEWS_VERIFY_MODE" == *"[verify-news-ui]"* ]]; then
             sources=(list-source)
+          elif [[ "$NEWS_VERIFY_MODE" == *"[verify-donki-news]"* ]]; then
+            sources=(donki)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-collab-news]"* ]]; then
             sources=(くもん出版 "SNIDEL HOME" カフェ・ド・クリエ 東京スカイツリー)
           elif [[ "$NEWS_VERIFY_MODE" == *"[verify-four-brand-news]"* ]]; then
@@ -293,6 +295,17 @@ jobs:
             echo "Dreams targeted retry: ".($status["state"]??"missing").", ".count($items)." candidates\n";
             if(($status["state"]??"")!=="ok"||!$items||count($data["sourceStatuses"])!==1)exit(1);
             foreach($items as $item)if(($item["source"]??"")!=="ドリームズ")exit(1);
+            exit(0);
+          }
+          if(($argv[2]??"")==="donki"){
+            $source="ドン・キホーテ";
+            $url="https://www.sanrio.co.jp/news/campaign/mx-donki-xmascharm-20261130/";
+            $list=$request(["action"=>"list-source","source"=>$source]);
+            $matches=array_values(array_filter($list["items"]??[],static fn($item)=>$item["url"]===$url));
+            if(count($matches)!==1||$matches[0]["source"]!==$source||$matches[0]["publisher"]!=="サンリオ公式"||empty($matches[0]["image"]))exit(1);
+            $item=$request(["action"=>"detail","url"=>$url])["item"];
+            if(!str_contains($item["schedule"]??"","12月3日")||empty($item["images"])||!str_contains(implode(" ",$item["paragraphs"]),"配付条件"))exit(1);
+            echo "$source campaign: one listing with a thumbnail, date and purchase condition\n";
             exit(0);
           }
           $makerMode=in_array("マリモクラフト",$argv,true);
