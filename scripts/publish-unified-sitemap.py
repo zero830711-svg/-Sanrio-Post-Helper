@@ -1,6 +1,7 @@
 """Build the public sitemap from WordPress's current sitemap inventory."""
 from concurrent.futures import ThreadPoolExecutor
 import ftplib
+from html.parser import HTMLParser
 import io
 import json
 import os
@@ -69,6 +70,53 @@ def reviewed_tag_aliases():
     return aliases
 
 
+# A reviewed published page omitted at the SEOPress page-sitemap boundary.
+# Use its current REST data and public canonical when the source still omits it.
+REVIEWED_PAGE_GAPS = {
+    5564: BASE + "en/product-details/product-c36641abc457cb3e-en/",
+}
+
+
+class PageIndexing(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.canonicals = set()
+        self.noindex = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "link" and attrs.get("rel") == "canonical":
+            self.canonicals.add(attrs.get("href"))
+        if tag == "meta" and attrs.get("name", "").lower() in {"robots", "googlebot"}:
+            self.noindex |= "noindex" in attrs.get("content", "").lower()
+
+
+def recover_page_gaps(root, entries):
+    missing = {page_id for page_id, url in REVIEWED_PAGE_GAPS.items() if url not in entries}
+    if not missing:
+        return 0
+    pages = taxonomy_rows("pages", missing, "id,link,status,modified_gmt")
+    restored = 0
+    for page_id, page in pages.items():
+        url = REVIEWED_PAGE_GAPS.get(page_id)
+        if page["status"] != "publish" or page["link"] != url:
+            continue
+        with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=45) as response:
+            if response.url != url or "noindex" in response.headers.get("X-Robots-Tag", "").lower():
+                continue
+            indexing = PageIndexing()
+            indexing.feed(response.read().decode("utf-8"))
+        if indexing.noindex or indexing.canonicals != {url}:
+            continue
+        item = ET.SubElement(root, TAG + "url")
+        ET.SubElement(item, TAG + "loc").text = url
+        if page.get("modified_gmt"):
+            ET.SubElement(item, TAG + "lastmod").text = page["modified_gmt"] + "Z"
+        entries[url] = item
+        restored += 1
+    return restored
+
+
 def build():
     index = ET.fromstring(fetch(BASE + "sitemaps.xml"))
     if index.tag != TAG + "sitemapindex":
@@ -110,6 +158,8 @@ def build():
                 else:
                     entries[location] = item
                     root.append(item)
+    restored = recover_page_gaps(root, entries)
+    print(f"Restored {restored} verified published URLs omitted by the source sitemap")
     data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     if not 0 < len(entries) <= 50000 or len(data) > 52428800:
         raise ValueError("Sitemap is outside protocol limits")
