@@ -1,0 +1,20 @@
+name: Publish Avail Little Twin Stars guide
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-avail-little-twin-stars-20261212.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-wordpress-rest
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 blog/editorial/avail-little-twin-stars-20261212/publish.py
