@@ -1,0 +1,58 @@
+name: Update Avail store finder link
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/update-avail-store-link-20261202.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-wordpress-rest
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - name: Update the published article
+        run: |
+          python3 - <<'PY'
+          import base64
+          import html
+          import json
+          import os
+          import urllib.parse
+          import urllib.request
+
+          root = "https://sanrio-fan.site/wp-json/wp/v2"
+          slug = "avail-little-twin-stars-20261212"
+          user = os.environ["SANRIO_WP_USER"]
+          password = os.environ["SANRIO_WP_APP_PASSWORD"]
+          auth = base64.b64encode(f"{user}:{password}".encode()).decode()
+
+          def api(path, data=None):
+              headers = {"Authorization": f"Basic {auth}", "User-Agent": "SanrioEditorialPublisher/1.0"}
+              body = None
+              if data is not None:
+                  headers["Content-Type"] = "application/json"
+                  body = json.dumps(data, ensure_ascii=False).encode()
+              with urllib.request.urlopen(urllib.request.Request(root + path, data=body, headers=headers), timeout=45) as response:
+                  return json.load(response)
+
+          matches = api(f"/posts?slug={slug}&context=edit")
+          if len(matches) != 1 or matches[0]["status"] != "publish":
+              raise RuntimeError("Expected one published article")
+          post = matches[0]
+          old = "https://www.shimamura.gr.jp/shop/list/?g%5B0%5D=5"
+          new = "https://www.shimamura.gr.jp/shop/avail/"
+          raw = post["content"]["raw"]
+          if new not in raw:
+              if raw.count(old) != 1:
+                  raise RuntimeError("Expected one outdated link")
+              post = api(f"/posts/{post['id']}", {"content": raw.replace(old, new, 1)})
+          if new not in post["content"]["rendered"]:
+              raise RuntimeError("Store finder link was not saved")
+          print("UPDATED", post["link"])
+          PY
