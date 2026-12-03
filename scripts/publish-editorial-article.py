@@ -623,7 +623,63 @@ def add_feature_click_tracking(batch, wp):
     print('FEATURE TRACKING VERIFIED', url, markers)
 
 
+def add_feature_photos(batch, wp):
+    from hashlib import sha256
+    from html import escape
+
+    url = f"{SITE}/{batch['slug']}/"
+    route = f"/wp/v2/posts/{int(batch['id'])}"
+    current = wp.call(route + '?context=edit')
+    if current['link'] != url or current['status'] != 'publish':
+        raise RuntimeError('The photo target does not match the published article.')
+    original = current['content']['raw']
+    content = original
+    photos = []
+    for photo in batch['photos']:
+        heading = re.compile(r'<h3 id="' + re.escape(photo['anchor']) + r'">[^<]+</h3>')
+        if len(heading.findall(original)) != 1:
+            raise RuntimeError('The expected product heading was not found.')
+        path = Path(__file__).resolve().parents[1] / photo['file']
+        binary = path.read_bytes()
+        if sha256(binary).hexdigest() != photo['sha256']:
+            raise RuntimeError('An attached photo failed the integrity check.')
+        slug = path.stem
+        media = upload_media(wp, slug, path.name, photo['alt'], base64.b64encode(binary).decode('ascii'))
+        src = media['source_url']
+        if not src.startswith(SITE + '/wp-content/uploads/'):
+            raise RuntimeError('WordPress returned an unexpected media URL.')
+        with public_request(src) as response:
+            if response.headers.get_content_type() != 'image/jpeg' or sha256(response.read()).hexdigest() != photo['sha256']:
+                raise RuntimeError('The public image differs from the attached original.')
+        if src not in content:
+            figure = (
+                '\n<figure class="wp-block-image size-large"><img src="' + escape(src, quote=True)
+                + '" alt="' + escape(photo['alt'], quote=True)
+                + '" width="900" height="900" loading="lazy" decoding="async"></figure>\n'
+            )
+            content = heading.sub(lambda match: match[0] + figure, content, count=1)
+        photos.append((photo, src))
+    latest = wp.call(route + '?context=edit')
+    if latest['content']['raw'] != original or latest['modified_gmt'] != current['modified_gmt']:
+        raise RuntimeError('The article changed during photo preparation.')
+    if content != original:
+        wp.call(route, data={'content': content})
+    saved = wp.call(route + '?context=edit')
+    if saved['content']['raw'].strip() != content.strip() or saved['featured_media'] != current['featured_media']:
+        raise RuntimeError('WordPress did not save the expected photo update.')
+    with public_request(url) as response:
+        page = PublishedPage()
+        page.feed(response.read().decode('utf-8'))
+    for photo, src in photos:
+        if photo['alt'] not in page.alts or src not in page.images:
+            raise RuntimeError('An original product photo is missing from the public article.')
+    print('FEATURE PHOTOS VERIFIED', url, len(photos), flush=True)
+
+
 def process_reviewed_batch(batch, wp):
+    if batch['mode'] == 'feature_product_photos':
+        add_feature_photos(batch, wp)
+        return
     if batch['mode'] == 'feature_click_tracking':
         add_feature_click_tracking(batch, wp)
         return

@@ -1,0 +1,25 @@
+{
+  "mode": "feature_product_photos",
+  "id": 8918,
+  "slug": "gourmandise-charmmy-kitty-my-sweet-piano-smartphone-goods",
+  "photos": [
+    {
+      "anchor": "strap",
+      "file": "blog/editorial/gourmandise-pink-phone-goods/gourmandise-sang-701cy.jpg",
+      "alt": "チャーミーキティのモバイルハンドストラップ。ピンクのビーズとリボン付き",
+      "sha256": "593fc42d93552a71e1b87a883a43aa0956c677e459480e105835ad3675fde9ec"
+    },
+    {
+      "anchor": "adapter",
+      "file": "blog/editorial/gourmandise-pink-phone-goods/gourmandise-sang-753mp.jpg",
+      "alt": "マイスウィートピアノのピンクのUSB Type-C ACアダプタ",
+      "sha256": "d949cd28d5315e34bf55ede4bf320ab59b03ffdeab8f248a340daa913c0fb9b2"
+    },
+    {
+      "anchor": "battery",
+      "file": "blog/editorial/gourmandise-pink-phone-goods/gourmandise-sang-754mp.jpg",
+      "alt": "スマートフォンに挿したマイスウィートピアノのUSB Type-C直挿し充電器 4000mAh",
+      "sha256": "1d4c3f71ec20d7815aaab35e781fd89765e626d22895e9c0fe7e676f68a48921"
+    }
+  ]
+}
