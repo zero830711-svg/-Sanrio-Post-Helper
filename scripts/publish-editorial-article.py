@@ -696,21 +696,28 @@ def add_feature_photos(batch, wp):
 
 
 def replace_feature_amazon_link(batch, wp):
-    from html import unescape
+    from html import escape, unescape
 
     url = f"{SITE}/{batch['slug']}/"
     route = f"/wp/v2/posts/{int(batch['id'])}"
     new_url = batch['amazon_url']
-    if not re.fullmatch(r'https://link\.amazon/[A-Za-z0-9]+', new_url):
-        raise RuntimeError('Invalid Amazon short link.')
+    destination = parse.urlsplit(new_url)
+    is_product_url = (
+        destination.scheme == 'https' and destination.netloc == 'www.amazon.co.jp'
+        and re.fullmatch(r'/dp/[A-Z0-9]{10}', destination.path)
+        and bool(parse.parse_qs(destination.query).get('tag'))
+    )
+    if not is_product_url and not re.fullmatch(r'https://link\.amazon/[A-Za-z0-9]+', new_url):
+        raise RuntimeError('Invalid Amazon affiliate link.')
+    search_term = batch.get('search_term', 'SANG-701CY')
+    label = 'Amazonで商品を見る' if is_product_url else 'Amazonで見る'
     post = wp.call(route + '?context=edit')
     if post['status'] != 'publish' or post['link'] != url:
         raise RuntimeError('Unexpected article identity.')
     original = post['content']['raw']
-    section = re.search(r'<h3 id="strap">.*?(?=<h3)', original, re.S)
-    if not section or 'SANG-701CY' not in section[0]:
-        raise RuntimeError('The strap section could not be identified.')
-    links = re.findall(r'<a\b[^>]+>[^<]+</a>', section[0])
+    if search_term not in original:
+        raise RuntimeError('The confirmed product was not found in the article.')
+    links = re.findall(r'<a\b[^>]+>[^<]+</a>', original)
     candidates = []
     for link in links:
         href = re.search(r'\bhref="([^"]+)"', link)
@@ -719,14 +726,14 @@ def replace_feature_amazon_link(batch, wp):
         old_url = unescape(href[1])
         parts = parse.urlsplit(old_url)
         if old_url == new_url or (parts.hostname == 'www.amazon.co.jp' and parts.path == '/s'
-                                  and parse.parse_qs(parts.query).get('k') == ['SANG-701CY']):
+                                  and parse.parse_qs(parts.query).get('k') == [search_term]):
             candidates.append((link, href))
     if len(candidates) != 1:
-        raise RuntimeError('Expected one tracked Amazon link for the strap.')
+        raise RuntimeError('Expected one tracked Amazon link for the product.')
     link, href = candidates[0]
-    updated = link[:href.start(1)] + new_url + link[href.end(1):]
-    updated = re.sub(r'>Amazonで(?:探す|見る)</a>$', '>Amazonで見る</a>', updated)
-    if '>Amazonで見る</a>' not in updated:
+    updated = link[:href.start(1)] + escape(new_url, quote=True) + link[href.end(1):]
+    updated = re.sub(r'>Amazonで(?:探す|見る|商品を見る)</a>$', f'>{label}</a>', updated)
+    if f'>{label}</a>' not in updated:
         raise RuntimeError('The Amazon button label did not match.')
     content = original.replace(link, updated, 1)
     latest = wp.call(route + '?context=edit')
@@ -736,7 +743,7 @@ def replace_feature_amazon_link(batch, wp):
         wp.call(route, data={'content': content})
     with public_request(url) as response:
         source = response.read().decode('utf-8')
-    if not any(new_url in anchor and 'amazon_affiliate_click' in anchor
+    if not any(new_url in unescape(anchor) and 'amazon_affiliate_click' in anchor
                for anchor in re.findall(r'<a\b[^>]+>', source)):
         raise RuntimeError('The public Amazon link or click tracking is missing.')
     print('AMAZON PRODUCT LINK VERIFIED', url, flush=True)
