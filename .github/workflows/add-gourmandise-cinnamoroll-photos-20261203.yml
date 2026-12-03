@@ -1,0 +1,20 @@
+name: Add Cinnamoroll anniversary product photos
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/add-gourmandise-cinnamoroll-photos-20261203.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-wordpress-rest
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 blog/editorial/gourmandise-cinnamoroll-25th/add_product_photos.py
