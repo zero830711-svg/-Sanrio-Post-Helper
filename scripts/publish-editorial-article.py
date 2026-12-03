@@ -565,8 +565,11 @@ def publish_single_feature(batch, wp):
     media = wp.call(f"/wp/v2/media/{current['featured_media']}?_fields=id,source_url,alt_text")
     if original_photo:
         with public_request(media['source_url']) as response:
-            if sha256(response.read()).hexdigest() != original_photo['sha256']:
-                raise RuntimeError('WordPress did not serve the original product photo.')
+            verified_hashes = {original_photo['sha256']}
+            if original_photo.get('pixel_identical_public_sha256'):
+                verified_hashes.add(original_photo['pixel_identical_public_sha256'])
+            if sha256(response.read()).hexdigest() not in verified_hashes:
+                raise RuntimeError('WordPress did not serve a verified product photo.')
     content = article['content'].replace('{{image_url}}', media['source_url'])
     if (current['title']['raw'] != article['title'] or current['content']['raw'].strip() != content.strip()
             or media['alt_text'] != article['alt_text']):
