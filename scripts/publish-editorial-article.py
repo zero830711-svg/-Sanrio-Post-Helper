@@ -530,6 +530,15 @@ def publish_single_feature(batch, wp):
     from publish_character_hub import link_changes, public_checks, save_links
 
     article = batch['article']
+    original_photo = article.get('original_photo')
+    if original_photo:
+        from hashlib import sha256
+
+        photo_path = Path(__file__).resolve().parents[1] / original_photo['file']
+        binary = photo_path.read_bytes()
+        if sha256(binary).hexdigest() != original_photo['sha256']:
+            raise RuntimeError('The original product photo failed its integrity check.')
+        article['image_base64'] = base64.b64encode(binary).decode('ascii')
     url = f"{SITE}/{article['slug']}/"
     targets = batch['targets']
     links = PublishedPage()
@@ -554,12 +563,19 @@ def publish_single_feature(batch, wp):
     route = f"/wp/v2/posts/{row['id']}"
     current = wp.call(route + '?context=edit')
     media = wp.call(f"/wp/v2/media/{current['featured_media']}?_fields=id,source_url,alt_text")
+    if original_photo:
+        with public_request(media['source_url']) as response:
+            if sha256(response.read()).hexdigest() != original_photo['sha256']:
+                raise RuntimeError('WordPress did not serve the original product photo.')
     content = article['content'].replace('{{image_url}}', media['source_url'])
     if (current['title']['raw'] != article['title'] or current['content']['raw'].strip() != content.strip()
             or media['alt_text'] != article['alt_text']):
         raise RuntimeError('The saved draft differs from the reviewed article.')
     if current['status'] == 'draft':
-        current = wp.call(route, data={'meta': seo_metadata(article)})
+        fields = {'meta': seo_metadata(article)}
+        if article.get('tags'):
+            fields['tags'] = article['tags']
+        current = wp.call(route, data=fields)
         require_seo(current, article)
         wp.call(route, data={'status': 'publish'})
     item = wp.call(route + '?context=edit')
