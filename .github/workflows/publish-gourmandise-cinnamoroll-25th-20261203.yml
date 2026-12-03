@@ -1,0 +1,20 @@
+name: Publish Gourmandise Cinnamoroll anniversary guide
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-gourmandise-cinnamoroll-25th-20261203.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-wordpress-rest
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 blog/editorial/gourmandise-cinnamoroll-25th/publish.py
