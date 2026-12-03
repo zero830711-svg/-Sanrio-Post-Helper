@@ -570,7 +570,63 @@ def publish_single_feature(batch, wp):
         save_links(wp, SITE, public_request, change)
 
 
+def add_feature_click_tracking(batch, wp):
+    from html import escape
+    from runpy import run_path
+
+    tracking = run_path(str(Path(__file__).with_name('instrument-affiliate-click-tracking.py')))
+    url = f"{SITE}/{batch['slug']}/"
+    route = f"/wp/v2/posts/{int(batch['id'])}"
+    current = wp.call(route + '?context=edit')
+    if current['link'] != url or current['status'] != 'publish':
+        raise RuntimeError('The tracking target does not match the published article.')
+    original = current['content']['raw']
+    if any(code not in original for code in batch['codes']):
+        raise RuntimeError('The expected products are missing from the article.')
+    content, counts = tracking['instrument'](original)
+    if counts != {'amazon': 3, 'rakuten': 3}:
+        raise RuntimeError('Expected six marketplace links.')
+    related_event = 'related_article_click'
+    handler = escape(
+        "if(typeof window.gtag==='function'){window.gtag('event','related_article_click',"
+        "{link_url:this.href,link_text:(this.innerText||this.textContent||'').trim(),transport_type:'beacon'});}",
+        quote=True,
+    )
+    related_hits = 0
+
+    def track_related(match):
+        nonlocal related_hits
+        tag = match[0]
+        if tracking['attr'](tag, 'href') not in batch['related']:
+            return tag
+        related_hits += 1
+        if tracking['attr'](tag, tracking['MARKER']) == related_event:
+            return tag
+        if tracking['attr'](tag, 'onclick'):
+            raise RuntimeError('A related link has another click handler.')
+        return tag[:-1] + f' data-sf-ga4-event="{related_event}" onclick="{handler}">'
+
+    content = tracking['OPEN_TAG_RE'].sub(track_related, content)
+    if related_hits != len(batch['related']):
+        raise RuntimeError('The expected related article links are missing.')
+    latest = wp.call(route + '?context=edit')
+    if latest['content']['raw'] != original or latest['modified_gmt'] != current['modified_gmt']:
+        raise RuntimeError('The article changed during tracking setup.')
+    if original != content:
+        wp.call(route, data={'content': content})
+    with public_request(url) as response:
+        source = response.read().decode('utf-8')
+    markers = {event: source.count(f'data-sf-ga4-event="{event}"')
+               for event in [*tracking['EVENTS'].values(), related_event]}
+    if list(markers.values()) != [3, 3, related_hits]:
+        raise RuntimeError('The tracking markers did not survive public rendering.')
+    print('FEATURE TRACKING VERIFIED', url, markers)
+
+
 def process_reviewed_batch(batch, wp):
+    if batch['mode'] == 'feature_click_tracking':
+        add_feature_click_tracking(batch, wp)
+        return
     if batch['mode'] == 'publish_single_feature':
         publish_single_feature(batch, wp)
         return
