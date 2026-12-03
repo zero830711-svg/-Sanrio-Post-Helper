@@ -526,6 +526,51 @@ def revise_published_article(batch, wp):
     print('Verified published revision', post_id, url)
 
 
+def verify_photo_pixels(original, served):
+    from shutil import which
+    from subprocess import DEVNULL, run
+    from tempfile import TemporaryDirectory
+
+    tool = which('magick') or which('compare')
+    if not tool:
+        raise RuntimeError('ImageMagick is required to verify the served photo.')
+    with TemporaryDirectory() as scratch:
+        downloaded = Path(scratch) / 'served.jpg'
+        downloaded.write_bytes(served)
+        command = [tool, 'compare'] if Path(tool).name == 'magick' else [tool]
+        result = run(command + ['-metric', 'AE', str(original), str(downloaded), 'null:'],
+                     stdout=DEVNULL, capture_output=False, stderr=DEVNULL, timeout=30)
+        if result.returncode != 0:
+            raise RuntimeError('The served photo pixels differ from the uploaded original.')
+    print('WordPress file bytes differ; all image pixels match.', flush=True)
+
+
+def prepare_feature_gallery(article, wp):
+    from hashlib import sha256
+
+    gallery = []
+    for photo in article.get('original_gallery', []):
+        path = Path(__file__).resolve().parents[1] / photo['file']
+        original = path.read_bytes()
+        if sha256(original).hexdigest() != photo['sha256']:
+            raise RuntimeError('A product photo failed its integrity check.')
+        token = photo['token']
+        if article['content'].count(token) != 1:
+            raise RuntimeError('Expected exactly one placeholder for each product photo.')
+        media = upload_media(wp, path.stem, path.name, photo['alt'],
+                             base64.b64encode(original).decode('ascii'))
+        src = media['source_url']
+        if not src.startswith(SITE + '/wp-content/uploads/'):
+            raise RuntimeError('The product photo URL is outside WordPress media.')
+        with public_request(src) as response:
+            served = response.read()
+        if served != original:
+            verify_photo_pixels(path, served)
+        article['content'] = article['content'].replace(token, src)
+        gallery.append((src, photo['alt']))
+    return gallery
+
+
 def publish_single_feature(batch, wp):
     from publish_character_hub import link_changes, public_checks, save_links
 
@@ -556,6 +601,8 @@ def publish_single_feature(batch, wp):
             })
             if wp.call('/wp/v2/posts?' + search):
                 raise RuntimeError(f'Existing editorial content requires review for {code}.')
+    gallery = prepare_feature_gallery(article, wp)
+    if row is None:
         publish(article, wp)
         row = article_post(wp, article)
     if not row or row['status'] not in ('draft', 'publish'):
@@ -568,8 +615,11 @@ def publish_single_feature(batch, wp):
             verified_hashes = {original_photo['sha256']}
             if original_photo.get('pixel_identical_public_sha256'):
                 verified_hashes.add(original_photo['pixel_identical_public_sha256'])
-            if sha256(response.read()).hexdigest() not in verified_hashes:
-                raise RuntimeError('WordPress did not serve a verified product photo.')
+            served = response.read()
+            if sha256(served).hexdigest() not in verified_hashes:
+                if not article.get('original_gallery'):
+                    raise RuntimeError('WordPress did not serve a verified product photo.')
+                verify_photo_pixels(photo_path, served)
     content = article['content'].replace('{{image_url}}', media['source_url'])
     if (current['title']['raw'] != article['title'] or current['content']['raw'].strip() != content.strip()
             or media['alt_text'] != article['alt_text']):
@@ -584,7 +634,13 @@ def publish_single_feature(batch, wp):
     item = wp.call(route + '?context=edit')
     require_seo(item, article)
     verify_anonymous(article, item, media)
-    public_checks(public_request, url)
+    page_source, _ = public_checks(public_request, url)
+    if gallery:
+        page = PublishedPage()
+        page.feed(page_source)
+        if any(src not in page.images or alt not in page.alts for src, alt in gallery):
+            raise RuntimeError('A product image or alt text is missing from the public article.')
+        print('PRODUCT PHOTOS VERIFIED', len(gallery) + 1, flush=True)
     for change in changes:
         save_links(wp, SITE, public_request, change)
 
