@@ -526,7 +526,54 @@ def revise_published_article(batch, wp):
     print('Verified published revision', post_id, url)
 
 
+def publish_single_feature(batch, wp):
+    from publish_character_hub import link_changes, public_checks, save_links
+
+    article = batch['article']
+    url = f"{SITE}/{article['slug']}/"
+    targets = batch['targets']
+    links = PublishedPage()
+    links.feed(article['content'])
+    if any(target['url'] not in links.links or any(dest != url for dest, _ in target['links'])
+           for target in targets):
+        raise RuntimeError('A related link edit is outside the article scope.')
+    changes = link_changes(wp, SITE, public_request, targets)
+    row = article_post(wp, article)
+    if row is None:
+        for code in article['codes']:
+            search = parse.urlencode({
+                'search': code, 'context': 'edit', 'per_page': 1,
+                'status': 'draft,publish,pending,private,future', '_fields': 'id',
+            })
+            if wp.call('/wp/v2/posts?' + search):
+                raise RuntimeError(f'Existing editorial content requires review for {code}.')
+        publish(article, wp)
+        row = article_post(wp, article)
+    if not row or row['status'] not in ('draft', 'publish'):
+        raise RuntimeError('The article is missing or has an unexpected status.')
+    route = f"/wp/v2/posts/{row['id']}"
+    current = wp.call(route + '?context=edit')
+    media = wp.call(f"/wp/v2/media/{current['featured_media']}?_fields=id,source_url,alt_text")
+    content = article['content'].replace('{{image_url}}', media['source_url'])
+    if (current['title']['raw'] != article['title'] or current['content']['raw'].strip() != content.strip()
+            or media['alt_text'] != article['alt_text']):
+        raise RuntimeError('The saved draft differs from the reviewed article.')
+    if current['status'] == 'draft':
+        current = wp.call(route, data={'meta': seo_metadata(article)})
+        require_seo(current, article)
+        wp.call(route, data={'status': 'publish'})
+    item = wp.call(route + '?context=edit')
+    require_seo(item, article)
+    verify_anonymous(article, item, media)
+    public_checks(public_request, url)
+    for change in changes:
+        save_links(wp, SITE, public_request, change)
+
+
 def process_reviewed_batch(batch, wp):
+    if batch['mode'] == 'publish_single_feature':
+        publish_single_feature(batch, wp)
+        return
     if batch['mode'] == 'character_hub_publish':
         from publish_character_hub import publish_hub
         publish_hub(batch, wp, SITE, public_request, seo_metadata, require_seo, upload_media)
