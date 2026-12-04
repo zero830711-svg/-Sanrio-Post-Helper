@@ -805,7 +805,47 @@ def replace_feature_amazon_link(batch, wp):
     print('AMAZON PRODUCT LINK VERIFIED', url, flush=True)
 
 
+def insert_feature_photo_section(batch, wp):
+    from publish_character_hub import public_checks
+
+    route = f"/wp/v2/posts/{int(batch['id'])}"
+    url = f"{SITE}/{batch['slug']}/"
+    post = wp.call(route + '?context=edit')
+    if post['status'] != 'publish' or post['link'] != url:
+        raise RuntimeError('The photo section target does not match the published article.')
+    original = post['content']['raw']
+    anchor = batch['insert_before']
+    marker = batch['section_id']
+    if original.count(anchor) != 1:
+        raise RuntimeError('The section placement was not found.')
+    gallery = prepare_feature_gallery(batch, wp)
+    section = batch['content']
+    if original.count(f'id="{marker}"') > 1:
+        raise RuntimeError('The photo section is already duplicated.')
+    if f'id="{marker}"' in original:
+        if section not in original:
+            raise RuntimeError('An existing photo section needs review.')
+    else:
+        latest = wp.call(route + '?context=edit')
+        if latest['content']['raw'] != original or latest['modified_gmt'] != post['modified_gmt']:
+            raise RuntimeError('The article changed during photo preparation.')
+        content = original.replace(anchor, section + '\n' + anchor, 1)
+        wp.call(route, data={'content': content})
+        saved = wp.call(route + '?context=edit')
+        if saved['content']['raw'].strip() != content.strip() or saved['featured_media'] != post['featured_media']:
+            raise RuntimeError('The saved photo section did not pass verification.')
+    source, _ = public_checks(public_request, url)
+    page = PublishedPage()
+    page.feed(source)
+    if f'id="{marker}"' not in source or any(src not in page.images or alt not in page.alts for src, alt in gallery):
+        raise RuntimeError('A course map or its alt text is missing from the public article.')
+    print('COURSE MAPS VERIFIED', url, len(gallery), flush=True)
+
+
 def process_reviewed_batch(batch, wp):
+    if batch['mode'] == 'feature_photo_section':
+        insert_feature_photo_section(batch, wp)
+        return
     if batch['mode'] == 'feature_amazon_link':
         replace_feature_amazon_link(batch, wp)
         return

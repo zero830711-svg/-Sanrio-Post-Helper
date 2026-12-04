@@ -1,0 +1,24 @@
+{
+  "mode": "feature_photo_section",
+  "id": 8957,
+  "slug": "cinnamoroll-rainbow-cloud-run-taiwan-2027",
+  "section_id": "course-maps",
+  "insert_before": "<h2 id=\"entry-goods\">",
+  "content": "<h3 id=\"course-maps\">高雄・新北のコースマップ</h3>\n<p>スタート・ゴールの位置と、給水所・救護所・トイレの表示を各会場の地図で確認できます。</p>\n<figure class=\"wp-block-image\"><img src=\"{{image_kaohsiung-course-map_url}}\" alt=\"シナモロール25周年 Rainbow Cloud Run 高雄時代大道の4kmコースマップ\" width=\"1206\" height=\"1491\" loading=\"lazy\" style=\"display:block;max-width:100%;height:auto\"><figcaption>高雄時代大道・4km</figcaption></figure>\n<figure class=\"wp-block-image\"><img src=\"{{image_new-taipei-course-map_url}}\" alt=\"シナモロール25周年 Rainbow Cloud Run 新北微風運河廣場の3.5kmコースマップ\" width=\"1206\" height=\"1486\" loading=\"lazy\" style=\"display:block;max-width:100%;height:auto\"><figcaption>新北微風運河廣場・3.5km</figcaption></figure>",
+  "original_gallery": [
+    {
+      "number": 42,
+      "file": "blog/editorial/cinnamoroll-rainbow-cloud-run-taiwan-2027/cinnamoroll-run-kaohsiung-course-map.jpg",
+      "sha256": "0035a119a7549fbbeefd46f93fd02e1fe3ab165906eb1667358a4c0203d4fefb",
+      "alt": "シナモロール25周年 Rainbow Cloud Run 高雄時代大道の4kmコースマップ",
+      "token": "{{image_kaohsiung-course-map_url}}"
+    },
+    {
+      "number": 43,
+      "file": "blog/editorial/cinnamoroll-rainbow-cloud-run-taiwan-2027/cinnamoroll-run-new-taipei-course-map.jpg",
+      "sha256": "78d78c84a690b646792c2ea08178ee1388b9ef775dde2aad4f18c8504ab9127c",
+      "alt": "シナモロール25周年 Rainbow Cloud Run 新北微風運河廣場の3.5kmコースマップ",
+      "token": "{{image_new-taipei-course-map_url}}"
+    }
+  ]
+}
