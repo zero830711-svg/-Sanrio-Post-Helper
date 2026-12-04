@@ -617,8 +617,6 @@ def publish_single_feature(batch, wp):
                 verified_hashes.add(original_photo['pixel_identical_public_sha256'])
             served = response.read()
             if sha256(served).hexdigest() not in verified_hashes:
-                if not article.get('original_gallery'):
-                    raise RuntimeError('WordPress did not serve a verified product photo.')
                 verify_photo_pixels(photo_path, served)
     content = article['content'].replace('{{image_url}}', media['source_url'])
     if (current['title']['raw'] != article['title'] or current['content']['raw'].strip() != content.strip()
