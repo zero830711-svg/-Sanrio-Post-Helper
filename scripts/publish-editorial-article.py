@@ -549,6 +549,7 @@ def prepare_feature_gallery(article, wp):
     from hashlib import sha256
 
     gallery = []
+    pending_checks = []
     for photo in article.get('original_gallery', []):
         path = Path(__file__).resolve().parents[1] / photo['file']
         original = path.read_bytes()
@@ -562,12 +563,14 @@ def prepare_feature_gallery(article, wp):
         src = media['source_url']
         if not src.startswith(SITE + '/wp-content/uploads/'):
             raise RuntimeError('The product photo URL is outside WordPress media.')
-        with public_request(src) as response:
-            served = response.read()
-        if served != original:
-            verify_photo_pixels(path, served)
+        pending_checks.append((path, photo, src))
         article['content'] = article['content'].replace(token, src)
         gallery.append((src, photo['alt']))
+    for path, photo, src in pending_checks:
+        with public_request(src) as response:
+            served = response.read()
+        if sha256(served).hexdigest() not in {photo['sha256'], photo.get('pixel_identical_public_sha256')}:
+            verify_photo_pixels(path, served)
     return gallery
 
 
@@ -601,6 +604,9 @@ def publish_single_feature(batch, wp):
             })
             if wp.call('/wp/v2/posts?' + search):
                 raise RuntimeError(f'Existing editorial content requires review for {code}.')
+    if row is None and original_photo and article.get('original_gallery'):
+        upload_media(wp, article['slug'] + '-cover', article['image_filename'],
+                     article['alt_text'], article['image_base64'])
     gallery = prepare_feature_gallery(article, wp)
     if row is None:
         publish(article, wp)
