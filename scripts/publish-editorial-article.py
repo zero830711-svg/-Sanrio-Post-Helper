@@ -469,6 +469,17 @@ def revise_published_article(batch, wp):
     old_meta = {key: current['meta'].get(key, '') for key in seo_metadata(article)}
     if old_meta != article['expected_seo']:
         raise RuntimeError('SEO settings changed since review.')
+    from publish_character_hub import link_changes, save_links
+
+    gallery = prepare_feature_gallery(article, wp)
+    featured_media_id = current['featured_media']
+    if gallery:
+        featured_photo = article['original_gallery'][0]
+        stem = Path(featured_photo['file']).stem
+        candidates = wp.call('/wp/v2/media?' + parse.urlencode({'slug': stem, '_fields': 'id,source_url,alt_text'}))
+        if len(candidates) != 1 or (candidates[0]['source_url'], candidates[0]['alt_text']) != gallery[0]:
+            raise RuntimeError('The revised featured photo does not match the reviewed upload.')
+        featured_media_id = candidates[0]['id']
     original = PublishedPage()
     original.feed(old_content)
     replacement = PublishedPage()
@@ -483,7 +494,8 @@ def revise_published_article(batch, wp):
     # Post 264's former book CTA resolves to the unrelated TOP TOY hot spring figure.
     if post_id == 264 and current['slug'] == 'pompompurin-team-purin-sealbook':
         retained_links.discard('https://link.amazon/B0e0UBUS5')
-    if original.images != replacement.images or not retained_links.issubset(replacement.links):
+    expected_images = original.images | {src for src, _ in gallery}
+    if expected_images != replacement.images or not retained_links.issubset(replacement.links):
         raise RuntimeError('The revision would remove an existing image or link.')
     with public_request(url) as response:
         html = response.read().decode()
@@ -493,6 +505,11 @@ def revise_published_article(batch, wp):
                 or 'noindex' in str(response.headers.get('X-Robots-Tag', '')).lower()
                 or re.search(r'<meta[^>]*(?:robots|googlebot)[^>]*noindex', html, re.I)):
             raise RuntimeError('The original page has an indexing or canonical issue.')
+    targets = batch.get('targets', [])
+    if any(target['url'] not in replacement.links or any(dest != url for dest, _ in target['links'])
+           for target in targets):
+        raise RuntimeError('A related link edit is outside the article scope.')
+    changes = link_changes(wp, SITE, public_request, targets)
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
         from html import escape
         summary.write(f"Original published post {post_id}, {current['modified_gmt']} UTC\n\n")
@@ -505,13 +522,17 @@ def revise_published_article(batch, wp):
     fields = {'content': article['content'], 'excerpt': article['excerpt'], 'meta': seo_metadata(article)}
     if article.get('post_title'):
         fields['title'] = article['post_title']
+    if gallery:
+        fields['featured_media'] = featured_media_id
+    if 'tags' in article:
+        fields['tags'] = sorted(set(current['tags']) | set(article['tags']))
     wp.call(route, data=fields)
     saved = wp.call(route + '?context=edit')
     require_seo(saved, article)
     with public_request(SITE + '/wp-json' + route) as response:
         public = json.load(response)
     if (public['status'] != 'publish' or public['link'] != url or public['id'] != post_id
-            or public['featured_media'] != current['featured_media']
+            or public['featured_media'] != featured_media_id
             or article['verify_text'] not in public['content']['rendered']):
         raise RuntimeError('Public REST verification failed.')
     with public_request(url) as response:
@@ -521,9 +542,14 @@ def revise_published_article(batch, wp):
         if (response.status != 200 or response.geturl() != url or set(page.canonicals) != {url}
                 or set(page.descriptions) != {article['excerpt']} or article['verify_text'] not in html
                 or ''.join(page.titles).strip() != article['seo_title']
-                or not replacement.links.issubset(page.links)):
+                or not replacement.links.issubset(page.links)
+                or any(src not in page.images or alt not in page.alts for src, alt in gallery)):
             raise RuntimeError('Anonymous public HTML verification failed.')
+    if gallery:
+        print('PRODUCT PHOTOS VERIFIED', len(gallery), flush=True)
     print('Verified published revision', post_id, url)
+    for change in changes:
+        save_links(wp, SITE, public_request, change)
 
 
 def verify_photo_pixels(original, served):
