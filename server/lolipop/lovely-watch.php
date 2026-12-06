@@ -1024,6 +1024,7 @@ function lw_retailer_enriched(string $html,string $url,string $source): array {
 
 function lw_official_sources(): array {
     return lw_retailer_sources()+[
+        'kcompany'=>['name'=>'ケイカンパニー','list'=>'https://kcompany.co.jp/items/','detail'=>'~^https://kcompany\.co\.jp/items/(?:[a-z0-9_-]|%[0-9a-f]{2})+/$~Di'],
         'nakajima'=>['name'=>'ナカジママーケット','list'=>'https://nakajima-market.com/','detail'=>'~^https://nakajima-market\.com/view/(?:news/[0-9]{14}|item/[0-9]{12})$~D'],
         'takarajima'=>['name'=>'宝島チャンネル','list'=>'https://store.tkj.jp/shop/shopbrand.html?search=%E3%82%B5%E3%83%B3%E3%83%AA%E3%82%AA','detail'=>'~^https://store\.tkj\.jp/shopdetail/[0-9]{12}/$~D'],
     ];
@@ -1037,6 +1038,7 @@ function lw_official_source(string $url): string {
     return '';
 }
 function lw_official_image(string $url): string {
+    if(preg_match('~^https://kcompany\.co\.jp/_/f/20[0-9]{2}/[0-9]{2}/(?:[a-z0-9_.-]|%[0-9a-f]{2})+\.(?:jpe?g|png|webp)$~Di',$url))return $url;
     if(preg_match('~^https://item-shopping\.c\.yimg\.jp/i/[jn]/tsfa-shop_sr[0-9]{7}(?:-[a-z0-9]+){0,3}(?:_[a-z0-9]+){0,5}(?:\?resolution=[1-3]x)?$~Di',$url))return $url;
     if(preg_match('~^https://files\.bcart\.jp/hashy-topin/uploads/shop/product/[a-z0-9_-]+/[a-z0-9_.-]+\.(?:jpe?g|png|webp)$~Di',$url))return $url;
     if(preg_match('~^https://(?:assets-toy\.bandai\.co\.jp/toy/ja/product/20[0-9]{2}/[0-9]{2}/[a-z0-9]+/[a-z0-9_-]+|bandai-a\.akamaihd\.net/bc/img/model/xl/[0-9]+_[0-9]+)\.(?:jpe?g|png|webp)$~Di',$url))return $url;
@@ -1055,9 +1057,50 @@ function lw_official_image(string $url): string {
 function lw_official_item(string $source,string $url,string $title,string $date='',string $thumbnail=''): array {
     return ['source'=>lw_official_sources()[$source]['name'],'url'=>$url,'title'=>$title,'date'=>$date,'thumbnail'=>$thumbnail,'products'=>[],'productIds'=>[],'needsReview'=>true];
 }
+function lw_kcompany_sanrio(string $brand): bool {
+    return preg_match('/サンリオ|さんりお|SANRIO|キティ|マイメロディ|クロミ|シナモロール|ポムポムプリン|ポチャッコ|ハンギョドン|はなまるおばけ|けろけろけろっぴ|バッドばつ丸|ぐでたま|はぴだんぶい|リトルツインスターズ|ウサハナ/iu',$brand)===1;
+}
+function lw_kcompany_list(DOMXPath $x): array {
+    $links=$x->query('//div[contains(concat(" ",normalize-space(@class)," ")," items_pane ")]/a[h4[@class="item_title_name"]]');
+    if(!$links->length)throw new RuntimeException('ケイカンパニーの商品一覧を確認できませんでした。');
+    $items=[];
+    foreach($links as $link){
+        $brand=lw_text($x->query('.//span[@class="item_title_brand"]',$link)->item(0));
+        if(!lw_kcompany_sanrio($brand))continue;
+        $url=$link->getAttribute('href');
+        $name=lw_text($x->query('./h4',$link)->item(0));
+        $image=lw_official_image($x->query('.//div[@class="items_image"]//img/@src',$link)->item(0)?->nodeValue??'');
+        if($name&&$image&&preg_match(lw_official_sources()['kcompany']['detail'],$url)){
+            $items[$url]=lw_official_item('kcompany',$url,$brand.' '.$name,'',$image);
+        }
+    }
+    return ['items'=>array_values($items),'nextPage'=>null];
+}
+function lw_kcompany_detail(DOMXPath $x,string $url): array {
+    $name=lw_text($x->query('//*[@id="data_title"]/dd')->item(0));
+    $brand=lw_text($x->query('//*[@id="data_brand"]/dd')->item(0));
+    if(!$name||!lw_kcompany_sanrio($brand))throw new RuntimeException('サンリオの商品情報を確認できませんでした。');
+    $title=$brand.' '.$name;
+    $images=[];
+    foreach($x->query('//*[@id="item_gallery"]//img/@src') as $photo){
+        $image=lw_official_image($photo->nodeValue);
+        if($image)$images[$image]=true;
+    }
+    $facts=['商品名'=>$title];
+    foreach(['発売年'=>'data_year','素材'=>'data_materials','発売元'=>'data_style'] as $label=>$id){
+        $value=lw_text($x->query('//*[@id="'.$id.'"]/dd')->item(0));
+        if($value!=='')$facts[$label]=$value;
+    }
+    $item=lw_official_item('kcompany',$url,$title,'',array_key_first($images)??'');
+    $checked=gmdate('c');
+    $item['productInfo']=['images'=>array_slice(array_keys($images),0,12),'checkedAt'=>$checked];
+    $item['manufacturerInfo']=['url'=>$url,'facts'=>$facts,'text'=>implode("\n",$facts),'checkedAt'=>$checked];
+    return $item;
+}
 function lw_official_list(string $html,string $source): array {
     if(isset(lw_retailer_sources()[$source]))return lw_retailer_list($html,$source);
     $x=lw_doc($html);$items=[];
+    if($source==='kcompany')return lw_kcompany_list($x);
     if($source==='nakajima'){
         $links=$x->query('//div[contains(concat(" ",normalize-space(@class)," ")," new-product-wrap ")]//a[@class="product-image-link"]');
         foreach($links as $link){
@@ -1086,6 +1129,7 @@ function lw_official_detail(string $html,string $url,string $source): array {
     if(isset(lw_epoch_announcements()[$url]))return lw_epoch_announcement($html,$url);
     if(isset(lw_retailer_sources()[$source]))return lw_retailer_enriched($html,$url,$source);
     $x=lw_doc($html);
+    if($source==='kcompany')return lw_kcompany_detail($x,$url);
     if($source==='nakajima'&&str_contains($url,'/view/item/')){
         $title=lw_text($x->query('//div[@class="detail-right"]//h2[@class="product-name"]')->item(0));
         if(!$title)throw new RuntimeException('公式の商品名を確認できませんでした。');
