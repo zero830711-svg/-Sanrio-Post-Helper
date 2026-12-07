@@ -85,6 +85,7 @@ const lovelyWatch = (()=>{
   function shortUrl(value){try{const url=ownLink(value,'楽天');return new URL(url).hostname==='a.r10.to'&&new URL(url).pathname!=='/'?url:''}catch(e){return ''}}
   function productKey(item){
     const url=item?.productInfo?.url;
+    if(url&&isFashionProductUrl(url))return 'fashion:'+url;
     if(url){const ids=revenueProductIds({productUrl:url}).filter(id=>id.startsWith('rakuten:'));if(ids.length===1)return ids[0];}
     const ids=revenueProductIds(item||{}).filter(id=>id.startsWith('rakuten:'));
     return ids.length===1?ids[0]:'';
@@ -95,7 +96,7 @@ const lovelyWatch = (()=>{
     if(box)box.open=true;
 
     const summary=el('lovelyLinkSummary');if(summary)summary.textContent='紹介リンク：'+[el('lovelyAmazon').value.trim()?'Amazon設定済み':'',el('lovelyRakuten').value.trim()?'楽天設定済み':''].filter(Boolean).join('・')+(!(el('lovelyAmazon').value.trim()||el('lovelyRakuten').value.trim())?'未設定':'（変更）');
-    const retry=el('rakutenRetry');if(retry)retry.hidden=!!short||!!selected?.overseas;
+    const retry=el('rakutenRetry');if(retry)retry.hidden=!!short||!!selected?.overseas||isFashionProductUrl(selected?.url);
   }
   function persist(autosave=false){
     updatePostDraft();
@@ -411,8 +412,12 @@ const lovelyWatch = (()=>{
       el('lovelyReview').textContent=item.retailerStatus||'楽天公式店の掲載状況を確認中…';
     }
     if(fromManufacturer(item))el('lovelyReview').textContent=item.retailerStatus||'JANを1つに特定できないため、商品名でAmazon・楽天を検索し、柄やセット内容を確認してください。';
+    if(isFashionProductUrl(item.url)){
+      el('lovelyProducts').innerHTML='';
+      el('lovelyReview').textContent='楽天ファッションの商品ページから取得しました。紹介リンクは楽天アフィリエイトで作成して貼り付けてください。';
+    }
     if(item.overseas){el('lovelyProducts').innerHTML='';el('lovelyReview').textContent=regionName(item.region)+'の公式一覧で取得した候補です。日本での販売・海外限定・購入可否・発売日は未確認。リンクなしでも投稿準備できます。';}
-    const productUrl=item.productInfo?.url||(item.products||[]).find(p=>p.store==='楽天')?.url||'';
+    const productUrl=item.productInfo?.url||(item.products||[]).find(p=>p.store==='楽天')?.url||(isFashionProductUrl(item.url)?item.url:'');
     const productBox=el('lovelyRakutenProductBox');
     if(productBox){productBox.hidden=!productUrl;el('lovelyRakutenProductUrl').value=productUrl;el('lovelyRakutenProductCopyStatus').textContent='';}
     const rakutenAppOpen=el('lovelyRakutenAppOpen');
@@ -566,7 +571,7 @@ const lovelyWatch = (()=>{
     const item=selected,generation=editorGeneration;imageActive.add(index);imageBusy++;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),40000);
     try{
-      const target=endpoint(!!item.overseas);target.searchParams.set('action','image');target.searchParams.set('url',item.url);target.searchParams.set('index',index);if(['サンリオ公式 楽天市場店','楽天ファッション'].includes(item.source)&&item.productInfo?.itemCode)target.searchParams.set('code',item.productInfo.itemCode);if(item.source==='楽天ファッション')target.searchParams.set('source','fashion');
+      const target=endpoint(!!item.overseas);target.searchParams.set('action','image');target.searchParams.set('url',item.url);target.searchParams.set('index',index);if(['サンリオ公式 楽天市場店','楽天ファッション'].includes(item.source)&&item.productInfo?.itemCode)target.searchParams.set('code',item.productInfo.itemCode);if(item.source==='楽天ファッション'&&!isFashionProductUrl(item.url))target.searchParams.set('source','fashion');
       let blob;
       if(externalEditor?.fetchImage)blob=await externalEditor.fetchImage(index);
       else{
@@ -585,6 +590,25 @@ const lovelyWatch = (()=>{
       if(generation===editorGeneration){imageBusy--;imageActive.delete(index);queueImages();persist();}
     }
   }
+  function fashionProductUrl(value){
+    try{
+      const url=new URL(value);
+      if(url.origin!=='https://brandavenue.rakuten.co.jp'||url.username||url.password)return '';
+      const match=url.pathname.match(/^\/item\/([a-z]{2}\d{4})\/?$/i);
+      return match?url.origin+'/item/'+match[1].toUpperCase()+'/':'';
+    }catch(_){return '';}
+  }
+  function isFashionProductUrl(url){return fashionProductUrl(url)===url;}
+  el('fashionImport')?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const input=el('fashionProductUrl');
+    const status=el('fashionImportStatus');
+    const url=fashionProductUrl(input.value.trim());
+    if(!url){status.textContent='楽天ファッションの商品ページのURLを入力してください。';input.focus();return;}
+    input.value=url;
+    status.textContent='';
+    await choose(url);
+  });
   async function choose(url,force=false){
     if(!rows.some(item=>item.url===url)&&typeof newsState!=='undefined'&&newsState.items.some(i=>i.url===url)){setHomeView('news');newsPrepare(url);return;}
     if(!force&&selected?.url===url&&(detailLoading||Date.now()-(detailCache.get(url)?.time||0)<900000)){openEditor(url);return;}
@@ -593,7 +617,7 @@ const lovelyWatch = (()=>{
     openEditor(url);markViewed(url);domesticCandidates.editor(rows.find(i=>i.url===url)||{url},'lovelyEvidenceEditor');
     const sequence=++chooseSequence,cached=detailCache.get(url),saved=state(),draft=saved.drafts?.[url]||(saved.draft?.url===url?saved.draft:null);
     if(cached&&Date.now()-cached.time<900000){el('lovelyRetailerRetry').disabled=false;detailLoading=false;el('lovelyPhotos').disabled=false;el('lovelyConfirmed').disabled=false;edit({...cached.item,...(draft?.url===url?{ownAmazon:draft.ownAmazon,ownRakuten:draft.ownRakuten,note:draft.note,postText:draft.postText,postEdited:draft.postEdited,postLinks:draft.postLinks}:{})});autoRakuten(selected);return;}
-    edit({...((draft?.url===url?draft:null)||rows.find(x=>x.url===url)||{title:'商品情報を確認中…'}),url});
+    edit({...((draft?.url===url?draft:null)||rows.find(x=>x.url===url)||{title:isFashionProductUrl(url)?'楽天ファッションの商品':'商品情報を確認中…'}),url});
     detailLoading=true;el('lovelyPhotos').disabled=true;el('lovelyConfirmed').disabled=true;el('lovelyRetailerRetry').disabled=true;
     if(!force)el('lovelyProductInfo').textContent=(fromManufacturer(selected)||['nakajima','takarajima'].includes(sourceOf(selected)))?'公式の商品情報を確認しています…':selected.overseas?'海外の公式一覧で取得した資料を読み込み中…':'記事と楽天の商品ページを確認しています…';
     el('lovelyStatus').textContent='商品情報を取得中…';

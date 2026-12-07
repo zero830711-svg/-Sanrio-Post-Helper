@@ -70,3 +70,20 @@ $beverly=lw_retailer_detail('<meta property="og:title" content="シナモロー�
 lw_check($beverly['jan']==='4977524891819'&&$beverly['manufacturerInfo']['facts']['型番']==='SP-002');
 lw_check($beverly['productInfo']['images']===['https://be-en.co.jp/cdn/shop/files/product-photo.jpg?v=1716951496']);
 echo "Beverly official identifiers and photos passed\n";
+
+$fashionUrl='https://brandavenue.rakuten.co.jp/item/SM3475/';
+$fashionPhoto='https://tshop.r10s.jp/stylife/cabinet/item/475/sm3475-02_1.jpg';
+$fashionVariant='https://tshop.r10s.jp/stylife/cabinet/item/475/sm3475-01_1.jpg';
+$fashionPage='<link rel="canonical" href="'.$fashionUrl.'"><script type="application/ld+json">'.json_encode([
+    '@type'=>'Product','name'=>'ハローキティ バニティバッグ','image'=>$fashionPhoto,
+    'brand'=>['name'=>'sanrio house'],'offers'=>[['image'=>$fashionPhoto],['image'=>$fashionVariant]],
+]).'</script>';
+$fashionItem=lw_enriched($fashionPage,$fashionUrl);
+lw_check(lw_article_url($fashionUrl)===$fashionUrl);
+lw_check(lw_article_url('https://brandavenue.rakuten.co.jp.evil.example/item/SM3475/')==='');
+lw_check($fashionItem['title']==='ハローキティ バニティバッグ'&&$fashionItem['productInfo']['specs']['楽天ファッション商品ID']==='SM3475');
+lw_check($fashionItem['productInfo']['images']===[$fashionPhoto,$fashionVariant]);
+$rejected=false;
+try{lw_enriched($fashionPage,'https://brandavenue.rakuten.co.jp/item/SM3476/');}catch(RuntimeException $e){$rejected=true;}
+lw_check($rejected);
+echo "Rakuten Fashion direct item import passed\n";

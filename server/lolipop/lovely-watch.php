@@ -16,6 +16,7 @@ function lw_doc(string $html): DOMXPath {
 }
 function lw_text(?DOMNode $node): string { return trim(preg_replace('/\s+/u',' ', $node ? $node->textContent : '') ?? ''); }
 function lw_article_url(string $url): string {
+    if(lw_brandavenue_url($url))return $url;
     $official=lw_official_source($url);
     if(isset(lw_epoch_announcements()[$url])||($official&&preg_match(lw_official_sources()[$official]['detail'],$url)))return $url;
     $hat=lw_hat_article_url($url);if($hat)return $hat;
@@ -163,6 +164,7 @@ function lw_rakuten(string $html,string $url): array {
     return ['title'=>$name,'url'=>$product['url'],'productId'=>$product['id'],'itemCode'=>$sku?:substr($product['id'],8),'jan'=>lw_meta($x,'itemprop','gtin13'),'description'=>mb_substr(trim(implode("\n",$lines??[])),0,2500),'specs'=>array_slice($specs,0,8,true),'contents'=>array_slice($contents,0,12),'images'=>array_values(array_unique($images)),'checkedAt'=>gmdate('c')];
 }
 function lw_enriched(string $html,string $url): array {
+    if(lw_brandavenue_url($url))return lw_brandavenue_detail($html,$url);
     $official=lw_official_source($url);if($official)return lw_official_detail($html,$url,$official);
     if(lw_gour_article_url($url))return lw_gour_enriched($html,$url);
     if(lw_skater_article_url($url))return lw_skater_enriched($html,$url);
@@ -643,6 +645,42 @@ function lw_sanrio_data(array $data,array $settings,int $page,string $expectedUr
     if($expectedUrl!==''){if(count($items)!==1)throw new RuntimeException('公式サンリオの商品情報を確認できませんでした。');return ['item'=>array_values($items)[0]];}
     $pages=filter_var($data['pageCount']??0,FILTER_VALIDATE_INT);
     return ['items'=>array_values($items),'nextPage'=>$items&&$pages!==false&&$page<min(20,$pages)?$page+1:null,'page'=>$page,'order'=>'API更新順（発売順ではありません）'];
+}
+
+function lw_brandavenue_url(string $url): bool {
+    return preg_match('~^https://brandavenue\.rakuten\.co\.jp/item/[A-Z]{2}[0-9]{4}/$~D',$url)===1;
+}
+
+function lw_brandavenue_detail(string $html,string $url): array {
+    $x=lw_doc($html);
+    $canonical=$x->query('//link[@rel="canonical"]/@href')->item(0)?->nodeValue;
+    if($canonical!==$url)throw new RuntimeException('楽天ファッションの商品URLと取得したページが一致しません。');
+    $product=null;
+    foreach($x->query('//script[@type="application/ld+json"]') as $script){
+        $data=json_decode($script->textContent,true);
+        if(($data['@type']??'')==='Product'){$product=$data;break;}
+    }
+    $name=trim((string)($product['name']??''));
+    if($name==='')throw new RuntimeException('楽天ファッションの商品名を取得できませんでした。');
+    $offers=is_array($product['offers']??null)?$product['offers']:[];
+    if(isset($offers['@type']))$offers=[$offers];
+    $images=(array)($product['image']??[]);
+    foreach($offers as $offer)$images[]=$offer['image']??'';
+    $photos=[];
+    foreach($images as $image){
+        if(!is_string($image))continue;
+        $image=lw_image_url($image);
+        if($image!=='')$photos[$image]=true;
+    }
+    $id=basename(rtrim($url,'/'));
+    $brand=trim((string)($product['brand']['name']??''));
+    $specs=['楽天ファッション商品ID'=>$id];
+    if($brand!=='')$specs['ブランド']=$brand;
+    return ['source'=>'楽天ファッション','url'=>$url,'title'=>$name,'date'=>'',
+        'thumbnail'=>array_key_first($photos)??'','products'=>[],'productIds'=>[],
+        'productInfo'=>['title'=>$name,'url'=>$url,'specs'=>$specs,
+            'description'=>mb_substr(trim(html_entity_decode(strip_tags((string)($product['description']??'')),ENT_QUOTES|ENT_HTML5,'UTF-8')),0,1800),
+            'images'=>array_slice(array_keys($photos),0,12),'checkedAt'=>gmdate('c')]];
 }
 
 function lw_fashion_url(string $url): string {
@@ -1338,7 +1376,7 @@ try {
     }
     elseif ($action==='detail'||$action==='image'||$action==='affiliate') {$url=(($_GET['source']??'')==='fashion'?lw_fashion_url((string)($_GET['url']??'')):'')?:lw_sanrio_url((string)($_GET['url']??''))?:lw_article_url((string)($_GET['url']??''));if(!$url)lw_out(['ok'=>false,'error'=>'記事URLが不正です。'],400);}
     else lw_out(['ok'=>false,'error'=>'Unknown action'],400);
-    $fashion=($_GET['source']??'')==='fashion';
+    $fashion=($_GET['source']??'')==='fashion'&&!lw_brandavenue_url($url);
     if($action==='list'&&$source==='bandai_toys'&&$page>1)$url.='?p='.$page.'&sort_key=&sort=&q=';
     $sanrio=$fashion||($action==='list'&&$source==='sanrio')||lw_sanrio_url($url)!=='';
     $sanrioSettings=$sanrio?lw_settings():[];$sanrioCode=$sanrio&&$action!=='list'?(string)($_GET['code']??''):'';
