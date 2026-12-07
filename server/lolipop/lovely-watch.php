@@ -650,7 +650,7 @@ function lw_sanrio_data(array $data,array $settings,int $page,string $expectedUr
     return ['items'=>array_values($items),'nextPage'=>$items&&$pages!==false&&$page<min(20,$pages)?$page+1:null,'page'=>$page,'order'=>'API更新順（発売順ではありません）'];
 }
 
-const LW_SANRIO_HOUSE_LIST='https://brandavenue.rakuten.co.jp/ba/shop-sanriohouse/?sort=1';
+const LW_SANRIO_HOUSE_LIST='https://brandavenue.rakuten.co.jp/ba/shop-sanriohouse/?sort=1&inventory_flg=0';
 
 function lw_sanrio_house_list(string $html): array {
     $x=lw_doc($html);
@@ -667,7 +667,8 @@ function lw_sanrio_house_list(string $html): array {
 
     $items=[];
     $preorders=[];
-    foreach($data['preorderItem']['data']??[] as $row){
+    $preorderKnown=is_array($data['preorderItem']['data']??null)&&($data['preorderItem']['status']??'SUCCESS')==='SUCCESS';
+    foreach($preorderKnown?$data['preorderItem']['data']:[] as $row){
         if(is_array($row)&&($row['maker_name']??'')==='sanrio house')$preorders[$row['model_cd']??'']=$row;
     }
     foreach(array_merge($data['item']['data'],array_values($preorders)) as $row){
@@ -676,13 +677,26 @@ function lw_sanrio_house_list(string $html): array {
         $url='https://brandavenue.rakuten.co.jp/item/'.$id.'/';
         $title=trim(html_entity_decode((string)($row['product_name']??''),ENT_QUOTES|ENT_HTML5,'UTF-8'));
         $preorder=isset($preorders[$id]);
-        if(!lw_brandavenue_url($url)||$title===''||isset($items[$id])||(count($items)>=20&&!$preorder))continue;
+        if(!lw_brandavenue_url($url)||$title==='')continue;
+        if(!isset($items[$id])&&count($items)>=60&&!$preorder)continue;
         $file=(string)($row['main_img']??'');
         $image=preg_match('/^'.preg_quote($id,'/').'-[a-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/Di',$file)
             ?'https://shop.r10s.jp/stylife/cabinet/item/'.substr($id,-3).'/'.strtolower($file):'';
         $price=(string)($row['real_selling_price']??'');
-        $items[$id]=['url'=>$url,'title'=>$title,'thumbnail'=>$image,
-            'price'=>preg_match('/^[0-9,]+円$/uD',$price)?$price:'','preorder'=>$preorder];
+        $price=preg_match('/^[0-9,]+円$/uD',$price)?$price:'';
+        $items[$id]??=['url'=>$url,'title'=>$title,'thumbnail'=>$image,'price'=>$price,
+            'preorder'=>$preorderKnown?$preorder:null,'stock'=>[],'prices'=>[]];
+        $sku=(string)($row['sku_cd']??'');
+        if($price!==''&&preg_match('/^[a-zA-Z0-9]{1,12}$/D',$sku)){
+            $items[$id]['prices']['sku-'.$sku]=(int)str_replace([',','円'],'',$price);
+        }
+        foreach($row['product_size_info']??[] as $variant){
+            $variantId=(string)($variant['variant_id']??'');
+            $stock=$variant['inventory_exist_flg']??null;
+            if(ctype_digit($variantId)&&in_array($stock,[0,1,'0','1'],true)){
+                $items[$id]['stock']['variant-'.$variantId]=(string)$stock==='1';
+            }
+        }
     }
     return array_values($items);
 }
@@ -1440,7 +1454,7 @@ try {
     if(is_array($result)&&!empty($result['item']['retryRetailer'])&&filemtime($cache)<=time()-5)$result=null;
     if (!is_array($result)) {
         if($url===LW_SANRIO_HOUSE_LIST){
-            $result=['ok'=>true,'fetchedAt'=>gmdate('c'),'items'=>lw_sanrio_house_list(lw_fetch($url))];
+            $result=['ok'=>true,'fetchedAt'=>gmdate('c'),'trackingVersion'=>2,'items'=>lw_sanrio_house_list(lw_fetch($url))];
         }elseif($fashion){
             $result=array_merge(['ok'=>true,'fetchedAt'=>gmdate('c'),'source'=>'楽天ファッション'],lw_fashion_data(lw_gour_search($action==='list'?'サンリオ Rakuten Fashion':'',$sanrioSettings,'fashion',$action==='list'?$page:1,$sanrioCode),$sanrioSettings,$action==='list'?$page:1,$action==='list'?'':$url,$sanrioCode));
         }elseif($sanrio){

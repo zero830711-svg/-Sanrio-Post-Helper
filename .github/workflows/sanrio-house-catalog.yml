@@ -23,14 +23,14 @@ jobs:
       - name: Read public Rakuten Fashion catalog
         run: |
           curl --fail --silent --show-error --location --max-time 30 \
-            'https://brandavenue.rakuten.co.jp/ba/shop-sanriohouse/?sort=1' \
+            'https://brandavenue.rakuten.co.jp/ba/shop-sanriohouse/?sort=1&inventory_flg=0' \
             -o "$RUNNER_TEMP/sanrio-house.html"
           php -r '
           define("LW_TEST_ONLY", true);
           require "server/lolipop/lovely-watch.php";
           $items=lw_sanrio_house_list(file_get_contents($argv[1]));
           if (!$items) throw new RuntimeException("Empty catalog");
-          echo json_encode(["fetchedAt"=>gmdate("c"),"items"=>$items],
+          echo json_encode(["fetchedAt"=>gmdate("c"),"trackingVersion"=>2,"items"=>$items],
               JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), PHP_EOL;
           ' "$RUNNER_TEMP/sanrio-house.html" > "$RUNNER_TEMP/sanrio-house.json"
       - name: Publish catalog data branch
