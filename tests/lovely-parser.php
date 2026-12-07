@@ -87,3 +87,23 @@ $rejected=false;
 try{lw_enriched($fashionPage,'https://brandavenue.rakuten.co.jp/item/SM3476/');}catch(RuntimeException $e){$rejected=true;}
 lw_check($rejected);
 echo "Rakuten Fashion direct item import passed\n";
+
+$houseState=[
+    'filter'=>['brand_url'=>'sanriohouse','sort'=>'1'],
+    'item'=>['data'=>[
+        ['brand_name'=>'sanrio house','model_cd'=>'TA7645','product_name'=>'キティ ルームウェア','main_img'=>'TA7645-05_1.jpg','real_selling_price'=>'17,490円'],
+        ['brand_name'=>'sanrio house','model_cd'=>'TA7645','product_name'=>'同商品の色違い'],
+        ['brand_name'=>'Other','model_cd'=>'WW0001','product_name'=>'他店の商品'],
+    ]],
+    'preorderItem'=>['data'=>[
+        ['maker_name'=>'sanrio house','model_cd'=>'RR6197','product_name'=>'クリアタンブラー','main_img'=>'RR6197-03_1.jpg','real_selling_price'=>'1,980円'],
+    ]],
+];
+$housePage='<script>window.__INITIAL_STATE__ = '.json_encode($houseState).";\nwindow.__REWIRED_SCHEMAS__ = [];</script>";
+$houseItems=lw_sanrio_house_list($housePage);
+lw_check(count($houseItems)===2&&$houseItems[0]['price']==='17,490円'&&$houseItems[1]['preorder']===true);
+lw_check($houseItems[0]['thumbnail']==='https://tshop.r10s.jp/stylife/cabinet/item/645/ta7645-05_1.jpg');
+$rejected=false;
+try{lw_sanrio_house_list(str_replace('"sanriohouse"','"another-brand"',$housePage));}catch(RuntimeException $e){$rejected=true;}
+lw_check($rejected);
+echo "Sanrio house catalog identity, order, and preorder checks passed\n";

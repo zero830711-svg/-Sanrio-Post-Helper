@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.08-3595";
+const APP_VERSION="2026.12.08-3596";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -4190,6 +4190,8 @@ function setHomeView(view){
  if(view==="new")document.dispatchEvent(new CustomEvent("sph-product-tab",{detail:view}));
  for(const [name,id] of homeTabViews){const b=$(id);if(!b)continue;const on=name===active[0];b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;}
  for(const panel of new Set(homeTabViews.map(tab=>tab[2]))){const p=$(panel);if(!p)continue;const on=panel===active[2];p.hidden=!on;if(on)p.setAttribute("aria-labelledby",active[1]);if(panel==="lovelyPanel"){p.open=on;if(on)p.setAttribute("aria-labelledby",active[1]);}}
+ const recent=$("recentUsedCard");if(recent)recent.hidden=active[0]!=="today";
+ if(active[0]==="fashion")document.dispatchEvent(new Event("sph-fashion-tab"));
  if(view==="news"&&!newsState.items.length&&typeof newsLoad==="function")newsLoad();
 }
 for(const [view,id] of homeTabViews){
