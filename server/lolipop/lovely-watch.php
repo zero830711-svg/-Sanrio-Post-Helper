@@ -188,6 +188,9 @@ function lw_enriched(string $html,string $url): array {
 function lw_fetch(string $url,int $limit=1500000,bool $image=false): string {
     $p=lw_product($url);
     if ($url!==LW_SANRIO_HOUSE_LIST&&!lw_official_source($url) && !preg_match('~^https://nakajima-market\.com/view/item/[0-9]{12}$~D',$url) && !lw_list_url($url) && !lw_hat_list_url($url) && !lw_gour_list_url($url) && !lw_skater_list_url($url) && !lw_article_url($url) && !($p&&$p['store']==='楽天'&&$p['url']===$url) && !($image&&(lw_image_url($url)||lw_hat_image_url($url)||lw_official_image($url)))) throw new RuntimeException('対象外のURLです。');
+    if($image&&preg_match('~^https://tshop\.r10s\.jp/stylife/cabinet/item/[0-9]{3}/[a-z0-9_-]+\.(?:jpe?g|png|webp)$~Di',$url)){
+        $url='https://shop.r10s.jp'.parse_url($url,PHP_URL_PATH);
+    }
     $ch=curl_init($url); $body='';
     curl_setopt_array($ch,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>18,CURLOPT_USERAGENT=>'SanrioPostHelper/3389 (personal product discovery)',CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_WRITEFUNCTION=>function($ch,$data) use (&$body,$limit){ if(strlen($body)+strlen($data)>$limit)return 0; $body.=$data;return strlen($data); }]);
     $epoch=parse_url($url,PHP_URL_HOST)==='epoch.jp';
@@ -676,7 +679,7 @@ function lw_sanrio_house_list(string $html): array {
         if(!lw_brandavenue_url($url)||$title===''||isset($items[$id])||(count($items)>=20&&!$preorder))continue;
         $file=(string)($row['main_img']??'');
         $image=preg_match('/^'.preg_quote($id,'/').'-[a-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/Di',$file)
-            ?'https://tshop.r10s.jp/stylife/cabinet/item/'.substr($id,-3).'/'.strtolower($file):'';
+            ?'https://shop.r10s.jp/stylife/cabinet/item/'.substr($id,-3).'/'.strtolower($file):'';
         $price=(string)($row['real_selling_price']??'');
         $items[$id]=['url'=>$url,'title'=>$title,'thumbnail'=>$image,
             'price'=>preg_match('/^[0-9,]+円$/uD',$price)?$price:'','preorder'=>$preorder];
@@ -1426,6 +1429,7 @@ try {
     if(lw_official_source($url)==='takara')$cacheRevision='retailer-takara-photo-2';
     if(lw_official_source($url)==='gakken')$cacheRevision=$action==='list'?'gakken-list-1':'gakken-detail-1';
     if(lw_official_source($url)==='epoch')$cacheRevision='retailer-epoch-sanrio-1';
+    if($url===LW_SANRIO_HOUSE_LIST)$cacheRevision='sanrio-house-photo-host';
     if(lw_official_source($url)==='sunart')$cacheRevision='sunart-public-photos-1';
     $cache=sys_get_temp_dir().'/sph-lw-'.hash('sha256',__DIR__.'|'.$cacheRevision.'|'.$url.'|'.$sanrioCode.'|'.($sanrio?hash('sha256',json_encode($sanrioSettings)):'').'|'.(lw_gour_article_url($url)||lw_skater_article_url($url)?hash('sha256',json_encode(lw_settings())):'')).'.json';
     $lock=fopen($cache.'.lock','c');if(!$lock || !flock($lock,LOCK_EX))throw new RuntimeException('キャッシュを準備できませんでした。');

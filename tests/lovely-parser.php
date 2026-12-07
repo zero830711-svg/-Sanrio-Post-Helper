@@ -102,7 +102,7 @@ $houseState=[
 $housePage='<script>window.__INITIAL_STATE__ = '.json_encode($houseState).";\nwindow.__REWIRED_SCHEMAS__ = [];</script>";
 $houseItems=lw_sanrio_house_list($housePage);
 lw_check(count($houseItems)===2&&$houseItems[0]['price']==='17,490円'&&$houseItems[1]['preorder']===true);
-lw_check($houseItems[0]['thumbnail']==='https://tshop.r10s.jp/stylife/cabinet/item/645/ta7645-05_1.jpg');
+lw_check($houseItems[0]['thumbnail']==='https://shop.r10s.jp/stylife/cabinet/item/645/ta7645-05_1.jpg');
 $rejected=false;
 try{lw_sanrio_house_list(str_replace('"sanriohouse"','"another-brand"',$housePage));}catch(RuntimeException $e){$rejected=true;}
 lw_check($rejected);
