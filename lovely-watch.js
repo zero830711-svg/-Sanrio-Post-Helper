@@ -322,9 +322,17 @@ const lovelyWatch = (()=>{
     finally{busy=false;pagingControls()}
   }
   function openEditor(url){
-    if(el('lovelyEditor').hidden){listScroll=window.scrollY;listItemUrl=url;}
-    el('lovelyBrowse').hidden=true;el('lovelyRestoreBox').hidden=true;el('lovelyEditor').hidden=false;
-    el('lovelyEditor').scrollIntoView({block:'start'});el('lovelyBack').focus({preventScroll:true});
+    const editor=el('lovelyEditor');
+    if(externalEditor){editor.scrollIntoView({block:'start'});return;}
+    const fashion=isFashionProductUrl(url);
+    const host=fashion?el('fashionEditorHost'):el('lovelyBrowse').parentElement;
+    if(editor.hidden||editor.parentElement!==host){listScroll=window.scrollY;listItemUrl=url;}
+    if(editor.parentElement!==host)host.append(editor);
+    el('fashionBrowse').hidden=fashion;
+    el('lovelyBrowse').hidden=!fashion;
+    el('lovelyRestoreBox').hidden=!fashion;
+    editor.hidden=false;
+    editor.scrollIntoView({block:'start'});el('lovelyBack').focus({preventScroll:true});
   }
   async function backToList(){
     const draft=selected?persist():null;
@@ -333,10 +341,11 @@ const lovelyWatch = (()=>{
       try{await session.onBack?.(draft);if(externalEditor===session)releaseExternalEditor();}catch(error){session.pending=false;el('lovelyPostStatus').textContent='保存できませんでした：'+error.message;}
       return;
     }
-    el('lovelyEditor').hidden=true;el('lovelyBrowse').hidden=false;el('lovelyRestoreBox').hidden=false;
+    el('lovelyEditor').hidden=true;el('fashionBrowse').hidden=false;el('lovelyBrowse').hidden=false;el('lovelyRestoreBox').hidden=false;
     window.scrollTo({top:listScroll,behavior:'instant'});
     const button=Array.from(el('lovelyList').querySelectorAll('[data-lovely-select]')).find(b=>b.dataset.lovelySelect===listItemUrl);
     if(button)button.focus({preventScroll:true});
+    else if(isFashionProductUrl(listItemUrl))el('fashionImport').querySelector('button').focus({preventScroll:true});
   }
   function releaseExternalEditor(){
     if(!externalEditor)return;
@@ -346,13 +355,14 @@ const lovelyWatch = (()=>{
     if(el('amazonSharedPhotoLabel')){const input=el('lovelyPhotos');el('amazonSharedPhotoLabel').before(input);el('amazonSharedPhotoLabel').remove();input.hidden=true;input.classList.add('hidden');input.setAttribute('aria-hidden','true');el('amazonSharedPaste')?.remove();el('amazonSharedApp')?.remove();el('amazonSharedSearchLink')?.remove();el('amazonSharedToNews')?.remove();}
     session.home.append(el('lovelyEditor'));
     session.host.classList.remove('lovely-editor-host');
-    el('lovelyBrowse').hidden=false;el('lovelyRestoreBox').hidden=false;
+    el('fashionBrowse').hidden=false;el('lovelyBrowse').hidden=false;el('lovelyRestoreBox').hidden=false;
     session.onClose?.();
   }
   function openProduct(item,options){
     if(selected)persist();
     if(externalEditor)releaseExternalEditor();
     externalEditor={...options,home:el('lovelyEditor').parentElement};
+    el('fashionBrowse').hidden=false;el('lovelyBrowse').hidden=false;el('lovelyRestoreBox').hidden=false;
     options.host.classList.add('lovely-editor-host');options.host.append(el('lovelyEditor'));
     chooseSequence++;detailLoading=false;
     el('lovelyPhotos').disabled=false;el('lovelyConfirmed').disabled=false;el('lovelyRetailerRetry').disabled=false;
@@ -610,6 +620,7 @@ const lovelyWatch = (()=>{
     await choose(url);
   });
   async function choose(url,force=false){
+    if(externalEditor&&selected?.url!==url){if(selected)persist();releaseExternalEditor();}
     if(!rows.some(item=>item.url===url)&&typeof newsState!=='undefined'&&newsState.items.some(i=>i.url===url)){setHomeView('news');newsPrepare(url);return;}
     if(!force&&selected?.url===url&&(detailLoading||Date.now()-(detailCache.get(url)?.time||0)<900000)){openEditor(url);return;}
     if(selected)persist();
