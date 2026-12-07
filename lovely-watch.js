@@ -626,12 +626,32 @@ const lovelyWatch = (()=>{
       return '<article class="fashion-item">'+thumbnailHtml(item)+'<div><h3>'+escape(item.title)+'</h3><p class="backup-note">'+escape(notes.join(' ・ '))+'</p></div><button class="small-btn" type="button" data-fashion-item="'+escape(item.url)+'">投稿準備</button></article>';
     }).join('');
   }
+  async function readFashionSnapshot(url){
+    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(5000)});
+    if(!response.ok)throw new Error('一覧を取得できませんでした。');
+    const data=await response.json();
+    if(!Number.isFinite(Date.parse(data.fetchedAt))||!Array.isArray(data.items)||!data.items.length)throw new Error('一覧を読み取れませんでした。');
+    return data;
+  }
+  async function fashionCatalog(){
+    const bundled=readFashionSnapshot('./data/sanrio-house.json?v=3597');
+    const updated=readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/sanrio-house.json');
+    const [local,remote]=await Promise.allSettled([bundled,updated]);
+    const snapshots=[local,remote].filter(result=>result.status==='fulfilled').map(result=>result.value);
+    try{
+      const saved=JSON.parse(localStorage.getItem(fashionSeenKey+'.items')||'null');
+      if(saved?.items?.length&&Number.isFinite(Date.parse(saved.fetchedAt)))snapshots.push(saved);
+    }catch(_){}
+
+    snapshots.sort((a,b)=>Date.parse(b.fetchedAt)-Date.parse(a.fetchedAt));
+    return snapshots[0]||await request('list','',null,1,'sanrio-house');
+  }
   async function refreshFashion(){
     if(fashionBusy)return;
     const button=el('fashionRefresh'),status=el('fashionListStatus');
     fashionBusy=true;button.disabled=true;status.textContent='sanrio houseの商品一覧を取得中…';
     try{
-      const data=await request('list','',null,1,'sanrio-house');
+      const data=await fashionCatalog();
       const items=data.items.filter(item=>isFashionProductUrl(item.url)&&item.title);
       let saved=null;
       try{saved=JSON.parse(localStorage.getItem(fashionSeenKey)||'null');}catch(_){}
@@ -641,8 +661,9 @@ const lovelyWatch = (()=>{
         items.forEach(item=>{seen.delete(item.url);seen.add(item.url);});
         try{localStorage.setItem(fashionSeenKey,JSON.stringify({seen:[...seen].slice(-1000),added:[...fashionNew],fetchedAt:data.fetchedAt}));}catch(_){}
       }
+      if(items.length){try{localStorage.setItem(fashionSeenKey+'.items',JSON.stringify({fetchedAt:data.fetchedAt,items}));}catch(_){}}
       fashionItems=items;fashionLoaded=true;
-      status.textContent=items.length?(saved?'前回確認後に追加 '+fashionNew.size+'件。':'初回の一覧を取得しました。次回から追加商品を表示します。')+' 価格は一覧掲載時点です。':'掲載商品を確認できませんでした。';
+      status.textContent=items.length?(saved?'前回確認後に追加 '+fashionNew.size+'件。':'初回の一覧を取得しました。次回から追加商品を表示します。')+' 一覧取得 '+new Date(data.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'。価格は取得時点です。':'掲載商品を確認できませんでした。';
       renderFashionItems();
     }catch(error){status.textContent=error.message;}
     finally{fashionBusy=false;button.disabled=false;}
@@ -670,6 +691,12 @@ const lovelyWatch = (()=>{
     status.textContent='';
     await choose(url);
   });
+  function fashionListDraft(url){
+    const item=fashionItems.find(row=>row.url===url);
+    if(!item)return null;
+    const thumbnail=thumbnailUrl(item.thumbnail);
+    return {...item,source:'楽天ファッション',productInfo:{url,title:item.title,images:thumbnail?[thumbnail]:[],checkedAt:new Date().toISOString()}};
+  }
   async function choose(url,force=false){
     if(externalEditor&&selected?.url!==url){if(selected)persist();releaseExternalEditor();}
     if(!rows.some(item=>item.url===url)&&typeof newsState!=='undefined'&&newsState.items.some(i=>i.url===url)){setHomeView('news');newsPrepare(url);return;}
@@ -679,7 +706,7 @@ const lovelyWatch = (()=>{
     openEditor(url);markViewed(url);domesticCandidates.editor(rows.find(i=>i.url===url)||{url},'lovelyEvidenceEditor');
     const sequence=++chooseSequence,cached=detailCache.get(url),saved=state(),draft=saved.drafts?.[url]||(saved.draft?.url===url?saved.draft:null);
     if(cached&&Date.now()-cached.time<900000){el('lovelyRetailerRetry').disabled=false;detailLoading=false;el('lovelyPhotos').disabled=false;el('lovelyConfirmed').disabled=false;edit({...cached.item,...(draft?.url===url?{ownAmazon:draft.ownAmazon,ownRakuten:draft.ownRakuten,note:draft.note,postText:draft.postText,postEdited:draft.postEdited,postLinks:draft.postLinks}:{})});autoRakuten(selected);return;}
-    edit({...((draft?.url===url?draft:null)||rows.find(x=>x.url===url)||fashionItems.find(x=>x.url===url)||{title:isFashionProductUrl(url)?'楽天ファッションの商品':'商品情報を確認中…'}),url});
+    edit({...((draft?.url===url?draft:null)||rows.find(x=>x.url===url)||fashionListDraft(url)||{title:isFashionProductUrl(url)?'楽天ファッションの商品':'商品情報を確認中…'}),url});
     detailLoading=true;el('lovelyPhotos').disabled=true;el('lovelyConfirmed').disabled=true;el('lovelyRetailerRetry').disabled=true;
     if(!force)el('lovelyProductInfo').textContent=(fromManufacturer(selected)||['nakajima','takarajima'].includes(sourceOf(selected)))?'公式の商品情報を確認しています…':selected.overseas?'海外の公式一覧で取得した資料を読み込み中…':'記事と楽天の商品ページを確認しています…';
     el('lovelyStatus').textContent='商品情報を取得中…';
@@ -694,7 +721,10 @@ const lovelyWatch = (()=>{
       rememberPreparation();
       edit({...data.item,ownAmazon:el('lovelyAmazon').value.trim(),ownRakuten:el('lovelyRakuten').value.trim(),note:el('lovelyNote').value.trim(),postText:el('lovelyPostText').value,postEdited,postLinks});
       autoRakuten(selected);el('lovelyStatus').textContent=selected.overseas?'海外の公式一覧の資料を取得しました。':'主商品欄を取得しました。';
-    }catch(e){if(sequence===chooseSequence){el('lovelyStatus').textContent=e.message;if(!force)el('lovelyProductInfo').textContent='商品情報を取得できませんでした。写真とリンクを手動で追加できます。';else el('lovelyReview').textContent='再照合できませんでした：'+e.message;}}
+    }catch(e){if(sequence===chooseSequence){el('lovelyStatus').textContent=e.message;if(!force){
+      if(fashionListDraft(url)){renderProduct(selected);el('lovelyReview').textContent='一覧で確認した商品と写真を表示しています。詳細は楽天ファッションの商品ページをご確認ください。';}
+      else el('lovelyProductInfo').textContent='商品情報を取得できませんでした。写真とリンクを手動で追加できます。';
+    }else el('lovelyReview').textContent='再照合できませんでした：'+e.message;}}
     finally{if(sequence===chooseSequence){el('lovelyRetailerRetry').disabled=false;detailLoading=false;el('lovelyPhotos').disabled=false;el('lovelyConfirmed').disabled=false;}}
   }
   function ownLink(url,store){
