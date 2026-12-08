@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-08T11:00:12+00:00",
+    "fetchedAt": "2026-12-08T12:08:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -474,7 +474,7 @@
             "price": "1,980円",
             "preorder": true,
             "stock": {
-                "variant-98047397": true,
+                "variant-98047397": false,
                 "variant-98047401": true,
                 "variant-98047402": true,
                 "variant-98047404": false,
