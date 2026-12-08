@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-08T00:11:39+00:00",
+    "fetchedAt": "2026-12-08T11:00:22+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -367,24 +367,6 @@
                 "sku-02": 10780,
                 "sku-01": 10780
             }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TH8535/",
-            "title": "【LITTLE TWIN STARS】【Milcrea】アイマスク型ヘアターバン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/535/th8535-03_1.jpg",
-            "price": "4,950円",
-            "preorder": true,
-            "stock": [],
-            "prices": []
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TH8536/",
-            "title": "【LITTLE TWIN STARS】バンスクリップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/536/th8536-03_1.jpg",
-            "price": "5,280円",
-            "preorder": true,
-            "stock": [],
-            "prices": []
         }
     ]
 }
