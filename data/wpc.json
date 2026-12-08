@@ -1,0 +1,40 @@
+{
+    "fetchedAt": "2026-12-08T23:04:48+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH1721/",
+            "title": "サンリオキャラクターズ*Wpc. 遮光水彩モチーフ ミニ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/721/sh1721-02_1.jpg",
+            "price": "4,620円",
+            "preorder": false,
+            "stock": {
+                "variant-98848860": true,
+                "variant-98848861": true,
+                "variant-98848862": true
+            },
+            "prices": {
+                "sku-02": 4620,
+                "sku-01": 4620,
+                "sku-03": 4620
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH1708/",
+            "title": "サンリオキャラクターズ*Wpc. 遮光水彩フラワー ミニ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/708/sh1708-02_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-98824034": true,
+                "variant-98824035": true,
+                "variant-98824037": true
+            },
+            "prices": {
+                "sku-02": 4400,
+                "sku-01": 4400,
+                "sku-03": 4400
+            }
+        }
+    ]
+}

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-08T14:24:11+00:00",
+    "fetchedAt": "2026-12-08T23:04:03+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,25 +17,6 @@
             "prices": {
                 "sku-01": 6600,
                 "sku-03": 6600
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6915/",
-            "title": "【Lee別注*ハローキティ】スクエア2wayトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/915/su6915-01_1.jpg",
-            "price": "5,479円",
-            "preorder": false,
-            "stock": {
-                "variant-99267830": false,
-                "variant-99267831": false,
-                "variant-99267832": true,
-                "variant-99267834": true
-            },
-            "prices": {
-                "sku-01": 5479,
-                "sku-02": 5479,
-                "sku-03": 5479,
-                "sku-04": 5479
             }
         },
         {
@@ -86,6 +67,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6915/",
+            "title": "【Lee別注*ハローキティ】スクエア2wayトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/915/su6915-01_1.jpg",
+            "price": "5,479円",
+            "preorder": false,
+            "stock": {
+                "variant-99267830": false,
+                "variant-99267831": false,
+                "variant-99267832": true,
+                "variant-99267834": true
+            },
+            "prices": {
+                "sku-01": 5479,
+                "sku-02": 5479,
+                "sku-03": 5479,
+                "sku-04": 5479
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
             "title": "【ハローキティ】フラップミニショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
@@ -117,6 +117,23 @@
                 "sku-01": 4382,
                 "sku-02": 4382,
                 "sku-03": 4382
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8753/",
+            "title": "【ハローキティ】ジュートタッセルトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/753/rs8753-01_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-98071593": false,
+                "variant-98071594": false,
+                "variant-98071595": false
+            },
+            "prices": {
+                "sku-01": 1980,
+                "sku-02": 1980,
+                "sku-03": 1980
             }
         },
         {
@@ -169,40 +186,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8753/",
-            "title": "【ハローキティ】ジュートタッセルトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/753/rs8753-01_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-98071593": false,
-                "variant-98071594": false,
-                "variant-98071595": false
-            },
-            "prices": {
-                "sku-01": 1980,
-                "sku-02": 1980,
-                "sku-03": 1980
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8752/",
-            "title": "【ハローキティ】Leeスクエア2WAYトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/752/rs8752-01_1.jpg",
-            "price": "4,931円",
-            "preorder": false,
-            "stock": {
-                "variant-98071236": false,
-                "variant-98071237": false,
-                "variant-98071238": false
-            },
-            "prices": {
-                "sku-01": 4931,
-                "sku-02": 4931,
-                "sku-03": 4931
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RS8751/",
             "title": "【ハローキティ】バンダナプリント多機能トート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/751/rs8751-01_1.jpg",
@@ -230,21 +213,6 @@
             "prices": {
                 "sku-01": 1384,
                 "sku-02": 1384
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QE4679/",
-            "title": "【ハローキティ】Lee別注リボンキティキルトスクエアトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/679/qe4679-01_1.jpg",
-            "price": "4,158円",
-            "preorder": false,
-            "stock": {
-                "variant-96452053": false,
-                "variant-96452054": false
-            },
-            "prices": {
-                "sku-01": 4158,
-                "sku-02": 4158
             }
         },
         {

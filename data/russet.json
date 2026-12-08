@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-08T14:24:41+00:00",
+    "fetchedAt": "2026-12-08T23:04:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -45,13 +45,13 @@
             "title": "《 Hello Kitty × russet 》フラップポケットマルチポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/254/tk4254-05_1.jpg",
             "price": "14,300円",
-            "preorder": false,
+            "preorder": true,
             "stock": {
                 "variant-100037315": false,
                 "variant-100037317": false,
                 "variant-100037318": false,
-                "variant-100037319": false,
-                "variant-100037322": false
+                "variant-100037319": true,
+                "variant-100037322": true
             },
             "prices": {
                 "sku-05": 14300,

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-08T14:24:26+00:00",
+    "fetchedAt": "2026-12-08T23:04:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -33,7 +33,7 @@
             "title": "【HELLO KITTY(ハローキティ)×ear】ミニ樹脂パーツトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/rr8057-01_1.jpg",
             "price": "11,000円",
-            "preorder": false,
+            "preorder": true,
             "stock": {
                 "variant-98148181": true
             },
@@ -153,7 +153,7 @@
             "title": "【HELLO KITTY(ハローキティ)×ear】フラグメントケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/044/rr8044-02_1.jpg",
             "price": "15,675円",
-            "preorder": false,
+            "preorder": true,
             "stock": {
                 "variant-98148113": true,
                 "variant-100010113": true,
