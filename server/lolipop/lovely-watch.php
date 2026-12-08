@@ -653,6 +653,14 @@ function lw_sanrio_data(array $data,array $settings,int $page,string $expectedUr
 const LW_SANRIO_HOUSE_LIST='https://brandavenue.rakuten.co.jp/ba/shop-sanriohouse/?sort=1&inventory_flg=0';
 
 function lw_sanrio_house_list(string $html): array {
+    return lw_rakuten_fashion_list($html,'sanriohouse','sanrio house');
+}
+
+function lw_snidel_home_list(string $html): array {
+    return lw_rakuten_fashion_list($html,'snidelhome','SNIDEL HOME','サンリオ');
+}
+
+function lw_rakuten_fashion_list(string $html,string $slug,string $brand,string $keyword=''): array {
     $x=lw_doc($html);
     $data=null;
     foreach($x->query('//script[contains(text(),"window.__INITIAL_STATE__")]') as $script){
@@ -661,21 +669,22 @@ function lw_sanrio_house_list(string $html): array {
             break;
         }
     }
-    if(($data['filter']['brand_url']??'')!=='sanriohouse'||(string)($data['filter']['sort']??'')!=='1'||!is_array($data['item']['data']??null)){
-        throw new RuntimeException('sanrio houseの新着一覧を読み取れませんでした。');
+    if(($data['filter']['brand_url']??'')!==$slug||($keyword!==''&&($data['filter']['free_word']??'')!==$keyword)||(string)($data['filter']['sort']??'')!=='1'||!is_array($data['item']['data']??null)){
+        throw new RuntimeException($brand.'の新着一覧を読み取れませんでした。');
     }
 
     $items=[];
     $preorders=[];
     $preorderKnown=is_array($data['preorderItem']['data']??null)&&($data['preorderItem']['status']??'SUCCESS')==='SUCCESS';
     foreach($preorderKnown?$data['preorderItem']['data']:[] as $row){
-        if(is_array($row)&&($row['maker_name']??'')==='sanrio house')$preorders[$row['model_cd']??'']=$row;
+        if(is_array($row)&&($row['maker_name']??'')===$brand)$preorders[$row['model_cd']??'']=$row;
     }
     foreach(array_merge($data['item']['data'],array_values($preorders)) as $row){
-        if(!is_array($row)||($row['brand_name']??$row['maker_name']??'')!=='sanrio house')continue;
+        if(!is_array($row)||($row['brand_name']??$row['maker_name']??'')!==$brand)continue;
         $id=(string)($row['model_cd']??'');
         $url='https://brandavenue.rakuten.co.jp/item/'.$id.'/';
         $title=trim(html_entity_decode((string)($row['product_name']??''),ENT_QUOTES|ENT_HTML5,'UTF-8'));
+        if($keyword!==''&&!preg_match('/サンリオ|SANRIO|シナモロール|シナモン|Cinnamoroll|クロミ|Kuromi|ハローキティ|Hello\s*Kitty|マイメロディ|My\s*Melody|ポムポムプリン|Pompompurin|ポチャッコ|Pochacco|ハンギョドン|Hangyodon|キキララ|Little\s*Twin\s*Stars/ui',$title))continue;
         $preorder=isset($preorders[$id]);
         if(!lw_brandavenue_url($url)||$title==='')continue;
         if(!isset($items[$id])&&count($items)>=60&&!$preorder)continue;

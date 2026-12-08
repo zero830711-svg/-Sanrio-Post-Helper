@@ -107,3 +107,16 @@ $rejected=false;
 try{lw_sanrio_house_list(str_replace('"sanriohouse"','"another-brand"',$housePage));}catch(RuntimeException $e){$rejected=true;}
 lw_check($rejected);
 echo "Sanrio house catalog identity, order, and preorder checks passed\n";
+
+$snidelPage='<script>window.__INITIAL_STATE__ = '.json_encode([
+    'filter'=>['brand_url'=>'snidelhome','sort'=>'1','free_word'=>'サンリオ'],
+    'item'=>['data'=>[
+        ['brand_name'=>'SNIDEL HOME','model_cd'=>'SU0984','product_name'=>'【Cinnamoroll】ニットプルオーバー'],
+        ['brand_name'=>'SNIDEL HOME','model_cd'=>'SU0985','product_name'=>'無地のニット'],
+        ['brand_name'=>'別ブランド','model_cd'=>'SU0986','product_name'=>'クロミのバッグ'],
+    ]],
+    'preorderItem'=>['data'=>[]]
+]).";\n</script>";
+$snidelItems=lw_snidel_home_list($snidelPage);
+lw_check(count($snidelItems)===1&&$snidelItems[0]['url']==='https://brandavenue.rakuten.co.jp/item/SU0984/');
+echo "SNIDEL HOME Sanrio collaboration filtering passed\n";

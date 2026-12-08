@@ -33,6 +33,20 @@ jobs:
           echo json_encode(["fetchedAt"=>gmdate("c"),"trackingVersion"=>2,"items"=>$items],
               JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), PHP_EOL;
           ' "$RUNNER_TEMP/sanrio-house.html" > "$RUNNER_TEMP/sanrio-house.json"
+      - name: Read SNIDEL HOME collaboration catalog
+        id: snidel
+        continue-on-error: true
+        run: |
+          curl --fail --silent --show-error --location --max-time 30 \
+            'https://brandavenue.rakuten.co.jp/ba/shop-snidelhome/?sort=1&inventory_flg=0&free_word=%E3%82%B5%E3%83%B3%E3%83%AA%E3%82%AA' \
+            -o "$RUNNER_TEMP/snidel-home.html"
+          php -r '
+          define("LW_TEST_ONLY", true);
+          require "server/lolipop/lovely-watch.php";
+          $items=lw_snidel_home_list(file_get_contents($argv[1]));
+          echo json_encode(["fetchedAt"=>gmdate("c"),"trackingVersion"=>2,"items"=>$items],
+              JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), PHP_EOL;
+          ' "$RUNNER_TEMP/snidel-home.html" > "$RUNNER_TEMP/snidel-home.json"
       - name: Publish catalog data branch
         shell: bash
         run: |
@@ -44,6 +58,10 @@ jobs:
           fi
           mkdir -p data
           cp "$RUNNER_TEMP/sanrio-house.json" data/sanrio-house.json
+          if [ '${{ steps.snidel.outcome }}' = success ]; then
+            cp "$RUNNER_TEMP/snidel-home.json" data/snidel-home.json
+            git add data/snidel-home.json
+          fi
           git add data/sanrio-house.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh public sanrio house catalog'

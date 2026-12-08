@@ -612,10 +612,13 @@ const lovelyWatch = (()=>{
     }catch(_){return '';}
   }
   function isFashionProductUrl(url){return fashionProductUrl(url)===url;}
-  const fashionSeenKey='sphSanrioHouseSnapshotV1';
-  let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
-  function savedFashionData(suffix){
-    try{return JSON.parse(localStorage.getItem(fashionSeenKey+suffix)||'null');}catch(_){return null;}
+  const fashionBrands={
+    'sanrio-house':{name:'sanrio house',key:'sphSanrioHouseSnapshotV1'},
+    'snidel-home':{name:'SNIDEL HOME',key:'sphSnidelHomeSnapshotV1'}
+  };
+  let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBrand='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
+  function savedFashionData(key,suffix){
+    try{return JSON.parse(localStorage.getItem(key+suffix)||'null');}catch(_){return null;}
   }
   function fashionItemChanges(previous,current){
     if(!previous)return [];
@@ -632,6 +635,7 @@ const lovelyWatch = (()=>{
       for(const item of Object.values(later))if(!itemsByUrl.has(item.url))itemsByUrl.set(item.url,{...item,price:'',preorder:false});
     }
     const items=[...itemsByUrl.values()].filter(item=>{
+      if(fashionBrand!=='all'&&!item.brands?.includes(fashionBrand))return false;
       const mark=saved.hidden?.[item.url];
       if(fashionFilter==='skip')return mark==='skip';
       if(mark)return false;
@@ -647,7 +651,7 @@ const lovelyWatch = (()=>{
       return;
     }
     root.innerHTML=items.map(item=>{
-      const notes=[item.price,fashionNew.has(item.url)?'前回確認後に追加':'',item.preorder?'予約':'',...(fashionChanges[item.url]||[])].filter(Boolean);
+      const notes=[item.brands?.map(brand=>fashionBrands[brand]?.name).filter(Boolean).join(' / '),item.price,fashionNew.has(item.url)?'前回確認後に追加':'',item.preorder?'予約':'',...(fashionChanges[item.url]||[])].filter(Boolean);
       const url=escape(item.url);
       const actions=saved.hidden?.[item.url]==='skip'
         ?'<button type="button" data-fashion-mark="restore">候補に戻す</button>'
@@ -655,53 +659,85 @@ const lovelyWatch = (()=>{
       return '<article class="fashion-item" data-fashion-card="'+url+'">'+thumbnailHtml(item)+'<div><h3>'+escape(item.title)+'</h3><p class="backup-note">'+escape(notes.join(' ・ '))+'</p></div><button class="small-btn" type="button" data-fashion-item="'+url+'">投稿準備</button><div class="fashion-card-actions">'+actions+'</div></article>';
     }).join('');
   }
-  async function readFashionSnapshot(url){
+  async function readFashionSnapshot(url,allowEmpty){
     const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(5000)});
     if(!response.ok)throw new Error('一覧を取得できませんでした。');
     const data=await response.json();
-    if(!Number.isFinite(Date.parse(data.fetchedAt))||!Array.isArray(data.items)||!data.items.length)throw new Error('一覧を読み取れませんでした。');
+    if(!Number.isFinite(Date.parse(data.fetchedAt))||!Array.isArray(data.items)||(!allowEmpty&&!data.items.length))throw new Error('一覧を読み取れませんでした。');
     return data;
   }
-  async function fashionCatalog(){
-    const bundled=readFashionSnapshot('./data/sanrio-house.json?v=3598');
-    const updated=readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/sanrio-house.json');
-    const [local,remote]=await Promise.allSettled([bundled,updated]);
-    const snapshots=[local,remote].filter(result=>result.status==='fulfilled').map(result=>result.value);
-    try{
-      const saved=JSON.parse(localStorage.getItem(fashionSeenKey+'.items')||'null');
-      if(saved?.items?.length&&Number.isFinite(Date.parse(saved.fetchedAt)))snapshots.push(saved);
-    }catch(_){}
-
+  async function fashionCatalog(brand){
+    const key=fashionBrands[brand].key;
+    const allowEmpty=brand==='snidel-home';
+    const sources=await Promise.allSettled([
+      readFashionSnapshot('./data/'+brand+'.json?v=3599',allowEmpty),
+      readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/'+brand+'.json',allowEmpty)
+    ]);
+    const snapshots=sources.filter(source=>source.status==='fulfilled').map(source=>source.value);
+    const saved=savedFashionData(key,'.items');
+    if(Array.isArray(saved?.items)&&Number.isFinite(Date.parse(saved.fetchedAt)))snapshots.push(saved);
     snapshots.sort((a,b)=>Date.parse(b.fetchedAt)-Date.parse(a.fetchedAt));
-    return snapshots[0]||await request('list','',null,1,'sanrio-house');
+    if(snapshots.length)return snapshots[0];
+    if(brand==='sanrio-house')return request('list','',null,1,'sanrio-house');
+    throw new Error('SNIDEL HOMEの一覧を取得できませんでした。');
+  }
+  function compareFashionCatalog(brand,data){
+    const key=fashionBrands[brand].key;
+    const items=data.items.filter(item=>isFashionProductUrl(item.url)&&item.title);
+    const saved=savedFashionData(key,''),previous=savedFashionData(key,'.items');
+    const seen=new Set(saved?.seen||[]);
+    const added=saved?.fetchedAt===data.fetchedAt?saved.added||[]:saved?.trackingVersion===data.trackingVersion&&saved?items.filter(item=>!seen.has(item.url)).map(item=>item.url):[];
+    let changes=(saved?.fetchedAt===data.fetchedAt?saved.changes:{})||{};
+    if(previous?.trackingVersion===2&&data.trackingVersion===2&&Date.parse(data.fetchedAt)>Date.parse(previous.fetchedAt)){
+      const before=new Map(previous.items.map(item=>[item.url,item]));
+      changes=Object.fromEntries(items.map(item=>[item.url,fashionItemChanges(before.get(item.url),item)]).filter(([,list])=>list.length));
+    }
+    items.forEach(item=>{seen.delete(item.url);seen.add(item.url);});
+    const meta={fetchedAt:data.fetchedAt,trackingVersion:data.trackingVersion};
+    try{
+      localStorage.setItem(key,JSON.stringify({...meta,seen:[...seen].slice(-1000),added,changes}));
+      localStorage.setItem(key+'.items',JSON.stringify({...meta,items}));
+    }catch(_){}
+    return {items,added,changes};
   }
   async function refreshFashion(){
     if(fashionBusy)return;
     const button=el('fashionRefresh'),status=el('fashionListStatus');
-    fashionBusy=true;button.disabled=true;status.textContent='sanrio houseの商品一覧を取得中…';
+    fashionBusy=true;button.disabled=true;status.textContent='楽天ファッションの商品一覧を取得中…';
     try{
-      const data=await fashionCatalog();
-      const items=data.items.filter(item=>isFashionProductUrl(item.url)&&item.title);
+      const brands=Object.keys(fashionBrands);
+      const results=await Promise.allSettled(brands.map(brand=>fashionCatalog(brand)));
       await marksReady;
-      const saved=savedFashionData(''),previous=savedFashionData('.items');
-      const seen=new Set(saved?.seen||[]);
-      fashionNew=new Set(saved?.fetchedAt===data.fetchedAt?saved.added||[]:saved&&saved.trackingVersion===data.trackingVersion?items.filter(item=>!seen.has(item.url)).map(item=>item.url):[]);
-      fashionChanges=(saved?.fetchedAt===data.fetchedAt?saved.changes:{})||{};
-      if(previous?.trackingVersion===2&&data.trackingVersion===2&&Date.parse(data.fetchedAt)>Date.parse(previous.fetchedAt)){
-        const before=new Map(previous.items.map(item=>[item.url,item]));
-        fashionChanges=Object.fromEntries(items.map(item=>[item.url,fashionItemChanges(before.get(item.url),item)]).filter(([,changes])=>changes.length));
+      const merged=new Map(),available=[],failed=[];
+      const ranks=new Map();
+      fashionNew=new Set();fashionChanges={};
+      for(const [index,result] of results.entries()){
+        const brand=brands[index];
+        if(result.status==='rejected'){failed.push(fashionBrands[brand].name);continue;}
+        const data=result.value;
+        const comparison=compareFashionCatalog(brand,data);
+        const timestamp=new Date(data.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+        available.push(fashionBrands[brand].name+' '+comparison.items.length+'件（'+timestamp+'取得）');
+        comparison.added.forEach(url=>fashionNew.add(url));
+        for(const [rank,item] of comparison.items.entries()){
+          ranks.set(item.url,Math.min(ranks.get(item.url)??Infinity,rank));
+          const prior=merged.get(item.url);
+          merged.set(item.url,prior?{...prior,brands:[...prior.brands,brand],preorder:prior.preorder||item.preorder}:{...item,brands:[brand]});
+          const labels=comparison.changes[item.url];
+          if(labels?.length)fashionChanges[item.url]=[...new Set([...(fashionChanges[item.url]||[]),...labels])];
+        }
       }
-      if(items.length){
-        items.forEach(item=>{seen.delete(item.url);seen.add(item.url);});
-        try{localStorage.setItem(fashionSeenKey,JSON.stringify({seen:[...seen].slice(-1000),added:[...fashionNew],changes:fashionChanges,fetchedAt:data.fetchedAt,trackingVersion:data.trackingVersion}));}catch(_){}
-      }
-      if(items.length){try{localStorage.setItem(fashionSeenKey+'.items',JSON.stringify({fetchedAt:data.fetchedAt,trackingVersion:data.trackingVersion,items}));}catch(_){}}
-      fashionItems=items;fashionLoaded=true;
-      status.textContent=items.length?(saved?'前回確認後に追加 '+fashionNew.size+'件。':'初回の一覧を取得しました。次回から追加商品を表示します。')+' 一覧取得 '+new Date(data.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'。価格は取得時点です。':'掲載商品を確認できませんでした。';
-      renderFashionItems();
-    }catch(error){status.textContent=error.message;}
-    finally{fashionBusy=false;button.disabled=false;}
+      if(available.length){fashionItems=[...merged.values()].sort((a,b)=>ranks.get(a.url)-ranks.get(b.url));fashionLoaded=true;renderFashionItems();}
+      status.textContent=[...available,...(failed.length?[failed.join('・')+'の一覧を取得できませんでした。']:[])].join(' ／ ');
+    }finally{fashionBusy=false;button.disabled=false;}
   }
+  el('fashionBrands')?.addEventListener('click',event=>{
+    const button=event.target.closest('[data-fashion-brand]');
+    if(!button)return;
+    fashionBrand=button.dataset.fashionBrand;
+    for(const option of event.currentTarget.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
+    if(fashionLoaded)renderFashionItems();
+  });
   document.addEventListener('sph-fashion-tab',()=>{if(!fashionLoaded&&el('fashionBrowse')&&!el('fashionBrowse').hidden)refreshFashion();});
   el('fashionRefresh')?.addEventListener('click',refreshFashion);
   el('fashionFilters')?.addEventListener('click',event=>{
@@ -726,7 +762,7 @@ const lovelyWatch = (()=>{
         if(saved.fashionLater[url])delete saved.fashionLater[url];
         else{
           const item=fashionItems.find(row=>row.url===url);
-          if(item)saved.fashionLater[url]={url,title:item.title,thumbnail:item.thumbnail};
+          if(item)saved.fashionLater[url]={url,title:item.title,thumbnail:item.thumbnail,brands:item.brands};
         }
         localStorage.setItem(KEY,JSON.stringify({...localState(),fashionLater:saved.fashionLater}));
       }else{
