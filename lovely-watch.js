@@ -614,7 +614,9 @@ const lovelyWatch = (()=>{
   function isFashionProductUrl(url){return fashionProductUrl(url)===url;}
   const fashionBrands={
     'sanrio-house':{name:'sanrio house',key:'sphSanrioHouseSnapshotV1'},
-    'snidel-home':{name:'SNIDEL HOME',key:'sphSnidelHomeSnapshotV1'}
+    'snidel-home':{name:'SNIDEL HOME',key:'sphSnidelHomeSnapshotV1'},
+    'gelato-pique':{name:'gelato pique',key:'sphGelatoPiqueSnapshotV1'},
+    'maison-de-fleur':{name:'Maison de FLEUR',key:'sphMaisonDeFleurSnapshotV1'}
   };
   let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBrand='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
   function savedFashionData(key,suffix){
@@ -668,9 +670,9 @@ const lovelyWatch = (()=>{
   }
   async function fashionCatalog(brand){
     const key=fashionBrands[brand].key;
-    const allowEmpty=brand==='snidel-home';
+    const allowEmpty=brand!=='sanrio-house';
     const sources=await Promise.allSettled([
-      readFashionSnapshot('./data/'+brand+'.json?v=3599',allowEmpty),
+      readFashionSnapshot('./data/'+brand+'.json?v=3600',allowEmpty),
       readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/'+brand+'.json',allowEmpty)
     ]);
     const snapshots=sources.filter(source=>source.status==='fulfilled').map(source=>source.value);
@@ -679,7 +681,7 @@ const lovelyWatch = (()=>{
     snapshots.sort((a,b)=>Date.parse(b.fetchedAt)-Date.parse(a.fetchedAt));
     if(snapshots.length)return snapshots[0];
     if(brand==='sanrio-house')return request('list','',null,1,'sanrio-house');
-    throw new Error('SNIDEL HOMEの一覧を取得できませんでした。');
+    throw new Error(fashionBrands[brand].name+'の一覧を取得できませんでした。');
   }
   function compareFashionCatalog(brand,data){
     const key=fashionBrands[brand].key;

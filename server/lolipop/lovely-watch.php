@@ -669,7 +669,7 @@ function lw_rakuten_fashion_list(string $html,string $slug,string $brand,string 
             break;
         }
     }
-    if(($data['filter']['brand_url']??'')!==$slug||($keyword!==''&&($data['filter']['free_word']??'')!==$keyword)||(string)($data['filter']['sort']??'')!=='1'||!is_array($data['item']['data']??null)){
+    if(($data['filter']['brand_url']??'')!==$slug||($keyword!==''&&($data['filter']['free_word']??'')!==$keyword)||(string)($data['filter']['sort']??'')!=='1'||($data['item']['status']??'SUCCESS')!=='SUCCESS'||!is_array($data['item']['data']??null)){
         throw new RuntimeException($brand.'の新着一覧を読み取れませんでした。');
     }
 

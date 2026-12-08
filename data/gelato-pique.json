@@ -1,0 +1,83 @@
+{
+  "fetchedAt": "2026-12-08T12:08:08+00:00",
+  "trackingVersion": 2,
+  "items": [
+    {
+      "url": "https://brandavenue.rakuten.co.jp/item/SJ0574/",
+      "title": "【ハンギョドン】【HOMME】ジャガードプルオーバー&ハーフパンツセット",
+      "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/574/sj0574-05_1.jpg",
+      "price": "17,490円",
+      "preorder": false,
+      "stock": {
+        "variant-98977928": true,
+        "variant-98977925": false,
+        "variant-98977929": false,
+        "variant-98977926": false,
+        "variant-98977930": true,
+        "variant-98977927": true
+      },
+      "prices": {
+        "sku-05": 17490,
+        "sku-03": 17490,
+        "sku-01": 17490
+      }
+    },
+    {
+      "url": "https://brandavenue.rakuten.co.jp/item/SJ0571/",
+      "title": "【ハンギョドン】【HOMME】トートバッグ",
+      "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/571/sj0571-03_1.jpg",
+      "price": "4,950円",
+      "preorder": false,
+      "stock": {
+        "variant-98978115": true,
+        "variant-98978116": false,
+        "variant-98978117": true
+      },
+      "prices": {
+        "sku-03": 4950,
+        "sku-02": 4950,
+        "sku-01": 4950
+      }
+    },
+    {
+      "url": "https://brandavenue.rakuten.co.jp/item/SJ0570/",
+      "title": "【ハンギョドン】【HOMME】ワンポイントTシャツ",
+      "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/570/sj0570-05_1.jpg",
+      "price": "6,490円",
+      "preorder": false,
+      "stock": {
+        "variant-98977941": true,
+        "variant-98977938": true,
+        "variant-98977942": false,
+        "variant-98977939": false,
+        "variant-98977943": false,
+        "variant-98977940": true
+      },
+      "prices": {
+        "sku-05": 6490,
+        "sku-03": 6490,
+        "sku-01": 6490
+      }
+    },
+    {
+      "url": "https://brandavenue.rakuten.co.jp/item/SJ0569/",
+      "title": "【ハンギョドン】【HOMME】総柄ハーフパンツ",
+      "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/569/sj0569-05_1.jpg",
+      "price": "6,930円",
+      "preorder": false,
+      "stock": {
+        "variant-98977914": true,
+        "variant-98977911": true,
+        "variant-98977915": false,
+        "variant-98977912": false,
+        "variant-98977916": true,
+        "variant-98977913": true
+      },
+      "prices": {
+        "sku-05": 6930,
+        "sku-03": 6930,
+        "sku-01": 6930
+      }
+    }
+  ]
+}
