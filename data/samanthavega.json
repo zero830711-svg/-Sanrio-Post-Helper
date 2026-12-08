@@ -1,0 +1,71 @@
+{
+    "fetchedAt": "2026-12-08T12:22:04+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RY1562/",
+            "title": "「ポムポムプリン」コレクション ハンドバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/562/ry1562-01_1.jpg",
+            "price": "24,200円",
+            "preorder": false,
+            "stock": {
+                "variant-98344031": false
+            },
+            "prices": {
+                "sku-01": 24200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR2406/",
+            "title": "「ハローキティ」コラボコレクション ハンドバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/406/rr2406-01_1.jpg",
+            "price": "24,200円",
+            "preorder": false,
+            "stock": {
+                "variant-97991087": false
+            },
+            "prices": {
+                "sku-01": 24200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RY1567/",
+            "title": "「ポムポムプリン」コレクション 2wayバッグチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/567/ry1567-01_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-98344108": true
+            },
+            "prices": {
+                "sku-01": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR2403/",
+            "title": "「ハローキティ」コラボコレクション 2wayバッグチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/403/rr2403-01_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-97990850": true
+            },
+            "prices": {
+                "sku-01": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RC4055/",
+            "title": "【ポチャッココレクション】バッグチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/055/rc4055-01_1.jpg",
+            "price": "2,475円",
+            "preorder": false,
+            "stock": {
+                "variant-97418098": false
+            },
+            "prices": {
+                "sku-01": 2475
+            }
+        }
+    ]
+}
