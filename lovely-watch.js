@@ -620,7 +620,9 @@ const lovelyWatch = (()=>{
     'green-parks':{name:'Green Parks',key:'sphGreenParksSnapshotV1'},
     'narumiya-online':{name:'NARUMIYA ONLINE',key:'sphNarumiyaOnlineSnapshotV1'},
     'samanthavega':{name:'SAMANTHAVEGA',key:'sphSamanthavegaSnapshotV1'},
-    'rope-picnic':{name:"ROPE' PICNIC",key:'sphRopePicnicSnapshotV1'}
+    'rope-picnic':{name:"ROPE' PICNIC",key:'sphRopePicnicSnapshotV1'},
+    'lowrys-farm':{name:'LOWRYS FARM',key:'sphLowrysFarmSnapshotV1'},
+    'lesportsac':{name:'LeSportsac',key:'sphLeSportsacSnapshotV1'}
   };
   let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBrand='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
   function savedFashionData(key,suffix){
@@ -676,7 +678,7 @@ const lovelyWatch = (()=>{
     const key=fashionBrands[brand].key;
     const allowEmpty=brand!=='sanrio-house';
     const sources=await Promise.allSettled([
-      readFashionSnapshot('./data/'+brand+'.json?v=3601',allowEmpty),
+      readFashionSnapshot('./data/'+brand+'.json?v=3603',allowEmpty),
       readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/'+brand+'.json',allowEmpty)
     ]);
     const snapshots=sources.filter(source=>source.status==='fulfilled').map(source=>source.value);

@@ -45,6 +45,8 @@ jobs:
             'narumiya-online|narumiyaonline|NARUMIYA ONLINE|サンリオ'
             'samanthavega|samanthavega|SAMANTHAVEGA|サンリオ'
             "rope-picnic|ropepicnic|ROPE' PICNIC|サンリオ"
+            'lowrys-farm|lowrysfarm|LOWRYS FARM|サンリオ'
+            'lesportsac|lesportsac|LeSportsac|Hello Kitty'
           )
           for brand in "${brands[@]}"; do
             IFS='|' read -r key slug label keyword <<< "$brand"
