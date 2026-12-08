@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-08T23:04:03+00:00",
+    "fetchedAt": "2026-12-08T23:39:32+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,6 +17,25 @@
             "prices": {
                 "sku-01": 6600,
                 "sku-03": 6600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6915/",
+            "title": "【Lee別注*ハローキティ】スクエア2wayトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/915/su6915-01_1.jpg",
+            "price": "5,479円",
+            "preorder": false,
+            "stock": {
+                "variant-99267830": false,
+                "variant-99267831": false,
+                "variant-99267832": true,
+                "variant-99267834": true
+            },
+            "prices": {
+                "sku-01": 5479,
+                "sku-02": 5479,
+                "sku-03": 5479,
+                "sku-04": 5479
             }
         },
         {
@@ -67,25 +86,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6915/",
-            "title": "【Lee別注*ハローキティ】スクエア2wayトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/915/su6915-01_1.jpg",
-            "price": "5,479円",
-            "preorder": false,
-            "stock": {
-                "variant-99267830": false,
-                "variant-99267831": false,
-                "variant-99267832": true,
-                "variant-99267834": true
-            },
-            "prices": {
-                "sku-01": 5479,
-                "sku-02": 5479,
-                "sku-03": 5479,
-                "sku-04": 5479
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
             "title": "【ハローキティ】フラップミニショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
@@ -117,23 +117,6 @@
                 "sku-01": 4382,
                 "sku-02": 4382,
                 "sku-03": 4382
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8753/",
-            "title": "【ハローキティ】ジュートタッセルトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/753/rs8753-01_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-98071593": false,
-                "variant-98071594": false,
-                "variant-98071595": false
-            },
-            "prices": {
-                "sku-01": 1980,
-                "sku-02": 1980,
-                "sku-03": 1980
             }
         },
         {
@@ -183,6 +166,23 @@
                 "sku-01": 2231,
                 "sku-02": 2231,
                 "sku-03": 2231
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8753/",
+            "title": "【ハローキティ】ジュートタッセルトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/753/rs8753-01_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-98071593": false,
+                "variant-98071594": false,
+                "variant-98071595": false
+            },
+            "prices": {
+                "sku-01": 1980,
+                "sku-02": 1980,
+                "sku-03": 1980
             }
         },
         {
