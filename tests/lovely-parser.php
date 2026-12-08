@@ -120,3 +120,15 @@ $snidelPage='<script>window.__INITIAL_STATE__ = '.json_encode([
 $snidelItems=lw_snidel_home_list($snidelPage);
 lw_check(count($snidelItems)===1&&$snidelItems[0]['url']==='https://brandavenue.rakuten.co.jp/item/SU0984/');
 echo "SNIDEL HOME Sanrio collaboration filtering passed\n";
+
+$greenParksPage='<script>window.__INITIAL_STATE__ = '.json_encode([
+    'filter'=>['brand_url'=>'greenparks','sort'=>'1','free_word'=>'ハローキティ'],
+    'item'=>['data'=>[
+        ['brand_name'=>'Green Parks','model_cd'=>'TG5439','product_name'=>'Hello Kitty スパンコールポーチ'],
+        ['brand_name'=>'Green Parks','model_cd'=>'TG5439','product_name'=>'【予約】Hello Kitty スパンコールポーチ'],
+        ['brand_name'=>'Green Parks','model_cd'=>'TG5440','product_name'=>'Hello Kitty トートバッグ'],
+    ]],
+]).";\n</script>";
+$greenParksItems=lw_rakuten_fashion_list($greenParksPage,'greenparks','Green Parks','ハローキティ');
+lw_check(count($greenParksItems)===2&&$greenParksItems[0]['preorder']===true&&$greenParksItems[1]['preorder']===null);
+echo "Brand listing preorder title and variant deduplication passed\n";

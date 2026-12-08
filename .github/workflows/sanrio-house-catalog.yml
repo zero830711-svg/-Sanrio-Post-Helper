@@ -36,18 +36,29 @@ jobs:
       - name: Read Rakuten Fashion collaboration catalogs
         shell: bash
         run: |
-          for brand in 'snidel-home|snidelhome|SNIDEL HOME' 'gelato-pique|gelatopique|gelato pique' 'maison-de-fleur|maisondefleur|Maison de FLEUR'; do
-            IFS='|' read -r key slug label <<< "$brand"
-            if curl --fail --silent --show-error --location --max-time 30 \
-              "https://brandavenue.rakuten.co.jp/ba/shop-$slug/?sort=1&inventory_flg=0&free_word=%E3%82%B5%E3%83%B3%E3%83%AA%E3%82%AA" \
+          mkdir -p "$RUNNER_TEMP/fashion-catalogs"
+          brands=(
+            'snidel-home|snidelhome|SNIDEL HOME|サンリオ'
+            'gelato-pique|gelatopique|gelato pique|サンリオ'
+            'maison-de-fleur|maisondefleur|Maison de FLEUR|サンリオ'
+            'green-parks|greenparks|Green Parks|ハローキティ'
+            'narumiya-online|narumiyaonline|NARUMIYA ONLINE|サンリオ'
+            'samanthavega|samanthavega|SAMANTHAVEGA|サンリオ'
+            "rope-picnic|ropepicnic|ROPE' PICNIC|サンリオ"
+          )
+          for brand in "${brands[@]}"; do
+            IFS='|' read -r key slug label keyword <<< "$brand"
+            if curl --fail --silent --show-error --location --max-time 30 --get \
+              --data-urlencode "free_word=$keyword" \
+              "https://brandavenue.rakuten.co.jp/ba/shop-$slug/?sort=1&inventory_flg=0" \
               -o "$RUNNER_TEMP/$key.html" && php -r '
               define("LW_TEST_ONLY", true);
               require "server/lolipop/lovely-watch.php";
-              $items=lw_rakuten_fashion_list(file_get_contents($argv[1]),$argv[2],$argv[3],"サンリオ");
+              $items=lw_rakuten_fashion_list(file_get_contents($argv[1]),$argv[2],$argv[3],$argv[4]);
               echo json_encode(["fetchedAt"=>gmdate("c"),"trackingVersion"=>2,"items"=>$items],
                   JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), PHP_EOL;
-              ' "$RUNNER_TEMP/$key.html" "$slug" "$label" > "$RUNNER_TEMP/$key.tmp"; then
-              mv "$RUNNER_TEMP/$key.tmp" "$RUNNER_TEMP/$key.json"
+              ' "$RUNNER_TEMP/$key.html" "$slug" "$label" "$keyword" > "$RUNNER_TEMP/$key.tmp"; then
+              mv "$RUNNER_TEMP/$key.tmp" "$RUNNER_TEMP/fashion-catalogs/$key.json"
             else
               echo "::warning::$label catalog refresh failed. Keeping last successful data."
             fi
@@ -63,11 +74,11 @@ jobs:
           fi
           mkdir -p data
           cp "$RUNNER_TEMP/sanrio-house.json" data/sanrio-house.json
-          for key in snidel-home gelato-pique maison-de-fleur; do
-            if [ -s "$RUNNER_TEMP/$key.json" ]; then
-              cp "$RUNNER_TEMP/$key.json" "data/$key.json"
-              git add "data/$key.json"
-            fi
+          shopt -s nullglob
+          for catalog in "$RUNNER_TEMP/fashion-catalogs/"*.json; do
+            filename=${catalog##*/}
+            cp "$catalog" "data/$filename"
+            git add "data/$filename"
           done
           git add data/sanrio-house.json
           if git diff --cached --quiet; then exit 0; fi

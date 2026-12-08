@@ -684,8 +684,8 @@ function lw_rakuten_fashion_list(string $html,string $slug,string $brand,string 
         $id=(string)($row['model_cd']??'');
         $url='https://brandavenue.rakuten.co.jp/item/'.$id.'/';
         $title=trim(html_entity_decode((string)($row['product_name']??''),ENT_QUOTES|ENT_HTML5,'UTF-8'));
-        if($keyword!==''&&!preg_match('/サンリオ|SANRIO|シナモロール|シナモン|Cinnamoroll|クロミ|Kuromi|ハローキティ|Hello\s*Kitty|マイメロディ|My\s*Melody|ポムポムプリン|Pompompurin|ポチャッコ|Pochacco|ハンギョドン|Hangyodon|キキララ|Little\s*Twin\s*Stars/ui',$title))continue;
-        $preorder=isset($preorders[$id]);
+        if($keyword!==''&&!preg_match('/サンリオ|SANRIO|シナモロール|シナモン|Cinnamoroll|クロミ|Kuromi|ハローキティ|Hello\s*Kitty|[×x]\s*KITTY|マイメロディ|My\s*Melody|ポムポムプリン|Pompompurin|ポチャッコ|Pochacco|ハンギョドン|Hangyodon|キキララ|Little\s*Twin\s*Stars/ui',$title))continue;
+        $preorder=isset($preorders[$id])||str_starts_with($title,'【予約】');
         if(!lw_brandavenue_url($url)||$title==='')continue;
         if(!isset($items[$id])&&count($items)>=60&&!$preorder)continue;
         $file=(string)($row['main_img']??'');
@@ -694,7 +694,8 @@ function lw_rakuten_fashion_list(string $html,string $slug,string $brand,string 
         $price=(string)($row['real_selling_price']??'');
         $price=preg_match('/^[0-9,]+円$/uD',$price)?$price:'';
         $items[$id]??=['url'=>$url,'title'=>$title,'thumbnail'=>$image,'price'=>$price,
-            'preorder'=>$preorderKnown?$preorder:null,'stock'=>[],'prices'=>[]];
+            'preorder'=>($preorder||$preorderKnown)?$preorder:null,'stock'=>[],'prices'=>[]];
+        if($preorder)$items[$id]['preorder']=true;
         $sku=(string)($row['sku_cd']??'');
         if($price!==''&&preg_match('/^[a-zA-Z0-9]{1,12}$/D',$sku)){
             $items[$id]['prices']['sku-'.$sku]=(int)str_replace([',','円'],'',$price);

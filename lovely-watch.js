@@ -616,7 +616,11 @@ const lovelyWatch = (()=>{
     'sanrio-house':{name:'sanrio house',key:'sphSanrioHouseSnapshotV1'},
     'snidel-home':{name:'SNIDEL HOME',key:'sphSnidelHomeSnapshotV1'},
     'gelato-pique':{name:'gelato pique',key:'sphGelatoPiqueSnapshotV1'},
-    'maison-de-fleur':{name:'Maison de FLEUR',key:'sphMaisonDeFleurSnapshotV1'}
+    'maison-de-fleur':{name:'Maison de FLEUR',key:'sphMaisonDeFleurSnapshotV1'},
+    'green-parks':{name:'Green Parks',key:'sphGreenParksSnapshotV1'},
+    'narumiya-online':{name:'NARUMIYA ONLINE',key:'sphNarumiyaOnlineSnapshotV1'},
+    'samanthavega':{name:'SAMANTHAVEGA',key:'sphSamanthavegaSnapshotV1'},
+    'rope-picnic':{name:"ROPE' PICNIC",key:'sphRopePicnicSnapshotV1'}
   };
   let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBrand='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
   function savedFashionData(key,suffix){
@@ -625,7 +629,7 @@ const lovelyWatch = (()=>{
   function fashionItemChanges(previous,current){
     if(!previous)return [];
     const changes=[];
-    if(previous.preorder===false&&current.preorder===true)changes.push('予約一覧に追加');
+    if(previous.preorder===false&&current.preorder===true)changes.push('予約表示に変更');
     if(Object.entries(current.stock||{}).some(([id,stock])=>stock===true&&previous.stock?.[id]===false))changes.push('一部の在庫表示が復活');
     if(Object.entries(current.prices||{}).some(([sku,price])=>Number.isInteger(price)&&Number.isInteger(previous.prices?.[sku])&&price<previous.prices[sku]))changes.push('掲載価格が下がった');
     return changes;
@@ -672,7 +676,7 @@ const lovelyWatch = (()=>{
     const key=fashionBrands[brand].key;
     const allowEmpty=brand!=='sanrio-house';
     const sources=await Promise.allSettled([
-      readFashionSnapshot('./data/'+brand+'.json?v=3600',allowEmpty),
+      readFashionSnapshot('./data/'+brand+'.json?v=3601',allowEmpty),
       readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/'+brand+'.json',allowEmpty)
     ]);
     const snapshots=sources.filter(source=>source.status==='fulfilled').map(source=>source.value);

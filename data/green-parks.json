@@ -1,0 +1,127 @@
+{
+    "fetchedAt": "2026-12-08T12:16:19+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5439/",
+            "title": "【予約】Hello Kitty スパンコールポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/439/tg5439-03_1.jpg",
+            "price": "2,990円",
+            "preorder": true,
+            "stock": {
+                "variant-100029384": true,
+                "variant-100029385": true,
+                "variant-100029386": true
+            },
+            "prices": {
+                "sku-03": 2990,
+                "sku-02": 2990,
+                "sku-01": 2990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5438/",
+            "title": "【予約】Hello Kitty フラグメントケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/438/tg5438-03_1.jpg",
+            "price": "3,490円",
+            "preorder": true,
+            "stock": {
+                "variant-100028572": true,
+                "variant-100028573": true,
+                "variant-100028574": true
+            },
+            "prices": {
+                "sku-03": 3490,
+                "sku-02": 3490,
+                "sku-01": 3490
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5437/",
+            "title": "【予約】Hello Kitty スウェット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/437/tg5437-03_1.jpg",
+            "price": "4,990円",
+            "preorder": true,
+            "stock": {
+                "variant-100029515": true,
+                "variant-100029516": true,
+                "variant-100029517": true
+            },
+            "prices": {
+                "sku-03": 4990,
+                "sku-02": 4990,
+                "sku-01": 4990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5436/",
+            "title": "【予約】Hello Kitty シャイニートートバック",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/436/tg5436-04_1.jpg",
+            "price": "2,990円",
+            "preorder": true,
+            "stock": {
+                "variant-100028627": true,
+                "variant-100028628": true,
+                "variant-100028629": true,
+                "variant-100028631": true
+            },
+            "prices": {
+                "sku-04": 2990,
+                "sku-03": 2990,
+                "sku-02": 2990,
+                "sku-01": 2990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5435/",
+            "title": "【予約】Hello Kitty Ribbon リップチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/435/tg5435-03_1.jpg",
+            "price": "2,990円",
+            "preorder": true,
+            "stock": {
+                "variant-100029298": true,
+                "variant-100029299": true,
+                "variant-100029300": true
+            },
+            "prices": {
+                "sku-03": 2990,
+                "sku-02": 2990,
+                "sku-01": 2990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5434/",
+            "title": "【予約】Hello Kitty ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/434/tg5434-03_1.jpg",
+            "price": "3,490円",
+            "preorder": true,
+            "stock": {
+                "variant-100029377": true,
+                "variant-100029378": true,
+                "variant-100029379": true
+            },
+            "prices": {
+                "sku-03": 3490,
+                "sku-02": 3490,
+                "sku-01": 3490
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5433/",
+            "title": "【予約】Hello Kitty ミニポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/433/tg5433-03_1.jpg",
+            "price": "3,490円",
+            "preorder": true,
+            "stock": {
+                "variant-100029285": true,
+                "variant-100029286": true,
+                "variant-100029287": true
+            },
+            "prices": {
+                "sku-03": 3490,
+                "sku-02": 3490,
+                "sku-01": 3490
+            }
+        }
+    ]
+}
