@@ -1,0 +1,390 @@
+{
+    "fetchedAt": "2026-12-08T00:11:39+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0984/",
+            "title": "【Cinnamoroll】ニットプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/984/su0984-03_1.jpg",
+            "price": "9,680円",
+            "preorder": false,
+            "stock": {
+                "variant-99297769": false,
+                "variant-99297770": false,
+                "variant-99297771": false
+            },
+            "prices": {
+                "sku-03": 9680,
+                "sku-02": 9680,
+                "sku-01": 9680
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0983/",
+            "title": "【Cinnamoroll】デザインボタンニットカーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/983/su0983-03_1.jpg",
+            "price": "11,880円",
+            "preorder": false,
+            "stock": {
+                "variant-99297764": true,
+                "variant-99297766": true,
+                "variant-99297767": false
+            },
+            "prices": {
+                "sku-03": 11880,
+                "sku-02": 11880,
+                "sku-01": 11880
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0982/",
+            "title": "【Cinnamoroll】ニットショートパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/982/su0982-03_1.jpg",
+            "price": "7,920円",
+            "preorder": false,
+            "stock": {
+                "variant-99297773": true,
+                "variant-99297776": true,
+                "variant-99297778": true
+            },
+            "prices": {
+                "sku-03": 7920,
+                "sku-02": 7920,
+                "sku-01": 7920
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0981/",
+            "title": "【WEB限定】【セット商品】【Cinnamoroll】ニットプルオーバー&ショートパンツSET",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/981/su0981-03_1.jpg",
+            "price": "17,600円",
+            "preorder": false,
+            "stock": {
+                "variant-99297757": true,
+                "variant-99297758": true,
+                "variant-99297759": false
+            },
+            "prices": {
+                "sku-03": 17600,
+                "sku-02": 17600,
+                "sku-01": 17600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0980/",
+            "title": "【WEB限定】【Cinnamoroll】巾着ニットポーチセット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/980/su0980-02_1.jpg",
+            "price": "10,780円",
+            "preorder": false,
+            "stock": {
+                "variant-99297753": true,
+                "variant-99297755": true
+            },
+            "prices": {
+                "sku-02": 10780,
+                "sku-01": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0977/",
+            "title": "【Cinnamoroll】ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/977/su0977-03_1.jpg",
+            "price": "6,380円",
+            "preorder": false,
+            "stock": {
+                "variant-99297734": true,
+                "variant-99297736": true,
+                "variant-99297738": true
+            },
+            "prices": {
+                "sku-03": 6380,
+                "sku-02": 6380,
+                "sku-01": 6380
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0976/",
+            "title": "【Cinnamoroll】巾着ニットポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/976/su0976-03_1.jpg",
+            "price": "5,940円",
+            "preorder": false,
+            "stock": {
+                "variant-99297752": true,
+                "variant-99297754": true,
+                "variant-99297756": true
+            },
+            "prices": {
+                "sku-03": 5940,
+                "sku-02": 5940,
+                "sku-01": 5940
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0975/",
+            "title": "【Cinnamoroll】ヘアターバン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/975/su0975-03_1.jpg",
+            "price": "5,720円",
+            "preorder": false,
+            "stock": {
+                "variant-99297731": false,
+                "variant-99297732": false,
+                "variant-99297733": false
+            },
+            "prices": {
+                "sku-03": 5720,
+                "sku-02": 5720,
+                "sku-01": 5720
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0974/",
+            "title": "【Cinnamoroll】スリッパ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/974/su0974-03_1.jpg",
+            "price": "7,480円",
+            "preorder": false,
+            "stock": {
+                "variant-99297763": false,
+                "variant-99297765": false,
+                "variant-99297768": false
+            },
+            "prices": {
+                "sku-03": 7480,
+                "sku-02": 7480,
+                "sku-01": 7480
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0973/",
+            "title": "【Cinnamoroll】ブランケット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/973/su0973-03_1.jpg",
+            "price": "9,680円",
+            "preorder": false,
+            "stock": {
+                "variant-99297775": false,
+                "variant-99297777": false,
+                "variant-99297779": false
+            },
+            "prices": {
+                "sku-03": 9680,
+                "sku-02": 9680,
+                "sku-01": 9680
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0971/",
+            "title": "【Cinnamoroll】サテン開襟シャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/971/su0971-03_1.jpg",
+            "price": "10,780円",
+            "preorder": false,
+            "stock": {
+                "variant-99297724": true,
+                "variant-99297727": true,
+                "variant-99297729": true
+            },
+            "prices": {
+                "sku-03": 10780,
+                "sku-02": 10780,
+                "sku-01": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0970/",
+            "title": "【Cinnamoroll】サテンロングパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/970/su0970-03_1.jpg",
+            "price": "10,780円",
+            "preorder": false,
+            "stock": {
+                "variant-99297746": true,
+                "variant-99297749": true,
+                "variant-99297750": false
+            },
+            "prices": {
+                "sku-03": 10780,
+                "sku-02": 10780,
+                "sku-01": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0969/",
+            "title": "【WEB限定】【セット商品】【Cinnamoroll】サテン開襟シャツ&ロングパンツSET",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/969/su0969-03_1.jpg",
+            "price": "21,560円",
+            "preorder": false,
+            "stock": {
+                "variant-99297722": true,
+                "variant-99297723": true,
+                "variant-99297725": true
+            },
+            "prices": {
+                "sku-03": 21560,
+                "sku-02": 21560,
+                "sku-01": 21560
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0968/",
+            "title": "【Cinnamoroll】【接触冷感】ラメプリントカップインキャミソール",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/su0968-03_1.jpg",
+            "price": "6,380円",
+            "preorder": false,
+            "stock": {
+                "variant-99297743": true,
+                "variant-99297745": false,
+                "variant-99297748": false
+            },
+            "prices": {
+                "sku-03": 6380,
+                "sku-02": 6380,
+                "sku-01": 6380
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0967/",
+            "title": "【Cinnamoroll】【接触冷感】ラメプリントミニTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/967/su0967-03_1.jpg",
+            "price": "7,480円",
+            "preorder": false,
+            "stock": {
+                "variant-99297735": true,
+                "variant-99297737": true,
+                "variant-99297739": false
+            },
+            "prices": {
+                "sku-03": 7480,
+                "sku-02": 7480,
+                "sku-01": 7480
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0966/",
+            "title": "【Cinnamoroll】ラメスウェットパーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/966/su0966-03_1.jpg",
+            "price": "14,080円",
+            "preorder": false,
+            "stock": {
+                "variant-99297744": true,
+                "variant-99297747": true,
+                "variant-99297751": false
+            },
+            "prices": {
+                "sku-03": 14080,
+                "sku-02": 14080,
+                "sku-01": 14080
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0965/",
+            "title": "【Cinnamoroll】ラメスウェットロングパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/965/su0965-03_1.jpg",
+            "price": "11,880円",
+            "preorder": false,
+            "stock": {
+                "variant-99297726": true,
+                "variant-99297728": true,
+                "variant-99297730": false
+            },
+            "prices": {
+                "sku-03": 11880,
+                "sku-02": 11880,
+                "sku-01": 11880
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/ST7565/",
+            "title": "【Cinnamoroll】ラメスウェットプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/565/st7565-03_1.jpg",
+            "price": "10,780円",
+            "preorder": false,
+            "stock": {
+                "variant-99297740": true,
+                "variant-99297741": true,
+                "variant-99297742": true
+            },
+            "prices": {
+                "sku-03": 10780,
+                "sku-02": 10780,
+                "sku-01": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7705/",
+            "title": "【クロミ】ニットパーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/705/sh7705-02_1.jpg",
+            "price": "15,180円",
+            "preorder": false,
+            "stock": {
+                "variant-98978113": true,
+                "variant-98978114": true
+            },
+            "prices": {
+                "sku-02": 15180,
+                "sku-01": 15180
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7700/",
+            "title": "【クロミ】ぬいぐるみバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/700/sh7700-02_1.jpg",
+            "price": "10,780円",
+            "preorder": false,
+            "stock": {
+                "variant-98977954": true,
+                "variant-98977955": true
+            },
+            "prices": {
+                "sku-02": 10780,
+                "sku-01": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7699/",
+            "title": "【クロミ】レースリボンぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/699/sh7699-02_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-98978089": true,
+                "variant-98978090": true
+            },
+            "prices": {
+                "sku-02": 4950,
+                "sku-01": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7688/",
+            "title": "【クロミ】【接触冷感】カットセットアップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/688/sh7688-03_1.jpg",
+            "price": "10,780円",
+            "preorder": false,
+            "stock": {
+                "variant-98978080": true,
+                "variant-98978081": true,
+                "variant-98978082": true
+            },
+            "prices": {
+                "sku-03": 10780,
+                "sku-02": 10780,
+                "sku-01": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TH8535/",
+            "title": "【LITTLE TWIN STARS】【Milcrea】アイマスク型ヘアターバン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/535/th8535-03_1.jpg",
+            "price": "4,950円",
+            "preorder": true,
+            "stock": [],
+            "prices": []
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TH8536/",
+            "title": "【LITTLE TWIN STARS】バンスクリップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/536/th8536-03_1.jpg",
+            "price": "5,280円",
+            "preorder": true,
+            "stock": [],
+            "prices": []
+        }
+    ]
+}
