@@ -60,6 +60,18 @@ jobs:
             'birthday-bar|birthdaybar|BIRTHDAY BAR|ハローキティ'
             'jeanasis|jeanasis|JEANASIS|ハローキティ'
             'global-work|globalwork|GLOBAL WORK|ハローキティ'
+            'rodeo-crowns-wide-bowl|rodeocrownswidebowl|RODEO CROWNS WIDE BOWL|ハローキティ'
+            'elgaes|elgaes|ELGAES|ハローキティ'
+            'setup7|setup7|SETUP7|サンリオ'
+            'snidel|snidel|SNIDEL|サンリオ'
+            'shoo-la-rue|shoolarue|SHOO・LA・RUE|ハローキティ'
+            'samantha-thavasa-petit-choice|samanthathavasapetitchoice|Samantha Thavasa Petit Choice|ハローキティ'
+            'studio-clip|studioclip|studio CLIP|サンリオ'
+            'converse|converse|CONVERSE|ハローキティ'
+            'wego|wego|WEGO|サンリオ'
+            'ciaopanic-typy|ciaopanictypy|CIAOPANIC TYPY|サンリオ'
+            'sesame-street-market|sesamestreetmarket|SESAME STREET MARKET|サンリオ'
+            'pageboy|pageboy|PAGEBOY|サンリオ'
           )
           for brand in "${brands[@]}"; do
             IFS='|' read -r key slug label keyword <<< "$brand"

@@ -635,7 +635,19 @@ const lovelyWatch = (()=>{
     'samantha-thavasa':{name:'Samantha Thavasa',key:'sphSamanthaThavasaSnapshotV1'},
     'birthday-bar':{name:'BIRTHDAY BAR',key:'sphBirthdayBarSnapshotV1'},
     'jeanasis':{name:'JEANASIS',key:'sphJeAnasisSnapshotV1'},
-    'global-work':{name:'GLOBAL WORK',key:'sphGlobalWorkSnapshotV1'}
+    'global-work':{name:'GLOBAL WORK',key:'sphGlobalWorkSnapshotV1'},
+    'rodeo-crowns-wide-bowl':{name:'RODEO CROWNS WIDE BOWL',key:'sphRodeoCrownsWideBowlSnapshotV1'},
+    'elgaes':{name:'ELGAES',key:'sphElgaesSnapshotV1'},
+    'setup7':{name:'SETUP7',key:'sphSetup7SnapshotV1'},
+    'snidel':{name:'SNIDEL',key:'sphSnidelSnapshotV1'},
+    'shoo-la-rue':{name:'SHOO・LA・RUE',key:'sphShooLaRueSnapshotV1'},
+    'samantha-thavasa-petit-choice':{name:'Samantha Thavasa Petit Choice',key:'sphSamanthaThavasaPetitChoiceSnapshotV1'},
+    'studio-clip':{name:'studio CLIP',key:'sphStudioClipSnapshotV1'},
+    'converse':{name:'CONVERSE',key:'sphConverseSnapshotV1'},
+    'wego':{name:'WEGO',key:'sphWegoSnapshotV1'},
+    'ciaopanic-typy':{name:'CIAOPANIC TYPY',key:'sphCiaopanicTypySnapshotV1'},
+    'sesame-street-market':{name:'SESAME STREET MARKET',key:'sphSesameStreetMarketSnapshotV1'},
+    'pageboy':{name:'PAGEBOY',key:'sphPageboySnapshotV1'}
   };
   let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBrand='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
   function savedFashionData(key,suffix){
@@ -691,7 +703,7 @@ const lovelyWatch = (()=>{
     const key=fashionBrands[brand].key;
     const allowEmpty=brand!=='sanrio-house';
     const sources=await Promise.allSettled([
-      readFashionSnapshot('./data/'+brand+'.json?v=3605',allowEmpty),
+      readFashionSnapshot('./data/'+brand+'.json?v=3606',allowEmpty),
       readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/'+brand+'.json',allowEmpty)
     ]);
     const snapshots=sources.filter(source=>source.status==='fulfilled').map(source=>source.value);
