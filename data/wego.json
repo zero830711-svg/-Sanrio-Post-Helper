@@ -1,0 +1,35 @@
+{
+    "fetchedAt": "2026-12-08T23:16:38+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PM0365/",
+            "title": "VISION サンリオキャラクターズT",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/365/pm0365-01_1.jpg",
+            "price": "5,940円",
+            "preorder": false,
+            "stock": {
+                "variant-95593886": false,
+                "variant-95593894": false,
+                "variant-95593887": false,
+                "variant-95593897": false,
+                "variant-95593888": false,
+                "variant-95593898": false,
+                "variant-95593889": false,
+                "variant-95593899": false,
+                "variant-95593900": false,
+                "variant-95593890": false,
+                "variant-95593892": false,
+                "variant-95593901": false
+            },
+            "prices": {
+                "sku-01": 5940,
+                "sku-03": 5940,
+                "sku-05": 5940,
+                "sku-07": 5940,
+                "sku-10": 5940,
+                "sku-11": 5940
+            }
+        }
+    ]
+}

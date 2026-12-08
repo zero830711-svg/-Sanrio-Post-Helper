@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-08T23:03:12+00:00",
+    "fetchedAt": "2026-12-08T23:12:13+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -253,7 +253,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/NQ3387/",
             "title": "【HELLO KITTY】フェイクファーモバイルストラップ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/387/nq3387-03_1.jpg",
-            "price": "1,742円",
+            "price": "1,245円",
             "preorder": false,
             "stock": {
                 "variant-94646989": false,
@@ -261,9 +261,9 @@
                 "variant-94646991": false
             },
             "prices": {
-                "sku-03": 1742,
-                "sku-02": 1742,
-                "sku-01": 1742
+                "sku-03": 1245,
+                "sku-02": 1245,
+                "sku-01": 1245
             }
         },
         {
@@ -301,7 +301,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/NQ3390/",
             "title": "【HELLO KITTY】ワッペンチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/390/nq3390-02_1.jpg",
-            "price": "1,742円",
+            "price": "1,245円",
             "preorder": false,
             "stock": {
                 "variant-94647007": false,
@@ -309,9 +309,9 @@
                 "variant-94647009": false
             },
             "prices": {
-                "sku-02": 1742,
-                "sku-01": 1742,
-                "sku-03": 1742
+                "sku-02": 1245,
+                "sku-01": 1245,
+                "sku-03": 1245
             }
         }
     ]

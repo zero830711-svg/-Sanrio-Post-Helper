@@ -1,0 +1,27 @@
+{
+    "fetchedAt": "2026-12-08T23:16:13+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RZ0379/",
+            "title": "【公式】ALL STAR OX / HELLO KITTY / オールスター OX / ハローキティ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/379/rz0379-01_1.jpg",
+            "price": "13,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99137810": true,
+                "variant-99137811": true,
+                "variant-99137812": true,
+                "variant-99137813": true,
+                "variant-99137814": false,
+                "variant-99137815": true,
+                "variant-99137816": false,
+                "variant-99137817": false,
+                "variant-99137818": false
+            },
+            "prices": {
+                "sku-01": 13200
+            }
+        }
+    ]
+}

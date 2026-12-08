@@ -1,0 +1,131 @@
+{
+    "fetchedAt": "2026-12-08T23:15:30+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2820/",
+            "title": "【クロミ】ビジューぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/820/sw2820-05_1.jpg",
+            "price": "6,930円",
+            "preorder": false,
+            "stock": {
+                "variant-99348703": true,
+                "variant-99348706": true,
+                "variant-99348708": true,
+                "variant-99348710": false,
+                "variant-99348711": false
+            },
+            "prices": {
+                "sku-05": 6930,
+                "sku-04": 6930,
+                "sku-03": 6930,
+                "sku-02": 6930,
+                "sku-01": 6930
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2819/",
+            "title": "【クロミ】ぬいぐるみチャーム付きバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/819/sw2819-05_1.jpg",
+            "price": "15,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99348932": true,
+                "variant-99348933": true,
+                "variant-99348934": true,
+                "variant-99348935": true,
+                "variant-99348936": true
+            },
+            "prices": {
+                "sku-05": 15950,
+                "sku-04": 15950,
+                "sku-03": 15950,
+                "sku-02": 15950,
+                "sku-01": 15950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2822/",
+            "title": "【クロミ】ボリュームシュシュ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/822/sw2822-02_1.jpg",
+            "price": "6,930円",
+            "preorder": false,
+            "stock": {
+                "variant-99348568": true,
+                "variant-99348572": true
+            },
+            "prices": {
+                "sku-02": 6930,
+                "sku-01": 6930
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2821/",
+            "title": "【クロミ】ビジューヘアピン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/821/sw2821-02_1.jpg",
+            "price": "6,930円",
+            "preorder": false,
+            "stock": {
+                "variant-99348684": false,
+                "variant-99348686": true
+            },
+            "prices": {
+                "sku-02": 6930,
+                "sku-01": 6930
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2818/",
+            "title": "【クロミ】ビッグTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/818/sw2818-03_1.jpg",
+            "price": "9,900円",
+            "preorder": false,
+            "stock": {
+                "variant-99347818": true,
+                "variant-99347819": false,
+                "variant-99347820": true
+            },
+            "prices": {
+                "sku-03": 9900,
+                "sku-02": 9900,
+                "sku-01": 9900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2817/",
+            "title": "【クロミ】コンパクトTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/817/sw2817-03_1.jpg",
+            "price": "8,800円",
+            "preorder": false,
+            "stock": {
+                "variant-99348421": true,
+                "variant-99348422": false,
+                "variant-99348423": true
+            },
+            "prices": {
+                "sku-03": 8800,
+                "sku-02": 8800,
+                "sku-01": 8800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2816/",
+            "title": "【クロミ】プレミアムパーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/816/sw2816-04_1.jpg",
+            "price": "23,980円",
+            "preorder": false,
+            "stock": {
+                "variant-99347574": true,
+                "variant-99347575": true,
+                "variant-99347576": true,
+                "variant-99347577": false
+            },
+            "prices": {
+                "sku-04": 23980,
+                "sku-03": 23980,
+                "sku-02": 23980,
+                "sku-01": 23980
+            }
+        }
+    ]
+}

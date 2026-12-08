@@ -1,0 +1,101 @@
+{
+    "fetchedAt": "2026-12-08T23:15:52+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW9135/",
+            "title": "【HELLO KITTYコラボ】刺繍ロンT",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/135/sw9135-01_1.jpg",
+            "price": "3,148円",
+            "preorder": false,
+            "stock": {
+                "variant-99379882": false,
+                "variant-99379886": true,
+                "variant-99379890": true,
+                "variant-99379894": true,
+                "variant-99379883": false,
+                "variant-99379887": false,
+                "variant-99379891": false,
+                "variant-99379895": false,
+                "variant-99379884": false,
+                "variant-99379888": true,
+                "variant-99379892": true,
+                "variant-99379896": false,
+                "variant-99379885": false,
+                "variant-99379889": true,
+                "variant-99379893": true,
+                "variant-99379897": false
+            },
+            "prices": {
+                "sku-01": 3148,
+                "sku-05": 3148,
+                "sku-09": 3148,
+                "sku-13": 3148
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW9130/",
+            "title": "【HELLO KITTY コラボ】バイカラーニットトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/130/sw9130-01_1.jpg",
+            "price": "3,998円",
+            "preorder": false,
+            "stock": {
+                "variant-99379580": true,
+                "variant-99379581": true
+            },
+            "prices": {
+                "sku-01": 3998,
+                "sku-02": 3998
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW9128/",
+            "title": "【HELLO KITTY コラボ】ストラップ付カードケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/128/sw9128-01_1.jpg",
+            "price": "2,998円",
+            "preorder": false,
+            "stock": {
+                "variant-99380061": true,
+                "variant-99380062": true
+            },
+            "prices": {
+                "sku-01": 2998,
+                "sku-02": 2998
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW9127/",
+            "title": "【HELLO KITTY コラボ】ミラーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/127/sw9127-01_1.jpg",
+            "price": "1,998円",
+            "preorder": false,
+            "stock": {
+                "variant-99379599": false,
+                "variant-99379600": false
+            },
+            "prices": {
+                "sku-01": 1998,
+                "sku-02": 1998
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/ST0531/",
+            "title": "【サンリオ*ラブボート】ぷっくりシール",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/531/st0531-01_1.jpg",
+            "price": "770円",
+            "preorder": false,
+            "stock": {
+                "variant-99183293": true,
+                "variant-99183294": true,
+                "variant-99183295": true,
+                "variant-99183296": true
+            },
+            "prices": {
+                "sku-01": 770,
+                "sku-02": 770,
+                "sku-03": 770,
+                "sku-04": 770
+            }
+        }
+    ]
+}

@@ -1,0 +1,36 @@
+{
+    "fetchedAt": "2026-12-08T23:16:03+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SF1863/",
+            "title": "サンリオ アクリルクリップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/863/sf1863-01_1.jpg",
+            "price": "660円",
+            "preorder": false,
+            "stock": {
+                "variant-98774622": true,
+                "variant-98774623": true
+            },
+            "prices": {
+                "sku-01": 660,
+                "sku-02": 660
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SF1864/",
+            "title": "サンリオ マグネットクリップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sf1864-01_1.jpg",
+            "price": "605円",
+            "preorder": false,
+            "stock": {
+                "variant-98774489": false,
+                "variant-98774490": false
+            },
+            "prices": {
+                "sku-01": 605,
+                "sku-02": 605
+            }
+        }
+    ]
+}
