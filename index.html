@@ -13,6 +13,21 @@
 .home-tabs.candidate-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 .home-tabs.candidate-tabs > button{min-width:0;overflow-wrap:anywhere}
 #fashionPanel .cloud-sync-actions{margin:8px 0 14px}
+#fashionPanel .fashion-toolbar,
+#fashionBrands,
+#fashionFilters{gap:4px;margin:4px 0}
+#fashionPanel .fashion-toolbar > .small-btn,
+#fashionBrands button,
+#fashionFilters button{
+  min-height:26px;
+  max-width:100%;
+  padding:3px 6px;
+  border-radius:7px;
+  color:var(--text);
+  font-size:12px;
+  line-height:1.25;
+}
+#fashionListStatus{margin:6px 0 4px}
 #fashionImport label{display:block}
 #fashionProductUrl{width:100%;min-width:0;font-size:16px}
 #fashionResults .fashion-item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -276,7 +291,7 @@
 <section id="fashionPanel" class="card" role="tabpanel" aria-labelledby="homeFashionTab" hidden>
 <h2 class="section-title">楽天ファッション</h2>
 <div id="fashionBrowse">
-<div class="cloud-sync-actions" role="group" aria-label="楽天ファッションのブランド">
+<div class="cloud-sync-actions fashion-toolbar" role="group" aria-label="楽天ファッションのブランド">
 <button id="fashionRefresh" type="button" class="small-btn">商品一覧を更新</button>
 
 <a class="small-btn link-btn" href="https://brandavenue.rakuten.co.jp/" target="_blank" rel="noopener noreferrer">ほかのブランドを探す</a>
@@ -679,7 +694,7 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=20261206-four-sources"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.08-3601"></script>
+<script src="./app.js?v=2026.12.08-3602"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
