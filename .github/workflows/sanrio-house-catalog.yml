@@ -52,6 +52,14 @@ jobs:
             'united-arrows|unitedarrows|UNITED ARROWS|Hello Kitty'
             'ear-papillonner|earpapillonner|ear PAPILLONNER|ハローキティ'
             'russet|russet|russet|Hello Kitty'
+            'fray-id|frayid|FRAY I.D|サンリオ'
+            'wpc|wpc|Wpc.|サンリオ'
+            'elura|elura|Elura|ハローキティ'
+            'as-know-as-plus|asknowasplus|AS KNOW AS plus|サンリオ'
+            'samantha-thavasa|samanthathavasa|Samantha Thavasa|ハローキティ'
+            'birthday-bar|birthdaybar|BIRTHDAY BAR|ハローキティ'
+            'jeanasis|jeanasis|JEANASIS|ハローキティ'
+            'global-work|globalwork|GLOBAL WORK|ハローキティ'
           )
           for brand in "${brands[@]}"; do
             IFS='|' read -r key slug label keyword <<< "$brand"

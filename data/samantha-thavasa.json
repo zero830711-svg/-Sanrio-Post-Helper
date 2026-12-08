@@ -1,0 +1,120 @@
+{
+    "fetchedAt": "2026-12-08T23:00:49+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1146/",
+            "title": "「ハローキティ」コレクション 長財布(ブラック)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/146/sw1146-01_1.jpg",
+            "price": "25,300円",
+            "preorder": false,
+            "stock": {
+                "variant-99342190": false,
+                "variant-99342191": true
+            },
+            "prices": {
+                "sku-01": 25300,
+                "sku-02": 25300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1143/",
+            "title": "「ハローキティ」コレクション ぬいぐるみチャーム(ブラック)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/143/sw1143-01_1.jpg",
+            "price": "7,150円",
+            "preorder": false,
+            "stock": {
+                "variant-99341110": true,
+                "variant-99341111": true
+            },
+            "prices": {
+                "sku-01": 7150,
+                "sku-02": 7150
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1151/",
+            "title": "「ハローキティ」コレクション ミニミニバッグチャーム(タイニーチャム)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/151/sw1151-01_1.jpg",
+            "price": "9,680円",
+            "preorder": false,
+            "stock": {
+                "variant-99342153": false
+            },
+            "prices": {
+                "sku-01": 9680
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1145/",
+            "title": "「ハローキティ」コレクション 口金折財布(ブラック)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/145/sw1145-01_1.jpg",
+            "price": "22,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99341469": true,
+                "variant-99341470": true
+            },
+            "prices": {
+                "sku-01": 22000,
+                "sku-02": 22000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1149/",
+            "title": "「ハローキティ」コレクション ミニミニバッグチャーム(ハローキティ)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/149/sw1149-01_1.jpg",
+            "price": "9,680円",
+            "preorder": false,
+            "stock": {
+                "variant-99340794": false
+            },
+            "prices": {
+                "sku-01": 9680
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1136/",
+            "title": "「ハローキティ」コレクション ショルダーバッグ(ブラック)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/136/sw1136-01_1.jpg",
+            "price": "27,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99341280": true,
+                "variant-99341281": true
+            },
+            "prices": {
+                "sku-01": 27500,
+                "sku-02": 27500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1135/",
+            "title": "「ハローキティ」コレクション ナイロンリュック",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/135/sw1135-01_1.jpg",
+            "price": "36,300円",
+            "preorder": false,
+            "stock": {
+                "variant-99341883": false
+            },
+            "prices": {
+                "sku-01": 36300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QH1086/",
+            "title": "「ハローキティ」コレクション ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/086/qh1086-01_1.jpg",
+            "price": "18,150円",
+            "preorder": false,
+            "stock": {
+                "variant-96584922": false,
+                "variant-96584923": false
+            },
+            "prices": {
+                "sku-01": 18150,
+                "sku-02": 18150
+            }
+        }
+    ]
+}

@@ -1,0 +1,182 @@
+{
+    "fetchedAt": "2026-12-08T23:00:50+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ7808/",
+            "title": "☆【サンリオキャラクターズ】フェイクファー付きパーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/808/tj7808-01_1.jpg",
+            "price": "5,390円",
+            "preorder": false,
+            "stock": {
+                "variant-99989851": true,
+                "variant-99989852": true,
+                "variant-99989853": true
+            },
+            "prices": {
+                "sku-01": 5390,
+                "sku-02": 5390,
+                "sku-03": 5390
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY4715/",
+            "title": "☆サンリオキャラクターズ『ダブルジップ』パーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/sy4715-03_1.jpg",
+            "price": "5,390円",
+            "preorder": false,
+            "stock": {
+                "variant-99671661": false,
+                "variant-99671659": true,
+                "variant-99671660": true,
+                "variant-99671662": true
+            },
+            "prices": {
+                "sku-03": 5390,
+                "sku-01": 5390,
+                "sku-02": 5390,
+                "sku-04": 5390
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY1029/",
+            "title": "☆サンリオキャラクターズ/トラックジャケット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/029/sy1029-03_1.jpg",
+            "price": "5,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99435048": false,
+                "variant-99435049": false,
+                "variant-99435046": false,
+                "variant-99435047": false
+            },
+            "prices": {
+                "sku-03": 5200,
+                "sku-04": 5200,
+                "sku-01": 5200,
+                "sku-02": 5200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR2566/",
+            "title": "☆『ペット用』サンリオキャラクターズキューブトイ 【Sanrio/サンリオ】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/566/sr2566-04_1.jpg",
+            "price": "990円",
+            "preorder": false,
+            "stock": {
+                "variant-99337732": false,
+                "variant-99337729": true,
+                "variant-99337728": true,
+                "variant-99337730": true,
+                "variant-99337731": true,
+                "variant-99337733": true
+            },
+            "prices": {
+                "sku-04": 990,
+                "sku-01": 990,
+                "sku-05": 990,
+                "sku-02": 990,
+                "sku-03": 990,
+                "sku-06": 990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK1339/",
+            "title": "Sanrio characters と一緒ボールチェーンマスコット 【Sanrio/サンリオ】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/339/sk1339-05_1.jpg",
+            "price": "2,090円",
+            "preorder": false,
+            "stock": {
+                "variant-98887196": true,
+                "variant-98887192": true,
+                "variant-98887193": true,
+                "variant-98887194": true,
+                "variant-98887195": true
+            },
+            "prices": {
+                "sku-05": 2090,
+                "sku-01": 2090,
+                "sku-02": 2090,
+                "sku-03": 2090,
+                "sku-04": 2090
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SB1897/",
+            "title": "0サンリオキャラクターズ ペット用ほわプルオーバー ワンちゃん服 【Sanrio】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/897/sb1897-05_1.jpg",
+            "price": "5,390円",
+            "preorder": false,
+            "stock": {
+                "variant-98525970": false,
+                "variant-98525976": false,
+                "variant-98525968": false,
+                "variant-98525974": false,
+                "variant-98525969": false,
+                "variant-98525975": false,
+                "variant-98525971": false,
+                "variant-98525977": true,
+                "variant-98525972": false,
+                "variant-98525978": false,
+                "variant-98525973": false,
+                "variant-98525979": false
+            },
+            "prices": {
+                "sku-05": 5390,
+                "sku-01": 5390,
+                "sku-03": 5390,
+                "sku-07": 5390,
+                "sku-11": 5390,
+                "sku-13": 5390
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RP9368/",
+            "title": "Sanrio characters と一緒 マスコットボールチェーン 【Sanrio/サンリオ】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/368/rp9368-07_1.jpg",
+            "price": "2,420円",
+            "preorder": false,
+            "stock": {
+                "variant-97938424": false,
+                "variant-97938425": true,
+                "variant-97938426": false,
+                "variant-97938427": true,
+                "variant-97938428": false,
+                "variant-97938429": false,
+                "variant-97938430": true
+            },
+            "prices": {
+                "sku-07": 2420,
+                "sku-01": 2420,
+                "sku-02": 2420,
+                "sku-03": 2420,
+                "sku-04": 2420,
+                "sku-05": 2420,
+                "sku-06": 2420
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QQ9910/",
+            "title": "Sanrio characters と一緒ボールチェーンマスコット付トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/910/qq9910-06_1.jpg",
+            "price": "2,970円",
+            "preorder": false,
+            "stock": {
+                "variant-96943898": false,
+                "variant-96943899": false,
+                "variant-96943900": false,
+                "variant-96943901": false,
+                "variant-96943902": true,
+                "variant-96943903": false
+            },
+            "prices": {
+                "sku-06": 2970,
+                "sku-01": 2970,
+                "sku-02": 2970,
+                "sku-03": 2970,
+                "sku-04": 2970,
+                "sku-05": 2970
+            }
+        }
+    ]
+}

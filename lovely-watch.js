@@ -627,7 +627,15 @@ const lovelyWatch = (()=>{
     'grove':{name:'grove',key:'sphGroveSnapshotV1'},
     'united-arrows':{name:'UNITED ARROWS',key:'sphUnitedArrowsSnapshotV1'},
     'ear-papillonner':{name:'ear PAPILLONNER',key:'sphEarPapillonnerSnapshotV1'},
-    'russet':{name:'russet',key:'sphRussetSnapshotV1'}
+    'russet':{name:'russet',key:'sphRussetSnapshotV1'},
+    'fray-id':{name:'FRAY I.D',key:'sphFrayIdSnapshotV1'},
+    'wpc':{name:'Wpc.',key:'sphWpcSnapshotV1'},
+    'elura':{name:'Elura',key:'sphEluraSnapshotV1'},
+    'as-know-as-plus':{name:'AS KNOW AS plus',key:'sphAsKnowAsPlusSnapshotV1'},
+    'samantha-thavasa':{name:'Samantha Thavasa',key:'sphSamanthaThavasaSnapshotV1'},
+    'birthday-bar':{name:'BIRTHDAY BAR',key:'sphBirthdayBarSnapshotV1'},
+    'jeanasis':{name:'JEANASIS',key:'sphJeAnasisSnapshotV1'},
+    'global-work':{name:'GLOBAL WORK',key:'sphGlobalWorkSnapshotV1'}
   };
   let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBrand='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
   function savedFashionData(key,suffix){
@@ -683,7 +691,7 @@ const lovelyWatch = (()=>{
     const key=fashionBrands[brand].key;
     const allowEmpty=brand!=='sanrio-house';
     const sources=await Promise.allSettled([
-      readFashionSnapshot('./data/'+brand+'.json?v=3604',allowEmpty),
+      readFashionSnapshot('./data/'+brand+'.json?v=3605',allowEmpty),
       readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/'+brand+'.json',allowEmpty)
     ]);
     const snapshots=sources.filter(source=>source.status==='fulfilled').map(source=>source.value);

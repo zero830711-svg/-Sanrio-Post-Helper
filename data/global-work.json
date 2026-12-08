@@ -1,0 +1,57 @@
+{
+    "fetchedAt": "2026-12-08T23:00:49+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QJ5287/",
+            "title": "HELLO KITTY/アクリルセットチャーム/595372",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/287/qj5287-01_1.jpg",
+            "price": "1,493円",
+            "preorder": false,
+            "stock": {
+                "variant-96700562": true,
+                "variant-96700563": true,
+                "variant-96700564": true
+            },
+            "prices": {
+                "sku-01": 1493,
+                "sku-02": 1493,
+                "sku-03": 1493
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QJ9984/",
+            "title": "HELLO KITTY/スライドミラー/595369",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/984/qj9984-01_1.jpg",
+            "price": "1,188円",
+            "preorder": false,
+            "stock": {
+                "variant-96700852": false,
+                "variant-96700853": false,
+                "variant-96700854": false
+            },
+            "prices": {
+                "sku-01": 1188,
+                "sku-02": 1188,
+                "sku-03": 1188
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QJ5285/",
+            "title": "HELLO KITTY/キルトポーチ/595363",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/285/qj5285-02_1.jpg",
+            "price": "2,490円",
+            "preorder": false,
+            "stock": {
+                "variant-96700422": false,
+                "variant-96700423": false,
+                "variant-96700424": false
+            },
+            "prices": {
+                "sku-02": 2490,
+                "sku-01": 2490,
+                "sku-03": 2490
+            }
+        }
+    ]
+}
