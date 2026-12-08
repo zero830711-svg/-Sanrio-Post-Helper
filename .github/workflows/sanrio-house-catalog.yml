@@ -47,6 +47,11 @@ jobs:
             "rope-picnic|ropepicnic|ROPE' PICNIC|サンリオ"
             'lowrys-farm|lowrysfarm|LOWRYS FARM|サンリオ'
             'lesportsac|lesportsac|LeSportsac|Hello Kitty'
+            'freaks-store|freaksstore|FREAK’S STORE|ハローキティ'
+            'grove|grove|grove|ハローキティ'
+            'united-arrows|unitedarrows|UNITED ARROWS|Hello Kitty'
+            'ear-papillonner|earpapillonner|ear PAPILLONNER|ハローキティ'
+            'russet|russet|russet|Hello Kitty'
           )
           for brand in "${brands[@]}"; do
             IFS='|' read -r key slug label keyword <<< "$brand"

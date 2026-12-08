@@ -1,0 +1,97 @@
+{
+    "fetchedAt": "2026-12-08T14:20:13+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK4252/",
+            "title": "《 Hello Kitty × russet 》リバーシブルショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/252/tk4252-01_1.jpg",
+            "price": "31,900円",
+            "preorder": true,
+            "stock": {
+                "variant-100036407": false,
+                "variant-100036408": true,
+                "variant-100036409": true
+            },
+            "prices": {
+                "sku-01": 31900,
+                "sku-02": 31900,
+                "sku-03": 31900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK4249/",
+            "title": "《 Hello Kitty × russet 》リバーシブルトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/249/tk4249-05_1.jpg",
+            "price": "34,100円",
+            "preorder": true,
+            "stock": {
+                "variant-100037380": true,
+                "variant-100037382": true,
+                "variant-100037384": true,
+                "variant-100037386": true,
+                "variant-100037388": true
+            },
+            "prices": {
+                "sku-05": 34100,
+                "sku-03": 34100,
+                "sku-02": 34100,
+                "sku-01": 34100,
+                "sku-04": 34100
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK4254/",
+            "title": "《 Hello Kitty × russet 》フラップポケットマルチポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/254/tk4254-05_1.jpg",
+            "price": "14,300円",
+            "preorder": false,
+            "stock": {
+                "variant-100037315": false,
+                "variant-100037317": false,
+                "variant-100037318": false,
+                "variant-100037319": false,
+                "variant-100037322": false
+            },
+            "prices": {
+                "sku-05": 14300,
+                "sku-02": 14300,
+                "sku-03": 14300,
+                "sku-01": 14300,
+                "sku-04": 14300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK4258/",
+            "title": "《 Hello Kitty × russet 》レザーバッグチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/258/tk4258-02_1.jpg",
+            "price": "9,900円",
+            "preorder": true,
+            "stock": {
+                "variant-100037213": true,
+                "variant-100037214": true,
+                "variant-100037215": true
+            },
+            "prices": {
+                "sku-02": 9900,
+                "sku-03": 9900,
+                "sku-01": 9900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK4253/",
+            "title": "《 Hello Kitty × russet 》リバーシブルビッグトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/253/tk4253-01_1.jpg",
+            "price": "36,300円",
+            "preorder": true,
+            "stock": {
+                "variant-100037383": true,
+                "variant-100037387": true
+            },
+            "prices": {
+                "sku-01": 36300,
+                "sku-02": 36300
+            }
+        }
+    ]
+}
