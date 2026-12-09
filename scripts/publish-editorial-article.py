@@ -872,7 +872,27 @@ def insert_feature_photo_section(batch, wp):
     print('COURSE MAPS VERIFIED', url, len(gallery), flush=True)
 
 
+def correct_published_tags(batch, wp):
+    route = f"/wp/v2/posts/{int(batch['id'])}"
+    current = wp.call(route + '?context=edit')
+    url = f"{SITE}/{batch['slug']}/"
+    if (current['status'] != 'publish' or current['link'] != url
+            or current['modified_gmt'] != batch['expected_modified_gmt']
+            or sorted(current['tags']) != sorted(batch['expected_tags'])):
+        raise RuntimeError('The published taxonomy target changed after review.')
+    tags = sorted(set(batch['tags']))
+    wp.call(route, data={'tags': tags})
+    with public_request(SITE + '/wp-json' + route + '?_fields=tags,link') as response:
+        saved = json.load(response)
+    if saved['link'] != url or sorted(saved['tags']) != tags:
+        raise RuntimeError('Published tags did not match the requested tags.')
+    print('PUBLISHED TAGS VERIFIED', current['id'], tags, flush=True)
+
+
 def process_reviewed_batch(batch, wp):
+    if batch['mode'] == 'correct_published_tags':
+        correct_published_tags(batch, wp)
+        return
     if batch['mode'] == 'feature_photo_section':
         insert_feature_photo_section(batch, wp)
         return
