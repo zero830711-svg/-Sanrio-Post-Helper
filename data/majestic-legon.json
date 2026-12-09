@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T00:22:18+00:00",
+    "fetchedAt": "2026-12-09T11:47:41+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -12,6 +12,40 @@
                 "variant-99385791": false,
                 "variant-99385792": false,
                 "variant-99385793": false
+            },
+            "prices": {
+                "sku-03": 10450,
+                "sku-02": 10450,
+                "sku-01": 10450
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP0715/",
+            "title": "ハローキティ ビジューバニティBAG",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/sp0715-03_1.jpg",
+            "price": "10,450円",
+            "preorder": false,
+            "stock": {
+                "variant-99390423": false,
+                "variant-99390424": false,
+                "variant-99390425": false
+            },
+            "prices": {
+                "sku-03": 10450,
+                "sku-02": 10450,
+                "sku-01": 10450
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP0714/",
+            "title": "ハローキティ キルティングトートBAG",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/sp0714-03_1.jpg",
+            "price": "10,450円",
+            "preorder": false,
+            "stock": {
+                "variant-99385266": false,
+                "variant-99385267": false,
+                "variant-99385268": false
             },
             "prices": {
                 "sku-03": 10450,

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T00:19:09+00:00",
+    "fetchedAt": "2026-12-09T11:43:56+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -102,6 +102,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK0177/",
+            "title": "0アクリルキーホルダー付き サイドリボンSanrio characters半袖Tシャツ【Sanrio】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/177/sk0177-02_1.jpg",
+            "price": "2,992円",
+            "preorder": false,
+            "stock": {
+                "variant-98875347": false,
+                "variant-98875348": false,
+                "variant-98875349": false
+            },
+            "prices": {
+                "sku-02": 2992,
+                "sku-01": 2992,
+                "sku-03": 2992
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SB1897/",
             "title": "0サンリオキャラクターズ ペット用ほわプルオーバー ワンちゃん服 【Sanrio】",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/897/sb1897-05_1.jpg",
@@ -156,6 +173,58 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/QX8664/",
+            "title": "♪サンリオラウンドペットベット  【Sanrio/サンリオ】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/664/qx8664-01_1.jpg",
+            "price": "3,520円",
+            "preorder": false,
+            "stock": {
+                "variant-97206402": false,
+                "variant-97206403": false,
+                "variant-97206404": false,
+                "variant-97206405": false,
+                "variant-97206406": false,
+                "variant-97206407": false
+            },
+            "prices": {
+                "sku-01": 3520,
+                "sku-02": 3520,
+                "sku-03": 3520,
+                "sku-04": 3520,
+                "sku-05": 3520,
+                "sku-06": 3520
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QX8672/",
+            "title": "♪ほわほわサンリオプルオーバー ワンちゃん服(犬服) 【Sanrio/サンリオ】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/672/qx8672-01_1.jpg",
+            "price": "2,530円",
+            "preorder": false,
+            "stock": {
+                "variant-97206532": false,
+                "variant-97206538": false,
+                "variant-97206533": false,
+                "variant-97206539": false,
+                "variant-97206534": false,
+                "variant-97206540": false,
+                "variant-97206535": false,
+                "variant-97206541": false,
+                "variant-97206542": false,
+                "variant-97206536": false,
+                "variant-97206537": false,
+                "variant-97206543": false
+            },
+            "prices": {
+                "sku-01": 2530,
+                "sku-03": 2530,
+                "sku-05": 2530,
+                "sku-07": 2530,
+                "sku-10": 2530,
+                "sku-11": 2530
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/QQ9910/",
             "title": "Sanrio characters と一緒ボールチェーンマスコット付トートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/910/qq9910-06_1.jpg",
@@ -176,6 +245,65 @@
                 "sku-03": 2970,
                 "sku-04": 2970,
                 "sku-05": 2970
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QQ9909/",
+            "title": "Sanrio characters と一緒ボールチェーンマスコット 【Sanrio/サンリオ】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/909/qq9909-03_1.jpg",
+            "price": "2,090円",
+            "preorder": false,
+            "stock": {
+                "variant-96943890": false,
+                "variant-96943888": false,
+                "variant-96943889": false,
+                "variant-96943891": false,
+                "variant-96943892": false,
+                "variant-96943893": false
+            },
+            "prices": {
+                "sku-03": 2090,
+                "sku-01": 2090,
+                "sku-02": 2090,
+                "sku-04": 2090,
+                "sku-05": 2090,
+                "sku-06": 2090
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QQ8265/",
+            "title": "♪キラキラ Sanrio characters ショート丈プルオーバー 【Sanrio/サンリオ】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/265/qq8265-01_1.jpg",
+            "price": "3,795円",
+            "preorder": false,
+            "stock": {
+                "variant-96943879": false,
+                "variant-96943880": false,
+                "variant-96943881": false,
+                "variant-96943882": false
+            },
+            "prices": {
+                "sku-01": 3795,
+                "sku-02": 3795,
+                "sku-03": 3795,
+                "sku-04": 3795
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QF4015/",
+            "title": "Sanrio characters と一緒ボールチェーン 【Sanrio/サンリオ】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/015/qf4015-01_1.jpg",
+            "price": "2,090円",
+            "preorder": false,
+            "stock": {
+                "variant-96505063": false,
+                "variant-96505064": false,
+                "variant-96505065": false
+            },
+            "prices": {
+                "sku-01": 2090,
+                "sku-02": 2090,
+                "sku-03": 2090
             }
         }
     ]

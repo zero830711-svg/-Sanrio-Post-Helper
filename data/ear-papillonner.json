@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T00:18:10+00:00",
+    "fetchedAt": "2026-12-09T11:42:54+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -7,7 +7,7 @@
             "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグLサイズ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/124/rr8124-01_1.jpg",
             "price": "18,700円",
-            "preorder": false,
+            "preorder": true,
             "stock": {
                 "variant-98143581": true
             },
@@ -20,7 +20,7 @@
             "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグMサイズ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/056/rr8056-01_1.jpg",
             "price": "17,600円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-98143680": true
             },

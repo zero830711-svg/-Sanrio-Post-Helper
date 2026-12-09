@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T00:15:28+00:00",
+    "fetchedAt": "2026-12-09T11:40:17+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -7,7 +7,7 @@
             "title": "sanrio characters 総柄クリアポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/502/tm8502-01_1.jpg",
             "price": "1,760円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100064225": true
             },

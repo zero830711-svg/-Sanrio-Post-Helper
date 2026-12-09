@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T00:16:53+00:00",
+    "fetchedAt": "2026-12-09T11:41:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -52,7 +52,7 @@
                 "variant-98638303": true,
                 "variant-98651234": true,
                 "variant-98638304": true,
-                "variant-98638305": true,
+                "variant-98638305": false,
                 "variant-98651235": true,
                 "variant-98651236": true
             },
@@ -63,6 +63,25 @@
                 "sku-03": 1188,
                 "sku-05": 1188,
                 "sku-06": 1188
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NV4666/",
+            "title": "【ROPE' PICNIC*Sanrio characters】軽くてやわらかいバレエシューズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/666/nv4666-04_1.jpg",
+            "price": "2,744円",
+            "preorder": false,
+            "stock": {
+                "variant-94866601": true,
+                "variant-94866603": false,
+                "variant-94866605": false,
+                "variant-94866602": false,
+                "variant-94866604": false,
+                "variant-94866606": false
+            },
+            "prices": {
+                "sku-04": 2744,
+                "sku-01": 2744
             }
         }
     ]

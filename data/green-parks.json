@@ -1,13 +1,13 @@
 {
-    "fetchedAt": "2026-12-09T00:16:07+00:00",
+    "fetchedAt": "2026-12-09T11:41:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG5439/",
-            "title": "【予約】Hello Kitty スパンコールポーチ",
+            "title": "Hello Kitty スパンコールポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/439/tg5439-03_1.jpg",
             "price": "2,990円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100029384": true,
                 "variant-100029385": true,
@@ -21,10 +21,10 @@
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG5438/",
-            "title": "【予約】Hello Kitty フラグメントケース",
+            "title": "Hello Kitty フラグメントケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/438/tg5438-03_1.jpg",
             "price": "3,490円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100028572": true,
                 "variant-100028573": true,
@@ -38,10 +38,10 @@
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG5437/",
-            "title": "【予約】Hello Kitty スウェット",
+            "title": "Hello Kitty スウェット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/437/tg5437-03_1.jpg",
             "price": "4,990円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100029515": true,
                 "variant-100029516": true,
@@ -55,10 +55,10 @@
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG5436/",
-            "title": "【予約】Hello Kitty シャイニートートバック",
+            "title": "Hello Kitty シャイニートートバック",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/436/tg5436-04_1.jpg",
             "price": "2,990円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100028627": true,
                 "variant-100028628": true,
@@ -74,10 +74,10 @@
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG5435/",
-            "title": "【予約】Hello Kitty Ribbon リップチャーム",
+            "title": "Hello Kitty Ribbon リップチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/435/tg5435-03_1.jpg",
             "price": "2,990円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100029298": true,
                 "variant-100029299": true,
@@ -91,10 +91,10 @@
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG5434/",
-            "title": "【予約】Hello Kitty ぬいぐるみチャーム",
+            "title": "Hello Kitty ぬいぐるみチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/434/tg5434-03_1.jpg",
             "price": "3,490円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100029377": true,
                 "variant-100029378": true,
@@ -108,10 +108,10 @@
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG5433/",
-            "title": "【予約】Hello Kitty ミニポーチチャーム",
+            "title": "Hello Kitty ミニポーチチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/433/tg5433-03_1.jpg",
             "price": "3,490円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100029285": true,
                 "variant-100029286": true,

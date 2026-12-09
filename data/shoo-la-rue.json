@@ -1,12 +1,12 @@
 {
-    "fetchedAt": "2026-12-09T00:20:23+00:00",
+    "fetchedAt": "2026-12-09T11:45:48+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW9135/",
             "title": "【HELLO KITTYコラボ】刺繍ロンT",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/135/sw9135-01_1.jpg",
-            "price": "3,148円",
+            "price": "2,973円",
             "preorder": false,
             "stock": {
                 "variant-99379882": false,
@@ -27,10 +27,10 @@
                 "variant-99379897": false
             },
             "prices": {
-                "sku-01": 3148,
-                "sku-05": 3148,
-                "sku-09": 3148,
-                "sku-13": 3148
+                "sku-01": 2973,
+                "sku-05": 2973,
+                "sku-09": 2973,
+                "sku-13": 2973
             }
         },
         {

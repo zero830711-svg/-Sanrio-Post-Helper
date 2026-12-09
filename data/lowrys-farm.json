@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T00:16:58+00:00",
+    "fetchedAt": "2026-12-09T11:41:59+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -100,11 +100,11 @@
             "price": "1,992円",
             "preorder": false,
             "stock": {
-                "variant-98315029": true,
+                "variant-98315029": false,
                 "variant-98315030": true,
                 "variant-98315031": true,
                 "variant-98315032": true,
-                "variant-98315033": true,
+                "variant-98315033": false,
                 "variant-98315034": false,
                 "variant-98315035": true
             },
@@ -190,7 +190,7 @@
             "price": "1,742円",
             "preorder": false,
             "stock": {
-                "variant-97726342": false,
+                "variant-97726342": true,
                 "variant-97726344": false,
                 "variant-97726345": true,
                 "variant-97726347": true,
@@ -238,15 +238,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/NQ3391/",
             "title": "【HELLO KITTY】モバイルトイグリップ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/391/nq3391-02_1.jpg",
-            "price": "1,323円",
+            "price": "946円",
             "preorder": false,
             "stock": {
                 "variant-94647702": false,
                 "variant-94647704": false
             },
             "prices": {
-                "sku-02": 1323,
-                "sku-01": 1323
+                "sku-02": 946,
+                "sku-01": 946
             }
         },
         {

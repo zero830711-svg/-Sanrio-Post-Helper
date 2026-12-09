@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T00:18:34+00:00",
+    "fetchedAt": "2026-12-09T11:43:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -32,6 +32,36 @@
                 "sku-03": 7480,
                 "sku-02": 7480,
                 "sku-01": 7480
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ7341/",
+            "title": "【SANRIO CHARACTERS × FRAY I.D】ツイードレースシュシュ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/341/tj7341-02_1.jpg",
+            "price": "6,050円",
+            "preorder": false,
+            "stock": {
+                "variant-99981535": true,
+                "variant-99981536": true
+            },
+            "prices": {
+                "sku-02": 6050,
+                "sku-01": 6050
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ7340/",
+            "title": "【SANRIO CHARACTERS × FRAY I.D】レースエンブロイダリーフーディ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tj7340-02_1.jpg",
+            "price": "24,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99981525": true,
+                "variant-99981526": true
+            },
+            "prices": {
+                "sku-02": 24200,
+                "sku-01": 24200
             }
         },
         {
@@ -100,36 +130,6 @@
                 "sku-03": 7920,
                 "sku-02": 7920,
                 "sku-01": 7920
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ7341/",
-            "title": "【SANRIO CHARACTERS × FRAY I.D】ツイードレースシュシュ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/341/tj7341-02_1.jpg",
-            "price": "6,050円",
-            "preorder": false,
-            "stock": {
-                "variant-99981535": true,
-                "variant-99981536": true
-            },
-            "prices": {
-                "sku-02": 6050,
-                "sku-01": 6050
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ7340/",
-            "title": "【SANRIO CHARACTERS × FRAY I.D】レースエンブロイダリーフーディ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tj7340-02_1.jpg",
-            "price": "24,200円",
-            "preorder": false,
-            "stock": {
-                "variant-99981525": true,
-                "variant-99981526": true
-            },
-            "prices": {
-                "sku-02": 24200,
-                "sku-01": 24200
             }
         }
     ]

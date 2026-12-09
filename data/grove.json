@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T00:17:48+00:00",
+    "fetchedAt": "2026-12-09T11:42:36+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -198,40 +198,6 @@
             "prices": {
                 "sku-01": 4482,
                 "sku-02": 4482
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QE4717/",
-            "title": "【ハローキティ】フェイス刺繍チャームポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/717/qe4717-01_1.jpg",
-            "price": "1,384円",
-            "preorder": false,
-            "stock": {
-                "variant-96452453": false,
-                "variant-96452454": false
-            },
-            "prices": {
-                "sku-01": 1384,
-                "sku-02": 1384
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QE4678/",
-            "title": "【ハローキティ】Lee別注ポケット刺繍スクエアトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/678/qe4678-01_1.jpg",
-            "price": "3,848円",
-            "preorder": false,
-            "stock": {
-                "variant-96453776": false,
-                "variant-96453777": false,
-                "variant-96453778": false,
-                "variant-96453779": false
-            },
-            "prices": {
-                "sku-01": 3848,
-                "sku-02": 3848,
-                "sku-03": 3848,
-                "sku-04": 3848
             }
         }
     ]

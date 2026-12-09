@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T00:07:01+00:00",
+    "fetchedAt": "2026-12-09T11:41:21+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -41,7 +41,7 @@
             "price": "550円",
             "preorder": false,
             "stock": {
-                "variant-99617016": true,
+                "variant-99617016": false,
                 "variant-99617018": false,
                 "variant-99617020": false,
                 "variant-99617021": true,
@@ -55,23 +55,6 @@
                 "sku-03": 550,
                 "sku-02": 550,
                 "sku-01": 550
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX2983/",
-            "title": "【サンリオキャラクターズ】レッグカバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/983/sx2983-01_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-99392662": true,
-                "variant-99392663": true,
-                "variant-99392664": true
-            },
-            "prices": {
-                "sku-01": 1980,
-                "sku-03": 1980,
-                "sku-02": 1980
             }
         },
         {
