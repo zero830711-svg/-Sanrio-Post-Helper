@@ -85,7 +85,7 @@ jobs:
             'genten|genten|genten|ハローキティ'
             'ysaccs|ysaccs|Y`SACCS|ハローキティ'
             'anna-sui|annasui|ANNA SUI|ハローキティ'
-            'hak|hak|H.A.K|ハローキティ'
+            'hak|superhakka|SUPER HAKKA|ハローキティ'
           )
           for brand in "${brands[@]}"; do
             IFS='|' read -r key slug label keyword <<< "$brand"
