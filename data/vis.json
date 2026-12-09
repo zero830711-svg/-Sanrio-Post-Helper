@@ -1,0 +1,64 @@
+{
+    "fetchedAt": "2026-12-09T00:22:50+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK7939/",
+            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/939/sk7939-01_1.jpg",
+            "price": "2,171円",
+            "preorder": false,
+            "stock": {
+                "variant-98896827": true
+            },
+            "prices": {
+                "sku-01": 2171
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH5976/",
+            "title": "【HELLO KITTY*VIS】日焼けデザイン  ハローキティ雑材トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/976/sh5976-03_1.jpg",
+            "price": "4,745円",
+            "preorder": false,
+            "stock": {
+                "variant-98772963": true,
+                "variant-98772962": true,
+                "variant-98772961": false
+            },
+            "prices": {
+                "sku-03": 4745,
+                "sku-01": 4745,
+                "sku-02": 4745
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA1413/",
+            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティビッグTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/413/ta1413-01_1.jpg",
+            "price": "2,963円",
+            "preorder": false,
+            "stock": {
+                "variant-99537215": true,
+                "variant-99537216": true
+            },
+            "prices": {
+                "sku-01": 2963,
+                "sku-02": 2963
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH5978/",
+            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティハートカットバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/978/sh5978-01_1.jpg",
+            "price": "4,745円",
+            "preorder": false,
+            "stock": {
+                "variant-98773378": false
+            },
+            "prices": {
+                "sku-01": 4745
+            }
+        }
+    ]
+}
