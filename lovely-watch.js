@@ -663,9 +663,45 @@ const lovelyWatch = (()=>{
     'anna-sui':{name:"ANNA SUI",key:'sphAnnaSuiSnapshotV1'},
     'hak':{name:"H.A.K",key:'sphHakSnapshotV1'}
   };
-  let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBrand='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
+  const fashionPrefsKey='sphFashionPreferencesV1',fashionPageSize=20;
+  const fashionPrefs=savedFashionData(fashionPrefsKey,'');
+  const favoriteBrands=new Set((Array.isArray(fashionPrefs?.favorites)?fashionPrefs.favorites:[]).filter(brand=>Object.hasOwn(fashionBrands,brand)));
+  let fashionBrand=Object.hasOwn(fashionBrands,fashionPrefs?.brand)?fashionPrefs.brand:'all';
+  let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
+  let fashionLimit=fashionPageSize,fashionReport=new Map();
   function savedFashionData(key,suffix){
     try{return JSON.parse(localStorage.getItem(key+suffix)||'null');}catch(_){return null;}
+  }
+  function saveFashionPreferences(){
+    try{localStorage.setItem(fashionPrefsKey,JSON.stringify({brand:fashionBrand,favorites:[...favoriteBrands]}));}catch(_){}
+  }
+  function renderFashionBrands(){
+    const term=normalizeBrandSearch(el('fashionBrandSearch').value);
+    const brands=Object.keys(fashionBrands);
+    el('fashionBrandSummary').textContent='ブランド：'+(fashionBrands[fashionBrand]?.name||'すべて');
+    const ordered=['all',...brands.filter(brand=>favoriteBrands.has(brand)),...brands.filter(brand=>!favoriteBrands.has(brand))];
+    const matches=ordered.filter(brand=>!term||normalizeBrandSearch(fashionBrands[brand]?.name||'すべて').includes(term));
+    el('fashionBrands').innerHTML=matches.map(brand=>{
+      const name=escape(fashionBrands[brand]?.name||'すべて'),favorite=favoriteBrands.has(brand);
+      const toggle=brand==='all'?'':'<button type="button" data-fashion-favorite="'+brand+'" aria-pressed="'+favorite+'" aria-label="'+name+'のお気に入り">'+(favorite?'★':'☆')+'</button>';
+      return '<div class="fashion-brand-row"><button type="button" data-fashion-brand="'+brand+'" aria-pressed="'+(brand===fashionBrand)+'">'+name+'</button>'+toggle+'</div>';
+    }).join('')||'<p class="backup-note">該当するブランドがありません。</p>';
+  }
+  function normalizeBrandSearch(value){
+    return value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  }
+  function fashionTimestamp(stamp){
+    return stamp?new Date(stamp).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'取得時刻不明';
+  }
+  function renderFashionStatus(shown,total){
+    const selected=fashionReport.get(fashionBrand);
+    const relevant=selected?[selected]:[...fashionReport.values()];
+    const latest=Math.max(0,...relevant.map(row=>row.stamp));
+    const failed=relevant.filter(row=>row.failed).length;
+    const timing=latest?(selected?'':'最新 ')+fashionTimestamp(latest)+'取得':'';
+    const failure=failed?(selected?'取得できませんでした':'取得できなかったブランド '+failed+'件'):'';
+    const count='表示 '+shown+' / '+total+'件';
+    el('fashionListStatus').textContent=[count,timing,failure].filter(Boolean).join(' ・ ');
   }
   function fashionItemChanges(previous,current){
     if(!previous)return [];
@@ -691,19 +727,23 @@ const lovelyWatch = (()=>{
       if(fashionFilter==='reserve')return item.preorder===true;
       if(fashionFilter==='changed')return !!fashionChanges[item.url]?.length;
       return true;
-    }).slice(0,20);
-    const root=el('fashionResults');
-    if(!items.length){
+    });
+    const visible=items.slice(0,fashionLimit),remaining=items.length-visible.length;
+    const root=el('fashionResults'),more=el('fashionMore');
+    more.hidden=remaining===0;
+    if(remaining)more.textContent='もっと見る（あと'+remaining+'件）';
+    if(!fashionBusy)renderFashionStatus(visible.length,items.length);
+    if(!visible.length){
       root.textContent=({new:'前回確認後の追加はありません。',reserve:'予約の候補はありません。',changed:'前回確認後に変化した候補はありません。',later:'あとで見る商品はありません。',skip:'見送った商品はありません。'})[fashionFilter]||'未紹介の候補はありません。';
       return;
     }
-    root.innerHTML=items.map(item=>{
+    root.innerHTML=visible.map(item=>{
       const notes=[item.brands?.map(brand=>fashionBrands[brand]?.name).filter(Boolean).join(' / '),item.price,fashionNew.has(item.url)?'前回確認後に追加':'',item.preorder?'予約':'',...(fashionChanges[item.url]||[])].filter(Boolean);
       const url=escape(item.url);
       const actions=saved.hidden?.[item.url]==='skip'
         ?'<button type="button" data-fashion-mark="restore">候補に戻す</button>'
         :'<button type="button" data-fashion-mark="later">'+(later[item.url]?'あとで見るを解除':'あとで見る')+'</button><button type="button" data-fashion-mark="skip">見送り</button>';
-      return '<article class="fashion-item" data-fashion-card="'+url+'">'+thumbnailHtml(item)+'<div><h3>'+escape(item.title)+'</h3><p class="backup-note">'+escape(notes.join(' ・ '))+'</p></div><button class="small-btn" type="button" data-fashion-item="'+url+'">投稿準備</button><div class="fashion-card-actions">'+actions+'</div></article>';
+      return '<article class="fashion-item" tabindex="-1" data-fashion-card="'+url+'">'+thumbnailHtml(item)+'<div><h3>'+escape(item.title)+'</h3><p class="backup-note">'+escape(notes.join(' ・ '))+'</p></div><div class="fashion-card-actions"><button class="small-btn" type="button" data-fashion-item="'+url+'">投稿準備</button>'+actions+'</div></article>';
     }).join('');
   }
   async function readFashionSnapshot(url,allowEmpty){
@@ -717,7 +757,7 @@ const lovelyWatch = (()=>{
     const key=fashionBrands[brand].key;
     const allowEmpty=brand!=='sanrio-house';
     const sources=await Promise.allSettled([
-      readFashionSnapshot('./data/'+brand+'.json?v=3607',allowEmpty),
+      readFashionSnapshot('./data/'+brand+'.json?v=3608',allowEmpty),
       readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/'+brand+'.json',allowEmpty)
     ]);
     const snapshots=sources.filter(source=>source.status==='fulfilled').map(source=>source.value);
@@ -755,16 +795,15 @@ const lovelyWatch = (()=>{
       const brands=Object.keys(fashionBrands);
       const results=await Promise.allSettled(brands.map(brand=>fashionCatalog(brand)));
       await marksReady;
-      const merged=new Map(),available=[],failed=[];
+      const merged=new Map(),report=new Map();
       const ranks=new Map();
       fashionNew=new Set();fashionChanges={};
       for(const [index,result] of results.entries()){
         const brand=brands[index];
-        if(result.status==='rejected'){failed.push(fashionBrands[brand].name);continue;}
+        if(result.status==='rejected'){report.set(brand,{failed:true,stamp:0});continue;}
         const data=result.value;
         const comparison=compareFashionCatalog(brand,data);
-        const timestamp=new Date(data.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-        available.push(fashionBrands[brand].name+' '+comparison.items.length+'件（'+timestamp+'取得）');
+        report.set(brand,{count:comparison.items.length,stamp:Date.parse(data.fetchedAt)||0});
         comparison.added.forEach(url=>fashionNew.add(url));
         for(const [rank,item] of comparison.items.entries()){
           ranks.set(item.url,Math.min(ranks.get(item.url)??Infinity,rank));
@@ -774,25 +813,59 @@ const lovelyWatch = (()=>{
           if(labels?.length)fashionChanges[item.url]=[...new Set([...(fashionChanges[item.url]||[]),...labels])];
         }
       }
-      if(available.length){fashionItems=[...merged.values()].sort((a,b)=>ranks.get(a.url)-ranks.get(b.url));fashionLoaded=true;renderFashionItems();}
-      status.textContent=[...available,...(failed.length?[failed.join('・')+'の一覧を取得できませんでした。']:[])].join(' ／ ');
-    }finally{fashionBusy=false;button.disabled=false;}
+      fashionReport=report;
+      el('fashionUpdateRows').innerHTML=[...report].map(([brand,row])=>{
+        const detail=row.failed?'取得できませんでした':row.count+'件（'+fashionTimestamp(row.stamp)+(row.stamp?'取得':'')+'）';
+        return '<li>'+escape(fashionBrands[brand].name+' ・ '+detail)+'</li>';
+      }).join('');
+      el('fashionUpdateDetails').hidden=false;
+      if([...report.values()].some(row=>!row.failed)){
+        fashionItems=[...merged.values()].sort((a,b)=>ranks.get(a.url)-ranks.get(b.url));
+        fashionLoaded=true;
+      }
+    }catch(_){status.textContent='一覧の読み込みに失敗しました。';return;}
+    finally{fashionBusy=false;button.disabled=false;}
+    renderFashionItems();
   }
+  if(el('fashionBrands'))renderFashionBrands();
+  el('fashionBrandSearch')?.addEventListener('input',renderFashionBrands);
   el('fashionBrands')?.addEventListener('click',event=>{
+    const favorite=event.target.closest('[data-fashion-favorite]');
+    if(favorite){
+      const brand=favorite.dataset.fashionFavorite;
+      if(favoriteBrands.has(brand))favoriteBrands.delete(brand);
+      else favoriteBrands.add(brand);
+      saveFashionPreferences();
+      renderFashionBrands();
+      event.currentTarget.querySelector('[data-fashion-favorite="'+brand+'"]')?.focus();
+      return;
+    }
     const button=event.target.closest('[data-fashion-brand]');
     if(!button)return;
+    if(fashionBrand!==button.dataset.fashionBrand)fashionLimit=fashionPageSize;
     fashionBrand=button.dataset.fashionBrand;
-    for(const option of event.currentTarget.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
-    if(fashionLoaded)renderFashionItems();
+    saveFashionPreferences();
+    el('fashionBrandSearch').value='';
+    el('fashionBrandPicker').open=false;
+    renderFashionBrands();
+    el('fashionBrandSummary').focus();
+    if(fashionLoaded||fashionReport.size)renderFashionItems();
+  });
+  el('fashionMore')?.addEventListener('click',()=>{
+    const firstNew=el('fashionResults').childElementCount;
+    fashionLimit+=fashionPageSize;
+    renderFashionItems();
+    el('fashionResults').children[firstNew]?.focus();
   });
   document.addEventListener('sph-fashion-tab',()=>{if(!fashionLoaded&&el('fashionBrowse')&&!el('fashionBrowse').hidden)refreshFashion();});
   el('fashionRefresh')?.addEventListener('click',refreshFashion);
   el('fashionFilters')?.addEventListener('click',event=>{
     const button=event.target.closest('[data-fashion-filter]');
     if(!button)return;
+    if(fashionFilter!==button.dataset.fashionFilter)fashionLimit=fashionPageSize;
     fashionFilter=button.dataset.fashionFilter;
     for(const option of event.currentTarget.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
-    if(fashionLoaded)renderFashionItems();
+    if(fashionLoaded||fashionReport.size)renderFashionItems();
   });
   el('fashionResults')?.addEventListener('click',async event=>{
     const url=event.target.closest('[data-fashion-card]')?.dataset.fashionCard;
@@ -801,6 +874,7 @@ const lovelyWatch = (()=>{
     const action=event.target.closest('[data-fashion-mark]')?.dataset.fashionMark;
     if(!action||fashionMarkBusy)return;
     fashionMarkBusy=true;
+    el('fashionActionStatus').textContent='';
     try{
       await marksReady;
       const saved=state();
@@ -819,7 +893,7 @@ const lovelyWatch = (()=>{
         await saveMarks(saved,{[url]:action==='restore'?null:'skip'});
       }
       renderFashionItems();
-    }catch(_){el('fashionListStatus').textContent='変更を保存できませんでした。';}
+    }catch(_){el('fashionActionStatus').textContent='変更を保存できませんでした。';}
     finally{fashionMarkBusy=false;}
   });
   el('fashionImport')?.addEventListener('submit',async event=>{
