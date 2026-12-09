@@ -647,7 +647,21 @@ const lovelyWatch = (()=>{
     'wego':{name:'WEGO',key:'sphWegoSnapshotV1'},
     'ciaopanic-typy':{name:'CIAOPANIC TYPY',key:'sphCiaopanicTypySnapshotV1'},
     'sesame-street-market':{name:'SESAME STREET MARKET',key:'sphSesameStreetMarketSnapshotV1'},
-    'pageboy':{name:'PAGEBOY',key:'sphPageboySnapshotV1'}
+    'pageboy':{name:'PAGEBOY',key:'sphPageboySnapshotV1'},
+    'opaque-clip':{name:"OPAQUE.CLIP",key:'sphOpaqueClipSnapshotV1'},
+    'majestic-legon':{name:"MAJESTIC LEGON",key:'sphMajesticLegonSnapshotV1'},
+    'sense-of-place':{name:"SENSE OF PLACE",key:'sphSenseOfPlaceSnapshotV1'},
+    'willselection':{name:"WILLSELECTION",key:'sphWillselectionSnapshotV1'},
+    'milkfed':{name:"MILKFED.",key:'sphMilkfedSnapshotV1'},
+    'legato-largo':{name:"Legato Largo",key:'sphLegatoLargoSnapshotV1'},
+    'vis':{name:"VIS",key:'sphVisSnapshotV1'},
+    'ships':{name:"SHIPS",key:'sphShipsSnapshotV1'},
+    'atmos':{name:"atmos",key:'sphAtmosSnapshotV1'},
+    'x-girl':{name:"X-girl",key:'sphXGirlSnapshotV1'},
+    'genten':{name:"genten",key:'sphGentenSnapshotV1'},
+    'ysaccs':{name:"Y'SACCS",key:'sphYsaccsSnapshotV1'},
+    'anna-sui':{name:"ANNA SUI",key:'sphAnnaSuiSnapshotV1'},
+    'hak':{name:"H.A.K",key:'sphHakSnapshotV1'}
   };
   let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBrand='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
   function savedFashionData(key,suffix){
@@ -703,7 +717,7 @@ const lovelyWatch = (()=>{
     const key=fashionBrands[brand].key;
     const allowEmpty=brand!=='sanrio-house';
     const sources=await Promise.allSettled([
-      readFashionSnapshot('./data/'+brand+'.json?v=3606',allowEmpty),
+      readFashionSnapshot('./data/'+brand+'.json?v=3607',allowEmpty),
       readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/'+brand+'.json',allowEmpty)
     ]);
     const snapshots=sources.filter(source=>source.status==='fulfilled').map(source=>source.value);

@@ -1,0 +1,74 @@
+{
+    "fetchedAt": "2026-12-09T00:04:41+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR1878/",
+            "title": "【公式】ポーチ モンチッチ ハローキティ レガートラルゴ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/878/sr1878-01_1.jpg",
+            "price": "4,620円",
+            "preorder": false,
+            "stock": {
+                "variant-99460317": true,
+                "variant-99460318": true,
+                "variant-99460319": true
+            },
+            "prices": {
+                "sku-01": 4620,
+                "sku-02": 4620,
+                "sku-03": 4620
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR1876/",
+            "title": "【公式】ポーチ モンチッチ ハローキティ レガートラルゴ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/876/sr1876-02_1.jpg",
+            "price": "4,620円",
+            "preorder": false,
+            "stock": {
+                "variant-99460312": true,
+                "variant-99460311": true,
+                "variant-99460313": true
+            },
+            "prices": {
+                "sku-02": 4620,
+                "sku-01": 4620,
+                "sku-03": 4620
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR1881/",
+            "title": "【公式】ミニショルダーバッグ モンチッチ ハローキティ  レガートラルゴ 肩楽",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/881/sr1881-02_1.jpg",
+            "price": "8,250円",
+            "preorder": false,
+            "stock": {
+                "variant-99460315": true,
+                "variant-99460314": true,
+                "variant-99460316": true
+            },
+            "prices": {
+                "sku-02": 8250,
+                "sku-01": 8250,
+                "sku-03": 8250
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR1880/",
+            "title": "【公式】2WAY ショルダーバッグ モンチッチ ハローキティ レガートラルゴ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/880/sr1880-01_1.jpg",
+            "price": "9,020円",
+            "preorder": false,
+            "stock": {
+                "variant-99460307": false,
+                "variant-99460308": true,
+                "variant-99460309": true
+            },
+            "prices": {
+                "sku-01": 9020,
+                "sku-02": 9020,
+                "sku-03": 9020
+            }
+        }
+    ]
+}

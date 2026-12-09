@@ -72,6 +72,20 @@ jobs:
             'ciaopanic-typy|ciaopanictypy|CIAOPANIC TYPY|サンリオ'
             'sesame-street-market|sesamestreetmarket|SESAME STREET MARKET|サンリオ'
             'pageboy|pageboy|PAGEBOY|サンリオ'
+            'opaque-clip|opaqueclip|OPAQUE.CLIP|ハローキティ'
+            'majestic-legon|majesticlegon|MAJESTIC LEGON|ハローキティ'
+            'sense-of-place|senseofplace|SENSE OF PLACE|ハローキティ'
+            'willselection|willselection|WILLSELECTION|ハローキティ'
+            'milkfed|milkfed|MILKFED.|ハローキティ'
+            'legato-largo|legatolargo|Legato Largo|ハローキティ'
+            'vis|vis|VIS|ハローキティ'
+            'ships|ships|SHIPS|ハローキティ'
+            'atmos|atmos|atmos|ハローキティ'
+            'x-girl|xgirl|X-girl|ハローキティ'
+            'genten|genten|genten|ハローキティ'
+            'ysaccs|ysaccs|Y`SACCS|ハローキティ'
+            'anna-sui|annasui|ANNA SUI|ハローキティ'
+            'hak|hak|H.A.K|ハローキティ'
           )
           for brand in "${brands[@]}"; do
             IFS='|' read -r key slug label keyword <<< "$brand"
