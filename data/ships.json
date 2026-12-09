@@ -1,0 +1,77 @@
+{
+    "fetchedAt": "2026-12-09T00:13:29+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SA9182/",
+            "title": "Hello Kitty * SHIPS any: ハローキティ ラバー キー チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/182/sa9182-01_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-98469068": true
+            },
+            "prices": {
+                "sku-01": 1320
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SA9180/",
+            "title": "Hello Kitty * SHIPS any: ハローキティ プリント トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/180/sa9180-02_1.jpg",
+            "price": "3,300円",
+            "preorder": false,
+            "stock": {
+                "variant-98469107": false,
+                "variant-98469108": true
+            },
+            "prices": {
+                "sku-02": 3300,
+                "sku-01": 3300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SA9181/",
+            "title": "Hello Kitty * SHIPS any: ハローキティ プリント TEE",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/181/sa9181-09_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-98468653": true,
+                "variant-98468656": true,
+                "variant-98468659": true,
+                "variant-98468650": true,
+                "variant-98468651": true,
+                "variant-98468654": true,
+                "variant-98468657": true,
+                "variant-98468660": true,
+                "variant-98468652": true,
+                "variant-98468655": true,
+                "variant-98468658": true,
+                "variant-98468661": true
+            },
+            "prices": {
+                "sku-10": 5500,
+                "sku-01": 5500,
+                "sku-05": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SA9183/",
+            "title": "Hello Kitty * SHIPS any: ハローキティ プリント TEE",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/183/sa9183-01_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-98468990": true,
+                "variant-98468991": true,
+                "variant-98468992": true
+            },
+            "prices": {
+                "sku-01": 5500,
+                "sku-02": 5500,
+                "sku-03": 5500
+            }
+        }
+    ]
+}

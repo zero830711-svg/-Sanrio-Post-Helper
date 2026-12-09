@@ -1,0 +1,184 @@
+{
+    "fetchedAt": "2026-12-09T00:12:39+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9057/",
+            "title": "別注「ハローキティ」バルーンブラウス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/sx9057-02_1.jpg",
+            "price": "5,990円",
+            "preorder": false,
+            "stock": {
+                "variant-99433085": true,
+                "variant-99433086": false
+            },
+            "prices": {
+                "sku-02": 5990,
+                "sku-01": 5990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9080/",
+            "title": "別注「ハローキティ」ヨリミチフリースパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/080/sx9080-01_1.jpg",
+            "price": "5,990円",
+            "preorder": false,
+            "stock": {
+                "variant-99433121": false,
+                "variant-99433119": true,
+                "variant-99433122": true,
+                "variant-99433120": true
+            },
+            "prices": {
+                "sku-01": 5990,
+                "sku-03": 5990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9077/",
+            "title": "別注「ハローキティ」ヨリミチフリーストップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/077/sx9077-01_1.jpg",
+            "price": "4,990円",
+            "preorder": false,
+            "stock": {
+                "variant-99432895": false
+            },
+            "prices": {
+                "sku-01": 4990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9067/",
+            "title": "別注「ハローキティ」ハッピーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/067/sx9067-01_1.jpg",
+            "price": "1,650円",
+            "preorder": false,
+            "stock": {
+                "variant-99433076": true
+            },
+            "prices": {
+                "sku-01": 1650
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9066/",
+            "title": "別注「ハローキティ」トキメキヘアピンセット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/066/sx9066-01_1.jpg",
+            "price": "1,100円",
+            "preorder": false,
+            "stock": {
+                "variant-99433569": true
+            },
+            "prices": {
+                "sku-01": 1100
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9065/",
+            "title": "別注「ハローキティ」ナカヨシリボンキャップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/065/sx9065-02_1.jpg",
+            "price": "3,490円",
+            "preorder": false,
+            "stock": {
+                "variant-99432928": true,
+                "variant-99432929": false
+            },
+            "prices": {
+                "sku-02": 3490,
+                "sku-01": 3490
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9064/",
+            "title": "別注「ハローキティ」ヨリミチトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/064/sx9064-01_1.jpg",
+            "price": "2,475円",
+            "preorder": false,
+            "stock": {
+                "variant-99432841": true,
+                "variant-99432842": true
+            },
+            "prices": {
+                "sku-01": 2475,
+                "sku-02": 2475
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9059/",
+            "title": "別注「ハローキティ」バルーンスカート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/059/sx9059-01_1.jpg",
+            "price": "3,575円",
+            "preorder": false,
+            "stock": {
+                "variant-99433563": true,
+                "variant-99433564": true
+            },
+            "prices": {
+                "sku-01": 3575,
+                "sku-02": 3575
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9056/",
+            "title": "別注「ハローキティ」オスワリセーター",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/056/sx9056-01_1.jpg",
+            "price": "7,150円",
+            "preorder": false,
+            "stock": {
+                "variant-99432846": true,
+                "variant-99432847": true
+            },
+            "prices": {
+                "sku-01": 7150,
+                "sku-02": 7150
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9054/",
+            "title": "別注「ハローキティ」オリコウカーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/054/sx9054-01_1.jpg",
+            "price": "4,990円",
+            "preorder": false,
+            "stock": {
+                "variant-99432906": true,
+                "variant-99432907": true
+            },
+            "prices": {
+                "sku-01": 4990,
+                "sku-02": 4990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9063/",
+            "title": "別注「ハローキティ」オデカケボストン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/063/sx9063-01_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-99432829": true,
+                "variant-99432830": false
+            },
+            "prices": {
+                "sku-01": 4400,
+                "sku-02": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9053/",
+            "title": "別注「ハローキティ」トキメキロンT",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/053/sx9053-03_1.jpg",
+            "price": "2,475円",
+            "preorder": false,
+            "stock": {
+                "variant-99433073": true,
+                "variant-99433074": true,
+                "variant-99433075": true
+            },
+            "prices": {
+                "sku-03": 2475,
+                "sku-02": 2475,
+                "sku-01": 2475
+            }
+        }
+    ]
+}

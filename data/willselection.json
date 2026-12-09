@@ -1,0 +1,125 @@
+{
+    "fetchedAt": "2026-12-09T00:12:44+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TH0614/",
+            "title": "WILLSELECTION*HELLO KITTY ハローキティ&タイニーチャム ジャガードニット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/614/th0614-01_1.jpg",
+            "price": "10,890円",
+            "preorder": false,
+            "stock": {
+                "variant-99872380": true,
+                "variant-99872381": true,
+                "variant-99872382": true
+            },
+            "prices": {
+                "sku-01": 10890,
+                "sku-02": 10890,
+                "sku-03": 10890
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TH0628/",
+            "title": "WILLSELECTION*HELLO KITTY 2WAYエコファーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/628/th0628-01_1.jpg",
+            "price": "9,900円",
+            "preorder": false,
+            "stock": {
+                "variant-99872483": true,
+                "variant-99872484": true,
+                "variant-99872485": true
+            },
+            "prices": {
+                "sku-01": 9900,
+                "sku-02": 9900,
+                "sku-03": 9900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TH0624/",
+            "title": "WILLSELECTION*HELLO KITTY オーバーサイズZIPフーディー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/624/th0624-01_1.jpg",
+            "price": "16,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99872401": true,
+                "variant-99872402": true,
+                "variant-99872403": true
+            },
+            "prices": {
+                "sku-01": 16500,
+                "sku-02": 16500,
+                "sku-03": 16500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TH0606/",
+            "title": "WILLSELECTION*HELLO KITTY ジャガードニット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/606/th0606-01_1.jpg",
+            "price": "10,890円",
+            "preorder": false,
+            "stock": {
+                "variant-99872377": true,
+                "variant-99872378": true,
+                "variant-99872379": true
+            },
+            "prices": {
+                "sku-01": 10890,
+                "sku-02": 10890,
+                "sku-03": 10890
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP7993/",
+            "title": "WILLSELECTION*HELLO KITTY トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/993/sp7993-01_1.jpg",
+            "price": "6,930円",
+            "preorder": false,
+            "stock": {
+                "variant-99037845": true,
+                "variant-99037846": true,
+                "variant-99037847": true
+            },
+            "prices": {
+                "sku-01": 6930,
+                "sku-02": 6930,
+                "sku-03": 6930
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP7988/",
+            "title": "WILLSELECTION*HELLO KITTY 刺繍クロップドシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/988/sp7988-01_1.jpg",
+            "price": "15,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99037823": false,
+                "variant-99037824": false,
+                "variant-99037825": false
+            },
+            "prices": {
+                "sku-01": 15950,
+                "sku-02": 15950,
+                "sku-03": 15950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ2703/",
+            "title": "WILLSELECTION*HELLO KITTY 刺繍ニットカーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/703/sj2703-01_1.jpg",
+            "price": "12,980円",
+            "preorder": false,
+            "stock": {
+                "variant-98802573": false,
+                "variant-98802574": false,
+                "variant-98802575": false
+            },
+            "prices": {
+                "sku-01": 12980,
+                "sku-02": 12980,
+                "sku-03": 12980
+            }
+        }
+    ]
+}
