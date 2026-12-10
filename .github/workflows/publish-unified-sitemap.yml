@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - scripts/publish-unified-sitemap.py
+      - scripts/sitemap-excluded-tags.json
       - .github/workflows/publish-unified-sitemap.yml
   schedule:
     - cron: '23 */3 * * *'

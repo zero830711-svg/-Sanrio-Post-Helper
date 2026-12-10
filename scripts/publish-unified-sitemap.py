@@ -5,9 +5,10 @@ from html.parser import HTMLParser
 import io
 import json
 import os
+from pathlib import Path
 import ssl
 import uuid
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import unquote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
@@ -118,6 +119,9 @@ def recover_page_gaps(root, entries):
 
 
 def build():
+    excluded_tags = set(json.loads(
+        Path(__file__).with_name("sitemap-excluded-tags.json").read_text(encoding="utf-8")
+    ))
     index = ET.fromstring(fetch(BASE + "sitemaps.xml"))
     if index.tag != TAG + "sitemapindex":
         raise ValueError("Expected the SEOPress sitemap index")
@@ -148,6 +152,8 @@ def build():
                     raise ValueError(f"Invalid page URL in {url}")
                 if location in tag_locations and tag_aliases.get(location) in tag_locations:
                     excluded.add(location)
+                    continue
+                if unquote(urlsplit(location).path).rstrip("/") in excluded_tags:
                     continue
                 if location in entries:
                     existing = entries[location]
