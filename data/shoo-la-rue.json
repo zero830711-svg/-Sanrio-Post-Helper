@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T11:45:48+00:00",
+    "fetchedAt": "2026-12-10T03:23:30+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -41,7 +41,7 @@
             "preorder": false,
             "stock": {
                 "variant-99379580": true,
-                "variant-99379581": true
+                "variant-99379581": false
             },
             "prices": {
                 "sku-01": 3998,
@@ -95,6 +95,23 @@
                 "sku-02": 770,
                 "sku-03": 770,
                 "sku-04": 770
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV5738/",
+            "title": "【ハローキティ】バッグチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/738/qv5738-01_1.jpg",
+            "price": "2,989円",
+            "preorder": false,
+            "stock": {
+                "variant-97104262": false,
+                "variant-97104263": false,
+                "variant-97104264": false
+            },
+            "prices": {
+                "sku-01": 2989,
+                "sku-02": 2989,
+                "sku-03": 2989
             }
         }
     ]

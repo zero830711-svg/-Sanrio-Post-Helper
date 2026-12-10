@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T11:45:22+00:00",
+    "fetchedAt": "2026-12-10T03:23:18+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -64,7 +64,7 @@
             "preorder": false,
             "stock": {
                 "variant-100018343": true,
-                "variant-100018344": true,
+                "variant-100018344": false,
                 "variant-100018345": true,
                 "variant-100018346": true,
                 "variant-100018347": true,
@@ -677,7 +677,7 @@
                 "variant-99522128": false,
                 "variant-99522131": false,
                 "variant-99522133": false,
-                "variant-99522135": true,
+                "variant-99522135": false,
                 "variant-99522136": false,
                 "variant-99522137": true
             },
@@ -729,23 +729,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QM5221/",
-            "title": "ROOTOTE/IP.ベビールー ハローキティ チェックミニトートsanrio",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/221/qm5221-01_1.jpg",
-            "price": "5,940円",
-            "preorder": false,
-            "stock": {
-                "variant-96901182": false,
-                "variant-96901184": false,
-                "variant-96901186": true
-            },
-            "prices": {
-                "sku-01": 5940,
-                "sku-02": 5940,
-                "sku-03": 5940
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QV8843/",
             "title": "ROOTOTE/ハローキティ スカーフ トートバッグ コンパクト sanrio",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/843/qv8843-01_1.jpg",
@@ -779,6 +762,23 @@
                 "sku-02": 10780,
                 "sku-03": 10780,
                 "sku-04": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM5221/",
+            "title": "ROOTOTE/IP.ベビールー ハローキティ チェックミニトートsanrio",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/221/qm5221-01_1.jpg",
+            "price": "5,940円",
+            "preorder": false,
+            "stock": {
+                "variant-96901182": false,
+                "variant-96901184": false,
+                "variant-96901186": true
+            },
+            "prices": {
+                "sku-01": 5940,
+                "sku-02": 5940,
+                "sku-03": 5940
             }
         },
         {

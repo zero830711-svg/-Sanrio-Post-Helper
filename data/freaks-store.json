@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T11:42:30+00:00",
+    "fetchedAt": "2026-12-10T03:20:54+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -47,21 +47,6 @@
                 "sku-03": 4826,
                 "sku-02": 4826,
                 "sku-01": 4826
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QD9210/",
-            "title": "'HELLO KITTY' ニュースペーパー プリントロンT 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/210/qd9210-02_1.jpg",
-            "price": "3,536円",
-            "preorder": false,
-            "stock": {
-                "variant-96427001": false,
-                "variant-96427003": false
-            },
-            "prices": {
-                "sku-02": 3536,
-                "sku-01": 3536
             }
         },
         {
@@ -365,7 +350,7 @@
             "price": "3,918円",
             "preorder": false,
             "stock": {
-                "variant-96969804": true,
+                "variant-96969804": false,
                 "variant-96969805": false,
                 "variant-96969806": false
             },

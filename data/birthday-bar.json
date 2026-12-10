@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-09T11:44:20+00:00",
+    "fetchedAt": "2026-12-10T03:22:37+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -73,7 +73,7 @@
             "title": "FLAPPO ハローキティ ポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/907/sm8907-01_1.jpg",
             "price": "1,540円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-98945418": true,
                 "variant-98945417": true

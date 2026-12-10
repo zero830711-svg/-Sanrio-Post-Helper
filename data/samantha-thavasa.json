@@ -1,7 +1,35 @@
 {
-    "fetchedAt": "2026-12-09T11:44:15+00:00",
+    "fetchedAt": "2026-12-10T03:22:23+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1151/",
+            "title": "「ハローキティ」コレクション ミニミニバッグチャーム(タイニーチャム)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/151/sw1151-01_1.jpg",
+            "price": "9,680円",
+            "preorder": false,
+            "stock": {
+                "variant-99342153": false
+            },
+            "prices": {
+                "sku-01": 9680
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1145/",
+            "title": "「ハローキティ」コレクション 口金折財布(ブラック)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/145/sw1145-01_1.jpg",
+            "price": "22,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99341469": true,
+                "variant-99341470": true
+            },
+            "prices": {
+                "sku-01": 22000,
+                "sku-02": 22000
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW1146/",
             "title": "「ハローキティ」コレクション 長財布(ブラック)",
@@ -30,34 +58,6 @@
             "prices": {
                 "sku-01": 7150,
                 "sku-02": 7150
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW1151/",
-            "title": "「ハローキティ」コレクション ミニミニバッグチャーム(タイニーチャム)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/151/sw1151-01_1.jpg",
-            "price": "9,680円",
-            "preorder": false,
-            "stock": {
-                "variant-99342153": false
-            },
-            "prices": {
-                "sku-01": 9680
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW1145/",
-            "title": "「ハローキティ」コレクション 口金折財布(ブラック)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/145/sw1145-01_1.jpg",
-            "price": "22,000円",
-            "preorder": false,
-            "stock": {
-                "variant-99341469": true,
-                "variant-99341470": true
-            },
-            "prices": {
-                "sku-01": 22000,
-                "sku-02": 22000
             }
         },
         {
