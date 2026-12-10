@@ -166,6 +166,14 @@ def build():
                     root.append(item)
     restored = recover_page_gaps(root, entries)
     print(f"Restored {restored} verified published URLs omitted by the source sitemap")
+    english_product_urls = [
+        url for url in entries
+        if urlsplit(url).path.rstrip("/") == "/en/product-details"
+        or urlsplit(url).path.startswith("/en/product-details/")
+    ]
+    for url in english_product_urls:
+        root.remove(entries.pop(url))
+    print(f"Excluded {len(english_product_urls)} English product section URLs")
     data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     if not 0 < len(entries) <= 50000 or len(data) > 52428800:
         raise ValueError("Sitemap is outside protocol limits")
