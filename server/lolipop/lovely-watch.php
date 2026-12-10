@@ -491,9 +491,15 @@ function lw_gour_match(array $data,array $variants): ?array {
     }
     return count($matches)===1?array_values($matches)[0]:null;
 }
+const LW_MARKET_SHOPS=[
+    'sanrio'=>['code'=>'sanrio','name'=>'サンリオ公式 楽天市場店','keyword'=>''],
+    'thankyou-shop'=>['code'=>'thank-you-mart','name'=>'サンキューマート公式 楽天市場店','keyword'=>'サンリオ キティ マイメロ クロミ シナモロール ポムポムプリン ポチャッコ ハンギョドン ウサハナ けろっぴ ばつ丸 シュガーバニーズ タキシードサム こぎみゅん キキララ リトルツインスターズ'],
+];
+
 function lw_gour_search(string $keyword,array $settings,string $shopCode='gourmandise',int $page=1,string $code=''): array {
-    if(!in_array($shopCode,['gourmandise','casmin','sanrio','fashion','sp-rendez-vous','cocobeaumo','jan'],true))throw new RuntimeException('対象外の楽天ショップです。');
-    if($page<1||$page>20||($code!==''&&(!in_array($shopCode,['sanrio','fashion'],true)||!preg_match('/^[a-zA-Z0-9_-]+:[a-zA-Z0-9_-]+$/D',$code))))throw new RuntimeException('楽天の商品指定が不正です。');
+    $pagedShops=[...array_column(LW_MARKET_SHOPS,'code'),'fashion'];
+    if(!in_array($shopCode,[...$pagedShops,'gourmandise','casmin','sp-rendez-vous','cocobeaumo','jan'],true))throw new RuntimeException('対象外の楽天ショップです。');
+    if($page<1||$page>20||($code!==''&&(!in_array($shopCode,$pagedShops,true)||!preg_match('/^[a-zA-Z0-9_-]+:[a-zA-Z0-9_-]+$/D',$code))))throw new RuntimeException('楽天の商品指定が不正です。');
     $settings=lw_validate_settings($settings);
     $base=sys_get_temp_dir().'/sph-rakuten-'.hash('sha256',__DIR__.'|resolve-v2|'.json_encode($settings));
     $lock=fopen($base.'.lock','c+');if(!$lock)throw new RuntimeException('楽天APIを準備できませんでした。');chmod($base.'.lock',0600);
@@ -502,9 +508,12 @@ function lw_gour_search(string $keyword,array $settings,string $shopCode='gourma
         $last=(float)stream_get_contents($lock);if(microtime(true)-$last<1)throw new RuntimeException('1秒ほど待って再試行してください。');
         ftruncate($lock,0);rewind($lock);fwrite($lock,(string)microtime(true));fflush($lock);
         $params=['applicationId'=>$settings['applicationId'],'affiliateId'=>$settings['affiliateId'],'shopCode'=>$shopCode,'availability'=>0,'hits'=>30,'formatVersion'=>2,'elements'=>'count,pageCount,itemCode,itemName,itemUrl,itemCaption,itemPrice,availability,mediumImageUrls,affiliateUrl'];
-        if($keyword!=='')$params['keyword']=$keyword;
+        if($keyword!==''){
+            $params['keyword']=$keyword;
+            if($shopCode===LW_MARKET_SHOPS['thankyou-shop']['code'])$params['orFlag']=1;
+        }
         if(in_array($shopCode,['fashion','jan'],true))unset($params['shopCode']);
-        if(in_array($shopCode,['sanrio','fashion'],true)){$params['page']=$page;$params['sort']='-updateTimestamp';if($code!=='')$params['itemCode']=$code;}
+        if(in_array($shopCode,$pagedShops,true)){$params['page']=$page;$params['sort']='-updateTimestamp';if($code!=='')$params['itemCode']=$code;}
         $url='https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'.http_build_query($params);
         $ch=curl_init($url);$body='';
         curl_setopt_array($ch,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>20,CURLOPT_HTTPHEADER=>['accessKey: '.$settings['accessKey'],'Origin: https://fan-info.zombie.jp'],CURLOPT_REFERER=>'https://fan-info.zombie.jp/',CURLOPT_WRITEFUNCTION=>function($ch,$bytes)use(&$body){if(strlen($body)+strlen($bytes)>500000)return 0;$body.=$bytes;return strlen($bytes);}]);
@@ -627,27 +636,45 @@ function lw_skater_enriched(string $html,string $url): array {
     return $item;
 }
 
-// Official Sanrio Rakuten shop: API update order is not a release-date order.
-function lw_sanrio_url(string $url): string {
-    $p=lw_product($url);return $p&&$p['store']==='楽天'&&str_starts_with($p['id'],'rakuten:sanrio:')&&$p['url']===$url?$url:'';
+// Rakuten marketplace shop listings are ordered by API update time.
+function lw_market_shop(string $url): ?array {
+    $p=lw_product($url);
+    if(!$p||$p['store']!=='楽天'||$p['url']!==$url)return null;
+    foreach(LW_MARKET_SHOPS as $shop){
+        if(str_starts_with($p['id'],'rakuten:'.$shop['code'].':'))return $shop;
+    }
+    return null;
 }
-function lw_sanrio_item(array $row,array $settings): array {
+function lw_market_item_code(string $code,array $shop): bool {
+    return preg_match('/^'.preg_quote($shop['code'],'/').':[a-zA-Z0-9_-]+$/D',$code)===1;
+}
+function lw_market_item(array $row,array $settings,array $shop): array {
     $p=lw_product((string)($row['itemUrl']??''));$code=(string)($row['itemCode']??'');$name=trim(strip_tags((string)($row['itemName']??'')));
-    if(!$p||!lw_sanrio_url($p['url'])||!preg_match('/^sanrio:[a-zA-Z0-9_-]+$/D',$code)||$name==='')throw new RuntimeException('公式サンリオ店の商品一致を確認できませんでした。');
-    $images=[];foreach($row['mediumImageUrls']??[] as $r){$image=lw_image_url(is_array($r)?(string)($r['imageUrl']??''):(string)$r);if($image&&preg_match('~^https://(?:image\.rakuten\.co\.jp|shop\.r10s\.jp|tshop\.r10s\.jp)/sanrio/cabinet/~',$image))$images[]=preg_replace('/([?&])_ex=[^&]+/','$1_ex=1200x1200',$image);}
-    $checked=gmdate('c');$item=['source'=>'サンリオ公式 楽天市場店','url'=>$p['url'],'title'=>$name,'date'=>'','thumbnail'=>$images[0]??'','products'=>[$p],'productIds'=>[$p['id']],'needsReview'=>false,'catalogUpdate'=>true,
-      'retailerStatus'=>'サンリオ公式 楽天市場店のAPI掲載商品です。更新順で取得しています。新発売・発売日・現在の在庫は未確認です。',
+    if(!$p||lw_market_shop($p['url'])!==$shop||!lw_market_item_code($code,$shop)||$name==='')throw new RuntimeException('公式楽天店の商品一致を確認できませんでした。');
+    $images=[];
+    foreach($row['mediumImageUrls']??[] as $r){
+        $image=lw_image_url(is_array($r)?(string)($r['imageUrl']??''):(string)$r);
+        if($image&&str_starts_with(parse_url($image,PHP_URL_PATH)??'','/'.$shop['code'].'/cabinet/'))$images[]=preg_replace('/([?&])_ex=[^&]+/','$1_ex=1200x1200',$image);
+    }
+    $checked=gmdate('c');$item=['source'=>$shop['name'],'url'=>$p['url'],'title'=>$name,'date'=>'','thumbnail'=>$images[0]??'','products'=>[$p],'productIds'=>[$p['id']],'needsReview'=>false,'catalogUpdate'=>true,
+      'retailerStatus'=>$shop['name'].'のAPI掲載商品です。更新順で取得しています。新発売・発売日・現在の在庫は未確認です。',
       'productInfo'=>['title'=>$name,'url'=>$p['url'],'productId'=>$p['id'],'itemCode'=>$code,'jan'=>'','description'=>mb_substr(trim(html_entity_decode(strip_tags(str_ireplace(['<br>','<br/>','<br />'],"\n",(string)($row['itemCaption']??''))),ENT_QUOTES|ENT_HTML5,'UTF-8')),0,2500),'specs'=>[],'contents'=>[],'images'=>array_values(array_unique($images)),'checkedAt'=>$checked]];
     if(isset($row['itemPrice'])&&is_numeric($row['itemPrice'])&&(int)$row['itemPrice']>=0)$item['priceAtFetch']=(int)$row['itemPrice'];
     try{$item['matchedAffiliate']=lw_affiliate_result(['items'=>[$row]],$code,$settings['affiliateId']);}catch(Throwable $e){}
     return $item;
 }
-function lw_sanrio_data(array $data,array $settings,int $page,string $expectedUrl='',string $expectedCode=''): array {
+function lw_market_data(array $data,array $settings,array $shop,int $page,string $expectedUrl='',string $expectedCode=''): array {
     $data=lw_rakuten_search_data($data);if(!isset($data['items'])||!is_array($data['items']))throw new RuntimeException('公式楽天店のAPI応答を確認できませんでした。');$items=[];
-    foreach($data['items']??[] as $row){$item=lw_sanrio_item($row,$settings);if($expectedUrl!==''&&($item['url']!==$expectedUrl||($expectedCode!==''&&$item['productInfo']['itemCode']!==$expectedCode)))throw new RuntimeException('指定した公式サンリオ商品と一致しません。');$items[$item['url']]=$item;}
-    if($expectedUrl!==''){if(count($items)!==1)throw new RuntimeException('公式サンリオの商品情報を確認できませんでした。');return ['item'=>array_values($items)[0]];}
+    $terms=$shop['keyword']===''?[]:explode(' ',$shop['keyword']);
+    foreach($data['items'] as $row){
+        $item=lw_market_item($row,$settings,$shop);
+        if($expectedUrl!==''&&($item['url']!==$expectedUrl||($expectedCode!==''&&$item['productInfo']['itemCode']!==$expectedCode)))throw new RuntimeException('指定した公式楽天店の商品と一致しません。');
+        if($expectedUrl===''&&$terms&&!array_filter($terms,static fn(string $term):bool=>str_contains($item['title'],$term)))continue;
+        $items[$item['url']]=$item;
+    }
+    if($expectedUrl!==''){if(count($items)!==1)throw new RuntimeException('公式楽天店の商品情報を確認できませんでした。');return ['item'=>array_values($items)[0]];}
     $pages=filter_var($data['pageCount']??0,FILTER_VALIDATE_INT);
-    return ['items'=>array_values($items),'nextPage'=>$items&&$pages!==false&&$page<min(20,$pages)?$page+1:null,'page'=>$page,'order'=>'API更新順（発売順ではありません）'];
+    return ['items'=>array_values($items),'nextPage'=>$data['items']&&$pages!==false&&$page<min(20,$pages)?$page+1:null,'page'=>$page,'order'=>'API更新順（発売順ではありません）'];
 }
 
 const LW_SANRIO_HOUSE_LIST='https://brandavenue.rakuten.co.jp/ba/shop-sanriohouse/?sort=1&inventory_flg=0';
@@ -1434,19 +1461,33 @@ try {
     if ($action==='list') {
         $page=$cron?1:filter_var($_GET['page']??1,FILTER_VALIDATE_INT);
         if($page===false||$page<1||$page>20)lw_out(['ok'=>false,'error'=>'ページ番号が不正です。'],400);
-        $source=(string)($_GET['source']??'lovely');if(!in_array($source,array_merge(['lovely','hatakeyama','gourmandise','skater','sanrio','fashion','sanrio-house'],array_keys(array_filter(lw_official_sources(),static fn(array $config):bool=>isset($config['list'])))),true))lw_out(['ok'=>false,'error'=>'情報元が不正です。'],400);
+        $source=(string)($_GET['source']??'lovely');if(!in_array($source,array_merge(['lovely','hatakeyama','gourmandise','skater','fashion','sanrio-house',...array_keys(LW_MARKET_SHOPS)],array_keys(array_filter(lw_official_sources(),static fn(array $config):bool=>isset($config['list'])))),true))lw_out(['ok'=>false,'error'=>'情報元が不正です。'],400);
         if($source==='sanrio-house'&&$page!==1)lw_out(['ok'=>false,'error'=>'ページ番号が不正です。'],400);
         if($source!=='bandai_toys'&&isset(lw_official_sources()[$source])&&$page!==1)lw_out(['ok'=>false,'error'=>'ページ番号が不正です。'],400);
-        $url=$source==='sanrio-house'?LW_SANRIO_HOUSE_LIST:(lw_official_sources()[$source]['list']??($source==='fashion'?'https://www.rakuten.co.jp/?fashion-page='.$page:($source==='sanrio'?'https://www.rakuten.co.jp/sanrio/?page='.$page:($source==='skater'?lw_skater_page_url($page):($source==='gourmandise'?lw_gour_page_url($page):($source==='hatakeyama'?lw_hat_page_url($page):lw_page_url($page)))))));
+        $marketCode=LW_MARKET_SHOPS[$source]['code']??null;
+        $url=$marketCode!==null?'https://www.rakuten.co.jp/'.$marketCode.'/?page='.$page:match($source){
+            'sanrio-house'=>LW_SANRIO_HOUSE_LIST,
+            'fashion'=>'https://www.rakuten.co.jp/?fashion-page='.$page,
+            'skater'=>lw_skater_page_url($page),
+            'gourmandise'=>lw_gour_page_url($page),
+            'hatakeyama'=>lw_hat_page_url($page),
+            default=>lw_official_sources()[$source]['list']??lw_page_url($page),
+        };
     }
-    elseif ($action==='detail'||$action==='image'||$action==='affiliate') {$url=(($_GET['source']??'')==='fashion'?lw_fashion_url((string)($_GET['url']??'')):'')?:lw_sanrio_url((string)($_GET['url']??''))?:lw_article_url((string)($_GET['url']??''));if(!$url)lw_out(['ok'=>false,'error'=>'記事URLが不正です。'],400);}
+    elseif(in_array($action,['detail','image','affiliate'],true)){
+        $requestedUrl=(string)($_GET['url']??'');
+        $url=(($_GET['source']??'')==='fashion'?lw_fashion_url($requestedUrl):'')
+            ?:(lw_market_shop($requestedUrl)?$requestedUrl:lw_article_url($requestedUrl));
+        if(!$url)lw_out(['ok'=>false,'error'=>'記事URLが不正です。'],400);
+    }
     else lw_out(['ok'=>false,'error'=>'Unknown action'],400);
     $fashion=($_GET['source']??'')==='fashion'&&!lw_brandavenue_url($url);
     if($action==='list'&&$source==='bandai_toys'&&$page>1)$url.='?p='.$page.'&sort_key=&sort=&q=';
-    $sanrio=$fashion||($action==='list'&&$source==='sanrio')||lw_sanrio_url($url)!=='';
-    $sanrioSettings=$sanrio?lw_settings():[];$sanrioCode=$sanrio&&$action!=='list'?(string)($_GET['code']??''):'';
-    if($sanrio&&!$sanrioSettings)throw new RuntimeException('サンリオ公式店の取得には「使い方・API設定」で楽天API設定を保存してください。既存の下書きは保持しています。');
-    if($sanrio&&$action!=='list'&&!preg_match($fashion?'/^[a-zA-Z0-9_-]+:[a-zA-Z0-9_-]+$/D':'/^sanrio:[a-zA-Z0-9_-]+$/D',$sanrioCode))lw_out(['ok'=>false,'error'=>'公式店の商品コードを確認できません。新着一覧から選び直してください。'],400);
+    $marketShop=$action==='list'?(LW_MARKET_SHOPS[$source]??null):lw_market_shop($url);
+    $useRakutenApi=$fashion||$marketShop!==null;
+    $rakutenSettings=$useRakutenApi?lw_settings():[];$rakutenCode=$useRakutenApi&&$action!=='list'?(string)($_GET['code']??''):'';
+    if($useRakutenApi&&!$rakutenSettings)throw new RuntimeException('楽天の商品の取得には「使い方・API設定」で楽天API設定を保存してください。既存の下書きは保持しています。');
+    if($useRakutenApi&&$action!=='list'&&!($fashion?preg_match('/^[a-zA-Z0-9_-]+:[a-zA-Z0-9_-]+$/D',$rakutenCode):lw_market_item_code($rakutenCode,$marketShop)))lw_out(['ok'=>false,'error'=>'公式店の商品コードを確認できません。新着一覧から選び直してください。'],400);
     // Shared public discovery cache lives outside the web directory. At most one fetch per URL per 15 minutes.
     $cacheRevision=(lw_skater_article_url($url)||lw_gour_article_url($url))?'3439-api-product-url':(lw_skater_list_url($url)?'3430-utf8-titles':(lw_gour_list_url($url)?'3422-thumbnails':'3420-manufacturer'));
     if(lw_hat_list_url($url)||lw_hat_article_url($url))$cacheRevision='3553-hat-image-filenames';
@@ -1455,7 +1496,7 @@ try {
     if(lw_official_source($url)==='epoch')$cacheRevision='retailer-epoch-sanrio-1';
     if($url===LW_SANRIO_HOUSE_LIST)$cacheRevision='sanrio-house-photo-host';
     if(lw_official_source($url)==='sunart')$cacheRevision='sunart-public-photos-1';
-    $cache=sys_get_temp_dir().'/sph-lw-'.hash('sha256',__DIR__.'|'.$cacheRevision.'|'.$url.'|'.$sanrioCode.'|'.($sanrio?hash('sha256',json_encode($sanrioSettings)):'').'|'.(lw_gour_article_url($url)||lw_skater_article_url($url)?hash('sha256',json_encode(lw_settings())):'')).'.json';
+    $cache=sys_get_temp_dir().'/sph-lw-'.hash('sha256',__DIR__.'|'.$cacheRevision.'|'.$url.'|'.$rakutenCode.'|'.($useRakutenApi?hash('sha256',json_encode($rakutenSettings)):'').'|'.(lw_gour_article_url($url)||lw_skater_article_url($url)?hash('sha256',json_encode(lw_settings())):'')).'.json';
     $lock=fopen($cache.'.lock','c');if(!$lock || !flock($lock,LOCK_EX))throw new RuntimeException('キャッシュを準備できませんでした。');
     $force=$action==='detail' && ($_GET['refresh']??'')==='1';
     if($force && is_file($cache) && filemtime($cache)>time()-5){flock($lock,LOCK_UN);fclose($lock);lw_out(['ok'=>false,'error'=>'直前に照合しました。5秒ほど待ってから再照合してください。'],429);}
@@ -1466,9 +1507,11 @@ try {
         if($url===LW_SANRIO_HOUSE_LIST){
             $result=['ok'=>true,'fetchedAt'=>gmdate('c'),'trackingVersion'=>2,'items'=>lw_sanrio_house_list(lw_fetch($url))];
         }elseif($fashion){
-            $result=array_merge(['ok'=>true,'fetchedAt'=>gmdate('c'),'source'=>'楽天ファッション'],lw_fashion_data(lw_gour_search($action==='list'?'サンリオ Rakuten Fashion':'',$sanrioSettings,'fashion',$action==='list'?$page:1,$sanrioCode),$sanrioSettings,$action==='list'?$page:1,$action==='list'?'':$url,$sanrioCode));
-        }elseif($sanrio){
-            $result=array_merge(['ok'=>true,'fetchedAt'=>gmdate('c'),'source'=>'サンリオ公式 楽天市場店'],lw_sanrio_data(lw_gour_search('',$sanrioSettings,'sanrio',$action==='list'?$page:1,$sanrioCode),$sanrioSettings,$action==='list'?$page:1,$action==='list'?'':$url,$sanrioCode));
+            $result=array_merge(['ok'=>true,'fetchedAt'=>gmdate('c'),'source'=>'楽天ファッション'],lw_fashion_data(lw_gour_search($action==='list'?'サンリオ Rakuten Fashion':'',$rakutenSettings,'fashion',$action==='list'?$page:1,$rakutenCode),$rakutenSettings,$action==='list'?$page:1,$action==='list'?'':$url,$rakutenCode));
+        }elseif($marketShop){
+            $marketPage=$action==='list'?$page:1;
+            $data=lw_gour_search($action==='list'?$marketShop['keyword']:'',$rakutenSettings,$marketShop['code'],$marketPage,$rakutenCode);
+            $result=array_merge(['ok'=>true,'fetchedAt'=>gmdate('c'),'source'=>$marketShop['name']],lw_market_data($data,$rakutenSettings,$marketShop,$marketPage,$action==='list'?'':$url,$rakutenCode));
         }else{
         $official=lw_official_source($url);
         $officialList=null;

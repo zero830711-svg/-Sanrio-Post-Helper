@@ -137,7 +137,7 @@ jobs:
           LFTP
 
       - name: Verify new official product sources
-        if: contains(github.event.head_commit.message, '[verify-retailer-sources]') || contains(github.event.head_commit.message, '[verify-epoch-sunstar]') || contains(github.event.head_commit.message, '[verify-beverly]') || contains(github.event.head_commit.message, '[verify-gakken-bandai]') || contains(github.event.head_commit.message, '[verify-hashy]') || contains(github.event.head_commit.message, '[verify-tsfa]') || contains(github.event.head_commit.message, '[verify-nakajima]')
+        if: contains(github.event.head_commit.message, '[verify-retailer-sources]') || contains(github.event.head_commit.message, '[verify-epoch-sunstar]') || contains(github.event.head_commit.message, '[verify-beverly]') || contains(github.event.head_commit.message, '[verify-gakken-bandai]') || contains(github.event.head_commit.message, '[verify-hashy]') || contains(github.event.head_commit.message, '[verify-tsfa]') || contains(github.event.head_commit.message, '[verify-nakajima]') || contains(github.event.head_commit.message, '[verify-thankyou-shop]')
         shell: bash
         run: |
           set -euo pipefail
@@ -153,6 +153,10 @@ jobs:
           get config.php -o "$verify_tmp/config.php"
           bye
           LFTP
+          if [[ "${{ contains(github.event.head_commit.message, '[verify-thankyou-shop]') }}" == "true" ]]; then
+            php scripts/verify-sanrio-shop.php "$verify_tmp/config.php" thankyou-shop
+            exit 0
+          fi
           php -r '
           $config=require $argv[1];
           $base="https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/lovely-watch.php";

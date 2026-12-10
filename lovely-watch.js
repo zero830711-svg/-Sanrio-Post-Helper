@@ -266,7 +266,8 @@ const lovelyWatch = (()=>{
     const button=el('lovelyMore');if(button){const hasMore=Object.keys(selectedPages()).length>0;button.hidden=!loaded;button.disabled=activeBusy||!hasMore;button.textContent=activeBusy?'読み込み中…':!hasMore?'すべて表示しました':autoLoadFailed?'もう一度読み込む':'もっと見る';}
   }
   const manufacturerSources={takara:'タカラトミー',smallplanet:'スモール・プラネット',rement:'リーメント',shobido:'粧美堂',epoch:'エポック社',sunstar:'サンスター文具',kawada:'カワダ',beverly:'ビバリー',tsfa:'ティーズファクトリー',hashy:'ハシートップイン',gakken:'学研ステイフル',bandai_toys:'バンダイ（玩具・コスメ）',kcompany:'ケイカンパニー',ftoys:'エフトイズ',aiplanning:'アイプランニング',eyeup:'アイアップ（パルデパ）',sunart:'サンアート'};
-  const sourceNames={lovely:'ブログ',hatakeyama:'畑山商事',gourmandise:'グルマンディーズ',skater:'スケーター',nakajima:'ナカジママーケット',takarajima:'宝島チャンネル',...manufacturerSources,sanrio:'サンリオ公式 楽天市場店',fashion:'楽天ファッション',news:'公式ニュース',overseas:'海外公式'};
+  const sourceNames={lovely:'ブログ',hatakeyama:'畑山商事',gourmandise:'グルマンディーズ',skater:'スケーター',nakajima:'ナカジママーケット',takarajima:'宝島チャンネル',...manufacturerSources,sanrio:'サンリオ公式 楽天市場店','thankyou-shop':'サンキューマート公式 楽天市場店',fashion:'楽天ファッション',news:'公式ニュース',overseas:'海外公式'};
+  const marketSources=['sanrio','thankyou-shop'];
   const retiredSources=['smallplanet','kawada'];
   const discoverySources=Object.keys(sourceNames).filter(key=>!['fashion','news','overseas',...retiredSources].includes(key));
   const sourceOf=item=>item?.domesticNews?'news':item?.overseas?'overseas':Object.keys(sourceNames).find(key=>sourceNames[key]===item?.source)||'lovely';
@@ -279,7 +280,7 @@ const lovelyWatch = (()=>{
   }
   async function loadSources(pages,replace){
     const errors=[],partial=[],warnings=[],observedAt=discoveryBatchAt||new Date().toISOString();
-    await Promise.all(Object.entries(pages).map(async([source,page])=>{
+    const loadSource=async([source,page])=>{
       try{
         const data=await request('list','',null,page,source);warnings.push(...(data.warnings||[]));const items=(data.items||[]).filter(item=>!retiredSources.includes(sourceOf(item)));domesticCandidates.ingest(items);const merged=new Map((replace&&!data.partial?rows.filter(item=>sourceOf(item)!==source):rows).map(item=>[item.url,item]));
         const saved=state();saved.firstSeen=saved.firstSeen||{};
@@ -295,7 +296,17 @@ const lovelyWatch = (()=>{
         rows=[...merged.values()];if(data.partial){nextPages[source]=page;partial.push(sourceName(source));}else if(data.nextPage)nextPages[source]=data.nextPage;else delete nextPages[source];
         loaded=true;
       }catch(e){nextPages[source]=page;errors.push(sourceName(source)+'：'+e.message);}
-    }));
+    };
+    const entries=Object.entries(pages);
+    const marketEntries=entries.filter(([source])=>marketSources.includes(source));
+    async function loadMarketSources(){
+      for(const [index,entry] of marketEntries.entries()){
+        // The two marketplace shops share the same Rakuten API rate limit.
+        if(index>0)await new Promise(resolve=>setTimeout(resolve,1100));
+        await loadSource(entry);
+      }
+    }
+    await Promise.all([loadMarketSources(),...entries.filter(([source])=>!marketSources.includes(source)).map(loadSource)]);
     if(loaded)render();
     const status=el('lovelyStatus');status.textContent='ブログ・メーカー・出版社・楽天の候補を確認しました。公式楽天店はAPI更新順で、新発売順ではありません。'+(warnings.length?' '+warnings.join(' ／ '):'')+(partial.length?' '+partial.join('・')+'の一部は未取得です。「もっと見る」で再試行できます。':'')+(errors.length?' '+errors.join(' ／ '):'')+' ／ 最大15分のキャッシュ';
     return errors.length===0&&partial.length===0;
@@ -413,14 +424,14 @@ const lovelyWatch = (()=>{
     el('lovelyRelatedArticles').innerHTML=group&&group.articles.length>1?'<details><summary>同じ商品のほかの記事</summary>'+group.articles.filter(a=>a.url!==item.url).map(a=>'<p><a target="_blank" rel="noopener noreferrer" href="'+escape(a.url)+'">'+escape(a.title)+'</a></p>').join('')+'</details>':'';
     el('lovelyConfirmationText').textContent=item.overseas?'商品と写真の一致、画像の利用可否、海外の掲載地域を確認しました（紹介リンクは任意）':'商品・セット内容と写真の一致、画像の利用可否、自分の紹介リンクを確認しました';
     el('lovelySource').href=item.url;el('lovelyPhotos').value='';el('lovelyPhotoCount').textContent='';el('lovelyPhotoCount').hidden=true;el('lovelyImageRetry').hidden=true;el('lovelyConfirmed').checked=false;
-    el('lovelySource').textContent=(fromManufacturer(item)||['nakajima','takarajima'].includes(sourceOf(item)))?'公式ページを確認':item.overseas?'海外の公式ページを確認':['楽天API','サンリオ公式 楽天市場店','楽天ファッション'].includes(item.source)?'楽天の販売ページを確認':['グルマンディーズ','スケーター'].includes(item.source)?'メーカーの商品ページを確認':item.source==='畑山商事'?'メーカーの記事を確認':'元記事を確認';
+    el('lovelySource').textContent=(fromManufacturer(item)||['nakajima','takarajima'].includes(sourceOf(item)))?'公式ページを確認':item.overseas?'海外の公式ページを確認':(['楽天API','楽天ファッション'].includes(item.source)||marketSources.includes(sourceOf(item)))?'楽天の販売ページを確認':['グルマンディーズ','スケーター'].includes(item.source)?'メーカーの商品ページを確認':item.source==='畑山商事'?'メーカーの記事を確認':'元記事を確認';
     el('lovelyAmazon').value=item.ownAmazon||'';el('lovelyRakuten').value=item.origin==='product-search'?(item.ownRakuten||savedRakuten(item)||''):(savedRakuten(item)||item.ownRakuten||'');el('lovelyNote').value=item.note||'';
     const products=item.products||[];
     const officialAmazon=/^https:\/\/amzn\.asia\/d\/[a-zA-Z0-9]+$/.test(item.manufacturerAmazon||'')&&!products.some(p=>p.store==='Amazon')
       ?[{url:item.manufacturerAmazon,store:'Amazon（メーカー案内）'}]:[];
     el('lovelyProducts').innerHTML=[...products,...officialAmazon].map(p=>'<a class="small-btn link-btn" target="_blank" rel="noopener noreferrer" href="'+escape(p.url)+'">'+escape(p.store)+'の商品ページを確認</a>').join('')||'<p class="backup-note">主商品の直リンクを特定できませんでした。商品名で検索して確認してください。</p>';
     el('lovelyReview').textContent=item.needsReview?'主商品リンクは要確認です。自分で商品を特定してから進めてください。':'記事の主商品リンク候補です。販売ページで商品・セット内容を確認してください。';
-    if(['グルマンディーズ','スケーター','サンリオ公式 楽天市場店'].includes(item.source)){
+    if(['グルマンディーズ','スケーター'].includes(item.source)||marketSources.includes(sourceOf(item))){
       el('lovelyProducts').innerHTML=(item.products||[]).map(p=>'<a class="small-btn link-btn" target="_blank" rel="noopener noreferrer" href="'+escape(p.url)+'">楽天公式店の商品を確認</a>').join('');
       el('lovelyReview').textContent=item.retailerStatus||'楽天公式店の掲載状況を確認中…';
     }
@@ -584,7 +595,7 @@ const lovelyWatch = (()=>{
     const item=selected,generation=editorGeneration;imageActive.add(index);imageBusy++;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),40000);
     try{
-      const target=endpoint(!!item.overseas);target.searchParams.set('action','image');target.searchParams.set('url',item.url);target.searchParams.set('index',index);if(['サンリオ公式 楽天市場店','楽天ファッション'].includes(item.source)&&item.productInfo?.itemCode)target.searchParams.set('code',item.productInfo.itemCode);if(item.source==='楽天ファッション'&&!isFashionProductUrl(item.url))target.searchParams.set('source','fashion');
+      const target=endpoint(!!item.overseas);target.searchParams.set('action','image');target.searchParams.set('url',item.url);target.searchParams.set('index',index);if((marketSources.includes(sourceOf(item))||item.source==='楽天ファッション')&&item.productInfo?.itemCode)target.searchParams.set('code',item.productInfo.itemCode);if(item.source==='楽天ファッション'&&!isFashionProductUrl(item.url))target.searchParams.set('source','fashion');
       let blob;
       if(externalEditor?.fetchImage)blob=await externalEditor.fetchImage(index);
       else{
