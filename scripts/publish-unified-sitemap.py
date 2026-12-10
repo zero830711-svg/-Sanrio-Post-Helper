@@ -15,8 +15,11 @@ import xml.etree.ElementTree as ET
 BASE = "https://sanrio-fan.site/"
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 TAG = "{" + NS + "}"
+IMAGE_NS = "http://www.google.com/schemas/sitemap-image/1.1"
+IMAGE = "{" + IMAGE_NS + "}image"
+IMAGE_LOC = "{" + IMAGE_NS + "}loc"
 ET.register_namespace("", NS)
-ET.register_namespace("image", "http://www.google.com/schemas/sitemap-image/1.1")
+ET.register_namespace("image", IMAGE_NS)
 
 
 def fetch(url):
@@ -174,6 +177,19 @@ def build():
     for url in english_product_urls:
         root.remove(entries.pop(url))
     print(f"Excluded {len(english_product_urls)} English product section URLs")
+    duplicate_images = 0
+    for item in root:
+        images = set()
+        for image in item.findall(IMAGE):
+            location = image.findtext(IMAGE_LOC)
+            if not location or len(image) != 1 or image.attrib or image[0].attrib:
+                continue
+            if location in images:
+                item.remove(image)
+                duplicate_images += 1
+            else:
+                images.add(location)
+    print(f"Excluded {duplicate_images} duplicate image entries")
     data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     if not 0 < len(entries) <= 50000 or len(data) > 52428800:
         raise ValueError("Sitemap is outside protocol limits")
