@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-10T03:21:15+00:00",
+    "fetchedAt": "2026-12-10T19:54:04+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -220,6 +220,19 @@
             "prices": {
                 "sku-02": 3300,
                 "sku-01": 3300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SA2489/",
+            "title": "<HELLO KITTY * TABAYA United Arrows>トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/489/sa2489-01_1.jpg",
+            "price": "8,800円",
+            "preorder": false,
+            "stock": {
+                "variant-98446216": false
+            },
+            "prices": {
+                "sku-01": 8800
             }
         }
     ]

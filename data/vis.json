@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-10T03:25:46+00:00",
+    "fetchedAt": "2026-12-10T19:57:51+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP4201/",
+            "title": "【HELLO KITTY*VIS】フェイスポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/201/tp4201-02_1.jpg",
+            "price": "3,949円",
+            "preorder": false,
+            "stock": {
+                "variant-100118133": false,
+                "variant-100118134": false
+            },
+            "prices": {
+                "sku-02": 3949,
+                "sku-01": 3949
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SK7939/",
             "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティぬいぐるみチャーム",
@@ -19,15 +34,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/TA1413/",
             "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティビッグTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/413/ta1413-01_1.jpg",
-            "price": "2,963円",
+            "price": "3,457円",
             "preorder": false,
             "stock": {
-                "variant-99537215": true,
+                "variant-99537215": false,
                 "variant-99537216": true
             },
             "prices": {
-                "sku-01": 2963,
-                "sku-02": 2963
+                "sku-01": 3457,
+                "sku-02": 3457
             }
         },
         {
@@ -58,6 +73,21 @@
                 "sku-03": 4745,
                 "sku-01": 4745,
                 "sku-02": 4745
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG9154/",
+            "title": "【HELLO KITTY*VIS】ハートカットバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/154/rg9154-02_1.jpg",
+            "price": "7,118円",
+            "preorder": false,
+            "stock": {
+                "variant-97630584": false,
+                "variant-97630585": false
+            },
+            "prices": {
+                "sku-02": 7118,
+                "sku-01": 7118
             }
         }
     ]

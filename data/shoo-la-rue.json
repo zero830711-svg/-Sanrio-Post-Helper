@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-10T03:23:30+00:00",
+    "fetchedAt": "2026-12-10T19:55:58+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -14,8 +14,8 @@
                 "variant-99379890": true,
                 "variant-99379894": true,
                 "variant-99379883": false,
-                "variant-99379887": false,
                 "variant-99379891": false,
+                "variant-99379887": false,
                 "variant-99379895": false,
                 "variant-99379884": false,
                 "variant-99379888": true,
@@ -61,21 +61,6 @@
             "prices": {
                 "sku-01": 2998,
                 "sku-02": 2998
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW9127/",
-            "title": "【HELLO KITTY コラボ】ミラーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/127/sw9127-01_1.jpg",
-            "price": "1,998円",
-            "preorder": false,
-            "stock": {
-                "variant-99379599": false,
-                "variant-99379600": false
-            },
-            "prices": {
-                "sku-01": 1998,
-                "sku-02": 1998
             }
         },
         {

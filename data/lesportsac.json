@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-10T03:20:48+00:00",
+    "fetchedAt": "2026-12-10T19:53:21+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -78,23 +78,6 @@
             },
             "prices": {
                 "sku-01": 20900
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB5696/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック カットトップス 265009 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/696/tb5696-01_1.jpg",
-            "price": "17,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99896221": true,
-                "variant-99896223": true,
-                "variant-99896222": true,
-                "variant-99896224": true
-            },
-            "prices": {
-                "sku-01": 17600,
-                "sku-03": 17600
             }
         },
         {

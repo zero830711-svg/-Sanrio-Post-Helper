@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-10T03:23:36+00:00",
+    "fetchedAt": "2026-12-10T19:56:04+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SS1244/",
-            "title": "『ハローキティ& タイニーチャム』コレクション 折財布",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/244/ss1244-01_1.jpg",
-            "price": "20,900円",
-            "preorder": false,
-            "stock": {
-                "variant-99139157": true
-            },
-            "prices": {
-                "sku-01": 20900
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SS1243/",
             "title": "『ハローキティ& タイニーチャム』コレクション ラウンドマルチケース",
@@ -26,6 +13,19 @@
             },
             "prices": {
                 "sku-01": 17600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SS1244/",
+            "title": "『ハローキティ& タイニーチャム』コレクション 折財布",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/244/ss1244-01_1.jpg",
+            "price": "20,900円",
+            "preorder": false,
+            "stock": {
+                "variant-99139157": true
+            },
+            "prices": {
+                "sku-01": 20900
             }
         },
         {
