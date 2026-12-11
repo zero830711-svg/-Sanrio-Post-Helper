@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-10T19:55:43+00:00",
+    "fetchedAt": "2026-12-11T10:27:24+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -9,18 +9,18 @@
             "price": "2,970円",
             "preorder": false,
             "stock": {
-                "variant-100081510": false,
-                "variant-100081502": false,
-                "variant-100081511": false,
-                "variant-100081505": false,
-                "variant-100081512": false,
-                "variant-100081506": false,
-                "variant-100081513": false,
-                "variant-100081507": false,
-                "variant-100081514": false,
-                "variant-100081508": false,
-                "variant-100081515": false,
-                "variant-100081509": false
+                "variant-100081510": true,
+                "variant-100081502": true,
+                "variant-100081511": true,
+                "variant-100081505": true,
+                "variant-100081512": true,
+                "variant-100081506": true,
+                "variant-100081513": true,
+                "variant-100081507": true,
+                "variant-100081514": true,
+                "variant-100081508": true,
+                "variant-100081515": true,
+                "variant-100081509": true
             },
             "prices": {
                 "sku-01": 2970,
@@ -91,9 +91,9 @@
                 "variant-100018614": true,
                 "variant-100018616": true,
                 "variant-100018618": true,
-                "variant-100018619": true,
+                "variant-100018619": false,
                 "variant-100018620": true,
-                "variant-100018621": true
+                "variant-100018621": false
             },
             "prices": {
                 "sku-01": 2200,
@@ -159,7 +159,7 @@
                 "variant-100018178": true,
                 "variant-100018179": true,
                 "variant-100018180": true,
-                "variant-100018181": true
+                "variant-100018181": false
             },
             "prices": {
                 "sku-01": 1144,

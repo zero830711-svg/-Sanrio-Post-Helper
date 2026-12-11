@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-10T19:51:47+00:00",
+    "fetchedAt": "2026-12-11T10:23:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -164,7 +164,7 @@
             "price": "3,850円",
             "preorder": false,
             "stock": {
-                "variant-99947599": false
+                "variant-99947599": true
             },
             "prices": {
                 "sku-01": 3850
@@ -472,7 +472,7 @@
             "title": "クリアタンブラー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/197/rr6197-20_1.jpg",
             "price": "1,980円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-98047397": false,
                 "variant-98047401": false,
@@ -487,13 +487,9 @@
                 "variant-98047414": false,
                 "variant-98047416": false,
                 "variant-98047418": true,
-                "variant-98047419": false,
                 "variant-98047420": false,
                 "variant-98047421": true,
-                "variant-98047423": false,
-                "variant-98047425": true,
-                "variant-98047427": true,
-                "variant-98047429": true
+                "variant-98047423": false
             },
             "prices": {
                 "sku-20": 1980,
@@ -509,13 +505,9 @@
                 "sku-10": 1980,
                 "sku-09": 1980,
                 "sku-08": 1980,
-                "sku-07": 1980,
                 "sku-06": 1980,
                 "sku-05": 1980,
-                "sku-04": 1980,
-                "sku-03": 1980,
-                "sku-02": 1980,
-                "sku-01": 1980
+                "sku-04": 1980
             }
         },
         {

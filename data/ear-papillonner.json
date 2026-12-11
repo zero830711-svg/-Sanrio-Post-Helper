@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-10T19:54:10+00:00",
+    "fetchedAt": "2026-12-11T10:25:22+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -92,13 +92,13 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RR8048/",
             "title": "【HELLO KITTY(ハローキティ)×ear】レインコート《2WAY》",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/048/rr8048-01_1.jpg",
-            "price": "23,375円",
+            "price": "27,500円",
             "preorder": false,
             "stock": {
                 "variant-98148198": true
             },
             "prices": {
-                "sku-01": 23375
+                "sku-01": 27500
             }
         },
         {
@@ -120,7 +120,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RR8045/",
             "title": "【HELLO KITTY(ハローキティ)×ear】ロングウォレット/長財布",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/045/rr8045-04_1.jpg",
-            "price": "31,350円",
+            "price": "33,000円",
             "preorder": true,
             "stock": {
                 "variant-99911739": true,
@@ -129,30 +129,30 @@
                 "variant-98148138": true
             },
             "prices": {
-                "sku-04": 31350,
-                "sku-02": 31350,
-                "sku-03": 31350,
-                "sku-01": 31350
+                "sku-04": 33000,
+                "sku-02": 33000,
+                "sku-03": 33000,
+                "sku-01": 33000
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RR8123/",
             "title": "【HELLO KITTY(ハローキティ)×ear】コラボ晴雨兼用折りたたみ傘",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/123/rr8123-01_1.jpg",
-            "price": "4,950円",
+            "price": "8,250円",
             "preorder": false,
             "stock": {
                 "variant-98148400": false
             },
             "prices": {
-                "sku-01": 4950
+                "sku-01": 8250
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RR8044/",
             "title": "【HELLO KITTY(ハローキティ)×ear】フラグメントケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/044/rr8044-02_1.jpg",
-            "price": "15,675円",
+            "price": "16,500円",
             "preorder": true,
             "stock": {
                 "variant-98148113": true,
@@ -161,10 +161,10 @@
                 "variant-98148114": true
             },
             "prices": {
-                "sku-02": 15675,
-                "sku-03": 15675,
-                "sku-04": 15675,
-                "sku-01": 15675
+                "sku-02": 16500,
+                "sku-03": 16500,
+                "sku-04": 16500,
+                "sku-01": 16500
             }
         }
     ]

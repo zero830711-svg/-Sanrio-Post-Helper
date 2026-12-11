@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-10T19:53:53+00:00",
+    "fetchedAt": "2026-12-11T10:25:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -60,7 +60,7 @@
             "price": "2,779円",
             "preorder": false,
             "stock": {
-                "variant-99267765": false,
+                "variant-99267765": true,
                 "variant-99267766": true
             },
             "prices": {
@@ -76,7 +76,7 @@
             "preorder": false,
             "stock": {
                 "variant-99267943": true,
-                "variant-99267944": true,
+                "variant-99267944": false,
                 "variant-99267945": true
             },
             "prices": {
@@ -89,7 +89,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
             "title": "【ハローキティ】フラップミニショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
-            "price": "2,783円",
+            "price": "2,435円",
             "preorder": false,
             "stock": {
                 "variant-99267844": true,
@@ -97,16 +97,16 @@
                 "variant-99267846": true
             },
             "prices": {
-                "sku-01": 2783,
-                "sku-02": 2783,
-                "sku-03": 2783
+                "sku-01": 2435,
+                "sku-02": 2435,
+                "sku-03": 2435
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6914/",
             "title": "【ハローキティ】撥水キルト巾着ショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/914/su6914-01_1.jpg",
-            "price": "4,382円",
+            "price": "3,834円",
             "preorder": false,
             "stock": {
                 "variant-99267628": true,
@@ -114,9 +114,9 @@
                 "variant-99267630": true
             },
             "prices": {
-                "sku-01": 4382,
-                "sku-02": 4382,
-                "sku-03": 4382
+                "sku-01": 3834,
+                "sku-02": 3834,
+                "sku-03": 3834
             }
         },
         {

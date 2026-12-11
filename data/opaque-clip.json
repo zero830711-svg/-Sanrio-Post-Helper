@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-10T19:56:51+00:00",
+    "fetchedAt": "2026-12-11T10:29:04+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -204,15 +204,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RZ6318/",
             "title": "◆【ハローキティ】ポケッタブルアドベンチャーハット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/rz6318-01_1.jpg",
-            "price": "3,582円",
+            "price": "3,135円",
             "preorder": false,
             "stock": {
                 "variant-98418297": false,
                 "variant-98418298": false
             },
             "prices": {
-                "sku-01": 3582,
-                "sku-02": 3582
+                "sku-01": 3135,
+                "sku-02": 3135
             }
         },
         {
@@ -304,7 +304,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RZ6315/",
             "title": "◆【ハローキティ】ショート丈レインブーツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/315/rz6315-01_1.jpg",
-            "price": "4,782円",
+            "price": "4,185円",
             "preorder": false,
             "stock": {
                 "variant-98418307": false,
@@ -312,7 +312,7 @@
                 "variant-98418309": false
             },
             "prices": {
-                "sku-01": 4782
+                "sku-01": 4185
             }
         },
         {
@@ -328,27 +328,6 @@
             "prices": {
                 "sku-01": 4620,
                 "sku-02": 4620
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RH5789/",
-            "title": "◆【ハローキティ】キラふわフェイス巾着ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/789/rh5789-01_1.jpg",
-            "price": "2,092円",
-            "preorder": false,
-            "stock": {
-                "variant-97670810": false,
-                "variant-97670811": true,
-                "variant-97670812": false,
-                "variant-97670813": false,
-                "variant-97670814": false
-            },
-            "prices": {
-                "sku-01": 2092,
-                "sku-02": 2092,
-                "sku-03": 2092,
-                "sku-04": 2092,
-                "sku-05": 2092
             }
         },
         {
@@ -387,6 +366,27 @@
                 "sku-03": 3484,
                 "sku-04": 3484,
                 "sku-05": 3484
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RH5789/",
+            "title": "◆【ハローキティ】キラふわフェイス巾着ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/789/rh5789-01_1.jpg",
+            "price": "2,092円",
+            "preorder": false,
+            "stock": {
+                "variant-97670810": false,
+                "variant-97670811": true,
+                "variant-97670812": false,
+                "variant-97670813": false,
+                "variant-97670814": false
+            },
+            "prices": {
+                "sku-01": 2092,
+                "sku-02": 2092,
+                "sku-03": 2092,
+                "sku-04": 2092,
+                "sku-05": 2092
             }
         },
         {

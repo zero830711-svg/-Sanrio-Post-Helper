@@ -1,12 +1,94 @@
 {
-    "fetchedAt": "2026-12-10T19:52:22+00:00",
+    "fetchedAt": "2026-12-11T10:23:50+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7233/",
+            "title": "【wiggle wiggle|サンリオ】ともだちマフラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/233/tp7233-03_1.jpg",
+            "price": "2,970円",
+            "preorder": false,
+            "stock": {
+                "variant-100128304": false,
+                "variant-100128305": false,
+                "variant-100128306": false
+            },
+            "prices": {
+                "sku-03": 2970,
+                "sku-02": 2970,
+                "sku-01": 2970
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7232/",
+            "title": "【wiggle wiggle|サンリオ】ともだち手袋",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/232/tp7232-01_1.jpg",
+            "price": "2,090円",
+            "preorder": false,
+            "stock": {
+                "variant-100128403": false,
+                "variant-100128404": false
+            },
+            "prices": {
+                "sku-01": 2090,
+                "sku-02": 2090
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7231/",
+            "title": "【wiggle wiggle|サンリオ】アップリケトレーナー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/231/tp7231-04_1.jpg",
+            "price": "3,190円",
+            "preorder": false,
+            "stock": {
+                "variant-100128981": false,
+                "variant-100128975": false,
+                "variant-100128970": false,
+                "variant-100128982": false,
+                "variant-100128976": false,
+                "variant-100128972": false,
+                "variant-100128983": false,
+                "variant-100128978": false,
+                "variant-100128973": false,
+                "variant-100128984": false,
+                "variant-100128980": false,
+                "variant-100128974": false
+            },
+            "prices": {
+                "sku-04": 3190,
+                "sku-10": 3190,
+                "sku-07": 3190,
+                "sku-01": 3190
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7230/",
+            "title": "【wiggle wiggle|サンリオ】スカーフ付トレーナー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/230/tp7230-04_1.jpg",
+            "price": "3,520円",
+            "preorder": false,
+            "stock": {
+                "variant-100128603": false,
+                "variant-100128599": false,
+                "variant-100128594": false,
+                "variant-100128604": false,
+                "variant-100128601": false,
+                "variant-100128596": false,
+                "variant-100128605": false,
+                "variant-100128602": false,
+                "variant-100128598": false
+            },
+            "prices": {
+                "sku-04": 3520,
+                "sku-07": 3520,
+                "sku-01": 3520
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TE9681/",
             "title": "【サンリオキャラクターズ】【ムテキスウェット】ワンポイント刺しゅうスウェット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/681/te9681-13_1.jpg",
-            "price": "2,673円",
+            "price": "2,524円",
             "preorder": false,
             "stock": {
                 "variant-99768592": true,
@@ -29,9 +111,9 @@
                 "variant-99768574": true
             },
             "prices": {
-                "sku-13": 2673,
-                "sku-07": 2673,
-                "sku-01": 2673
+                "sku-13": 2524,
+                "sku-07": 2524,
+                "sku-01": 2524
             }
         },
         {
@@ -146,15 +228,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SN4939/",
             "title": "LOVEBOAT×KITTYミラー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/939/sn4939-01_1.jpg",
-            "price": "3,190円",
+            "price": "2,552円",
             "preorder": false,
             "stock": {
                 "variant-99040082": false,
                 "variant-99040083": false
             },
             "prices": {
-                "sku-01": 3190,
-                "sku-02": 3190
+                "sku-01": 2552,
+                "sku-02": 2552
             }
         },
         {
@@ -331,7 +413,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/QB7609/",
             "title": "【サンリオキャラクターズ】【毛玉バイバイ裏毛】変身パーカ&フレアスカートセット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/qb7609-01_1.jpg",
-            "price": "2,035円",
+            "price": "1,628円",
             "preorder": false,
             "stock": {
                 "variant-96329184": false,
@@ -356,10 +438,10 @@
                 "variant-96329164": false
             },
             "prices": {
-                "sku-01": 2035,
-                "sku-16": 2035,
-                "sku-11": 2035,
-                "sku-06": 2035
+                "sku-01": 1628,
+                "sku-16": 1628,
+                "sku-11": 1628,
+                "sku-06": 1628
             }
         },
         {

@@ -1,12 +1,12 @@
 {
-    "fetchedAt": "2026-12-10T19:53:15+00:00",
+    "fetchedAt": "2026-12-11T10:24:13+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RW0617/",
             "title": "【サンリオキャラクターズ】ポーチ付きエコBAG",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/617/rw0617-05_1.jpg",
-            "price": "2,791円",
+            "price": "3,490円",
             "preorder": false,
             "stock": {
                 "variant-98314991": false,
@@ -17,19 +17,19 @@
                 "variant-98315005": false
             },
             "prices": {
-                "sku-05": 2791,
-                "sku-06": 2791,
-                "sku-04": 2791,
-                "sku-03": 2791,
-                "sku-02": 2791,
-                "sku-01": 2791
+                "sku-05": 3490,
+                "sku-06": 3490,
+                "sku-04": 3490,
+                "sku-03": 3490,
+                "sku-02": 3490,
+                "sku-01": 3490
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RV8527/",
             "title": "【サンリオキャラクターズ】ヌイキーホルダー8",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/527/rv8527-01_1.jpg",
-            "price": "1,992円",
+            "price": "2,490円",
             "preorder": false,
             "stock": {
                 "variant-98328668": true,
@@ -54,26 +54,26 @@
                 "variant-98328687": true
             },
             "prices": {
-                "sku-01": 1992,
-                "sku-02": 1992,
-                "sku-03": 1992,
-                "sku-04": 1992,
-                "sku-05": 1992,
-                "sku-06": 1992,
-                "sku-07": 1992,
-                "sku-08": 1992,
-                "sku-09": 1992,
-                "sku-10": 1992,
-                "sku-11": 1992,
-                "sku-12": 1992,
-                "sku-13": 1992,
-                "sku-14": 1992,
-                "sku-15": 1992,
-                "sku-16": 1992,
-                "sku-17": 1992,
-                "sku-18": 1992,
-                "sku-19": 1992,
-                "sku-20": 1992
+                "sku-01": 2490,
+                "sku-02": 2490,
+                "sku-03": 2490,
+                "sku-04": 2490,
+                "sku-05": 2490,
+                "sku-06": 2490,
+                "sku-07": 2490,
+                "sku-08": 2490,
+                "sku-09": 2490,
+                "sku-10": 2490,
+                "sku-11": 2490,
+                "sku-12": 2490,
+                "sku-13": 2490,
+                "sku-14": 2490,
+                "sku-15": 2490,
+                "sku-16": 2490,
+                "sku-17": 2490,
+                "sku-18": 2490,
+                "sku-19": 2490,
+                "sku-20": 2490
             }
         },
         {
@@ -97,7 +97,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RW0620/",
             "title": "【サンリオキャラクターズ】ヘアバンス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/620/rw0620-07_1.jpg",
-            "price": "1,992円",
+            "price": "2,490円",
             "preorder": false,
             "stock": {
                 "variant-98315029": false,
@@ -109,20 +109,20 @@
                 "variant-98315035": true
             },
             "prices": {
-                "sku-07": 1992,
-                "sku-06": 1992,
-                "sku-05": 1992,
-                "sku-04": 1992,
-                "sku-03": 1992,
-                "sku-02": 1992,
-                "sku-01": 1992
+                "sku-07": 2490,
+                "sku-06": 2490,
+                "sku-05": 2490,
+                "sku-04": 2490,
+                "sku-03": 2490,
+                "sku-02": 2490,
+                "sku-01": 2490
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RW0619/",
             "title": "【サンリオキャラクターズ】シャカシャカキーチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/619/rw0619-07_1.jpg",
-            "price": "1,351円",
+            "price": "1,690円",
             "preorder": false,
             "stock": {
                 "variant-98315000": false,
@@ -130,24 +130,24 @@
                 "variant-98315008": false,
                 "variant-98315009": true,
                 "variant-98315010": false,
-                "variant-98315011": true,
+                "variant-98315011": false,
                 "variant-98315012": false
             },
             "prices": {
-                "sku-07": 1351,
-                "sku-06": 1351,
-                "sku-05": 1351,
-                "sku-04": 1351,
-                "sku-03": 1351,
-                "sku-02": 1351,
-                "sku-01": 1351
+                "sku-07": 1690,
+                "sku-06": 1690,
+                "sku-05": 1690,
+                "sku-04": 1690,
+                "sku-03": 1690,
+                "sku-02": 1690,
+                "sku-01": 1690
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RW0613/",
             "title": "【サンリオキャラクターズ】ビーズキーチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/rw0613-05_1.jpg",
-            "price": "1,992円",
+            "price": "2,490円",
             "preorder": false,
             "stock": {
                 "variant-98314993": false,
@@ -158,12 +158,12 @@
                 "variant-98315007": false
             },
             "prices": {
-                "sku-05": 1992,
-                "sku-06": 1992,
-                "sku-04": 1992,
-                "sku-03": 1992,
-                "sku-02": 1992,
-                "sku-01": 1992
+                "sku-05": 2490,
+                "sku-06": 2490,
+                "sku-04": 2490,
+                "sku-03": 2490,
+                "sku-02": 2490,
+                "sku-01": 2490
             }
         },
         {
@@ -187,7 +187,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RG3681/",
             "title": "【HELLO KITTY】ぬいキーホルダー7",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/681/rg3681-07_1.jpg",
-            "price": "1,742円",
+            "price": "2,490円",
             "preorder": false,
             "stock": {
                 "variant-97726342": true,
@@ -212,26 +212,26 @@
                 "variant-97726367": false
             },
             "prices": {
-                "sku-07": 1742,
-                "sku-01": 1742,
-                "sku-02": 1742,
-                "sku-03": 1742,
-                "sku-04": 1742,
-                "sku-05": 1742,
-                "sku-06": 1742,
-                "sku-08": 1742,
-                "sku-09": 1742,
-                "sku-10": 1742,
-                "sku-11": 1742,
-                "sku-12": 1742,
-                "sku-13": 1742,
-                "sku-14": 1742,
-                "sku-15": 1742,
-                "sku-16": 1742,
-                "sku-17": 1742,
-                "sku-18": 1742,
-                "sku-19": 1742,
-                "sku-20": 1742
+                "sku-07": 2490,
+                "sku-01": 2490,
+                "sku-02": 2490,
+                "sku-03": 2490,
+                "sku-04": 2490,
+                "sku-05": 2490,
+                "sku-06": 2490,
+                "sku-08": 2490,
+                "sku-09": 2490,
+                "sku-10": 2490,
+                "sku-11": 2490,
+                "sku-12": 2490,
+                "sku-13": 2490,
+                "sku-14": 2490,
+                "sku-15": 2490,
+                "sku-16": 2490,
+                "sku-17": 2490,
+                "sku-18": 2490,
+                "sku-19": 2490,
+                "sku-20": 2490
             }
         },
         {
@@ -253,7 +253,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/NQ3392/",
             "title": "【HELLO KITTY】トイキーホルダー3",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/392/nq3392-06_1.jpg",
-            "price": "1,236円",
+            "price": "1,742円",
             "preorder": false,
             "stock": {
                 "variant-94648131": false,
@@ -268,16 +268,16 @@
                 "variant-94648140": false
             },
             "prices": {
-                "sku-06": 1236,
-                "sku-10": 1236,
-                "sku-09": 1236,
-                "sku-08": 1236,
-                "sku-07": 1236,
-                "sku-05": 1236,
-                "sku-04": 1236,
-                "sku-03": 1236,
-                "sku-02": 1236,
-                "sku-01": 1236
+                "sku-06": 1742,
+                "sku-10": 1742,
+                "sku-09": 1742,
+                "sku-08": 1742,
+                "sku-07": 1742,
+                "sku-05": 1742,
+                "sku-04": 1742,
+                "sku-03": 1742,
+                "sku-02": 1742,
+                "sku-01": 1742
             }
         }
     ]
