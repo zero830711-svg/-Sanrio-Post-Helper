@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-11T10:26:06+00:00",
+    "fetchedAt": "2026-12-12T05:59:01+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -185,23 +185,6 @@
             "prices": {
                 "sku-01": 4950,
                 "sku-02": 4950
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR8000/",
-            "title": "【HELLO KITTY】巾着セット/658152",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/000/sr8000-01_1.jpg",
-            "price": "4,620円",
-            "preorder": false,
-            "stock": {
-                "variant-99129802": false,
-                "variant-99129803": false,
-                "variant-99129804": false
-            },
-            "prices": {
-                "sku-01": 4620,
-                "sku-03": 4620,
-                "sku-02": 4620
             }
         },
         {

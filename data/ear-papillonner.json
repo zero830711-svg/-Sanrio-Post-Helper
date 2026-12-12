@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-11T10:25:22+00:00",
+    "fetchedAt": "2026-12-12T05:58:39+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -7,9 +7,9 @@
             "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグLサイズ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/124/rr8124-01_1.jpg",
             "price": "18,700円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
-                "variant-98143581": true
+                "variant-98143581": false
             },
             "prices": {
                 "sku-01": 18700
@@ -35,7 +35,7 @@
             "price": "11,000円",
             "preorder": false,
             "stock": {
-                "variant-98148181": true
+                "variant-98148181": false
             },
             "prices": {
                 "sku-01": 11000
@@ -46,9 +46,9 @@
             "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグSサイズ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/055/rr8055-01_1.jpg",
             "price": "16,500円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
-                "variant-98143684": true
+                "variant-98143684": false
             },
             "prices": {
                 "sku-01": 16500
@@ -121,12 +121,12 @@
             "title": "【HELLO KITTY(ハローキティ)×ear】ロングウォレット/長財布",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/045/rr8045-04_1.jpg",
             "price": "33,000円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
-                "variant-99911739": true,
-                "variant-98148136": true,
-                "variant-99911738": true,
-                "variant-98148138": true
+                "variant-99911739": false,
+                "variant-98148136": false,
+                "variant-99911738": false,
+                "variant-98148138": false
             },
             "prices": {
                 "sku-04": 33000,
@@ -153,12 +153,12 @@
             "title": "【HELLO KITTY(ハローキティ)×ear】フラグメントケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/044/rr8044-02_1.jpg",
             "price": "16,500円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-98148113": true,
-                "variant-100010113": true,
-                "variant-100010115": true,
-                "variant-98148114": true
+                "variant-100010113": false,
+                "variant-100010115": false,
+                "variant-98148114": false
             },
             "prices": {
                 "sku-02": 16500,

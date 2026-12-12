@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-11T10:30:13+00:00",
+    "fetchedAt": "2026-12-12T06:01:39+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -40,19 +40,6 @@
             },
             "prices": {
                 "sku-01": 12100
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SA6687/",
-            "title": "HELLO KITTY * atmos pink Foam Print T-shirt WHITE",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/687/sa6687-01_1.jpg",
-            "price": "4,290円",
-            "preorder": false,
-            "stock": {
-                "variant-98563133": false
-            },
-            "prices": {
-                "sku-01": 4290
             }
         }
     ]

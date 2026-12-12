@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-11T10:23:50+00:00",
+    "fetchedAt": "2026-12-12T05:57:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -302,45 +302,6 @@
                 "sku-19": 2376,
                 "sku-13": 2376,
                 "sku-07": 2376
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SF0214/",
-            "title": "【サンリオキャラクターズ】【綿100%】【シャーベットT】アソートアップリケリボン付きTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/214/sf0214-01_1.jpg",
-            "price": "1,265円",
-            "preorder": false,
-            "stock": {
-                "variant-98648733": false,
-                "variant-98648727": false,
-                "variant-98648717": false,
-                "variant-98648709": false,
-                "variant-98648705": true,
-                "variant-98648701": true,
-                "variant-98648735": true,
-                "variant-98648728": true,
-                "variant-98648721": true,
-                "variant-98648711": true,
-                "variant-98648706": true,
-                "variant-98648702": true,
-                "variant-98648738": false,
-                "variant-98648730": false,
-                "variant-98648724": false,
-                "variant-98648712": false,
-                "variant-98648707": false,
-                "variant-98648703": true,
-                "variant-98648740": false,
-                "variant-98648731": false,
-                "variant-98648726": false,
-                "variant-98648714": true,
-                "variant-98648708": true,
-                "variant-98648704": true
-            },
-            "prices": {
-                "sku-01": 1265,
-                "sku-19": 1265,
-                "sku-13": 1265,
-                "sku-07": 1265
             }
         },
         {

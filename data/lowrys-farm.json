@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-11T10:24:13+00:00",
+    "fetchedAt": "2026-12-12T05:58:10+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -23,57 +23,6 @@
                 "sku-03": 3490,
                 "sku-02": 3490,
                 "sku-01": 3490
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RV8527/",
-            "title": "【サンリオキャラクターズ】ヌイキーホルダー8",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/527/rv8527-01_1.jpg",
-            "price": "2,490円",
-            "preorder": false,
-            "stock": {
-                "variant-98328668": true,
-                "variant-98328669": true,
-                "variant-98328670": false,
-                "variant-98328671": true,
-                "variant-98328672": true,
-                "variant-98328673": true,
-                "variant-98328674": false,
-                "variant-98328675": true,
-                "variant-98328676": true,
-                "variant-98328677": false,
-                "variant-98328678": true,
-                "variant-98328679": false,
-                "variant-98328680": false,
-                "variant-98328681": true,
-                "variant-98328682": false,
-                "variant-98328683": false,
-                "variant-98328684": false,
-                "variant-98328685": false,
-                "variant-98328686": true,
-                "variant-98328687": true
-            },
-            "prices": {
-                "sku-01": 2490,
-                "sku-02": 2490,
-                "sku-03": 2490,
-                "sku-04": 2490,
-                "sku-05": 2490,
-                "sku-06": 2490,
-                "sku-07": 2490,
-                "sku-08": 2490,
-                "sku-09": 2490,
-                "sku-10": 2490,
-                "sku-11": 2490,
-                "sku-12": 2490,
-                "sku-13": 2490,
-                "sku-14": 2490,
-                "sku-15": 2490,
-                "sku-16": 2490,
-                "sku-17": 2490,
-                "sku-18": 2490,
-                "sku-19": 2490,
-                "sku-20": 2490
             }
         },
         {
@@ -190,7 +139,7 @@
             "price": "2,490円",
             "preorder": false,
             "stock": {
-                "variant-97726342": true,
+                "variant-97726342": false,
                 "variant-97726344": false,
                 "variant-97726345": true,
                 "variant-97726347": true,
