@@ -60,14 +60,40 @@ test('キャラ別新着は同一商品をまとめ、予約で絞り込み、�
 
   const picker=panel.getByRole('group',{name:'キャラクター'});
   await expect(panel.getByRole('combobox',{name:'キャラを選ぶ'})).toHaveCount(0);
+  for(const width of [320,402]){
+    await page.setViewportSize({width,height:844});
+    const pickerLayout=await picker.evaluate(group=>({
+      rows:new Set([...group.children].map(button=>button.getBoundingClientRect().top)).size,
+      fits:group.scrollWidth===group.clientWidth
+    }));
+    expect(pickerLayout.rows).toBeGreaterThan(1);
+    expect(pickerLayout.fits).toBe(true);
+    const compact=await card.first().evaluate(product=>{
+      const height=selector=>product.querySelector(selector).getBoundingClientRect().height;
+      const actions=product.querySelector('.character-actions');
+      return {
+        row:height('.character-product-row'),thumb:height('.lovely-thumb'),
+        card:product.getBoundingClientRect().height,
+        actionsFit:actions.scrollWidth===actions.clientWidth
+      };
+    });
+    expect(compact.row).toBe(compact.thumb);
+    expect(compact.card-compact.thumb).toBeLessThanOrEqual(10);
+    expect(compact.actionsFit).toBe(true);
+  }
   await picker.getByRole('button',{name:'はぴだんぶい',exact:true}).click();
-  expect(await picker.evaluate(group=>group.scrollLeft)).toBeGreaterThan(0);
+  expect(await picker.evaluate(group=>group.scrollLeft)).toBe(0);
   await expect(picker.getByRole('button',{name:'はぴだんぶい',exact:true})).toHaveAttribute('aria-pressed','true');
   await picker.getByRole('button',{name:'ハローキティ',exact:true}).click();
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('1,100円');
-  await card.getByText('詳細を確認').click();
-  await expect(card.getByRole('link',{name:'サンリオ公式 楽天市場店を開く'})).toHaveAttribute('href',shop.url);
+  const shopLink=card.getByRole('link',{name:'サンリオ公式 楽天市場店を開く'});
+  await expect(shopLink).toBeHidden();
+  await card.getByRole('button',{name:'詳細を確認'}).click();
+  await expect(shopLink).toBeVisible();
+  await expect(shopLink).toHaveAttribute('href',shop.url);
+  await card.getByRole('button',{name:'詳細を閉じる'}).click();
+  await expect(shopLink).toBeHidden();
   await picker.getByRole('button',{name:'クロミ',exact:true}).click();
   await panel.getByRole('combobox',{name:'商品の種類'}).selectOption('reservation');
   await expect(card).toHaveCount(1);

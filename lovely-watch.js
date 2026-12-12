@@ -282,32 +282,23 @@ const lovelyWatch = (()=>{
     return products;
   }
   function renderCharacterPicker(){
-    const picker=el('characterPicker'),scroll=picker.scrollLeft;
+    const picker=el('characterPicker');
     const keys=productCharacters.map(({key})=>key);
     const pins=[...new Set(state().characterPins||[])].filter(key=>keys.includes(key));
     const options=['',...pins,...keys.filter(key=>!pins.includes(key))];
     picker.innerHTML=options.map(key=>'<button class="small-btn" type="button" data-character="'+escape(key)+'" aria-pressed="false">'+escape(characterName(key)||'すべて')+'</button>').join('');
-    picker.scrollLeft=scroll;
     updateCharacterPicker(pins);
   }
   function updateCharacterPicker(pins=state().characterPins||[]){
     const picker=el('characterPicker');
-    let selectedButton;
     for(const button of picker.children){
-      const active=button.dataset.character===characterKey;
-      button.setAttribute('aria-pressed',String(active));
-      if(active)selectedButton=button;
+      button.setAttribute('aria-pressed',String(button.dataset.character===characterKey));
     }
     const pin=el('characterPin'),pinned=pins.includes(characterKey);
     pin.hidden=!characterKey;
     pin.setAttribute('aria-pressed',String(pinned));
     pin.setAttribute('aria-label',pinned?characterName(characterKey)+'の固定を解除':characterName(characterKey)+'を固定');
     pin.textContent=pinned?'★':'☆';
-    if(selectedButton){
-      const bounds=picker.getBoundingClientRect(),buttonBounds=selectedButton.getBoundingClientRect();
-      if(buttonBounds.left<bounds.left)picker.scrollLeft-=bounds.left-buttonBounds.left+2;
-      else if(buttonBounds.right>bounds.right)picker.scrollLeft+=buttonBounds.right-bounds.right+2;
-    }
   }
   function renderCharacterStatus(){
     const reports=[...characterSourceResults.values()];
@@ -384,15 +375,18 @@ const lovelyWatch = (()=>{
     const byAcquisition=(a,b)=>(Number.isFinite(b.addedAt)?b.addedAt:0)-(Number.isFinite(a.addedAt)?a.addedAt:0)||compareItems(a.group.item,b.group.item,seen);
     visible.sort(el('characterSort').value==='upcoming'?(a,b)=>a.nearestDate-b.nearestDate||byAcquisition(a,b):byAcquisition);
     const dateFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'});
-    el('characterResults').innerHTML=visible.slice(0,characterLimit).map(({group,stored,facts,addedAt,changes})=>{
-      const item=group.item,url=escape(item.url),photo=group.articles.find(row=>thumbnailUrl(row.thumbnail))||item;
-      return '<article class="character-product">'+thumbnailHtml(photo)+'<div>'+
-        '<strong>'+escape(item.title)+'</strong><p class="backup-note">'+escape(facts.join(' ／ '))+'</p>'+
-        '<p class="backup-note">'+escape([item.source,Number.isFinite(addedAt)?'取得 '+dateFormat.format(addedAt):'',group.status==='used'?'紹介済み':'',...changes].filter(Boolean).join(' ／ '))+'</p>'+
-        '<details><summary>詳細を確認</summary><p class="backup-note">'+escape(item.title)+'</p><ul>'+characterLinks(group)+'</ul></details>'+
+    el('characterResults').innerHTML=visible.slice(0,characterLimit).map(({group,stored,facts,addedAt,changes},index)=>{
+      const item=group.item,url=escape(item.url),title=escape(item.title),photo=group.articles.find(row=>thumbnailUrl(row.thumbnail))||item;
+      const metadata=[item.source,Number.isFinite(addedAt)?'取得 '+dateFormat.format(addedAt):'',group.status==='used'?'紹介済み':'',...changes].filter(Boolean);
+      const detailsId='characterProductDetails-'+index;
+      return '<article class="character-product"><div class="character-product-row">'+thumbnailHtml(photo)+'<div class="character-product-main">'+
+        '<strong>'+title+'</strong><p class="character-product-meta">'+escape([...facts,...metadata].join(' ／ '))+'</p>'+
         '<div class="character-actions"><button class="small-btn primary" type="button" data-lovely-select="'+url+'">投稿準備</button>'+
         '<button class="small-btn" type="button" data-character-save="'+url+'" aria-pressed="'+Boolean(stored.length)+'">'+
-        (stored.length?'追加済み（解除）':'候補に追加')+'</button></div></div></article>';
+        (stored.length?'追加済み（解除）':'候補に追加')+'</button>'+
+        '<button class="small-btn" type="button" data-character-details aria-controls="'+detailsId+'" aria-expanded="false" aria-label="詳細を確認">詳細</button></div></div></div>'+
+        '<div class="character-product-detail" id="'+detailsId+'" hidden><p class="backup-note">'+title+'</p>'+
+        '<p class="backup-note">'+escape([...facts,...metadata].join(' ／ '))+'</p><ul>'+characterLinks(group)+'</ul></div></article>';
     }).join('')||(!busy?'<p class="backup-note">この条件の商品はありません。</p>':'');
     const more=el('characterMore');
     more.hidden=visible.length<=characterLimit&&(filter==='saved'||!Object.keys(nextPages).length);
@@ -443,6 +437,15 @@ const lovelyWatch = (()=>{
     }else more(nextPages);
   });
   el('characterResults').addEventListener('click',event=>{
+    const detailsButton=event.target.closest('[data-character-details]');
+    if(detailsButton){
+      const details=el(detailsButton.getAttribute('aria-controls'));
+      const open=details.hidden;
+      details.hidden=!open;
+      detailsButton.setAttribute('aria-expanded',String(open));
+      detailsButton.setAttribute('aria-label',open?'詳細を閉じる':'詳細を確認');
+      return;
+    }
     const prepare=event.target.closest('[data-lovely-select]');
     if(prepare){choose(prepare.dataset.lovelySelect,false,'character');return;}
     const button=event.target.closest('[data-character-save]');
