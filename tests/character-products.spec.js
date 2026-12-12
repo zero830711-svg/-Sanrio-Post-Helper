@@ -32,24 +32,33 @@ test('キャラ別新着は同一商品をまとめ、予約で絞り込み、�
   const panel=page.getByRole('tabpanel',{name:'キャラ別新着'});
   const card=panel.locator('.character-product');
   await expect(page.getByRole('tab',{name:'楽天ファッション'}).locator('xpath=following-sibling::button[1]')).toHaveText('キャラ別新着');
+  const positions=await page.getByRole('tablist',{name:'投稿候補の切り替え'}).getByRole('tab').evaluateAll(tabs=>tabs.map(tab=>{
+    const {x,y,width,height}=tab.getBoundingClientRect();
+    return {x,y,width,height};
+  }));
+  expect(positions.slice(0,3).map(position=>position.y)).toEqual(Array(3).fill(positions[0].y));
+  expect(positions.slice(3).map(position=>position.y)).toEqual(Array(3).fill(positions[3].y));
+  expect(positions[3].y).toBeGreaterThan(positions[0].y);
+  expect(positions[5].x).toBeGreaterThan(positions[4].x);
+  expect(positions.every(position=>position.height>=44)).toBe(true);
   await tab.click();
-  await expect(panel.locator('#characterStatus')).toContainText('取得した順');
+  await expect(panel.locator('#characterStatus')).toContainText('取得完了');
   await expect(card).toHaveCount(30);
   await panel.getByRole('button',{name:'もっと見る'}).click();
   await expect(card).toHaveCount(32);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
-  await panel.getByRole('button',{name:'ハローキティ',exact:true}).click();
+  await panel.getByRole('combobox',{name:'キャラを選ぶ'}).selectOption('キティ');
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('1,100円');
   await card.getByText('詳細を確認').click();
   await expect(card.getByRole('link',{name:'サンリオ公式 楽天市場店を開く'})).toHaveAttribute('href',shop.url);
-  await panel.getByRole('button',{name:'クロミ',exact:true}).click();
+  await panel.getByRole('combobox',{name:'キャラを選ぶ'}).selectOption('クロミ');
   await panel.getByRole('combobox',{name:'商品の種類'}).selectOption('reservation');
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('予約開始 2099年12月13日');
-  await card.getByRole('button',{name:'投稿候補に追加'}).click();
-  await panel.getByRole('button',{name:'キャラを固定'}).click();
+  await card.getByRole('button',{name:'候補に追加'}).click();
+  await panel.getByRole('button',{name:'クロミを固定'}).click();
   await panel.getByRole('combobox',{name:'商品の種類'}).selectOption('saved');
   await card.getByRole('button',{name:'投稿準備'}).click();
   await expect(panel.locator('#lovelyEditor')).toBeVisible();
@@ -60,9 +69,56 @@ test('キャラ別新着は同一商品をまとめ、予約で絞り込み、�
 
   await page.reload();
   await tab.click();
-  await expect(panel.locator('#characterPicker button').nth(1)).toHaveText('クロミ');
+  const pinned=panel.locator('#characterPicker').getByRole('button',{name:'クロミ'});
+  await pinned.click();
+  await expect(pinned).toHaveAttribute('aria-pressed','true');
+  await expect(panel.getByRole('combobox',{name:'キャラを選ぶ'})).toHaveValue('クロミ');
+  await expect(panel.getByRole('button',{name:'クロミの固定を解除'})).toBeVisible();
   await panel.getByRole('combobox',{name:'商品の種類'}).selectOption('saved');
   await expect(card).toHaveCount(1);
   await card.getByRole('button',{name:'追加済み（解除）'}).click();
   await expect(card).toHaveCount(0);
+});
+
+test('更新詳細を閉じて商品を見せ、未取得だけ再試行し、確認済みの日付で並べ替える',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+  const items=[
+    {title:'クロミ 日付未確認の商品',firstSeenAt:'2026-12-11T00:00:00Z',schedule:''},
+    {title:'クロミ 次回発売の商品',firstSeenAt:'2026-12-10T00:00:00Z',schedule:'発売日：2099年12月19日'},
+    {title:'クロミ まもなく予約の商品',firstSeenAt:'2026-12-09T00:00:00Z',schedule:'予約開始日：2099年12月13日'},
+    {title:'クロミ 発売月のみ確認の商品',firstSeenAt:'2026-12-08T00:00:00Z',schedule:'発売時期：2099年11月'}
+  ].map((item,index)=>({...item,source:'リーメント',url:'https://www.re-ment.co.jp/product/date-'+index,products:[]}));
+  const sources=[];
+  await page.route('**/api2580.php?**',route=>route.fulfill({json:{ok:true,items:[]}}));
+  await page.route('**/archive-media-batch.php?**',route=>route.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
+  await page.route('**/lovely-watch.php?**',route=>{
+    const source=new URL(route.request().url()).searchParams.get('source')||'lovely';
+    const partial=source==='rement'&&!sources.includes(source);
+    sources.push(source);
+    return route.fulfill({json:{ok:true,items:source==='rement'?items:[],partial,warnings:partial?['一部ページの確認が必要です。']:[]}});
+  });
+
+  await page.goto('/');
+  await page.getByRole('tab',{name:'キャラ別新着'}).click();
+  const panel=page.getByRole('tabpanel',{name:'キャラ別新着'});
+  const cards=panel.locator('.character-product');
+  const status=panel.locator('#characterStatus');
+  await expect(status).toHaveText(/^\d{2}:\d{2}更新 · 一部未取得$/);
+  await expect(panel.getByText('一部ページの確認が必要です。')).toBeHidden();
+  await expect(cards.first()).toContainText('発売・価格未確認');
+  await expect(cards.first().locator('strong')).toHaveCSS('-webkit-line-clamp','2');
+  await status.click();
+  await expect(panel.getByText('一部ページの確認が必要です。')).toBeVisible();
+  const before=sources.length;
+  await panel.getByRole('button',{name:'未取得の情報元を再試行'}).click();
+  await expect(status).toContainText('取得完了');
+  expect(sources.slice(before)).toEqual(['rement']);
+  await expect(panel.getByRole('button',{name:'未取得の情報元を再試行'})).toBeHidden();
+  await status.click();
+
+  const order=panel.getByRole('combobox',{name:'並び順'});
+  await order.selectOption('upcoming');
+  await expect(cards.locator('strong')).toHaveText([items[2].title,items[1].title,items[0].title,items[3].title]);
+  await order.selectOption('recent');
+  await expect(cards.locator('strong')).toHaveText(items.map(item=>item.title));
 });
