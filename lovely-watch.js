@@ -336,6 +336,15 @@ yoshikitty|ヨシキティ
     return {key:name,name,aliases,terms:[name,...aliases].map(normalizeCharacterText)};
   });
   const productCharacters=[...standardProductCharacters,...extraProductCharacters];
+  const excludedCharacterKeys=new Set(['ミュークルドリーミー','おさるのもんきち','yoshikitty']);
+  const primaryCharacterKeys=new Set([
+    'クロミ','チャーミーキティ','キティ','マイメロ','シナモン','プリン','ポチャッコ',
+    'けろけろけろっぴ','タキシードサム','シュガーバニーズ','バッドばつ丸',
+    'リトルツインスターズ','ハンギョドン','こぎみゅん','あひるのペックル','はぴだんぶい','がおぱわるぅ',
+  ]);
+  const pickerCharacters=productCharacters.filter(({key})=>!excludedCharacterKeys.has(key));
+  const primaryPickerCharacters=pickerCharacters.filter(({key})=>primaryCharacterKeys.has(key));
+  let pickerRows,extraPickerCharacters=[],primaryPickerSignature,extraPickerSignature;
   const productCharacterByKey=new Map(productCharacters.map(character=>[character.key,character]));
   const characterChanges=new Map(),characterSourceResults=new Map(),characterAutoBatches=new Map(),characterShopResults=new Map();
   const characterTimeFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -428,16 +437,30 @@ yoshikitty|ヨシキティ
   }
   function renderExtraCharacterPicker(){
     const query=normalizeCharacterText(el('characterSearch').value);
-    const definitions=query?productCharacters:extraProductCharacters;
-    const matches=definitions.filter(def=>!query||[def.key,characterName(def.key),...(def.aliases||[])].some(value=>normalizeCharacterText(value).includes(query)));
+    const matches=extraPickerCharacters.filter(def=>!query||[def.key,characterName(def.key),...(def.aliases||[])].some(value=>normalizeCharacterText(value).includes(query)));
+    const signature=JSON.stringify(matches.map(({key})=>key));
+    if(signature===extraPickerSignature)return;
+    extraPickerSignature=signature;
     el('characterExtraPicker').innerHTML=matches.map(def=>characterButton(def.key)).join('')||'<p class="backup-note">一致するキャラはありません。</p>';
   }
   function renderCharacterPicker(){
-    const pins=[...new Set(state().characterPins||[])].filter(key=>productCharacterByKey.has(key));
-    const extraSelected=productCharacterByKey.get(characterKey)?.terms?characterKey:'';
-    const options=[...new Set(['',...pins,...(extraSelected?[extraSelected]:[]),...standardProductCharacters.map(({key})=>key)])];
-    el('characterPicker').innerHTML=options.map(characterButton).join('');
-    el('characterMoreLabel').textContent='ほかのキャラ（'+extraProductCharacters.length+'）';
+    if(pickerRows!==rows){
+      pickerRows=rows;
+      const available=new Set(rows.filter(item=>!item.overseas&&item.source!=='楽天ファッション').flatMap(characterMatches));
+      extraPickerCharacters=pickerCharacters.filter(({key})=>!primaryCharacterKeys.has(key)&&available.has(key));
+      const more=el('characterMorePicker');
+      more.hidden=!extraPickerCharacters.length;
+      if(more.hidden)more.open=false;
+      el('characterMoreLabel').textContent='ほかのキャラ（'+extraPickerCharacters.length+'）';
+    }
+    const pins=(state().characterPins||[]).filter(key=>productCharacterByKey.has(key)&&!excludedCharacterKeys.has(key));
+    const extraSelected=characterKey&&!primaryCharacterKeys.has(characterKey)?[characterKey]:[];
+    const options=[...new Set(['',...pins,...extraSelected,...primaryPickerCharacters.map(({key})=>key)])];
+    const signature=JSON.stringify(options);
+    if(signature!==primaryPickerSignature){
+      primaryPickerSignature=signature;
+      el('characterPicker').innerHTML=options.map(characterButton).join('');
+    }
     renderExtraCharacterPicker();
     updateCharacterPicker(pins);
   }
@@ -568,6 +591,7 @@ yoshikitty|ヨシキティ
   }
   function renderCharacterProducts(){
     if(el('characterPanel').hidden)return;
+    renderCharacterPicker();
     const saved=state(),candidates=saved.characterCandidates||{},seen=saved.firstSeen||{},filter=el('characterEvent').value;
     const today=domesticCandidates.today();
     renderCharacterStatus();
@@ -871,7 +895,6 @@ yoshikitty|ヨシキティ
   }
   function setSection(mode){
     if(mode!=='new'&&mode!=='character')return;
-    if(mode==='character')renderCharacterPicker();
     render();pagingControls();
     if(!loaded)refresh();
     else if(mode==='character')fillCharacterResults();

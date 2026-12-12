@@ -321,7 +321,12 @@ test('ほかのキャラを別名で検索し、商品を絞り込んで固定�
     {title:'ヨシキティ ミニポーチ',url:'https://www.re-ment.co.jp/product/yoshikitty/'},
     {title:'ハローキティ ポーチ',url:'https://www.re-ment.co.jp/product/kitty/'}
   ].map(item=>({...item,source:'リーメント',products:[]}));
-  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+  await page.addInitScript(()=>{
+    localStorage.setItem('sanrioCloudSyncKey','test-key');
+    if(!localStorage.getItem('sphLovelyDiscoveryV1'))localStorage.setItem('sphLovelyDiscoveryV1',JSON.stringify({
+      characterPins:['ミュークルドリーミー','おさるのもんきち','yoshikitty']
+    }));
+  });
   await page.route('**/api2580.php?**',route=>route.fulfill({json:{ok:true,items:[]}}));
   await page.route('**/archive-media-batch.php?**',route=>route.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
   await page.route('**/lovely-watch.php?**',route=>{
@@ -331,12 +336,17 @@ test('ほかのキャラを別名で検索し、商品を絞り込んで固定�
   await page.goto('/');
   await page.getByRole('tab',{name:'キャラ別新着'}).click();
   const panel=page.getByRole('tabpanel',{name:'キャラ別新着'});
-  const more=panel.getByText('ほかのキャラ（65）');
+  const more=panel.getByText('ほかのキャラ（1）');
   const extra=panel.getByRole('group',{name:'ほかのキャラ'});
   const main=panel.getByRole('group',{name:'キャラクター'});
   await expect(extra).toBeHidden();
   await more.click();
-  await expect(extra.getByRole('button')).toHaveCount(65);
+  await expect(extra.getByRole('button')).toHaveText(['ウサハナ']);
+  for(const name of ['ミュークルドリーミー','おさるのもんきち','yoshikitty','ハミングミント']){
+    await expect(panel.getByRole('button',{name,exact:true})).toHaveCount(0);
+  }
+  await panel.getByRole('searchbox',{name:'キャラ名で検索'}).fill('ヨシキティ');
+  await expect(extra.getByText('一致するキャラはありません。')).toBeVisible();
   await panel.getByRole('searchbox',{name:'キャラ名で検索'}).fill('うさはな');
   await expect(extra.getByRole('button')).toHaveCount(1);
   await extra.getByRole('button',{name:'ウサハナ'}).click();
@@ -377,7 +387,7 @@ test('新着にないがおぱわるぅを楽天公式店で直接検索し、�
   await page.getByRole('tab',{name:'キャラ別新着'}).click();
   const panel=page.getByRole('tabpanel',{name:'キャラ別新着'});
   await expect(panel.locator('#characterStatus')).toContainText('取得完了');
-  await panel.getByText('ほかのキャラ（65）').click();
+  await expect(panel.getByText('ほかのキャラ（0）')).toBeHidden();
   await panel.getByRole('button',{name:'がおぱわるぅ',exact:true}).click();
   await expect(panel.locator('#characterShopStatus')).toHaveText('楽天公式店で1件取得');
   await expect(panel.locator('.character-product strong')).toHaveText([item.title]);
