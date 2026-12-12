@@ -207,9 +207,12 @@ test('件数が少ないキャラは取得済みの続きと明記されたラ�
 
 test('キャラ別の商品7点をまとめ、写真を合成して投稿後に一括で記録できる',async({page})=>{
   const names=['バニティポーチ','折り畳みミラー','アクリルキーホルダー','ぬいぐるみヘアゴム','洗濯ネット2P','窓付きポーチ','折りたたみ傘ポーチ'];
+  const affiliate='https://hb.afl.rakuten.co.jp/hgc/example-link/?pc=exact-product';
+  const summaryLink='https://a.r10.to/hDemoLink?x=A%2Fb';
   const items=names.map((name,index)=>({
     title:'シュガーバニーズ '+name+' サンキューマート公式',source:'サンキューマート公式 楽天市場店',
     url:'https://item.rakuten.co.jp/thank-you-mart/batch-'+index+'/',products:[],
+    ...(index===0?{matchedAffiliate:{itemCode:'thank-you-mart:batch-0',url:affiliate}}:{}),
     productInfo:{itemCode:'thank-you-mart:batch-'+index,images:['https://image.rakuten.co.jp/thank-you-mart/cabinet/item-'+index+'.png'],imageProofs:['proof-'+index]}
   }));
   const photo=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwnwAFBQIAWkX8WQAAAABJRU5ErkJggg==','base64');
@@ -217,6 +220,8 @@ test('キャラ別の商品7点をまとめ、写真を合成して投稿後に�
   await page.addInitScript(()=>{
     localStorage.setItem('sanrioCloudSyncKey','test-key');
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedBatchText=text;}}});
+    Object.defineProperty(navigator,'canShare',{value:()=>true});
+    Object.defineProperty(navigator,'share',{value:async data=>{window.batchChatGPTShare={text:data.text,files:data.files?.length||0};}});
   });
   await page.route('**/api2580.php?**',route=>route.fulfill({json:{ok:true,items:[]}}));
   await page.route('**/archive-media-batch.php?**',route=>route.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
@@ -281,6 +286,24 @@ test('キャラ別の商品7点をまとめ、写真を合成して投稿後に�
   expect(images).toHaveLength(7);
   expect(directDownloads.map(url=>url.split('/').at(-1)).sort()).toEqual(['item-0.png','item-1.png']);
   expect(new Set(images)).toEqual(new Set(items.map(item=>item.productInfo.itemCode)));
+  await editor.getByText('紹介リンクを確認・追加').click();
+  const common=editor.getByRole('textbox',{name:'まとめ用の紹介リンク'});
+  await expect(editor.getByRole('textbox',{name:items[0].title,exact:true})).toHaveValue(affiliate);
+  await common.fill('https://item.rakuten.co.jp/thank-you-mart/not-an-affiliate/');
+  await editor.getByRole('button',{name:'ChatGPTへ送る'}).click();
+  await expect(common).toHaveAttribute('aria-invalid','true');
+  expect(await page.evaluate(()=>window.batchChatGPTShare)).toBeUndefined();
+  await common.fill(summaryLink);
+  await editor.getByRole('button',{name:'依頼文をコピー'}).click();
+  await expect.poll(()=>page.evaluate(()=>window.copiedBatchText)).toContain(summaryLink);
+  await editor.getByRole('button',{name:'ChatGPTへ送る'}).click();
+  const shared=await page.evaluate(()=>window.batchChatGPTShare);
+  expect(shared.files).toBe(2);
+  expect(shared.text).toContain('出力は投稿文のテキストだけ');
+  expect(shared.text).toContain('まとめ用紹介リンク：\n'+summaryLink);
+  expect(shared.text).toContain('紹介URL：'+affiliate);
+  expect(shared.text).toContain('#pr');
+  await expect(editor.getByRole('button',{name:'X投稿後にまとめて投稿済み'})).toBeDisabled();
   await editor.getByRole('button',{name:'本文をコピー'}).click();
   await expect.poll(()=>page.evaluate(()=>window.copiedBatchText)).toContain('折りたたみ傘ポーチ');
   await editor.getByRole('button',{name:'X投稿後にまとめて投稿済み'}).click();

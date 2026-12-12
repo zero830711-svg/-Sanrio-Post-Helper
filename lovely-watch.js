@@ -391,6 +391,20 @@ const lovelyWatch = (()=>{
     });
     return ['🎀【'+heading+'】✨',shop,...titles,'#サンリオ'].filter(Boolean).join('\n');
   }
+  function characterBatchAffiliateLink(url){
+    for(const store of ['楽天','Amazon']){
+      try{return ownLink(url,store);}catch(_){}
+    }
+    throw new Error('Amazon・楽天の紹介リンクを確認してください。');
+  }
+  function characterBatchAffiliateDefaults(item){
+    const saved=state(),draft=saved.drafts?.[item.url]||(saved.draft?.url===item.url?saved.draft:{});
+    const match=item.matchedAffiliate;
+    const apiLink=match?.itemCode&&match.itemCode===item.productInfo?.itemCode?match.url:'';
+    return [savedRakuten(item)||draft.ownRakuten||apiLink,draft.ownAmazon].filter(Boolean).flatMap(url=>{
+      try{return [characterBatchAffiliateLink(url)];}catch(_){return [];}
+    }).join('\n');
+  }
   async function characterBatchPhotoState(item){
     const detail=item.productInfo?.images?.length?item:(await request('detail',item.url)).item;
     const images=detail.productInfo?.images||[];
@@ -546,7 +560,8 @@ const lovelyWatch = (()=>{
       items:entries.map(entry=>entry.item),urls:[...new Set(entries.flatMap(entry=>entry.urls))],photos:new Map(),files:[],
       product:{
         host:el('characterBatchHost'),body:items=>characterBatchBody(items,character),loadState:characterBatchPhotoState,
-        loadFile:characterBatchPhoto,mark:markCharacterBatch,onBack:restoreScroll=>{
+        loadFile:characterBatchPhoto,mark:markCharacterBatch,affiliateDefaults:characterBatchAffiliateDefaults,
+        validateAffiliate:characterBatchAffiliateLink,onBack:restoreScroll=>{
           el('characterBrowse').hidden=false;
           renderCharacterProducts();
           if(restoreScroll){
