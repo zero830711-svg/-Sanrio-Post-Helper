@@ -113,6 +113,20 @@ jobs:
             'melissa|melissa|melissa|ハローキティ'
             'b-2nd|b2nd|B'\''2nd|Hello Kitty'
             'mark-and-lona|markandlona|MARK＆LONA|Hello Kitty'
+            'citen|citen|CITEN|サンリオキャラクターズ'
+            'ocean-pacific|oceanpacific|OceanPacific|ハローキティ'
+            'wacoal-sleep-science|wacoalsuiminkagaku|ワコール／睡眠科学|サンリオキャラクターズ'
+            'barnyardstorm|barnyardstorm|BARNYARDSTORM|Hello Kitty'
+            'and-chouette|chouette|& chouette|サンリオ'
+            'lhp|lhp|LHP|SANRIO'
+            'monica|monica|MONICA|Hello Kitty'
+            'realize|realize|realize|Hello Kitty'
+            'la-bagagerie|labagagerie|LA BAGAGERIE|Hello Kitty'
+            'edwin-online-mall|edwinmall|EDWIN ONLINE MALL|Hello Kitty'
+            'cross-marche|crossmarche|cross marche|サンリオ'
+            'rienda|rienda|rienda|Hello Kitty'
+            'rope|rope|ROPE'\''|Hello Kitty'
+            'ams|ams|A.M.S.|サンリオ'
           )
           read_catalog() {
             local key="$1" slug="$2" label="$3" keyword="$4" sort="$5"

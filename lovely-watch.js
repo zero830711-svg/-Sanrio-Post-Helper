@@ -1463,7 +1463,21 @@ yoshikitty|ヨシキティ
     'mcm':{name:"MCM",key:'sphMcmSnapshotV1'},
     'melissa':{name:"melissa",key:'sphMelissaSnapshotV1'},
     'b-2nd':{name:"B'2nd",key:'sphB2ndSnapshotV1'},
-    'mark-and-lona':{name:"MARK＆LONA",key:'sphMarkAndLonaSnapshotV1'}
+    'mark-and-lona':{name:"MARK＆LONA",key:'sphMarkAndLonaSnapshotV1'},
+    'citen':{name:"CITEN",key:'sphCitenSnapshotV1'},
+    'ocean-pacific':{name:"OceanPacific",key:'sphOceanPacificSnapshotV1'},
+    'wacoal-sleep-science':{name:"ワコール／睡眠科学",key:'sphWacoalSleepScienceSnapshotV1'},
+    'barnyardstorm':{name:"BARNYARDSTORM",key:'sphBarnyardstormSnapshotV1'},
+    'and-chouette':{name:"& chouette",key:'sphAndChouetteSnapshotV1'},
+    'lhp':{name:"LHP",key:'sphLhpSnapshotV1'},
+    'monica':{name:"MONICA",key:'sphMonicaSnapshotV1'},
+    'realize':{name:"realize",key:'sphRealizeSnapshotV1'},
+    'la-bagagerie':{name:"LA BAGAGERIE",key:'sphLaBagagerieSnapshotV1'},
+    'edwin-online-mall':{name:"EDWIN ONLINE MALL",key:'sphEdwinOnlineMallSnapshotV1'},
+    'cross-marche':{name:"cross marche",key:'sphCrossMarcheSnapshotV1'},
+    'rienda':{name:"rienda",key:'sphRiendaSnapshotV1'},
+    'rope':{name:"ROPE'",key:'sphRopeSnapshotV1'},
+    'ams':{name:"A.M.S.",key:'sphAmsSnapshotV1'}
   };
   const fashionPrefsKey='sphFashionPreferencesV1',fashionPageSize=30;
   const fashionPrefs=savedFashionData(fashionPrefsKey,'');
