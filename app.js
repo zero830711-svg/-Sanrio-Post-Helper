@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.12-3613";
+const APP_VERSION="2026.12.12-3614";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -4190,12 +4190,6 @@ function setHomeView(view){
  if(view==="new")document.dispatchEvent(new CustomEvent("sph-product-tab",{detail:view}));
  for(const [name,id] of homeTabViews){const b=$(id);if(!b)continue;const on=name===active[0];b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;}
  for(const panel of new Set(homeTabViews.map(tab=>tab[2]))){const p=$(panel);if(!p)continue;const on=panel===active[2];p.hidden=!on;if(on)p.setAttribute("aria-labelledby",active[1]);if(panel==="lovelyPanel"){p.open=on;if(on)p.setAttribute("aria-labelledby",active[1]);}}
- const button=$(active[1]),tabs=button?.parentElement;
- if(tabs){
-  const bounds=tabs.getBoundingClientRect(),selected=button.getBoundingClientRect();
-  if(selected.left<bounds.left)tabs.scrollLeft-=bounds.left-selected.left+3;
-  else if(selected.right>bounds.right)tabs.scrollLeft+=selected.right-bounds.right+3;
- }
  const recent=$("recentUsedCard");if(recent)recent.hidden=active[0]!=="today";
  if(active[0]==="fashion")document.dispatchEvent(new Event("sph-fashion-tab"));
  if(active[0]==="character")document.dispatchEvent(new CustomEvent("sph-product-tab",{detail:active[0]}));

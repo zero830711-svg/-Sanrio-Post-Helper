@@ -32,17 +32,26 @@ test('キャラ別新着は同一商品をまとめ、予約で絞り込み、�
   const panel=page.getByRole('tabpanel',{name:'キャラ別新着'});
   const card=panel.locator('.character-product');
   await expect(page.getByRole('tab',{name:'楽天ファッション'}).locator('xpath=following-sibling::button[1]')).toHaveText('キャラ別新着');
-  const positions=await page.getByRole('tablist',{name:'投稿候補の切り替え'}).getByRole('tab').evaluateAll(tabs=>tabs.map(tab=>{
-    const {x,y,width,height}=tab.getBoundingClientRect();
-    return {x,y,width,height};
-  }));
-  expect(positions.map(position=>position.y)).toEqual(Array(6).fill(positions[0].y));
-  expect(positions[5].x).toBeGreaterThan(positions[4].x);
-  expect(positions.every(position=>position.height>=44)).toBe(true);
+  const tabs=page.getByRole('tablist',{name:'投稿候補の切り替え'});
+  for(const width of [320,375,402]){
+    await page.setViewportSize({width,height:844});
+    const positions=await tabs.getByRole('tab').evaluateAll(buttons=>buttons.map(button=>{
+      const {x,y,right,height}=button.getBoundingClientRect();
+      const range=document.createRange();
+      range.selectNodeContents(button);
+      const label=range.getBoundingClientRect();
+      return {x,y,right,height,labelFits:label.left>=x&&label.right<=right};
+    }));
+    expect(positions.map(position=>position.y)).toEqual(Array(6).fill(positions[0].y));
+    expect(positions[5].x).toBeGreaterThan(positions[4].x);
+    expect(positions[5].right).toBeLessThanOrEqual(width);
+    expect(positions.every(position=>position.height>=44&&position.labelFits)).toBe(true);
+    expect(await tabs.evaluate(list=>list.scrollWidth===list.clientWidth)).toBe(true);
+  }
   await page.getByRole('tab',{name:'今日の候補'}).press('End');
   await expect(tab).toBeFocused();
   await expect(tab).toHaveAttribute('aria-selected','true');
-  expect(await tab.evaluate(button=>button.parentElement.scrollLeft)).toBeGreaterThan(0);
+  expect(await tabs.evaluate(list=>list.scrollLeft)).toBe(0);
   await expect(panel.locator('#characterStatus')).toContainText('取得完了');
   await expect(card).toHaveCount(30);
   await panel.getByRole('button',{name:'もっと見る'}).click();
