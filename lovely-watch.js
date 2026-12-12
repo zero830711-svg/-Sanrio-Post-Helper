@@ -263,15 +263,41 @@ const lovelyWatch = (()=>{
   const characterPageSize=30;
   const characterLabels={'キティ':'ハローキティ','マイメロ':'マイメロディ','シナモン':'シナモロール','プリン':'ポムポムプリン'};
   const productCharacters=[...CHARACTER_DEFS,{key:'はぴだんぶい',name:'はぴだんぶい',re:/はぴだんぶい|Hapidanbui/i}];
-  const characterChanges=new Map(),characterSourceResults=new Map();
+  const characterChanges=new Map(),characterSourceResults=new Map(),characterAutoBatches=new Map();
   const characterTimeFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   let characterKey='',characterLimit=characterPageSize,editorView='new',characterCheckedAt=null,characterLoadError='';
+  let characterResultCount=0,characterFilling=false;
   const characterName=key=>characterLabels[key]||productCharacters.find(def=>def.key===key)?.name||key;
 
   function characterMatches(item){
-    const title=String(item.title||'').normalize('NFKC');
-    const names=title.replace(/チャーミーキティ|Charmmy\s*Kitty/gi,'');
-    return productCharacters.filter(def=>def.re.test(def.key==='キティ'?names:title)).map(def=>def.key);
+    const field=/^(?:【)?(?:登場キャラクター|対象キャラクター|キャラクター(?:名|種類)?|使用キャラクター|ライン(?:ナップ|アップ)|絵柄|デザイン|種類|バリエーション)(?:】)?\s*[:：]\s*(.+)$/;
+    const factLines=value=>Array.isArray(value)?value.map(entry=>entry?.text||''):Object.entries(value||{}).map(([key,v])=>key+'：'+v);
+    const productInfo=item.productInfo||{};
+    const explicit=[...factLines(item.facts),...factLines(item.manufacturerInfo?.facts),...factLines(productInfo.specs),
+      ...String(productInfo.description||'').split(/\r?\n/)].flatMap(line=>{
+        const match=String(line).normalize('NFKC').trim().match(field);
+        return match?[match[1]]:[];
+      });
+    const text=[item.title,productInfo.title,...explicit].filter(Boolean).join('\n').normalize('NFKC');
+    const names=text.replace(/チャーミーキティ|Charmmy\s*Kitty/gi,'');
+    return productCharacters.filter(def=>def.re.test(def.key==='キティ'?names:text)).map(def=>def.key);
+  }
+  function characterNextPages(){
+    return Object.fromEntries(Object.entries(nextPages).filter(([source])=>!characterSourceResults.get(source)?.retryPage));
+  }
+  async function fillCharacterResults(){
+    if(characterFilling)return;
+    characterFilling=true;
+    try{
+      // Cap automatic fetching per character. Failed sources stay available for manual retry.
+      while(characterKey&&!busy&&!el('characterPanel').hidden&&!el('characterBrowse').hidden&&
+        el('characterEvent').value!=='saved'&&characterResultCount<12){
+        const batches=characterAutoBatches.get(characterKey)||0,pages=characterNextPages();
+        if(batches>=2||!Object.keys(pages).length)break;
+        characterAutoBatches.set(characterKey,batches+1);
+        await more(pages);
+      }
+    }finally{characterFilling=false;}
   }
   function characterSources(saved){
     const products=rows.filter(item=>!item.overseas&&item.source!=='楽天ファッション');
@@ -352,9 +378,8 @@ const lovelyWatch = (()=>{
     const upcoming=date=>date?.value.length===10?date.value>=today:date?.value>=today.slice(0,7);
     const visible=groups.flatMap(group=>{
       const stored=group.articles.filter(item=>Object.hasOwn(candidates,item.url));
-      if(filter==='saved'?!stored.length:group.status==='used')return [];
-      const characters=new Set(group.articles.flatMap(characterMatches));
-      if(characterKey&&!characters.has(characterKey))return [];
+      if(filter==='saved'?!stored.length:filter!=='all-introduced'&&group.status==='used')return [];
+      if(characterKey&&!group.articles.some(item=>characterMatches(item).includes(characterKey)))return [];
       const byRecency=group.articles.slice().sort((a,b)=>stamp(b)-stamp(a)||compareItems(a,b,seen));
       const evidence=byRecency.map(item=>domesticCandidates.get(item));
       const reservation=evidence.find(record=>record.verified&&record.reservation)?.reservation;
@@ -388,10 +413,13 @@ const lovelyWatch = (()=>{
         '<div class="character-product-detail" id="'+detailsId+'" hidden><p class="backup-note">'+title+'</p>'+
         '<p class="backup-note">'+escape([...facts,...metadata].join(' ／ '))+'</p><ul>'+characterLinks(group)+'</ul></div></article>';
     }).join('')||(!busy?'<p class="backup-note">この条件の商品はありません。</p>':'');
+    characterResultCount=visible.length;
+    el('characterCount').textContent=(characterName(characterKey)||'すべて')+' · 取得済み '+visible.length+'件'+
+      (visible.length>characterLimit?'（'+Math.min(visible.length,characterLimit)+'件表示）':'');
     const more=el('characterMore');
-    more.hidden=visible.length<=characterLimit&&(filter==='saved'||!Object.keys(nextPages).length);
+    more.hidden=visible.length<=characterLimit&&(filter==='saved'||!Object.keys(characterNextPages()).length);
     more.disabled=busy;
-    more.textContent=visible.length>characterLimit?'もっと見る':autoLoadFailed?'取得を再試行':'次の商品を取得';
+    more.textContent=visible.length>characterLimit?'もっと見る':'次の商品を取得';
   }
   function saveCharacterOption(change){
     try{
@@ -405,6 +433,7 @@ const lovelyWatch = (()=>{
     characterLimit=characterPageSize;
     el('characterActionStatus').textContent='';
     renderCharacterProducts();
+    fillCharacterResults();
   }
   el('characterPicker').addEventListener('click',event=>{
     const button=event.target.closest('[data-character]');
@@ -434,7 +463,7 @@ const lovelyWatch = (()=>{
     if(el('characterMore').textContent==='もっと見る'){
       characterLimit+=characterPageSize;
       renderCharacterProducts();
-    }else more(nextPages);
+    }else more(characterNextPages());
   });
   el('characterResults').addEventListener('click',event=>{
     const detailsButton=event.target.closest('[data-character-details]');
@@ -579,16 +608,17 @@ const lovelyWatch = (()=>{
   async function refresh(){
     if(busy)return;autoLoadFailed=false;busy=true;characterLoadError='';el('lovelyRefresh').disabled=true;el('lovelyStatus').textContent='新着を確認中…';pagingControls();
     try{
-      await marksReady;await updateHistory();nextPages={};characterSourceResults.clear();pageCount=1;discoveryBatchAt=new Date().toISOString();
+      await marksReady;await updateHistory();nextPages={};characterSourceResults.clear();characterAutoBatches.clear();pageCount=1;discoveryBatchAt=new Date().toISOString();
       const checks=state().sourceChecks||{};batchEligible=Object.fromEntries(discoverySources.map(source=>[source,checks[source]?.initialized===true]));
       await loadSources(Object.fromEntries(discoverySources.map(source=>[source,1])),true);
-    }catch(e){characterCheckedAt=Date.now();characterLoadError=e.message;el('lovelyStatus').textContent=e.message}finally{busy=false;pagingControls()}
+    }catch(e){characterCheckedAt=Date.now();characterLoadError=e.message;el('lovelyStatus').textContent=e.message}finally{busy=false;pagingControls();fillCharacterResults()}
   }
   function setSection(mode){
     if(mode!=='new'&&mode!=='character')return;
     if(mode==='character')renderCharacterPicker();
     render();pagingControls();
     if(!loaded)refresh();
+    else if(mode==='character')fillCharacterResults();
   }
   document.addEventListener('sph-product-tab',e=>setSection(e.detail));
   async function more(pages=selectedPages()){

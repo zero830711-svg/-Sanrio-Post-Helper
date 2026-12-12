@@ -162,3 +162,45 @@ test('更新詳細を閉じて商品を見せ、未取得だけ再試行し、�
   await order.selectOption('recent');
   await expect(cards.locator('strong')).toHaveText(items.map(item=>item.title));
 });
+
+test('件数が少ないキャラは取得済みの続きと明記されたラインナップから商品を追加する',async({page})=>{
+  const item=(key,title,extra={})=>({
+    source:'リーメント',url:'https://www.re-ment.co.jp/product/coverage-'+key,title,products:[],...extra
+  });
+  const introduced=item('used','タキシードサム 紹介済み');
+  const first=item('first','タキシードサム 最初の商品');
+  const lineup=item('lineup','サンリオ アクリルチャーム',{productInfo:{description:'ラインナップ：ポチャッコ、タキシードサム'}});
+  const related=item('related','サンリオ 別の商品',{productInfo:{description:'関連商品：タキシードサム'}});
+  const last=item('last','タキシードサム 追加ページの商品');
+  await page.addInitScript(url=>{
+    localStorage.setItem('sanrioCloudSyncKey','test-key');
+    localStorage.setItem('sphLovelyDiscoveryV1',JSON.stringify({hidden:{[url]:'used'}}));
+  },introduced.url);
+  await page.route('**/api2580.php?**',route=>route.fulfill({json:{ok:true,items:[]}}));
+  await page.route('**/archive-media-batch.php?**',route=>route.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
+  const pages=[];
+  await page.route('**/lovely-watch.php?**',route=>{
+    const query=new URL(route.request().url()).searchParams,source=query.get('source')||'lovely',number=Number(query.get('page')||1);
+    if(source==='sunart')return route.fulfill({json:{ok:true,items:[],partial:true,warnings:['サンアートは一部未取得です。']}});
+    if(source!=='rement')return route.fulfill({json:{ok:true,items:[]}});
+    pages.push(number);
+    return route.fulfill({json:{ok:true,items:[[first,introduced],[lineup,related],[last],[]][number-1],nextPage:number<4?number+1:null}});
+  });
+  await page.goto('/');
+  await page.getByRole('tab',{name:'キャラ別新着'}).click();
+  const panel=page.getByRole('tabpanel',{name:'キャラ別新着'});
+  const count=panel.locator('#characterCount');
+  await expect(panel.locator('#characterStatus')).toContainText('一部未取得');
+  await expect(count).toContainText('取得済み 1件');
+  await panel.getByRole('button',{name:'タキシードサム',exact:true}).click();
+  await expect(count).toHaveText('タキシードサム · 取得済み 3件');
+  await expect(panel.locator('.character-product').filter({hasText:lineup.title})).toHaveCount(1);
+  await expect(panel.locator('.character-product').filter({hasText:related.title})).toHaveCount(0);
+  expect(pages).toEqual([1,2,3]);
+  await panel.getByRole('combobox',{name:'商品の種類'}).selectOption('all-introduced');
+  await expect(count).toHaveText('タキシードサム · 取得済み 4件');
+  await panel.getByRole('button',{name:'次の商品を取得'}).click();
+  await expect(panel.getByRole('button',{name:'次の商品を取得'})).toBeHidden();
+  await expect(panel.locator('#characterStatus')).toContainText('一部未取得');
+  expect(pages).toEqual([1,2,3,4]);
+});
