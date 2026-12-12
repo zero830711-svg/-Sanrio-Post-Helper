@@ -98,6 +98,21 @@ jobs:
             'go-slow-caravan|goslowcaravan|go slow caravan|ハローキティ'
             'rmaf|rmaf|RMAF|ウサハナ'
             'lily-brown|lilybrown|LILY BROWN|リトルツインスターズ'
+            're-j-supure|rejsupure|Re-J&SUPURE|サンリオ'
+            '212-kitchen-store|212kitchenstore|212 KITCHEN STORE|サンリオ'
+            'shirohato|shirohato|SHIROHATO|クロミ'
+            'gready-brilliant|greadybrilliant|Gready Brilliant|サンリオ'
+            'ludic-park|ludicpark|LUDIC PARK|サンリオ'
+            'override|override|OVERRIDE|サンリオ'
+            'body-life|bodylife|BODY LIFE|ポチャッコ'
+            'crestbridge|bluelabelblacklabelcrestbridge|BLUE LABEL / BLACK LABEL CRESTBRIDGE|ハローキティ'
+            'nolleys|nolleys|NOLLEY'\''S|ハローキティ'
+            'jackrose|jackrose|JACKROSE|ハローキティ'
+            'le-coeur-blanc|lecoeurblanc|le.coeur blanc|ハローキティ'
+            'mcm|mcm|MCM|Hello Kitty'
+            'melissa|melissa|melissa|ハローキティ'
+            'b-2nd|b2nd|B'\''2nd|Hello Kitty'
+            'mark-and-lona|markandlona|MARK＆LONA|Hello Kitty'
           )
           read_catalog() {
             local key="$1" slug="$2" label="$3" keyword="$4" sort="$5"

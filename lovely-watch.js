@@ -1448,7 +1448,22 @@ yoshikitty|ヨシキティ
     'tokyo-shirts':{name:"TOKYO SHIRTS",key:'sphTokyoShirtsSnapshotV1'},
     'go-slow-caravan':{name:"go slow caravan",key:'sphGoSlowCaravanSnapshotV1'},
     'rmaf':{name:"RMAF",key:'sphRmafSnapshotV1'},
-    'lily-brown':{name:"LILY BROWN",key:'sphLilyBrownSnapshotV1'}
+    'lily-brown':{name:"LILY BROWN",key:'sphLilyBrownSnapshotV1'},
+    're-j-supure':{name:"Re-J&SUPURE",key:'sphReJSupureSnapshotV1'},
+    '212-kitchen-store':{name:"212 KITCHEN STORE",key:'sph212KitchenStoreSnapshotV1'},
+    'shirohato':{name:"SHIROHATO",key:'sphShirohatoSnapshotV1'},
+    'gready-brilliant':{name:"Gready Brilliant",key:'sphGreadyBrilliantSnapshotV1'},
+    'ludic-park':{name:"LUDIC PARK",key:'sphLudicParkSnapshotV1'},
+    'override':{name:"OVERRIDE",key:'sphOverrideSnapshotV1'},
+    'body-life':{name:"BODY LIFE",key:'sphBodyLifeSnapshotV1'},
+    'crestbridge':{name:"BLUE LABEL / BLACK LABEL CRESTBRIDGE",key:'sphCrestbridgeSnapshotV1'},
+    'nolleys':{name:"NOLLEY'S",key:'sphNolleysSnapshotV1'},
+    'jackrose':{name:"JACKROSE",key:'sphJackroseSnapshotV1'},
+    'le-coeur-blanc':{name:"le.coeur blanc",key:'sphLeCoeurBlancSnapshotV1'},
+    'mcm':{name:"MCM",key:'sphMcmSnapshotV1'},
+    'melissa':{name:"melissa",key:'sphMelissaSnapshotV1'},
+    'b-2nd':{name:"B'2nd",key:'sphB2ndSnapshotV1'},
+    'mark-and-lona':{name:"MARK＆LONA",key:'sphMarkAndLonaSnapshotV1'}
   };
   const fashionPrefsKey='sphFashionPreferencesV1',fashionPageSize=30;
   const fashionPrefs=savedFashionData(fashionPrefsKey,'');
