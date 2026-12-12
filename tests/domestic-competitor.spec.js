@@ -10,6 +10,15 @@ test('掲載日を発売日にせず、月・旬の精度と公式の根拠を�
  const reservation=domestic.extract({url:'https://www.sanrio.co.jp/news/a/',title:'予約開始：2026年10月15日（発売日は未定）'},now);expect(reservation.release).toBeNull();expect(reservation.reservation.value).toBe('2026-10-15');
  const week=domestic.extract({url:'https://www.furyu.jp/a/',schedule:'登場時期：2026年10月第3週'},now);expect(week.release.precision).toBe('第3週');expect(domestic.classify(week,now).kind).not.toBe('soon');
 });
+test('公式発表の日付の表記揺れを読めるが、掲載日や予約終了日は予定に使わない',()=>{
+ const now=Date.parse('2026-12-13T01:00:00+09:00');
+ const item={url:'https://www.sanrio.co.jp/news/goods/sample/',date:'2026-12-12',title:'サンリオ新商品'};
+ expect(domestic.extract({...item,schedule:'１２月１８日（金）10:00から順次発売'},now).release.value).toBe('2026-12-18');
+ expect(domestic.extract({...item,schedule:'発売日：2026/12/24'},now).release.value).toBe('2026-12-24');
+ expect(domestic.extract({...item,schedule:'1月下旬発売予定'},now).release).toEqual({value:'2027-01',precision:'下旬',text:'1月下旬'});
+ expect(domestic.extract({...item,date:'',schedule:'12月18日発売'},now).release).toBeNull();
+ expect(domestic.extract({...item,schedule:'予約受付終了：12月14日'},now).reservation).toBeNull();
+});
 test('古い再入荷告知を現在の更新にせず、手動照合でも元検索リンクと見送りを保持する',()=>{
  const e={...domestic.extract({url:'https://www.sanrio.co.jp/news/a/',title:'再入荷',date:'2026-01-01',jan:'4900000000000'},now),manual:false};expect(domestic.classify(e,now).kind).not.toBe('update');
  e.manual=true;e.postIds=['archive'];const post={id:'archive',text:'2025年発売の商品紹介',amazon:'https://www.amazon.co.jp/s?k=ポチャッコ&tag=original-22',rakuten:'https://search.rakuten.co.jp/search/mall/ポチャッコ/',postedAt:'2025-01-01'};const original=JSON.stringify(post);

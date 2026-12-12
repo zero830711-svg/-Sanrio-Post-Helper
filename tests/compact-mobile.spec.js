@@ -204,6 +204,7 @@ test('投稿待ちで保存候補を絞り込み、公式の日付と月だけ�
   }));
   localStorage.setItem('sphDomesticEvidenceV1',JSON.stringify({
    [readyUrl]:{url:readyUrl,title:'明日発売の商品',source:'サンリオ',verified:true,observedAt:now,release:{value:'2026-12-14',precision:'day',text:'2026年12月14日'}},
+   'late':{url:'https://www.sanrio.co.jp/news/goods/late-test/',title:'来月発売の商品',source:'サンリオ',verified:true,observedAt:now,release:{value:'2027-01-24',precision:'day',text:'2027年1月24日'}},
    [candidateUrl]:{url:candidateUrl,title:'今月発売の商品',source:'サンリオ',verified:true,observedAt:now,release:{value:'2026-12',precision:'下旬',text:'2026年12月下旬'}},
    'https://example.com/unknown':{url:'https://example.com/unknown',title:'確認できない商品',verified:false,observedAt:now,release:{value:'2026-12-13',precision:'day'}}
   }));
@@ -219,6 +220,7 @@ test('投稿待ちで保存候補を絞り込み、公式の日付と月だけ�
  const dates=page.locator('#postQueueDatesList');
  await expect(dates.getByRole('heading',{name:'明日',exact:true})).toBeVisible();
  await expect(dates).toContainText('2026年12月下旬');
+ await expect(dates.getByRole('heading',{name:'来月の予定',exact:true})).toBeVisible();
  await expect(dates).not.toContainText('確認できない商品');
  await expect(dates.getByRole('link',{name:'公式情報',exact:true}).first()).toHaveAttribute('href',readyUrl);
 });

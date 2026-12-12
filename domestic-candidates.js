@@ -1,22 +1,56 @@
 /* Evidence for domestic products is additive; archive records and links are never rewritten. */
 const domesticCandidates=(()=>{
  const KEY='sphDomesticEvidenceV1',DAY=86400000;
- const official=['sanrio.co.jp','nakajima-market.com','store.tkj.jp','hatakeyamashoji.jp','gourmandise.co.jp','skater-onlineshop.com','furyu.jp','takaratomy-arts.co.jp','re-ment.co.jp','eikoh-prize.jp','bandai.co.jp','gashapon.jp','thankyoumart.jp','takaratomymall.jp','epoch.jp','sun-star-st.jp','sho-bionlinestore.jp','hashy-topin.com','gakkensf.co.jp','prtimes.jp','kawadabase.com','be-en.co.jp','f-toys.net','aiplanning.shop-pro.jp','eyeup.co.jp'];
+ const official=['sanrio.co.jp','puroland.jp','nakajima-market.com','store.tkj.jp','hatakeyamashoji.jp','gourmandise.co.jp','skater-onlineshop.com','furyu.jp','takaratomy-arts.co.jp','re-ment.co.jp','eikoh-prize.jp','bandai.co.jp','gashapon.jp','thankyoumart.jp','takaratomymall.jp','epoch.jp','sun-star-st.jp','sho-bionlinestore.jp','hashy-topin.com','gakkensf.co.jp','prtimes.jp','kawadabase.com','be-en.co.jp','f-toys.net','aiplanning.shop-pro.jp','eyeup.co.jp'];
  function trusted(url){try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&official.some(h=>u.hostname===h||u.hostname.endsWith('.'+h));}catch(_){return false;}}
  let cachedRaw=null,cachedValue={};
  function read(){try{const raw=localStorage.getItem(KEY)||'{}';if(raw!==cachedRaw){const v=JSON.parse(raw);cachedValue=v&&typeof v==='object'&&!Array.isArray(v)?v:{};cachedRaw=raw;}return cachedValue;}catch(_){return {};}}
  function day(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return '';const t=Date.parse(v+'T00:00:00Z');return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===v?v:'';}
  function today(now=Date.now()){return new Date(now+9*3600000).toISOString().slice(0,10);}
- function dates(text){const out=[];for(const m of String(text).matchAll(/(20\d{2})年\s*(\d{1,2})月\s*(?:(\d{1,2})日|(上旬|中旬|下旬|第[1-5]週))?/g)){const value=m[1]+'-'+m[2].padStart(2,'0')+(m[3]?'-'+m[3].padStart(2,'0'):'');if(m[3]&&!day(value)||+m[2]<1||+m[2]>12)continue;out.push({value,precision:m[3]?'day':m[4]||'month',text:m[0],index:m.index});}return out;}
- function dateKind(line,d,kind){const before=line.slice(0,d.index).slice(-24),after=line.slice(d.index+d.text.length).slice(0,40);return kind==='release'?/(?:発売日|発売時期|発売予定|販売開始日|発売|登場時期|登場予定)[：:\s]*$/.test(before)||/^(?:[（(][^）)]*[）)])?\s*(?:から|より)?\s*(?:発売|販売開始|登場予定)/.test(after):/(?:予約(?:受付)?開始(?:日)?|受注開始(?:日)?)[：:\s]*$/.test(before)||/^(?:[（(][^）)]*[）)])?\s*(?:から|より)?\s*(?:予約(?:受付)?開始|受注開始)/.test(after);}
+ function dates(text,publishedAt=''){
+  const line=String(text).normalize('NFKC'),out=[];
+  const reference=String(publishedAt).match(/^(20\d{2})[-/年](\d{1,2})(?:[-/月]|$)/);
+  const pattern=/(?:(20\d{2})年\s*)?(\d{1,2})月\s*(?:(\d{1,2})日|(上旬|中旬|下旬|第[1-5]週))?|(20\d{2})([-/])(\d{1,2})\6(\d{1,2})(?!\d)/g;
+  for(const match of line.matchAll(pattern)){
+   const month=Number(match[2]||match[7]),date=match[3]||match[8],explicit=match[1]||match[5];
+   if(month<1||month>12||(!explicit&&!reference))continue;
+   const year=Number(explicit||reference[1])+(!explicit&&Number(reference[2])>=10&&month<=3?1:0);
+   const value=year+'-'+String(month).padStart(2,'0')+(date?'-'+date.padStart(2,'0'):'');
+   if(date&&!day(value))continue;
+   out.push({value,precision:date?'day':match[4]||'month',text:match[0].trim(),index:match.index,length:match[0].length});
+  }
+  return out;
+ }
+ const releaseWords='発売(?:日|時期|予定|開始)?|販売開始(?:日)?|登場(?:時期|予定)';
+ const reservationWords='予約(?:受付)?(?:の)?開始(?:日)?|予約解禁|受注開始(?:日)?';
+ const beforeDate=words=>new RegExp('(?:'+words+')[：:\\s]*$');
+ const afterDate=words=>new RegExp('^(?:\\s*\\([^)]*\\))?\\s*(?:\\d{1,2}:\\d{2}\\s*)?(?:から|より|[～〜~])?\\s*(?:新|順次)?(?:'+words+')(?!中|終了)');
+ const dateLabels={
+  release:[beforeDate(releaseWords),afterDate(releaseWords)],
+  reservation:[beforeDate(reservationWords),afterDate(reservationWords)],
+ };
+ function dateKind(line,d,kind){
+  const before=line.slice(0,d.index).slice(-30),after=line.slice(d.index+(d.length||d.text.length)).slice(0,42);
+  return dateLabels[kind][0].test(before)||dateLabels[kind][1].test(after);
+ }
  function ids(item){const out=[...(item.productIds||[])];for(const j of [item.jan,item.productInfo?.jan])if(/^\d{13}$/.test(String(j||'')))out.push('jan:'+j);if(typeof revenueProductIds==='function')out.push(...revenueProductIds(item));return [...new Set(out.filter(v=>/^(jan:\d{13}|asin:[A-Z0-9]{10}|rakuten:[^:\s]+:[^:\s]+)$/.test(v)))];}
  function extract(item,now=Date.now()){
   const url=item.manufacturerInfo?.url||item.url,valid=trusted(url)&&!item.overseas;
-  const lines=[item.schedule,...(Array.isArray(item.facts)?item.facts.map(f=>f.text):Object.entries(item.facts||{}).map(([k,v])=>k+'：'+v)),...Object.entries(item.manufacturerInfo?.facts||{}).map(([k,v])=>k+'：'+v),...(valid?[item.title]:[])].filter(Boolean);
+  const lines=[item.schedule,...(Array.isArray(item.facts)?item.facts.map(f=>f.text):Object.entries(item.facts||{}).map(([k,v])=>k+'：'+v)),...Object.entries(item.manufacturerInfo?.facts||{}).map(([k,v])=>k+'：'+v),...(trusted(item.productInfo?.url)?Object.entries(item.productInfo?.specs||{}).map(([k,v])=>k+'：'+v):[]),...(valid?[item.title]:[])].filter(Boolean).flatMap(line=>String(line).split(/[。！？\n、；;]/).map(part=>part.normalize('NFKC').trim()).filter(Boolean));
   const e={url,title:item.title||'',source:item.source||'',ids:ids(item),image:item.thumbnail||item.image||'',publishedAt:item.date||'',observedAt:new Date(now).toISOString(),verified:valid,catalogUpdate:!!item.catalogUpdate,identityUncertain:!!item.needsReview||(!(item.jan||item.productInfo?.jan)&&ids(item).filter(id=>!id.startsWith('jan:')).length>1),release:null,reservation:null,event:'new',price:'',evidence:[]};
   if(valid)for(const line of lines){
-   const d=dates(line);if(d.length===1&&dateKind(line,d[0],'release')&&!/延期|変更前/.test(line)){e.release=d[0];e.evidence.push(line);}
-   if(d.length===1&&dateKind(line,d[0],'reservation')&&!/終了/.test(line)){e.reservation=d[0];e.evidence.push(line);}
+   const d=dates(line,item.date);
+   if(d.length===1&&!/延期|変更前|終了|締切|発売中|受付中/.test(line)){
+    const [parsed]=d;
+    const reservation=dateKind(line,parsed,'reservation'),release=dateKind(line,parsed,'release');
+    if(reservation!==release){
+     const field=reservation?'reservation':'release';
+     if(!e[field]||e[field].precision!=='day'){
+      e[field]={value:parsed.value,precision:parsed.precision,text:parsed.text};
+      e.evidence.push(line);
+     }
+    }
+   }
    if(/再入荷|再販|予約再開|受付再開/.test(line)){e.event='restock';e.evidence.push(line);}
    if(/セール|値下げ/.test(line)){e.event='sale';e.evidence.push(line);}
    if(/価格|税込|税抜/.test(line)&&/[\d,]+円/.test(line)){e.price=line;e.evidence.push(line);}

@@ -1050,8 +1050,8 @@ yoshikitty|ヨシキティ
     try{
       await marksReady;await updateHistory();nextPages={};characterSourceResults.clear();characterAutoBatches.clear();characterShopResults.clear();characterAmazonResults.clear();pageCount=1;discoveryBatchAt=new Date().toISOString();
       const checks=state().sourceChecks||{};batchEligible=Object.fromEntries(discoverySources.map(source=>[source,checks[source]?.initialized===true]));
-      await loadSources(Object.fromEntries(discoverySources.map(source=>[source,1])),true);
-    }catch(e){characterCheckedAt=Date.now();characterLoadError=e.message;el('lovelyStatus').textContent=e.message}finally{busy=false;pagingControls();fillCharacterResults()}
+      return await loadSources(Object.fromEntries(discoverySources.map(source=>[source,1])),true);
+    }catch(e){characterCheckedAt=Date.now();characterLoadError=e.message;el('lovelyStatus').textContent=e.message;return false;}finally{busy=false;pagingControls();fillCharacterResults()}
   }
   function setSection(mode){
     if(mode!=='new'&&mode!=='character')return;
