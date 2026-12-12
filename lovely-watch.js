@@ -268,6 +268,8 @@ const lovelyWatch = (()=>{
     {jan:'4550624664301',code:'2410-664308',title:'がおぱわるぅ ぬいぐるみ',url:'https://shop.sanrio.co.jp/item/detail/1_1_2410664308_2/GA_-/-'},
     {jan:'4550624664363',code:'2410-664367',title:'がおぱわるぅ マスコットホルダー',url:'https://shop.sanrio.co.jp/item/detail/1_1_2410664367_2/GA_-/-'},
     {jan:'4550624152075',title:'がおぱわるぅ ぬいどりドールS（ぴたっとふれんず）',url:'https://www.sanrio.co.jp/news/goods/mx-pitatto-friends-202509/'},
+    {jan:'4548643197801',title:'がおぱわるぅ ぬいぐるみS',manufacturer:'ナカジマコーポレーション',url:'https://nakajima-market.com/view/item/000000003955'},
+    {jan:'4548643197818',title:'がおぱわるぅ マスコット',manufacturer:'ナカジマコーポレーション',url:'https://nakajima-market.com/view/item/000000003956'},
   ];
   const characterAmazonResults=new Map();
   const characterLabels={'キティ':'ハローキティ','マイメロ':'マイメロディ','シナモン':'シナモロール','プリン':'ポムポムプリン'};
@@ -441,6 +443,8 @@ yoshikitty|ヨシキティ
     return products;
   }
   function characterOfficialJan(item){
+    const referencePage=gaopowerrooAmazonReferences.find(ref=>item.url===ref.url&&ref.manufacturer);
+    if(referencePage)return referencePage.jan;
     if(item.source==='サンリオ公式 楽天市場店'){
       const code=(item.productInfo?.itemCode||'').toLowerCase().replace(/^sanrio:n-?/,'');
       const reference=gaopowerrooAmazonReferences.find(ref=>code===ref.code||code===ref.code?.replace('-',''));
@@ -455,7 +459,10 @@ yoshikitty|ヨシキティ
     const references=new Map((key==='がおぱわるぅ'?gaopowerrooAmazonReferences:[]).map(ref=>[ref.jan,ref]));
     for(const item of products){
       const jan=characterOfficialJan(item);
-      if(jan&&characterMatches(item).includes(key))references.set(jan,{jan,title:item.title,url:item.url});
+      if(jan&&characterMatches(item).includes(key)){
+        references.set(jan,{...references.get(jan),jan,title:item.title,url:item.url,
+          manufacturer:item.source==='ナカジママーケット'?'ナカジマコーポレーション':fromManufacturer(item)?item.source:references.get(jan)?.manufacturer});
+      }
     }
     return references;
   }
@@ -470,44 +477,68 @@ yoshikitty|ヨシキティ
       const links=new Map((item.products||[]).map(product=>[product.id,product]));
       links.set(match.product.id,match.product);
       return {...item,jan:match.jan,products:[...links.values()],productIds:[...new Set([...(item.productIds||[]),match.product.id])],
-        amazonVerifiedAt:match.checkedAt,ownAmazon:item.ownAmazon||match.product.url};
+        amazonVerifiedAt:match.seller==='Amazon.co.jp'?match.checkedAt:'',amazonSeller:match.seller,amazonManufacturer:match.manufacturer,ownAmazon:item.ownAmazon||match.product.url};
     });
     for(const match of matches.values()){
       if(linked.has(match.jan)||products.some(item=>item.url===match.url))continue;
       combined.push({
         url:match.url,title:match.title,source:'Amazon.co.jp',jan:match.jan,firstSeenAt:match.checkedAt,
-        products:[match.product],productIds:[match.product.id],ownAmazon:match.product.url,amazonVerifiedAt:match.checkedAt,amazonEvidenceUrl:match.evidenceUrl,
+        products:[match.product],productIds:[match.product.id],ownAmazon:match.product.url,amazonVerifiedAt:match.seller==='Amazon.co.jp'?match.checkedAt:'',amazonSeller:match.seller,amazonManufacturer:match.manufacturer,amazonEvidenceUrl:match.evidenceUrl,
         productInfo:{title:match.title,jan:match.jan,checkedAt:match.checkedAt,images:[]},
       });
     }
     return combined;
   }
-  async function loadCharacterAmazon(){
+  async function loadCharacterAmazon(exact=false){
     const key=characterKey;
-    const record=characterAmazonResults.get(key)||{items:new Map(),page:1};
-    if(!key||record.loading||!record.page)return;
+    const record=characterAmazonResults.get(key)||{items:new Map(),review:new Map(),checkedJans:new Set(),page:1};
+    if(!key||record.loading)return;
     const references=characterAmazonReferences(key,characterBaseProducts(state()));
-    const jans=[...references.keys()].slice(0,200);
+    const targets=exact?[...references.values()].filter(ref=>ref.manufacturer&&!record.checkedJans.has(ref.jan)&&!record.items.has(ref.jan)&&!record.review.has(ref.jan)).slice(0,2):[null];
+    if(exact?!targets.length:!record.page)return;
+    const allJans=[...references.keys()].slice(0,200);
     characterAmazonResults.set(key,record);
-    if(!jans.length){
+    if(!allJans.length){
       record.error='公式情報でJANを確認できる商品がありません。新着を更新してから再試行してください。';
       renderCharacterAmazon();
       return;
     }
-    record.loading=true;record.error='';
+    record.loading=true;record.error='';record.exact=exact;
     renderCharacterAmazon();
     try{
-      const data=await window.sphAmazonCreatorRequest('verified-character',{keywords:characterName(key),jans,page:record.page});
-      const checkedAt=new Date().toISOString();
-      for(const match of data.items||[]){
-        const reference=references.get(match.jan);
-        if(!reference||record.items.has(match.jan)||!/^[A-Z0-9]{10}$/.test(match.asin))continue;
-        const url='https://www.amazon.co.jp/dp/'+match.asin;
-        const product={id:'asin:'+match.asin,url:ownLink(match.url,'Amazon'),store:'Amazon.co.jp（販売元確認）',kind:'product'};
-        const link=new URL(product.url);
-        if(link.hostname==='www.amazon.co.jp'&&link.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:\/|$)/i)?.[1]?.toUpperCase()===match.asin)record.items.set(match.jan,{jan:match.jan,title:reference.title,url,product,checkedAt,evidenceUrl:reference.url,image:match.image||''});
+      for(const target of targets){
+        if(characterAmazonResults.get(key)!==record)break;
+        const jans=target?[target.jan]:allJans;
+        const query={keywords:target?.jan||characterName(key),jans,page:target?1:record.page};
+        let data;
+        try{data=await window.sphAmazonCreatorRequest('verified-character',query);}
+        catch(error){
+          if(!/5秒以上間隔|Amazonを確認中/.test(error.message))throw error;
+          await new Promise(resolve=>setTimeout(resolve,5100));
+          data=await window.sphAmazonCreatorRequest('verified-character',query);
+        }
+        const checkedAt=new Date().toISOString();
+        for(const match of data.items||[]){
+          const reference=references.get(match.jan);
+          if(!reference||!jans.includes(match.jan)||record.items.has(match.jan)||!/^[A-Z0-9]{10}$/.test(match.asin))continue;
+          const url='https://www.amazon.co.jp/dp/'+match.asin;
+          const link=new URL(match.url);
+          if(link.hostname!=='www.amazon.co.jp'||link.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:\/|$)/i)?.[1]?.toUpperCase()!==match.asin)continue;
+          const needsReview=match.needsSellerReview===true;
+          const seller=needsReview?match.seller:'Amazon.co.jp';
+          if(!seller)continue;
+          const product={id:'asin:'+match.asin,url:ownLink(match.url,'Amazon'),store:needsReview?'Amazon（販売元 '+seller+'）':'Amazon.co.jp（販売元確認）',kind:'product'};
+          const item={jan:match.jan,title:reference.title,url,product,seller,checkedAt,evidenceUrl:reference.url,manufacturer:reference.manufacturer,image:match.image||''};
+          if(needsReview){
+            if(!record.review.has(match.jan))record.review.set(match.jan,item);
+          }else{
+            record.review.delete(match.jan);
+            record.items.set(match.jan,item);
+          }
+        }
+        if(target)record.checkedJans.add(target.jan);
+        else record.page=data.hasMore?record.page+1:null;
       }
-      record.page=data.hasMore?record.page+1:null;
     }catch(error){record.error=error.message;}
     finally{
       record.loading=false;
@@ -515,13 +546,27 @@ yoshikitty|ヨシキティ
     }
   }
   function renderCharacterAmazon(){
-    const button=el('characterAmazonSearch'),record=characterAmazonResults.get(characterKey);
-    button.hidden=!characterKey||!['all','all-introduced'].includes(el('characterEvent').value)||record?.page===null;
-    button.disabled=!!record?.loading;
-    button.textContent=record?.error?'Amazonを再検索':record?.page>1?'Amazonの続きを探す':'Amazonの商品を探す';
-    el('characterAmazonStatus').textContent=!characterKey||!record?'':record.loading?'Amazonで公式商品と販売元を照合中…':record.error||
-      (record.items.size?'Amazon.co.jp販売の新品を'+record.items.size+'件照合（販売元はリンク先で再確認）':
-        'この検索範囲では、公式JANと販売元が一致するAmazon商品は見つかりませんでした。');
+    const button=el('characterAmazonSearch'),exact=el('characterAmazonExact'),record=characterAmazonResults.get(characterKey);
+    const available=!!characterKey&&['all','all-introduced'].includes(el('characterEvent').value);
+    const references=available?characterAmazonReferences(characterKey,characterBaseProducts(state())):new Map();
+    const remaining=[...references.values()].some(ref=>ref.manufacturer&&!record?.checkedJans.has(ref.jan)&&!record?.items.has(ref.jan)&&!record?.review.has(ref.jan));
+    button.hidden=!available||record?.page===null;
+    button.disabled=exact.disabled=!!record?.loading;
+    exact.hidden=!remaining;
+    button.textContent=record?.error&&!record.exact?'Amazonを再検索':record?.page>1?'Amazonの続きを探す':'Amazonの商品を探す';
+    const review=el('characterAmazonReview'),pending=available?Array.from(record?.review.values()||[]):[];
+    review.hidden=!pending.length;
+    el('characterAmazonReviewLabel').textContent='Amazonの販売元を確認（'+pending.length+'件）';
+    el('characterAmazonReviewItems').innerHTML=pending.map(item=>
+      '<article class="character-product"><div class="character-product-row">'+thumbnailHtml({},item.image)+'<div class="character-product-main">'+
+      '<strong>'+escape(item.title)+'</strong><p class="backup-note">'+escape([item.manufacturer,'販売元 '+item.seller].filter(Boolean).join(' ／ '))+'</p>'+
+      '<div class="character-actions"><a class="small-btn link-btn" href="'+escape(item.product.url)+'" target="_blank" rel="sponsored noopener noreferrer">Amazonで販売元を確認</a>'+
+      '<a class="small-btn link-btn" href="'+escape(item.evidenceUrl)+'" target="_blank" rel="noopener noreferrer">公式情報</a>'+
+      '<button class="small-btn" type="button" data-amazon-confirm="'+escape(item.jan)+'">確認して一覧に追加</button></div></div></div></article>'
+    ).join('');
+    el('characterAmazonStatus').textContent=!available||!record?'':record.loading?'Amazonで公式商品と販売元を照合中…':record.error||
+      (record.items.size||pending.length?'Amazon '+record.items.size+'件追加'+(pending.length?' ／ 販売元の確認待ち '+pending.length+'件':''):
+        'この検索範囲では、公式JANと一致する新品は見つかりませんでした。');
   }
   function characterButton(key){
     return '<button class="small-btn" type="button" data-character="'+escape(key)+'" aria-pressed="'+(key===characterKey)+'">'+escape(characterName(key)||'すべて')+'</button>';
@@ -719,7 +764,7 @@ yoshikitty|ヨシキティ
     const dateFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'});
     el('characterResults').innerHTML=visible.slice(0,characterLimit).map(({group,stored,facts,addedAt,changes},index)=>{
       const item=group.item,url=escape(item.url),title=escape(item.title),photo=group.articles.find(row=>thumbnailUrl(row.thumbnail))||item;
-      const metadata=[item.source,group.articles.some(row=>Date.now()-Date.parse(row.amazonVerifiedAt)<900000)?'Amazon.co.jp販売を確認':'',Number.isFinite(addedAt)?'取得 '+dateFormat.format(addedAt):'',group.status==='used'?'紹介済み':'',...changes].filter(Boolean);
+      const metadata=[item.source,item.amazonManufacturer,group.articles.some(row=>Date.now()-Date.parse(row.amazonVerifiedAt)<900000)?'Amazon.co.jp販売を確認':item.amazonSeller&&item.amazonSeller!=='Amazon.co.jp'?'販売元 '+item.amazonSeller:'',Number.isFinite(addedAt)?'取得 '+dateFormat.format(addedAt):'',group.status==='used'?'紹介済み':'',...changes].filter(Boolean);
       const amazonImage=characterAmazonResults.get(characterKey)?.items.get(photo.jan)?.image;
       const detailsId='characterProductDetails-'+index;
       const chosen=group.articles.some(article=>characterBatchSelection.has(article.url));
@@ -785,7 +830,25 @@ yoshikitty|ヨシキティ
   el('characterSort').addEventListener('change',applyCharacterFilters);
   el('characterRefresh').addEventListener('click',refresh);
   el('characterShopSearch').addEventListener('click',()=>loadCharacterShop(characterKey));
-  el('characterAmazonSearch').addEventListener('click',loadCharacterAmazon);
+  el('characterAmazonSearch').addEventListener('click',()=>loadCharacterAmazon());
+  el('characterAmazonExact').addEventListener('click',()=>loadCharacterAmazon(true));
+  el('characterAmazonReviewItems').addEventListener('click',event=>{
+    const button=event.target.closest('[data-amazon-confirm]');
+    if(!button)return;
+    const record=characterAmazonResults.get(characterKey),item=record?.review.get(button.dataset.amazonConfirm);
+    if(!item)return;
+    if(Date.now()-Date.parse(item.checkedAt)>900000){
+      record.review.delete(item.jan);
+      record.page=1;
+      record.checkedJans.delete(item.jan);
+      record.error='出品情報を再検索してから販売元をご確認ください。';
+    }else{
+      record.review.delete(item.jan);
+      record.items.set(item.jan,item);
+    }
+    renderCharacterProducts();
+    el('characterAmazonStatus').scrollIntoView({block:'nearest'});
+  });
   el('characterRetry').addEventListener('click',()=>{
     const retries=[...characterSourceResults].filter(([,report])=>report.retryPage);
     more(Object.fromEntries(retries.map(([source,report])=>[source,report.retryPage])));

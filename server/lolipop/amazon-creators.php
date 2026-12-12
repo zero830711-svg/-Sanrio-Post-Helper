@@ -80,10 +80,14 @@ function am_results(array $data,bool $withEans=false,array $verifiedJans=[],stri
        ||preg_match('/中古|訳あり|並行輸入|[0-9０-９]+\s*(?:個|点|箱|本)セット|まとめ買い/u',$title))continue;
    foreach($row['offersV2']['listings']??[] as $offer){
     $seller=$offer['merchantInfo']??[];
-    if(($offer['condition']['value']??'')==='New'&&($offer['isBuyBoxWinner']??false)===true
-        &&($seller['id']??'')==='AN1VRQENFRJN5'){
-     $out[]=['asin'=>$asin,'jan'=>$jan,'url'=>$url,'image'=>am_product_image_url($image)?$image:''];break;
-    }
+    if(($offer['condition']['value']??'')!=='New'||($offer['isBuyBoxWinner']??false)!==true)continue;
+    $sellerId=$seller['id']??'';
+    $amazonRetail=$sellerId==='AN1VRQENFRJN5';
+    $sellerName=trim(is_string($seller['name']??null)?$seller['name']:'');
+    if(!$amazonRetail&&(!preg_match('/^[A-Z0-9]{8,22}$/D',(string)$sellerId)||$sellerName===''||preg_match('/^Amazon(?:[. ]|$)/i',$sellerName)))continue;
+    $out[]=['asin'=>$asin,'jan'=>$jan,'url'=>$url,'image'=>am_product_image_url($image)?$image:'',
+        'seller'=>$amazonRetail?'Amazon.co.jp':mb_substr($sellerName,0,100),'needsSellerReview'=>!$amazonRetail];
+    break;
    }
    continue;
   }

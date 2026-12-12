@@ -415,8 +415,19 @@ test('Amazonの照合済み商品を追加し、楽天と同じJANは1行にま�
     const query=new URL(route.request().url()).searchParams;
     return route.fulfill({json:{ok:true,items:query.get('source')==='sanrio'?[rakuten]:[]}});
   });
+  const retailer={asin:'B000000004',jan:'4548643197801',url:'https://www.amazon.co.jp/dp/B000000004?tag=test-22',
+    seller:'テスト玩具店',needsSellerReview:true};
   await page.route('**/amazon-creators.php?action=verified-character',route=>{
-    expect(route.request().postDataJSON()).toEqual({keywords:'がおぱわるぅ',jans:['4550624664301','4550624664363','4550624152075'],page:1});
+    const query=route.request().postDataJSON();
+    if(query.keywords===retailer.jan){
+      expect(query).toEqual({keywords:retailer.jan,jans:[retailer.jan],page:1});
+      return route.fulfill({json:{ok:true,items:[retailer],hasMore:false}});
+    }
+    if(query.keywords==='4548643197818'){
+      expect(query).toEqual({keywords:'4548643197818',jans:['4548643197818'],page:1});
+      return route.fulfill({json:{ok:true,items:[],hasMore:false}});
+    }
+    expect(query).toEqual({keywords:'がおぱわるぅ',jans:['4550624664301','4550624664363','4550624152075','4548643197801','4548643197818'],page:1});
     return route.fulfill({json:{ok:true,items:matches,hasMore:false}});
   });
   await page.goto('/');
@@ -426,7 +437,7 @@ test('Amazonの照合済み商品を追加し、楽天と同じJANは1行にま�
   await expect(panel.locator('.character-product')).toHaveCount(1);
   await panel.getByRole('button',{name:'Amazonの商品を探す'}).click();
   await expect(panel.locator('.character-product')).toHaveCount(2);
-  await expect(panel.locator('#characterAmazonStatus')).toContainText('2件照合');
+  await expect(panel.locator('#characterAmazonStatus')).toContainText('2件追加');
   const combined=panel.locator('.character-product').filter({hasText:rakuten.title});
   await combined.getByRole('button',{name:'詳細を確認'}).click();
   await expect(combined.getByRole('link',{name:'Amazon.co.jp（販売元確認）を開く'})).toHaveAttribute('href',matches[0].url);
@@ -434,10 +445,18 @@ test('Amazonの照合済み商品を追加し、楽天と同じJANは1行にま�
   await amazon.getByRole('button',{name:'投稿準備'}).click();
   await expect(panel.locator('#lovelyAmazon')).toHaveValue(matches[1].url);
   await panel.locator('#lovelyBack').click();
+  await panel.getByRole('button',{name:'メーカー品をJANで探す'}).click();
+  await expect(panel.locator('#characterAmazonReviewLabel')).toHaveText('Amazonの販売元を確認（1件）');
+  await expect(panel.locator('#characterResults .character-product')).toHaveCount(2);
+  await panel.locator('#characterAmazonReviewLabel').click();
+  await expect(panel.getByText('ナカジマコーポレーション ／ 販売元 テスト玩具店', {exact:true})).toBeVisible();
+  await expect(panel.getByRole('link',{name:'Amazonで販売元を確認'})).toHaveAttribute('href',retailer.url);
+  await panel.getByRole('button',{name:'確認して一覧に追加'}).click();
+  await expect(panel.locator('#characterResults .character-product')).toHaveCount(3);
   await panel.getByRole('button',{name:'まとめ投稿',exact:true}).click();
-  for(const row of await panel.locator('.character-product').all())await row.getByRole('button',{name:'選ぶ'}).click();
+  for(const row of await panel.locator('#characterResults .character-product').all())await row.getByRole('button',{name:'選ぶ'}).click();
   await panel.getByRole('button',{name:'まとめて準備'}).click();
   await panel.locator('#newsBatchAffiliateSummary').click();
   const links=await panel.locator('#newsBatchItemLinks textarea').evaluateAll(fields=>fields.map(field=>field.value));
-  expect(links).toEqual(expect.arrayContaining(matches.slice(0,2).map(match=>match.url)));
+  expect(links).toEqual(expect.arrayContaining([...matches.slice(0,2),retailer].map(match=>match.url)));
 });

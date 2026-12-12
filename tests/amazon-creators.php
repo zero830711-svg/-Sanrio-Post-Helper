@@ -109,7 +109,8 @@ $verified=static fn(array $item):array=>am_results(['searchResult'=>['items'=>[$
 check_am(count($verified($verifiedItem))===1,'Official JAN and Amazon retail offer were rejected');
 foreach([
  [],
- [array_replace($listing,['merchantInfo'=>['id'=>'OTHER','name'=>'Amazon.co.jp']])],
+ [array_replace($listing,['merchantInfo'=>['id'=>'ASPOOF1234','name'=>'Amazon.co.jp']])],
+ [array_replace($listing,['merchantInfo'=>['id'=>'AVALID1234']])],
  [array_replace($listing,['condition'=>['value'=>'Used']])],
  [array_replace($listing,['isBuyBoxWinner'=>false])],
 ] as $listings)check_am(!$verified(array_replace($verifiedItem,['offersV2'=>['listings'=>$listings]])),'An unverified offer was accepted');
@@ -117,3 +118,7 @@ foreach([['9999999999999'],['4550624664301','9999999999999']] as $eans){
  $item=$verifiedItem;$item['itemInfo']['externalIds']['eans']['displayValues']=$eans;
  check_am(!$verified($item),'A non-matching or mixed JAN was accepted');
 }
+
+$namedShop=array_replace($listing,['merchantInfo'=>['id'=>'AVALID1234','name'=>'玩具店']]);
+$thirdParty=$verified(array_replace($verifiedItem,['offersV2'=>['listings'=>[$namedShop]]]))[0]??[];
+check_am(($thirdParty['needsSellerReview']??null)===true&&($thirdParty['seller']??null)==='玩具店','Named reseller must require explicit review');
