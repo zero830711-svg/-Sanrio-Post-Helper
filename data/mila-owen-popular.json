@@ -1,1 +1,97 @@
-{"fetchedAt":"2026-12-12T17:34:55+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/SJ0579/","title":"【ポチャッコ】チャーム付きトートバッグ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/579/sj0579-04_1.jpg","price":"7,480円","preorder":false,"stock":{"variant-98978034":false,"variant-98978035":false,"variant-98978036":false,"variant-98978037":false},"prices":{"sku-04":7480,"sku-03":7480,"sku-02":7480,"sku-01":7480}},{"url":"https://brandavenue.rakuten.co.jp/item/SJ0577/","title":"【ポチャッコ】裾ドロストボーダーロングTシャツ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/577/sj0577-03_1.jpg","price":"7,920円","preorder":false,"stock":{"variant-98978118":false,"variant-98978119":false,"variant-98978120":false},"prices":{"sku-03":7920,"sku-02":7920,"sku-01":7920}},{"url":"https://brandavenue.rakuten.co.jp/item/SJ0576/","title":"【ポチャッコ】短丈Aラインフーディー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/576/sj0576-04_1.jpg","price":"10,450円","preorder":false,"stock":{"variant-98978092":false,"variant-98978093":false,"variant-98978094":false,"variant-98978095":false},"prices":{"sku-04":10450,"sku-03":10450,"sku-02":10450,"sku-01":10450}},{"url":"https://brandavenue.rakuten.co.jp/item/SJ0578/","title":"【ポチャッコ】撥水保冷バッグ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/578/sj0578-03_1.jpg","price":"6,490円","preorder":false,"stock":{"variant-98978069":false,"variant-98978070":false,"variant-98978072":false},"prices":{"sku-03":6490,"sku-02":6490,"sku-01":6490}},{"url":"https://brandavenue.rakuten.co.jp/item/SJ0575/","title":"【ポチャッコ】カレッジプリントコンパクトTシャツ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/575/sj0575-04_1.jpg","price":"6,490円","preorder":false,"stock":{"variant-98978051":false,"variant-98978052":false,"variant-98978053":false,"variant-98978054":false},"prices":{"sku-04":6490,"sku-03":6490,"sku-02":6490,"sku-01":6490}}]}
+{
+    "fetchedAt": "2026-12-12T17:54:21+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0579/",
+            "title": "【ポチャッコ】チャーム付きトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/579/sj0579-04_1.jpg",
+            "price": "7,480円",
+            "preorder": false,
+            "stock": {
+                "variant-98978034": false,
+                "variant-98978035": false,
+                "variant-98978036": false,
+                "variant-98978037": false
+            },
+            "prices": {
+                "sku-04": 7480,
+                "sku-03": 7480,
+                "sku-02": 7480,
+                "sku-01": 7480
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0577/",
+            "title": "【ポチャッコ】裾ドロストボーダーロングTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/577/sj0577-03_1.jpg",
+            "price": "7,920円",
+            "preorder": false,
+            "stock": {
+                "variant-98978118": false,
+                "variant-98978119": false,
+                "variant-98978120": false
+            },
+            "prices": {
+                "sku-03": 7920,
+                "sku-02": 7920,
+                "sku-01": 7920
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0576/",
+            "title": "【ポチャッコ】短丈Aラインフーディー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/576/sj0576-04_1.jpg",
+            "price": "10,450円",
+            "preorder": false,
+            "stock": {
+                "variant-98978092": false,
+                "variant-98978093": false,
+                "variant-98978094": false,
+                "variant-98978095": false
+            },
+            "prices": {
+                "sku-04": 10450,
+                "sku-03": 10450,
+                "sku-02": 10450,
+                "sku-01": 10450
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0578/",
+            "title": "【ポチャッコ】撥水保冷バッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/578/sj0578-03_1.jpg",
+            "price": "6,490円",
+            "preorder": false,
+            "stock": {
+                "variant-98978069": false,
+                "variant-98978070": false,
+                "variant-98978072": false
+            },
+            "prices": {
+                "sku-03": 6490,
+                "sku-02": 6490,
+                "sku-01": 6490
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0575/",
+            "title": "【ポチャッコ】カレッジプリントコンパクトTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/575/sj0575-04_1.jpg",
+            "price": "6,490円",
+            "preorder": false,
+            "stock": {
+                "variant-98978051": false,
+                "variant-98978052": false,
+                "variant-98978053": false,
+                "variant-98978054": false
+            },
+            "prices": {
+                "sku-04": 6490,
+                "sku-03": 6490,
+                "sku-02": 6490,
+                "sku-01": 6490
+            }
+        }
+    ]
+}

@@ -1,1 +1,108 @@
-{"fetchedAt":"2026-12-12T17:34:50+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/TN5219/","title":"<モンチッチ*ハローキティ>ミニショルダー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/219/tn5219-01_1.jpg","price":"8,250円","preorder":false,"stock":{"variant-100081316":true,"variant-100081317":true},"prices":{"sku-01":8250,"sku-02":8250}},{"url":"https://brandavenue.rakuten.co.jp/item/TN5221/","title":"<モンチッチ*ハローキティ>2wayショルダーバッグ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/221/tn5221-01_1.jpg","price":"9,020円","preorder":false,"stock":{"variant-100081734":true,"variant-100081735":false},"prices":{"sku-01":9020,"sku-02":9020}},{"url":"https://brandavenue.rakuten.co.jp/item/PU3223/","title":"<サンリオキャラクターズ>クリアポケットトート【A4対応】","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/223/pu3223-01_1.jpg","price":"1,925円","preorder":false,"stock":{"variant-95932268":false,"variant-95932269":false,"variant-95932276":false,"variant-95932277":true,"variant-95932278":false},"prices":{"sku-01":1925,"sku-02":1925,"sku-03":1925,"sku-04":1925,"sku-05":1925}},{"url":"https://brandavenue.rakuten.co.jp/item/SN6375/","title":"<ハローキティ>ひょっこり2wayトート","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/375/sn6375-01_1.jpg","price":"3,696円","preorder":false,"stock":{"variant-98977783":true,"variant-98977784":true,"variant-98977785":true},"prices":{"sku-01":3696,"sku-02":3696,"sku-03":3696}},{"url":"https://brandavenue.rakuten.co.jp/item/SN6372/","title":"<ハローキティ>ひょっこりミニショルダー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/372/sn6372-01_1.jpg","price":"2,508円","preorder":false,"stock":{"variant-98977514":true,"variant-98977516":true,"variant-98977518":true},"prices":{"sku-01":2508,"sku-02":2508,"sku-03":2508}},{"url":"https://brandavenue.rakuten.co.jp/item/SH3328/","title":"SOMETHING*HELLO KITTY ニット","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/328/sh3328-01_1.jpg","price":"6,050円","preorder":false,"stock":{"variant-98761504":false,"variant-98761505":false,"variant-98761506":false},"prices":{"sku-01":6050,"sku-02":6050,"sku-03":6050}}]}
+{
+    "fetchedAt": "2026-12-12T17:53:53+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN5219/",
+            "title": "<モンチッチ*ハローキティ>ミニショルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/219/tn5219-01_1.jpg",
+            "price": "8,250円",
+            "preorder": false,
+            "stock": {
+                "variant-100081316": true,
+                "variant-100081317": true
+            },
+            "prices": {
+                "sku-01": 8250,
+                "sku-02": 8250
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN5221/",
+            "title": "<モンチッチ*ハローキティ>2wayショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/221/tn5221-01_1.jpg",
+            "price": "9,020円",
+            "preorder": false,
+            "stock": {
+                "variant-100081734": true,
+                "variant-100081735": false
+            },
+            "prices": {
+                "sku-01": 9020,
+                "sku-02": 9020
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PU3223/",
+            "title": "<サンリオキャラクターズ>クリアポケットトート【A4対応】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/223/pu3223-01_1.jpg",
+            "price": "1,925円",
+            "preorder": false,
+            "stock": {
+                "variant-95932268": false,
+                "variant-95932269": false,
+                "variant-95932276": false,
+                "variant-95932277": true,
+                "variant-95932278": false
+            },
+            "prices": {
+                "sku-01": 1925,
+                "sku-02": 1925,
+                "sku-03": 1925,
+                "sku-04": 1925,
+                "sku-05": 1925
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SN6375/",
+            "title": "<ハローキティ>ひょっこり2wayトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/375/sn6375-01_1.jpg",
+            "price": "3,696円",
+            "preorder": false,
+            "stock": {
+                "variant-98977783": true,
+                "variant-98977784": true,
+                "variant-98977785": true
+            },
+            "prices": {
+                "sku-01": 3696,
+                "sku-02": 3696,
+                "sku-03": 3696
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SN6372/",
+            "title": "<ハローキティ>ひょっこりミニショルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/372/sn6372-01_1.jpg",
+            "price": "2,508円",
+            "preorder": false,
+            "stock": {
+                "variant-98977514": true,
+                "variant-98977516": true,
+                "variant-98977518": true
+            },
+            "prices": {
+                "sku-01": 2508,
+                "sku-02": 2508,
+                "sku-03": 2508
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH3328/",
+            "title": "SOMETHING*HELLO KITTY ニット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/328/sh3328-01_1.jpg",
+            "price": "6,050円",
+            "preorder": false,
+            "stock": {
+                "variant-98761504": false,
+                "variant-98761505": false,
+                "variant-98761506": false
+            },
+            "prices": {
+                "sku-01": 6050,
+                "sku-02": 6050,
+                "sku-03": 6050
+            }
+        }
+    ]
+}

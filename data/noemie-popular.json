@@ -1,1 +1,63 @@
-{"fetchedAt":"2026-12-12T17:34:30+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/TK1814/","title":"クロミ ハートビジューモノグラムエンボスバッグ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/814/tk1814-01_1.jpg","price":"9,900円","preorder":false,"stock":{"variant-99975445":true},"prices":{"sku-01":9900}},{"url":"https://brandavenue.rakuten.co.jp/item/JR3149/","title":"NOEMIEオリジナル クロミぬいぐるみキーホルダー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/149/jr3149-01_1.jpg","price":"2,750円","preorder":false,"stock":{"variant-86427480":true},"prices":{"sku-01":2750}},{"url":"https://brandavenue.rakuten.co.jp/item/TK1819/","title":"クロミダブルレースアップセーラーセットアップ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/819/tk1819-01_1.jpg","price":"15,290円","preorder":false,"stock":{"variant-99975466":true,"variant-99975465":true},"prices":{"sku-01":15290}},{"url":"https://brandavenue.rakuten.co.jp/item/RW3851/","title":"サンリオキャラクターズリボンフリルトートバッグ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/851/rw3851-01_1.jpg","price":"4,620円","preorder":false,"stock":{"variant-98253699":true,"variant-98253700":true,"variant-98253701":true},"prices":{"sku-01":4620,"sku-03":4620,"sku-02":4620}}]}
+{
+    "fetchedAt": "2026-12-12T17:51:54+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK1814/",
+            "title": "クロミ ハートビジューモノグラムエンボスバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/814/tk1814-01_1.jpg",
+            "price": "9,900円",
+            "preorder": false,
+            "stock": {
+                "variant-99975445": true
+            },
+            "prices": {
+                "sku-01": 9900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/JR3149/",
+            "title": "NOEMIEオリジナル クロミぬいぐるみキーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/149/jr3149-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-86427480": true
+            },
+            "prices": {
+                "sku-01": 2750
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK1819/",
+            "title": "クロミダブルレースアップセーラーセットアップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/819/tk1819-01_1.jpg",
+            "price": "15,290円",
+            "preorder": false,
+            "stock": {
+                "variant-99975466": true,
+                "variant-99975465": true
+            },
+            "prices": {
+                "sku-01": 15290
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RW3851/",
+            "title": "サンリオキャラクターズリボンフリルトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/851/rw3851-01_1.jpg",
+            "price": "4,620円",
+            "preorder": false,
+            "stock": {
+                "variant-98253699": true,
+                "variant-98253700": true,
+                "variant-98253701": true
+            },
+            "prices": {
+                "sku-01": 4620,
+                "sku-03": 4620,
+                "sku-02": 4620
+            }
+        }
+    ]
+}

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-12T17:37:30+00:00",
+    "fetchedAt": "2026-12-12T17:49:02+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -117,6 +117,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SZ8066/",
+            "title": "◆【HELLO KITTY】キティフェイスポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/066/sz8066-01_1.jpg",
+            "price": "2,785円",
+            "preorder": false,
+            "stock": {
+                "variant-99521263": false,
+                "variant-99521264": true,
+                "variant-99521265": true
+            },
+            "prices": {
+                "sku-01": 2785,
+                "sku-02": 2785,
+                "sku-03": 2785
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SZ8057/",
             "title": "◆【HELLO KITTY&TINY CHUM】ロープ調ハンドルボアBIGトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/sz8057-01_1.jpg",
@@ -224,23 +241,6 @@
                 "sku-01": 3484,
                 "sku-02": 3484,
                 "sku-03": 3484
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SZ8066/",
-            "title": "◆【HELLO KITTY】キティフェイスポーチチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/066/sz8066-01_1.jpg",
-            "price": "2,785円",
-            "preorder": false,
-            "stock": {
-                "variant-99521263": false,
-                "variant-99521264": true,
-                "variant-99521265": true
-            },
-            "prices": {
-                "sku-01": 2785,
-                "sku-02": 2785,
-                "sku-03": 2785
             }
         },
         {

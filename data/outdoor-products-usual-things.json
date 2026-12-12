@@ -1,1 +1,73 @@
-{"fetchedAt":"2026-12-12T17:34:45+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/TN4718/","title":"HELLO KITTY THERMAL PANTS","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/718/tn4718-01_1.jpg","price":"6,050円","preorder":false,"stock":{"variant-100125726":true},"prices":{"sku-01":6050}},{"url":"https://brandavenue.rakuten.co.jp/item/TN4717/","title":"追加2 HELLO KITTY 230 ROLL BOSTON SMALL ex LEOPARD","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/717/tn4717-01_1.jpg","price":"5,500円","preorder":false,"stock":{"variant-100125758":true},"prices":{"sku-01":5500}},{"url":"https://brandavenue.rakuten.co.jp/item/TN4716/","title":"追加 HELLO KITTY 452U ex LEOPARD","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/716/tn4716-01_1.jpg","price":"7,920円","preorder":false,"stock":{"variant-100126072":true},"prices":{"sku-01":7920}},{"url":"https://brandavenue.rakuten.co.jp/item/TN4714/","title":"HELLO KITTY THERMAL HENRY NECK","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/714/tn4714-01_1.jpg","price":"5,500円","preorder":false,"stock":{"variant-100125709":true},"prices":{"sku-01":5500}},{"url":"https://brandavenue.rakuten.co.jp/item/TN4712/","title":"HELLO KITTY 2WAY CUBE BAG","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/712/tn4712-03_1.jpg","price":"11,000円","preorder":false,"stock":{"variant-100125727":true,"variant-100125728":true},"prices":{"sku-03":11000,"sku-01":11000}}]}
+{
+    "fetchedAt": "2026-12-12T17:53:29+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN4718/",
+            "title": "HELLO KITTY THERMAL PANTS",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/718/tn4718-01_1.jpg",
+            "price": "6,050円",
+            "preorder": false,
+            "stock": {
+                "variant-100125726": true
+            },
+            "prices": {
+                "sku-01": 6050
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN4717/",
+            "title": "追加2 HELLO KITTY 230 ROLL BOSTON SMALL ex LEOPARD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/717/tn4717-01_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-100125758": true
+            },
+            "prices": {
+                "sku-01": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN4716/",
+            "title": "追加 HELLO KITTY 452U ex LEOPARD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/716/tn4716-01_1.jpg",
+            "price": "7,920円",
+            "preorder": false,
+            "stock": {
+                "variant-100126072": true
+            },
+            "prices": {
+                "sku-01": 7920
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN4714/",
+            "title": "HELLO KITTY THERMAL HENRY NECK",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/tn4714-01_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-100125709": true
+            },
+            "prices": {
+                "sku-01": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN4712/",
+            "title": "HELLO KITTY 2WAY CUBE BAG",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/712/tn4712-03_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-100125727": true,
+                "variant-100125728": true
+            },
+            "prices": {
+                "sku-03": 11000,
+                "sku-01": 11000
+            }
+        }
+    ]
+}
