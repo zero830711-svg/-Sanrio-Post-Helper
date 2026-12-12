@@ -222,3 +222,26 @@ test('投稿待ちで保存候補を絞り込み、公式の日付と月だけ�
  await expect(dates).not.toContainText('確認できない商品');
  await expect(dates.getByRole('link',{name:'公式情報',exact:true}).first()).toHaveAttribute('href',readyUrl);
 });
+
+test('投稿用の上部7タブはスマホ幅で横スクロールせず1段に収まる',async({page})=>{
+ await page.goto('/');
+ const tablist=page.getByRole('tablist',{name:'投稿候補の切り替え'});
+ const tabs=tablist.getByRole('tab');
+ await expect(tabs).toHaveCount(7);
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});
+  const layout=await tablist.evaluate(list=>{
+   const outer=list.getBoundingClientRect();
+   const boxes=[...list.querySelectorAll('[role="tab"]')].map(tab=>tab.getBoundingClientRect());
+   return {
+    row:boxes.every(box=>box.top===boxes[0].top),
+    contained:boxes.every(box=>box.left>=outer.left&&box.right<=outer.right+1&&box.height>=44),
+    overflow:list.scrollWidth-list.clientWidth,
+    swipeable:['scroll','auto'].includes(getComputedStyle(list).overflowX)
+   };
+  });
+  expect(layout).toEqual({row:true,contained:true,overflow:0,swipeable:false});
+ }
+ await tablist.getByRole('tab',{name:'投稿待ち',exact:true}).click();
+ await expect(page.getByRole('tabpanel',{name:'投稿待ち',exact:true})).toBeVisible();
+});
