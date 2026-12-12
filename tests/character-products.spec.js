@@ -314,3 +314,39 @@ test('キャラ別の商品7点をまとめ、写真を合成して投稿後に�
     return urls.every(url=>saved.hidden[url]==='used');
   },items.map(item=>item.url))).toBe(true);
 });
+
+test('ほかのキャラを別名で検索し、商品を絞り込んで固定できる',async({page})=>{
+  const items=[
+    {title:'USAHANA ハンドタオル',url:'https://www.re-ment.co.jp/product/usahana/'},
+    {title:'ヨシキティ ミニポーチ',url:'https://www.re-ment.co.jp/product/yoshikitty/'},
+    {title:'ハローキティ ポーチ',url:'https://www.re-ment.co.jp/product/kitty/'}
+  ].map(item=>({...item,source:'リーメント',products:[]}));
+  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+  await page.route('**/api2580.php?**',route=>route.fulfill({json:{ok:true,items:[]}}));
+  await page.route('**/archive-media-batch.php?**',route=>route.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
+  await page.route('**/lovely-watch.php?**',route=>{
+    const source=new URL(route.request().url()).searchParams.get('source');
+    return route.fulfill({json:{ok:true,items:source==='rement'?items:[]}});
+  });
+  await page.goto('/');
+  await page.getByRole('tab',{name:'キャラ別新着'}).click();
+  const panel=page.getByRole('tabpanel',{name:'キャラ別新着'});
+  const more=panel.getByText('ほかのキャラ（65）');
+  const extra=panel.getByRole('group',{name:'ほかのキャラ'});
+  const main=panel.getByRole('group',{name:'キャラクター'});
+  await expect(extra).toBeHidden();
+  await more.click();
+  await expect(extra.getByRole('button')).toHaveCount(65);
+  await panel.getByRole('searchbox',{name:'キャラ名で検索'}).fill('うさはな');
+  await expect(extra.getByRole('button')).toHaveCount(1);
+  await extra.getByRole('button',{name:'ウサハナ'}).click();
+  await expect(extra).toBeHidden();
+  await expect(main.getByRole('button',{name:'ウサハナ'})).toHaveAttribute('aria-pressed','true');
+  await expect(panel.locator('.character-product strong')).toHaveText(['USAHANA ハンドタオル']);
+  await panel.getByRole('button',{name:'ウサハナを固定'}).click();
+  await main.getByRole('button',{name:'ハローキティ',exact:true}).click();
+  await expect(panel.locator('.character-product strong')).toHaveText(['ハローキティ ポーチ']);
+  await page.reload();
+  await page.getByRole('tab',{name:'キャラ別新着'}).click();
+  await expect(main.getByRole('button').nth(1)).toHaveText('ウサハナ');
+});

@@ -262,13 +262,86 @@ const lovelyWatch = (()=>{
   }
   const characterPageSize=30;
   const characterLabels={'キティ':'ハローキティ','マイメロ':'マイメロディ','シナモン':'シナモロール','プリン':'ポムポムプリン'};
-  const productCharacters=[...CHARACTER_DEFS,{key:'はぴだんぶい',name:'はぴだんぶい',re:/はぴだんぶい|Hapidanbui/i}];
+  const standardProductCharacters=[...CHARACTER_DEFS,{key:'はぴだんぶい',name:'はぴだんぶい',re:/はぴだんぶい|Hapidanbui/i}];
+  const normalizeCharacterText=value=>String(value||'').normalize('NFKC').toLowerCase()
+    .replace(/[ァ-ヶ]/g,kana=>String.fromCharCode(kana.charCodeAt(0)-0x60)).replace(/\s+/g,'');
+  // The remaining entries from the 2026 Sanrio Character Ranking, with common aliases.
+  const extraProductCharacters=`はなまるおばけ|はなまるオバケ|Hanamaruobake
+ウサハナ|Usahana|U・SA・HA・NA|U*SA*HA*NA
+マイスウィートピアノ|マイスイートピアノ|My Sweet Piano
+がおぱわるぅ|Gaopowerroo|Gaopawaruu
+コロコロクリリン|Corocorokuririn|Korokorokuririn
+KIRIMIちゃん.|KIRIMIちゃん|キリミちゃん
+SHOW BY ROCK!!|ショウバイロック|SHOW BY ROCK
+かぶきにゃんたろう|Kabuki Nyantaro
+yoshikitty|ヨシキティ
+ハローミミィ|ハローミミイ|Hello Mimmy
+ディアダニエル|Dear Daniel
+ルロロマニック|Lloromannic
+ぽっきょくてん
+アドローザトルマリィ|Adorozatorumary
+ニャニィニュニェニョン|Nyani Nyunyenyon
+ジュエルペット|Jewelpet
+タイニーチャム|Tiny Chum
+マシュマロみたいなふわふわにゃんこ|マシュマロみたいなフワフワにゃんこ
+リトルフォレストフェロォ|リトルフォレストフェロー|Little Forest Fellow
+パティ＆ジミー|Patty & Jimmy|Patty and Jimmy
+チアリーチャム|Cheery Chums
+ぺたぺたみにりあん|Petapetaminilian
+まいまいまいごえん|Maimaimaigoen
+パウピポ|Paupipo
+ゴロピカドン|Goropikadon
+パタパタペッピー|Patapatapeppy
+ノラネコランド|Noranekoland
+歯ぐるまんすたいる|はぐるまんすたいる
+スウィートコロン|スイートコロン
+ハミングミント|Hummingmint
+ビートキャッツ|Beatcats
+いちごの王さま|いちごの王様
+ザシキブタ|Zashikibuta
+フレッシュパンチ|Fresh Punch
+プワワ
+メローチューン
+かしわんこもち
+カリバディクス
+ぱんくんち
+シュガーメヌエット
+チェリーナチェリーネ
+パンダップル|Pandapple
+ぽこぽん日記
+クマミレン
+ウィンキーピンキー
+リルリルフェアリル|Rilu Rilu Fairilu
+くすりの福太郎
+ザボードビルデュオ|ザ・ボードビルデュオ|The Vaudeville Duo
+ウメ屋雑貨店
+てのりくま|Tenorikuma
+たらいぐまのらんどりー
+るるる学園
+シンカイゾク
+タイニーポエム|Tiny Poem
+ニョッキ&ペンネ
+ウィアーダイナソアーズ!|ウィアーダイナソアーズ
+バニー＆マッティ
+バディエディ
+ザ ラナバウツ|ザ・ラナバウツ|The Runabouts
+リスル
+パンナピッタ
+スポーティングベアーズ
+マジカルツインコメッツ
+ドキドキヤミーチャムズ
+きんぎょ堂本舗`.split('\n').map(line=>{
+    const [name,...aliases]=line.split('|');
+    return {key:name,name,aliases,terms:[name,...aliases].map(normalizeCharacterText)};
+  });
+  const productCharacters=[...standardProductCharacters,...extraProductCharacters];
+  const productCharacterByKey=new Map(productCharacters.map(character=>[character.key,character]));
   const characterChanges=new Map(),characterSourceResults=new Map(),characterAutoBatches=new Map();
   const characterTimeFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   let characterKey='',characterLimit=characterPageSize,editorView='new',characterCheckedAt=null,characterLoadError='';
   let characterResultCount=0,characterFilling=false,characterBatchMode=false;
   const characterBatchSelection=new Map();
-  const characterName=key=>characterLabels[key]||productCharacters.find(def=>def.key===key)?.name||key;
+  const characterName=key=>characterLabels[key]||productCharacterByKey.get(key)?.name||key;
 
   function characterMatches(item){
     const field=/^(?:【)?(?:登場キャラクター|対象キャラクター|キャラクター(?:名|種類)?|使用キャラクター|ライン(?:ナップ|アップ)|絵柄|デザイン|種類|バリエーション)(?:】)?\s*[:：]\s*(.+)$/;
@@ -280,8 +353,9 @@ const lovelyWatch = (()=>{
         return match?[match[1]]:[];
       });
     const text=[item.title,productInfo.title,...explicit].filter(Boolean).join('\n').normalize('NFKC');
-    const names=text.replace(/チャーミーキティ|Charmmy\s*Kitty/gi,'');
-    return productCharacters.filter(def=>def.re.test(def.key==='キティ'?names:text)).map(def=>def.key);
+    const names=text.replace(/チャーミーキティ|Charmmy\s*Kitty|ヨシキティ/gi,'');
+    const normalized=text.split('\n').map(normalizeCharacterText).join('\n');
+    return productCharacters.filter(def=>def.re?def.re.test(def.key==='キティ'?names:text):def.terms.some(term=>normalized.includes(term))).map(def=>def.key);
   }
   function characterNextPages(){
     return Object.fromEntries(Object.entries(nextPages).filter(([source])=>!characterSourceResults.get(source)?.retryPage));
@@ -308,17 +382,26 @@ const lovelyWatch = (()=>{
     }
     return products;
   }
+  function characterButton(key){
+    return '<button class="small-btn" type="button" data-character="'+escape(key)+'" aria-pressed="'+(key===characterKey)+'">'+escape(characterName(key)||'すべて')+'</button>';
+  }
+  function renderExtraCharacterPicker(){
+    const query=normalizeCharacterText(el('characterSearch').value);
+    const definitions=query?productCharacters:extraProductCharacters;
+    const matches=definitions.filter(def=>!query||[def.key,characterName(def.key),...(def.aliases||[])].some(value=>normalizeCharacterText(value).includes(query)));
+    el('characterExtraPicker').innerHTML=matches.map(def=>characterButton(def.key)).join('')||'<p class="backup-note">一致するキャラはありません。</p>';
+  }
   function renderCharacterPicker(){
-    const picker=el('characterPicker');
-    const keys=productCharacters.map(({key})=>key);
-    const pins=[...new Set(state().characterPins||[])].filter(key=>keys.includes(key));
-    const options=['',...pins,...keys.filter(key=>!pins.includes(key))];
-    picker.innerHTML=options.map(key=>'<button class="small-btn" type="button" data-character="'+escape(key)+'" aria-pressed="false">'+escape(characterName(key)||'すべて')+'</button>').join('');
+    const pins=[...new Set(state().characterPins||[])].filter(key=>productCharacterByKey.has(key));
+    const extraSelected=productCharacterByKey.get(characterKey)?.terms?characterKey:'';
+    const options=[...new Set(['',...pins,...(extraSelected?[extraSelected]:[]),...standardProductCharacters.map(({key})=>key)])];
+    el('characterPicker').innerHTML=options.map(characterButton).join('');
+    el('characterMoreLabel').textContent='ほかのキャラ（'+extraProductCharacters.length+'）';
+    renderExtraCharacterPicker();
     updateCharacterPicker(pins);
   }
   function updateCharacterPicker(pins=state().characterPins||[]){
-    const picker=el('characterPicker');
-    for(const button of picker.children){
+    for(const button of el('characterBrowse').querySelectorAll('[data-character]')){
       button.setAttribute('aria-pressed',String(button.dataset.character===characterKey));
     }
     const pin=el('characterPin'),pinned=pins.includes(characterKey);
@@ -514,11 +597,18 @@ const lovelyWatch = (()=>{
     renderCharacterProducts();
     fillCharacterResults();
   }
-  el('characterPicker').addEventListener('click',event=>{
+  el('characterSearch').addEventListener('input',renderExtraCharacterPicker);
+  el('characterBrowse').addEventListener('click',event=>{
     const button=event.target.closest('[data-character]');
     if(!button)return;
     characterKey=button.dataset.character;
-    updateCharacterPicker();
+    const fromExtra=!!button.closest('#characterExtraPicker');
+    if(fromExtra){
+      el('characterMorePicker').open=false;
+      el('characterSearch').value='';
+    }
+    renderCharacterPicker();
+    [...el('characterPicker').children].find(entry=>entry.dataset.character===characterKey)?.focus({preventScroll:!fromExtra});
     applyCharacterFilters();
   });
   el('characterPin').addEventListener('click',()=>{
