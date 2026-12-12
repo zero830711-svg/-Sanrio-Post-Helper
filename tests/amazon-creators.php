@@ -100,3 +100,20 @@ $eanSearch=['searchResult'=>['items'=>[[
 if((am_results($eanSearch,true)[0]['eans']??[])!==['4904810959199']||isset(am_results($eanSearch)[0]['eans'])){
     throw new RuntimeException('EANs must only be returned for explicit JAN lookups');
 }
+
+$listing=['condition'=>['value'=>'New'],'isBuyBoxWinner'=>true,'merchantInfo'=>['id'=>'AN1VRQENFRJN5']];
+$verifiedItem=['asin'=>'B000000001','detailPageURL'=>'https://www.amazon.co.jp/dp/B000000001?tag=test-22',
+ 'itemInfo'=>['title'=>['displayValue'=>'サンリオ商品'],'externalIds'=>['eans'=>['displayValues'=>['4550624664301']]]],
+ 'offersV2'=>['listings'=>[$listing]]];
+$verified=static fn(array $item):array=>am_results(['searchResult'=>['items'=>[$item]]],false,['4550624664301'],'test-22');
+check_am(count($verified($verifiedItem))===1,'Official JAN and Amazon retail offer were rejected');
+foreach([
+ [],
+ [array_replace($listing,['merchantInfo'=>['id'=>'OTHER','name'=>'Amazon.co.jp']])],
+ [array_replace($listing,['condition'=>['value'=>'Used']])],
+ [array_replace($listing,['isBuyBoxWinner'=>false])],
+] as $listings)check_am(!$verified(array_replace($verifiedItem,['offersV2'=>['listings'=>$listings]])),'An unverified offer was accepted');
+foreach([['9999999999999'],['4550624664301','9999999999999']] as $eans){
+ $item=$verifiedItem;$item['itemInfo']['externalIds']['eans']['displayValues']=$eans;
+ check_am(!$verified($item),'A non-matching or mixed JAN was accepted');
+}

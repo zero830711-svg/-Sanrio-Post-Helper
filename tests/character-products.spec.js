@@ -397,3 +397,47 @@ test('新着にないがおぱわるぅを楽天公式店で直接検索し、�
   await expect(panel.locator('#lovelyConfirmed')).toBeEnabled();
   expect(requests).toEqual([{name:'がおぱわるぅ',source:'sanrio'},{code:'sanrio:char-test'}]);
 });
+
+test('Amazonの照合済み商品を追加し、楽天と同じJANは1行にまとめて紹介リンクを引き継ぐ',async({page})=>{
+  const rakuten={
+    title:'がおぱわるぅ マスコットホルダー',source:'サンリオ公式 楽天市場店',url:'https://item.rakuten.co.jp/sanrio/n-2410-664367/',
+    products:[],productIds:['rakuten:sanrio:n-2410-664367'],productInfo:{itemCode:'sanrio:n-2410-664367',images:[]},
+  };
+  const matches=[
+    {asin:'B000000001',jan:'4550624664363',url:'https://www.amazon.co.jp/dp/B000000001?tag=test-22'},
+    {asin:'B000000002',jan:'4550624664301',url:'https://www.amazon.co.jp/dp/B000000002?tag=test-22'},
+    {asin:'B000000003',jan:'9999999999999',url:'https://www.amazon.co.jp/dp/B000000003?tag=test-22'},
+  ];
+  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+  await page.route('**/api2580.php?**',route=>route.fulfill({json:{ok:true,items:[]}}));
+  await page.route('**/archive-media-batch.php?**',route=>route.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
+  await page.route('**/lovely-watch.php?**',route=>{
+    const query=new URL(route.request().url()).searchParams;
+    return route.fulfill({json:{ok:true,items:query.get('source')==='sanrio'?[rakuten]:[]}});
+  });
+  await page.route('**/amazon-creators.php?action=verified-character',route=>{
+    expect(route.request().postDataJSON()).toEqual({keywords:'がおぱわるぅ',jans:['4550624664301','4550624664363','4550624152075'],page:1});
+    return route.fulfill({json:{ok:true,items:matches,hasMore:false}});
+  });
+  await page.goto('/');
+  await page.getByRole('tab',{name:'キャラ別新着'}).click();
+  const panel=page.getByRole('tabpanel',{name:'キャラ別新着'});
+  await panel.getByRole('button',{name:'がおぱわるぅ',exact:true}).click();
+  await expect(panel.locator('.character-product')).toHaveCount(1);
+  await panel.getByRole('button',{name:'Amazonの商品を探す'}).click();
+  await expect(panel.locator('.character-product')).toHaveCount(2);
+  await expect(panel.locator('#characterAmazonStatus')).toContainText('2件照合');
+  const combined=panel.locator('.character-product').filter({hasText:rakuten.title});
+  await combined.getByRole('button',{name:'詳細を確認'}).click();
+  await expect(combined.getByRole('link',{name:'Amazon.co.jp（販売元確認）を開く'})).toHaveAttribute('href',matches[0].url);
+  const amazon=panel.locator('.character-product').filter({hasText:'がおぱわるぅ ぬいぐるみ'});
+  await amazon.getByRole('button',{name:'投稿準備'}).click();
+  await expect(panel.locator('#lovelyAmazon')).toHaveValue(matches[1].url);
+  await panel.locator('#lovelyBack').click();
+  await panel.getByRole('button',{name:'まとめ投稿',exact:true}).click();
+  for(const row of await panel.locator('.character-product').all())await row.getByRole('button',{name:'選ぶ'}).click();
+  await panel.getByRole('button',{name:'まとめて準備'}).click();
+  await panel.locator('#newsBatchAffiliateSummary').click();
+  const links=await panel.locator('#newsBatchItemLinks textarea').evaluateAll(fields=>fields.map(field=>field.value));
+  expect(links).toEqual(expect.arrayContaining(matches.slice(0,2).map(match=>match.url)));
+});
