@@ -50,16 +50,23 @@ test('一覧は右の1ボタンで開き、詳細のリンクを横書きで確�
 });
 test('新着商品も写真と右の1ボタンで開き、戻れる',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
- const item={url:'https://lovelyfancy.example/product1',title:'サンリオの新作リボン付きマスコット',date:'2026-10-01',products:[],images:[]};
+ const item={url:'https://lovelyfancy.example/product1',title:'サンリオの新作リボン付きマスコット ポムポムプリンのふわふわバッグチャーム 星色天使',date:'2026-10-01',products:[],images:[]};
  await page.route('**/lovely-watch.php?**',route=>{
   const action=new URL(route.request().url()).searchParams.get('action');
   return route.fulfill({json:action==='list'?{ok:true,items:[item],fetchedAt:'2026-10-01T12:00:00Z'}:action==='settings'?{ok:true,configured:true}:{ok:true,item}});
  });
  await page.goto('/');
  await page.getByRole('tab',{name:'新着商品',exact:true}).click();
+ await page.locator('#lovelySort').selectOption('date');
  const row=page.locator('#lovelyList .lovely-row');await expect(row).toHaveCount(1);
- expect((await row.boundingBox()).height).toBeLessThan(150);await expect(row.getByRole('button')).toHaveCount(1);
- await row.getByRole('button',{name:'投稿準備'}).click();
+ const prepare=row.getByRole('button',{name:'投稿準備'});await expect(row.getByRole('button')).toHaveCount(1);
+ for(const width of [390,320]){
+  await page.setViewportSize({width,height:844});
+  expect((await row.boundingBox()).height).toBeLessThanOrEqual(90);
+  expect((await prepare.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await row.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBeTruthy();
+ }
+ await prepare.click();
  await expect(page.locator('#lovelyEditor')).toBeVisible();await expect(page.locator('#lovelyBrowse')).not.toBeVisible();
  await page.locator('#lovelyBack').click();await expect(row).toBeVisible();
 });
