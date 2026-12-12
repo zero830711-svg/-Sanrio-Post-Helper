@@ -607,3 +607,10 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 .today-originals summary{cursor:pointer;padding:5px 0;overflow-wrap:anywhere}
 .today-original{display:grid;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .today-original .small-btn{justify-self:start;max-width:100%;white-space:normal}
+
+#lovelyTodayProducts{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+#lovelyTodayProducts h3{margin:0 0 4px;font-size:16px}
+#lovelyTodayProducts .lovely-thumb,#lovelyTodayProducts .lovely-thumb img{width:44px;height:44px}
+#lovelyTodayProducts .lovely-today-reason{display:block;color:#884060;font-weight:700}
+#lovelyTodayProducts .small-btn{min-height:44px;white-space:nowrap}
+#lovelyTodayMore summary{padding:8px 0 0}

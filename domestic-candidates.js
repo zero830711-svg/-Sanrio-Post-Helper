@@ -27,11 +27,22 @@ const domesticCandidates=(()=>{
   try{localStorage.setItem(KEY,JSON.stringify(saved));document.dispatchEvent(new Event('sph-domestic-evidence'));}catch(_){document.dispatchEvent(new CustomEvent('sph-domestic-storage-error'));}
  }
  function get(item){return read()[item.url]||extract(item);}
+ function upcomingDates(e,now=Date.now()){
+  const observed=Date.parse(e.observedAt);
+  if(!e.verified||!Number.isFinite(observed)||now<observed||now-observed>7*DAY)return {};
+  const current=today(now);
+  const upcoming=date=>{
+   if(date?.precision!=='day'||!day(date.value))return '';
+   const days=(Date.parse(date.value)-Date.parse(current))/DAY;
+   return days>=0&&days<=7?date.value:'';
+  };
+  return {release:upcoming(e.release),reservation:upcoming(e.reservation)};
+ }
  function classify(e,now=Date.now()){
-  const current=today(now),delta=d=>d?.precision==='day'?(Date.parse(d.value)-Date.parse(current))/DAY:null;
+  const {release,reservation}=upcomingDates(e,now);
+  if(reservation)return {kind:'reservation',priority:1,label:'予約開始（7日以内）'};
+  if(release)return {kind:'soon',priority:1,label:'発売間近（7日以内）'};
   const observed=Date.parse(e.observedAt),fresh=Number.isFinite(observed)&&now>=observed&&now-observed<=7*DAY;
-  if(e.verified&&fresh&&delta(e.reservation)!==null&&delta(e.reservation)>=0&&delta(e.reservation)<=7)return {kind:'reservation',priority:1,label:'予約開始（7日以内）'};
-  if(e.verified&&fresh&&delta(e.release)!==null&&delta(e.release)>=0&&delta(e.release)<=7)return {kind:'soon',priority:1,label:'発売間近（7日以内）'};
   const announcement=Date.parse(e.publishedAt),recentAnnouncement=Number.isFinite(announcement)&&now>=announcement&&now-announcement<=7*DAY;
   if(e.verified&&fresh&&(e.manual||recentAnnouncement)&&['sale','restock'].includes(e.event))return {kind:'update',priority:4,label:(e.event==='sale'?'セール':'再入荷・再販')+'情報（現在の販売状況は要確認）'};
   if(['sale','restock'].includes(e.event))return {kind:'review',priority:6,label:'更新告知の日付・現在の状況は要確認'};
@@ -59,7 +70,7 @@ const domesticCandidates=(()=>{
   find.onclick=async()=>{find.disabled=true;try{const q=lookup.value.trim().toLowerCase();found.replaceChildren();if(!q){found.textContent='商品名を入力してください。';return;}const posts=(await dbGetAll()).filter(p=>!p.deletedAt&&[p.title,p.text].filter(Boolean).join(' ').toLowerCase().includes(q));const count=document.createElement('p');count.textContent=posts.length+'件が一致しました（先頭20件を表示）。商品・種類・セット内容を確認して選んでください。';found.append(count);for(const post of posts.slice(0,20)){const row=document.createElement('div'),name=document.createElement('p'),select=document.createElement('button');row.className='evidence-row';name.textContent=String(post.title||post.text||'過去投稿').slice(0,180)+' ／ '+(post.postedAt||post.date||'投稿日不明')+' ／ ID '+post.id;select.type='button';select.className='small-btn';select.textContent='この元投稿を選択';select.onclick=()=>{fields.post.value=String(post.id);confirm.checked=false;found.replaceChildren();const selected=document.createElement('p');selected.textContent='選択中：'+name.textContent;found.append(selected);};row.append(name,select);found.append(row);}}catch(_){found.textContent='過去投稿を読み込めませんでした。もう一度検索してください。';}finally{find.disabled=false;}};
   const confirmLabel=document.createElement('label'),confirm=document.createElement('input');confirm.type='checkbox';confirmLabel.append(confirm,' 商品・種類・セット内容と現在の告知を公式ページで確認しました');details.append(confirmLabel);const button=document.createElement('button'),status=document.createElement('p');button.type='button';button.className='small-btn';button.textContent='確認情報を保存';status.className='backup-note';status.setAttribute('aria-live','polite');button.onclick=async()=>{try{if(!confirm.checked||!trusted(fields.url.value.trim()))throw new Error('公式の確認先URLと商品一致の確認が必要です。');if(fields.price.value&&(!/^\d+$/.test(fields.price.value)||!Number.isSafeInteger(Number(fields.price.value))))throw new Error('価格は0以上の整数で入力してください。');if(fields.jan.value&&!/^\d{13}$/.test(fields.jan.value))throw new Error('JANは13桁で入力してください。');const post=fields.post.value.trim();if(post&&!(await dbGetAll()).some(p=>String(p.id)===post&&!p.deletedAt))throw new Error('元投稿IDが保存済みアーカイブにありません。');const saved={...read()},record={...e,url:fields.url.value.trim(),verified:true,manual:true,observedAt:new Date().toISOString(),event:event.value,price:fields.price.value?'価格：'+fields.price.value+'円（手動確認時点）':e.price,postIds:post?[post]:[],ids:[...new Set([...e.ids,...(fields.jan.value?['jan:'+fields.jan.value]:[])])]};for(const name of ['release','reservation']){const value=fields[name].value;if(value&&!day(value))throw new Error('日付を確認してください。');record[name]=value?{value,precision:'day',text:value}:e[name];}saved[item.url]=record;localStorage.setItem(KEY,JSON.stringify(saved));status.textContent='確認情報を保存しました。元投稿と紹介リンクは変更していません。';document.dispatchEvent(new Event('sph-domestic-evidence'));}catch(err){status.textContent=err.message;}};details.append(button,status);root.append(details);
  }
- const api={trusted,day,today,dates,ids,extract,ingest,get,classify,summary,rank,matches,reuse,context,editor};
+ const api={trusted,day,today,dates,ids,extract,ingest,get,upcomingDates,classify,summary,rank,matches,reuse,context,editor};
  if(typeof document!=='undefined'){
   async function render(){const root=document.getElementById('domesticReuseList');if(!root||typeof dbGetAll!=='function')return;const candidates=reuse(await dbGetAll());root.replaceChildren();document.getElementById('domesticReusePanel').hidden=!candidates.length;const hint=document.getElementById('domesticReuseStatus');hint.textContent=candidates.length?'確認した国内情報と商品IDが一致する候補です。元リンクを保持します。':'発売・予約・更新情報と一致する候補はありません。新着商品・新作ニュースで情報を取得すると照合します。';
    for(const entry of candidates.slice(0,20)){const row=document.createElement('div');row.className='evidence-row';const text=document.createElement('p');text.textContent=entry.post.title||entry.post.text?.slice(0,100)||'過去投稿';const reason=document.createElement('p');reason.className='backup-note';reason.textContent=summary(entry.evidence);const a=document.createElement('a');a.href=entry.evidence.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='現在の情報を確認';const button=document.createElement('button');button.type='button';button.className='small-btn';button.textContent='元投稿から準備';button.onclick=()=>showTodayDetail(entry.post);row.append(text,reason,a,button);root.append(row);}
