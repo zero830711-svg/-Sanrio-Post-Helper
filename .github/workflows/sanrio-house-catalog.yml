@@ -87,22 +87,29 @@ jobs:
             'anna-sui|annasui|ANNA SUI|ハローキティ'
             'hak|superhakka|SUPER HAKKA|ハローキティ'
           )
-          for brand in "${brands[@]}"; do
-            IFS='|' read -r key slug label keyword <<< "$brand"
-            if curl --fail --silent --show-error --location --max-time 30 --get \
+          read_catalog() {
+            local key="$1" slug="$2" label="$3" keyword="$4" sort="$5"
+            local output="$RUNNER_TEMP/fashion-catalogs/$key.json"
+            if curl --fail --silent --show-error --location --max-time 20 --get \
               --data-urlencode "free_word=$keyword" \
-              "https://brandavenue.rakuten.co.jp/ba/shop-$slug/?sort=1&inventory_flg=0" \
+              "https://brandavenue.rakuten.co.jp/ba/shop-$slug/?sort=$sort&inventory_flg=0" \
               -o "$RUNNER_TEMP/$key.html" && php -r '
               define("LW_TEST_ONLY", true);
               require "server/lolipop/lovely-watch.php";
-              $items=lw_rakuten_fashion_list(file_get_contents($argv[1]),$argv[2],$argv[3],$argv[4]);
+              $items=lw_rakuten_fashion_list(file_get_contents($argv[1]),$argv[2],$argv[3],$argv[4],$argv[5]);
               echo json_encode(["fetchedAt"=>gmdate("c"),"trackingVersion"=>2,"items"=>$items],
                   JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), PHP_EOL;
-              ' "$RUNNER_TEMP/$key.html" "$slug" "$label" "$keyword" > "$RUNNER_TEMP/$key.tmp"; then
-              mv "$RUNNER_TEMP/$key.tmp" "$RUNNER_TEMP/fashion-catalogs/$key.json"
+              ' "$RUNNER_TEMP/$key.html" "$slug" "$label" "$keyword" "$sort" > "$output.tmp"; then
+              mv "$output.tmp" "$output"
             else
-              echo "::warning::$label catalog refresh failed. Keeping last successful data."
+              echo "::warning::$label catalog refresh failed (sort $sort). Keeping last successful data."
             fi
+          }
+          read_catalog sanrio-house-popular sanriohouse 'sanrio house' '' 2
+          for brand in "${brands[@]}"; do
+            IFS='|' read -r key slug label keyword <<< "$brand"
+            read_catalog "$key" "$slug" "$label" "$keyword" 1
+            read_catalog "$key-popular" "$slug" "$label" "$keyword" 2
           done
       - name: Publish catalog data branch
         shell: bash

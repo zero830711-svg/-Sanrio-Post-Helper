@@ -733,7 +733,7 @@ function lw_snidel_home_list(string $html): array {
     return lw_rakuten_fashion_list($html,'snidelhome','SNIDEL HOME','サンリオ');
 }
 
-function lw_rakuten_fashion_list(string $html,string $slug,string $brand,string $keyword=''): array {
+function lw_rakuten_fashion_list(string $html,string $slug,string $brand,string $keyword='',string $sort='1'): array {
     $x=lw_doc($html);
     $data=null;
     foreach($x->query('//script[contains(text(),"window.__INITIAL_STATE__")]') as $script){
@@ -742,8 +742,8 @@ function lw_rakuten_fashion_list(string $html,string $slug,string $brand,string 
             break;
         }
     }
-    if(($data['filter']['brand_url']??'')!==$slug||($keyword!==''&&($data['filter']['free_word']??'')!==$keyword)||(string)($data['filter']['sort']??'')!=='1'||($data['item']['status']??'SUCCESS')!=='SUCCESS'||!is_array($data['item']['data']??null)){
-        throw new RuntimeException($brand.'の新着一覧を読み取れませんでした。');
+    if(($data['filter']['brand_url']??'')!==$slug||($keyword!==''&&($data['filter']['free_word']??'')!==$keyword)||(string)($data['filter']['sort']??'')!==$sort||($data['item']['status']??'SUCCESS')!=='SUCCESS'||!is_array($data['item']['data']??null)){
+        throw new RuntimeException($brand.'の指定した並び順を読み取れませんでした。');
     }
 
     $items=[];

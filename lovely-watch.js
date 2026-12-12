@@ -1430,7 +1430,9 @@ yoshikitty|ヨシキティ
   const favoriteBrands=new Set((Array.isArray(fashionPrefs?.favorites)?fashionPrefs.favorites:[]).filter(brand=>Object.hasOwn(fashionBrands,brand)));
   let fashionBrand=Object.hasOwn(fashionBrands,fashionPrefs?.brand)?fashionPrefs.brand:'all';
   let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
-  let fashionLimit=fashionPageSize,fashionReport=new Map();
+  let fashionLimit=fashionPageSize,fashionReport=new Map(),fashionOrder='newest';
+  let fashionPopularItems=[],fashionPopularReport=new Map(),fashionPopularBusy=false;
+  const fashionCatalogRoot='https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/';
   function savedFashionData(key,suffix){
     try{return JSON.parse(localStorage.getItem(key+suffix)||'null');}catch(_){return null;}
   }
@@ -1456,8 +1458,9 @@ yoshikitty|ヨシキティ
     return stamp?new Date(stamp).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'取得時刻不明';
   }
   function renderFashionStatus(shown,total){
-    const selected=fashionReport.get(fashionBrand);
-    const relevant=selected?[selected]:[...fashionReport.values()];
+    const report=fashionOrder==='popular'?fashionPopularReport:fashionReport;
+    const selected=report.get(fashionBrand);
+    const relevant=selected?[selected]:[...report.values()];
     const latest=Math.max(0,...relevant.map(row=>row.stamp));
     const failed=relevant.filter(row=>row.failed).length;
     const timing=latest?(selected?'':'最新 ')+fashionTimestamp(latest)+'取得':'';
@@ -1475,7 +1478,8 @@ yoshikitty|ヨシキティ
   }
   function renderFashionItems(){
     const saved=state(),later=saved.fashionLater||{};
-    const itemsByUrl=new Map(fashionItems.map(item=>[item.url,item]));
+    const popular=fashionOrder==='popular';
+    const itemsByUrl=new Map((popular?fashionPopularItems:fashionItems).map(item=>[item.url,item]));
     if(fashionFilter==='later'){
       for(const item of Object.values(later))if(!itemsByUrl.has(item.url))itemsByUrl.set(item.url,{...item,price:'',preorder:false});
     }
@@ -1490,12 +1494,22 @@ yoshikitty|ヨシキティ
       if(fashionFilter==='changed')return !!fashionChanges[item.url]?.length;
       return true;
     });
+    const rank=item=>item.fashionRanks?.[fashionBrand]??Infinity;
+    if(fashionBrand!=='all')items.sort((a,b)=>rank(a)-rank(b));
     const visible=items.slice(0,fashionLimit),remaining=items.length-visible.length;
     const root=el('fashionResults'),more=el('fashionMore');
     more.hidden=remaining===0;
     if(remaining)more.textContent='もっと見る（あと'+remaining+'件）';
-    if(!fashionBusy)renderFashionStatus(visible.length,items.length);
+    const sortStatus=el('fashionSortStatus');
+    sortStatus.hidden=!popular;
+    if(popular)sortStatus.textContent=fashionPopularBusy?'楽天の人気順を読み込み中…':
+      (fashionBrand==='all'?'ブランド別の楽天人気順をまとめて表示':'楽天ファッションの人気順');
+    if(!fashionBusy&&(!popular||!fashionPopularBusy))renderFashionStatus(visible.length,items.length);
     if(!visible.length){
+      if(popular&&(fashionPopularBusy||!fashionPopularReport.size)){root.replaceChildren();return;}
+      if(popular&&(!fashionPopularItems.length||fashionPopularReport.get(fashionBrand)?.failed)){
+        root.textContent='このブランドの人気順データはまだ取得できていません。';return;
+      }
       root.textContent=({new:'前回確認後の追加はありません。',reserve:'予約の候補はありません。',changed:'前回確認後に変化した候補はありません。',later:'あとで見る商品はありません。',skip:'見送った商品はありません。'})[fashionFilter]||'未紹介の候補はありません。';
       return;
     }
@@ -1520,7 +1534,7 @@ yoshikitty|ヨシキティ
     const allowEmpty=brand!=='sanrio-house';
     const sources=await Promise.allSettled([
       readFashionSnapshot('./data/'+brand+'.json?v=3608',allowEmpty),
-      readFashionSnapshot('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/'+brand+'.json',allowEmpty)
+      readFashionSnapshot(fashionCatalogRoot+brand+'.json',allowEmpty)
     ]);
     const snapshots=sources.filter(source=>source.status==='fulfilled').map(source=>source.value);
     const saved=savedFashionData(key,'.items');
@@ -1570,7 +1584,7 @@ yoshikitty|ヨシキティ
         for(const [rank,item] of comparison.items.entries()){
           ranks.set(item.url,Math.min(ranks.get(item.url)??Infinity,rank));
           const prior=merged.get(item.url);
-          merged.set(item.url,prior?{...prior,brands:[...prior.brands,brand],preorder:prior.preorder||item.preorder}:{...item,brands:[brand]});
+          merged.set(item.url,{...item,...prior,brands:[...(prior?.brands||[]),brand],fashionRanks:{...prior?.fashionRanks,[brand]:rank},preorder:prior?.preorder||item.preorder});
           const labels=comparison.changes[item.url];
           if(labels?.length)fashionChanges[item.url]=[...new Set([...(fashionChanges[item.url]||[]),...labels])];
         }
@@ -1586,8 +1600,37 @@ yoshikitty|ヨシキティ
         fashionLoaded=true;
       }
     }catch(_){status.textContent='一覧の読み込みに失敗しました。';return;}
-    finally{fashionBusy=false;button.disabled=false;}
+    finally{fashionBusy=false;button.disabled=fashionPopularBusy;}
     renderFashionItems();
+  }
+  async function refreshFashionPopular(){
+    if(fashionPopularBusy)return;
+    const button=el('fashionRefresh');
+    fashionPopularBusy=true;button.disabled=true;renderFashionItems();
+    try{
+      const brands=Object.keys(fashionBrands);
+      const results=await Promise.allSettled(brands.map(brand=>readFashionSnapshot(fashionCatalogRoot+brand+'-popular.json',true)));
+      await marksReady;
+      const report=new Map(),merged=new Map();
+      for(const [index,result] of results.entries()){
+        const brand=brands[index];
+        if(result.status==='rejected'){report.set(brand,{failed:true,stamp:0});continue;}
+        const data=result.value,items=data.items.filter(item=>isFashionProductUrl(item.url)&&item.title);
+        report.set(brand,{count:items.length,stamp:Date.parse(data.fetchedAt)||0});
+        for(const [rank,item] of items.entries()){
+          const prior=merged.get(item.url);
+          merged.set(item.url,{...item,...prior,brands:[...(prior?.brands||[]),brand],
+            fashionRanks:{...prior?.fashionRanks,[brand]:rank},bestRank:Math.min(prior?.bestRank??Infinity,rank),
+            preorder:prior?.preorder||item.preorder});
+        }
+      }
+      if([...report.values()].some(result=>!result.failed)||!fashionPopularReport.size){
+        fashionPopularReport=report;
+        fashionPopularItems=[...merged.values()].sort((a,b)=>a.bestRank-b.bestRank);
+      }
+    }finally{
+      fashionPopularBusy=false;button.disabled=fashionBusy;renderFashionItems();
+    }
   }
   if(el('fashionBrands'))renderFashionBrands();
   el('fashionBrandSearch')?.addEventListener('input',renderFashionBrands);
@@ -1611,7 +1654,7 @@ yoshikitty|ヨシキティ
     el('fashionBrandPicker').open=false;
     renderFashionBrands();
     el('fashionBrandSummary').focus();
-    if(fashionLoaded||fashionReport.size)renderFashionItems();
+    if(fashionLoaded||fashionReport.size||fashionPopularReport.size)renderFashionItems();
   });
   el('fashionMore')?.addEventListener('click',()=>{
     const firstNew=el('fashionResults').childElementCount;
@@ -1620,14 +1663,22 @@ yoshikitty|ヨシキティ
     el('fashionResults').children[firstNew]?.focus();
   });
   document.addEventListener('sph-fashion-tab',()=>{if(!fashionLoaded&&el('fashionBrowse')&&!el('fashionBrowse').hidden)refreshFashion();});
-  el('fashionRefresh')?.addEventListener('click',refreshFashion);
+  el('fashionRefresh')?.addEventListener('click',()=>fashionOrder==='popular'?refreshFashionPopular():refreshFashion());
+  el('fashionSort')?.addEventListener('click',event=>{
+    const button=event.target.closest('[data-fashion-sort]');
+    if(!button||fashionOrder===button.dataset.fashionSort)return;
+    fashionOrder=button.dataset.fashionSort;fashionLimit=fashionPageSize;
+    for(const option of event.currentTarget.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
+    if(fashionOrder==='popular'&&!fashionPopularItems.length)refreshFashionPopular();
+    else renderFashionItems();
+  });
   el('fashionFilters')?.addEventListener('click',event=>{
     const button=event.target.closest('[data-fashion-filter]');
     if(!button)return;
     if(fashionFilter!==button.dataset.fashionFilter)fashionLimit=fashionPageSize;
     fashionFilter=button.dataset.fashionFilter;
     for(const option of event.currentTarget.querySelectorAll('button'))option.setAttribute('aria-pressed',String(option===button));
-    if(fashionLoaded||fashionReport.size)renderFashionItems();
+    if(fashionLoaded||fashionReport.size||fashionPopularReport.size)renderFashionItems();
   });
   el('fashionResults')?.addEventListener('click',async event=>{
     const url=event.target.closest('[data-fashion-card]')?.dataset.fashionCard;

@@ -101,6 +101,14 @@ $houseState=[
 ];
 $housePage='<script>window.__INITIAL_STATE__ = '.json_encode($houseState).";\nwindow.__REWIRED_SCHEMAS__ = [];</script>";
 $houseItems=lw_sanrio_house_list($housePage);
+$popularHousePage=str_replace('"sort":"1"','"sort":"2"',$housePage);
+$popularHouseItems=lw_rakuten_fashion_list($popularHousePage,'sanriohouse','sanrio house','','2');
+if($popularHouseItems!==$houseItems)throw new RuntimeException('Popular fashion data did not preserve the supplied ordering');
+try{
+    lw_rakuten_fashion_list($housePage,'sanriohouse','sanrio house','','2');
+    throw new LogicException('New arrivals were accepted as a popularity response');
+}catch(RuntimeException $e){}
+
 lw_check(count($houseItems)===2&&$houseItems[0]['price']==='17,490円'&&$houseItems[1]['preorder']===true);
 lw_check($houseItems[0]['thumbnail']==='https://shop.r10s.jp/stylife/cabinet/item/645/ta7645-05_1.jpg');
 $rejected=false;
