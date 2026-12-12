@@ -423,12 +423,13 @@ yoshikitty|ヨシキティ
       // Cap automatic fetching per character. Failed sources stay available for manual retry.
       while(characterKey&&!busy&&!el('characterPanel').hidden&&!el('characterBrowse').hidden&&
         el('characterEvent').value!=='saved'&&characterResultCount<12){
-        if(!characterResultCount&&characterShopAvailable()&&!characterShopResults.has(characterKey)){
+        const batches=characterAutoBatches.get(characterKey)||0,pages=characterNextPages();
+        const canLoadSource=batches<2&&Object.keys(pages).length>0;
+        if((!characterResultCount||!canLoadSource)&&characterShopAvailable()&&!characterShopResults.has(characterKey)){
           await loadCharacterShop(characterKey);
           continue;
         }
-        const batches=characterAutoBatches.get(characterKey)||0,pages=characterNextPages();
-        if(batches>=2||!Object.keys(pages).length)break;
+        if(!canLoadSource)break;
         characterAutoBatches.set(characterKey,batches+1);
         await more(pages);
       }
