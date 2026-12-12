@@ -1,1 +1,21 @@
-{"fetchedAt":"2026-12-12T17:48:26+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/SF7404/","title":"サンリオキャラクターズ スピンドルプルオーバー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/404/sf7404-02_1.jpg","price":"1,089円","preorder":false,"stock":{"variant-98679954":false,"variant-98679955":false},"prices":{"sku-02":1089,"sku-01":1089}}]}
+{
+    "fetchedAt": "2026-12-12T18:11:26+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SF7404/",
+            "title": "サンリオキャラクターズ スピンドルプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/404/sf7404-02_1.jpg",
+            "price": "1,089円",
+            "preorder": false,
+            "stock": {
+                "variant-98679954": false,
+                "variant-98679955": false
+            },
+            "prices": {
+                "sku-02": 1089,
+                "sku-01": 1089
+            }
+        }
+    ]
+}

@@ -1,1 +1,142 @@
-{"fetchedAt":"2026-12-12T17:43:19+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/SW5609/","title":"【HELLO KITTY】 ハローキティ ニットバッグ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/609/sw5609-01_1.jpg","price":"3,564円","preorder":false,"stock":{"variant-99397947":true},"prices":{"sku-01":3564}},{"url":"https://brandavenue.rakuten.co.jp/item/SW5613/","title":"【HELLO KITTY】 ハローキティ コラボ刺繍ブラウス","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/613/sw5613-01_1.jpg","price":"21,780円","preorder":false,"stock":{"variant-99398085":true,"variant-99398088":true,"variant-99398091":true,"variant-99398086":true,"variant-99398089":true,"variant-99398092":true,"variant-99398087":true,"variant-99398090":true,"variant-99398094":true},"prices":{"sku-01":21780,"sku-04":21780,"sku-07":21780}},{"url":"https://brandavenue.rakuten.co.jp/item/SW5612/","title":"【HELLO KITTY】 ハローキティ リボンモチーフデニム","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/612/sw5612-01_1.jpg","price":"22,770円","preorder":false,"stock":{"variant-99397668":false,"variant-99397670":true,"variant-99397669":false,"variant-99397671":false},"prices":{"sku-01":22770}},{"url":"https://brandavenue.rakuten.co.jp/item/SW5615/","title":"【HELLO KITTY】 ハローキティ サガラ刺繍ロングスリーブカットソー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/615/sw5615-04_1.jpg","price":"15,840円","preorder":false,"stock":{"variant-99396443":true,"variant-99396445":true,"variant-99396447":false,"variant-99396444":true,"variant-99396446":true,"variant-99396448":true},"prices":{"sku-04":15840,"sku-01":15840}},{"url":"https://brandavenue.rakuten.co.jp/item/SW5614/","title":"【My Melody】 マイメロディ 刺繍パーカー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/614/sw5614-05_1.jpg","price":"18,810円","preorder":false,"stock":{"variant-99397171":true,"variant-99397175":true,"variant-99397173":true,"variant-99397176":true,"variant-99397174":true,"variant-99397177":true},"prices":{"sku-05":18810,"sku-01":18810,"sku-03":18810}},{"url":"https://brandavenue.rakuten.co.jp/item/SX5726/","title":"【サンリオキャラクターズ】サンリオキャラクターズ刺繍カーディガン","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/726/sx5726-01_1.jpg","price":"19,800円","preorder":false,"stock":{"variant-99409510":true,"variant-99409515":true,"variant-99409518":true,"variant-99409513":true,"variant-99409516":true,"variant-99409519":true},"prices":{"sku-01":19800,"sku-04":19800}},{"url":"https://brandavenue.rakuten.co.jp/item/SW6864/","title":"【My Melody】 マイメロディ ロープショルダートートバッグ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/864/sw6864-01_1.jpg","price":"5,610円","preorder":false,"stock":{"variant-99443723":true},"prices":{"sku-01":5610}},{"url":"https://brandavenue.rakuten.co.jp/item/SW5610/","title":"【My Melody】 マイメロディ チャーム","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/610/sw5610-01_1.jpg","price":"6,237円","preorder":false,"stock":{"variant-99398082":true},"prices":{"sku-01":6237}}]}
+{
+    "fetchedAt": "2026-12-12T18:09:41+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5609/",
+            "title": "【HELLO KITTY】 ハローキティ ニットバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/sw5609-01_1.jpg",
+            "price": "3,564円",
+            "preorder": false,
+            "stock": {
+                "variant-99397947": true
+            },
+            "prices": {
+                "sku-01": 3564
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5613/",
+            "title": "【HELLO KITTY】 ハローキティ コラボ刺繍ブラウス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/sw5613-01_1.jpg",
+            "price": "21,780円",
+            "preorder": false,
+            "stock": {
+                "variant-99398085": true,
+                "variant-99398088": true,
+                "variant-99398091": true,
+                "variant-99398086": true,
+                "variant-99398089": true,
+                "variant-99398092": true,
+                "variant-99398087": true,
+                "variant-99398090": true,
+                "variant-99398094": true
+            },
+            "prices": {
+                "sku-01": 21780,
+                "sku-04": 21780,
+                "sku-07": 21780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5612/",
+            "title": "【HELLO KITTY】 ハローキティ リボンモチーフデニム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/612/sw5612-01_1.jpg",
+            "price": "22,770円",
+            "preorder": false,
+            "stock": {
+                "variant-99397668": false,
+                "variant-99397670": true,
+                "variant-99397669": false,
+                "variant-99397671": false
+            },
+            "prices": {
+                "sku-01": 22770
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5615/",
+            "title": "【HELLO KITTY】 ハローキティ サガラ刺繍ロングスリーブカットソー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/615/sw5615-04_1.jpg",
+            "price": "15,840円",
+            "preorder": false,
+            "stock": {
+                "variant-99396443": true,
+                "variant-99396445": true,
+                "variant-99396447": false,
+                "variant-99396444": true,
+                "variant-99396446": true,
+                "variant-99396448": true
+            },
+            "prices": {
+                "sku-04": 15840,
+                "sku-01": 15840
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5614/",
+            "title": "【My Melody】 マイメロディ 刺繍パーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/614/sw5614-05_1.jpg",
+            "price": "18,810円",
+            "preorder": false,
+            "stock": {
+                "variant-99397171": true,
+                "variant-99397175": true,
+                "variant-99397173": true,
+                "variant-99397176": true,
+                "variant-99397174": true,
+                "variant-99397177": true
+            },
+            "prices": {
+                "sku-05": 18810,
+                "sku-01": 18810,
+                "sku-03": 18810
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX5726/",
+            "title": "【サンリオキャラクターズ】サンリオキャラクターズ刺繍カーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/726/sx5726-01_1.jpg",
+            "price": "19,800円",
+            "preorder": false,
+            "stock": {
+                "variant-99409510": true,
+                "variant-99409515": true,
+                "variant-99409518": true,
+                "variant-99409513": true,
+                "variant-99409516": true,
+                "variant-99409519": true
+            },
+            "prices": {
+                "sku-01": 19800,
+                "sku-04": 19800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW6864/",
+            "title": "【My Melody】 マイメロディ ロープショルダートートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sw6864-01_1.jpg",
+            "price": "5,610円",
+            "preorder": false,
+            "stock": {
+                "variant-99443723": true
+            },
+            "prices": {
+                "sku-01": 5610
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5610/",
+            "title": "【My Melody】 マイメロディ チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/610/sw5610-01_1.jpg",
+            "price": "6,237円",
+            "preorder": false,
+            "stock": {
+                "variant-99398082": true
+            },
+            "prices": {
+                "sku-01": 6237
+            }
+        }
+    ]
+}

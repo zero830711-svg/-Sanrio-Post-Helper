@@ -1,1 +1,19 @@
-{"fetchedAt":"2026-12-12T17:48:31+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/QX6110/","title":"(M)SANRIO/ポチャッコ フード付きネックウォーマー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/110/qx6110-01_1.jpg","price":"1,639円","preorder":false,"stock":{"variant-97300435":false},"prices":{"sku-01":1639}}]}
+{
+    "fetchedAt": "2026-12-12T18:12:03+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QX6110/",
+            "title": "(M)SANRIO/ポチャッコ フード付きネックウォーマー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/110/qx6110-01_1.jpg",
+            "price": "1,639円",
+            "preorder": false,
+            "stock": {
+                "variant-97300435": false
+            },
+            "prices": {
+                "sku-01": 1639
+            }
+        }
+    ]
+}

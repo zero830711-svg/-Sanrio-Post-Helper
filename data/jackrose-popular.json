@@ -1,1 +1,62 @@
-{"fetchedAt":"2026-12-12T17:48:37+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/TB7145/","title":"絡繰魂/からくりだましい HELLO KITTY-SAKURA FUR PK(MENS)","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/145/tb7145-05_1.jpg","price":"19,800円","preorder":false,"stock":{"variant-99597269":false,"variant-99597265":false,"variant-99597260":true,"variant-99597257":false,"variant-99597272":false,"variant-99597267":true,"variant-99597263":true,"variant-99597258":true},"prices":{"sku-05":19800,"sku-01":19800}},{"url":"https://brandavenue.rakuten.co.jp/item/SP5138/","title":"絡繰魂/からくりだましい HELLO KITTY-SAKURA TEE(MENS)","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/138/sp5138-04_1.jpg","price":"10,780円","preorder":false,"stock":{"variant-99023811":false,"variant-99023809":true,"variant-99023807":true,"variant-99023812":false,"variant-99023810":true,"variant-99023808":true},"prices":{"sku-04":10780,"sku-01":10780}},{"url":"https://brandavenue.rakuten.co.jp/item/SU9925/","title":"絡繰魂/からくりだましい HELLO KITTY-JAPAN SJ(MENS)","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/925/su9925-01_1.jpg","price":"36,080円","preorder":false,"stock":{"variant-99282223":false,"variant-99282222":true,"variant-99282221":true,"variant-99282220":false},"prices":{"sku-01":36080}}]}
+{
+    "fetchedAt": "2026-12-12T18:12:41+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB7145/",
+            "title": "絡繰魂/からくりだましい HELLO KITTY-SAKURA FUR PK(MENS)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/145/tb7145-05_1.jpg",
+            "price": "19,800円",
+            "preorder": false,
+            "stock": {
+                "variant-99597269": false,
+                "variant-99597265": false,
+                "variant-99597260": true,
+                "variant-99597257": false,
+                "variant-99597272": false,
+                "variant-99597267": true,
+                "variant-99597263": true,
+                "variant-99597258": true
+            },
+            "prices": {
+                "sku-05": 19800,
+                "sku-01": 19800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP5138/",
+            "title": "絡繰魂/からくりだましい HELLO KITTY-SAKURA TEE(MENS)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/138/sp5138-04_1.jpg",
+            "price": "10,780円",
+            "preorder": false,
+            "stock": {
+                "variant-99023811": false,
+                "variant-99023809": true,
+                "variant-99023807": true,
+                "variant-99023812": false,
+                "variant-99023810": true,
+                "variant-99023808": true
+            },
+            "prices": {
+                "sku-04": 10780,
+                "sku-01": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU9925/",
+            "title": "絡繰魂/からくりだましい HELLO KITTY-JAPAN SJ(MENS)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/925/su9925-01_1.jpg",
+            "price": "36,080円",
+            "preorder": false,
+            "stock": {
+                "variant-99282223": false,
+                "variant-99282222": true,
+                "variant-99282221": true,
+                "variant-99282220": false
+            },
+            "prices": {
+                "sku-01": 36080
+            }
+        }
+    ]
+}

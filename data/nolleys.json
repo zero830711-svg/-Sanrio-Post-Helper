@@ -1,1 +1,59 @@
-{"fetchedAt":"2026-12-12T17:48:36+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/SW0646/","title":"【コラボアイテム】HELLO KITTY×MICO COULIER ラインストーン×ボリュームマフラー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/646/sw0646-01_1.jpg","price":"4,950円","preorder":false,"stock":{"variant-99342174":true,"variant-99342172":true,"variant-99342173":true},"prices":{"sku-01":4950,"sku-03":4950,"sku-02":4950}},{"url":"https://brandavenue.rakuten.co.jp/item/QK1010/","title":"【HELLO KITTY × MICO COULIER】カールファーBAG","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/010/qk1010-02_1.jpg","price":"3,795円","preorder":false,"stock":{"variant-96683968":true,"variant-96683969":false},"prices":{"sku-02":3795,"sku-01":3795}},{"url":"https://brandavenue.rakuten.co.jp/item/QK1011/","title":"【HELLO KITTY × MICO COULIER】刺繍ストール","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/011/qk1011-04_1.jpg","price":"2,970円","preorder":false,"stock":{"variant-96683542":false,"variant-96683543":true,"variant-96683544":true,"variant-96683545":true,"variant-96683546":false},"prices":{"sku-04":2970,"sku-05":2970,"sku-03":2970,"sku-02":2970,"sku-01":2970}}]}
+{
+    "fetchedAt": "2026-12-12T18:12:20+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW0646/",
+            "title": "【コラボアイテム】HELLO KITTY×MICO COULIER ラインストーン×ボリュームマフラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/646/sw0646-01_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99342174": true,
+                "variant-99342172": true,
+                "variant-99342173": true
+            },
+            "prices": {
+                "sku-01": 4950,
+                "sku-03": 4950,
+                "sku-02": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QK1010/",
+            "title": "【HELLO KITTY × MICO COULIER】カールファーBAG",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/010/qk1010-02_1.jpg",
+            "price": "3,795円",
+            "preorder": false,
+            "stock": {
+                "variant-96683968": true,
+                "variant-96683969": false
+            },
+            "prices": {
+                "sku-02": 3795,
+                "sku-01": 3795
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QK1011/",
+            "title": "【HELLO KITTY × MICO COULIER】刺繍ストール",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/011/qk1011-04_1.jpg",
+            "price": "2,970円",
+            "preorder": false,
+            "stock": {
+                "variant-96683542": false,
+                "variant-96683543": true,
+                "variant-96683544": true,
+                "variant-96683545": true,
+                "variant-96683546": false
+            },
+            "prices": {
+                "sku-04": 2970,
+                "sku-05": 2970,
+                "sku-03": 2970,
+                "sku-02": 2970,
+                "sku-01": 2970
+            }
+        }
+    ]
+}
