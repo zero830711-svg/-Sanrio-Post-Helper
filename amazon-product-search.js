@@ -157,8 +157,62 @@ function scheduleFilterSearch(){
 }
 async function backToList(){if(current&&!await save())return;$('amazonFlowEditor').hidden=true;current=null;window.scrollTo({top:returnY,behavior:'instant'});}
 function renderProduct(item,tag,host){
- const card=document.createElement('article');card.className='flow-card flow-source-card';const photo=imageUrl(item.image);if(photo){const img=document.createElement('img');img.src=photo;img.alt='商品照合用写真';img.loading='lazy';img.referrerPolicy='no-referrer';card.classList.add('has-image');card.append(img);}
- const title=document.createElement('h3');title.textContent=item.title;const a=document.createElement('a');amazonAppAnchor(a,item.url);a.textContent='アプリで開く';a.className='small-btn link-btn';a.rel='sponsored nofollow noopener noreferrer';const actions=document.createElement('div');actions.className='flow-source-actions';const web=document.createElement('a');const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);web.href=ios?item.url.replace(/^https:/,'googlechromes:'):item.url;if(!ios)web.target='_blank';else web.title='iPhoneではChromeで開きます';web.rel='noopener noreferrer';web.className='small-btn link-btn';web.textContent='ブラウザで開く';actions.append(a,web,button('投稿準備',event=>prepare(item,tag,false,event.currentTarget)));const state=document.createElement('p');state.className='backup-note';const saved=savedProduct(item);state.textContent=saved?(!saved.status||saved.status==='未投稿'?'下書きあり':saved.status):'未保存';card.append(title,state,actions);host.append(card);
+ const card=document.createElement('article');
+ card.className='flow-card flow-source-card';
+ const photo=imageUrl(item.image);
+ if(photo){
+  const img=document.createElement('img');
+  img.src=photo;
+  img.alt='商品照合用写真';
+  img.loading='lazy';
+  img.referrerPolicy='no-referrer';
+  card.classList.add('has-image');
+  card.append(img);
+ }
+ const title=document.createElement('h3');
+ title.textContent=title.title=item.title;
+ card.append(title);
+
+ const saved=savedProduct(item);
+ const hasDraft=!!saved&&(!saved.status||saved.status==='未投稿');
+ if(saved&&!hasDraft){
+  const state=document.createElement('p');
+  state.className='backup-note';
+  state.textContent=saved.status;
+  card.append(state);
+ }
+
+ const actions=document.createElement('div');
+ actions.className='flow-source-actions';
+ const prepareButton=button(hasDraft?'続きを編集':'投稿準備',event=>prepare(item,tag,false,event.currentTarget));
+ prepareButton.classList.add('amazon-card-prepare');
+
+ const app=document.createElement('a');
+ amazonAppAnchor(app,item.url,'Amazonで開く');
+ app.className='small-btn link-btn';
+ app.rel='sponsored nofollow noopener noreferrer';
+
+ const menu=document.createElement('details');
+ menu.className='amazon-card-menu';
+ menu.setAttribute('name','amazon-product-actions');
+ const summary=document.createElement('summary');
+ summary.className='small-btn';
+ summary.setAttribute('aria-label','商品ページの操作');
+ summary.textContent='…';
+ const web=document.createElement('a');
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ web.href=ios?item.url.replace(/^https:/,'googlechromes:'):item.url;
+ if(!ios)web.target='_blank';
+ else web.title='iPhoneではChromeで開きます';
+ web.rel='sponsored nofollow noopener noreferrer';
+ web.className='small-btn link-btn';
+ web.textContent='ブラウザで開く';
+ web.addEventListener('click',()=>{menu.open=false;});
+ menu.append(summary,web);
+
+ actions.append(prepareButton,app,menu);
+ card.append(actions);
+ host.append(card);
 }
 async function amazonRequest(action,data){
  const key=cloudSettings().key;if(!key)throw new Error('管理画面で同期キーを設定してください。');

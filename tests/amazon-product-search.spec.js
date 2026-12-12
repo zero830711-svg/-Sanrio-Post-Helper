@@ -129,7 +129,8 @@ test('取得済み候補だけを絞り込み20件ずつ表示し、状態と元
  await page.locator('#amazonCharacterButtons').getByRole('button',{name:'クロミ',exact:true}).click();await expect(page.locator('#amazonAutoResults .flow-card')).toHaveCount(3);
  await page.locator('#amazonCategoryButtons').getByRole('button',{name:'バッグ・ポーチ',exact:true}).click();await expect(page.locator('#amazonAutoResults .flow-card')).toHaveCount(0);
  await page.locator('#amazonCategoryButtons').getByRole('button',{name:'すべて',exact:true}).click();await page.locator('#amazonAutoQuery').fill('25');await expect(page.locator('#amazonAutoResults .flow-card')).toHaveCount(1);
- await page.locator('#amazonAutoResults').getByRole('button',{name:'投稿準備'}).click();await page.locator('#lovelyPostText').fill('編集した本文');await page.locator('#lovelyBack').click();await expect(page.locator('#lovelyEditor')).toBeHidden();await expect(page.locator('#amazonAutoResults')).toContainText('下書きあり');
+ await page.locator('#amazonAutoResults').getByRole('button',{name:'投稿準備'}).click();await page.locator('#lovelyPostText').fill('編集した本文');await page.locator('#lovelyBack').click();await expect(page.locator('#lovelyEditor')).toBeHidden();await expect(page.locator('#amazonAutoResults').getByRole('button',{name:'続きを編集'})).toBeVisible();
+ await page.locator('#amazonAutoResults').getByRole('button',{name:'続きを編集'}).click();await expect(page.locator('#lovelyPostText')).toHaveValue('編集した本文');await page.locator('#lovelyBack').click();
  await page.locator('#amazonDraftsJump').click();await expect(page.locator('#amazonDraftsHeading')).toBeFocused();
  await page.locator('#amazonFlowDrafts').getByRole('button',{name:'確認・共有'}).click();await expect(page.locator('#lovelyPostText')).toHaveValue('編集した本文');await page.locator('#lovelyDone').click();await expect(page.locator('#amazonAutoCount')).toContainText('投稿済み・見送り 1件');
  expect(external).toBe(1);expect(calls).toHaveLength(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -235,7 +236,15 @@ test('Amazonアプリで商品・検索を開く導線とブラウザの代替�
  await expect(page.locator('#amazonSearchExternal')).toHaveAttribute('href',/^com\.amazon\.mobile\.shopping\.web:\/\/www\.amazon\.co\.jp\/s\?k=/);
  await expect(page.locator('#amazonSearchWeb')).toHaveAttribute('href','https://www.amazon.co.jp/s?'+new URLSearchParams({k:'クロミ ポーチ',nodl:'1'}));
  await page.locator('#amazonFlowSearch').click();
- const card=page.locator('#amazonFlowResults article').first();await expect(card.getByRole('link',{name:'Amazonアプリで開く',exact:true})).toHaveAttribute('href',url.replace('https://','com.amazon.mobile.shopping.web://'));
+ const card=page.locator('#amazonFlowResults article').first();
+ await expect(card.getByRole('link',{name:'Amazonで開く',exact:true})).toHaveAttribute('href',url.replace('https://','com.amazon.mobile.shopping.web://'));
+ await expect(card.getByRole('link',{name:'ブラウザで開く',exact:true})).toBeHidden();
+ const controls=await card.locator('.flow-source-actions > *').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().top));
+ expect(Math.max(...controls)-Math.min(...controls)).toBeLessThan(3);
+ expect((await card.boundingBox()).height).toBeLessThan(90);
+ await card.getByLabel('商品ページの操作').click();
+ await expect(card.getByRole('link',{name:'ブラウザで開く',exact:true})).toHaveAttribute('href',url.replace('https:', 'googlechromes:'));
+
  await card.getByRole('button',{name:'投稿準備',exact:true}).click();await expect(page.locator('#amazonSharedApp')).toHaveAttribute('href',url.replace('https://','com.amazon.mobile.shopping.web://'));await expect(page.locator('#lovelySource')).toHaveAttribute('href',url);await expect(page.locator('#lovelyAmazon')).toHaveValue(url);
  expect(await page.evaluate(()=>{const a=document.createElement('a');return amazonAppAnchor(a,'https://www.amazon.co.jp.evil.invalid/dp/B000000001');})).toBe(false);
  expect(await page.evaluate(()=>{const a=document.createElement('a');return amazonAppAnchor(a,'https://user@www.amazon.co.jp/dp/B000000001');})).toBe(false);
