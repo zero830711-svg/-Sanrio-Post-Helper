@@ -1423,7 +1423,21 @@ yoshikitty|ヨシキティ
     'genten':{name:"genten",key:'sphGentenSnapshotV1'},
     'ysaccs':{name:"Y'SACCS",key:'sphYsaccsSnapshotV1'},
     'anna-sui':{name:"ANNA SUI",key:'sphAnnaSuiSnapshotV1'},
-    'hak':{name:"H.A.K",key:'sphHakSnapshotV1'}
+    'hak':{name:"H.A.K",key:'sphHakSnapshotV1'},
+    'united-arrows-ltd-outlet':{name:"UNITED ARROWS LTD. OUTLET",key:'sphUnitedArrowsLtdOutletSnapshotV1'},
+    'noemie':{name:"NOEMIE",key:'sphNoemieSnapshotV1'},
+    'aimerfeel':{name:"aimerfeel",key:'sphAimerfeelSnapshotV1'},
+    'laura-ashley':{name:"LAURA ASHLEY",key:'sphLauraAshleySnapshotV1'},
+    'ballelite':{name:"Ballelite",key:'sphBalleliteSnapshotV1'},
+    'one-after-another-nice-claup':{name:"one after another NICE CLAUP",key:'sphOneAfterAnotherNiceClaupSnapshotV1'},
+    'topkapi':{name:"TOPKAPI",key:'sphTopkapiSnapshotV1'},
+    'jun-standard-picks':{name:"JUN STANDARD PICKS",key:'sphJunStandardPicksSnapshotV1'},
+    'san-ai-resort-northerly':{name:"San-ai Resort northerly",key:'sphSanAiResortNortherlySnapshotV1'},
+    'outdoor-products-usual-things':{name:"OUTDOOR PRODUCTS Usual Things",key:'sphOutdoorProductsUsualThingsSnapshotV1'},
+    'naval':{name:"NAVAL",key:'sphNavalSnapshotV1'},
+    'its-demo':{name:"ITS'DEMO",key:'sphItsDemoSnapshotV1'},
+    'lasud':{name:"LASUD",key:'sphLasudSnapshotV1'},
+    'mila-owen':{name:"Mila Owen",key:'sphMilaOwenSnapshotV1'}
   };
   const fashionPrefsKey='sphFashionPreferencesV1',fashionPageSize=30;
   const fashionPrefs=savedFashionData(fashionPrefsKey,'');
@@ -1442,7 +1456,7 @@ yoshikitty|ヨシキティ
   function renderFashionBrands(){
     const term=normalizeBrandSearch(el('fashionBrandSearch').value);
     const brands=Object.keys(fashionBrands);
-    el('fashionBrandSummary').textContent='ブランド：'+(fashionBrands[fashionBrand]?.name||'すべて');
+    el('fashionBrandSummary').textContent='ブランド：'+(fashionBrands[fashionBrand]?.name||'すべて（'+brands.length+'）');
     const ordered=['all',...brands.filter(brand=>favoriteBrands.has(brand)),...brands.filter(brand=>!favoriteBrands.has(brand))];
     const matches=ordered.filter(brand=>!term||normalizeBrandSearch(fashionBrands[brand]?.name||'すべて').includes(term));
     el('fashionBrands').innerHTML=matches.map(brand=>{

@@ -73,6 +73,20 @@ jobs:
             'ysaccs|ysaccs|Y`SACCS|ハローキティ'
             'anna-sui|annasui|ANNA SUI|ハローキティ'
             'hak|superhakka|SUPER HAKKA|ハローキティ'
+            'united-arrows-ltd-outlet|unitedarrowsltdoutlet|UNITED ARROWS LTD. OUTLET|ハローキティ'
+            'noemie|noemie|NOEMIE|クロミ'
+            'aimerfeel|aimerfeel|aimerfeel|クロミ'
+            'laura-ashley|lauraashley|LAURA ASHLEY|サンリオ'
+            'ballelite|ballelite|Ballelite|クロミ'
+            'one-after-another-nice-claup|oneafteranotherniceclaup|one after another NICE CLAUP|ポムポムプリン'
+            'topkapi|topkapi|TOPKAPI|ハローキティ'
+            'jun-standard-picks|junstandardpicks|JUN STANDARD PICKS|ハローキティ'
+            'san-ai-resort-northerly|sanairesortnortherly|San-ai Resort northerly|クロミ'
+            'outdoor-products-usual-things|outdoorproductsusualthings|OUTDOOR PRODUCTS Usual Things|ハローキティ'
+            'naval|naval|NAVAL|ハローキティ'
+            'its-demo|itsdemo|ITS'\''DEMO|ハローキティ'
+            'lasud|lasud|LASUD|サンリオ'
+            'mila-owen|milaowen|Mila Owen|ポチャッコ'
           )
           read_catalog() {
             local key="$1" slug="$2" label="$3" keyword="$4" sort="$5"
