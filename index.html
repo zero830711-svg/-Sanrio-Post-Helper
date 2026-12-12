@@ -37,6 +37,14 @@
 #characterUpdateMessages{margin:0 0 6px;padding-left:20px;color:var(--muted);overflow-wrap:anywhere}
 #characterUpdateMessages li+li{margin-top:3px}
 #characterActionStatus:empty{display:none}
+.character-batch-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0}
+.character-batch-tools [hidden]{display:none!important}
+#characterBatchBar:not([hidden]){
+  position:fixed;z-index:10;inset:auto 0 0;display:flex;justify-content:center;align-items:center;gap:12px;
+  padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:1px solid var(--line);
+}
+#characterBrowse.character-batch-active{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+#characterBrowse .character-batch-tools button{min-height:34px}
 .character-product{--character-thumb:68px;padding:4px 0;border-bottom:1px solid var(--line)}
 .character-product-row{
   display:grid;grid-template-columns:var(--character-thumb) minmax(0,1fr);gap:6px;height:var(--character-thumb);
@@ -420,11 +428,19 @@
 <button id="characterRetry" class="small-btn" type="button" hidden>未取得の情報元を再試行</button>
 </details>
 <p id="characterCount" class="backup-note"></p>
+<div class="character-batch-tools">
+<button id="characterBatchToggle" class="small-btn" type="button" aria-pressed="false">まとめ投稿</button>
+<div id="characterBatchBar" hidden>
+<span id="characterBatchCount" class="backup-note" role="status"></span>
+<button id="characterBatchOpen" class="small-btn primary" type="button" disabled>まとめて準備</button>
+</div>
+</div>
 <p id="characterActionStatus" class="backup-note" role="status"></p>
 <div id="characterResults"></div>
 <button id="characterMore" class="small-btn" type="button" aria-controls="characterResults" hidden>もっと見る</button>
 </div>
 <div id="characterEditorHost" class="lovely-editor-host"></div>
+<div id="characterBatchHost"></div>
 </section>
 
 <details id="lovelyPanel" class="card trend-card" role="tabpanel" aria-labelledby="homeNewTab" hidden>
@@ -797,16 +813,16 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=20261212-today-products"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.12-3616"></script>
+<script src="./app.js?v=2026.12.12-3617"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
-<script src="./lovely-watch.js?v=2026.12.12-3616"></script>
+<script src="./lovely-watch.js?v=2026.12.12-3617"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
 <script src="./otaota.js?v=20261120-photos20"></script>
 <script src="./news-collage.js?v=2026.12.02-3583"></script>
-<script src="./news.js?v=2026.12.02-3586"></script>
+<script src="./news.js?v=2026.12.12-3617"></script>
 <script src="./post-ai.js?v=20261005-3451"></script>
 <script>
 window.addEventListener("load",()=>{

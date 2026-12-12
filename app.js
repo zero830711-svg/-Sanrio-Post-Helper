@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.12-3616";
+const APP_VERSION="2026.12.12-3617";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -4185,6 +4185,7 @@ $("imageModal").addEventListener("click",e=>{if(e.target===$("imageModal"))close
 const homeTabViews=[["today","homeTodayTab","todayHomePanel"],["news","homeNewsTab","newsPanel"],["flow","homeProductFlowTab","productFlowPanel"],["new","homeNewTab","lovelyPanel"],["fashion","homeFashionTab","fashionPanel"],["character","homeCharacterTab","characterPanel"]];
 function setHomeView(view){
  const active=homeTabViews.find(tab=>tab[0]===view)||homeTabViews[0];
+ if(view!=="character"&&typeof newsBatch!=="undefined"&&newsBatch.draft?.product)newsBatchBack(false);
  if(view==="news"&&typeof newsSetHomeView==="function")newsSetHomeView(view);
  if(view==="flow")document.dispatchEvent(new CustomEvent("sph-product-flow-tab"));
  if(view==="new")document.dispatchEvent(new CustomEvent("sph-product-tab",{detail:view}));

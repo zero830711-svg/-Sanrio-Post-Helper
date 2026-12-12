@@ -266,7 +266,8 @@ const lovelyWatch = (()=>{
   const characterChanges=new Map(),characterSourceResults=new Map(),characterAutoBatches=new Map();
   const characterTimeFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   let characterKey='',characterLimit=characterPageSize,editorView='new',characterCheckedAt=null,characterLoadError='';
-  let characterResultCount=0,characterFilling=false;
+  let characterResultCount=0,characterFilling=false,characterBatchMode=false;
+  const characterBatchSelection=new Map();
   const characterName=key=>characterLabels[key]||productCharacters.find(def=>def.key===key)?.name||key;
 
   function characterMatches(item){
@@ -368,11 +369,61 @@ const lovelyWatch = (()=>{
     }
     return [...links].map(([url,label])=>'<li><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+'を開く</a></li>').join('');
   }
+  function renderCharacterBatchTools(){
+    const count=characterBatchSelection.size,toggle=el('characterBatchToggle'),open=el('characterBatchOpen');
+    toggle.setAttribute('aria-pressed',String(characterBatchMode));
+    toggle.textContent=characterBatchMode?'選択をやめる':'まとめ投稿';
+    const bar=el('characterBatchBar');
+    bar.hidden=!characterBatchMode||!count;
+    el('characterBatchCount').textContent=count+'件選択';
+    el('characterBrowse').classList.toggle('character-batch-active',!bar.hidden);
+    open.disabled=count<2;
+  }
+  function characterBatchBody(items,character){
+    const source=items[0]?.source;
+    const heading=character?character+' グッズまとめ':'サンリオ グッズまとめ';
+    const shop=items.every(item=>item.source===source)?source:'';
+    const titles=items.map(item=>{
+      let title=item.title;
+      if(item.source==='サンキューマート公式 楽天市場店')title=title.replace(/\s+サンキューマート公式$/u,'');
+      if(character&&title.startsWith(character+' '))title=title.slice(character.length).trim();
+      return '💖 '+title;
+    });
+    return ['🎀【'+heading+'】✨',shop,...titles,'#サンリオ'].filter(Boolean).join('\n');
+  }
+  async function characterBatchPhotoState(item){
+    const detail=item.productInfo?.images?.length?item:(await request('detail',item.url)).item;
+    const images=detail.productInfo?.images||[];
+    return {...item,...detail,images};
+  }
+  async function characterBatchPhoto(item,index){
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),40000);
+    try{
+      return await sharePhotoPng(await fetchProductPhoto(item,index,controller.signal));
+    }finally{clearTimeout(timeout);}
+  }
+  async function markCharacterBatch(urls){
+    try{
+      await marksReady;
+      const saved=state(),changes=Object.fromEntries(urls.map(url=>[url,'used']));
+      saved.hidden={...saved.hidden,...changes};
+      for(const url of urls){
+        if(saved.drafts)delete saved.drafts[url];
+        if(saved.draft?.url===url)saved.draft=null;
+      }
+      await saveMarks(saved,changes);
+      characterBatchMode=false;
+      characterBatchSelection.clear();
+      el('characterActionStatus').textContent='選んだ商品をまとめて投稿済みにしました。';
+      return true;
+    }catch(_){return false;}
+  }
   function renderCharacterProducts(){
     if(el('characterPanel').hidden)return;
     const saved=state(),candidates=saved.characterCandidates||{},seen=saved.firstSeen||{},filter=el('characterEvent').value;
     const today=domesticCandidates.today();
     renderCharacterStatus();
+    renderCharacterBatchTools();
     const groups=groupedItems(characterSources(saved),historyIds,saved.hidden||{},saved.identities||{});
     const stamp=item=>Date.parse(seen[item.url]||item.firstSeenAt||item.date||'')||0;
     const upcoming=date=>date?.value.length===10?date.value>=today:date?.value>=today.slice(0,7);
@@ -404,11 +455,15 @@ const lovelyWatch = (()=>{
       const item=group.item,url=escape(item.url),title=escape(item.title),photo=group.articles.find(row=>thumbnailUrl(row.thumbnail))||item;
       const metadata=[item.source,Number.isFinite(addedAt)?'取得 '+dateFormat.format(addedAt):'',group.status==='used'?'紹介済み':'',...changes].filter(Boolean);
       const detailsId='characterProductDetails-'+index;
+      const chosen=group.articles.some(article=>characterBatchSelection.has(article.url));
+      const actions=characterBatchMode?
+        '<button class="small-btn" type="button" data-character-pick="'+url+'" aria-pressed="'+chosen+'">'+(chosen?'選択済み':'選ぶ')+'</button>':
+        '<button class="small-btn primary" type="button" data-lovely-select="'+url+'">投稿準備</button>'+
+        '<button class="small-btn" type="button" data-character-save="'+url+'" aria-pressed="'+Boolean(stored.length)+'">'+
+        (stored.length?'追加済み（解除）':'候補に追加')+'</button>';
       return '<article class="character-product"><div class="character-product-row">'+thumbnailHtml(photo)+'<div class="character-product-main">'+
         '<strong>'+title+'</strong><p class="character-product-meta">'+escape([...facts,...metadata].join(' ／ '))+'</p>'+
-        '<div class="character-actions"><button class="small-btn primary" type="button" data-lovely-select="'+url+'">投稿準備</button>'+
-        '<button class="small-btn" type="button" data-character-save="'+url+'" aria-pressed="'+Boolean(stored.length)+'">'+
-        (stored.length?'追加済み（解除）':'候補に追加')+'</button>'+
+        '<div class="character-actions">'+actions+
         '<button class="small-btn" type="button" data-character-details aria-controls="'+detailsId+'" aria-expanded="false" aria-label="詳細を確認">詳細</button></div></div></div>'+
         '<div class="character-product-detail" id="'+detailsId+'" hidden><p class="backup-note">'+title+'</p>'+
         '<p class="backup-note">'+escape([...facts,...metadata].join(' ／ '))+'</p><ul>'+characterLinks(group)+'</ul></div></article>';
@@ -465,7 +520,50 @@ const lovelyWatch = (()=>{
       renderCharacterProducts();
     }else more(characterNextPages());
   });
+  el('characterBatchToggle').addEventListener('click',()=>{
+    characterBatchMode=!characterBatchMode;
+    if(!characterBatchMode)characterBatchSelection.clear();
+    renderCharacterProducts();
+  });
+  el('characterBatchOpen').addEventListener('click',()=>{
+    const entries=[...characterBatchSelection.values()];
+    if(entries.length<2)return;
+    if(newsBatch.draft)newsBatchBack(false);
+    const scroll=window.scrollY;
+    const character=characterKey&&entries.every(entry=>entry.characters.includes(characterKey))?characterName(characterKey):'';
+    el('characterBrowse').hidden=true;
+    openNewsBatchEditor({
+      items:entries.map(entry=>entry.item),urls:[...new Set(entries.flatMap(entry=>entry.urls))],photos:new Map(),files:[],
+      product:{
+        host:el('characterBatchHost'),body:items=>characterBatchBody(items,character),loadState:characterBatchPhotoState,
+        loadFile:characterBatchPhoto,mark:markCharacterBatch,onBack:restoreScroll=>{
+          el('characterBrowse').hidden=false;
+          renderCharacterProducts();
+          if(restoreScroll){
+            window.scrollTo({top:scroll,behavior:'instant'});
+            (characterBatchMode?el('characterBatchOpen'):el('characterBatchToggle')).focus({preventScroll:true});
+          }
+        }
+      }
+    });
+  });
   el('characterResults').addEventListener('click',event=>{
+    const pick=event.target.closest('[data-character-pick]');
+    if(pick){
+      const saved=state();
+      const group=groupedItems(characterSources(saved),historyIds,saved.hidden||{},saved.identities||{}).find(entry=>entry.item.url===pick.dataset.characterPick);
+      if(!group)return;
+      const urls=group.articles.map(item=>item.url),existing=urls.find(url=>characterBatchSelection.has(url));
+      if(existing)characterBatchSelection.delete(existing);
+      else if(characterBatchSelection.size>=NEWS_BATCH_LIMIT){
+        el('characterActionStatus').textContent='まとめ投稿は'+NEWS_BATCH_LIMIT+'件まで選べます。';return;
+      }else characterBatchSelection.set(group.item.url,{item:group.item,urls,characters:[...new Set(group.articles.flatMap(characterMatches))]});
+      pick.setAttribute('aria-pressed',String(!existing));
+      pick.textContent=existing?'選ぶ':'選択済み';
+      el('characterActionStatus').textContent='';
+      renderCharacterBatchTools();
+      return;
+    }
     const detailsButton=event.target.closest('[data-character-details]');
     if(detailsButton){
       const details=el(detailsButton.getAttribute('aria-controls'));
@@ -891,19 +989,25 @@ const lovelyWatch = (()=>{
     }
     syncImages();
   }
+  async function fetchProductPhoto(item,index,signal){
+    const target=endpoint(!!item.overseas);
+    target.searchParams.set('action','image');
+    target.searchParams.set('url',item.url);
+    target.searchParams.set('index',index);
+    if((marketSources.includes(sourceOf(item))||item.source==='楽天ファッション')&&item.productInfo?.itemCode)target.searchParams.set('code',item.productInfo.itemCode);
+    if(item.source==='楽天ファッション'&&!isFashionProductUrl(item.url))target.searchParams.set('source','fashion');
+    const res=await fetch(target,{headers:{Authorization:'Bearer '+cloudSettings().key},cache:'no-store',signal});
+    if(!res.ok)throw new Error('取得失敗。再試行するか、この写真のチェックを外してください。');
+    const blob=await res.blob();
+    if(!['image/jpeg','image/png','image/webp'].includes(blob.type)||blob.size>6000000)throw new Error('この画像は共有に使えません。');
+    return blob;
+  }
   async function pickImage(index){
     if(!selected||!selected.productInfo?.images?.[index])return;
     const item=selected,generation=editorGeneration;imageActive.add(index);imageBusy++;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),40000);
     try{
-      const target=endpoint(!!item.overseas);target.searchParams.set('action','image');target.searchParams.set('url',item.url);target.searchParams.set('index',index);if((marketSources.includes(sourceOf(item))||item.source==='楽天ファッション')&&item.productInfo?.itemCode)target.searchParams.set('code',item.productInfo.itemCode);if(item.source==='楽天ファッション'&&!isFashionProductUrl(item.url))target.searchParams.set('source','fashion');
-      let blob;
-      if(externalEditor?.fetchImage)blob=await externalEditor.fetchImage(index);
-      else{
-        const res=await fetch(target,{headers:{Authorization:'Bearer '+cloudSettings().key},cache:'no-store',signal:controller.signal});
-        if(!res.ok)throw new Error('取得失敗。再試行するか、この写真のチェックを外してください。');
-        blob=await res.blob();
-      }
+      let blob=externalEditor?.fetchImage?await externalEditor.fetchImage(index):await fetchProductPhoto(item,index,controller.signal);
       if(!['image/jpeg','image/png','image/webp'].includes(blob.type)||blob.size>6000000)throw new Error('この画像は共有に使えません。');
       blob=await sharePhotoPng(blob);
       if(generation!==editorGeneration||!imageChoices.has(index))return;
