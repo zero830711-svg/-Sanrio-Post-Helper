@@ -1425,7 +1425,7 @@ yoshikitty|ヨシキティ
     'anna-sui':{name:"ANNA SUI",key:'sphAnnaSuiSnapshotV1'},
     'hak':{name:"H.A.K",key:'sphHakSnapshotV1'}
   };
-  const fashionPrefsKey='sphFashionPreferencesV1',fashionPageSize=20;
+  const fashionPrefsKey='sphFashionPreferencesV1',fashionPageSize=30;
   const fashionPrefs=savedFashionData(fashionPrefsKey,'');
   const favoriteBrands=new Set((Array.isArray(fashionPrefs?.favorites)?fashionPrefs.favorites:[]).filter(brand=>Object.hasOwn(fashionBrands,brand)));
   let fashionBrand=Object.hasOwn(fashionBrands,fashionPrefs?.brand)?fashionPrefs.brand:'all';

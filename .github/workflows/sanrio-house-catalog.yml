@@ -20,19 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Read public Rakuten Fashion catalog
-        run: |
-          curl --fail --silent --show-error --location --max-time 30 \
-            'https://brandavenue.rakuten.co.jp/ba/shop-sanriohouse/?sort=1&inventory_flg=0' \
-            -o "$RUNNER_TEMP/sanrio-house.html"
-          php -r '
-          define("LW_TEST_ONLY", true);
-          require "server/lolipop/lovely-watch.php";
-          $items=lw_sanrio_house_list(file_get_contents($argv[1]));
-          if (!$items) throw new RuntimeException("Empty catalog");
-          echo json_encode(["fetchedAt"=>gmdate("c"),"trackingVersion"=>2,"items"=>$items],
-              JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), PHP_EOL;
-          ' "$RUNNER_TEMP/sanrio-house.html" > "$RUNNER_TEMP/sanrio-house.json"
       - name: Read Rakuten Fashion collaboration catalogs
         shell: bash
         run: |
@@ -90,21 +77,39 @@ jobs:
           read_catalog() {
             local key="$1" slug="$2" label="$3" keyword="$4" sort="$5"
             local output="$RUNNER_TEMP/fashion-catalogs/$key.json"
-            if curl --fail --silent --show-error --location --max-time 20 --get \
-              --data-urlencode "free_word=$keyword" \
-              "https://brandavenue.rakuten.co.jp/ba/shop-$slug/?sort=$sort&inventory_flg=0" \
-              -o "$RUNNER_TEMP/$key.html" && php -r '
-              define("LW_TEST_ONLY", true);
-              require "server/lolipop/lovely-watch.php";
-              $items=lw_rakuten_fashion_list(file_get_contents($argv[1]),$argv[2],$argv[3],$argv[4],$argv[5]);
-              echo json_encode(["fetchedAt"=>gmdate("c"),"trackingVersion"=>2,"items"=>$items],
-                  JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), PHP_EOL;
-              ' "$RUNNER_TEMP/$key.html" "$slug" "$label" "$keyword" "$sort" > "$output.tmp"; then
-              mv "$output.tmp" "$output"
-            else
-              echo "::warning::$label catalog refresh failed (sort $sort). Keeping last successful data."
-            fi
+            local directory page=1 pages=1
+            directory=$(mktemp -d "$RUNNER_TEMP/fashion-pages.XXXXXX")
+            while (( page <= pages )); do
+              if ! curl --fail --silent --show-error --location --max-time 20 --get \
+                --data-urlencode "free_word=$keyword" --data-urlencode "page=$page" \
+                "https://brandavenue.rakuten.co.jp/ba/shop-$slug/?sort=$sort&inventory_flg=0" \
+                -o "$directory/source.html" || ! php -r '
+                define("LW_TEST_ONLY", true);
+                require "server/lolipop/lovely-watch.php";
+                $result=lw_rakuten_fashion_page(file_get_contents($argv[1]),$argv[2],$argv[3],$argv[4],$argv[5],(int)$argv[6]);
+                file_put_contents($argv[7],json_encode($result["items"],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+                echo min(10,$result["totalPages"]), PHP_EOL;
+                ' "$directory/source.html" "$slug" "$label" "$keyword" "$sort" "$page" "$directory/$page.json" > "$directory/count"; then
+                echo "::warning::$label catalog refresh failed (sort $sort, page $page). Keeping last successful data."
+                return 0
+              fi
+              if (( page == 1 )); then read -r pages < "$directory/count"; fi
+              (( page+=1 ))
+            done
+            php -r '
+              $items=[];
+              for($page=1;$page<=(int)$argv[2];$page++){
+                foreach(json_decode(file_get_contents($argv[1]."/".$page.".json"),true,512,JSON_THROW_ON_ERROR) as $item){
+                  $url=$item["url"];
+                  $items[$url]??=$item;
+                }
+              }
+              echo json_encode(["fetchedAt"=>gmdate("c"),"trackingVersion"=>2,"items"=>array_values($items)],
+                  JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT), PHP_EOL;
+            ' "$directory" "$pages" > "$output.tmp"
+            mv "$output.tmp" "$output"
           }
+          read_catalog sanrio-house sanriohouse 'sanrio house' '' 1
           read_catalog sanrio-house-popular sanriohouse 'sanrio house' '' 2
           for brand in "${brands[@]}"; do
             IFS='|' read -r key slug label keyword <<< "$brand"
@@ -121,14 +126,12 @@ jobs:
             git switch --orphan sanrio-house-catalog
           fi
           mkdir -p data
-          cp "$RUNNER_TEMP/sanrio-house.json" data/sanrio-house.json
           shopt -s nullglob
           for catalog in "$RUNNER_TEMP/fashion-catalogs/"*.json; do
             filename=${catalog##*/}
             cp "$catalog" "data/$filename"
             git add "data/$filename"
           done
-          git add data/sanrio-house.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh public sanrio house catalog'
           git push origin HEAD:refs/heads/sanrio-house-catalog

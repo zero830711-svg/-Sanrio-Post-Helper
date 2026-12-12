@@ -734,6 +734,10 @@ function lw_snidel_home_list(string $html): array {
 }
 
 function lw_rakuten_fashion_list(string $html,string $slug,string $brand,string $keyword='',string $sort='1'): array {
+    return lw_rakuten_fashion_page($html,$slug,$brand,$keyword,$sort)['items'];
+}
+
+function lw_rakuten_fashion_page(string $html,string $slug,string $brand,string $keyword='',string $sort='1',?int $page=null): array {
     $x=lw_doc($html);
     $data=null;
     foreach($x->query('//script[contains(text(),"window.__INITIAL_STATE__")]') as $script){
@@ -746,6 +750,9 @@ function lw_rakuten_fashion_list(string $html,string $slug,string $brand,string 
         throw new RuntimeException($brand.'の指定した並び順を読み取れませんでした。');
     }
 
+    if($page!==null&&(string)($data['filter']['page']??'')!==(string)$page){
+        throw new RuntimeException($brand.'の指定したページを読み取れませんでした。');
+    }
     $items=[];
     $preorders=[];
     $preorderKnown=is_array($data['preorderItem']['data']??null)&&($data['preorderItem']['status']??'SUCCESS')==='SUCCESS';
@@ -781,7 +788,7 @@ function lw_rakuten_fashion_list(string $html,string $slug,string $brand,string 
             }
         }
     }
-    return array_values($items);
+    return ['items'=>array_values($items),'totalPages'=>max(1,(int)($data['item']['total_page_num']??1))];
 }
 
 function lw_brandavenue_url(string $url): bool {

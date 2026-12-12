@@ -101,6 +101,16 @@ $houseState=[
 ];
 $housePage='<script>window.__INITIAL_STATE__ = '.json_encode($houseState).";\nwindow.__REWIRED_SCHEMAS__ = [];</script>";
 $houseItems=lw_sanrio_house_list($housePage);
+$secondHousePage=str_replace(['"sort":"1"','"item":{"data"'],['"sort":"1","page":"2"','"item":{"total_page_num":6,"data"'],$housePage);
+$secondHouse=lw_rakuten_fashion_page($secondHousePage,'sanriohouse','sanrio house','','1',2);
+if($secondHouse['items']!==$houseItems||$secondHouse['totalPages']!==6){
+    throw new RuntimeException('Rakuten Fashion pagination did not preserve products and page count');
+}
+try{
+    lw_rakuten_fashion_page($secondHousePage,'sanriohouse','sanrio house','','1',3);
+    throw new LogicException('Unexpected Rakuten Fashion page was accepted');
+}catch(RuntimeException $e){}
+
 $popularHousePage=str_replace('"sort":"1"','"sort":"2"',$housePage);
 $popularHouseItems=lw_rakuten_fashion_list($popularHousePage,'sanriohouse','sanrio house','','2');
 if($popularHouseItems!==$houseItems)throw new RuntimeException('Popular fashion data did not preserve the supplied ordering');
