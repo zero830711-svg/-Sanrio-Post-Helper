@@ -651,3 +651,5 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 .post-queue-row h3{font-size:14px;line-height:1.35}
 .post-queue-row .small-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:12px}
 .post-queue-date-group{font-size:14px;margin:14px 0 2px}
+.post-queue-schedule-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:148px}
+@media(max-width:360px){.post-queue-schedule-actions{max-width:76px}}

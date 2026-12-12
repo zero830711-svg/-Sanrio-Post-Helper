@@ -533,7 +533,7 @@ function newsReleaseWindow(period, now=new Date()){
  const start=period==='today'?today:monday+(period==='next'?7*oneDay:0);
  return [start,start+(period==='today'?1:7)*oneDay];
 }
-function newsReleaseDates(item, today){
+function newsReleaseDates(item, today, strict=false){
  const typedSchedule=item.retailerSchedule||item.schedule;
  const timingKind=item.retailerSchedule?'deployment':item.timingKind;
  const isRange=timingKind==='event'||timingKind==='order';
@@ -549,14 +549,16 @@ function newsReleaseDates(item, today){
    const eventYear=isRange?normalized.match(/(20\d{2})(?:年|\/)/)?.[1]:null;
    if(!/発売|販売(?:開始|年月)|予約|登場|入荷/.test(normalized)&&raw!==typedSchedule)continue;
    if(/受付終了|予約締切|販売終了|発売中|予約受付中|予約期間|予約受付期間/.test(normalized)&&!/発売日|予約開始日|予約受付開始/.test(normalized))continue;
+   if(strict&&/延期|変更前|受付終了|予約締切|販売終了|発売中|予約受付中|予約期間|予約受付期間|キャンペーン開始|配布開始/.test(normalized))continue;
    for(const match of normalized.matchAll(/(?:(20\d{2})年\s*)?(\d{1,2})月\s*(?:(\d{1,2})日|(上旬|中旬|下旬|第?[1-6]週))?|(?:(20\d{2})[-/])?(\d{1,2})\/(\d{1,2})(?!\d)/g)){
     const month=Number(match[2]||match[6]), day=Number(match[3]||match[7]||0);
     if(month<1||month>12)continue;
     const explicitYear=match[1]||match[5];
+    if(strict&&!explicitYear&&!publishedYear)continue;
     const referenceMonth=publishedMonth||new Date(today).getUTCMonth()+1;
     const futureHint=/予定|順次|入荷\s+予約|予約商品/.test(normalized);
     const year=Number(explicitYear||eventYear||publishedYear||currentYear)+
-     (!explicitYear&&futureHint&&referenceMonth>=10&&month<=3?1:0);
+     (!explicitYear&&(futureHint||strict)&&referenceMonth>=10&&month<=3?1:0);
     const last=new Date(Date.UTC(year,month,0)).getUTCDate();
     if(day>last)continue;
     const part=match[4]||'';
@@ -569,6 +571,7 @@ function newsReleaseDates(item, today){
     const release=/発売|販売(?:開始|年月)/.test(normalized);
     if(Number(arrival)+Number(reservationStart)+Number(release)>1)continue;
     if(/予約/.test(normalized)&&!arrival&&!reservationStart&&!release)continue;
+    if(strict&&!timingKind&&!reservationStart&&!arrival&&!release&&!/登場/.test(normalized))continue;
     const kind=timingKind==='shipping'?'初回出荷予定':timingKind==='deployment'?'展開開始':timingKind==='event'?'開催':timingKind==='order'?'事後通販受付':arrival?'入荷予定':reservationStart?'予約開始':item.prize||!release&&/登場/.test(normalized)?'登場':'発売';
     const when=match[0].trim();
     const label=kind+' '+when+(/順次/.test(normalized)?'から順次':'')+(!timingKind&&!arrival&&/予定/.test(normalized)?'予定':'');
