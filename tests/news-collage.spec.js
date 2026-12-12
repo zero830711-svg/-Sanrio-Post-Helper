@@ -35,8 +35,8 @@ test('6枚ずつ選択順に自動でまとめ、7枚目と並べ替えを再読
  const dimensions=await page.locator('#newsCollagePreview img').first().evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];});
  expect(dimensions).toEqual([1600,2400]);
  await page.reload();await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();
- await page.locator('#newsFilterButtons').getByRole('button',{name:'準備中',exact:true}).click();
- await page.locator('#newsList').getByRole('button',{name:'投稿準備',exact:true}).click();
+ await page.locator('#newsDraftOnly').click();
+ await page.locator('#newsList').getByRole('button',{name:'続きを編集',exact:true}).click();
  await expect(mode(page,6)).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('#newsCollagePreview img')).toHaveCount(2);
  expect(await page.evaluate(()=>newsCollageGroups())).toEqual([[0,1,2,7,3,5],[6]]);

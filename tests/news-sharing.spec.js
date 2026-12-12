@@ -1,4 +1,7 @@
 const {test,expect}=require('@playwright/test');
+async function openNewsFilters(page){
+ if(!await page.locator('#newsFilterPanel').isVisible())await page.locator('#newsFilterToggle').click();
+}
 test('ニュースはGeminiを呼ばず通常の下書きを使い、編集と共有を維持する',async({page})=>{
  const item={url:'https://prtimes.jp/main/html/rd/p/000000122.000013308.html',title:'ハローキティのリボンバッグ',source:'PR TIMES',paragraphs:['リボン付きバッグです。'],images:[]};
  let aiCalls=0;
@@ -17,7 +20,7 @@ test('ニュースはGeminiを呼ばず通常の下書きを使い、編集と�
  await expect(page.locator('#newsShare')).toBeEnabled();
  await expect(page.locator('#newsAiRetry')).toBeEnabled();await expect(page.locator('#newsAiStatus')).toContainText('文字数制限なし');await expect(page.locator('#newsAiChoice')).not.toBeVisible();
  await page.locator('#newsText').fill('確認して編集したニュース本文');
- await page.locator('#newsBackBottom').click();await page.locator('#newsList').getByRole('button',{name:'投稿準備',exact:true}).click();
+ await page.locator('#newsBackBottom').click();await page.locator('#newsList').getByRole('button',{name:'続きを編集',exact:true}).click();
  await expect(page.locator('#newsText')).toHaveValue('確認して編集したニュース本文');
  await page.locator('#newsShare').click();expect(await page.evaluate(()=>window.sharedPlainNews)).toBe('確認して編集したニュース本文');expect(aiCalls).toBe(0);
 });
@@ -56,7 +59,7 @@ test('ニュースの写真を先に取得し、編集した本文と一緒に�
  await page.locator('#newsBack').click();
  await expect(page.locator('#newsBrowse')).toBeVisible();
  await expect(page.locator('#newsEditor')).not.toBeVisible();
- await page.locator('#newsList').getByRole('button',{name:'投稿準備',exact:true}).click();
+ await page.locator('#newsList').getByRole('button',{name:'続きを編集',exact:true}).click();
  await expect(page.locator('#newsText')).toHaveValue(/確認済みの紹介文/);
  await expect(page.locator('#newsImages .news-photo').first()).toContainText('1枚目');
  await expect(page.locator('#newsImages .news-photo').first().locator('img')).toHaveAttribute('alt','記事の写真 2');
@@ -66,14 +69,14 @@ test('ニュースの写真を先に取得し、編集した本文と一緒に�
  expect(shared.files.map(f=>f.name)).toEqual(['news-2.png','news-3.png','news-4.png','news-5.png']);
  await page.locator('#newsDone').click();
  await expect(page.locator('#newsList article')).toHaveCount(0);
- await page.locator('#newsFilterButtons').getByRole('button',{name:'投稿済み・見送り',exact:true}).click();
+ await openNewsFilters(page);await page.locator('#newsFilterButtons').getByRole('button',{name:'投稿済み・見送り',exact:true}).click();
  await expect(page.locator('#newsList')).toContainText('投稿済み');
  await page.reload();
  await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();
  await expect(page.locator('#newsList article')).toHaveCount(0);
- await page.locator('#newsFilterButtons').getByRole('button',{name:'投稿済み・見送り',exact:true}).click();
+ await openNewsFilters(page);await page.locator('#newsFilterButtons').getByRole('button',{name:'投稿済み・見送り',exact:true}).click();
  await page.locator('#newsList').getByRole('button',{name:'戻す',exact:true}).click();
- await page.locator('#newsFilterButtons').getByRole('button',{name:'未投稿',exact:true}).click();
+ await openNewsFilters(page);await page.locator('#newsFilterButtons').getByRole('button',{name:'未投稿',exact:true}).click();
  await expect(page.locator('#newsList article')).toHaveCount(1);
  await expect(page.locator('#newsList')).toContainText('発表 10/1');
  await expect(page.locator('#newsList img')).toHaveAttribute('src','https://example.invalid/thumb.png');
@@ -106,7 +109,7 @@ test('ニュースを5件ずつ表示し、戻った時も表示件数を維持�
  await page.locator('#newsList article').nth(6).getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#newsShare')).toBeEnabled();
  await page.locator('#newsBack').click();await expect(page.locator('#newsList article')).toHaveCount(10);
  await page.locator('#newsMore').click();await expect(page.locator('#newsList article')).toHaveCount(12);await expect(page.locator('#newsMore')).not.toBeVisible();
- await page.locator('#newsFilterButtons').getByRole('button',{name:'すべて',exact:true}).click();await expect(page.locator('#newsList article')).toHaveCount(5);
+ await openNewsFilters(page);await page.locator('#newsFilterButtons').getByRole('button',{name:'すべて',exact:true}).click();await expect(page.locator('#newsList article')).toHaveCount(5);
 });
 
 test('写真ファイルの取得中に本文とプレビューを確認し、編集した状態で開き直せる',async({page})=>{
@@ -130,7 +133,7 @@ test('写真ファイルの取得中に本文とプレビューを確認し、�
  await page.locator('#newsText').fill('写真の取得を待たずに編集した本文');
  await page.getByRole('button',{name:'写真2を前へ',exact:true}).click();
  await expect.poll(()=>pending.length).toBe(2);
- await page.locator('#newsBack').click();await page.locator('#newsList').getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#newsBack').click();await page.locator('#newsList').getByRole('button',{name:'続きを編集'}).click();
  await expect(page.locator('#newsText')).toHaveValue('写真の取得を待たずに編集した本文');
  await expect(page.locator('#newsImages img').first()).toHaveAttribute('alt','記事の写真 2');
  expect(details).toBe(1);expect(images).toBe(2);
@@ -186,10 +189,10 @@ test('公式とPR TIMESの同じ商品ニュースをまとめ、両方の記事
  await page.locator('#newsDone').click();
  await expect(page.locator('#newsList article')).toHaveCount(1);
  expect(await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('sanrioNewsMarks'))))).toEqual(expect.arrayContaining([official.url,press.url,press2.url,press3.url]));
- await page.locator('#newsFilterButtons').getByRole('button',{name:'投稿済み・見送り',exact:true}).click();
+ await openNewsFilters(page);await page.locator('#newsFilterButtons').getByRole('button',{name:'投稿済み・見送り',exact:true}).click();
  await expect(page.locator('#newsList article')).toHaveCount(1);
  await page.locator('#newsList').getByRole('button',{name:'戻す'}).click();
- await page.locator('#newsFilterButtons').getByRole('button',{name:'未投稿',exact:true}).click();await expect(page.locator('#newsList article')).toHaveCount(2);
+ await openNewsFilters(page);await page.locator('#newsFilterButtons').getByRole('button',{name:'未投稿',exact:true}).click();await expect(page.locator('#newsList article')).toHaveCount(2);
  const safe=await page.evaluate(()=>{const a={source:'サンリオ公式',title:'「クロミ当りくじ」',date:'2026-10-01'};const b={...a,source:'PR TIMES'};return [
   newsSameStory(a,{...b,title:'「ハローキティ当りくじ」'}),
   newsSameStory(a,{...b,date:'2025-10-01'}),
@@ -270,7 +273,7 @@ test('ニュースのリンクを返信枠に分け、本文切替と編集を�
  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/news.php?**',r=>r.fulfill({json:new URL(r.request().url()).searchParams.get('action')==='ai-draft'?{ok:true,configured:true,text:'🎀💜 AIのバッグ紹介 ✨\n\n🔎 詳細：\n'+item.url+'\n\n#サンリオ'}:{ok:true,items:[item],item}}));
- const open=async()=>{await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();await page.locator('#newsList').getByRole('button',{name:'投稿準備',exact:true}).click();};
+ const open=async()=>{await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();await page.locator('#newsList').getByRole('button',{name:/^(投稿準備|続きを編集)$/}).click();};
  await page.goto('/');await open();
  await expect(page.locator('#newsIncludeLink')).not.toBeChecked();await expect(page.locator('#newsText')).not.toHaveValue(/https:/);await expect(page.locator('#newsReplyText')).toHaveValue('🔎 詳細はこちら\n'+item.url);
  await page.locator('#newsReplyText').fill('🔎 公式の詳細はこちら\n'+item.url);

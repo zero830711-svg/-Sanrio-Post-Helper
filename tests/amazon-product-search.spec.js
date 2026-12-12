@@ -167,14 +167,14 @@ test('楽天をニュース内で検索し5件ずつ表示、短縮リンクと�
  await page.locator('#newsInlineSearchLink').click();await expect(page.locator('#newsAffiliateRakuten')).toHaveValue(search);await expect(page.locator('#newsAffiliateAmazon')).toHaveValue('https://amzn.to/keep');
  await expect(page.locator('#newsText')).toHaveValue('写真と一緒に残す手直し本文');expect(await page.evaluate(()=>newsState.selected)).toEqual(selected);await expect(page.locator('#newsReplyText')).toHaveValue(new RegExp('test%2520query'));await expect(page.locator('#productFlowPanel')).toBeHidden();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
- await page.reload();await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();await page.locator('#newsFilterButtons').getByRole('button',{name:'準備中',exact:true}).click();await page.locator('#newsList').getByRole('button',{name:'投稿準備',exact:true}).click();await page.locator('#newsAffiliateDetails > summary').click();await expect(page.locator('#newsAffiliateRakuten')).toHaveValue(search);expect(await page.evaluate(()=>newsState.selected)).toEqual(selected);
+ await page.reload();await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();await page.locator('#newsDraftOnly').click();await page.locator('#newsList').getByRole('button',{name:'続きを編集',exact:true}).click();await page.locator('#newsAffiliateDetails > summary').click();await expect(page.locator('#newsAffiliateRakuten')).toHaveValue(search);expect(await page.evaluate(()=>newsState.selected)).toEqual(selected);
 });
 test('Amazon検索語の修正・検索紹介リンク・エラーと遅い応答を別のニュースへ反映しない',async({page})=>{
  await openInlineNews(page);let calls=0,release;
  await page.route('**/amazon-creators.php?action=search',async r=>{calls++;if(calls===2){await new Promise(resolve=>release=resolve);return r.fulfill({json:{ok:true,items:[item],partnerTag:'test-22'}});}return r.fulfill({json:{ok:true,items:[item],partnerTag:'test-22',hasMore:false}});});
  await openNewsSearch(page,'amazon');await expect(page.locator('#newsInlineResults article')).toHaveCount(1);
  await page.locator('#newsInlineQuery').fill('サム ROOM');await page.locator('#newsInlineRun').click();await expect.poll(()=>calls).toBe(2);
- await page.locator('#newsBackBottom').click();release();await page.locator('#newsList').getByRole('button',{name:'投稿準備',exact:true}).click();if(!await page.locator('#newsAffiliateAmazon').isVisible())await page.locator('#newsAffiliateDetails > summary').click();await expect(page.locator('#newsInlinePanel')).toBeHidden();await expect(page.locator('#newsAffiliateAmazon')).toHaveValue('');
+ await page.locator('#newsBackBottom').click();release();await page.locator('#newsList').getByRole('button',{name:'続きを編集',exact:true}).click();if(!await page.locator('#newsAffiliateAmazon').isVisible())await page.locator('#newsAffiliateDetails > summary').click();await expect(page.locator('#newsInlinePanel')).toBeHidden();await expect(page.locator('#newsAffiliateAmazon')).toHaveValue('');
  await openNewsSearch(page,'amazon');await expect(page.locator('#newsInlineSearchLink')).toBeEnabled();await page.locator('#newsInlineSearchLink').click();await expect(page.locator('#newsAffiliateAmazon')).toHaveValue(/tag=test-22/);await expect(page.locator('#newsText')).toHaveValue('写真と一緒に残す手直し本文');
 });
 
