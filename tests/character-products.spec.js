@@ -209,8 +209,8 @@ test('キャラ別の商品7点をまとめ、写真を合成して投稿後に�
   const names=['バニティポーチ','折り畳みミラー','アクリルキーホルダー','ぬいぐるみヘアゴム','洗濯ネット2P','窓付きポーチ','折りたたみ傘ポーチ'];
   const items=names.map((name,index)=>({
     title:'シュガーバニーズ '+name+' サンキューマート公式',source:'サンキューマート公式 楽天市場店',
-    url:'https://item.rakuten.co.jp/thankyoumart/batch-'+index+'/',products:[],
-    productInfo:{itemCode:'thankyoumart:batch-'+index,images:['https://image.rakuten.co.jp/thankyoumart/cabinet/item-'+index+'.png']}
+    url:'https://item.rakuten.co.jp/thank-you-mart/batch-'+index+'/',products:[],
+    productInfo:{itemCode:'thank-you-mart:batch-'+index,images:['https://image.rakuten.co.jp/thank-you-mart/cabinet/item-'+index+'.png'],imageProofs:['proof-'+index]}
   }));
   const photo=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwnwAFBQIAWkX8WQAAAABJRU5ErkJggg==','base64');
   const images=[],directDownloads=[];
@@ -233,7 +233,10 @@ test('キャラ別の商品7点をまとめ、写真を合成して投稿後に�
     const query=new URL(route.request().url()).searchParams;
     if(query.get('action')==='image'){
       images.push(query.get('code'));
-      if(['thankyoumart:batch-0','thankyoumart:batch-1'].includes(query.get('code')))return route.fulfill({status:502,json:{ok:false}});
+      const item=items.find(entry=>entry.productInfo.itemCode===query.get('code'));
+      expect(query.get('photo')).toBe(item.productInfo.images[0]);
+      expect(query.get('photoProof')).toBe(item.productInfo.imageProofs[0]);
+      if(['thank-you-mart:batch-0','thank-you-mart:batch-1'].includes(query.get('code')))return route.fulfill({status:502,json:{ok:false}});
       return route.fulfill({body:photo,contentType:'image/png'});
     }
     return route.fulfill({json:{ok:true,items:query.get('source')==='thankyou-shop'?items:[]}});

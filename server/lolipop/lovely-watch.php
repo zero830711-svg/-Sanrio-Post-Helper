@@ -663,6 +663,47 @@ function lw_market_item(array $row,array $settings,array $shop): array {
     try{$item['matchedAffiliate']=lw_affiliate_result(['items'=>[$row]],$code,$settings['affiliateId']);}catch(Throwable $e){}
     return $item;
 }
+// A short-lived proof binds a shop image to the exact product and photo index returned by discovery.
+function lw_market_photo_signature(string $url,string $code,int $index,string $image,int $expires,string $key): string {
+    return hash_hmac('sha256',lw_json(['market-photo',$url,$code,$index,$image,$expires]),$key);
+}
+function lw_market_photo_url(string $image,array $shop): string {
+    if(lw_image_url($image)!==$image)return '';
+    $path=parse_url($image,PHP_URL_PATH)??'';
+    $query=parse_url($image,PHP_URL_QUERY)??'';
+    if(parse_url($image,PHP_URL_FRAGMENT)!==null||!preg_match('~^/'.preg_quote($shop['code'],'~').'/cabinet/[a-zA-Z0-9_/-]+\.(?:jpe?g|png|webp)$~iD',$path))return '';
+    return $query===''||preg_match('/^_ex=[0-9]{1,4}x[0-9]{1,4}$/D',$query)?$image:'';
+}
+function lw_market_photo_proofs(array $item,array $shop,string $key,int $expires): array {
+    $url=$item['url']??'';$code=$item['productInfo']['itemCode']??'';
+    if(lw_market_shop($url)!==$shop||!lw_market_item_code($code,$shop))return $item;
+    foreach($item['productInfo']['images']??[] as $index=>$image){
+        if(lw_market_photo_url($image,$shop)!==''){
+            $item['productInfo']['imageProofs'][$index]=$expires.'.'.lw_market_photo_signature($url,$code,$index,$image,$expires,$key);
+        }
+    }
+    return $item;
+}
+function lw_market_verified_photo(string $url,string $code,int $index,string $image,string $proof,array $shop,string $key,int $now): string {
+    if($index<0||$index>19||lw_market_shop($url)!==$shop||!lw_market_item_code($code,$shop)||lw_market_photo_url($image,$shop)==='')return '';
+    if(!preg_match('/^([0-9]{10})\.([a-f0-9]{64})$/D',$proof,$match)||(int)$match[1]<$now||(int)$match[1]>$now+86400)return '';
+    return hash_equals(lw_market_photo_signature($url,$code,$index,$image,(int)$match[1],$key),$match[2])?$image:'';
+}
+function lw_photo_bytes(string $image,bool $market=false): array {
+    $candidates=[$image];
+    if($market&&preg_match('/\?_ex=[0-9]{1,4}x[0-9]{1,4}$/D',$image)){
+        $candidates[]=preg_replace('/\?_ex=[0-9]{1,4}x[0-9]{1,4}$/D','?_ex=600x600',$image);
+    }
+    foreach(array_unique($candidates) as $candidate){
+        try{
+            $bytes=lw_fetch($candidate,6000000,true);
+            $size=@getimagesizefromstring($bytes);
+            if($size&&$size[0]*$size[1]<=30000000&&in_array($size['mime']??'',['image/jpeg','image/png','image/webp'],true))return [$bytes,$size['mime']];
+        }catch(RuntimeException $e){}
+    }
+    throw new RuntimeException('共有用の写真を取得できませんでした。');
+}
+
 function lw_market_data(array $data,array $settings,array $shop,int $page,string $expectedUrl='',string $expectedCode=''): array {
     $data=lw_rakuten_search_data($data);if(!isset($data['items'])||!is_array($data['items']))throw new RuntimeException('公式楽天店のAPI応答を確認できませんでした。');$items=[];
     $terms=$shop['keyword']===''?[]:explode(' ',$shop['keyword']);
@@ -1488,6 +1529,13 @@ try {
     $rakutenSettings=$useRakutenApi?lw_settings():[];$rakutenCode=$useRakutenApi&&$action!=='list'?(string)($_GET['code']??''):'';
     if($useRakutenApi&&!$rakutenSettings)throw new RuntimeException('楽天の商品の取得には「使い方・API設定」で楽天API設定を保存してください。既存の下書きは保持しています。');
     if($useRakutenApi&&$action!=='list'&&!($fashion?preg_match('/^[a-zA-Z0-9_-]+:[a-zA-Z0-9_-]+$/D',$rakutenCode):lw_market_item_code($rakutenCode,$marketShop)))lw_out(['ok'=>false,'error'=>'公式店の商品コードを確認できません。新着一覧から選び直してください。'],400);
+    if($action==='image'&&$marketShop&&isset($_GET['photoProof'],$_GET['photo'])){
+        $photoIndex=filter_var($_GET['index']??null,FILTER_VALIDATE_INT);
+        $photo=$photoIndex!==false&&$photoIndex!==null?lw_market_verified_photo($url,$rakutenCode,$photoIndex,(string)$_GET['photo'],(string)$_GET['photoProof'],$marketShop,$expected,time()):'';
+        if($photo==='')lw_out(['ok'=>false,'error'=>'写真の確認情報が更新されました。商品一覧を更新してからお試しください。'],400);
+        [$bytes,$mime]=lw_photo_bytes($photo,true);
+        header('Content-Type: '.$mime);header('X-Content-Type-Options: nosniff');echo $bytes;exit;
+    }
     // Shared public discovery cache lives outside the web directory. At most one fetch per URL per 15 minutes.
     $cacheRevision=(lw_skater_article_url($url)||lw_gour_article_url($url))?'3439-api-product-url':(lw_skater_list_url($url)?'3430-utf8-titles':(lw_gour_list_url($url)?'3422-thumbnails':'3420-manufacturer'));
     if(lw_hat_list_url($url)||lw_hat_article_url($url))$cacheRevision='3553-hat-image-filenames';
@@ -1549,9 +1597,13 @@ try {
         $index=filter_var($_GET['index']??null,FILTER_VALIDATE_INT);
         $images=$result['item']['productInfo']['images']??[];
         if($index===false||$index===null||!isset($images[$index]))lw_out(['ok'=>false,'error'=>'商品画像が見つかりません。'],400);
-        $bytes=lw_fetch($images[$index],6000000,true);$size=@getimagesizefromstring($bytes);
-        if(!$size||!in_array($size['mime']??'',['image/jpeg','image/png','image/webp'],true)||$size[0]*$size[1]>30000000)lw_out(['ok'=>false,'error'=>'この画像は共有用に取得できません。'],400);
-        header('Content-Type: '.$size['mime']);header('X-Content-Type-Options: nosniff');echo $bytes;exit;
+        [$bytes,$mime]=lw_photo_bytes($images[$index],$marketShop!==null);
+        header('Content-Type: '.$mime);header('X-Content-Type-Options: nosniff');echo $bytes;exit;
+    }
+    if($marketShop&&$expected!==''){
+        $expires=time()+86400;
+        if($action==='list')$result['items']=array_map(static fn(array $item):array=>lw_market_photo_proofs($item,$marketShop,$expected,$expires),$result['items']??[]);
+        elseif(isset($result['item']))$result['item']=lw_market_photo_proofs($result['item'],$marketShop,$expected,$expires);
     }
     lw_out($result);
 } catch (Throwable $e) { lw_out(['ok'=>false,'error'=>$e->getMessage()],502); }

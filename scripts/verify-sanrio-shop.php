@@ -14,6 +14,13 @@ try{
   }
  }
  $item=null;foreach($rows as $row)if(!empty($row['productInfo']['images'])&&!empty($row['matchedAffiliate']['url'])){$item=$row;break;}if(!$item)throw new RuntimeException('No exact product with affiliate link and photo');
+ if($shopCode!==null){
+  $photo=$item['productInfo']['images'][0];$proof=$item['productInfo']['imageProofs'][0]??'';
+  if($proof==='')throw new RuntimeException('Official shop photo proof unavailable');
+  $signed=$request(['action'=>'image','index'=>0,'url'=>$item['url'],'code'=>$item['productInfo']['itemCode'],'photo'=>$photo,'photoProof'=>$proof],true);
+  $dimensions=@getimagesizefromstring($signed);if(!$dimensions)throw new RuntimeException('Listed photo could not be downloaded');
+  echo $source.' listed photo verified without a new product lookup: '.$dimensions[0].'x'.$dimensions[1]."\n";
+ }
  usleep(1100000);$q=['url'=>$item['url'],'code'=>$item['productInfo']['itemCode']];if($source==='fashion')$q['source']=$source;$detail=$request(['action'=>'detail']+$q);$found=$detail['item']??[];
  if(($found['url']??'')!==$item['url']||($found['productInfo']['itemCode']??'')!==$item['productInfo']['itemCode']||empty($found['title'])||!empty($found['date'])||empty($found['catalogUpdate']))throw new RuntimeException('Official shop identity/date mismatch');
  $affiliate=$request(['action'=>'affiliate']+$q);if(($affiliate['affiliate']['itemCode']??'')!==$item['productInfo']['itemCode']||empty($affiliate['affiliate']['url']))throw new RuntimeException('Affiliate identity mismatch');

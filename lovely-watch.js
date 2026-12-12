@@ -1006,6 +1006,11 @@ const lovelyWatch = (()=>{
     target.searchParams.set('index',index);
     if((marketSources.includes(sourceOf(item))||item.source==='楽天ファッション')&&item.productInfo?.itemCode)target.searchParams.set('code',item.productInfo.itemCode);
     if(item.source==='楽天ファッション'&&!isFashionProductUrl(item.url))target.searchParams.set('source','fashion');
+    const proof=item.productInfo?.imageProofs?.[index],photo=item.productInfo?.images?.[index];
+    if(marketSources.includes(sourceOf(item))&&proof&&photo){
+      target.searchParams.set('photo',photo);
+      target.searchParams.set('photoProof',proof);
+    }
     const res=await fetch(target,{headers:{Authorization:'Bearer '+cloudSettings().key},cache:'no-store',signal});
     if(!res.ok)throw new Error('取得失敗。再試行するか、この写真のチェックを外してください。');
     const blob=await res.blob();

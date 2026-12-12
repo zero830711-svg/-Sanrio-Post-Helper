@@ -35,6 +35,21 @@ sanrio_check($found['productInfo']['images']===['https://image.rakuten.co.jp/tha
 sanrio_check(lw_market_data(['items'=>[$other],'pageCount'=>3],$settings,$shop,1)['nextPage']===2,'Filtered page does not end pagination');
 sanrio_check(lw_market_shop($thankyouUrl)===$shop&&!lw_market_item_code('sanrio:10012345',$shop),'Reject another shop code for a Thank You Mart URL');
 sanrio_check(lw_market_data(['items'=>[$thankyou]],$settings,$shop,1,$thankyouUrl,$thankyou['itemCode'])['item']['url']===$found['url'],'Exact Thank You Mart detail');
+// The public list may supply a photo proof without caching or publishing the sync key.
+$now=1800000000;$photoKey='test-key-for-photo-proofs';
+$photoItem=lw_market_photo_proofs($found,$shop,$photoKey,$now+86400);
+$proof=$photoItem['productInfo']['imageProofs'][0];
+$image=$photoItem['productInfo']['images'][0];$code=$photoItem['productInfo']['itemCode'];
+sanrio_check(lw_market_verified_photo($thankyouUrl,$code,0,$image,$proof,$shop,$photoKey,$now)===$image,'A listed exact image can be downloaded without a new item lookup');
+sanrio_check(lw_market_verified_photo($thankyouUrl,$code,1,$image,$proof,$shop,$photoKey,$now)==='','Reject another photo index');
+sanrio_check(lw_market_verified_photo($thankyouUrl,$code,0,str_replace('pouch.jpg','different.jpg',$image),$proof,$shop,$photoKey,$now)==='','Reject another cabinet image');
+sanrio_check(lw_market_verified_photo($thankyouUrl,'thank-you-mart:other',0,$image,$proof,$shop,$photoKey,$now)==='','Reject another item code');
+sanrio_check(lw_market_verified_photo($other['itemUrl'],$code,0,$image,$proof,$shop,$photoKey,$now)==='','Reject another item URL');
+sanrio_check(lw_market_verified_photo($thankyouUrl,$code,0,$image,$proof,$shop,$photoKey,$now+86401)==='','Reject expired proofs');
+sanrio_check(lw_market_verified_photo($thankyouUrl,$code,0,$image,$proof,$shop,'wrong-key',$now)==='','Reject a different installation key');
+sanrio_check(lw_market_photo_url($image.'&redirect=x',$shop)===''&&lw_market_photo_url(str_replace('/thank-you-mart/','/other/',$image),$shop)==='','Reject unexpected parameters and other shop photos');
+$hair='https://image.rakuten.co.jp/thank-you-mart/cabinet/09col13/09-08933.jpg?_ex=1200x1200';
+sanrio_check(lw_market_photo_url($hair,$shop)===$hair,'Accept the pictured Sugarbunnies hair tie image');
 // Both API paths must read the same timestamp and refuse a burst before any network call.
 $settings=lw_validate_settings(['applicationId'=>'throttle-test-'.bin2hex(random_bytes(8)),'affiliateId'=>'12345678.12345678.12345678.12345678','accessKey'=>'test-access-key-no-credentials']);
 $base=sys_get_temp_dir().'/sph-rakuten-'.hash('sha256',realpath(__DIR__.'/../server/lolipop').'|resolve-v2|'.json_encode($settings));
