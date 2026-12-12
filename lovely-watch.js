@@ -282,18 +282,32 @@ const lovelyWatch = (()=>{
     return products;
   }
   function renderCharacterPicker(){
-    const saved=state(),picker=el('characterPicker'),scroll=picker.scrollLeft;
-    const pins=(saved.characterPins||[]).filter(key=>productCharacters.some(def=>def.key===key));
-    picker.innerHTML=['',...pins].map(key=>'<button class="small-btn" type="button" data-character="'+escape(key)+'" aria-pressed="'+(key===characterKey)+'">'+escape(characterName(key)||'すべて')+'</button>').join('');
+    const picker=el('characterPicker'),scroll=picker.scrollLeft;
+    const keys=productCharacters.map(({key})=>key);
+    const pins=[...new Set(state().characterPins||[])].filter(key=>keys.includes(key));
+    const options=['',...pins,...keys.filter(key=>!pins.includes(key))];
+    picker.innerHTML=options.map(key=>'<button class="small-btn" type="button" data-character="'+escape(key)+'" aria-pressed="false">'+escape(characterName(key)||'すべて')+'</button>').join('');
     picker.scrollLeft=scroll;
-    const menu=el('characterSelect');
-    menu.innerHTML='<option value="">キャラを選ぶ</option>'+productCharacters.map(({key})=>'<option value="'+escape(key)+'">'+escape(characterName(key))+'</option>').join('');
-    menu.value=characterKey;
+    updateCharacterPicker(pins);
+  }
+  function updateCharacterPicker(pins=state().characterPins||[]){
+    const picker=el('characterPicker');
+    let selectedButton;
+    for(const button of picker.children){
+      const active=button.dataset.character===characterKey;
+      button.setAttribute('aria-pressed',String(active));
+      if(active)selectedButton=button;
+    }
     const pin=el('characterPin'),pinned=pins.includes(characterKey);
     pin.hidden=!characterKey;
     pin.setAttribute('aria-pressed',String(pinned));
     pin.setAttribute('aria-label',pinned?characterName(characterKey)+'の固定を解除':characterName(characterKey)+'を固定');
     pin.textContent=pinned?'★':'☆';
+    if(selectedButton){
+      const bounds=picker.getBoundingClientRect(),buttonBounds=selectedButton.getBoundingClientRect();
+      if(buttonBounds.left<bounds.left)picker.scrollLeft-=bounds.left-buttonBounds.left+2;
+      else if(buttonBounds.right>bounds.right)picker.scrollLeft+=buttonBounds.right-bounds.right+2;
+    }
   }
   function renderCharacterStatus(){
     const reports=[...characterSourceResults.values()];
@@ -398,18 +412,13 @@ const lovelyWatch = (()=>{
     el('characterActionStatus').textContent='';
     renderCharacterProducts();
   }
-  function selectCharacter(key){
-    characterKey=key;
-    renderCharacterPicker();
-    applyCharacterFilters();
-  }
   el('characterPicker').addEventListener('click',event=>{
     const button=event.target.closest('[data-character]');
     if(!button)return;
-    selectCharacter(button.dataset.character);
-    [...el('characterPicker').children].find(option=>option.dataset.character===characterKey)?.focus({preventScroll:true});
+    characterKey=button.dataset.character;
+    updateCharacterPicker();
+    applyCharacterFilters();
   });
-  el('characterSelect').addEventListener('change',event=>selectCharacter(event.currentTarget.value));
   el('characterPin').addEventListener('click',()=>{
     if(saveCharacterOption(saved=>{
       const pins=new Set(saved.characterPins||[]);
