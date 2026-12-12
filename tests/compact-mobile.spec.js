@@ -191,3 +191,34 @@ test('写真なしの役割候補は追加候補の写真付き投稿より後�
  await expect(page.locator('.today-news-row')).toHaveCount(8);
  await expect(page.locator('.today-news-row').last().locator('h3')).toHaveText('写真優先候補4の商品');
 });
+
+test('投稿待ちで保存候補を絞り込み、公式の日付と月だけの予定を表示する',async({page})=>{
+ const now='2026-12-13T01:00:00+09:00';
+ const readyUrl='https://www.sanrio.co.jp/news/goods/ready-test/';
+ const candidateUrl='https://www.sanrio.co.jp/news/goods/candidate-test/';
+ await page.clock.setFixedTime(new Date(now));
+ await page.addInitScript(({readyUrl,candidateUrl,now})=>{
+  localStorage.setItem('sphLovelyDiscoveryV1',JSON.stringify({
+   drafts:{[readyUrl]:{url:readyUrl,title:'本文と写真が揃った商品',source:'サンリオ',ownRakuten:'https://a.r10.to/hTest',postText:'🎀 テスト本文',selectedPhotos:[0]}},
+   characterCandidates:{[candidateUrl]:{url:candidateUrl,title:'候補に追加した商品',source:'サンリオ'}}
+  }));
+  localStorage.setItem('sphDomesticEvidenceV1',JSON.stringify({
+   [readyUrl]:{url:readyUrl,title:'明日発売の商品',source:'サンリオ',verified:true,observedAt:now,release:{value:'2026-12-14',precision:'day',text:'2026年12月14日'}},
+   [candidateUrl]:{url:candidateUrl,title:'今月発売の商品',source:'サンリオ',verified:true,observedAt:now,release:{value:'2026-12',precision:'下旬',text:'2026年12月下旬'}},
+   'https://example.com/unknown':{url:'https://example.com/unknown',title:'確認できない商品',verified:false,observedAt:now,release:{value:'2026-12-13',precision:'day'}}
+  }));
+ },{readyUrl,candidateUrl,now});
+ await page.goto('/');
+ await page.getByRole('tab',{name:'投稿待ち',exact:true}).click();
+ const drafts=page.locator('#postQueueDraftList');
+ await expect(drafts.locator('article')).toHaveCount(2);
+ await page.locator('#postQueueDraftFilter').selectOption('ready');
+ await expect(drafts.locator('article')).toHaveCount(1);
+ await expect(drafts).toContainText('本文と写真が揃った商品');
+ await page.getByRole('button',{name:'予約・発売',exact:true}).click();
+ const dates=page.locator('#postQueueDatesList');
+ await expect(dates.getByRole('heading',{name:'明日',exact:true})).toBeVisible();
+ await expect(dates).toContainText('2026年12月下旬');
+ await expect(dates).not.toContainText('確認できない商品');
+ await expect(dates.getByRole('link',{name:'公式情報',exact:true}).first()).toHaveAttribute('href',readyUrl);
+});

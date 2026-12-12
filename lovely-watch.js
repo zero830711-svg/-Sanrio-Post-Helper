@@ -100,7 +100,7 @@ const lovelyWatch = (()=>{
   }
   function persist(autosave=false){
     updatePostDraft();
-    const value=state();value.draft=selected?{...selected,ownAmazon:el('lovelyAmazon').value.trim(),ownRakuten:el('lovelyRakuten').value.trim(),note:el('lovelyNote').value.trim(),postText:el('lovelyPostText').value,postEdited,postLinks,selectedPhotos:[...imageChoices],photoSignature:photoSignature(selected)}:null;
+    const value=state();value.draft=selected?{...selected,ownAmazon:el('lovelyAmazon').value.trim(),ownRakuten:el('lovelyRakuten').value.trim(),note:el('lovelyNote').value.trim(),postText:el('lovelyPostText').value,postEdited,postLinks,draftSavedAt:Date.now(),selectedPhotos:[...imageChoices],photoSignature:photoSignature(selected)}:null;
     if(selected){value.drafts=value.drafts||{};delete value.drafts[selected.url];value.drafts[selected.url]=value.draft;value.drafts=Object.fromEntries(Object.entries(value.drafts).slice(-20));rememberPreparation();}
     const key=productKey(selected),url=shortUrl(el('lovelyRakuten').value.trim());
     if(key&&url){
@@ -1953,6 +1953,25 @@ yoshikitty|ヨシキティ
     if(!files.length)throw new Error('共有する写真を選んでください。');
     return files.slice();
   }
-  return {backupState,openProduct,overseasThumbnailUrl,thumbnailUrl,thumbnailHtml,groupedItems,candidateIds,visibleItems,usedIds,ownLink,prompt,productFacts,productDraft,postLength,productCharLength,savedRakuten,aiContext,aiFiles};
+  function queueAffiliateLink(url,store){
+    try{return ownLink(url,store);}catch{return '';}
+  }
+  async function postQueueDrafts(){
+    const saved=await backupState();
+    const drafts={...saved.drafts};
+    if(saved.draft?.url&&!drafts[saved.draft.url])drafts[saved.draft.url]=saved.draft;
+    return Object.values({...saved.characterCandidates,...drafts}).reverse().filter(item=>
+      item?.url&&item.title&&!item.overseas&&!saved.hidden?.[item.url]&&item.origin!=='product-search'&&item.origin!=='amazon-search'
+    ).map(item=>({
+      title:item.title,url:item.url,source:item.source||'新着商品',
+      body:item.postText,photos:item.selectedPhotos,
+      link:queueAffiliateLink(item.ownAmazon,'Amazon')||queueAffiliateLink(item.ownRakuten,'楽天'),
+      pending:!drafts[item.url],savedAt:item.draftSavedAt,open:()=>{
+        const view=isFashionProductUrl(item.url)?'fashion':saved.characterCandidates?.[item.url]?'character':'new';
+        setHomeView(view);return choose(item.url,false,view);
+      }
+    }));
+  }
+  return {postQueueDrafts,queueAffiliateLink,refresh,backupState,openProduct,overseasThumbnailUrl,thumbnailUrl,thumbnailHtml,groupedItems,candidateIds,visibleItems,usedIds,ownLink,prompt,productFacts,productDraft,postLength,productCharLength,savedRakuten,aiContext,aiFiles};
 })();
 

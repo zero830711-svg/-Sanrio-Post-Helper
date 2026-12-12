@@ -1,11 +1,11 @@
-(()=>{
+const rakutenProductFlow=(()=>{
 'use strict';
 const el=id=>document.getElementById(id);
 let entries=[],sources=[],sourceErrors=[],sourcePoolCount=0,sourceDisplayLimit=60,current=null,busy=false,files=[],dirty=false,requestSeq=0,sourceUpdatedAt=0,saveTimer=null,saving=false,photoPreviewEls=[],photoLabelEls=[],photoPreviewUrls=[],preparingPhotos=false,photoPreparationSeq=0;
 function endpoint(action){const u=new URL((cloudSettings().url||DEFAULT_CLOUD_API_URL).replace(/\/api[0-9]*\.php(?:\?.*)?$/,'/product-flow.php'));u.searchParams.set('action',action);return u.href;}
-async function api(action,data){
+async function api(action,data,timeout=240000){
  const {key}=cloudSettings();if(!key)throw new Error('管理画面で同期キーを設定してください。');
- const r=await fetch(endpoint(action),{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+key,...(data===undefined?{}:{'Content-Type':'application/json'})},...(data===undefined?{}:{body:JSON.stringify(data)}),cache:'no-store',signal:AbortSignal.timeout(240000)});
+ const r=await fetch(endpoint(action),{method:data===undefined?'GET':'POST',headers:{Authorization:'Bearer '+key,...(data===undefined?{}:{'Content-Type':'application/json'})},...(data===undefined?{}:{body:JSON.stringify(data)}),cache:'no-store',signal:AbortSignal.timeout(timeout)});
  let d;try{d=await r.json();}catch{throw new Error('準備結果を確認できませんでした。「一覧を更新」で保存済み下書きを確認してください。');}
  if(!r.ok||d.ok===false)throw new Error(d.error||'下書きの準備を完了できませんでした。');return d;
 }
@@ -146,8 +146,8 @@ function updateFinal(){
  el('flowSavePhotos').disabled=busy||!count||current.selected.some(i=>!files[i]);
  el('flowCopy').disabled=busy||!body;
 }
-async function open(id){
- let row=entries.find(r=>r.id===id);if(!row)return;
+async function open(id,savedRow){
+ let row=entries.find(r=>r.id===id)||savedRow;if(!row)return;
  if(dirty&&current&&current.id!==id){status('編集中の本文を「下書きを保存」で保存してから切り替えてください。');return;}
  if(row.item.rakutenService==='books'&&Date.now()-Number(row.item.galleryCheckedAt||0)>24*60*60*1000){
   status('楽天ブックスの商品ページから写真候補を確認しています…');
@@ -278,5 +278,17 @@ el('flowSkip').onclick=()=>markCurrent('skip');
 document.addEventListener('sph-product-flow-tab',load);
 setInterval(()=>{if(!document.hidden&&!el('productFlowPanel').hidden)load();},5*60*1000);
 if(location.hash==='#new-product')setHomeView('flow');
-})();
 
+async function postQueueDrafts(){
+ if(!cloudSettings().key)return [];
+ const result=await api('list',undefined,15000);
+ return (result.entries||[]).filter(row=>row.item?.rakuten&&row.item.title&&!row.mark).map(row=>({
+  title:row.item.title,url:row.item.url,source:'楽天検索',
+  body:row.edited===false&&!row.generatedOnRequest?'':row.body,photos:row.selected,
+  link:row.match?.linkMode==='item'?(flowShort(row)||row.match.itemAffiliate||row.match.link):row.match?.link,
+  savedAt:Number(row.updatedAt||row.createdAt)*1000,
+  open:()=>{el('flowProviderRakuten').click();setHomeView('flow');return open(row.id,row);}
+ }));
+}
+return {postQueueDrafts};
+})();

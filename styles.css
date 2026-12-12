@@ -639,3 +639,15 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 #lovelyTodayProducts .lovely-today-reason{display:block;color:#884060;font-weight:700}
 #lovelyTodayProducts .small-btn{min-height:44px;white-space:nowrap}
 #lovelyTodayMore summary{padding:8px 0 0}
+
+.post-queue-modes{display:flex;gap:6px;margin:8px 0}
+#postQueuePanel :is(button.small-btn,a.small-btn){min-height:44px}
+#postQueuePanel .post-queue-modes button{flex:1;background:#fff}
+#postQueuePanel .post-queue-modes [aria-pressed="true"]{background:var(--pink2);border-color:var(--pink)}
+.post-queue-filter{display:flex;align-items:center;gap:8px;font-size:13px}
+.post-queue-filter select{max-width:65%;font-size:16px}
+.post-queue-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.post-queue-row h3,.post-queue-row .backup-note{margin:0;overflow-wrap:anywhere}
+.post-queue-row h3{font-size:14px;line-height:1.35}
+.post-queue-row .small-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:12px}
+.post-queue-date-group{font-size:14px;margin:14px 0 2px}

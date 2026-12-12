@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.13-3631";
+const APP_VERSION="2026.12.13-3632";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -4182,7 +4182,7 @@ $("closeModal").addEventListener("click",closeImages);
 $("imageModal").addEventListener("click",e=>{if(e.target===$("imageModal"))closeImages()});
 
 
-const homeTabViews=[["today","homeTodayTab","todayHomePanel"],["news","homeNewsTab","newsPanel"],["flow","homeProductFlowTab","productFlowPanel"],["new","homeNewTab","lovelyPanel"],["fashion","homeFashionTab","fashionPanel"],["character","homeCharacterTab","characterPanel"]];
+const homeTabViews=[["today","homeTodayTab","todayHomePanel"],["queue","homePostQueueTab","postQueuePanel"],["news","homeNewsTab","newsPanel"],["flow","homeProductFlowTab","productFlowPanel"],["new","homeNewTab","lovelyPanel"],["fashion","homeFashionTab","fashionPanel"],["character","homeCharacterTab","characterPanel"]];
 function setHomeView(view){
  const active=homeTabViews.find(tab=>tab[0]===view)||homeTabViews[0];
  if(view!=="character"&&typeof newsBatch!=="undefined"&&newsBatch.draft?.product)newsBatchBack(false);
@@ -4191,6 +4191,13 @@ function setHomeView(view){
  if(view==="new")document.dispatchEvent(new CustomEvent("sph-product-tab",{detail:view}));
  for(const [name,id] of homeTabViews){const b=$(id);if(!b)continue;const on=name===active[0];b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;}
  for(const panel of new Set(homeTabViews.map(tab=>tab[2]))){const p=$(panel);if(!p)continue;const on=panel===active[2];p.hidden=!on;if(on)p.setAttribute("aria-labelledby",active[1]);if(panel==="lovelyPanel"){p.open=on;if(on)p.setAttribute("aria-labelledby",active[1]);}}
+ const tab=$(active[1]),tablist=tab?.parentElement;
+ if(tablist){
+  const bounds=tab.getBoundingClientRect(),viewport=tablist.getBoundingClientRect();
+  if(bounds.left<viewport.left)tablist.scrollLeft+=bounds.left-viewport.left;
+  else if(bounds.right>viewport.right)tablist.scrollLeft+=bounds.right-viewport.right;
+ }
+ if(active[0]==="queue")document.dispatchEvent(new Event("sph-post-queue-tab"));
  const recent=$("recentUsedCard");if(recent)recent.hidden=active[0]!=="today";
  if(active[0]==="fashion")document.dispatchEvent(new Event("sph-fashion-tab"));
  if(active[0]==="character")document.dispatchEvent(new CustomEvent("sph-product-tab",{detail:active[0]}));

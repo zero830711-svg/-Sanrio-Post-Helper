@@ -1,4 +1,4 @@
-(()=>{
+const amazonProductSearch=(()=>{
 'use strict';
 const $=id=>document.getElementById(id),LIST='sphAmazonScoutCandidatesV1',PROVIDER='sphProductSearchProviderV1';
 let current=null,busy=false,newsSource='',storageOK=true,autoBusy=false,autoLoaded=false,autoItems=[],autoTag='',autoNextAt=0;
@@ -67,7 +67,7 @@ function open(row){
  function saveShared(draft,mark,quiet=false){return queueSave(async()=>{
   if(!draft||draft.url!==item.url)throw new Error('商品の下書きを確認できませんでした。');
   const list=rows();if(!storageOK)throw new Error('保存データを確認してください。');
-  const index=list.findIndex(x=>x.id===row.id);const entry={...(index>=0?list[index]:row),affiliateUrl:draft.ownAmazon||'',ownRakuten:draft.ownRakuten||'',note:draft.note||'',body:draft.postText||'',draft:draft.postText||'',image:row.image||'',selectedPhotos:draft.selectedPhotos,status:mark||list[index]?.status||row.status||'未投稿',sharedEditor:true};
+  const index=list.findIndex(x=>x.id===row.id);const entry={...(index>=0?list[index]:row),affiliateUrl:draft.ownAmazon||'',ownRakuten:draft.ownRakuten||'',note:draft.note||'',body:draft.postText||'',draft:draft.postText||'',image:row.image||'',selectedPhotos:draft.selectedPhotos,status:mark||list[index]?.status||row.status||'未投稿',savedAt:Date.now(),sharedEditor:true};
   if(index>=0)list[index]=entry;else list.push(entry);
   if(!await write(list))throw new Error('端末に保存できませんでした。本文をコピーしてください。');
   if(!quiet){renderDrafts();renderAuto();renderSearch();}
@@ -340,4 +340,15 @@ try{if(localStorage.getItem(PROVIDER)==='amazon'){$('flowProvider').value='amazo
 $('amazonFlowQuery').addEventListener('input',searchControls);
 for(const id of ['amazonFlowSource','amazonFlowSourceWeb'])$(id).addEventListener('click',()=>{if(current)save();});
 searchControls();
+
+async function postQueueDrafts(){
+ await draftsReady;
+ return rows().filter(row=>row.title&&(!row.status||row.status==='未投稿')&&amazonUrl(row.itemUrl||row.affiliateUrl)).map(row=>({
+  title:row.title,url:row.itemUrl||row.affiliateUrl,source:'Amazon検索',
+  body:row.draft||row.body,photos:row.selectedPhotos,link:lovelyWatch.queueAffiliateLink(row.affiliateUrl,'Amazon')||lovelyWatch.queueAffiliateLink(row.ownRakuten,'楽天'),
+  savedAt:row.savedAt||Date.parse(row.createdAt),
+  open:()=>{$('flowProvider').value='amazon';provider();setHomeView('flow');open(row);}
+ }));
+}
+return {postQueueDrafts};
 })();
