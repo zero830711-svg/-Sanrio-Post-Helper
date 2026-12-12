@@ -496,6 +496,11 @@ const LW_MARKET_SHOPS=[
     'thankyou-shop'=>['code'=>'thank-you-mart','name'=>'サンキューマート公式 楽天市場店','keyword'=>'サンリオ キティ マイメロ クロミ シナモロール ポムポムプリン ポチャッコ ハンギョドン ウサハナ けろっぴ ばつ丸 シュガーバニーズ タキシードサム こぎみゅん キキララ リトルツインスターズ'],
 ];
 
+function lw_character_keyword(mixed $value): string {
+    if(!is_string($value))return '';
+    $value=trim($value);
+    return preg_match('/^[\p{L}\p{N}ー・＆&.!！＊* -]{2,80}$/uD',$value)?$value:'';
+}
 function lw_gour_search(string $keyword,array $settings,string $shopCode='gourmandise',int $page=1,string $code=''): array {
     $pagedShops=[...array_column(LW_MARKET_SHOPS,'code'),'fashion'];
     if(!in_array($shopCode,[...$pagedShops,'gourmandise','casmin','sp-rendez-vous','cocobeaumo','jan'],true))throw new RuntimeException('対象外の楽天ショップです。');
@@ -1499,14 +1504,19 @@ try {
     }
     if(!class_exists('DOMDocument') || !function_exists('curl_init'))throw new RuntimeException('PHPのDOM・cURL拡張が必要です。');
     $action=$cron?'list':($_GET['action']??'list');
+    $character='';
     if ($action==='list') {
         $page=$cron?1:filter_var($_GET['page']??1,FILTER_VALIDATE_INT);
         if($page===false||$page<1||$page>20)lw_out(['ok'=>false,'error'=>'ページ番号が不正です。'],400);
         $source=(string)($_GET['source']??'lovely');if(!in_array($source,array_merge(['lovely','hatakeyama','gourmandise','skater','fashion','sanrio-house',...array_keys(LW_MARKET_SHOPS)],array_keys(array_filter(lw_official_sources(),static fn(array $config):bool=>isset($config['list'])))),true))lw_out(['ok'=>false,'error'=>'情報元が不正です。'],400);
         if($source==='sanrio-house'&&$page!==1)lw_out(['ok'=>false,'error'=>'ページ番号が不正です。'],400);
         if($source!=='bandai_toys'&&isset(lw_official_sources()[$source])&&$page!==1)lw_out(['ok'=>false,'error'=>'ページ番号が不正です。'],400);
+        if(!$cron&&isset($_GET['character'])){
+            $character=lw_character_keyword($_GET['character']);
+            if($source!=='sanrio'||$character==='')lw_out(['ok'=>false,'error'=>'キャラ名を確認してください。'],400);
+        }
         $marketCode=LW_MARKET_SHOPS[$source]['code']??null;
-        $url=$marketCode!==null?'https://www.rakuten.co.jp/'.$marketCode.'/?page='.$page:match($source){
+        $url=$marketCode!==null?'https://www.rakuten.co.jp/'.$marketCode.'/?page='.$page.($character!==''?'&character='.rawurlencode($character):''):match($source){
             'sanrio-house'=>LW_SANRIO_HOUSE_LIST,
             'fashion'=>'https://www.rakuten.co.jp/?fashion-page='.$page,
             'skater'=>lw_skater_page_url($page),
@@ -1558,7 +1568,7 @@ try {
             $result=array_merge(['ok'=>true,'fetchedAt'=>gmdate('c'),'source'=>'楽天ファッション'],lw_fashion_data(lw_gour_search($action==='list'?'サンリオ Rakuten Fashion':'',$rakutenSettings,'fashion',$action==='list'?$page:1,$rakutenCode),$rakutenSettings,$action==='list'?$page:1,$action==='list'?'':$url,$rakutenCode));
         }elseif($marketShop){
             $marketPage=$action==='list'?$page:1;
-            $data=lw_gour_search($action==='list'?$marketShop['keyword']:'',$rakutenSettings,$marketShop['code'],$marketPage,$rakutenCode);
+            $data=lw_gour_search($action==='list'?($character?:$marketShop['keyword']):'',$rakutenSettings,$marketShop['code'],$marketPage,$rakutenCode);
             $result=array_merge(['ok'=>true,'fetchedAt'=>gmdate('c'),'source'=>$marketShop['name']],lw_market_data($data,$rakutenSettings,$marketShop,$marketPage,$action==='list'?'':$url,$rakutenCode));
         }else{
         $official=lw_official_source($url);

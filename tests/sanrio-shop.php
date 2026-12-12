@@ -50,6 +50,8 @@ sanrio_check(lw_market_verified_photo($thankyouUrl,$code,0,$image,$proof,$shop,'
 sanrio_check(lw_market_photo_url($image.'&redirect=x',$shop)===''&&lw_market_photo_url(str_replace('/thank-you-mart/','/other/',$image),$shop)==='','Reject unexpected parameters and other shop photos');
 $hair='https://image.rakuten.co.jp/thank-you-mart/cabinet/09col13/09-08933.jpg?_ex=1200x1200';
 sanrio_check(lw_market_photo_url($hair,$shop)===$hair,'Accept the pictured Sugarbunnies hair tie image');
+sanrio_check(lw_character_keyword(' がおぱわるぅ ')==='がおぱわるぅ'&&lw_character_keyword('パティ＆ジミー')==='パティ＆ジミー','Official character query and punctuation');
+sanrio_check(lw_character_keyword('a')===''&&lw_character_keyword(['クロミ'])===''&&lw_character_keyword('https://example.com')==='','Reject invalid character queries');
 // Both API paths must read the same timestamp and refuse a burst before any network call.
 $settings=lw_validate_settings(['applicationId'=>'throttle-test-'.bin2hex(random_bytes(8)),'affiliateId'=>'12345678.12345678.12345678.12345678','accessKey'=>'test-access-key-no-credentials']);
 $base=sys_get_temp_dir().'/sph-rakuten-'.hash('sha256',realpath(__DIR__.'/../server/lolipop').'|resolve-v2|'.json_encode($settings));

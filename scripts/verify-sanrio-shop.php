@@ -26,4 +26,12 @@ try{
  $affiliate=$request(['action'=>'affiliate']+$q);if(($affiliate['affiliate']['itemCode']??'')!==$item['productInfo']['itemCode']||empty($affiliate['affiliate']['url']))throw new RuntimeException('Affiliate identity mismatch');
  $bytes=$request(['action'=>'image','index'=>0]+$q,true);$size=@getimagesizefromstring($bytes);if(!$size)throw new RuntimeException('Real product photo unavailable');
  echo $source.' Rakuten discovery verified: '.count($rows).' products; requested product + API item code + own affiliate link + real photo '.$size[0].'x'.$size[1].'; release date not inferred'."\n";
+ if($source==='thankyou-shop'){
+  usleep(1100000);
+  $name='がおぱわるぅ';
+  $filtered=$request(['action'=>'list','source'=>'sanrio','character'=>$name,'page'=>1]);
+  $matches=array_filter($filtered['items']??[],static fn(array $item):bool=>str_contains(($item['title']??'').' '.($item['productInfo']['description']??''),$name));
+  echo 'Character search verified for '.$name.': '.count($matches).' matching official shop products'."\n";
+ }
+
 }catch(Throwable $e){fwrite(STDERR,'Rakuten shop verification failed: '.$e->getMessage()."\n");exit(1);}

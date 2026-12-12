@@ -118,9 +118,10 @@ const lovelyWatch = (()=>{
     return value.draft;
   }
   function endpoint(overseas=false){const u=new URL(cloudSettings().url);u.pathname=u.pathname.replace(/[^/]+$/,overseas?'overseas.php':'lovely-watch.php');u.search='';u.hash='';return u;}
-  async function request(action,url='',payload=null,page=null,source='lovely',force=false){
+  async function request(action,url='',payload=null,page=null,source='lovely',force=false,character=''){
     const key=cloudSettings().key;if(!key)throw new Error('管理画面で同期キーを設定してください。');
     const target=endpoint(source==='overseas'||(url&&isOverseasUrl(url)));target.searchParams.set('action',action);if(url)target.searchParams.set('url',url);if(force)target.searchParams.set('refresh','1');if(page!==null)target.searchParams.set('page',String(page));if(action==='list'&&source!=='lovely')target.searchParams.set('source',source);
+    if(character)target.searchParams.set('character',character);
     if(url&&/^https:\/\/item\.rakuten\.co\.jp\//.test(url)){const item=rows.find(i=>i.url===url)||(selected?.url===url?selected:null)||Object.values(state().drafts||{}).find(i=>i.url===url);if(item?.productInfo?.itemCode)target.searchParams.set('code',item.productInfo.itemCode);if(item?.source==='楽天ファッション')target.searchParams.set('source','fashion');}
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),source==='overseas'?12000:55000);
     try{
@@ -269,7 +270,7 @@ const lovelyWatch = (()=>{
   const extraProductCharacters=`はなまるおばけ|はなまるオバケ|Hanamaruobake
 ウサハナ|Usahana|U・SA・HA・NA|U*SA*HA*NA
 マイスウィートピアノ|マイスイートピアノ|My Sweet Piano
-がおぱわるぅ|Gaopowerroo|Gaopawaruu
+がおぱわるぅ|がおぱわるう|Gaopowerroo|Gaopoweru|Gaopawaruu
 コロコロクリリン|Corocorokuririn|Korokorokuririn
 KIRIMIちゃん.|KIRIMIちゃん|キリミちゃん
 SHOW BY ROCK!!|ショウバイロック|SHOW BY ROCK
@@ -336,7 +337,7 @@ yoshikitty|ヨシキティ
   });
   const productCharacters=[...standardProductCharacters,...extraProductCharacters];
   const productCharacterByKey=new Map(productCharacters.map(character=>[character.key,character]));
-  const characterChanges=new Map(),characterSourceResults=new Map(),characterAutoBatches=new Map();
+  const characterChanges=new Map(),characterSourceResults=new Map(),characterAutoBatches=new Map(),characterShopResults=new Map();
   const characterTimeFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   let characterKey='',characterLimit=characterPageSize,editorView='new',characterCheckedAt=null,characterLoadError='';
   let characterResultCount=0,characterFilling=false,characterBatchMode=false;
@@ -360,6 +361,42 @@ yoshikitty|ヨシキティ
   function characterNextPages(){
     return Object.fromEntries(Object.entries(nextPages).filter(([source])=>!characterSourceResults.get(source)?.retryPage));
   }
+  function characterShopAvailable(){
+    return !!characterKey&&['all','all-introduced'].includes(el('characterEvent').value);
+  }
+  async function loadCharacterShop(key){
+    const current=characterShopResults.get(key)||{items:[],page:1};
+    if(current.loading||!current.page||busy)return;
+    const record={...current,error:'',loading:true};
+    characterShopResults.set(key,record);
+    renderCharacterProducts();
+    try{
+      let result;
+      try{result=await request('list','',null,record.page,'sanrio',false,characterName(key));}
+      catch(error){
+        if(!/楽天APIを利用中|1秒ほど待って/.test(error.message))throw error;
+        await new Promise(resolve=>setTimeout(resolve,1100));
+        result=await request('list','',null,record.page,'sanrio',false,characterName(key));
+      }
+      const items=(result.items||[]).filter(item=>item.source==='サンリオ公式 楽天市場店'&&characterMatches(item).includes(key));
+      record.items=[...new Map([...record.items,...items].map(item=>[item.url,item])).values()];
+      record.page=result.nextPage||null;
+    }catch(error){record.error=error.message;}
+    finally{record.loading=false;renderCharacterProducts();}
+  }
+  function renderCharacterShop(){
+    const active=characterShopAvailable(),record=characterShopResults.get(characterKey);
+    const button=el('characterShopSearch');
+    button.hidden=!active||!!record&&!record.page;
+    button.disabled=busy||!!record?.loading;
+    button.textContent=record?.error?'公式店を再検索':record?.items.length?'公式店の続きを検索':'楽天公式店で検索';
+    el('characterShopStatus').textContent=!active||!record?'':record.loading?'楽天公式店で'+characterName(characterKey)+'を検索中…':
+      record.error?'楽天公式店の検索に失敗しました。'+record.error:
+      record.items.length?'楽天公式店で'+record.items.length+'件取得':'楽天公式店の取得範囲に一致する商品が見つかりませんでした。';
+    const link=el('characterShopWeb');
+    link.hidden=!active;
+    if(active)link.href='https://search.rakuten.co.jp/search/mall/'+encodeURIComponent(characterName(characterKey))+'/';
+  }
   async function fillCharacterResults(){
     if(characterFilling)return;
     characterFilling=true;
@@ -367,6 +404,10 @@ yoshikitty|ヨシキティ
       // Cap automatic fetching per character. Failed sources stay available for manual retry.
       while(characterKey&&!busy&&!el('characterPanel').hidden&&!el('characterBrowse').hidden&&
         el('characterEvent').value!=='saved'&&characterResultCount<12){
+        if(!characterResultCount&&characterShopAvailable()&&!characterShopResults.has(characterKey)){
+          await loadCharacterShop(characterKey);
+          continue;
+        }
         const batches=characterAutoBatches.get(characterKey)||0,pages=characterNextPages();
         if(batches>=2||!Object.keys(pages).length)break;
         characterAutoBatches.set(characterKey,batches+1);
@@ -377,8 +418,8 @@ yoshikitty|ヨシキティ
   function characterSources(saved){
     const products=rows.filter(item=>!item.overseas&&item.source!=='楽天ファッション');
     const currentUrls=new Set(products.map(item=>item.url));
-    for(const item of Object.values(saved.characterCandidates||{})){
-      if(!currentUrls.has(item.url))products.push(item);
+    for(const item of [...(characterShopResults.get(characterKey)?.items||[]),...Object.values(saved.characterCandidates||{})]){
+      if(!currentUrls.has(item.url)){products.push(item);currentUrls.add(item.url);}
     }
     return products;
   }
@@ -531,6 +572,7 @@ yoshikitty|ヨシキティ
     const today=domesticCandidates.today();
     renderCharacterStatus();
     renderCharacterBatchTools();
+    renderCharacterShop();
     const groups=groupedItems(characterSources(saved),historyIds,saved.hidden||{},saved.identities||{});
     const stamp=item=>Date.parse(seen[item.url]||item.firstSeenAt||item.date||'')||0;
     const upcoming=date=>date?.value.length===10?date.value>=today:date?.value>=today.slice(0,7);
@@ -574,7 +616,7 @@ yoshikitty|ヨシキティ
         '<button class="small-btn" type="button" data-character-details aria-controls="'+detailsId+'" aria-expanded="false" aria-label="詳細を確認">詳細</button></div></div></div>'+
         '<div class="character-product-detail" id="'+detailsId+'" hidden><p class="backup-note">'+title+'</p>'+
         '<p class="backup-note">'+escape([...facts,...metadata].join(' ／ '))+'</p><ul>'+characterLinks(group)+'</ul></div></article>';
-    }).join('')||(!busy?'<p class="backup-note">この条件の商品はありません。</p>':'');
+    }).join('')||(!busy&&!characterShopResults.get(characterKey)?.loading?'<p class="backup-note">取得済みの商品に一致するものがありません。</p>':'');
     characterResultCount=visible.length;
     el('characterCount').textContent=(characterName(characterKey)||'すべて')+' · 取得済み '+visible.length+'件'+
       (visible.length>characterLimit?'（'+Math.min(visible.length,characterLimit)+'件表示）':'');
@@ -624,6 +666,7 @@ yoshikitty|ヨシキティ
   el('characterEvent').addEventListener('change',applyCharacterFilters);
   el('characterSort').addEventListener('change',applyCharacterFilters);
   el('characterRefresh').addEventListener('click',refresh);
+  el('characterShopSearch').addEventListener('click',()=>loadCharacterShop(characterKey));
   el('characterRetry').addEventListener('click',()=>{
     const retries=[...characterSourceResults].filter(([,report])=>report.retryPage);
     more(Object.fromEntries(retries.map(([source,report])=>[source,report.retryPage])));
@@ -821,7 +864,7 @@ yoshikitty|ヨシキティ
   async function refresh(){
     if(busy)return;autoLoadFailed=false;busy=true;characterLoadError='';el('lovelyRefresh').disabled=true;el('lovelyStatus').textContent='新着を確認中…';pagingControls();
     try{
-      await marksReady;await updateHistory();nextPages={};characterSourceResults.clear();characterAutoBatches.clear();pageCount=1;discoveryBatchAt=new Date().toISOString();
+      await marksReady;await updateHistory();nextPages={};characterSourceResults.clear();characterAutoBatches.clear();characterShopResults.clear();pageCount=1;discoveryBatchAt=new Date().toISOString();
       const checks=state().sourceChecks||{};batchEligible=Object.fromEntries(discoverySources.map(source=>[source,checks[source]?.initialized===true]));
       await loadSources(Object.fromEntries(discoverySources.map(source=>[source,1])),true);
     }catch(e){characterCheckedAt=Date.now();characterLoadError=e.message;el('lovelyStatus').textContent=e.message}finally{busy=false;pagingControls();fillCharacterResults()}
@@ -1457,7 +1500,7 @@ yoshikitty|ヨシキティ
     openEditor(url,view);markViewed(url);domesticCandidates.editor(rows.find(i=>i.url===url)||{url},'lovelyEvidenceEditor');
     const sequence=++chooseSequence,cached=detailCache.get(url),saved=state(),draft=saved.drafts?.[url]||(saved.draft?.url===url?saved.draft:null);
     if(cached&&Date.now()-cached.time<900000){el('lovelyRetailerRetry').disabled=false;detailLoading=false;el('lovelyPhotos').disabled=false;el('lovelyConfirmed').disabled=false;edit({...cached.item,...(draft?.url===url?{ownAmazon:draft.ownAmazon,ownRakuten:draft.ownRakuten,note:draft.note,postText:draft.postText,postEdited:draft.postEdited,postLinks:draft.postLinks}:{})});autoRakuten(selected);return;}
-    edit({...((draft?.url===url?draft:null)||rows.find(x=>x.url===url)||saved.characterCandidates?.[url]||fashionListDraft(url)||{title:isFashionProductUrl(url)?'楽天ファッションの商品':'商品情報を確認中…'}),url});
+    edit({...((draft?.url===url?draft:null)||rows.find(x=>x.url===url)||characterShopResults.get(characterKey)?.items.find(x=>x.url===url)||saved.characterCandidates?.[url]||fashionListDraft(url)||{title:isFashionProductUrl(url)?'楽天ファッションの商品':'商品情報を確認中…'}),url});
     detailLoading=true;el('lovelyPhotos').disabled=true;el('lovelyConfirmed').disabled=true;el('lovelyRetailerRetry').disabled=true;
     if(!force)el('lovelyProductInfo').textContent=(fromManufacturer(selected)||['nakajima','takarajima'].includes(sourceOf(selected)))?'公式の商品情報を確認しています…':selected.overseas?'海外の公式一覧で取得した資料を読み込み中…':'記事と楽天の商品ページを確認しています…';
     el('lovelyStatus').textContent='商品情報を取得中…';

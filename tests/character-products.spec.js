@@ -350,3 +350,40 @@ test('ほかのキャラを別名で検索し、商品を絞り込んで固定�
   await page.getByRole('tab',{name:'キャラ別新着'}).click();
   await expect(main.getByRole('button').nth(1)).toHaveText('ウサハナ');
 });
+
+test('新着にないがおぱわるぅを楽天公式店で直接検索し、投稿準備に使える',async({page})=>{
+  const item={
+    source:'サンリオ公式 楽天市場店',url:'https://item.rakuten.co.jp/sanrio/char-test/',
+    title:'がおぱわるぅ カスタムタグチャーム',products:[],productIds:['rakuten:sanrio:char-test'],
+    productInfo:{itemCode:'sanrio:char-test',images:[]}
+  };
+  const requests=[];
+  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+  await page.route('**/api2580.php?**',route=>route.fulfill({json:{ok:true,items:[]}}));
+  await page.route('**/archive-media-batch.php?**',route=>route.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
+  await page.route('**/lovely-watch.php?**',route=>{
+    const query=new URL(route.request().url()).searchParams;
+    if(query.get('action')==='detail'){
+      requests.push({code:query.get('code')});
+      return route.fulfill({json:{ok:true,item}});
+    }
+    if(query.has('character')){
+      requests.push({name:query.get('character'),source:query.get('source')});
+      return route.fulfill({json:{ok:true,items:[item,{...item,url:'https://item.rakuten.co.jp/sanrio/other/',title:'無関係なポーチ'}]}});
+    }
+    return route.fulfill({json:{ok:true,items:[]}});
+  });
+  await page.goto('/');
+  await page.getByRole('tab',{name:'キャラ別新着'}).click();
+  const panel=page.getByRole('tabpanel',{name:'キャラ別新着'});
+  await expect(panel.locator('#characterStatus')).toContainText('取得完了');
+  await panel.getByText('ほかのキャラ（65）').click();
+  await panel.getByRole('button',{name:'がおぱわるぅ',exact:true}).click();
+  await expect(panel.locator('#characterShopStatus')).toHaveText('楽天公式店で1件取得');
+  await expect(panel.locator('.character-product strong')).toHaveText([item.title]);
+  await expect(panel.getByRole('link',{name:'楽天市場で探す'})).toHaveAttribute('href',/search\.rakuten\.co\.jp/);
+  await panel.getByRole('button',{name:'投稿準備'}).click();
+  await expect(panel.locator('#lovelyTitle')).toHaveText(item.title);
+  await expect(panel.locator('#lovelyConfirmed')).toBeEnabled();
+  expect(requests).toEqual([{name:'がおぱわるぅ',source:'sanrio'},{code:'sanrio:char-test'}]);
+});
