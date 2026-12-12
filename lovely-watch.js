@@ -1477,7 +1477,21 @@ yoshikitty|ヨシキティ
     'cross-marche':{name:"cross marche",key:'sphCrossMarcheSnapshotV1'},
     'rienda':{name:"rienda",key:'sphRiendaSnapshotV1'},
     'rope':{name:"ROPE'",key:'sphRopeSnapshotV1'},
-    'ams':{name:"A.M.S.",key:'sphAmsSnapshotV1'}
+    'ams':{name:"A.M.S.",key:'sphAmsSnapshotV1'},
+    'gotcha':{name:"GOTCHA",key:'sphGotchaSnapshotV1'},
+    'index':{name:"index",key:'sphIndexSnapshotV1'},
+    'jun-and-rope':{name:"JUN&ROPE’",key:'sphJunAndRopeSnapshotV1'},
+    'intermode-kawabe':{name:"INTERMODE KAWABE",key:'sphIntermodeKawabeSnapshotV1'},
+    'celford':{name:"CELFORD",key:'sphCelfordSnapshotV1'},
+    'frapbois':{name:"FRAPBOIS",key:'sphFrapboisSnapshotV1'},
+    'furfur':{name:"FURFUR",key:'sphFurfurSnapshotV1'},
+    'frees-mart':{name:"FREE'S MART",key:'sphFreesMartSnapshotV1'},
+    'retro-girl':{name:"RETRO GIRL",key:'sphRetroGirlSnapshotV1'},
+    'axes-femme':{name:"axes femme",key:'sphAxesFemmeSnapshotV1'},
+    'kuipo':{name:"KUIPO",key:'sphKuipoSnapshotV1'},
+    'never-mind-the-xu-chikashitsu':{name:"Never mind the XU / Chikashitsu+",key:'sphNeverMindTheXuChikashitsuSnapshotV1'},
+    'ac-design-by-alphacubic':{name:"A/C DESIGN BY ALPHACUBIC",key:'sphAcDesignByAlphacubicSnapshotV1'},
+    'rode-sko':{name:"RODE SKO",key:'sphRodeSkoSnapshotV1'}
   };
   const fashionPrefsKey='sphFashionPreferencesV1',fashionPageSize=30;
   const fashionPrefs=savedFashionData(fashionPrefsKey,'');

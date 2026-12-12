@@ -127,6 +127,20 @@ jobs:
             'rienda|rienda|rienda|Hello Kitty'
             'rope|rope|ROPE'\''|Hello Kitty'
             'ams|ams|A.M.S.|サンリオ'
+            'gotcha|gotcha|GOTCHA|ハローキティ'
+            'index|index|index|ポムポムプリン'
+            'jun-and-rope|junandrope|JUN&ROPE’|シナモロール'
+            'intermode-kawabe|intermodekawabe|INTERMODE KAWABE|サンリオキャラクターズ'
+            'celford|celford|CELFORD|マイメロディ'
+            'frapbois|frapbois|FRAPBOIS|けろけろけろっぴ'
+            'furfur|furfur|FURFUR|シナモロール'
+            'frees-mart|freesmart|FREE'\''S MART|サンリオキャラクターズ'
+            'retro-girl|retrogirl|RETRO GIRL|Hello Kitty'
+            'axes-femme|axesfemme|axes femme|マイメロディ'
+            'kuipo|kuipo|KUIPO|KUROMI'
+            'never-mind-the-xu-chikashitsu|nevermindthexuchikashitsu|Never mind the XU / Chikashitsu+|KUROMI'
+            'ac-design-by-alphacubic|acdesignbyalphacubic|A/C DESIGN BY ALPHACUBIC|サンリオキャラクターズ'
+            'rode-sko|rodesko|RODE SKO|サンリオキャラクターズ'
           )
           read_catalog() {
             local key="$1" slug="$2" label="$3" keyword="$4" sort="$5"
