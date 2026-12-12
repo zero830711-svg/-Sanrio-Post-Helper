@@ -10,8 +10,22 @@
 <title>Sanrio Post Helper</title>
 <link rel="stylesheet" href="./styles.css?v=2026.12.12-3610">
 <style>
-.home-tabs.candidate-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.home-tabs.candidate-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
 .home-tabs.candidate-tabs > button{min-width:0;overflow-wrap:anywhere}
+@media(max-width:560px){.home-tabs.candidate-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.home-tabs.candidate-tabs > button{min-height:44px}}
+#characterPicker{display:flex;gap:6px;overflow-x:auto;padding:3px;margin:8px 0}
+#characterPicker button{flex:none}
+#characterPicker button[aria-pressed="true"]{background:var(--pink2);border-color:var(--pink)}
+.character-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.character-tools select{width:auto}
+#characterBrowse .small-btn,#characterBrowse select{min-height:44px}
+.character-product{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.character-product .lovely-thumb{width:72px}
+.character-product strong{display:block;overflow-wrap:anywhere}
+.character-product .backup-note{margin:4px 0}
+.character-product details summary{cursor:pointer;padding:8px 0}
+.character-product details a{overflow-wrap:anywhere}
+.character-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #fashionPanel .cloud-sync-actions{margin:8px 0 14px}
 #fashionPanel .fashion-toolbar,
 #fashionFilters{gap:4px;margin:4px 0}
@@ -128,6 +142,7 @@
 <button id="homeProductFlowTab" type="button" role="tab" aria-controls="productFlowPanel" aria-selected="false" tabindex="-1">商品検索</button>
 <button id="homeNewTab" type="button" role="tab" aria-controls="lovelyPanel" aria-selected="false" tabindex="-1">新着商品</button>
 <button id="homeFashionTab" type="button" role="tab" aria-controls="fashionPanel" aria-selected="false" tabindex="-1">楽天ファッション</button>
+<button id="homeCharacterTab" type="button" role="tab" aria-controls="characterPanel" aria-selected="false" tabindex="-1">キャラ別新着</button>
 
 </div>
 
@@ -351,6 +366,29 @@
 </details>
 </div>
 <div id="fashionEditorHost" class="lovely-editor-host"></div>
+</section>
+
+<section id="characterPanel" class="card" role="tabpanel" aria-labelledby="homeCharacterTab" hidden>
+<h2 class="section-title">キャラ別新着</h2>
+<div id="characterBrowse">
+<div id="characterPicker" role="group" aria-label="キャラクター"></div>
+<div class="character-tools">
+<button id="characterPin" class="small-btn" type="button" hidden aria-pressed="false">キャラを固定</button>
+<select id="characterEvent" aria-label="商品の種類">
+<option value="all">すべての新着</option>
+<option value="reservation">予約開始</option>
+<option value="release">発売予定</option>
+<option value="restock">再入荷・再販</option>
+<option value="saved">投稿候補のみ</option>
+</select>
+<button id="characterRefresh" class="small-btn" type="button">新着を更新</button>
+</div>
+<p id="characterStatus" class="backup-note" role="status"></p>
+<p id="characterActionStatus" class="backup-note" role="status"></p>
+<div id="characterResults"></div>
+<button id="characterMore" class="small-btn" type="button" aria-controls="characterResults" hidden>もっと見る</button>
+</div>
+<div id="characterEditorHost" class="lovely-editor-host"></div>
 </section>
 
 <details id="lovelyPanel" class="card trend-card" role="tabpanel" aria-labelledby="homeNewTab" hidden>
@@ -723,12 +761,12 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=20261212-today-products"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.12-3610"></script>
+<script src="./app.js?v=2026.12.12-3611"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
-<script src="./lovely-watch.js?v=20261212-today-products"></script>
+<script src="./lovely-watch.js?v=2026.12.12-3611"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
 <script src="./otaota.js?v=20261120-photos20"></script>
 <script src="./news-collage.js?v=2026.12.02-3583"></script>
