@@ -87,6 +87,17 @@ jobs:
             'its-demo|itsdemo|ITS'\''DEMO|ハローキティ'
             'lasud|lasud|LASUD|サンリオ'
             'mila-owen|milaowen|Mila Owen|ポチャッコ'
+            'jeans-mate|jeansmate|JEANS MATE|サンリオ'
+            'beauty-youth-united-arrows|beautyyouthunitedarrows|BEAUTY&YOUTH UNITED ARROWS|サンリオ'
+            'to-one|toone|to/one|ハローキティ'
+            'swingle|swingle|SWINGLE|ハローキティ'
+            'jill-by-jill-stuart|jillbyjillstuart|JILL by JILL STUART|ハローキティ'
+            'avv|avv|a.v.v|クロミ'
+            'rose-tiara|rosetiara|Rose Tiara|ハローキティ'
+            'tokyo-shirts|tokyoshirts|TOKYO SHIRTS|サンリオ'
+            'go-slow-caravan|goslowcaravan|go slow caravan|ハローキティ'
+            'rmaf|rmaf|RMAF|ウサハナ'
+            'lily-brown|lilybrown|LILY BROWN|リトルツインスターズ'
           )
           read_catalog() {
             local key="$1" slug="$2" label="$3" keyword="$4" sort="$5"

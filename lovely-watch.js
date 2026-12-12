@@ -1437,7 +1437,18 @@ yoshikitty|ヨシキティ
     'naval':{name:"NAVAL",key:'sphNavalSnapshotV1'},
     'its-demo':{name:"ITS'DEMO",key:'sphItsDemoSnapshotV1'},
     'lasud':{name:"LASUD",key:'sphLasudSnapshotV1'},
-    'mila-owen':{name:"Mila Owen",key:'sphMilaOwenSnapshotV1'}
+    'mila-owen':{name:"Mila Owen",key:'sphMilaOwenSnapshotV1'},
+    'jeans-mate':{name:"JEANS MATE",key:'sphJeansMateSnapshotV1'},
+    'beauty-youth-united-arrows':{name:"BEAUTY&YOUTH UNITED ARROWS",key:'sphBeautyYouthUnitedArrowsSnapshotV1'},
+    'to-one':{name:"to/one",key:'sphToOneSnapshotV1'},
+    'swingle':{name:"SWINGLE",key:'sphSwingleSnapshotV1'},
+    'jill-by-jill-stuart':{name:"JILL by JILL STUART",key:'sphJillByJillStuartSnapshotV1'},
+    'avv':{name:"a.v.v",key:'sphAvvSnapshotV1'},
+    'rose-tiara':{name:"Rose Tiara",key:'sphRoseTiaraSnapshotV1'},
+    'tokyo-shirts':{name:"TOKYO SHIRTS",key:'sphTokyoShirtsSnapshotV1'},
+    'go-slow-caravan':{name:"go slow caravan",key:'sphGoSlowCaravanSnapshotV1'},
+    'rmaf':{name:"RMAF",key:'sphRmafSnapshotV1'},
+    'lily-brown':{name:"LILY BROWN",key:'sphLilyBrownSnapshotV1'}
   };
   const fashionPrefsKey='sphFashionPreferencesV1',fashionPageSize=30;
   const fashionPrefs=savedFashionData(fashionPrefsKey,'');
