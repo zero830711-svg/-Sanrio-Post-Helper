@@ -66,6 +66,8 @@ $pageCalls=[];
 $paged=static function($url,$payload,$headers)use(&$pageCalls){$pageCalls[]=$payload;if(isset($payload['grant_type']))return ['status'=>200,'data'=>['access_token'=>'FAKE_TOKEN_NOT_REAL_123456']];$items=[];for($i=0;$i<10;$i++)$items[]=['detailPageURL'=>'https://www.amazon.co.jp/dp/B'.sprintf('%09d',$i),'itemInfo'=>['title'=>['displayValue'=>'商品 '.$i]]];return ['status'=>200,'data'=>['searchResult'=>['items'=>$items,'totalResultCount'=>99]]];};
 $page2=am_search($settings,'サンリオ',$paged,2);check_am(count($page2['items'])===10&&$page2['page']===2&&$page2['hasMore']===true&&$page2['totalResults']===99,'Pagination metadata or ten results missing');check_am($pageCalls[1]['itemPage']===2,'Page two was not requested');
 $last=am_search($settings,'サンリオ',$paged,10);check_am($last['hasMore']===false,'Page ten must stop');
+$newest=am_search($settings,'サンリオ',$paged,2,false,[],'NewestArrivals');
+check_am($newest['sortBy']==='NewestArrivals'&&end($pageCalls)['sortBy']==='NewestArrivals','Newest sort must be forwarded to Amazon');
 $before=count($pageCalls);reject_am(fn()=>am_search($settings,'サンリオ',$paged,0));reject_am(fn()=>am_search($settings,'サンリオ',$paged,11));check_am(count($pageCalls)===$before,'Invalid pages made external requests');
 $empty=am_search($settings,'見つからない',static fn($url,$p,$h)=>isset($p['grant_type'])?['status'=>200,'data'=>['access_token'=>'FAKE_TOKEN_NOT_REAL_123456']]:['status'=>200,'data'=>['searchResult'=>['items'=>[],'totalResultCount'=>0]]]);check_am($empty['items']===[]&&$empty['hasMore']===false,'Empty result must not continue');
 echo "Ten-result search, explicit page selection, page limit and empty results verified\n";

@@ -94,7 +94,8 @@ function am_results(array $data,bool $withEans=false,array $verifiedJans=[],stri
   $out[]=['title'=>mb_substr($title,0,500),'url'=>$url,'image'=>$image]+($withEans?['eans'=>array_values(array_unique($row['itemInfo']['externalIds']['eans']['displayValues']??[]))]:[]);
  }return $out;
 }
-function am_search(array $s,string $keywords,?callable $transport=null,int $page=1,bool $withEans=false,array $verifiedJans=[]):array{
+function am_search(array $s,string $keywords,?callable $transport=null,int $page=1,bool $withEans=false,array $verifiedJans=[],string $sortBy=''):array{
+ if(!in_array($sortBy,['','NewestArrivals'],true))throw new RuntimeException('並び順を確認してください。');
  if($page<1||$page>10)throw new RuntimeException('検索ページは1〜10で指定してください。');
  $s=am_validate($s);$keywords=trim($keywords);if(!$keywords||mb_strlen($keywords)>120)throw new RuntimeException('検索語を120文字以内で入力してください。');
  $call=$transport??'am_http';$tokenPath=am_dir().'/token.php';$fingerprint=hash('sha256',json_encode($s));$cache=$transport?[]:am_read($tokenPath);
@@ -106,12 +107,14 @@ function am_search(array $s,string $keywords,?callable $transport=null,int $page
  }
  $resources=$withEans?['itemInfo.title','itemInfo.externalIds']:['itemInfo.title','images.primary.medium'];
  if($verifiedJans)$resources=['itemInfo.title','itemInfo.externalIds','images.primary.medium','offersV2.listings.merchantInfo','offersV2.listings.condition','offersV2.listings.isBuyBoxWinner'];
- $r=$call('https://creatorsapi.amazon/catalog/v1/searchItems',['keywords'=>$keywords,'searchIndex'=>'All','itemCount'=>10,'itemPage'=>$page,'marketplace'=>'www.amazon.co.jp','partnerTag'=>$s['partnerTag'],'resources'=>$resources],['Authorization: Bearer '.$token,'x-marketplace: www.amazon.co.jp']);
+ $payload=['keywords'=>$keywords,'searchIndex'=>'All','itemCount'=>10,'itemPage'=>$page,'marketplace'=>'www.amazon.co.jp','partnerTag'=>$s['partnerTag'],'resources'=>$resources];
+ if($sortBy!=='')$payload['sortBy']=$sortBy;
+ $r=$call('https://creatorsapi.amazon/catalog/v1/searchItems',$payload,['Authorization: Bearer '.$token,'x-marketplace: www.amazon.co.jp']);
  if($r['status']!==200){if(!$transport&&$r['status']===401&&is_file($tokenPath))unlink($tokenPath);throw new AmConnectionException($r['status'],false);}
  if(!isset($r['data']['searchResult'])||!is_array($r['data']['searchResult']))throw new RuntimeException('Amazonの商品検索結果を確認できませんでした。');
  $total=$r['data']['searchResult']['totalResultCount']??null;if(!is_int($total)||$total<0)$total=null;
  $rawCount=count($r['data']['searchResult']['items']??[]);
- return ['connected'=>true,'items'=>am_results($r['data'],$withEans,$verifiedJans,$s['partnerTag']),'partnerTag'=>$s['partnerTag'],'page'=>$page,'pageSize'=>10,'totalResults'=>$total,'hasMore'=>$page<10&&$rawCount>0&&($total!==null?$total>$page*10:$rawCount>=10)];
+ return ['connected'=>true,'items'=>am_results($r['data'],$withEans,$verifiedJans,$s['partnerTag']),'partnerTag'=>$s['partnerTag'],'page'=>$page,'pageSize'=>10,'totalResults'=>$total,'hasMore'=>$page<10&&$rawCount>0&&($total!==null?$total>$page*10:$rawCount>=10)]+($sortBy!==''?['sortBy'=>$sortBy]:[]);
 }
 // Shared server-side discovery cache: URLs/text expire within 24 hours; no image bytes.
 function am_asin(string $url):string{
@@ -178,6 +181,8 @@ try{
  if($action==='settings'){$s=am_validate($d);am_write($path,$s);am_write(am_dir().'/auto.php',[]);$tokenPath=am_dir().'/token.php';if(is_file($tokenPath))unlink($tokenPath);am_out(['ok'=>true]+am_public($s));}
  if(!in_array($action,['search','discover','verified-character'],true))am_out(['ok'=>false,'error'=>'操作を確認してください。'],400);
  $page=$d['page']??1;if($action!=='discover'&&(!is_int($page)||$page<1||$page>10))am_out(['ok'=>false,'error'=>'検索ページは1〜10で指定してください。'],400);
+ $sortBy=$action==='search'?($d['sortBy']??''):'';
+ if(!in_array($sortBy,['','NewestArrivals'],true))am_out(['ok'=>false,'error'=>'並び順を確認してください。'],400);
  $verifiedJans=[];
  if($action==='verified-character'){
   $verifiedJans=$d['jans']??null;
@@ -196,7 +201,7 @@ try{
     $state=am_auto_tick($state,$s,time());am_write(am_dir().'/auto.php',$state);$result=['ok'=>($state['autoState']??'')!=='error']+am_auto_public($state,time());
     if(!$result['ok'])$result+=['error'=>$state['autoError'],'stage'=>$state['failureStage']??'unknown','upstreamStatus'=>$state['upstreamStatus']??0];
    }
-  }else{$last=(int)stream_get_contents($lock);if(time()-$last<5)throw new RuntimeException('5秒以上間隔をあけてください。');rewind($lock);ftruncate($lock,0);fwrite($lock,(string)time());fflush($lock);$result=am_search($s,(string)($d['keywords']??'サンリオ'),null,$page,false,$verifiedJans);}
+  }else{$last=(int)stream_get_contents($lock);if(time()-$last<5)throw new RuntimeException('5秒以上間隔をあけてください。');rewind($lock);ftruncate($lock,0);fwrite($lock,(string)time());fflush($lock);$result=am_search($s,(string)($d['keywords']??'サンリオ'),null,$page,false,$verifiedJans,$sortBy);}
  }
  finally{flock($lock,LOCK_UN);fclose($lock);}
  am_out($result+['ok'=>true],empty($result['ok'])&&isset($result['ok'])?502:200);

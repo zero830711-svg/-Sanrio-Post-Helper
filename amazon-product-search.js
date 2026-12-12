@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id),LIST='sphAmazonScoutCandidatesV1',PROVIDER='sphProductSearchProviderV1';
 let current=null,busy=false,newsSource='',storageOK=true,autoBusy=false,autoLoaded=false,autoItems=[],autoTag='',autoNextAt=0;
-let searchPage=0,searchKeyword='',searchItems=[],searchTag='',searchMore=false,searchReadyAt=0,searchTimer=null;
+let searchPage=0,searchKeyword='',searchSort='recommended',searchItems=[],searchTag='',searchMore=false,searchReadyAt=0,searchTimer=null;
 let autoLimit=20,autoCharacter='',autoCategory='',returnY=0,filterTimer=null,filterVersion=0,filterItems=[];
 const text=v=>String(v||'').trim();
 function amazonUrl(value){try{const raw=String(value||'').trim(),u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&['www.amazon.co.jp','amazon.co.jp','amzn.to','amzn.asia','a.co','link.amazon'].includes(u.hostname)?raw:'';}catch{return '';}}
@@ -130,7 +130,7 @@ function renderAuto(){
 }
 const sanrioSearchNames=/サンリオ|sanrio|ハローキティ|hello\s*kitty|キティ|マイメロディ|マイメロ|my\s*melody|クロミ|kuromi|シナモロール|シナモン|cinnamoroll|ポムポムプリン|pompompurin|ポチャッコ|pochacco|リトルツインスターズ|キキララ|ハンギョドン|タキシードサム|けろけろけろっぴ|バッドばつ丸|あひるのペックル|ぐでたま|マイスウィートピアノ|ウィッシュミーメル|こぎみゅん|はなまるおばけ|がおぱわるぅ|ぼんぼんりぼん|ディアダニエル|チャーミーキティ|まるもふびより|コロコロクリリン|マロンクリーム|シュガーバニーズ|ウサハナ|マシュマロみたいなふわふわにゃんこ|チョコキャット|KIRIMI|おさるのもんきち|ゴロピカドン|ジュエルペット|みんなのたあ坊|リトルフォレストフェロォ|ルロロマニック|JOCHUM/i;
 function prioritizedBrandItems(items,keyword){if(!/^(?:TOPTOY|POP MART|バンダイ|タカラトミー|リーメント|エンスカイ|グルマンディーズ|ティーズファクトリー|ナカジマコーポレーション|ケイカンパニー|アガツマ|マリモクラフト|カミオジャパン|粧美堂|スケーター|セガ フェイブ|サンスター文具|ハシートップイン|サンタン|丸眞|サンアート|森本産業|クラックス|セキグチ|オスト|アイプランニング|スモール・プラネット|エフトイズ|funbox|ハセ・プロ|宝島社|ナダヤ|タイトー|ビバリー|SWIMMER|ハート|野村タオル|エイコープライズ|山二|p\+g design|パイオニア|サン・スマイル|NICI|tokidoki|SKINNYDIP) サンリオ$/i.test(keyword))return items.slice();return items.slice().sort((a,b)=>Number(sanrioSearchNames.test(b.title))-Number(sanrioSearchNames.test(a.title)));}
-function renderSearch(){const host=$('amazonFlowResults');host.replaceChildren();for(const item of prioritizedBrandItems(searchItems,searchKeyword))renderProduct(item,searchTag,host);}
+function renderSearch(){const host=$('amazonFlowResults');host.replaceChildren();for(const item of searchSort==='newest'?searchItems:prioritizedBrandItems(searchItems,searchKeyword))renderProduct(item,searchTag,host);}
 function filterButtons(id,options,choose){for(const [label,value] of options){const b=button(label,()=>{choose(value);autoLimit=20;for(const child of $(id).children)child.setAttribute('aria-pressed',String(child===b));renderAuto();scheduleFilterSearch();});b.setAttribute('aria-pressed',String(!value));$(id).append(b);}}
 function scheduleFilterSearch(){
  const version=++filterVersion;clearTimeout(filterTimer);
@@ -230,7 +230,7 @@ function applyAuto(d){
 }
 async function loadAuto(){
  if(autoBusy||busy||$('flowProvider').value!=='amazon')return;
- autoBusy=true;$('amazonAutoRefresh').disabled=true;$('amazonFlowSearch').disabled=true;
+ autoBusy=true;$('amazonAutoRefresh').disabled=true;searchControls();
  try{
   const d=await amazonRequest('candidates');
   if(d.configured===false)throw new Error('サーバーに保存したAmazon接続設定を読み出せません。保存領域の確認が必要です。');
@@ -244,8 +244,10 @@ async function loadAuto(){
 }
 function searchControls(){
  $('amazonFlowSearch').disabled=busy||autoBusy;
+ $('amazonFlowSort').disabled=busy||autoBusy;
+ $('amazonFlowSortNote').hidden=$('amazonFlowSort').value!=='newest';
  for(const b of $('amazonBrandButtons').querySelectorAll('button'))b.disabled=busy||autoBusy;
- $('amazonFlowMore').hidden=!searchMore;$('amazonFlowMore').disabled=busy||autoBusy||Date.now()<searchReadyAt||$('amazonFlowQuery').value.trim()!==searchKeyword;
+ $('amazonFlowMore').hidden=!searchMore;$('amazonFlowMore').disabled=busy||autoBusy||Date.now()<searchReadyAt||$('amazonFlowQuery').value.trim()!==searchKeyword||$('amazonFlowSort').value!==searchSort;
  clearTimeout(searchTimer);if(Date.now()<searchReadyAt)searchTimer=setTimeout(searchControls,searchReadyAt-Date.now()+20);
  const u=new URL('https://www.amazon.co.jp/s');u.searchParams.set('k',$('amazonFlowQuery').value.trim()||'サンリオ');
  amazonAppAnchor($('amazonSearchExternal'),u.href,'Amazonアプリで検索');
@@ -253,19 +255,19 @@ function searchControls(){
  $('amazonSearchWeb').href=u.href;
 }
 const BRAND_SEARCH_PAGES=3,SEARCH_INTERVAL_MS=5000;
-async function search(more=false,pages=1){
+async function search(more=false,pages=1,sortChanged=false){
  if(busy||autoBusy)return;
- const query=$('amazonFlowQuery'),status=$('amazonFlowStatus'),keywords=query.value.trim();
+ const query=$('amazonFlowQuery'),status=$('amazonFlowStatus'),keywords=query.value.trim(),sort=$('amazonFlowSort').value;
  if(!keywords||keywords.length>120){status.textContent='商品名を120文字以内で入力してください。';return;}
- if(more&&(!searchMore||keywords!==searchKeyword||searchPage>=10))return;
- if(Date.now()<searchReadyAt){status.textContent='続けて検索する場合は5秒以上間隔をあけてください。取得済み結果は保持しています。';return;}
+ if(more&&(!searchMore||keywords!==searchKeyword||sort!==searchSort||searchPage>=10))return;
+ if(!sortChanged&&Date.now()<searchReadyAt){status.textContent='続けて検索する場合は5秒以上間隔をあけてください。取得済み結果は保持しています。';return;}
  if(!cloudSettings().key){status.textContent='管理画面で同期キーを設定してください。';return;}
  const firstPage=more?searchPage+1:1;
  busy=true;searchControls();
  try{
   for(let offset=0;offset<pages;offset++){
-   if(offset){
-    status.textContent=searchItems.length+'件を表示中。続きの商品を順次検索します…';
+   if(offset||(sortChanged&&Date.now()<searchReadyAt)){
+    status.textContent=offset?searchItems.length+'件を表示中。続きの商品を順次検索します…':'並び順を変更しています…';
     await new Promise(resolve=>setTimeout(resolve,Math.max(0,searchReadyAt-Date.now())));
     if(query.value.trim()!==keywords||$('flowProvider').value!=='amazon'||$('productFlowPanel').hidden){
      status.textContent=searchItems.length+'件を取得しました。追加検索を停止しました。';return;
@@ -274,7 +276,8 @@ async function search(more=false,pages=1){
    const page=firstPage+offset;
    if(!offset)status.textContent='「'+keywords+'」の'+page+'ページ目を検索しています…';
    searchReadyAt=Date.now()+SEARCH_INTERVAL_MS;
-   const d=await amazonRequest('search',{keywords,page});
+   const d=await amazonRequest('search',{keywords,page,...(sort==='newest'?{sortBy:'NewestArrivals'}:{})});
+   if(sort==='newest'&&d.sortBy!=='NewestArrivals')throw new Error('新着順を確認できませんでした。時間をおいてもう一度お試しください。');
    const items=(d.items||[]).filter(item=>amazonUrl(item.url)&&text(item.title));
    const unique=new Map((page===1?[]:searchItems).map(item=>[productAsin(item.url)||item.url,item]));
    for(const item of items){
@@ -282,7 +285,7 @@ async function search(more=false,pages=1){
     if(!unique.has(id))unique.set(id,item);
    }
    searchItems=[...unique.values()];
-   searchPage=page;searchKeyword=keywords;searchTag=d.partnerTag||'';searchMore=d.hasMore===true&&page<10;
+   searchPage=page;searchKeyword=keywords;searchSort=sort;searchTag=d.partnerTag||'';searchMore=d.hasMore===true&&page<10;
    renderSearch();
    if(!searchMore)break;
   }
@@ -292,7 +295,10 @@ async function search(more=false,pages=1){
  }catch(error){
   const message=error.name==='TimeoutError'?'Amazonへの接続が時間切れになりました。もう一度検索してください。':error.message;
   status.textContent=message+(searchKeyword===keywords&&searchItems.length?' 取得済みの'+searchItems.length+'件を表示しています。':'');
- }finally{busy=false;searchControls();}
+ }finally{
+  if(searchKeyword===keywords&&searchSort!==sort)$('amazonFlowSort').value=searchSort;
+  busy=false;searchControls();
+ }
 }
 async function manualAdd(){
  const title=$('amazonManualTitle').value.trim(),url=amazonUrl($('amazonManualUrl').value);
@@ -314,6 +320,12 @@ document.addEventListener('sph-candidates-restored',()=>{current=null;$('amazonF
 document.addEventListener('sph-product-flow-tab',()=>{if($('flowProvider').value==='amazon')loadAuto();});
 setInterval(()=>{if(!document.hidden&&!$('productFlowPanel').hidden&&$('flowProvider').value==='amazon'&&autoNextAt<=Date.now())loadAuto();},60000);
 for(const b of $('amazonBrandButtons').querySelectorAll('button'))b.onclick=()=>{for(const other of $('amazonBrandButtons').querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===b));$('amazonFlowQuery').value=b.dataset.amazonBrand+' サンリオ';searchControls();search(false,BRAND_SEARCH_PAGES);};
+$('amazonFlowSort').onchange=()=>{
+ searchControls();
+ if(!searchPage||$('amazonFlowQuery').value.trim()!==searchKeyword)return;
+ const brandSelected=$('amazonBrandButtons').querySelector('[aria-pressed="true"]');
+ search(false,brandSelected?BRAND_SEARCH_PAGES:1,true);
+};
 $('amazonFlowSearch').onclick=()=>search();$('amazonFlowMore').onclick=()=>search(true);$('amazonFlowQuery').oninput=()=>{for(const b of $('amazonBrandButtons').querySelectorAll('button'))b.setAttribute('aria-pressed','false');searchControls();};$('amazonFlowQuery').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search();}};
 $('amazonManualAdd').onclick=manualAdd;for(const id of ['amazonManualTitle','amazonManualUrl'])$(id).oninput=()=>{$('amazonManualConfirmed').checked=false;};
 $('amazonFlowFilter').onchange=renderDrafts;

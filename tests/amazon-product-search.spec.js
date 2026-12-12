@@ -273,3 +273,37 @@ test('ブランド検索は最初の10件から3ページを自動取得し、�
  await expect(page.locator('#amazonFlowResults .flow-card')).toHaveCount(40);
  expect(pages).toEqual([1,2,3,4]);
 });
+
+test('Amazonの並び順を切り替えると1ページ目から検索し、続きも同じ順で取得する',async({page})=>{
+ await setup(page);
+ await page.clock.install();
+ const queries=[];
+ await page.route('**/amazon-creators.php?action=search',route=>{
+  const request=route.request().postDataJSON();
+  queries.push(request);
+  const newest=request.sortBy==='NewestArrivals';
+  return route.fulfill({json:{
+   ok:true,partnerTag:'test-22',sortBy:request.sortBy,hasMore:newest&&request.page===1,
+   items:[{...item,title:(newest?'新着':'おすすめ')+request.page,url:'https://www.amazon.co.jp/dp/B00000001'+request.page}]
+  }});
+ });
+ const results=page.locator('#amazonFlowResults h3');
+ const sort=page.getByLabel('並び順');
+ await page.locator('#amazonFlowSearch').click();
+ await expect(results).toHaveText(['おすすめ1']);
+ await sort.selectOption('newest');
+ await page.clock.fastForward(6000);
+ await expect(results).toHaveText(['新着1']);
+ await page.clock.fastForward(6000);
+ await page.locator('#amazonFlowMore').click();
+ await expect(results).toHaveText(['新着1','新着2']);
+ await sort.selectOption('recommended');
+ await page.clock.fastForward(6000);
+ await expect(results).toHaveText(['おすすめ1']);
+ expect(queries).toEqual([
+  {keywords:'サンリオ',page:1},
+  {keywords:'サンリオ',page:1,sortBy:'NewestArrivals'},
+  {keywords:'サンリオ',page:2,sortBy:'NewestArrivals'},
+  {keywords:'サンリオ',page:1}
+ ]);
+});

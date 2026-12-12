@@ -30,7 +30,7 @@ try{
  }
  echo 'Persistent Amazon storage and auto-discovery verified; '.count($ids).' unique current products; query rotation and cooldown active; credentials withheld'."\n";
  if(($argv[2]??'')==='--search-pages'){
-  // Only code deployment/manual verification uses two extra searches, never scheduled collection.
+  // Only code deployment/manual verification uses extra searches, never scheduled collection.
   foreach([1,2] as $page){
    sleep(5);$search=$request('search',true,['keywords'=>'サンリオ','page'=>$page]);
    if(($search['page']??0)!==$page||($search['pageSize']??0)!==10||!is_bool($search['hasMore']??null)||empty($search['items'])||count($search['items'])>10)throw new RuntimeException('Deployed Amazon search pagination metadata is invalid');
@@ -48,5 +48,9 @@ try{
    }
    echo 'Amazon manual search page '.$page.' verified; '.count($search['items']).' products; requested page and ten-item limit active'."\n";
   }
+  sleep(5);
+  $newest=$request('search',true,['keywords'=>'ナカジマコーポレーション サンリオ','sortBy'=>'NewestArrivals']);
+  if(($newest['sortBy']??'')!=='NewestArrivals'||($newest['page']??0)!==1||empty($newest['items']))throw new RuntimeException('Deployed Amazon newest-arrivals search failed');
+  echo "Live Amazon newest-arrivals search verified\n";
  }
 }catch(Throwable $e){fwrite(STDERR,$e->getMessage()."\n");exit(1);}
