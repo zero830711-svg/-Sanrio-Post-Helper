@@ -1,1 +1,41 @@
-{"fetchedAt":"2026-12-12T17:56:02+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/MF1674/","title":"サンリオ sanrio サウナハット ハット サウナ用キャップ かわいい 帽子","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/674/mf1674-04_1.jpg","price":"3,960円","preorder":false,"stock":{"variant-93121192":true,"variant-93121193":false,"variant-93121194":true,"variant-93121195":false,"variant-96282114":true,"variant-93121196":false,"variant-93121197":false,"variant-96282115":true,"variant-93121198":true,"variant-96282116":true,"variant-93121199":false,"variant-96282117":false},"prices":{"sku-04":3960,"sku-01":3960,"sku-02":3960,"sku-03":3960,"sku-09":3960,"sku-05":3960,"sku-06":3960,"sku-10":3960,"sku-07":3960,"sku-11":3960,"sku-08":3960,"sku-12":3960}}]}
+{
+    "fetchedAt": "2026-12-12T18:35:26+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/MF1674/",
+            "title": "サンリオ sanrio サウナハット ハット サウナ用キャップ かわいい 帽子",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/674/mf1674-04_1.jpg",
+            "price": "3,960円",
+            "preorder": false,
+            "stock": {
+                "variant-93121192": true,
+                "variant-93121193": false,
+                "variant-93121194": true,
+                "variant-93121195": false,
+                "variant-96282114": true,
+                "variant-93121196": false,
+                "variant-93121197": false,
+                "variant-96282115": true,
+                "variant-93121198": true,
+                "variant-96282116": true,
+                "variant-93121199": false,
+                "variant-96282117": false
+            },
+            "prices": {
+                "sku-04": 3960,
+                "sku-01": 3960,
+                "sku-02": 3960,
+                "sku-03": 3960,
+                "sku-09": 3960,
+                "sku-05": 3960,
+                "sku-06": 3960,
+                "sku-10": 3960,
+                "sku-07": 3960,
+                "sku-11": 3960,
+                "sku-08": 3960,
+                "sku-12": 3960
+            }
+        }
+    ]
+}

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-12T18:02:44+00:00",
+    "fetchedAt": "2026-12-12T18:22:20+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -166,6 +166,27 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RH5789/",
+            "title": "◆【ハローキティ】キラふわフェイス巾着ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/789/rh5789-01_1.jpg",
+            "price": "2,092円",
+            "preorder": false,
+            "stock": {
+                "variant-97670810": false,
+                "variant-97670811": true,
+                "variant-97670812": false,
+                "variant-97670813": false,
+                "variant-97670814": false
+            },
+            "prices": {
+                "sku-01": 2092,
+                "sku-02": 2092,
+                "sku-03": 2092,
+                "sku-04": 2092,
+                "sku-05": 2092
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RH5790/",
             "title": "◆【ハローキティ】フェイス型2WAYキラふわミニショルダーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/790/rh5790-01_1.jpg",
@@ -203,27 +224,6 @@
                 "sku-02": 1734,
                 "sku-03": 1734,
                 "sku-04": 1734
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RH5789/",
-            "title": "◆【ハローキティ】キラふわフェイス巾着ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/789/rh5789-01_1.jpg",
-            "price": "2,092円",
-            "preorder": false,
-            "stock": {
-                "variant-97670810": false,
-                "variant-97670811": true,
-                "variant-97670812": false,
-                "variant-97670813": false,
-                "variant-97670814": false
-            },
-            "prices": {
-                "sku-01": 2092,
-                "sku-02": 2092,
-                "sku-03": 2092,
-                "sku-04": 2092,
-                "sku-05": 2092
             }
         },
         {

@@ -1,1 +1,32 @@
-{"fetchedAt":"2026-12-12T17:56:39+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/RJ8324/","title":"ワコール 睡眠科学 パジャマ 長袖 長ズボン 【睡眠科学*サンリオキャラクターズ】","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/324/rj8324-07_1.jpg","price":"16,500円","preorder":false,"stock":{"variant-99277894":true,"variant-99277892":true,"variant-99277895":true,"variant-99277893":true,"variant-97756086":true,"variant-97756089":true,"variant-97756088":true,"variant-97756091":true,"variant-97756087":true,"variant-97756090":true},"prices":{"sku-07":16500,"sku-08":16500,"sku-01":16500,"sku-05":16500,"sku-03":16500}}]}
+{
+    "fetchedAt": "2026-12-12T18:33:07+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ8324/",
+            "title": "ワコール 睡眠科学 パジャマ 長袖 長ズボン 【睡眠科学*サンリオキャラクターズ】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/324/rj8324-07_1.jpg",
+            "price": "16,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99277894": true,
+                "variant-99277892": true,
+                "variant-99277895": true,
+                "variant-99277893": true,
+                "variant-97756086": true,
+                "variant-97756089": true,
+                "variant-97756088": true,
+                "variant-97756091": true,
+                "variant-97756087": true,
+                "variant-97756090": true
+            },
+            "prices": {
+                "sku-07": 16500,
+                "sku-08": 16500,
+                "sku-01": 16500,
+                "sku-05": 16500,
+                "sku-03": 16500
+            }
+        }
+    ]
+}

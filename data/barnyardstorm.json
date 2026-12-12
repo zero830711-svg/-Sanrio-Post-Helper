@@ -1,1 +1,21 @@
-{"fetchedAt":"2026-12-12T17:55:43+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/QV6164/","title":"【HELLO KITTY】ジャラジャラチャーム","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/164/qv6164-01_1.jpg","price":"2,970円","preorder":false,"stock":{"variant-97133888":false,"variant-97133889":false},"prices":{"sku-01":2970,"sku-02":2970}}]}
+{
+    "fetchedAt": "2026-12-12T18:33:19+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV6164/",
+            "title": "【HELLO KITTY】ジャラジャラチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/164/qv6164-01_1.jpg",
+            "price": "2,970円",
+            "preorder": false,
+            "stock": {
+                "variant-97133888": false,
+                "variant-97133889": false
+            },
+            "prices": {
+                "sku-01": 2970,
+                "sku-02": 2970
+            }
+        }
+    ]
+}

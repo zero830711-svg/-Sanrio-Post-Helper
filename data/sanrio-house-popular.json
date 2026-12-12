@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-12T17:55:44+00:00",
+    "fetchedAt": "2026-12-12T18:15:09+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -499,25 +499,6 @@
             "prices": {
                 "sku-02": 6820,
                 "sku-01": 6820
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR6156/",
-            "title": "ハローキティ 2WAYハートキルティングバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/156/rr6156-03_1.jpg",
-            "price": "5,940円",
-            "preorder": false,
-            "stock": {
-                "variant-98049179": false,
-                "variant-99691133": true,
-                "variant-98049180": true,
-                "variant-98049182": true
-            },
-            "prices": {
-                "sku-03": 5940,
-                "sku-04": 5940,
-                "sku-02": 5940,
-                "sku-01": 5940
             }
         },
         {
@@ -1256,6 +1237,25 @@
                 "sku-04": 4950,
                 "sku-02": 4950,
                 "sku-01": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR6156/",
+            "title": "ハローキティ 2WAYハートキルティングバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/156/rr6156-03_1.jpg",
+            "price": "5,940円",
+            "preorder": false,
+            "stock": {
+                "variant-98049179": false,
+                "variant-99691133": true,
+                "variant-98049180": true,
+                "variant-98049182": true
+            },
+            "prices": {
+                "sku-03": 5940,
+                "sku-04": 5940,
+                "sku-02": 5940,
+                "sku-01": 5940
             }
         },
         {

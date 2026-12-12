@@ -1,1 +1,23 @@
-{"fetchedAt":"2026-12-12T17:55:53+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/SR4616/","title":"SOMETHING×HELLO KITTY EMBROIDERY KNIT","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/616/sr4616-03_1.jpg","price":"12,100円","preorder":false,"stock":{"variant-99107385":true,"variant-99107386":true,"variant-99107387":true},"prices":{"sku-03":12100,"sku-02":12100,"sku-01":12100}}]}
+{
+    "fetchedAt": "2026-12-12T18:34:42+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR4616/",
+            "title": "SOMETHING×HELLO KITTY EMBROIDERY KNIT",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/616/sr4616-03_1.jpg",
+            "price": "12,100円",
+            "preorder": false,
+            "stock": {
+                "variant-99107385": true,
+                "variant-99107386": true,
+                "variant-99107387": true
+            },
+            "prices": {
+                "sku-03": 12100,
+                "sku-02": 12100,
+                "sku-01": 12100
+            }
+        }
+    ]
+}
