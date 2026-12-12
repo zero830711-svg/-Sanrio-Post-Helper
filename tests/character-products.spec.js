@@ -210,21 +210,30 @@ test('キャラ別の商品7点をまとめ、写真を合成して投稿後に�
   const items=names.map((name,index)=>({
     title:'シュガーバニーズ '+name+' サンキューマート公式',source:'サンキューマート公式 楽天市場店',
     url:'https://item.rakuten.co.jp/thankyoumart/batch-'+index+'/',products:[],
-    productInfo:{itemCode:'thankyoumart:batch-'+index,images:['https://image.rakuten.co.jp/thankyoumart/cabinet/item.png']}
+    productInfo:{itemCode:'thankyoumart:batch-'+index,images:['https://image.rakuten.co.jp/thankyoumart/cabinet/item-'+index+'.png']}
   }));
   const photo=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwnwAFBQIAWkX8WQAAAABJRU5ErkJggg==','base64');
-  const images=[];
+  const images=[],directDownloads=[];
   await page.addInitScript(()=>{
     localStorage.setItem('sanrioCloudSyncKey','test-key');
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedBatchText=text;}}});
   });
   await page.route('**/api2580.php?**',route=>route.fulfill({json:{ok:true,items:[]}}));
   await page.route('**/archive-media-batch.php?**',route=>route.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
-  await page.route('https://image.rakuten.co.jp/**',route=>route.fulfill({body:photo,contentType:'image/png'}));
+  await page.route('https://image.rakuten.co.jp/**',route=>{
+    const url=route.request().url();
+    if(route.request().resourceType()==='fetch'){
+      directDownloads.push(url);
+      if(url.endsWith('/item-0.png'))return route.abort();
+    }
+    const usable=url.endsWith('/item-1.png');
+    return route.fulfill({body:photo,contentType:'image/png',headers:usable?{'Access-Control-Allow-Origin':'*'}:{}});
+  });
   await page.route('**/lovely-watch.php?**',route=>{
     const query=new URL(route.request().url()).searchParams;
     if(query.get('action')==='image'){
       images.push(query.get('code'));
+      if(['thankyoumart:batch-0','thankyoumart:batch-1'].includes(query.get('code')))return route.fulfill({status:502,json:{ok:false}});
       return route.fulfill({body:photo,contentType:'image/png'});
     }
     return route.fulfill({json:{ok:true,items:query.get('source')==='thankyou-shop'?items:[]}});
@@ -246,7 +255,28 @@ test('キャラ別の商品7点をまとめ、写真を合成して投稿後に�
   const text=editor.getByRole('textbox',{name:'投稿文（編集できます）'});
   await expect(text).toHaveValue(/シュガーバニーズ グッズまとめ/);
   for(const name of names)expect(await text.inputValue()).toContain('💖 '+name);
-  await expect(editor.locator('#newsBatchPreview img')).toHaveCount(2);
+  const status=editor.locator('#newsBatchStatus');
+  const previews=editor.locator('#newsBatchPreview img');
+  const modes=editor.getByRole('group',{name:'写真まとめ'});
+  await expect(status).toContainText('写真 6件');
+  await expect(status).toContainText('1件は未取得');
+  await expect(previews).toHaveCount(2);
+  const missing=editor.getByLabel(/件目の端末写真を選ぶ/);
+  await expect(missing).toHaveCount(1);
+  await missing.setInputFiles({name:'vanity.png',mimeType:'image/png',buffer:photo});
+  await expect(status).toContainText('写真 7件');
+  await modes.getByRole('button',{name:'全部を1枚'}).click();
+  await expect(previews).toHaveCount(1);
+  await expect(modes.getByRole('button',{name:'全部を1枚'})).toHaveAttribute('aria-pressed','true');
+  await expect.poll(()=>previews.first().evaluate(img=>[img.naturalWidth,img.naturalHeight])).toEqual([1600,1600]);
+  await modes.getByRole('button',{name:'個別写真'}).click();
+  await expect(previews).toHaveCount(7);
+  await modes.getByRole('button',{name:'6枚ずつ'}).click();
+  await expect(previews).toHaveCount(2);
+  await modes.getByRole('button',{name:'4枚ずつ'}).click();
+  await expect(status).toContainText('写真 7件 · 共有写真 2枚');
+  expect(images).toHaveLength(7);
+  expect(directDownloads.map(url=>url.split('/').at(-1)).sort()).toEqual(['item-0.png','item-1.png']);
   expect(new Set(images)).toEqual(new Set(items.map(item=>item.productInfo.itemCode)));
   await editor.getByRole('button',{name:'本文をコピー'}).click();
   await expect.poll(()=>page.evaluate(()=>window.copiedBatchText)).toContain('折りたたみ傘ポーチ');

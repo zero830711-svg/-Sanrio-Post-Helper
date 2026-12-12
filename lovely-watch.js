@@ -399,7 +399,17 @@ const lovelyWatch = (()=>{
   async function characterBatchPhoto(item,index){
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),40000);
     try{
-      return await sharePhotoPng(await fetchProductPhoto(item,index,controller.signal));
+      let photo;
+      try{photo=await fetchProductPhoto(item,index,controller.signal);}
+      catch(error){
+        const url=thumbnailUrl(item.images[index]);
+        if(!url||controller.signal.aborted)throw error;
+        const res=await fetch(url,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+        if(!res.ok)throw error;
+        photo=await res.blob();
+      }
+      if(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>6000000)throw new Error('共有用の写真を取得できませんでした。');
+      return await sharePhotoPng(photo);
     }finally{clearTimeout(timeout);}
   }
   async function markCharacterBatch(urls){
