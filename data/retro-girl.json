@@ -1,1 +1,23 @@
-{"fetchedAt":"2026-12-12T19:01:14+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/MZ9664/","title":"HELLO KITTY/ポーチ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/664/mz9664-03_1.jpg","price":"2,750円","preorder":false,"stock":{"variant-94010214":false,"variant-94010215":false,"variant-94010216":false},"prices":{"sku-03":2750,"sku-01":2750,"sku-02":2750}}]}
+{
+    "fetchedAt": "2026-12-12T19:25:33+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/MZ9664/",
+            "title": "HELLO KITTY/ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/664/mz9664-03_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-94010214": false,
+                "variant-94010215": false,
+                "variant-94010216": false
+            },
+            "prices": {
+                "sku-03": 2750,
+                "sku-01": 2750,
+                "sku-02": 2750
+            }
+        }
+    ]
+}

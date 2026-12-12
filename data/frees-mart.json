@@ -1,1 +1,21 @@
-{"fetchedAt":"2026-12-12T19:01:14+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/QK5365/","title":"サンリオキャラクターズコラボ SHORT SWEAT ショートスウェット 胸LOGO×袖RIBBON","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/365/qk5365-02_1.jpg","price":"4,345円","preorder":false,"stock":{"variant-96705592":false,"variant-96705590":false},"prices":{"sku-02":4345,"sku-01":4345}}]}
+{
+    "fetchedAt": "2026-12-12T19:25:21+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QK5365/",
+            "title": "サンリオキャラクターズコラボ SHORT SWEAT ショートスウェット 胸LOGO×袖RIBBON",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/365/qk5365-02_1.jpg",
+            "price": "4,345円",
+            "preorder": false,
+            "stock": {
+                "variant-96705592": false,
+                "variant-96705590": false
+            },
+            "prices": {
+                "sku-02": 4345,
+                "sku-01": 4345
+            }
+        }
+    ]
+}

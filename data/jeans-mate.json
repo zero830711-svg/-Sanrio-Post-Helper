@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-12T18:27:41+00:00",
+    "fetchedAt": "2026-12-12T19:16:00+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG0715/",
-            "title": "CONVERSE/(W)サンリオキャラクターズ シューズ 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/tg0715-03_1.jpg",
-            "price": "4,389円",
-            "preorder": false,
-            "stock": {
-                "variant-99882238": true,
-                "variant-99882239": true,
-                "variant-99882240": true
-            },
-            "prices": {
-                "sku-03": 4389,
-                "sku-01": 4389,
-                "sku-02": 4389
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG0714/",
             "title": "CONVERSE/(W)サンリオキャラクターズ ワンポイント 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
@@ -38,6 +21,23 @@
                 "sku-05": 4389,
                 "sku-02": 4389,
                 "sku-03": 4389
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG0715/",
+            "title": "CONVERSE/(W)サンリオキャラクターズ シューズ 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/tg0715-03_1.jpg",
+            "price": "4,389円",
+            "preorder": false,
+            "stock": {
+                "variant-99882238": true,
+                "variant-99882239": true,
+                "variant-99882240": true
+            },
+            "prices": {
+                "sku-03": 4389,
+                "sku-01": 4389,
+                "sku-02": 4389
             }
         },
         {

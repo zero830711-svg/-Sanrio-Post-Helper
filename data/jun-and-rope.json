@@ -1,1 +1,129 @@
-{"fetchedAt":"2026-12-12T19:01:14+00:00","trackingVersion":2,"items":[{"url":"https://brandavenue.rakuten.co.jp/item/QM1733/","title":"【シナモロール】FWヘッドカバー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/733/qm1733-01_1.jpg","price":"13,200円","preorder":false,"stock":{"variant-96733151":false},"prices":{"sku-01":13200}},{"url":"https://brandavenue.rakuten.co.jp/item/QM1734/","title":"【シナモロール】刺繍入りキャップ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/734/qm1734-02_1.jpg","price":"8,800円","preorder":false,"stock":{"variant-96733180":true,"variant-96733181":false},"prices":{"sku-02":8800,"sku-01":8800}},{"url":"https://brandavenue.rakuten.co.jp/item/QM1738/","title":"【シナモロール】ワッペン付きカートバッグ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/738/qm1738-02_1.jpg","price":"10,395円","preorder":false,"stock":{"variant-96733152":true,"variant-96733153":false},"prices":{"sku-02":10395,"sku-01":10395}},{"url":"https://brandavenue.rakuten.co.jp/item/QM1737/","title":"【シナモロール】カラビナ付き今治タオル","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/737/qm1737-02_1.jpg","price":"3,828円","preorder":false,"stock":{"variant-96733094":true,"variant-96733095":true,"variant-96733096":true},"prices":{"sku-02":3828,"sku-01":3828,"sku-03":3828}},{"url":"https://brandavenue.rakuten.co.jp/item/QM1736/","title":"【シナモロール】ゴルフボール","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/736/qm1736-01_1.jpg","price":"1,848円","preorder":false,"stock":{"variant-96732847":true},"prices":{"sku-01":1848}},{"url":"https://brandavenue.rakuten.co.jp/item/QM1735/","title":"【シナモロール】半袖ポロシャツ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/735/qm1735-01_1.jpg","price":"16,830円","preorder":false,"stock":{"variant-96732966":true,"variant-96732968":true,"variant-96732967":true,"variant-96732969":true},"prices":{"sku-01":16830,"sku-03":16830}},{"url":"https://brandavenue.rakuten.co.jp/item/MH2583/","title":"【シナモロールコレクション】バック刺繍トレーナー","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/583/mh2583-01_1.jpg","price":"17,600円","preorder":false,"stock":{"variant-93202812":false,"variant-93202815":false,"variant-93202813":false,"variant-93202817":false,"variant-93202814":false,"variant-93202819":false},"prices":{"sku-01":17600,"sku-03":17600,"sku-05":17600}},{"url":"https://brandavenue.rakuten.co.jp/item/MC6964/","title":"【シナモロールコレクション】2つ折りポーチ","thumbnail":"https://shop.r10s.jp/stylife/cabinet/item/964/mc6964-01_1.jpg","price":"6,380円","preorder":false,"stock":{"variant-93168613":true},"prices":{"sku-01":6380}}]}
+{
+    "fetchedAt": "2026-12-12T19:24:23+00:00",
+    "trackingVersion": 2,
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM1733/",
+            "title": "【シナモロール】FWヘッドカバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/733/qm1733-01_1.jpg",
+            "price": "13,200円",
+            "preorder": false,
+            "stock": {
+                "variant-96733151": false
+            },
+            "prices": {
+                "sku-01": 13200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM1734/",
+            "title": "【シナモロール】刺繍入りキャップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/734/qm1734-02_1.jpg",
+            "price": "8,800円",
+            "preorder": false,
+            "stock": {
+                "variant-96733180": true,
+                "variant-96733181": false
+            },
+            "prices": {
+                "sku-02": 8800,
+                "sku-01": 8800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM1738/",
+            "title": "【シナモロール】ワッペン付きカートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/738/qm1738-02_1.jpg",
+            "price": "10,395円",
+            "preorder": false,
+            "stock": {
+                "variant-96733152": true,
+                "variant-96733153": false
+            },
+            "prices": {
+                "sku-02": 10395,
+                "sku-01": 10395
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM1737/",
+            "title": "【シナモロール】カラビナ付き今治タオル",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/737/qm1737-02_1.jpg",
+            "price": "3,828円",
+            "preorder": false,
+            "stock": {
+                "variant-96733094": true,
+                "variant-96733095": true,
+                "variant-96733096": true
+            },
+            "prices": {
+                "sku-02": 3828,
+                "sku-01": 3828,
+                "sku-03": 3828
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM1736/",
+            "title": "【シナモロール】ゴルフボール",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/736/qm1736-01_1.jpg",
+            "price": "1,848円",
+            "preorder": false,
+            "stock": {
+                "variant-96732847": true
+            },
+            "prices": {
+                "sku-01": 1848
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM1735/",
+            "title": "【シナモロール】半袖ポロシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/735/qm1735-01_1.jpg",
+            "price": "16,830円",
+            "preorder": false,
+            "stock": {
+                "variant-96732966": true,
+                "variant-96732968": true,
+                "variant-96732967": true,
+                "variant-96732969": true
+            },
+            "prices": {
+                "sku-01": 16830,
+                "sku-03": 16830
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/MH2583/",
+            "title": "【シナモロールコレクション】バック刺繍トレーナー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/583/mh2583-01_1.jpg",
+            "price": "17,600円",
+            "preorder": false,
+            "stock": {
+                "variant-93202812": false,
+                "variant-93202815": false,
+                "variant-93202813": false,
+                "variant-93202817": false,
+                "variant-93202814": false,
+                "variant-93202819": false
+            },
+            "prices": {
+                "sku-01": 17600,
+                "sku-03": 17600,
+                "sku-05": 17600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/MC6964/",
+            "title": "【シナモロールコレクション】2つ折りポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/964/mc6964-01_1.jpg",
+            "price": "6,380円",
+            "preorder": false,
+            "stock": {
+                "variant-93168613": true
+            },
+            "prices": {
+                "sku-01": 6380
+            }
+        }
+    ]
+}
