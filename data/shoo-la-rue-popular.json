@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-12T17:07:06+00:00",
+    "fetchedAt": "2026-12-12T17:35:40+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -49,6 +49,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW9130/",
+            "title": "【HELLO KITTY コラボ】バイカラーニットトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/130/sw9130-01_1.jpg",
+            "price": "3,998円",
+            "preorder": false,
+            "stock": {
+                "variant-99379580": true,
+                "variant-99379581": false
+            },
+            "prices": {
+                "sku-01": 3998,
+                "sku-02": 3998
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/QV5738/",
             "title": "【ハローキティ】バッグチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/738/qv5738-01_1.jpg",
@@ -63,21 +78,6 @@
                 "sku-01": 2690,
                 "sku-02": 2690,
                 "sku-03": 2690
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW9130/",
-            "title": "【HELLO KITTY コラボ】バイカラーニットトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/130/sw9130-01_1.jpg",
-            "price": "3,998円",
-            "preorder": false,
-            "stock": {
-                "variant-99379580": true,
-                "variant-99379581": false
-            },
-            "prices": {
-                "sku-01": 3998,
-                "sku-02": 3998
             }
         },
         {

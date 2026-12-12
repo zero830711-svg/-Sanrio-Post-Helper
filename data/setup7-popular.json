@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-12T17:06:41+00:00",
+    "fetchedAt": "2026-12-12T17:35:16+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -203,6 +203,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SV4968/",
+            "title": "SETUP7/サンリオ ハート針ウォッチ FW パステルPVCウォッチ FW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/sv4968-01_1.jpg",
+            "price": "2,717円",
+            "preorder": false,
+            "stock": {
+                "variant-99811467": false,
+                "variant-99811468": true,
+                "variant-99811469": true,
+                "variant-99811470": true
+            },
+            "prices": {
+                "sku-01": 2717,
+                "sku-02": 2717,
+                "sku-03": 2717,
+                "sku-04": 2717
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TJ9562/",
             "title": "SETUP7/サンリオ キッズマスコット付マフラー SPD",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/562/tj9562-01_1.jpg",
@@ -354,25 +373,6 @@
                 "sku-01": 3025,
                 "sku-03": 3025,
                 "sku-02": 3025
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SV4968/",
-            "title": "SETUP7/サンリオ ハート針ウォッチ FW パステルPVCウォッチ FW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/sv4968-01_1.jpg",
-            "price": "2,717円",
-            "preorder": false,
-            "stock": {
-                "variant-99811467": false,
-                "variant-99811468": true,
-                "variant-99811469": true,
-                "variant-99811470": true
-            },
-            "prices": {
-                "sku-01": 2717,
-                "sku-02": 2717,
-                "sku-03": 2717,
-                "sku-04": 2717
             }
         },
         {
