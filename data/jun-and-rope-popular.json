@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T00:36:56+00:00",
+    "fetchedAt": "2026-12-13T02:04:50+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -13,6 +13,19 @@
             },
             "prices": {
                 "sku-01": 13200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM1736/",
+            "title": "【シナモロール】ゴルフボール",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/736/qm1736-01_1.jpg",
+            "price": "1,848円",
+            "preorder": false,
+            "stock": {
+                "variant-96732847": true
+            },
+            "prices": {
+                "sku-01": 1848
             }
         },
         {
@@ -30,19 +43,6 @@
             "prices": {
                 "sku-01": 16830,
                 "sku-03": 16830
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QM1736/",
-            "title": "【シナモロール】ゴルフボール",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/736/qm1736-01_1.jpg",
-            "price": "1,848円",
-            "preorder": false,
-            "stock": {
-                "variant-96732847": true
-            },
-            "prices": {
-                "sku-01": 1848
             }
         },
         {

@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-13T00:17:36+00:00",
+    "fetchedAt": "2026-12-13T01:43:41+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF0466/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ポーチ 6511HJ43 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/466/tf0466-01_1.jpg",
-            "price": "7,260円",
-            "preorder": false,
-            "stock": {
-                "variant-99896490": false
-            },
-            "prices": {
-                "sku-01": 7260
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TF0451/",
             "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 2434HJ42 LeSportsac",
@@ -26,19 +13,6 @@
             },
             "prices": {
                 "sku-01": 14850
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF0456/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ポーチ 4298HJ42 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/456/tf0456-01_1.jpg",
-            "price": "7,480円",
-            "preorder": false,
-            "stock": {
-                "variant-99896410": false
-            },
-            "prices": {
-                "sku-01": 7480
             }
         },
         {
@@ -55,19 +29,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF0439/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック トートバッグ 8314HJ44 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/439/tf0439-01_1.jpg",
-            "price": "17,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99896313": false
-            },
-            "prices": {
-                "sku-01": 17600
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TF0433/",
             "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 1010HJ42 LeSportsac",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/433/tf0433-01_1.jpg",
@@ -81,6 +42,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF0439/",
+            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック トートバッグ 8314HJ44 LeSportsac",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/439/tf0439-01_1.jpg",
+            "price": "17,600円",
+            "preorder": false,
+            "stock": {
+                "variant-99896313": false
+            },
+            "prices": {
+                "sku-01": 17600
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TF0465/",
             "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 7507HJ42 LeSportsac",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/tf0465-01_1.jpg",
@@ -91,6 +65,32 @@
             },
             "prices": {
                 "sku-01": 28600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF0456/",
+            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ポーチ 4298HJ42 LeSportsac",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/456/tf0456-01_1.jpg",
+            "price": "7,480円",
+            "preorder": false,
+            "stock": {
+                "variant-99896410": false
+            },
+            "prices": {
+                "sku-01": 7480
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF0466/",
+            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ポーチ 6511HJ43 LeSportsac",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/466/tf0466-01_1.jpg",
+            "price": "7,260円",
+            "preorder": false,
+            "stock": {
+                "variant-99896490": false
+            },
+            "prices": {
+                "sku-01": 7260
             }
         }
     ]

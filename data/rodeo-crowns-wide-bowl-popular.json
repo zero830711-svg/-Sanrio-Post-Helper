@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T00:20:28+00:00",
+    "fetchedAt": "2026-12-13T01:46:33+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -15,6 +15,21 @@
             "prices": {
                 "sku-01": 5544,
                 "sku-02": 5544
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG3651/",
+            "title": "(サンリオキャラクターズ)BIG KITTY リュック",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/651/rg3651-01_1.jpg",
+            "price": "6,160円",
+            "preorder": false,
+            "stock": {
+                "variant-97599450": false,
+                "variant-97611578": false
+            },
+            "prices": {
+                "sku-01": 6160,
+                "sku-02": 6160
             }
         },
         {
@@ -37,21 +52,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG3651/",
-            "title": "(サンリオキャラクターズ)BIG KITTY リュック",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/651/rg3651-01_1.jpg",
-            "price": "6,160円",
-            "preorder": false,
-            "stock": {
-                "variant-97599450": false,
-                "variant-97611578": false
-            },
-            "prices": {
-                "sku-01": 6160,
-                "sku-02": 6160
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RG6069/",
             "title": "(サンリオキャラクターズ)KITTY スリッポン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/069/rg6069-01_1.jpg",
@@ -66,26 +66,6 @@
             "prices": {
                 "sku-01": 6160,
                 "sku-03": 6160
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK5849/",
-            "title": "(HELLOKITTY)アップリケスウェットパンツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/sk5849-01_1.jpg",
-            "price": "7,150円",
-            "preorder": false,
-            "stock": {
-                "variant-98885559": true,
-                "variant-98885562": true,
-                "variant-98885560": false,
-                "variant-98885563": true,
-                "variant-98885561": false,
-                "variant-98885564": true
-            },
-            "prices": {
-                "sku-01": 7150,
-                "sku-03": 7150,
-                "sku-05": 7150
             }
         },
         {
@@ -125,6 +105,26 @@
                 "sku-01": 3960,
                 "sku-02": 3960,
                 "sku-07": 3960
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK5849/",
+            "title": "(HELLOKITTY)アップリケスウェットパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/sk5849-01_1.jpg",
+            "price": "7,150円",
+            "preorder": false,
+            "stock": {
+                "variant-98885559": true,
+                "variant-98885562": true,
+                "variant-98885560": false,
+                "variant-98885563": true,
+                "variant-98885561": false,
+                "variant-98885564": true
+            },
+            "prices": {
+                "sku-01": 7150,
+                "sku-03": 7150,
+                "sku-05": 7150
             }
         },
         {
@@ -234,6 +234,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK5851/",
+            "title": "(サンリオキャラクターズ)フェイストート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/851/sk5851-01_1.jpg",
+            "price": "2,500円",
+            "preorder": false,
+            "stock": {
+                "variant-98886058": true,
+                "variant-98886059": false,
+                "variant-98886060": false,
+                "variant-98886061": true
+            },
+            "prices": {
+                "sku-01": 2500,
+                "sku-02": 2500,
+                "sku-03": 2500,
+                "sku-04": 2500
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RQ0377/",
             "title": "(サンリオキャラクターズ) マスコットホルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/377/rq0377-01_1.jpg",
@@ -252,25 +271,6 @@
                 "sku-02": 1925,
                 "sku-03": 1925,
                 "sku-04": 1925
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK5851/",
-            "title": "(サンリオキャラクターズ)フェイストート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/851/sk5851-01_1.jpg",
-            "price": "2,500円",
-            "preorder": false,
-            "stock": {
-                "variant-98886058": true,
-                "variant-98886059": false,
-                "variant-98886060": false,
-                "variant-98886061": true
-            },
-            "prices": {
-                "sku-01": 2500,
-                "sku-02": 2500,
-                "sku-03": 2500,
-                "sku-04": 2500
             }
         }
     ]

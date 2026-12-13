@@ -1,28 +1,7 @@
 {
-    "fetchedAt": "2026-12-13T00:32:52+00:00",
+    "fetchedAt": "2026-12-13T02:00:07+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS5662/",
-            "title": "MELISSA FLATFORM + HELLO KITTY AD",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/662/rs5662-01_1.jpg",
-            "price": "9,240円",
-            "preorder": false,
-            "stock": {
-                "variant-98054529": true,
-                "variant-98054531": true,
-                "variant-98054533": true,
-                "variant-98054535": false,
-                "variant-98054530": false,
-                "variant-98054532": true,
-                "variant-98054534": true,
-                "variant-98054536": false
-            },
-            "prices": {
-                "sku-01": 9240,
-                "sku-05": 9240
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RS5667/",
             "title": "MELISSA KICK OFF SANDAL + HELLO KITTY AD",
@@ -47,6 +26,27 @@
                 "sku-01": 15840,
                 "sku-05": 15840,
                 "sku-09": 15840
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS5662/",
+            "title": "MELISSA FLATFORM + HELLO KITTY AD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/662/rs5662-01_1.jpg",
+            "price": "9,240円",
+            "preorder": false,
+            "stock": {
+                "variant-98054529": true,
+                "variant-98054531": true,
+                "variant-98054533": true,
+                "variant-98054535": false,
+                "variant-98054530": false,
+                "variant-98054532": true,
+                "variant-98054534": true,
+                "variant-98054536": false
+            },
+            "prices": {
+                "sku-01": 9240,
+                "sku-05": 9240
             }
         },
         {

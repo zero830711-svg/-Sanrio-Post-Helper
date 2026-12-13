@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-13T00:19:41+00:00",
+    "fetchedAt": "2026-12-13T01:45:41+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QH1086/",
-            "title": "「ハローキティ」コレクション ショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/086/qh1086-01_1.jpg",
-            "price": "18,150円",
-            "preorder": false,
-            "stock": {
-                "variant-96584922": false,
-                "variant-96584923": false
-            },
-            "prices": {
-                "sku-01": 18150,
-                "sku-02": 18150
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW1136/",
             "title": "「ハローキティ」コレクション ショルダーバッグ(ブラック)",
@@ -88,6 +73,21 @@
             },
             "prices": {
                 "sku-01": 9680
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QH1086/",
+            "title": "「ハローキティ」コレクション ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/086/qh1086-01_1.jpg",
+            "price": "18,150円",
+            "preorder": false,
+            "stock": {
+                "variant-96584922": false,
+                "variant-96584923": false
+            },
+            "prices": {
+                "sku-01": 18150,
+                "sku-02": 18150
             }
         },
         {

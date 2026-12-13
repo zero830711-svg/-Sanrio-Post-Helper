@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T00:17:24+00:00",
+    "fetchedAt": "2026-12-13T01:43:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -151,31 +151,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0619/",
-            "title": "【サンリオキャラクターズ】シャカシャカキーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/619/rw0619-07_1.jpg",
-            "price": "1,690円",
-            "preorder": false,
-            "stock": {
-                "variant-98315000": false,
-                "variant-98315006": false,
-                "variant-98315008": false,
-                "variant-98315009": true,
-                "variant-98315010": false,
-                "variant-98315011": false,
-                "variant-98315012": false
-            },
-            "prices": {
-                "sku-07": 1690,
-                "sku-06": 1690,
-                "sku-05": 1690,
-                "sku-04": 1690,
-                "sku-03": 1690,
-                "sku-02": 1690,
-                "sku-01": 1690
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RW0620/",
             "title": "【サンリオキャラクターズ】ヘアバンス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/620/rw0620-07_1.jpg",
@@ -201,20 +176,28 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG6701/",
-            "title": "【HELLO KITTY】付箋SET",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/701/rg6701-02_1.jpg",
-            "price": "690円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RW0619/",
+            "title": "【サンリオキャラクターズ】シャカシャカキーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/619/rw0619-07_1.jpg",
+            "price": "1,690円",
             "preorder": false,
             "stock": {
-                "variant-97727088": false,
-                "variant-97727089": true,
-                "variant-97727090": false
+                "variant-98315000": false,
+                "variant-98315006": false,
+                "variant-98315008": false,
+                "variant-98315009": true,
+                "variant-98315010": false,
+                "variant-98315011": false,
+                "variant-98315012": false
             },
             "prices": {
-                "sku-02": 690,
-                "sku-01": 690,
-                "sku-03": 690
+                "sku-07": 1690,
+                "sku-06": 1690,
+                "sku-05": 1690,
+                "sku-04": 1690,
+                "sku-03": 1690,
+                "sku-02": 1690,
+                "sku-01": 1690
             }
         },
         {
@@ -246,6 +229,23 @@
                 "sku-03": 1742,
                 "sku-02": 1742,
                 "sku-01": 1742
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG6701/",
+            "title": "【HELLO KITTY】付箋SET",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/701/rg6701-02_1.jpg",
+            "price": "690円",
+            "preorder": false,
+            "stock": {
+                "variant-97727088": false,
+                "variant-97727089": true,
+                "variant-97727090": false
+            },
+            "prices": {
+                "sku-02": 690,
+                "sku-01": 690,
+                "sku-03": 690
             }
         },
         {

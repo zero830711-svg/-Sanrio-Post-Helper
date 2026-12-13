@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T00:21:25+00:00",
+    "fetchedAt": "2026-12-13T01:47:44+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -13,6 +13,19 @@
             },
             "prices": {
                 "sku-01": 22000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SS1247/",
+            "title": "『ハローキティ& タイニーチャム』コレクション バッグチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/247/ss1247-01_1.jpg",
+            "price": "6,600円",
+            "preorder": false,
+            "stock": {
+                "variant-99138908": false
+            },
+            "prices": {
+                "sku-01": 6600
             }
         },
         {
@@ -39,19 +52,6 @@
             },
             "prices": {
                 "sku-01": 17600
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SS1247/",
-            "title": "『ハローキティ& タイニーチャム』コレクション バッグチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/247/ss1247-01_1.jpg",
-            "price": "6,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99138908": false
-            },
-            "prices": {
-                "sku-01": 6600
             }
         }
     ]

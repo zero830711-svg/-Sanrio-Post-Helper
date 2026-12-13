@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-13T00:37:25+00:00",
+    "fetchedAt": "2026-12-13T02:05:29+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TM2283/",
-            "title": "《けろけろけろっぴ コラボ》ベルベットート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/283/tm2283-02_1.jpg",
-            "price": "7,700円",
-            "preorder": false,
-            "stock": {
-                "variant-100117381": false,
-                "variant-100117382": false
-            },
-            "prices": {
-                "sku-02": 7700,
-                "sku-01": 7700
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TM2286/",
             "title": "《けろけろけろっぴ コラボ》ドットスウェット",
@@ -32,6 +17,21 @@
             "prices": {
                 "sku-03": 19800,
                 "sku-01": 19800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TM2283/",
+            "title": "《けろけろけろっぴ コラボ》ベルベットート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/283/tm2283-02_1.jpg",
+            "price": "7,700円",
+            "preorder": false,
+            "stock": {
+                "variant-100117381": false,
+                "variant-100117382": false
+            },
+            "prices": {
+                "sku-02": 7700,
+                "sku-01": 7700
             }
         },
         {
