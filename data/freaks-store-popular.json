@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-12T19:05:39+00:00",
+    "fetchedAt": "2026-12-13T00:17:52+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,6 +37,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
+            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-98917256": true,
+                "variant-98917257": true
+            },
+            "prices": {
+                "sku-02": 4950,
+                "sku-01": 4950
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SY0313/",
             "title": "\"HELLO KITTY/ハローキティ\" アート ジャガード ニット 限定展開",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/313/sy0313-03_1.jpg",
@@ -51,21 +66,6 @@
                 "sku-03": 5526,
                 "sku-02": 5526,
                 "sku-01": 5526
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
-            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-98917256": true,
-                "variant-98917257": true
-            },
-            "prices": {
-                "sku-02": 4950,
-                "sku-01": 4950
             }
         },
         {
@@ -184,21 +184,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RU5194/",
-            "title": "HELLO KITTY アニマル柄プリントTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/194/ru5194-02_1.jpg",
-            "price": "4,136円",
-            "preorder": false,
-            "stock": {
-                "variant-98158437": true,
-                "variant-98158438": false
-            },
-            "prices": {
-                "sku-02": 4136,
-                "sku-01": 4136
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SK3584/",
             "title": "\"HELLO KITTY' 目隠し コミックプリントTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/584/sk3584-03_1.jpg",
@@ -213,6 +198,21 @@
                 "sku-03": 2937,
                 "sku-02": 2937,
                 "sku-01": 2937
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RU5194/",
+            "title": "HELLO KITTY アニマル柄プリントTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/194/ru5194-02_1.jpg",
+            "price": "4,136円",
+            "preorder": false,
+            "stock": {
+                "variant-98158437": true,
+                "variant-98158438": false
+            },
+            "prices": {
+                "sku-02": 4136,
+                "sku-01": 4136
             }
         },
         {
