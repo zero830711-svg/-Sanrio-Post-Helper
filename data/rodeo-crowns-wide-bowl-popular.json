@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T01:46:33+00:00",
+    "fetchedAt": "2026-12-13T13:44:13+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -114,7 +114,7 @@
             "price": "7,150円",
             "preorder": false,
             "stock": {
-                "variant-98885559": true,
+                "variant-98885559": false,
                 "variant-98885562": true,
                 "variant-98885560": false,
                 "variant-98885563": true,
@@ -125,6 +125,21 @@
                 "sku-01": 7150,
                 "sku-03": 7150,
                 "sku-05": 7150
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU7416/",
+            "title": "(サンリオキャラクターズ)スウェットトップス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/416/su7416-02_1.jpg",
+            "price": "5,280円",
+            "preorder": false,
+            "stock": {
+                "variant-99270107": true,
+                "variant-99270108": false
+            },
+            "prices": {
+                "sku-02": 5280,
+                "sku-01": 5280
             }
         },
         {
@@ -197,21 +212,6 @@
                 "sku-03": 4620,
                 "sku-01": 4620,
                 "sku-02": 4620
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU7416/",
-            "title": "(サンリオキャラクターズ)スウェットトップス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/416/su7416-02_1.jpg",
-            "price": "5,280円",
-            "preorder": false,
-            "stock": {
-                "variant-99270107": true,
-                "variant-99270108": false
-            },
-            "prices": {
-                "sku-02": 5280,
-                "sku-01": 5280
             }
         },
         {

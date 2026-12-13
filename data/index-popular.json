@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T02:04:35+00:00",
+    "fetchedAt": "2026-12-13T14:01:04+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -131,25 +131,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6266/",
-            "title": "【ポムポムプリン】三つ折りウォレット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/266/rj6266-01_1.jpg",
-            "price": "3,135円",
-            "preorder": false,
-            "stock": {
-                "variant-97721413": false,
-                "variant-97721415": false,
-                "variant-97721416": false,
-                "variant-97721417": false
-            },
-            "prices": {
-                "sku-01": 3135,
-                "sku-02": 3135,
-                "sku-03": 3135,
-                "sku-04": 3135
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6263/",
             "title": "◆【ポムポムプリン】2WAYミラー付きバニティーポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/263/rj6263-01_1.jpg",
@@ -166,6 +147,25 @@
                 "sku-02": 3484,
                 "sku-03": 3484,
                 "sku-04": 3484
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ6266/",
+            "title": "【ポムポムプリン】三つ折りウォレット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/266/rj6266-01_1.jpg",
+            "price": "3,135円",
+            "preorder": false,
+            "stock": {
+                "variant-97721413": false,
+                "variant-97721415": false,
+                "variant-97721416": false,
+                "variant-97721417": false
+            },
+            "prices": {
+                "sku-01": 3135,
+                "sku-02": 3135,
+                "sku-03": 3135,
+                "sku-04": 3135
             }
         },
         {

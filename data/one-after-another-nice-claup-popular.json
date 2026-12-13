@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T01:53:15+00:00",
+    "fetchedAt": "2026-12-13T13:50:49+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -7,9 +7,9 @@
             "title": "【ポムポムプリン】もこもこフェイスポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/464/tk0464-01_1.jpg",
             "price": "4,950円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
-                "variant-99972930": true
+                "variant-99972930": false
             },
             "prices": {
                 "sku-01": 4950

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T02:03:19+00:00",
+    "fetchedAt": "2026-12-13T14:00:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -15,6 +15,25 @@
                 "variant-99605170": true,
                 "variant-99605167": true,
                 "variant-99605165": true
+            },
+            "prices": {
+                "sku-04": 7920,
+                "sku-01": 7920
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB7645/",
+            "title": "【sanrio characters】パティ&ジミージャガードニットプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/645/tb7645-04_1.jpg",
+            "price": "7,920円",
+            "preorder": false,
+            "stock": {
+                "variant-99604541": true,
+                "variant-99604539": true,
+                "variant-99604537": true,
+                "variant-99604542": true,
+                "variant-99604540": false,
+                "variant-99604538": true
             },
             "prices": {
                 "sku-04": 7920,
@@ -38,25 +57,6 @@
             "prices": {
                 "sku-04": 5500,
                 "sku-01": 5500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB7645/",
-            "title": "【sanrio characters】パティ&ジミージャガードニットプルオーバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/645/tb7645-04_1.jpg",
-            "price": "7,920円",
-            "preorder": false,
-            "stock": {
-                "variant-99604541": true,
-                "variant-99604539": true,
-                "variant-99604537": true,
-                "variant-99604542": true,
-                "variant-99604540": false,
-                "variant-99604538": true
-            },
-            "prices": {
-                "sku-04": 7920,
-                "sku-01": 7920
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T01:43:52+00:00",
+    "fetchedAt": "2026-12-13T13:41:24+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -54,21 +54,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
-            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-98917256": true,
-                "variant-98917257": true
-            },
-            "prices": {
-                "sku-02": 4950,
-                "sku-01": 4950
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RU5239/",
             "title": "サンリオキャラクターズ エコバッグ入り ぬいぐるみチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/239/ru5239-03_1.jpg",
@@ -83,6 +68,21 @@
                 "sku-03": 2156,
                 "sku-02": 2156,
                 "sku-01": 2156
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
+            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-98917256": true,
+                "variant-98917257": true
+            },
+            "prices": {
+                "sku-02": 4950,
+                "sku-01": 4950
             }
         },
         {
@@ -248,19 +248,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RN5104/",
-            "title": "\"HELLO KITTY\"ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/104/rn5104-01_1.jpg",
-            "price": "2,156円",
-            "preorder": false,
-            "stock": {
-                "variant-97957194": true
-            },
-            "prices": {
-                "sku-01": 2156
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RV7080/",
             "title": "限定展開 別注/うさぎ姿のHELLO KITTY/フロント プリント 半袖 Tシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/080/rv7080-03_1.jpg",
@@ -275,6 +262,19 @@
                 "sku-03": 2195,
                 "sku-02": 2195,
                 "sku-01": 2195
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RN5104/",
+            "title": "\"HELLO KITTY\"ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/104/rn5104-01_1.jpg",
+            "price": "2,156円",
+            "preorder": false,
+            "stock": {
+                "variant-97957194": true
+            },
+            "prices": {
+                "sku-01": 2156
             }
         },
         {

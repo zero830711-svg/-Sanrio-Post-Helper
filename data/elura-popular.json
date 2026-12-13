@@ -1,7 +1,26 @@
 {
-    "fetchedAt": "2026-12-13T01:45:16+00:00",
+    "fetchedAt": "2026-12-13T13:42:55+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SS1308/",
+            "title": "【HELLO KITTY】シースルーマルチケース/1043843",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/ss1308-04_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-99140112": true,
+                "variant-99140114": true,
+                "variant-99140115": true,
+                "variant-99140116": true
+            },
+            "prices": {
+                "sku-04": 1980,
+                "sku-01": 1980,
+                "sku-02": 1980,
+                "sku-03": 1980
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TN5377/",
             "title": "【HELLO KITTY】バッグインバッグ",
@@ -20,22 +39,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SS1308/",
-            "title": "【HELLO KITTY】シースルーマルチケース/1043843",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/ss1308-04_1.jpg",
-            "price": "1,980円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TN5378/",
+            "title": "【HELLO KITTY】ファーミニポーチ/1121363",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/378/tn5378-01_1.jpg",
+            "price": "3,300円",
             "preorder": false,
             "stock": {
-                "variant-99140112": true,
-                "variant-99140114": true,
-                "variant-99140115": true,
-                "variant-99140116": true
+                "variant-100120903": true,
+                "variant-100120904": true,
+                "variant-100120905": true
             },
             "prices": {
-                "sku-04": 1980,
-                "sku-01": 1980,
-                "sku-02": 1980,
-                "sku-03": 1980
+                "sku-01": 3300,
+                "sku-02": 3300,
+                "sku-03": 3300
             }
         },
         {
@@ -123,23 +140,6 @@
                 "sku-01": 1980,
                 "sku-02": 1980,
                 "sku-03": 1980
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN5378/",
-            "title": "【HELLO KITTY】ファーミニポーチ/1121363",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/378/tn5378-01_1.jpg",
-            "price": "3,300円",
-            "preorder": false,
-            "stock": {
-                "variant-100120903": true,
-                "variant-100120904": true,
-                "variant-100120905": true
-            },
-            "prices": {
-                "sku-01": 3300,
-                "sku-02": 3300,
-                "sku-03": 3300
             }
         },
         {

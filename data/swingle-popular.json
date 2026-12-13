@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T01:55:57+00:00",
+    "fetchedAt": "2026-12-13T13:53:19+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,6 +20,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ9097/",
+            "title": "Hello Kitty ハローキティ ムートン刺繍バッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/097/tj9097-01_1.jpg",
+            "price": "10,890円",
+            "preorder": false,
+            "stock": {
+                "variant-99963159": true,
+                "variant-99963160": true
+            },
+            "prices": {
+                "sku-01": 10890,
+                "sku-02": 10890
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TJ9095/",
             "title": "Hello Kitty ハローキティ 刺繍ニットカーデガン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/095/tj9095-01_1.jpg",
@@ -34,21 +49,6 @@
                 "sku-01": 11990,
                 "sku-02": 11990,
                 "sku-03": 11990
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ9097/",
-            "title": "Hello Kitty ハローキティ ムートン刺繍バッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/097/tj9097-01_1.jpg",
-            "price": "10,890円",
-            "preorder": false,
-            "stock": {
-                "variant-99963159": true,
-                "variant-99963160": true
-            },
-            "prices": {
-                "sku-01": 10890,
-                "sku-02": 10890
             }
         },
         {

@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-13T01:45:56+00:00",
+    "fetchedAt": "2026-12-13T13:43:29+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM8907/",
+            "title": "FLAPPO ハローキティ ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/907/sm8907-01_1.jpg",
+            "price": "1,540円",
+            "preorder": true,
+            "stock": {
+                "variant-98945418": true,
+                "variant-98945417": true
+            },
+            "prices": {
+                "sku-01": 1540,
+                "sku-02": 1540
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SM8905/",
             "title": "3D CHARM POUCH ハローキティ チャームポーチ",
@@ -17,21 +32,6 @@
                 "sku-03": 1870,
                 "sku-01": 1870,
                 "sku-02": 1870
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM8907/",
-            "title": "FLAPPO ハローキティ ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/907/sm8907-01_1.jpg",
-            "price": "1,540円",
-            "preorder": true,
-            "stock": {
-                "variant-98945418": true,
-                "variant-98945417": true
-            },
-            "prices": {
-                "sku-01": 1540,
-                "sku-02": 1540
             }
         },
         {
