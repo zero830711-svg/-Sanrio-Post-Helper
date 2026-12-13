@@ -1,7 +1,7 @@
 /* Loaded without network activity; discovery starts only when its section opens. */
 const lovelyWatch = (()=>{
   const KEY='sphLovelyDiscoveryV1';
-  let fallbackMarks={},markPending=false;
+  let fallbackMarks={},fashionLaterOverrides={},markPending=false;
   let rows=[],selected=null,files=[],historyIds=new Set(),busy=false,loaded=false,filterMode='new',sourceMode='all',countryMode='all',nextPages={},pageCount=0,listScroll=0,listItemUrl='';
   let discoveryBatchAt='',batchEligible={},autoLoadFailed=false;
   const sectionMode='new';
@@ -37,12 +37,20 @@ const lovelyWatch = (()=>{
       tx.onabort=()=>reject(tx.error);
     });
   }
-  const marksReady=markTransaction('readonly',store=>store.get('overrides')).then(saved=>{
-    fallbackMarks=saved||{};
-  }).catch(()=>{});
+  const marksReady=Promise.all([
+    markTransaction('readonly',store=>store.get('overrides')).then(saved=>{fallbackMarks=saved||{};}).catch(()=>{}),
+    markTransaction('readonly',store=>store.get('fashionLater')).then(saved=>{fashionLaterOverrides=saved||{};}).catch(()=>{})
+  ]);
   function localState(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
   function state(){
     const saved=localState(),overrides=Object.entries(fallbackMarks);
+    if(Object.keys(fashionLaterOverrides).length){
+      saved.fashionLater={...saved.fashionLater};
+      for(const [url,item] of Object.entries(fashionLaterOverrides)){
+        if(item===null)delete saved.fashionLater[url];
+        else saved.fashionLater[url]=item;
+      }
+    }
     if(!overrides.length)return saved;
     saved.hidden={...saved.hidden};
     for(const [url,mark] of overrides){
@@ -68,6 +76,24 @@ const lovelyWatch = (()=>{
       return request;
     });
     fallbackMarks=next;
+  }
+  async function saveFashionLater(url,item){
+    if(!Object.hasOwn(fashionLaterOverrides,url)){
+      const saved=localState(),later=saved.fashionLater||{};
+      if(item===null)delete later[url];
+      else later[url]=item;
+      try{localStorage.setItem(KEY,JSON.stringify({...saved,fashionLater:later}));return;}catch(_){}
+    }
+    let next;
+    await markTransaction('readwrite',store=>{
+      const request=store.get('fashionLater');
+      request.onsuccess=()=>{
+        next={...request.result,[url]:item};
+        store.put(next,'fashionLater');
+      };
+      return request;
+    });
+    fashionLaterOverrides=next;
   }
   async function backupState(){await marksReady;return state();}
   // Remove discontinued discovery data without touching saved posts or domestic drafts.
@@ -1499,6 +1525,7 @@ yoshikitty|ヨシキティ
   let fashionBrand=Object.hasOwn(fashionBrands,fashionPrefs?.brand)?fashionPrefs.brand:'all';
   let fashionItems=[],fashionNew=new Set(),fashionChanges={},fashionFilter='all',fashionBusy=false,fashionLoaded=false,fashionMarkBusy=false;
   let fashionLimit=fashionPageSize,fashionReport=new Map(),fashionOrder='newest';
+  let fashionListingDates=new Map();
   let fashionPopularItems=[],fashionPopularReport=new Map(),fashionPopularBusy=false;
   const fashionCatalogRoot='https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-house-catalog/data/';
   function savedFashionData(key,suffix){
@@ -1564,14 +1591,17 @@ yoshikitty|ヨシキティ
     });
     const rank=item=>item.fashionRanks?.[fashionBrand]??Infinity;
     if(fashionBrand!=='all')items.sort((a,b)=>rank(a)-rank(b));
+    else if(!popular)items.sort((a,b)=>fashionListingTime(b)-fashionListingTime(a)||a.url.localeCompare(b.url));
     const visible=items.slice(0,fashionLimit),remaining=items.length-visible.length;
     const root=el('fashionResults'),more=el('fashionMore');
     more.hidden=remaining===0;
     if(remaining)more.textContent='もっと見る（あと'+remaining+'件）';
     const sortStatus=el('fashionSortStatus');
-    sortStatus.hidden=!popular;
+    sortStatus.hidden=!popular&&fashionBrand!=='all';
     if(popular)sortStatus.textContent=fashionPopularBusy?'楽天の人気順を読み込み中…':
       (fashionBrand==='all'?'ブランド別の楽天人気順をまとめて表示':'楽天ファッションの人気順');
+    else if(fashionBrand==='all')sortStatus.textContent=fashionListingDates.size
+      ?'楽天での掲載開始が新しい順（日付不明は末尾）':'掲載開始日時を取得できませんでした。';
     if(!fashionBusy&&(!popular||!fashionPopularBusy))renderFashionStatus(visible.length,items.length);
     if(!visible.length){
       if(popular&&(fashionPopularBusy||!fashionPopularReport.size)){root.replaceChildren();return;}
@@ -1582,13 +1612,26 @@ yoshikitty|ヨシキティ
       return;
     }
     root.innerHTML=visible.map(item=>{
-      const notes=[item.brands?.map(brand=>fashionBrands[brand]?.name).filter(Boolean).join(' / '),item.price,fashionNew.has(item.url)?'前回確認後に追加':'',item.preorder?'予約':'',...(fashionChanges[item.url]||[])].filter(Boolean);
+      const stamp=!popular&&fashionBrand==='all'&&fashionListingTime(item);
+      const listingDate=stamp?'掲載 '+new Date(stamp).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'}):'';
+      const notes=[item.brands?.map(brand=>fashionBrands[brand]?.name).filter(Boolean).join(' / '),item.price,listingDate,fashionNew.has(item.url)?'前回確認後に追加':'',item.preorder?'予約':'',...(fashionChanges[item.url]||[])].filter(Boolean);
       const url=escape(item.url);
       const actions=saved.hidden?.[item.url]==='skip'
         ?'<button type="button" data-fashion-mark="restore">候補に戻す</button>'
         :'<button type="button" data-fashion-mark="later">'+(later[item.url]?'あとで見るを解除':'あとで見る')+'</button><button type="button" data-fashion-mark="skip">見送り</button>';
       return '<article class="fashion-item" tabindex="-1" data-fashion-card="'+url+'">'+thumbnailHtml(item)+'<div><h3>'+escape(item.title)+'</h3><p class="backup-note">'+escape(notes.join(' ・ '))+'</p></div><div class="fashion-card-actions"><button class="small-btn" type="button" data-fashion-item="'+url+'">投稿準備</button>'+actions+'</div></article>';
     }).join('');
+  }
+  function fashionListingTime(item){return fashionListingDates.get(item.url)||0;}
+  async function refreshFashionListingDates(){
+    try{
+      const response=await fetch(fashionCatalogRoot+'fashion-listing-dates.json',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+      if(!response.ok)return;
+      const data=await response.json();
+      const entries=Object.entries(data).map(([url,stamp])=>[url,Date.parse(stamp)])
+        .filter(([url,time])=>isFashionProductUrl(url)&&Number.isFinite(time)&&time>0);
+      if(entries.length)fashionListingDates=new Map(entries);
+    }catch(_){}
   }
   async function readFashionSnapshot(url,allowEmpty){
     const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(5000)});
@@ -1637,10 +1680,10 @@ yoshikitty|ヨシキティ
     fashionBusy=true;button.disabled=true;status.textContent='楽天ファッションの商品一覧を取得中…';
     try{
       const brands=Object.keys(fashionBrands);
-      const results=await Promise.allSettled(brands.map(brand=>fashionCatalog(brand)));
-      await marksReady;
+      const [results]=await Promise.all([
+        Promise.allSettled(brands.map(brand=>fashionCatalog(brand))),refreshFashionListingDates(),marksReady
+      ]);
       const merged=new Map(),report=new Map();
-      const ranks=new Map();
       fashionNew=new Set();fashionChanges={};
       for(const [index,result] of results.entries()){
         const brand=brands[index];
@@ -1650,7 +1693,6 @@ yoshikitty|ヨシキティ
         report.set(brand,{count:comparison.items.length,stamp:Date.parse(data.fetchedAt)||0});
         comparison.added.forEach(url=>fashionNew.add(url));
         for(const [rank,item] of comparison.items.entries()){
-          ranks.set(item.url,Math.min(ranks.get(item.url)??Infinity,rank));
           const prior=merged.get(item.url);
           merged.set(item.url,{...item,...prior,brands:[...(prior?.brands||[]),brand],fashionRanks:{...prior?.fashionRanks,[brand]:rank},preorder:prior?.preorder||item.preorder});
           const labels=comparison.changes[item.url];
@@ -1664,7 +1706,7 @@ yoshikitty|ヨシキティ
       }).join('');
       el('fashionUpdateDetails').hidden=false;
       if([...report.values()].some(row=>!row.failed)){
-        fashionItems=[...merged.values()].sort((a,b)=>ranks.get(a.url)-ranks.get(b.url));
+        fashionItems=[...merged.values()];
         fashionLoaded=true;
       }
     }catch(_){status.textContent='一覧の読み込みに失敗しました。';return;}
@@ -1761,12 +1803,10 @@ yoshikitty|ヨシキティ
       const saved=state();
       saved.fashionLater=saved.fashionLater||{};
       if(action==='later'){
-        if(saved.fashionLater[url])delete saved.fashionLater[url];
-        else{
-          const item=fashionItems.find(row=>row.url===url);
-          if(item)saved.fashionLater[url]={url,title:item.title,thumbnail:item.thumbnail,brands:item.brands};
-        }
-        localStorage.setItem(KEY,JSON.stringify({...localState(),fashionLater:saved.fashionLater}));
+        const catalog=fashionOrder==='popular'?fashionPopularItems:fashionItems;
+        const item=catalog.find(row=>row.url===url);
+        if(saved.fashionLater[url])await saveFashionLater(url,null);
+        else if(item)await saveFashionLater(url,{url,title:item.title,thumbnail:item.thumbnail,brands:item.brands});
       }else{
         saved.hidden=saved.hidden||{};
         if(action==='restore')delete saved.hidden[url];

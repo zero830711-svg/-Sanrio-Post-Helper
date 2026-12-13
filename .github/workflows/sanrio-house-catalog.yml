@@ -184,6 +184,17 @@ jobs:
             read_catalog "$key" "$slug" "$label" "$keyword" 1
             read_catalog "$key-popular" "$slug" "$label" "$keyword" 2
           done
+      - name: Collect listing dates across brands
+        shell: bash
+        run: |
+          previous="$RUNNER_TEMP/previous-fashion-catalogs"
+          mkdir -p "$previous"
+          if git ls-remote --exit-code --heads origin sanrio-house-catalog; then
+            git fetch origin sanrio-house-catalog
+            git archive FETCH_HEAD data | tar -x -C "$previous"
+          fi
+          python3 scripts/refresh-fashion-listing-dates.py "$RUNNER_TEMP/fashion-catalogs" \
+            "$previous/data" "$RUNNER_TEMP/fashion-catalogs/fashion-listing-dates.json"
       - name: Publish catalog data branch
         shell: bash
         run: |
