@@ -28,3 +28,4 @@ jobs:
           git add flash.json
           git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m 'Refresh public news flash'
           git push origin HEAD:refs/heads/news-flash
+          curl --max-time 40 -fsS -X POST 'https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/flash-push.php?action=tick'
