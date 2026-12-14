@@ -28,7 +28,7 @@
   last=Date.now();box.hidden=false;button.disabled=true;
   if(!snapshot)status.textContent='確認中…';
   try{
-   const r=await fetch('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/news-flash/flash.json?t='+Math.floor(last/60000),{cache:'no-store',signal:AbortSignal.timeout(12000)});
+   const r=await fetch('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/refs/heads/news-flash/flash.json?t='+Math.floor(last/60000),{cache:'no-store',signal:AbortSignal.timeout(12000)});
    if(!r.ok)throw Error();
    snapshot=await r.json();render();
   }catch{status.textContent=snapshot?'取得失敗・前回分を表示':'速報を取得できませんでした'}
