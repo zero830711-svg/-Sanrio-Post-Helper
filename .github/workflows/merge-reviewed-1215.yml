@@ -1,0 +1,31 @@
+name: Merge reviewed gashapon articles
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/merge-reviewed-1215.py','.github/workflows/merge-reviewed-1215.yml']
+permissions:
+  contents: read
+concurrency: sanrio-site-config
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install requests
+      - run: php -l scripts/sanrio-reviewed-merges.php && python3 scripts/merge-reviewed-1215.py backup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: before-merge-${{ github.run_id }}-${{ github.run_attempt }}
+          path: merge-before.json
+          retention-days: 90
+      - run: python3 scripts/merge-reviewed-1215.py apply
+        env: &ftp
+          LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+          LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+      - run: python3 scripts/publish-unified-sitemap.py --publish
+        env: *ftp
