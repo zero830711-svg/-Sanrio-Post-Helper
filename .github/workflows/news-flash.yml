@@ -1,0 +1,30 @@
+name: Sanrio flash monitor
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/news-flash.cjs', '.github/workflows/news-flash.yml']
+  schedule:
+    - cron: '3-59/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sanrio-flash
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if git ls-remote --exit-code origin refs/heads/news-flash; then
+            git fetch --depth=1 origin news-flash
+            git worktree add --detach ../snapshot FETCH_HEAD
+          else
+            git worktree add --detach ../snapshot HEAD
+            git -C ../snapshot switch --orphan news-flash
+          fi
+          node scripts/news-flash.cjs ../snapshot/flash.json
+          cd ../snapshot
+          git add flash.json
+          git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m 'Refresh public news flash'
+          git push origin HEAD:refs/heads/news-flash
