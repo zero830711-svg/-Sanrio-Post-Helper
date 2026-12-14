@@ -1,0 +1,33 @@
+name: Deploy flash notifications
+on:
+  push:
+    branches: [main]
+    paths: ['server/lolipop/flash-push.php', '.github/workflows/flash-deploy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          php -l server/lolipop/flash-push.php
+          sudo apt-get update -qq
+          sudo apt-get install -y lftp
+      - env:
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USERNAME: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+        run: |
+          lftp -u "$USERNAME","$PASSWORD" "$HOST" <<LFTP
+          set cmd:fail-exit yes
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$DIR"
+          put server/lolipop/flash-push.php
+          bye
+          LFTP
+          curl -fsS -X POST 'https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/flash-push.php?action=tick'
