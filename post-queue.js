@@ -120,12 +120,17 @@
   function add(item,label,action){
    if(!pool.has(item.url))pool.set(item.url,row(item.title,label,action));
   }
-  if(['focus','release','reserve'].includes(feed)){
-   for(const e of scheduleRows(now)){
-    if(e.offset<0||e.offset>(feed==='focus'?3:7)||newsState.marks[e.item.url])continue;
+  const withDates=['focus','release','reserve'].includes(feed);
+  const hidden=withDates?lovelyWatch.localScheduleHiddenUrls():new Set();
+  const scheduleHidden=url=>!!newsState.marks[url]||hidden.has(url);
+  const schedule=withDates?scheduleRows(now):[];
+  if(schedule.length){
+   for(const e of schedule){
+    if(e.offset<0||e.offset>(feed==='focus'?3:7)||scheduleHidden(e.item.url))continue;
     if(feed!=='focus'&&(e.kind==='予約開始')!==(feed==='reserve'))continue;
     const link=document.createElement('a');link.textContent='公式情報';link.className='small-btn';link.href=e.item.url;link.target='_blank';link.rel='noopener noreferrer';
-    add(e.item,e.day+' '+e.kind,e.fromNews?prepareNews(e.item):link);
+    add(e.item,[e.day+' '+e.kind,e.item.source,e.local?'取得済み資料':''].filter(Boolean).join(' ／ '),
+     e.open?button('投稿準備',e.open):e.fromNews?prepareNews(e.item):link);
    }
   }
   if(['focus','fresh','stock'].includes(feed)){
@@ -142,7 +147,19 @@
   host.append(...(feed==='focus'?cards.slice(0,5):cards));
   if(feed==='focus')empty(host,'発売・予約と本日の候補を最大5件、過去の反応から最大5件');
   else if(['release','reserve'].includes(feed)){
-   if(!cards.length&&!todayRefresh){
+   const approximate=new Set();
+   for(const e of schedule){
+    if(e.day||!e.range||scheduleHidden(e.item.url)||pool.has(e.item.url)||approximate.has(e.item.url)||
+      (e.kind==='予約開始')!==(feed==='reserve'))continue;
+    const [start,end]=e.range;
+    if(end<Date.parse(today)||start>Date.parse(today)+7*dayMs)continue;
+    if(!approximate.size)empty(host,'時期のみ確認できた候補（日付は未確認）');
+    approximate.add(e.item.url);
+    const info=document.createElement('a');info.textContent='公式情報';info.className='small-btn';info.href=e.item.url;info.target='_blank';info.rel='noopener noreferrer';
+    host.append(row(e.item.title,[e.kind+' '+e.label,e.item.source].filter(Boolean).join(' ／ '),
+     e.open?button('投稿準備',e.open):e.fromNews?prepareNews(e.item):info));
+   }
+   if(!cards.length&&!approximate.size&&!todayRefresh){
     empty(host,feed==='release'?'今後7日以内の発売日を確認できた未投稿候補はありません。':'今後7日以内の予約開始日を確認できた未投稿候補はありません。');
    }
    if(todayRefreshStatus)empty(host,todayRefreshStatus);
@@ -197,12 +214,20 @@
  function prepareNews(item){
   return button('投稿準備',()=>{setHomeView('news');return newsPrepare(item.url);});
  }
+ function observedRange(date){
+  if(!date||!['上旬','中旬','下旬'].includes(date.precision)||!/^20\d\d-\d\d$/.test(date.value))return null;
+  const [y,m]=date.value.split('-').map(Number);
+  if(m<1||m>12)return null;
+  const from={上旬:1,中旬:11,下旬:21}[date.precision];
+  const to={上旬:10,中旬:20,下旬:new Date(Date.UTC(y,m,0)).getUTCDate()}[date.precision];
+  return [Date.UTC(y,m-1,from),Date.UTC(y,m-1,to)];
+ }
  function scheduleRows(now){
   const today=domesticCandidates.today(now),month=today.slice(0,7),events=new Map();
   const [year,number]=month.split('-').map(Number);
   const nextMonth=new Date(Date.UTC(year,number,1)).toISOString().slice(0,7);
   const todayStamp=Date.parse(today);
-  function add(item,kind,day,label,period,fromNews=false){
+  function add(item,kind,day,label,period,fromNews=false,open=null,range=null){
    if(!period||period>nextMonth)return;
    const offset=day?Math.round((Date.parse(day)-todayStamp)/dayMs):Infinity;
    if(offset<0&&(offset< -7||!['発売','登場','展開開始'].includes(kind)))return;
@@ -210,18 +235,26 @@
    const url=new URL(item.url);
    const key=[url.origin+url.pathname.replace(/\/$/,'')+url.search,kind,day||period].join('\n');
    const existing=events.get(key);
-   if(existing&&!fromNews)return;
-   events.set(key,{item,kind,day,label,offset,nextMonth:period===nextMonth,fromNews});
+   if(existing&&(existing.open&&!open||!fromNews&&!open))return;
+   events.set(key,{item,kind,day,label,offset,nextMonth:period===nextMonth,fromNews,open,range,local:!!open});
   }
   for(const item of domesticCandidates.scheduleEvidence()){
    if(!item?.verified||!item.title||!domesticCandidates.trusted(item.url))continue;
    const observed=Date.parse(item.observedAt);
-   if(!Number.isFinite(observed)||observed>now||now-observed>7*dayMs)continue;
+   if(!Number.isFinite(observed)||observed>now||!item.manual&&now-observed>90*dayMs)continue;
    for(const [kind,date] of [['予約開始',item.reservation],['発売',item.release]]){
     if(!date?.value)continue;
     const day=date.precision==='day'?domesticCandidates.day(date.value):'';
     if(date.precision==='day'&&!day)continue;
-    add(item,kind,day,date.text,date.value.slice(0,7));
+    add(item,kind,day,date.text,date.value.slice(0,7),false,null,observedRange(date));
+   }
+  }
+  for(const {item,release,reservation,open} of lovelyWatch.localScheduleProducts(now)){
+   for(const [kind,date] of [['予約開始',reservation],['発売',release]]){
+    if(!date?.value)continue;
+    const day=date.precision==='day'?domesticCandidates.day(date.value):'';
+    if(date.precision==='day'&&!day)continue;
+    add(item,kind,day,date.text,date.value.slice(0,7),false,open,observedRange(date));
    }
   }
   for(const item of calendarNews()){
@@ -230,7 +263,8 @@
     const first=new Date(date.start).toISOString().slice(0,10);
     const exact=date.start===date.end;
     if(!exact&&date.end<todayStamp)continue;
-    add(item,date.kind,exact?first:'',date.label.replace(date.kind+' ',''),first.slice(0,7),true);
+    add(item,date.kind,exact?first:'',date.label.replace(date.kind+' ',''),first.slice(0,7),true,null,
+     !exact&&/上旬|中旬|下旬|第[1-6]週/.test(date.label)?[date.start,date.end]:null);
    }
   }
   return [...events.values()].sort((a,b)=>a.offset-b.offset||a.kind.localeCompare(b.kind,'ja')||a.item.title.localeCompare(b.item.title,'ja'));
@@ -247,13 +281,13 @@
   for(const [label,match] of groups){
    const list=entries.filter(match);if(!list.length)continue;
    const heading=document.createElement('h3');heading.textContent=label;heading.className='post-queue-date-group';host.append(heading);
-   for(const {item,kind,day,label,fromNews} of list){
+   for(const {item,kind,day,label,fromNews,open} of list){
     const link=document.createElement('a');link.className='small-btn link-btn';link.textContent='公式情報';
     link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';
     const schedule=kind+' '+(day?format.format(new Date(day+'T00:00:00Z')):label);
-    if(fromNews){
+    if(fromNews||open){
      const actions=document.createElement('div');actions.className='post-queue-schedule-actions';
-     actions.append(prepareNews(item),link);
+     actions.append(open?button('投稿準備',open):prepareNews(item),link);
      host.append(row(item.title,[schedule,item.source].filter(Boolean).join(' ／ '),actions));
     }else host.append(row(item.title,[schedule,item.source].filter(Boolean).join(' ／ '),link));
    }

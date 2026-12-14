@@ -2138,6 +2138,45 @@ yoshikitty|ヨシキティ
       }
     }));
   }
+  // Read only the products already in memory or saved on this device.
+  function localScheduleProducts(now){
+    const saved=state();
+    const byUrl=new Map();
+    const charItems=[...characterShopResults.values()].flatMap(result=>result.items||[]);
+    const entries=[...rows,...charItems,...Object.values(saved.characterCandidates||{}),
+      ...fashionItems,...Object.values(saved.fashionLater||{}),...Object.values(saved.drafts||{}),
+      saved.draft,...[...detailCache.values()].map(result=>result.item)];
+    for(const item of entries){
+      if(!item?.url||!item.title||item.overseas||saved.hidden?.[item.url]||
+        ['shipping','event','order'].includes(item.timingKind)||
+        ['amazon-search','product-search'].includes(item.origin))continue;
+      try{
+        const u=new URL(item.url);
+        if(u.protocol!=='https:'||u.username||u.password||u.port)continue;
+      }catch{continue;}
+      const previous=byUrl.get(item.url);
+      byUrl.set(item.url,previous?{...previous,...item,facts:item.facts||previous.facts,
+        manufacturerInfo:item.manufacturerInfo||previous.manufacturerInfo,
+        productInfo:item.productInfo||previous.productInfo,schedule:item.schedule||previous.schedule}:item);
+    }
+    return [...byUrl.values()].flatMap(item=>{
+      const stored=domesticCandidates.get(item);
+      const parsed=domesticCandidates.extract(item,now);
+      if(!stored.verified&&!parsed.verified)return [];
+      const validFields=record=>record.verified?record:{};
+      const recorded=validFields(stored), current=validFields(parsed);
+      const timing=/延期|変更|中止/.test([item.title,item.schedule,item.manufacturerInfo?.facts?.発売日].filter(Boolean).join(' '));
+      const withinHistory=Date.parse(recorded.observedAt)<=now&&now-Date.parse(recorded.observedAt)<=90*86400000;
+      const prefer=(field)=>recorded.manual?recorded[field]:timing?null:current[field]||(withinHistory?recorded[field]:null);
+      const release=prefer('release'),reservation=prefer('reservation');
+      if(!release&&!reservation)return [];
+      return [{item,release,reservation,open:()=>{
+        const view=isFashionProductUrl(item.url)?'fashion':rows.some(r=>r.url===item.url)||saved.drafts?.[item.url]||saved.draft?.url===item.url?'new':'character';
+        setHomeView(view);return choose(item.url,false,view);
+      }}];
+    });
+  }
+  function localScheduleHiddenUrls(){return new Set(Object.keys(state().hidden||{}));}
   function dailyProducts(today,stock){
     const saved=state(),list=[];
     const products=[...characterBaseProducts(saved),...fashionItems];
@@ -2153,6 +2192,6 @@ yoshikitty|ヨシキティ
     }
     return list;
   }
-  return {dailyProducts,postQueueDrafts,queueAffiliateLink,refresh,backupState,openProduct,overseasThumbnailUrl,thumbnailUrl,thumbnailHtml,groupedItems,candidateIds,visibleItems,usedIds,ownLink,prompt,productFacts,productDraft,postLength,productCharLength,savedRakuten,aiContext,aiFiles};
+  return {dailyProducts,localScheduleProducts,localScheduleHiddenUrls,postQueueDrafts,queueAffiliateLink,refresh,backupState,openProduct,overseasThumbnailUrl,thumbnailUrl,thumbnailHtml,groupedItems,candidateIds,visibleItems,usedIds,ownLink,prompt,productFacts,productDraft,postLength,productCharLength,savedRakuten,aiContext,aiFiles};
 })();
 
