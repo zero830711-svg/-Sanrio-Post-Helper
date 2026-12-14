@@ -6,9 +6,17 @@
   if(!snapshot)return;
   const {checked,active,rows}=snapshot;
   const items=rows.filter(x=>Date.now()-x.at<86400000&&!newsState.marks[x.url]&&/^https:\/\//.test(x.url));
-  status.textContent=items.length+'件・'+clock(checked)+' 確認'+(Date.now()-checked>1200000?'（更新遅れ）':'');
+  const stale=Date.now()-checked>1200000;
+  status.textContent=(stale?'更新遅れ・前回 '+items.length+'件':items.length+'件')+'・'+clock(checked)+' 確認';
+  if(stale)button.title='公開済みの速報データを再読み込みします';
+  else button.removeAttribute('title');
   $('flashDetail').textContent='5分ごとに確認予定（遅延あり）。直近24時間に初めて検出した記事を表示。時刻は検出時刻です。今回取得できた情報元 '+active.length+'/8件　'+active.join('、');
   list.replaceChildren();
+  if(stale){
+   const note=document.createElement('p');note.className='backup-note';
+   note.textContent='自動巡回の最新結果をまだ受信していません。前回の結果を表示しています。';
+   list.append(note);
+  }
   const more=document.createElement('details'),label=document.createElement('summary');
   label.textContent='残り'+(items.length-3)+'件を見る';more.append(label);
   items.forEach((x,i)=>{

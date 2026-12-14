@@ -5,6 +5,7 @@
  const labels={ready:'準備OK',photo:'写真待ち',link:'リンク待ち',body:'本文待ち'};
  const dayMs=86400000;
  let mode='drafts',drafts=[],draftRun=0,refreshingDates=false;
+ let todayRefresh=null,todayRefreshStatus='';
  const button=(label,action)=>{
   const control=document.createElement('button');
   control.className='small-btn';control.type='button';control.textContent=label;control.onclick=action;
@@ -90,6 +91,23 @@
   try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{el('queueNote').textContent='保存できませんでした。';return;}
   deferred=next;picking=false;selected.clear();renderDrafts();
  };
+ function refreshTodayDates(){
+  if(todayRefresh)return todayRefresh;
+  if(!cloudSettings().key){
+   todayRefreshStatus='同期キーが未設定です。「データ・更新情報」から設定すると更新できます。';
+   showFeed(feed);return;
+  }
+  todayRefreshStatus='新作ニュースと新着商品を確認中…';
+  todayRefresh=Promise.resolve().then(()=>Promise.allSettled([newsLoad(),lovelyWatch.refresh()])).then(results=>{
+   const [news,products]=results;
+   const newsAvailable=news.status==='fulfilled'&&news.value===true;
+   const productAvailable=products.status==='fulfilled'&&products.value===true;
+   todayRefreshStatus=newsAvailable&&productAvailable?'日程の情報を更新しました。':
+    newsAvailable||productAvailable?'一部の情報を更新しました。取得できなかった情報元があります。':'日程の情報を更新できませんでした。';
+  }).finally(()=>{todayRefresh=null;showFeed(feed);});
+  showFeed(feed);
+  return todayRefresh;
+ }
  function showFeed(next){
   if(next==='ready'){filter='ready';picking=false;selected.clear();mode='drafts';setHomeView('queue');return;}
   feed=next;
@@ -104,7 +122,7 @@
   }
   if(['focus','release','reserve'].includes(feed)){
    for(const e of scheduleRows(now)){
-    if(e.offset<0||e.offset>3||newsState.marks[e.item.url])continue;
+    if(e.offset<0||e.offset>(feed==='focus'?3:7)||newsState.marks[e.item.url])continue;
     if(feed!=='focus'&&(e.kind==='予約開始')!==(feed==='reserve'))continue;
     const link=document.createElement('a');link.textContent='公式情報';link.className='small-btn';link.href=e.item.url;link.target='_blank';link.rel='noopener noreferrer';
     add(e.item,e.day+' '+e.kind,e.fromNews?prepareNews(e.item):link);
@@ -123,7 +141,15 @@
   const cards=[...pool.values()];
   host.append(...(feed==='focus'?cards.slice(0,5):cards));
   if(feed==='focus')empty(host,'発売・予約と本日の候補を最大5件、過去の反応から最大5件');
-  else if(!cards.length)empty(host,'取得済みの情報に該当する候補がありません。各タブで更新できます。');
+  else if(['release','reserve'].includes(feed)){
+   if(!cards.length&&!todayRefresh){
+    empty(host,feed==='release'?'今後7日以内の発売日を確認できた未投稿候補はありません。':'今後7日以内の予約開始日を確認できた未投稿候補はありません。');
+   }
+   if(todayRefreshStatus)empty(host,todayRefreshStatus);
+   const refresh=button('発売・予約情報を更新',refreshTodayDates);
+   refresh.disabled=!!todayRefresh;
+   host.append(refresh);
+  }else if(!cards.length)empty(host,'取得済みの情報に該当する候補がありません。各タブで更新できます。');
  }
  el('todayMore').addEventListener('click',()=>{if(feed==='focus')showFeed('reuse');},true);
  document.addEventListener('sph-today',()=>showFeed(feed));
