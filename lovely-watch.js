@@ -16,6 +16,12 @@ const lovelyWatch = (()=>{
   const el=id=>document.getElementById(id);
   const affiliateOpen=el('lovelyRakutenAffiliateOpen');
   const iosChrome=/iPad|iPhone|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function setBrowserSearch(link, searchUrl) {
+    if (!link) return;
+    link.href = iosChrome ? searchUrl.replace(/^https:/, 'googlechromes:') : searchUrl;
+    if (iosChrome) link.removeAttribute('target');
+    else link.setAttribute('target', '_blank');
+  }
   if(affiliateOpen&&iosChrome){
     affiliateOpen.href='googlechromes://affiliate.rakuten.co.jp/';
     affiliateOpen.removeAttribute('target');
@@ -1218,12 +1224,13 @@ yoshikitty|ヨシキティ
     if(item.source==='楽天API')el('lovelyReview').textContent='楽天APIで発見した候補です。新発売とは限りません。販売ページで商品・種類・セット内容を確認し、利用できる写真を添付してください。';
     el('rakutenAutoStatus').textContent=savedRakuten(item)?'同じ商品の保存済み短縮URLを入力しました。商品・写真を確認してください。':'';
     const searchTerm=fromManufacturer(item)?item.jan||[item.manufacturerInfo?.facts?.型番,item.title].filter(Boolean).join(' '):item.title;
-    el('lovelyAmazonSearch').href='https://www.amazon.co.jp/s?k='+encodeURIComponent(searchTerm);
+    const amazonSearchUrl='https://www.amazon.co.jp/s?k='+encodeURIComponent(searchTerm);
+    el('lovelyAmazonSearch').href=amazonSearchUrl;
+    setBrowserSearch(el('lovelyAmazonBrowserSearch'),amazonSearchUrl);
     el('lovelyRakutenSearch').href='https://search.rakuten.co.jp/search/mall/'+encodeURIComponent(searchTerm)+'/';
     if(item.source==='グルマンディーズ')el('lovelyRakutenSearch').href='https://search.rakuten.co.jp/search/mall/'+encodeURIComponent(item.productInfo?.searchKeyword||item.title)+'/?sid=312278';
     if(item.source==='スケーター')el('lovelyRakutenSearch').href='https://search.rakuten.co.jp/search/mall/'+encodeURIComponent(item.productInfo?.jan||item.jan||item.title)+'/?sid=206803';
-    const rakutenBrowser=el('lovelyRakutenBrowserSearch');
-    if(rakutenBrowser){const searchUrl=el('lovelyRakutenSearch').href;rakutenBrowser.href=iosChrome?searchUrl.replace(/^https:/,'googlechromes:'):searchUrl;if(iosChrome)rakutenBrowser.removeAttribute('target');else rakutenBrowser.setAttribute('target','_blank');}
+    setBrowserSearch(el('lovelyRakutenBrowserSearch'),el('lovelyRakutenSearch').href);
     postEdited=!!item.postEdited;postLinks=item.postLinks||linkSignature();postStale=false;
     el('lovelyPostText').value=postEdited?String(item.postText||''):'';el('lovelyPostStatus').textContent='';el('lovelyPostAiStatus').textContent='';
     el('lovelyShareStatus').textContent='';restorePreparation(item);persist();el('lovelyLinkTools').open=true;
