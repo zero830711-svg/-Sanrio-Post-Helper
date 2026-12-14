@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import ssl
 import uuid
 from urllib.parse import unquote, urlencode, urlsplit
@@ -177,6 +178,13 @@ def build():
     for url in english_product_urls:
         root.remove(entries.pop(url))
     print(f"Excluded {len(english_product_urls)} English product section URLs")
+    japanese_product_urls = [
+        url for url in entries
+        if re.fullmatch(r"/product-(?:details|[0-9a-f]{16})/?", urlsplit(url).path)
+    ]
+    for url in japanese_product_urls:
+        root.remove(entries.pop(url))
+    print(f"Excluded {len(japanese_product_urls)} Japanese product section URLs")
     duplicate_images = 0
     for item in root:
         images = set()
