@@ -67,11 +67,26 @@ function am_send_image(string $url):void{
  }
  header('Content-Type: '.$image['mime']);echo $body;exit;
 }
-function am_results(array $data,bool $withEans=false,array $verifiedJans=[],string $partnerTag=''):array{
+function am_results(array $data,bool $withEans=false,array $verifiedJans=[],string $partnerTag='',string $maker=''):array{
  $out=[];foreach(array_slice($data['searchResult']['items']??[],0,10) as $row){
   $title=$row['itemInfo']['title']['displayValue']??'';$url=$row['detailPageURL']??'';$image=$row['images']['primary']['medium']['url']??'';
   $p=parse_url((string)$url);if(!is_string($title)||!$title||($p['scheme']??'')!=='https'||($p['host']??'')!=='www.amazon.co.jp'||isset($p['user'])||isset($p['pass'])||isset($p['port']))continue;
   $ip=parse_url((string)$image);if(($ip['scheme']??'')!=='https'||!in_array($ip['host']??'',['m.media-amazon.com','images-na.ssl-images-amazon.com','images-fe.ssl-images-amazon.com'],true)||isset($ip['user'])||isset($ip['pass'])||isset($ip['port']))$image='';
+  if($maker!==''){
+   $info=$row['itemInfo']['byLineInfo']??[];
+   $names=[$info['brand']['displayValue']??'',$info['manufacturer']['displayValue']??''];
+   if(!array_filter($names,static fn($name)=>is_string($name)&&preg_match('/^(?:株式会社)?'.preg_quote($maker,'/').'(?:株式会社)?(?:[（(][^()（）]*[）)])?$/u',trim($name))))continue;
+   $asin=am_asin($url);parse_str($p['query']??'',$params);
+   if(!$asin||($row['asin']??'')!==$asin||($params['tag']??'')!==$partnerTag||preg_match('/中古|非公式|並行輸入|訳あり/u',$title))continue;
+   foreach($row['offersV2']['listings']??[] as $offer){
+    if(($offer['condition']['value']??'')!=='New'||($offer['isBuyBoxWinner']??false)!==true||($offer['merchantInfo']['id']??'')!=='AN1VRQENFRJN5')continue;
+    $codes=array_unique($row['itemInfo']['externalIds']['eans']['displayValues']??[]);
+    $jan=count($codes)===1&&preg_match('/^[0-9]{13}$/D',(string)reset($codes))?(string)reset($codes):'';
+    $out[]=['title'=>mb_substr($title,0,500),'url'=>$url,'image'=>$image,'maker'=>$maker,'seller'=>'Amazon.co.jp','jan'=>$jan];
+    break;
+   }
+   continue;
+  }
   if($verifiedJans){
    $eans=array_values(array_unique($row['itemInfo']['externalIds']['eans']['displayValues']??[]));
    $jan=count($eans)===1?$eans[0]:'';
@@ -94,7 +109,7 @@ function am_results(array $data,bool $withEans=false,array $verifiedJans=[],stri
   $out[]=['title'=>mb_substr($title,0,500),'url'=>$url,'image'=>$image]+($withEans?['eans'=>array_values(array_unique($row['itemInfo']['externalIds']['eans']['displayValues']??[]))]:[]);
  }return $out;
 }
-function am_search(array $s,string $keywords,?callable $transport=null,int $page=1,bool $withEans=false,array $verifiedJans=[],string $sortBy=''):array{
+function am_search(array $s,string $keywords,?callable $transport=null,int $page=1,bool $withEans=false,array $verifiedJans=[],string $sortBy='',string $maker=''):array{
  if(!in_array($sortBy,['','NewestArrivals'],true))throw new RuntimeException('並び順を確認してください。');
  if($page<1||$page>10)throw new RuntimeException('検索ページは1〜10で指定してください。');
  $s=am_validate($s);$keywords=trim($keywords);if(!$keywords||mb_strlen($keywords)>120)throw new RuntimeException('検索語を120文字以内で入力してください。');
@@ -106,7 +121,8 @@ function am_search(array $s,string $keywords,?callable $transport=null,int $page
   if(!$transport)am_write($tokenPath,['fingerprint'=>$fingerprint,'token'=>$token,'expires'=>time()+min(3600,max(0,(int)($r['data']['expires_in']??0)))]);
  }
  $resources=$withEans?['itemInfo.title','itemInfo.externalIds']:['itemInfo.title','images.primary.medium'];
- if($verifiedJans)$resources=['itemInfo.title','itemInfo.externalIds','images.primary.medium','offersV2.listings.merchantInfo','offersV2.listings.condition','offersV2.listings.isBuyBoxWinner'];
+ if($verifiedJans||$maker!=='')$resources=['itemInfo.title','itemInfo.externalIds','images.primary.medium','offersV2.listings.merchantInfo','offersV2.listings.condition','offersV2.listings.isBuyBoxWinner'];
+ if($maker!=='')$resources[]='itemInfo.byLineInfo';
  $payload=['keywords'=>$keywords,'searchIndex'=>'All','itemCount'=>10,'itemPage'=>$page,'marketplace'=>'www.amazon.co.jp','partnerTag'=>$s['partnerTag'],'resources'=>$resources];
  if($sortBy!=='')$payload['sortBy']=$sortBy;
  $r=$call('https://creatorsapi.amazon/catalog/v1/searchItems',$payload,['Authorization: Bearer '.$token,'x-marketplace: www.amazon.co.jp']);
@@ -114,7 +130,7 @@ function am_search(array $s,string $keywords,?callable $transport=null,int $page
  if(!isset($r['data']['searchResult'])||!is_array($r['data']['searchResult']))throw new RuntimeException('Amazonの商品検索結果を確認できませんでした。');
  $total=$r['data']['searchResult']['totalResultCount']??null;if(!is_int($total)||$total<0)$total=null;
  $rawCount=count($r['data']['searchResult']['items']??[]);
- return ['connected'=>true,'items'=>am_results($r['data'],$withEans,$verifiedJans,$s['partnerTag']),'partnerTag'=>$s['partnerTag'],'page'=>$page,'pageSize'=>10,'totalResults'=>$total,'hasMore'=>$page<10&&$rawCount>0&&($total!==null?$total>$page*10:$rawCount>=10)]+($sortBy!==''?['sortBy'=>$sortBy]:[]);
+ return ['connected'=>true,'items'=>am_results($r['data'],$withEans,$verifiedJans,$s['partnerTag'],$maker),'partnerTag'=>$s['partnerTag'],'page'=>$page,'pageSize'=>10,'totalResults'=>$total,'hasMore'=>$page<10&&$rawCount>0&&($total!==null?$total>$page*10:$rawCount>=10)]+($sortBy!==''?['sortBy'=>$sortBy]:[]);
 }
 // Shared server-side discovery cache: URLs/text expire within 24 hours; no image bytes.
 function am_asin(string $url):string{
@@ -122,10 +138,16 @@ function am_asin(string $url):string{
  return preg_match('~/(?:dp|gp/product)/([A-Z0-9]{10})(?:/|$)~i',$p['path']??'',$m)?strtoupper($m[1]):'';
 }
 function am_auto_characters():array{return ["ハローキティ","マイメロディ","リトルツインスターズ","ポムポムプリン","シナモロール","クロミ","ポチャッコ","ハンギョドン","タキシードサム","けろけろけろっぴ","バッドばつ丸","あひるのペックル","ぐでたま","マイスウィートピアノ","ウィッシュミーメル","こぎみゅん","はなまるおばけ","がおぱわるぅ","ぼんぼんりぼん","ディアダニエル","チャーミーキティ","まるもふびより","コロコロクリリン","マロンクリーム","シュガーバニーズ","ウサハナ","マシュマロみたいなふわふわにゃんこ","チョコキャット","KIRIMIちゃん.","おさるのもんきち","ゴロピカドン","ジュエルペット","みんなのたあ坊","リトルフォレストフェロォ","ルロロマニック","JOCHUM"];}
+function am_makers():array{
+ return ['ナカジマコーポレーション','粧美堂','カミオジャパン','ティーズファクトリー','ケイカンパニー','マリモクラフト','サンアート','スケーター'];
+}
 function am_auto_queries():array{
- $queries=['サンリオ'];
+ $queries=['サンリオ'];$makers=am_makers();$i=0;
  foreach(am_auto_characters() as $character){
-  foreach(['ぬいぐるみ','ポーチ','文房具','キーホルダー'] as $category)$queries[]=$character.' '.$category;
+  foreach(['ぬいぐるみ','ポーチ','文房具','キーホルダー'] as $category){
+   $queries[]=$character.' '.$category;
+   if(++$i%3===0)$queries[]=$makers[(int)($i/3-1)%count($makers)].' サンリオ';
+  }
  }
  return $queries;
 }
@@ -142,12 +164,17 @@ function am_auto_tick(array $state,array $settings,int $now,?callable $search=nu
  $queries=am_auto_queries();$index=max(0,(int)($state['queryIndex']??0))%count($queries);$query=$queries[$index];
  $state['lastAttemptAt']=$now;$state['nextAt']=$now+1800;$state['lastQuery']=$query;
  try{
-  $result=($search??'am_search')($settings,$query);$pool=[];
+  $brand=explode(' ',$query)[0];
+  $maker=in_array($brand,am_makers(),true)?$brand:'';
+  $result=$search?$search($settings,$query):am_search($settings,$query,null,1,false,[],'',$maker);
+  $pool=[];
   foreach(am_auto_items($state,$now) as $item)$pool[am_asin($item['url'])]=$item;
   foreach($result['items']??[] as $item){
    $asin=am_asin((string)($item['url']??''));$title=(string)($item['title']??'');
    $characterPattern=implode('|',array_map(static fn($name)=>preg_quote($name,'/'),am_auto_characters()));if(!$asin||!preg_match('/サンリオ|キキララ|'.$characterPattern.'/u',$title))continue;
-   $pool[$asin]=['asin'=>$asin,'title'=>mb_substr($title,0,500),'url'=>$item['url'],'image'=>$item['image']??'','fetchedAt'=>$now,'query'=>$query];
+   if($maker!==''&&(($item['maker']??'')!==$maker||($item['seller']??'')!=='Amazon.co.jp'))continue;
+   if($maker===''&&!empty($pool[$asin]['maker']))continue;
+   $pool[$asin]=['asin'=>$asin,'title'=>mb_substr($title,0,500),'url'=>$item['url'],'image'=>$item['image']??'','fetchedAt'=>$now,'query'=>$query]+($maker!==''?['maker'=>$maker,'seller'=>'Amazon.co.jp','jan'=>$item['jan']??'']:[]);
   }
   uasort($pool,static fn($a,$b)=>$b['fetchedAt']<=>$a['fetchedAt']);$state['items']=array_slice($pool,0,300,true);
   $state['updatedAt']=$now;$state['partnerTag']=$result['partnerTag']??$settings['partnerTag'];$state['queryIndex']=($index+1)%count($queries);$state['autoState']='ok';$state['autoError']='';unset($state['failureStage'],$state['upstreamStatus']);

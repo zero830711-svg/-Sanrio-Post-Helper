@@ -17,6 +17,7 @@ async function setup(page,{legacy=false,error=false,automatic=false,due=false,au
  });
  await page.goto('/');await page.getByRole('tab',{name:'商品検索',exact:true}).click();await page.getByRole('button',{name:'Amazon',exact:true}).click();await expect(page.locator('#flowProviderAmazon')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#flowProviderRakuten')).toHaveAttribute('aria-pressed','false');
  await page.locator('#amazonManualSearch > summary').click();await expect(page.locator('#amazonFlowSearch')).toBeEnabled();await expect(page.locator('#amazonFlowQuery')).toBeVisible();
+ await page.locator('#amazonKeywordSearch .compact-sources summary').click();
  return {calls,autoCalls};
 }
 test('ブランドボタンからサンリオ商品を検索できる',async({page})=>{
@@ -288,7 +289,7 @@ test('Amazonの並び順を切り替えると1ページ目から検索し、続�
   }});
  });
  const results=page.locator('#amazonFlowResults h3');
- const sort=page.getByLabel('並び順');
+ const sort=page.locator('#amazonFlowSort');
  await page.locator('#amazonFlowSearch').click();
  await expect(results).toHaveText(['おすすめ1']);
  await sort.selectOption('newest');

@@ -283,7 +283,7 @@ async function postQueueDrafts(){
  if(!cloudSettings().key)return [];
  const result=await api('list',undefined,15000);
  return (result.entries||[]).filter(row=>row.item?.rakuten&&row.item.title&&!row.mark).map(row=>({
-  title:row.item.title,url:row.item.url,source:'楽天検索',
+  image:row.item.images?.[row.selected?.[0]??0],title:row.item.title,url:row.item.url,source:'楽天検索',
   body:row.edited===false&&!row.generatedOnRequest?'':row.body,photos:row.selected,
   link:row.match?.linkMode==='item'?(flowShort(row)||row.match.itemAffiliate||row.match.link):row.match?.link,
   savedAt:Number(row.updatedAt||row.createdAt)*1000,

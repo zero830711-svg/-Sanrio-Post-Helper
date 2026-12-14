@@ -74,10 +74,9 @@ test('新着商品も写真と右の1ボタンで開き、戻れる',async({page
 test('ホーム見出しを1行にまとめ、候補を上からすぐ確認できる',async({page})=>{
  for(const width of [390,320]){
   await page.setViewportSize({width,height:844});await seed(page);await page.evaluate(()=>scrollTo(0,0));
-  const header=page.locator('.home-header');expect((await header.boundingBox()).height).toBeLessThan(70);
-  const badge=await header.locator('.badge').boundingBox(), title=await header.locator('h1').boundingBox();
-  expect(Math.abs(badge.y-title.y)).toBeLessThan(8);
-  expect((await page.locator('.today-news-row').first().boundingBox()).y).toBeLessThan(250);
+  const header=page.locator('.home-header:visible');expect((await header.boundingBox()).height).toBeLessThan(70);
+  await expect(header.locator('.badge')).toBeHidden();
+  await expect(page.locator('#todayModes')).toBeInViewport();
   await expect(page.locator('.today-news-row').nth(1).getByRole('button',{name:'投稿準備'})).toBeInViewport();
   await header.locator('.home-info>summary').click();await expect(page.locator('#forceLatest')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
@@ -213,7 +212,7 @@ test('投稿待ちで保存候補を絞り込み、公式の日付と月だけ�
  await page.getByRole('tab',{name:'投稿待ち',exact:true}).click();
  const drafts=page.locator('#postQueueDraftList');
  await expect(drafts.locator('article')).toHaveCount(2);
- await page.locator('#postQueueDraftFilter').selectOption('ready');
+ await page.locator('#queueFilters').getByText(/^準備OK/).click();
  await expect(drafts.locator('article')).toHaveCount(1);
  await expect(drafts).toContainText('本文と写真が揃った商品');
  await page.getByRole('button',{name:'予約・発売',exact:true}).click();
@@ -246,4 +245,25 @@ test('投稿用の上部7タブはスマホ幅で横スクロールせず1段に
  }
  await tablist.getByRole('tab',{name:'投稿待ち',exact:true}).click();
  await expect(page.getByRole('tabpanel',{name:'投稿待ち',exact:true})).toBeVisible();
+});
+
+test('本日の切替と下書きの見送り・復元',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/');
+ await page.evaluate(()=>{
+  lovelyWatch.postQueueDrafts=async()=>[{title:'試験商品',source:'テスト',url:'https://example.org/1',savedAt:Date.now()-31*86400000}];
+  rakutenProductFlow.postQueueDrafts=amazonProductSearch.postQueueDrafts=async()=>[];
+ });
+ for(const label of ['本日発見','発売間近','予約開始','再入荷情報','再投稿','準備OK'])await page.locator('#todayModes').getByText(label).click();
+ await page.locator('#queueFilters').getByText(/^リンク待ち/).click();
+ await expect(page.locator('#postQueueDraftList a')).toHaveCount(2);
+ await page.locator('#pickDrafts').click();await page.locator('#olderDrafts').click();
+ await page.locator('#deferDrafts').click();
+ await expect(page.locator('#postQueueDraftList article')).toHaveCount(0);
+ await page.locator('#queueFilters').getByText(/^見送り/).click();
+ await page.locator('#pickDrafts').click();await page.getByRole('checkbox',{name:'試験商品'}).check();
+ await page.locator('#deferDrafts').click();
+ await page.locator('#queueFilters').getByText(/^すべて/).click();
+ await expect(page.locator('#postQueueDraftList article')).toHaveCount(1);
+ expect(errors).toEqual([]);
 });

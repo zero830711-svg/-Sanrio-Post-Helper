@@ -58,7 +58,7 @@ check_am(count(am_auto_public($failed,$now+3600)['items'])===1&&$failed['queryIn
 check_am($failed['nextAt']===$now+3600+21600&&$failed['autoState']==='error','Rate-limit backoff missing');
 $unexpected=am_auto_tick([],$settings,$now,static function(){throw new RuntimeException('PRIVATE_TOKEN_RESPONSE');});
 check_am(!str_contains(json_encode(am_auto_public($unexpected,$now)),'PRIVATE_TOKEN'),'Discovery error leaked provider content');
-check_am(count(am_auto_queries())===145,'Discovery rotation changed');check_am(in_array('JOCHUM キーホルダー',am_auto_queries(),true)&&in_array('タキシードサム ぬいぐるみ',am_auto_queries(),true),'All-character discovery coverage missing');
+check_am(count(am_auto_queries())===193,'Discovery rotation changed');check_am(in_array('JOCHUM キーホルダー',am_auto_queries(),true)&&in_array('タキシードサム ぬいぐるみ',am_auto_queries(),true),'All-character discovery coverage missing');
 $jochum=am_auto_tick([],$settings,$now,static fn()=>['partnerTag'=>'test-22','items'=>[['title'=>'JOCHUM キーホルダー','url'=>'https://www.amazon.co.jp/dp/B000000004','image'=>'']]]);check_am(count(am_auto_public($jochum,$now)['items'])===1,'Expanded character filter rejected JOCHUM');
 echo "Amazon discovery ASIN dedupe, query rotation, cache TTL, retained candidates and backoff verified\n";
 
@@ -107,6 +107,14 @@ $listing=['condition'=>['value'=>'New'],'isBuyBoxWinner'=>true,'merchantInfo'=>[
 $verifiedItem=['asin'=>'B000000001','detailPageURL'=>'https://www.amazon.co.jp/dp/B000000001?tag=test-22',
  'itemInfo'=>['title'=>['displayValue'=>'サンリオ商品'],'externalIds'=>['eans'=>['displayValues'=>['4550624664301']]]],
  'offersV2'=>['listings'=>[$listing]]];
+$makerRow=$verifiedItem;
+$makerRow['itemInfo']['byLineInfo']['manufacturer']['displayValue']='株式会社ナカジマコーポレーション';
+$makerResult=static fn($row)=>am_results(['searchResult'=>['items'=>[$row]]],false,[],'test-22',am_makers()[0]);
+check_am(am_auto_queries()[4]==='ナカジマコーポレーション サンリオ','Manufacturer slot missing');
+check_am(($makerResult($makerRow)[0]['jan']??'')==='4550624664301','Maker match failed');
+check_am(!$makerResult($verifiedItem),'Unconfirmed maker accepted');
+$makerRow['offersV2']['listings'][0]['merchantInfo']['id']='OTHER';
+check_am(!$makerResult($makerRow),'Unconfirmed seller accepted');
 $verified=static fn(array $item):array=>am_results(['searchResult'=>['items'=>[$item]]],false,['4550624664301'],'test-22');
 check_am(count($verified($verifiedItem))===1,'Official JAN and Amazon retail offer were rejected');
 foreach([

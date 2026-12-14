@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Sanrio Post Helper</title>
-<link rel="stylesheet" href="./styles.css?v=2026.12.13-3635">
+<link rel="stylesheet" href="./styles.css?v=2026.12.14-3644">
 <style>
 .home-tabs.candidate-tabs{
   grid-template-columns:minmax(0,4.8fr) minmax(0,4.4fr) minmax(0,4.3fr) minmax(0,4.4fr) minmax(0,4.4fr) minmax(0,5.2fr) minmax(0,4.5fr);
@@ -182,13 +182,13 @@
 </details>
 </header>
 <div class="home-tabs candidate-tabs" role="tablist" aria-label="投稿候補の切り替え">
-<button id="homeTodayTab" type="button" role="tab" aria-controls="todayHomePanel" aria-selected="true">今日の候補</button>
-<button id="homePostQueueTab" type="button" role="tab" aria-controls="postQueuePanel" aria-selected="false" tabindex="-1">投稿待ち</button>
-<button id="homeNewsTab" type="button" role="tab" aria-controls="newsPanel" aria-selected="false" tabindex="-1">新作ニュース</button>
-<button id="homeProductFlowTab" type="button" role="tab" aria-controls="productFlowPanel" aria-selected="false" tabindex="-1">商品検索</button>
-<button id="homeNewTab" type="button" role="tab" aria-controls="lovelyPanel" aria-selected="false" tabindex="-1">新着商品</button>
-<button id="homeFashionTab" type="button" role="tab" aria-controls="fashionPanel" aria-selected="false" tabindex="-1">楽天ファッション</button>
-<button id="homeCharacterTab" type="button" role="tab" aria-controls="characterPanel" aria-selected="false" tabindex="-1">キャラ別新着</button>
+<button id="homeTodayTab" type="button" role="tab" aria-controls="todayHomePanel" aria-selected="true" aria-label="今日の候補">今日</button>
+<button id="homePostQueueTab" type="button" role="tab" aria-controls="postQueuePanel" aria-selected="false" tabindex="-1" aria-label="投稿待ち">投稿待ち</button>
+<button id="homeNewsTab" type="button" role="tab" aria-controls="newsPanel" aria-selected="false" tabindex="-1" aria-label="新作ニュース">ニュース</button>
+<button id="homeProductFlowTab" type="button" role="tab" aria-controls="productFlowPanel" aria-selected="false" tabindex="-1" aria-label="商品検索">検索</button>
+<button id="homeNewTab" type="button" role="tab" aria-controls="lovelyPanel" aria-selected="false" tabindex="-1" aria-label="新着商品">新着</button>
+<button id="homeFashionTab" type="button" role="tab" aria-controls="fashionPanel" aria-selected="false" tabindex="-1" aria-label="楽天ファッション">楽天服</button>
+<button id="homeCharacterTab" type="button" role="tab" aria-controls="characterPanel" aria-selected="false" tabindex="-1" aria-label="キャラ別新着">キャラ</button>
 
 </div>
 
@@ -208,7 +208,9 @@
 <div id="todayProgress" class="today-progress"></div>
 </div>
 </div>
-<details id="domesticReusePanel" class="today-selection-help" open hidden><summary>発売・予約・更新に合わせた再紹介</summary><p id="domesticReuseStatus" class="backup-note"></p><div id="domesticReuseList"></div></details>
+<div id="todayModes" class="mini-controls"></div>
+<div id="todayFeed"></div>
+<details id="domesticReusePanel" class="today-selection-help" hidden><summary>発売・予約・更新に合わせた再紹介</summary><p id="domesticReuseStatus" class="backup-note"></p><div id="domesticReuseList"></div></details>
 <div id="todayList" class="today-list"></div>
 <button id="todayMore" class="small-btn" type="button" hidden>もっと見る</button><p id="todayMoreStatus" class="backup-note" aria-live="polite"></p>
 <details class="today-selection-help"><summary id="todayCountsSummary">件数の内訳</summary><div id="todayCounts" class="backup-note"></div></details>
@@ -222,10 +224,10 @@
 <p class="backup-note">キャラクター名と商品カテゴリからAmazon候補を自動で集めます。価格・在庫は商品ページで確認してください。</p>
 <button id="amazonDraftsJump" type="button" class="small-btn">保存した下書きへ</button>
 <section id="amazonKeywordSearch" aria-label="Amazonの商品を探して追加">
-<h3>ブランドから探す</h3>
+<details class="compact-sources"><summary>ブランドから探す</summary>
 <div id="amazonBrandButtons" class="evidence-buttons" role="group" aria-label="Amazonの商品ブランド"><button type="button" data-amazon-brand="TOPTOY" aria-pressed="false">TOPTOY</button><button type="button" data-amazon-brand="POP MART" aria-pressed="false">POP MART</button><button type="button" data-amazon-brand="バンダイ" aria-pressed="false">バンダイ</button><button type="button" data-amazon-brand="タカラトミー" aria-pressed="false">タカラトミー</button><button type="button" data-amazon-brand="リーメント" aria-pressed="false">リーメント</button><button type="button" data-amazon-brand="エンスカイ" aria-pressed="false">エンスカイ</button><button type="button" data-amazon-brand="グルマンディーズ" aria-pressed="false">グルマンディーズ</button><button type="button" data-amazon-brand="ティーズファクトリー" aria-pressed="false">ティーズファクトリー</button><button type="button" data-amazon-brand="ナカジマコーポレーション" aria-pressed="false">ナカジマコーポレーション</button><button type="button" data-amazon-brand="ケイカンパニー" aria-pressed="false">ケイカンパニー</button><button type="button" data-amazon-brand="アガツマ" aria-pressed="false">アガツマ</button><button type="button" data-amazon-brand="マリモクラフト" aria-pressed="false">マリモクラフト</button><button type="button" data-amazon-brand="カミオジャパン" aria-pressed="false">カミオジャパン</button><button type="button" data-amazon-brand="粧美堂" aria-pressed="false">粧美堂</button><button type="button" data-amazon-brand="スケーター" aria-pressed="false">スケーター</button><button type="button" data-amazon-brand="セガ フェイブ" aria-pressed="false">セガ フェイブ</button><button type="button" data-amazon-brand="サンスター文具" aria-pressed="false">サンスター文具</button><button type="button" data-amazon-brand="ハシートップイン" aria-pressed="false">ハシートップイン</button><button type="button" data-amazon-brand="サンタン" aria-pressed="false">サンタン</button><button type="button" data-amazon-brand="丸眞" aria-pressed="false">丸眞</button><button type="button" data-amazon-brand="サンアート" aria-pressed="false">サンアート</button><button type="button" data-amazon-brand="森本産業" aria-pressed="false">森本産業</button><button type="button" data-amazon-brand="クラックス" aria-pressed="false">クラックス</button><button type="button" data-amazon-brand="セキグチ" aria-pressed="false">セキグチ</button><button type="button" data-amazon-brand="オスト" aria-pressed="false">オスト</button><button type="button" data-amazon-brand="アイプランニング" aria-pressed="false">アイプランニング</button><button type="button" data-amazon-brand="スモール・プラネット" aria-pressed="false">スモール・プラネット</button><button type="button" data-amazon-brand="エフトイズ" aria-pressed="false">エフトイズ</button><button type="button" data-amazon-brand="funbox" aria-pressed="false">funbox</button><button type="button" data-amazon-brand="ハセ・プロ" aria-pressed="false">ハセ・プロ</button><button type="button" data-amazon-brand="宝島社" aria-pressed="false">宝島社</button><button type="button" data-amazon-brand="ナダヤ" aria-pressed="false">ナダヤ</button><button type="button" data-amazon-brand="タイトー" aria-pressed="false">タイトー</button><button type="button" data-amazon-brand="ビバリー" aria-pressed="false">ビバリー</button><button type="button" data-amazon-brand="SWIMMER" aria-pressed="false">SWIMMER</button><button type="button" data-amazon-brand="ハート" aria-pressed="false">ハート</button><button type="button" data-amazon-brand="野村タオル" aria-pressed="false">野村タオル</button><button type="button" data-amazon-brand="エイコープライズ" aria-pressed="false">エイコープライズ</button><button type="button" data-amazon-brand="山二" aria-pressed="false">山二</button><button type="button" data-amazon-brand="p+g design" aria-pressed="false">p+g design</button><button type="button" data-amazon-brand="パイオニア" aria-pressed="false">パイオニア</button><button type="button" data-amazon-brand="サン・スマイル" aria-pressed="false">サン・スマイル</button><button type="button" data-amazon-brand="NICI" aria-pressed="false">NICI</button><button type="button" data-amazon-brand="tokidoki" aria-pressed="false">tokidoki</button><button type="button" data-amazon-brand="SKINNYDIP" aria-pressed="false">SKINNYDIP</button></div>
 <p class="backup-note">ボタンを押すと、ブランド名とサンリオでAmazonの商品を検索します。</p>
-<details id="amazonManualSearch"><summary>自分で商品を探す・リンクを追加</summary>
+</details><details id="amazonManualSearch"><summary>自分で商品を探す・リンクを追加</summary>
 <label>商品・キャラクター名<input id="amazonFlowQuery" value="サンリオ" maxlength="120" type="search"></label>
 <div class="cloud-sync-actions"><button id="amazonFlowSearch" class="small-btn" type="button">Amazonの商品を検索</button><a id="amazonSearchExternal" class="small-btn link-btn" href="https://www.amazon.co.jp/s?k=サンリオ" target="_blank" rel="noopener noreferrer">Amazonアプリで検索</a><a id="amazonSearchWeb" class="small-btn link-btn" href="https://www.amazon.co.jp/s?k=サンリオ&amp;nodl=1" target="_blank" rel="noopener noreferrer">ブラウザで開く</a></div>
 <details id="amazonManualAddBox"><summary>Amazonで見つけた商品・紹介リンクを追加</summary>
@@ -539,8 +541,8 @@
 <p id="lovelyCount" class="backup-note"></p>
 </details>
 <div class="lovely-filters">
-<div id="lovelySourceButtons" class="evidence-buttons" role="group" aria-label="情報元"></div><label hidden>情報元<select id="lovelySourceFilter"><option value="all">すべて</option><option value="lovely">ブログ</option><option value="hatakeyama">畑山商事</option><option value="gourmandise">グルマンディーズ</option><option value="skater">スケーター</option><option value="nakajima">ナカジママーケット</option><option value="takarajima">宝島チャンネル</option><option value="takara">タカラトミー</option><option value="rement">リーメント</option><option value="shobido">粧美堂</option><option value="epoch">エポック社</option><option value="sunstar">サンスター文具</option><option value="beverly">ビバリー</option><option value="tsfa">ティーズファクトリー</option><option value="hashy">ハシートップイン</option><option value="gakken">学研ステイフル</option><option value="bandai_toys">バンダイ（玩具・コスメ）</option><option value="kcompany">ケイカンパニー</option><option value="ftoys">エフトイズ</option><option value="aiplanning">アイプランニング</option><option value="eyeup">アイアップ（パルデパ）</option><option value="sunart">サンアート</option><option value="sanrio">サンリオ公式 楽天市場店</option><option value="thankyou-shop">サンキューマート公式 楽天市場店</option></select></label>
-<label>表示する商品<select id="lovelyFilter"><option value="new">未紹介・更新候補</option><option value="both">Amazon・楽天 同一JAN確認済み</option><option value="recent">前回確認後に追加</option><option value="used">紹介済み</option><option value="all">すべて</option></select></label>
+<details class="compact-sources"><summary>メーカー・情報元を選ぶ</summary><div id="lovelySourceButtons" class="evidence-buttons" role="group" aria-label="情報元"></div><label hidden>情報元<select id="lovelySourceFilter"><option value="all">すべて</option><option value="lovely">ブログ</option><option value="hatakeyama">畑山商事</option><option value="gourmandise">グルマンディーズ</option><option value="skater">スケーター</option><option value="nakajima">ナカジママーケット</option><option value="takarajima">宝島チャンネル</option><option value="takara">タカラトミー</option><option value="rement">リーメント</option><option value="shobido">粧美堂</option><option value="epoch">エポック社</option><option value="sunstar">サンスター文具</option><option value="beverly">ビバリー</option><option value="tsfa">ティーズファクトリー</option><option value="hashy">ハシートップイン</option><option value="gakken">学研ステイフル</option><option value="bandai_toys">バンダイ（玩具・コスメ）</option><option value="kcompany">ケイカンパニー</option><option value="ftoys">エフトイズ</option><option value="aiplanning">アイプランニング</option><option value="eyeup">アイアップ（パルデパ）</option><option value="sunart">サンアート</option><option value="sanrio">サンリオ公式 楽天市場店</option><option value="thankyou-shop">サンキューマート公式 楽天市場店</option></select></label>
+</details><label>表示する商品<select id="lovelyFilter"><option value="new">未紹介・更新候補</option><option value="both">Amazon・楽天 同一JAN確認済み</option><option value="recent">前回確認後に追加</option><option value="used">紹介済み</option><option value="all">すべて</option></select></label>
 <label>並び順<select id="lovelySort"><option value="recommended">おすすめ順</option><option value="date">新着順</option></select></label>
 </div>
 <p id="lovelyRankingHelp" class="backup-note"></p>
@@ -604,11 +606,11 @@
 <button class="small-btn" type="button" id="postQueueDatesTab" aria-pressed="false" aria-controls="postQueueDatesPanel">予約・発売</button>
 </div>
 <div id="postQueueDraftsPanel">
-<label class="post-queue-filter">表示する下書き
-<select id="postQueueDraftFilter">
-<option value="all">すべて</option><option value="ready">準備OK</option><option value="photo">写真待ち</option><option value="link">リンク待ち</option><option value="body">本文待ち</option>
-</select></label>
-<p class="backup-note">準備OKは本文・写真選択・リンクが揃った下書きです。内容は投稿準備で確認できます。</p>
+<div id="queueFilters" class="mini-controls"></div>
+<div class="mini-controls"><button id="pickDrafts" type="button">複数選択</button>
+<button id="olderDrafts" type="button" hidden>30日以上前を選択</button>
+<button id="deferDrafts" type="button" hidden>見送り</button></div>
+<p id="queueNote" class="backup-note"></p>
 <p id="postQueueDraftStatus" class="backup-note" role="status"></p>
 <div id="postQueueDraftList"></div>
 </div>
@@ -906,12 +908,12 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.13-3634"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.13-3643"></script>
+<script src="./app.js?v=2026.12.14-3644"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
-<script src="./lovely-watch.js?v=2026.12.13-3643"></script>
+<script src="./lovely-watch.js?v=2026.12.14-3644"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
 <script src="./otaota.js?v=20261120-photos20"></script>
 <script src="./news-collage.js?v=2026.12.12-3618"></script>
@@ -932,9 +934,9 @@ window.addEventListener("load",()=>{
 });
 </script>
 <script src="./blog-export.js?v=20261018-catalog2"></script>
-<script src="./product-flow.js?v=2026.12.13-3632"></script>
-<script src="./amazon-product-search.js?v=2026.12.13-3632"></script>
-<script src="./post-queue.js?v=2026.12.13-3635"></script>
+<script src="./product-flow.js?v=2026.12.14-3644"></script>
+<script src="./amazon-product-search.js?v=2026.12.14-3644"></script>
+<script src="./post-queue.js?v=2026.12.14-3644"></script>
 </body>
 </html>
 

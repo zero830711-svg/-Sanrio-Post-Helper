@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.13-3643";
+const APP_VERSION="2026.12.14-3644";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2539,13 +2539,7 @@ async function renderToday(){
   await stampRecommendations(items);
   todayPicksById=new Map(items.map(x=>[String(x.id),x]));
   todayRepresentativeById=new Map(items.flatMap(x=>(groupById.get(String(x.id))||[x]).map(member=>[String(member.id),String(x.id)])));
-  const comparison=items.slice(0,5).map(x=>{
-    const src=mediaArray(x.images||(x.image?[x.image]:[]))[0];
-    const clicks=metricNullable(x.urlClicks??x.clicks);
-    const meta=[clicks==null?"":"過去"+clicks+"クリック",...new Set(todayAffiliateLinks(x).map(l=>l.kind==="amazon"?"Amazon":"楽天")),todayTimeReview(x)].filter(Boolean);
-    return '<button type="button" class="compare-pick" data-today-action="detail" data-id="'+esc(x.id)+'"><span>'+(src?listImageHtml(src,"",""):"")+'</span><span><strong>'+esc(x.title||shortLabel(x))+'</strong><small>'+esc(meta.join(" ・ "))+'</small></span></button>';
-  }).join("");
-  root.innerHTML='<section class="compare-picks" aria-label="候補を比較">'+comparison+'</section>'+items.map((x,i)=>{
+  root.innerHTML=items.map((x,i)=>{
     const imgs=mediaArray(x.images||(x.image?[x.image]:[]));
     const vids=mediaArray(x.videos);
     const thumbs=imgs.slice(0,4).map((src,n)=>
@@ -2566,7 +2560,7 @@ async function renderToday(){
         '<button type="button" class="small-btn" data-today-action="detail" data-id="'+esc(item.id)+'">この元投稿で準備</button></div>').join('')+'</details>';
     return '<article class="today-item today-news-row">'+
       mediaBox+'<div class="today-summary"><div class="today-rank-label">'+esc(x._role||("おすすめ "+(i+1)))+'</div>'+
-      '<h3>'+esc(x.title||shortLabel(x))+'</h3><div class="today-meta">'+esc(formatPostedMeta(x))+'</div>'+(links?'<div class="today-meta">'+esc(links)+'リンクあり'+(group.length>1?'（元投稿）':'')+'</div>':'')+originals+'</div>'+
+      '<h3>'+esc(x.title||shortLabel(x))+'</h3><div class="today-meta">'+esc([formatPostedMeta(x),metricNullable(x.urlClicks??x.clicks)==null?'':'過去'+metricNullable(x.urlClicks??x.clicks)+'クリック',todayTimeReview(x)].filter(Boolean).join(' ・ '))+'</div>'+(links?'<div class="today-meta">'+esc(links)+'リンクあり'+(group.length>1?'（元投稿）':'')+'</div>':'')+originals+'</div>'+
       '<button class="small-btn" data-today-action="detail" data-id="'+esc(x.id)+'">投稿準備</button></article>';
 
   }).join("");
@@ -4191,6 +4185,7 @@ function setHomeView(view){
  if(view==="new")document.dispatchEvent(new CustomEvent("sph-product-tab",{detail:view}));
  for(const [name,id] of homeTabViews){const b=$(id);if(!b)continue;const on=name===active[0];b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;}
  for(const panel of new Set(homeTabViews.map(tab=>tab[2]))){const p=$(panel);if(!p)continue;const on=panel===active[2];p.hidden=!on;if(on)p.setAttribute("aria-labelledby",active[1]);if(panel==="lovelyPanel"){p.open=on;if(on)p.setAttribute("aria-labelledby",active[1]);}}
+ if(active[0]==="today")document.dispatchEvent(new Event("sph-today"));
  if(active[0]==="queue")document.dispatchEvent(new Event("sph-post-queue-tab"));
  const recent=$("recentUsedCard");if(recent)recent.hidden=active[0]!=="today";
  if(active[0]==="fashion")document.dispatchEvent(new Event("sph-fashion-tab"));

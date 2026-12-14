@@ -26,31 +26,120 @@
   if(draft.pending)return ['body','photo','link'];
   return [!String(draft.body||'').trim()?'body':'',!draft.photos?.length?'photo':'',!draft.link?'link':''].filter(Boolean);
  }
+ const storageKey='sphQueueDeferredV1';
+ const selected=new Set();
+ let filter='all',picking=false,deferred={},feed='focus';
+ try{deferred=JSON.parse(localStorage.getItem(storageKey))||{};}catch{}
+ const key=d=>JSON.stringify([d.source,d.url,d.savedAt]);
+ const held=d=>!!deferred[key(d)];
+ const old=d=>Number(d.savedAt)>0&&Number(d.savedAt)<Date.now()-30*dayMs;
+ function matches(d,f){
+  if(f==='skip')return held(d);
+  if(held(d))return false;
+  if(f==='old')return old(d);
+  return f==='all'||(f==='ready'?!missing(d).length:missing(d).includes(f));
+ }
+ function controls(id,options,current,choose){
+  el(id).replaceChildren(...Object.entries(options).map(([value,label])=>{
+   const b=button(label,()=>choose(value));
+   b.setAttribute('aria-pressed',String(current===value));return b;
+  }));
+ }
  function renderDrafts(){
-  const host=el('postQueueDraftList'),filter=el('postQueueDraftFilter').value;
+  const host=el('postQueueDraftList');
   host.replaceChildren();
-  const visible=drafts.filter(draft=>{
-   const needs=missing(draft);
-   return filter==='all'||(filter==='ready'?!needs.length:needs.includes(filter));
-  });
-  for(const draft of visible){
-   const needs=missing(draft);
-   const state=draft.pending?'未準備':needs.map(key=>labels[key]).join('・')||labels.ready;
-   host.append(row(draft.title,draft.source+' ／ '+state,button(draft.pending?'投稿準備':'開く',draft.open)));
+  const options={all:'すべて',...labels,old:'30日以上',skip:'見送り'};
+  for(const f in options)options[f]+=' '+drafts.filter(d=>matches(d,f)).length;
+  controls('queueFilters',options,filter,f=>{filter=f;selected.clear();renderDrafts();});
+  const visible=drafts.filter(d=>matches(d,filter));
+  el('pickDrafts').textContent=picking?'選択解除':'複数選択';
+  el('olderDrafts').hidden=!picking||!visible.some(old);
+  const apply=el('deferDrafts');
+  apply.hidden=!picking;apply.disabled=!selected.size;
+  apply.textContent=selected.size+'件を'+(filter==='skip'?'戻す':'見送り');
+  el('queueNote').textContent=picking||filter==='skip'?'この端末の投稿待ちでのみ見送ります。下書きは残ります。':'';
+  for(const d of visible){
+   const needs=missing(d);
+   const state=d.pending?'未準備':needs.map(k=>labels[k]).join('・')||labels.ready;
+   const action=button(d.pending?'投稿準備':'開く',d.open);
+   const card=row(d.title,d.source+' ／ '+state,action);
+   const detail=card.firstChild;
+   if(picking){
+    const input=document.createElement('input');input.type='checkbox';input.setAttribute('aria-label',d.title);
+    input.checked=selected.has(key(d));
+    input.onchange=()=>{if(input.checked)selected.add(key(d));else selected.delete(key(d));renderDrafts();};
+    card.prepend(input);
+   }else if(/^https:\/\//i.test(d.image)){
+    const img=new Image(46,46);img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=d.image;card.prepend(img);
+   }
+   if(!picking&&needs.includes('link')){
+    const q=encodeURIComponent(d.title.slice(0,100));
+    for(const [shop,url] of [['Amazon','https://www.amazon.co.jp/s?k='+q],['楽天','https://search.rakuten.co.jp/search/mall/'+q+'/']]){
+     const a=document.createElement('a');a.href=url;a.textContent=shop+'検索';a.target='_blank';a.rel='noopener noreferrer';detail.append(a);
+    }
+   }
+   host.append(card);
   }
   if(!visible.length)empty(host,'この条件の下書き・保存候補はありません。');
  }
+ el('pickDrafts').onclick=()=>{picking=!picking;selected.clear();renderDrafts();};
+ el('olderDrafts').onclick=()=>{drafts.filter(d=>matches(d,filter)&&old(d)).forEach(d=>selected.add(key(d)));renderDrafts();};
+ el('deferDrafts').onclick=()=>{
+  const next={...deferred};
+  for(const id of selected){if(filter==='skip')delete next[id];else next[id]=true;}
+  try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{el('queueNote').textContent='保存できませんでした。';return;}
+  deferred=next;picking=false;selected.clear();renderDrafts();
+ };
+ function showFeed(next){
+  if(next==='ready'){filter='ready';picking=false;selected.clear();mode='drafts';setHomeView('queue');return;}
+  feed=next;
+  controls('todayModes',{focus:'注目10件',fresh:'本日発見',release:'発売間近',reserve:'予約開始',stock:'再入荷情報',reuse:'再投稿',ready:'準備OK'},feed,showFeed);
+  const host=el('todayFeed');host.replaceChildren();
+  el('todayHomePanel').dataset.feed=feed;
+  if(feed==='reuse')return;
+  const now=Date.now(),today=domesticCandidates.today(now);
+  const pool=new Map();
+  function add(item,label,action){
+   if(!pool.has(item.url))pool.set(item.url,row(item.title,label,action));
+  }
+  if(['focus','release','reserve'].includes(feed)){
+   for(const e of scheduleRows(now)){
+    if(e.offset<0||e.offset>3||newsState.marks[e.item.url])continue;
+    if(feed!=='focus'&&(e.kind==='予約開始')!==(feed==='reserve'))continue;
+    const link=document.createElement('a');link.textContent='公式情報';link.className='small-btn';link.href=e.item.url;link.target='_blank';link.rel='noopener noreferrer';
+    add(e.item,e.day+' '+e.kind,e.fromNews?prepareNews(e.item):link);
+   }
+  }
+  if(['focus','fresh','stock'].includes(feed)){
+   for(const item of calendarNews()){
+    if(newsState.marks[item.url])continue;
+    const date=String(item.date||'').slice(0,10);
+    if(feed==='stock'?(!/再入荷|再販|販売再開/.test(item.title)||!(Date.parse(date)>=Date.parse(today)-7*dayMs&&date<=today)):date!==today)continue;
+    add(item,date+' 発表 ／ '+item.source,prepareNews(item));
+   }
+   for(const d of lovelyWatch.dailyProducts(today,feed==='stock'))add(d.item,d.label,button('投稿準備',d.open));
+   if(feed!=='stock')for(const d of amazonProductSearch.dailyProducts(today))add(d.item,'Amazon ／ 本日取得',button('投稿準備',d.open));
+  }
+  const cards=[...pool.values()];
+  host.append(...(feed==='focus'?cards.slice(0,5):cards));
+  if(feed==='focus')empty(host,'発売・予約と本日の候補を最大5件、過去の反応から最大5件');
+  else if(!cards.length)empty(host,'取得済みの情報に該当する候補がありません。各タブで更新できます。');
+ }
+ el('todayMore').addEventListener('click',()=>{if(feed==='focus')showFeed('reuse');},true);
+ document.addEventListener('sph-today',()=>showFeed(feed));
+ document.addEventListener('sph-domestic-evidence',()=>{if(!el('todayHomePanel').hidden)showFeed(feed);});
+ window.addEventListener("load",()=>showFeed(feed));
  async function newsDrafts(){
   await Promise.all([newsRestoreDrafts(),newsRestoreMarks()]);
   return [...new Set(newsState.drafts.values())].filter(entry=>entry.item?.title&&!newsState.marks[entry.item.url]).map(entry=>({
-   title:entry.item.title,source:'新作ニュース',
+   url:entry.item.url,image:entry.item.images?.[entry.selected?.[0]??0],title:entry.item.title,source:'新作ニュース',
    body:entry.text,photos:entry.selected,link:entry.affiliateLinks?.amazon||entry.affiliateLinks?.rakuten,
    savedAt:entry.savedAt,open:()=>{setHomeView('news');return newsPrepare(entry.item.url);}
   }));
  }
  async function loadDrafts(){
   const run=++draftRun,status=el('postQueueDraftStatus');
-  drafts=[];el('postQueueDraftList').replaceChildren();
+  selected.clear();picking=false;drafts=[];el('postQueueDraftList').replaceChildren();
   status.textContent='下書きを読み込み中…';
   const pending=[['新着商品',lovelyWatch.postQueueDrafts],['新作ニュース',newsDrafts],
     ['Amazon',amazonProductSearch.postQueueDrafts],['楽天',rakutenProductFlow.postQueueDrafts]];
@@ -175,7 +264,7 @@
  }
  el('postQueueDraftsTab').onclick=()=>chooseMode('drafts');
  el('postQueueDatesTab').onclick=()=>chooseMode('dates');
- el('postQueueDraftFilter').onchange=renderDrafts;
+
  el('postQueueDatesRefresh').onclick=async()=>{
   if(refreshingDates)return;
   const control=el('postQueueDatesRefresh'),status=el('postQueueDatesStatus');

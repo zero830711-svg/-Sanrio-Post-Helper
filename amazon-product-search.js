@@ -172,6 +172,11 @@ function renderProduct(item,tag,host){
  const title=document.createElement('h3');
  title.textContent=title.title=item.title;
  card.append(title);
+ if(item.maker){
+  const note=document.createElement('small');
+  note.textContent=item.maker+' ／ 取得時Amazon.co.jp販売'+(item.jan?' ／ JAN '+item.jan:'');
+  title.after(note);
+ }
 
  const saved=savedProduct(item);
  const hasDraft=!!saved&&(!saved.status||saved.status==='未投稿');
@@ -344,11 +349,15 @@ searchControls();
 async function postQueueDrafts(){
  await draftsReady;
  return rows().filter(row=>row.title&&(!row.status||row.status==='未投稿')&&amazonUrl(row.itemUrl||row.affiliateUrl)).map(row=>({
-  title:row.title,url:row.itemUrl||row.affiliateUrl,source:'Amazon検索',
+  image:row.image,title:row.title,url:row.itemUrl||row.affiliateUrl,source:'Amazon検索',
   body:row.draft||row.body,photos:row.selectedPhotos,link:lovelyWatch.queueAffiliateLink(row.affiliateUrl,'Amazon')||lovelyWatch.queueAffiliateLink(row.ownRakuten,'楽天'),
   savedAt:row.savedAt||Date.parse(row.createdAt),
   open:()=>{$('flowProvider').value='amazon';provider();setHomeView('flow');open(row);}
  }));
 }
-return {postQueueDrafts};
+function dailyProducts(today){
+ return autoItems.filter(item=>amazonUrl(item.url)&&!savedProduct(item)&&Number(item.fetchedAt)*1000>Date.now()-86400000&&domesticCandidates.today(item.fetchedAt*1000)===today)
+  .map(item=>({item,open:()=>{$('flowProvider').value='amazon';provider();setHomeView('flow');prepare(item,autoTag,false);}}));
+}
+return {dailyProducts,postQueueDrafts};
 })();

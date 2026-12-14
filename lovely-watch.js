@@ -2122,7 +2122,7 @@ yoshikitty|ヨシキティ
     return Object.values({...saved.characterCandidates,...drafts}).reverse().filter(item=>
       item?.url&&item.title&&!item.overseas&&!saved.hidden?.[item.url]&&item.origin!=='product-search'&&item.origin!=='amazon-search'
     ).map(item=>({
-      title:item.title,url:item.url,source:item.source||'新着商品',
+      image:item.images?.[item.selectedPhotos?.[0]??0]||item.thumbnail,title:item.title,url:item.url,source:item.source||'新着商品',
       body:item.postText,photos:item.selectedPhotos,
       link:queueAffiliateLink(item.ownAmazon,'Amazon')||queueAffiliateLink(item.ownRakuten,'楽天'),
       pending:!drafts[item.url],savedAt:item.draftSavedAt,open:()=>{
@@ -2131,6 +2131,21 @@ yoshikitty|ヨシキティ
       }
     }));
   }
-  return {postQueueDrafts,queueAffiliateLink,refresh,backupState,openProduct,overseasThumbnailUrl,thumbnailUrl,thumbnailHtml,groupedItems,candidateIds,visibleItems,usedIds,ownLink,prompt,productFacts,productDraft,postLength,productCharLength,savedRakuten,aiContext,aiFiles};
+  function dailyProducts(today,stock){
+    const saved=state(),list=[];
+    const products=[...characterBaseProducts(saved),...fashionItems];
+    for(const {item,status} of groupedItems(products,historyIds,saved.hidden||{},saved.identities||{})){
+      if(status==='used'||!item.title)continue;
+      const stamp=Date.parse(saved.firstSeen?.[item.url]||item.firstSeenAt)||fashionListingTime(item);
+      if(stock){
+        const record=domesticCandidates.get(item);
+        if(!record.verified||record.event!=='restock'||domesticCandidates.classify(record).kind!=='update')continue;
+      }else if(!stamp||domesticCandidates.today(stamp)!==today)continue;
+      const view=isFashionProductUrl(item.url)?'fashion':rows.some(r=>r.url===item.url)?'new':'character';
+      list.push({item,label:(stock?'再入荷・再販告知':'本日の候補')+' ／ '+(item.source||'商品'),open:()=>{setHomeView(view);return choose(item.url,false,view);}});
+    }
+    return list;
+  }
+  return {dailyProducts,postQueueDrafts,queueAffiliateLink,refresh,backupState,openProduct,overseasThumbnailUrl,thumbnailUrl,thumbnailHtml,groupedItems,candidateIds,visibleItems,usedIds,ownLink,prompt,productFacts,productDraft,postLength,productCharLength,savedRakuten,aiContext,aiFiles};
 })();
 

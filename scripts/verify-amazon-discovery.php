@@ -20,7 +20,7 @@ try{
   $p=parse_url($item['url']??'');if(($p['scheme']??'')!=='https'||($p['host']??'')!=='www.amazon.co.jp'||!preg_match('~/[A-Z0-9]{10}(?:/|$)~i',$p['path']??'')||empty($item['title'])||($item['fetchedAt']??0)<=$now-86400)throw new RuntimeException('Invalid or stale discovered product');
   if(isset($ids[$item['asin']??'']))throw new RuntimeException('Duplicate ASIN returned');$ids[$item['asin']]=true;
  }
- if(($after['queryCount']??0)!==145||($after['nextAt']??0)<=$now)throw new RuntimeException('Discovery rotation or cooldown is missing');
+ if(($after['queryCount']??0)!==193||($after['nextAt']??0)<=$now)throw new RuntimeException('Discovery rotation or cooldown is missing');
 
  if($outputPath!==''){
   $export=[];foreach($after['items']??[] as $item)$export[]=['asin'=>$item['asin'],'title'=>$item['title'],'url'=>$item['url'],'query'=>$item['query'],'fetchedAt'=>(int)$item['fetchedAt']];

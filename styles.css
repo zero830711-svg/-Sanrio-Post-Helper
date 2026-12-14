@@ -653,3 +653,27 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 .post-queue-date-group{font-size:14px;margin:14px 0 2px}
 .post-queue-schedule-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:148px}
 @media(max-width:360px){.post-queue-schedule-actions{max-width:76px}}
+
+/* Keep the account switch and all seven destinations within the phone width. */
+#accountApp .account-switch{margin-bottom:3px;gap:4px}
+#accountApp .account-switch button{min-height:32px;padding:3px 10px;font-size:12px}
+#accountApp>.home-header:not(#otaHeader) .home-heading{display:none}
+#accountApp>.home-header .home-info{margin:0}
+#accountApp .candidate-tabs{position:sticky;top:0;z-index:10;margin:0 0 5px;background:#fff7fa;padding:3px 0;grid-template-columns:repeat(7,minmax(0,1fr))}
+#accountApp .candidate-tabs>button{font-size:clamp(9px,2.75vw,13px);white-space:nowrap;letter-spacing:-.03em;min-height:44px}
+#accountApp .compact-sources{grid-column:1/-1;width:100%;margin:4px 0}
+.compact-sources summary{font-size:13px;font-weight:bold;cursor:pointer;padding:7px 0}
+.mini-controls{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
+.mini-controls button,#todayFeed .small-btn,#postQueueDraftList .small-btn{background:white;border:1px solid var(--line);border-radius:8px;font:600 11px/1.25 system-ui;color:inherit;padding:4px 6px;min-height:32px;margin:0}
+.mini-controls button[aria-pressed=true],#deferDrafts{background:#f9dce7;border-color:#ed8bad}
+#postQueueDraftList article{display:flex;gap:6px;padding:5px 0}
+#postQueueDraftList article>div{min-width:0;flex:1}
+#postQueueDraftList img{object-fit:contain;border-radius:6px}
+#postQueueDraftList input{width:24px;height:24px;accent-color:#934a64}
+#postQueueDraftList a{display:inline-block;padding:4px 9px 4px 0;font-size:11px;color:#874060}
+#postQueueDraftList h3,#todayFeed h3,#todayList .today-summary h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
+#postQueueDraftList p,#todayFeed p{font-size:11px;margin:1px 0}
+#queueNote:empty{display:none}
+#todayHomePanel:is([data-feed=fresh],[data-feed=stock],[data-feed=release],[data-feed=reserve]) :is(#todayList,#todayMore,#todayMoreStatus,.today-selection-help),
+#todayHomePanel[data-feed=focus] :is(#todayList article:nth-child(n+6),#todayMoreStatus,#domesticReusePanel){display:none}
+#amazonSearchArea .flow-source-card.has-image>small{grid-column:2;font-size:11px;overflow-wrap:anywhere}
