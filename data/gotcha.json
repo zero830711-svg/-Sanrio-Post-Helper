@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T14:00:47+00:00",
+    "fetchedAt": "2026-12-14T06:52:41+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -201,32 +201,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RX9895/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ サングラス T",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/895/rx9895-01_1.jpg",
-            "price": "5,990円",
-            "preorder": false,
-            "stock": {
-                "variant-98357566": false,
-                "variant-98357569": true,
-                "variant-98357572": true,
-                "variant-98357575": true,
-                "variant-98357567": true,
-                "variant-98357570": true,
-                "variant-98357573": true,
-                "variant-98357576": false,
-                "variant-98357568": true,
-                "variant-98357571": true,
-                "variant-98357574": true,
-                "variant-98357577": true
-            },
-            "prices": {
-                "sku-01": 5990,
-                "sku-05": 5990,
-                "sku-09": 5990
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RX9901/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ 折りたたみミラー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/901/rx9901-01_1.jpg",
@@ -307,16 +281,42 @@
             "stock": {
                 "variant-98358046": true,
                 "variant-98358048": true,
-                "variant-98358050": true,
                 "variant-98358052": true,
+                "variant-98358050": true,
                 "variant-98358047": true,
                 "variant-98358049": true,
-                "variant-98358051": true,
-                "variant-98358053": false
+                "variant-98358053": false,
+                "variant-98358051": true
             },
             "prices": {
                 "sku-01": 5990,
                 "sku-05": 5990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RX9895/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ サングラス T",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/895/rx9895-01_1.jpg",
+            "price": "5,990円",
+            "preorder": false,
+            "stock": {
+                "variant-98357566": false,
+                "variant-98357569": true,
+                "variant-98357572": true,
+                "variant-98357575": true,
+                "variant-98357567": true,
+                "variant-98357570": true,
+                "variant-98357573": true,
+                "variant-98357576": false,
+                "variant-98357568": true,
+                "variant-98357571": true,
+                "variant-98357574": true,
+                "variant-98357577": true
+            },
+            "prices": {
+                "sku-01": 5990,
+                "sku-05": 5990,
+                "sku-09": 5990
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T13:57:01+00:00",
+    "fetchedAt": "2026-12-14T06:49:03+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -33,21 +33,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QB5613/",
-            "title": "【HELLO KITTY】レタリング刺繍オーバーシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/qb5613-02_1.jpg",
-            "price": "6,050円",
-            "preorder": false,
-            "stock": {
-                "variant-96796658": false,
-                "variant-96796661": false
-            },
-            "prices": {
-                "sku-02": 6050,
-                "sku-01": 6050
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SB4524/",
             "title": "【HELLO KITTY】刺繍スウェットスカート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/524/sb4524-02_1.jpg",
@@ -60,6 +45,21 @@
             "prices": {
                 "sku-02": 6237,
                 "sku-01": 6237
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QB5613/",
+            "title": "【HELLO KITTY】レタリング刺繍オーバーシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/qb5613-02_1.jpg",
+            "price": "6,050円",
+            "preorder": false,
+            "stock": {
+                "variant-96796658": false,
+                "variant-96796661": false
+            },
+            "prices": {
+                "sku-02": 6050,
+                "sku-01": 6050
             }
         }
     ]

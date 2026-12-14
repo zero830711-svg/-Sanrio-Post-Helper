@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T13:47:55+00:00",
+    "fetchedAt": "2026-12-14T06:40:41+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -73,21 +73,6 @@
             "prices": {
                 "sku-02": 3949,
                 "sku-01": 3949
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG9154/",
-            "title": "【HELLO KITTY*VIS】ハートカットバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/154/rg9154-02_1.jpg",
-            "price": "7,909円",
-            "preorder": false,
-            "stock": {
-                "variant-97630584": false,
-                "variant-97630585": false
-            },
-            "prices": {
-                "sku-02": 7909,
-                "sku-01": 7909
             }
         }
     ]

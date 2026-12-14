@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T13:55:57+00:00",
+    "fetchedAt": "2026-12-14T06:47:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -91,21 +91,6 @@
             "prices": {
                 "sku-01": 2750,
                 "sku-02": 2750
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RM4961/",
-            "title": "サクラサンリオ コットンツイルキャップ2 / サンリオ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/961/rm4961-01_1.jpg",
-            "price": "3,850円",
-            "preorder": false,
-            "stock": {
-                "variant-97952101": false,
-                "variant-97952102": false
-            },
-            "prices": {
-                "sku-01": 3850,
-                "sku-02": 3850
             }
         }
     ]

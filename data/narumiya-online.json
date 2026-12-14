@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T13:40:20+00:00",
+    "fetchedAt": "2026-12-14T06:33:26+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -297,7 +297,7 @@
                 "variant-98727106": true,
                 "variant-98727123": false,
                 "variant-98727119": false,
-                "variant-98727115": true,
+                "variant-98727115": false,
                 "variant-98727111": true,
                 "variant-98727107": true,
                 "variant-98727103": true,
@@ -391,7 +391,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/QB7609/",
             "title": "【サンリオキャラクターズ】【毛玉バイバイ裏毛】変身パーカ&フレアスカートセット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/qb7609-01_1.jpg",
-            "price": "1,628円",
+            "price": "2,035円",
             "preorder": false,
             "stock": {
                 "variant-96329184": false,
@@ -416,10 +416,10 @@
                 "variant-96329164": false
             },
             "prices": {
-                "sku-01": 1628,
-                "sku-16": 1628,
-                "sku-11": 1628,
-                "sku-06": 1628
+                "sku-01": 2035,
+                "sku-16": 2035,
+                "sku-11": 2035,
+                "sku-06": 2035
             }
         },
         {

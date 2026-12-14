@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T13:41:13+00:00",
+    "fetchedAt": "2026-12-14T06:34:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -16,6 +16,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF0433/",
+            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 1010HJ42 LeSportsac",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/433/tf0433-01_1.jpg",
+            "price": "20,900円",
+            "preorder": false,
+            "stock": {
+                "variant-99896349": true
+            },
+            "prices": {
+                "sku-01": 20900
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TB5695/",
             "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック カラビナ チャーム 265010 LeSportsac",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/695/tb5695-01_1.jpg",
@@ -29,16 +42,16 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF0433/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 1010HJ42 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/433/tf0433-01_1.jpg",
-            "price": "20,900円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TF0456/",
+            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ポーチ 4298HJ42 LeSportsac",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/456/tf0456-01_1.jpg",
+            "price": "7,480円",
             "preorder": false,
             "stock": {
-                "variant-99896349": true
+                "variant-99896410": false
             },
             "prices": {
-                "sku-01": 20900
+                "sku-01": 7480
             }
         },
         {
@@ -65,19 +78,6 @@
             },
             "prices": {
                 "sku-01": 28600
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF0456/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ポーチ 4298HJ42 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/456/tf0456-01_1.jpg",
-            "price": "7,480円",
-            "preorder": false,
-            "stock": {
-                "variant-99896410": false
-            },
-            "prices": {
-                "sku-01": 7480
             }
         },
         {

@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-13T13:49:42+00:00",
+    "fetchedAt": "2026-12-14T06:42:15+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1340/",
-            "title": "<HELLO KITTY*ATTISESSION>チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tn1340-01_1.jpg",
-            "price": "2,376円",
-            "preorder": false,
-            "stock": {
-                "variant-100052948": true
-            },
-            "prices": {
-                "sku-01": 2376
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TA1545/",
             "title": "<HELLO KITTY * UNITED ARROWS>トートバッグ",
@@ -30,6 +17,19 @@
                 "sku-01": 4400,
                 "sku-02": 4400,
                 "sku-03": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1340/",
+            "title": "<HELLO KITTY*ATTISESSION>チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tn1340-01_1.jpg",
+            "price": "2,376円",
+            "preorder": false,
+            "stock": {
+                "variant-100052948": true
+            },
+            "prices": {
+                "sku-01": 2376
             }
         },
         {
@@ -78,21 +78,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC9117/",
-            "title": "<HELLO KITTY*ATTISESSION>ボクサー ショーツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/117/tc9117-02_1.jpg",
-            "price": "4,455円",
-            "preorder": false,
-            "stock": {
-                "variant-99661626": true,
-                "variant-99661627": true
-            },
-            "prices": {
-                "sku-02": 4455,
-                "sku-01": 4455
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA3361/",
             "title": "【別注】<URBAMENT>SANRIO スウェット / トレーナー / キッズ  100cm-130cm",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/361/ta3361-09_1.jpg",
@@ -116,6 +101,21 @@
                 "sku-09": 1155,
                 "sku-01": 1155,
                 "sku-05": 1155
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC9117/",
+            "title": "<HELLO KITTY*ATTISESSION>ボクサー ショーツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/117/tc9117-02_1.jpg",
+            "price": "4,455円",
+            "preorder": false,
+            "stock": {
+                "variant-99661626": true,
+                "variant-99661627": true
+            },
+            "prices": {
+                "sku-02": 4455,
+                "sku-01": 4455
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T13:41:01+00:00",
+    "fetchedAt": "2026-12-14T06:34:14+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -77,29 +77,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0613/",
-            "title": "【サンリオキャラクターズ】ビーズキーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/rw0613-05_1.jpg",
-            "price": "2,490円",
-            "preorder": false,
-            "stock": {
-                "variant-98314993": false,
-                "variant-98314996": false,
-                "variant-98314997": false,
-                "variant-98315002": false,
-                "variant-98315003": false,
-                "variant-98315007": false
-            },
-            "prices": {
-                "sku-05": 2490,
-                "sku-06": 2490,
-                "sku-04": 2490,
-                "sku-03": 2490,
-                "sku-02": 2490,
-                "sku-01": 2490
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RV8527/",
             "title": "【サンリオキャラクターズ】ヌイキーホルダー8",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/527/rv8527-01_1.jpg",
@@ -148,6 +125,37 @@
                 "sku-18": 2490,
                 "sku-19": 2490,
                 "sku-20": 2490
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NQ3392/",
+            "title": "【HELLO KITTY】トイキーホルダー3",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/392/nq3392-06_1.jpg",
+            "price": "1,742円",
+            "preorder": false,
+            "stock": {
+                "variant-94648131": false,
+                "variant-94648132": false,
+                "variant-94648133": false,
+                "variant-94648134": true,
+                "variant-94648135": false,
+                "variant-94648136": false,
+                "variant-94648137": false,
+                "variant-94648138": false,
+                "variant-94648139": false,
+                "variant-94648140": false
+            },
+            "prices": {
+                "sku-06": 1742,
+                "sku-10": 1742,
+                "sku-09": 1742,
+                "sku-08": 1742,
+                "sku-07": 1742,
+                "sku-05": 1742,
+                "sku-04": 1742,
+                "sku-03": 1742,
+                "sku-02": 1742,
+                "sku-01": 1742
             }
         },
         {
@@ -201,37 +209,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/NQ3392/",
-            "title": "【HELLO KITTY】トイキーホルダー3",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/392/nq3392-06_1.jpg",
-            "price": "1,742円",
-            "preorder": false,
-            "stock": {
-                "variant-94648131": false,
-                "variant-94648132": false,
-                "variant-94648133": false,
-                "variant-94648134": true,
-                "variant-94648135": false,
-                "variant-94648136": false,
-                "variant-94648137": false,
-                "variant-94648138": false,
-                "variant-94648139": false,
-                "variant-94648140": false
-            },
-            "prices": {
-                "sku-06": 1742,
-                "sku-10": 1742,
-                "sku-09": 1742,
-                "sku-08": 1742,
-                "sku-07": 1742,
-                "sku-05": 1742,
-                "sku-04": 1742,
-                "sku-03": 1742,
-                "sku-02": 1742,
-                "sku-01": 1742
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RG6701/",
             "title": "【HELLO KITTY】付箋SET",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/701/rg6701-02_1.jpg",
@@ -249,20 +226,26 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0623/",
-            "title": "【サンリオキャラクターズ】ビーズポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/623/rw0623-01_1.jpg",
-            "price": "2,200円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RW0613/",
+            "title": "【サンリオキャラクターズ】ビーズキーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/rw0613-05_1.jpg",
+            "price": "2,490円",
             "preorder": false,
             "stock": {
-                "variant-98314995": false,
-                "variant-98314999": false,
-                "variant-98315004": false
+                "variant-98314993": false,
+                "variant-98314996": false,
+                "variant-98314997": false,
+                "variant-98315002": false,
+                "variant-98315003": false,
+                "variant-98315007": false
             },
             "prices": {
-                "sku-01": 2200,
-                "sku-03": 2200,
-                "sku-02": 2200
+                "sku-05": 2490,
+                "sku-06": 2490,
+                "sku-04": 2490,
+                "sku-03": 2490,
+                "sku-02": 2490,
+                "sku-01": 2490
             }
         },
         {
@@ -278,6 +261,23 @@
             "prices": {
                 "sku-02": 946,
                 "sku-01": 946
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RW0623/",
+            "title": "【サンリオキャラクターズ】ビーズポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/623/rw0623-01_1.jpg",
+            "price": "2,200円",
+            "preorder": false,
+            "stock": {
+                "variant-98314995": false,
+                "variant-98314999": false,
+                "variant-98315004": false
+            },
+            "prices": {
+                "sku-01": 2200,
+                "sku-03": 2200,
+                "sku-02": 2200
             }
         }
     ]

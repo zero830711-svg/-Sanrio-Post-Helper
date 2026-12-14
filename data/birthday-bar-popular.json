@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-13T13:43:29+00:00",
+    "fetchedAt": "2026-12-14T06:36:34+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM8907/",
-            "title": "FLAPPO ハローキティ ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/907/sm8907-01_1.jpg",
-            "price": "1,540円",
-            "preorder": true,
-            "stock": {
-                "variant-98945418": true,
-                "variant-98945417": true
-            },
-            "prices": {
-                "sku-01": 1540,
-                "sku-02": 1540
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SM8905/",
             "title": "3D CHARM POUCH ハローキティ チャームポーチ",
@@ -32,6 +17,21 @@
                 "sku-03": 1870,
                 "sku-01": 1870,
                 "sku-02": 1870
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM8907/",
+            "title": "FLAPPO ハローキティ ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/907/sm8907-01_1.jpg",
+            "price": "1,540円",
+            "preorder": false,
+            "stock": {
+                "variant-98945418": true,
+                "variant-98945417": true
+            },
+            "prices": {
+                "sku-01": 1540,
+                "sku-02": 1540
             }
         },
         {
@@ -67,21 +67,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC7934/",
-            "title": "POCHI ハローキティ  がまぐちポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/934/tc7934-01_1.jpg",
-            "price": "1,870円",
-            "preorder": false,
-            "stock": {
-                "variant-99655182": true,
-                "variant-99655183": true
-            },
-            "prices": {
-                "sku-01": 1870,
-                "sku-02": 1870
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC7931/",
             "title": "mimi POCHI-Bit ハローキティ ミニポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/931/tc7931-04_1.jpg",
@@ -98,6 +83,21 @@
                 "sku-01": 1870,
                 "sku-02": 1870,
                 "sku-03": 1870
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC7934/",
+            "title": "POCHI ハローキティ  がまぐちポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/934/tc7934-01_1.jpg",
+            "price": "1,870円",
+            "preorder": false,
+            "stock": {
+                "variant-99655182": true,
+                "variant-99655183": true
+            },
+            "prices": {
+                "sku-01": 1870,
+                "sku-02": 1870
             }
         }
     ]

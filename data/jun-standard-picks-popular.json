@@ -1,7 +1,26 @@
 {
-    "fetchedAt": "2026-12-13T13:51:15+00:00",
+    "fetchedAt": "2026-12-14T06:43:35+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TE2849/",
+            "title": "【HELLO KITTY/BLACK DESIGN SERIES別注】SWEAT CREW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/te2849-04_1.jpg",
+            "price": "14,300円",
+            "preorder": false,
+            "stock": {
+                "variant-100095581": true,
+                "variant-100095583": false,
+                "variant-100095585": false,
+                "variant-100095582": true,
+                "variant-100095584": false,
+                "variant-100095586": false
+            },
+            "prices": {
+                "sku-04": 14300,
+                "sku-01": 14300
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SN4247/",
             "title": "【HELLO KITTY/BLACK DESIGN SERIES別注】バックデザインTシャツ",
@@ -19,25 +38,6 @@
             "prices": {
                 "sku-01": 8800,
                 "sku-04": 8800
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TE2849/",
-            "title": "【HELLO KITTY/BLACK DESIGN SERIES別注】SWEAT CREW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/te2849-04_1.jpg",
-            "price": "14,300円",
-            "preorder": false,
-            "stock": {
-                "variant-100095581": true,
-                "variant-100095583": true,
-                "variant-100095585": false,
-                "variant-100095582": true,
-                "variant-100095584": false,
-                "variant-100095586": false
-            },
-            "prices": {
-                "sku-04": 14300,
-                "sku-01": 14300
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T13:40:26+00:00",
+    "fetchedAt": "2026-12-14T06:33:32+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -94,7 +94,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/QB7609/",
             "title": "【サンリオキャラクターズ】【毛玉バイバイ裏毛】変身パーカ&フレアスカートセット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/qb7609-01_1.jpg",
-            "price": "1,628円",
+            "price": "2,035円",
             "preorder": false,
             "stock": {
                 "variant-96329184": false,
@@ -119,10 +119,10 @@
                 "variant-96329164": false
             },
             "prices": {
-                "sku-01": 1628,
-                "sku-16": 1628,
-                "sku-11": 1628,
-                "sku-06": 1628
+                "sku-01": 2035,
+                "sku-16": 2035,
+                "sku-11": 2035,
+                "sku-06": 2035
             }
         },
         {
@@ -178,6 +178,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX2983/",
+            "title": "【サンリオキャラクターズ】レッグカバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/983/sx2983-01_1.jpg",
+            "price": "1,584円",
+            "preorder": false,
+            "stock": {
+                "variant-99392662": true,
+                "variant-99392663": true,
+                "variant-99392664": true
+            },
+            "prices": {
+                "sku-01": 1584,
+                "sku-03": 1584,
+                "sku-02": 1584
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RV9546/",
             "title": "【サンリオキャラクターズ】【接触冷感】【どちらが前でもOK】ひんやりとろけるパジャマ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/546/rv9546-01_1.jpg",
@@ -228,20 +245,42 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX2983/",
-            "title": "【サンリオキャラクターズ】レッグカバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/983/sx2983-01_1.jpg",
-            "price": "1,584円",
+            "url": "https://brandavenue.rakuten.co.jp/item/NY4767/",
+            "title": "【サンリオキャラクターズ】肩あきグラフィックTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/767/ny4767-07_1.jpg",
+            "price": "1,188円",
             "preorder": false,
             "stock": {
-                "variant-99392662": true,
-                "variant-99392663": true,
-                "variant-99392664": true
+                "variant-95940499": false,
+                "variant-95940491": false,
+                "variant-95940482": false,
+                "variant-95940476": false,
+                "variant-95940472": false,
+                "variant-95940468": false,
+                "variant-95940495": false,
+                "variant-95940487": false,
+                "variant-95940479": false,
+                "variant-95940474": false,
+                "variant-95940470": false,
+                "variant-95940466": false,
+                "variant-95940497": false,
+                "variant-95940489": false,
+                "variant-95940480": false,
+                "variant-95940475": false,
+                "variant-95940471": false,
+                "variant-95940467": false,
+                "variant-95940501": false,
+                "variant-95940493": false,
+                "variant-95940485": false,
+                "variant-95940477": false,
+                "variant-95940473": false,
+                "variant-95940469": false
             },
             "prices": {
-                "sku-01": 1584,
-                "sku-03": 1584,
-                "sku-02": 1584
+                "sku-07": 1188,
+                "sku-19": 1188,
+                "sku-13": 1188,
+                "sku-01": 1188
             }
         },
         {
@@ -259,7 +298,7 @@
                 "variant-98727106": true,
                 "variant-98727123": false,
                 "variant-98727119": false,
-                "variant-98727115": true,
+                "variant-98727115": false,
                 "variant-98727111": true,
                 "variant-98727107": true,
                 "variant-98727103": true,
@@ -349,45 +388,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/NY4767/",
-            "title": "【サンリオキャラクターズ】肩あきグラフィックTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/767/ny4767-07_1.jpg",
-            "price": "1,188円",
-            "preorder": false,
-            "stock": {
-                "variant-95940499": false,
-                "variant-95940491": false,
-                "variant-95940482": false,
-                "variant-95940476": false,
-                "variant-95940472": false,
-                "variant-95940468": false,
-                "variant-95940495": false,
-                "variant-95940487": false,
-                "variant-95940479": false,
-                "variant-95940474": false,
-                "variant-95940470": false,
-                "variant-95940466": false,
-                "variant-95940497": false,
-                "variant-95940489": false,
-                "variant-95940480": false,
-                "variant-95940475": false,
-                "variant-95940471": false,
-                "variant-95940467": false,
-                "variant-95940501": false,
-                "variant-95940493": false,
-                "variant-95940485": false,
-                "variant-95940477": false,
-                "variant-95940473": false,
-                "variant-95940469": false
-            },
-            "prices": {
-                "sku-07": 1188,
-                "sku-19": 1188,
-                "sku-13": 1188,
-                "sku-01": 1188
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TB9916/",
             "title": "【サンリオ】ウォーターシールmini",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/916/tb9916-04_1.jpg",
@@ -449,6 +449,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SN4939/",
+            "title": "LOVEBOAT×KITTYミラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/939/sn4939-01_1.jpg",
+            "price": "2,552円",
+            "preorder": false,
+            "stock": {
+                "variant-99040082": false,
+                "variant-99040083": false
+            },
+            "prices": {
+                "sku-01": 2552,
+                "sku-02": 2552
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TP7233/",
             "title": "【wiggle wiggle|サンリオ】ともだちマフラー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/233/tp7233-03_1.jpg",
@@ -463,21 +478,6 @@
                 "sku-03": 2970,
                 "sku-02": 2970,
                 "sku-01": 2970
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SN4939/",
-            "title": "LOVEBOAT×KITTYミラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/939/sn4939-01_1.jpg",
-            "price": "2,552円",
-            "preorder": false,
-            "stock": {
-                "variant-99040082": false,
-                "variant-99040083": false
-            },
-            "prices": {
-                "sku-01": 2552,
-                "sku-02": 2552
             }
         }
     ]

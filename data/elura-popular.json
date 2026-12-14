@@ -1,7 +1,24 @@
 {
-    "fetchedAt": "2026-12-13T13:42:55+00:00",
+    "fetchedAt": "2026-12-14T06:36:01+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN5377/",
+            "title": "【HELLO KITTY】バッグインバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/377/tn5377-01_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-100121665": true,
+                "variant-100121666": true,
+                "variant-100121667": true
+            },
+            "prices": {
+                "sku-01": 4400,
+                "sku-02": 4400,
+                "sku-03": 4400
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SS1308/",
             "title": "【HELLO KITTY】シースルーマルチケース/1043843",
@@ -19,23 +36,6 @@
                 "sku-01": 1980,
                 "sku-02": 1980,
                 "sku-03": 1980
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN5377/",
-            "title": "【HELLO KITTY】バッグインバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/377/tn5377-01_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-100121665": true,
-                "variant-100121666": true,
-                "variant-100121667": true
-            },
-            "prices": {
-                "sku-01": 4400,
-                "sku-02": 4400,
-                "sku-03": 4400
             }
         },
         {
@@ -143,6 +143,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN5376/",
+            "title": "【HELLO KITTY】ファーポーチ/1121359",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/376/tn5376-02_1.jpg",
+            "price": "3,850円",
+            "preorder": false,
+            "stock": {
+                "variant-100120962": true,
+                "variant-100120963": true,
+                "variant-100120964": true
+            },
+            "prices": {
+                "sku-02": 3850,
+                "sku-01": 3850,
+                "sku-03": 3850
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SR7999/",
             "title": "【HELLO KITTY】トートバック/658151",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/999/sr7999-01_1.jpg",
@@ -200,23 +217,6 @@
             "prices": {
                 "sku-01": 3850,
                 "sku-02": 3850
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN5376/",
-            "title": "【HELLO KITTY】ファーポーチ/1121359",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/376/tn5376-02_1.jpg",
-            "price": "3,850円",
-            "preorder": false,
-            "stock": {
-                "variant-100120962": true,
-                "variant-100120963": true,
-                "variant-100120964": true
-            },
-            "prices": {
-                "sku-02": 3850,
-                "sku-01": 3850,
-                "sku-03": 3850
             }
         },
         {

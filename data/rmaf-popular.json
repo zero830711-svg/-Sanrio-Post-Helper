@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T13:54:37+00:00",
+    "fetchedAt": "2026-12-14T06:46:40+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,23 +20,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK2019/",
-            "title": "【サンリオキャラクターズ】ウサハナ シュシュ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/019/sk2019-03_1.jpg",
-            "price": "1,672円",
-            "preorder": false,
-            "stock": {
-                "variant-98867404": true,
-                "variant-98867405": true,
-                "variant-98867406": false
-            },
-            "prices": {
-                "sku-03": 1672,
-                "sku-02": 1672,
-                "sku-01": 1672
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SK2018/",
             "title": "【サンリオキャラクターズ】ウサハナ ダイカットポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/018/sk2018-03_1.jpg",
@@ -51,6 +34,23 @@
                 "sku-03": 2376,
                 "sku-02": 2376,
                 "sku-01": 2376
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK2019/",
+            "title": "【サンリオキャラクターズ】ウサハナ シュシュ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/019/sk2019-03_1.jpg",
+            "price": "1,672円",
+            "preorder": false,
+            "stock": {
+                "variant-98867404": true,
+                "variant-98867405": true,
+                "variant-98867406": false
+            },
+            "prices": {
+                "sku-03": 1672,
+                "sku-02": 1672,
+                "sku-01": 1672
             }
         },
         {

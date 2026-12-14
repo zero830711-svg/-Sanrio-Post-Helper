@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T13:47:20+00:00",
+    "fetchedAt": "2026-12-14T06:40:07+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -78,30 +78,13 @@
             "preorder": false,
             "stock": {
                 "variant-99872483": true,
-                "variant-99872484": true,
+                "variant-99872484": false,
                 "variant-99872485": true
             },
             "prices": {
                 "sku-01": 9900,
                 "sku-02": 9900,
                 "sku-03": 9900
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ2703/",
-            "title": "WILLSELECTION*HELLO KITTY 刺繍ニットカーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/703/sj2703-01_1.jpg",
-            "price": "12,980円",
-            "preorder": false,
-            "stock": {
-                "variant-98802573": false,
-                "variant-98802574": false,
-                "variant-98802575": false
-            },
-            "prices": {
-                "sku-01": 12980,
-                "sku-02": 12980,
-                "sku-03": 12980
             }
         },
         {
@@ -119,6 +102,23 @@
                 "sku-01": 15950,
                 "sku-02": 15950,
                 "sku-03": 15950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ2703/",
+            "title": "WILLSELECTION*HELLO KITTY 刺繍ニットカーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/703/sj2703-01_1.jpg",
+            "price": "12,980円",
+            "preorder": false,
+            "stock": {
+                "variant-98802573": false,
+                "variant-98802574": false,
+                "variant-98802575": false
+            },
+            "prices": {
+                "sku-01": 12980,
+                "sku-02": 12980,
+                "sku-03": 12980
             }
         }
     ]

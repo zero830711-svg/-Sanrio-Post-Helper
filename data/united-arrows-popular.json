@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-13T13:41:47+00:00",
+    "fetchedAt": "2026-12-14T06:35:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -89,6 +89,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6555/",
+            "title": "<HELLO KITTY * UNITED ARROWS>ショート ソックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/555/ta6555-01_1.jpg",
+            "price": "3,850円",
+            "preorder": false,
+            "stock": {
+                "variant-99585694": true
+            },
+            "prices": {
+                "sku-01": 3850
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SZ2044/",
             "title": "<HELLO KITTY * UNITED ARROWS>エンブロイダリー シャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/044/sz2044-01_1.jpg",
@@ -101,19 +114,6 @@
             "prices": {
                 "sku-01": 29920,
                 "sku-02": 29920
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6555/",
-            "title": "<HELLO KITTY * UNITED ARROWS>ショート ソックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/555/ta6555-01_1.jpg",
-            "price": "3,850円",
-            "preorder": false,
-            "stock": {
-                "variant-99585694": true
-            },
-            "prices": {
-                "sku-01": 3850
             }
         },
         {
@@ -158,19 +158,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA8795/",
-            "title": "<HELLO KITTY * UNITED ARROWS>スタイルアップ マスコット ジャケット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/795/ta8795-01_1.jpg",
-            "price": "3,300円",
-            "preorder": false,
-            "stock": {
-                "variant-99634638": false
-            },
-            "prices": {
-                "sku-01": 3300
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA8797/",
             "title": "<HELLO KITTY * UNITED ARROWS>スタイルアップ マスコット ベスト",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/797/ta8797-01_1.jpg",
@@ -197,16 +184,16 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6584/",
-            "title": "<HELLO KITTY * UNITED ARROWS>晴雨兼用 折り畳み傘",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/584/ta6584-01_1.jpg",
-            "price": "11,000円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TA8795/",
+            "title": "<HELLO KITTY * UNITED ARROWS>スタイルアップ マスコット ジャケット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/795/ta8795-01_1.jpg",
+            "price": "3,300円",
             "preorder": false,
             "stock": {
-                "variant-99585686": true
+                "variant-99634638": false
             },
             "prices": {
-                "sku-01": 11000
+                "sku-01": 3300
             }
         },
         {
@@ -220,6 +207,19 @@
             },
             "prices": {
                 "sku-01": 7700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6584/",
+            "title": "<HELLO KITTY * UNITED ARROWS>晴雨兼用 折り畳み傘",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/584/ta6584-01_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99585686": true
+            },
+            "prices": {
+                "sku-01": 11000
             }
         }
     ]
