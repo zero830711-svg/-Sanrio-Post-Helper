@@ -18,6 +18,12 @@ jobs:
       SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
     steps:
       - uses: actions/checkout@v6
+      - name: Install ImageMagick for original-photo verification
+        run: |
+          if ! command -v magick >/dev/null && ! command -v compare >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
       - name: Publish queued editorial articles through WordPress REST API
         run: |
           set -euo pipefail
