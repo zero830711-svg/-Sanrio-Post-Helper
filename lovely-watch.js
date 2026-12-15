@@ -1989,7 +1989,7 @@ yoshikitty|ヨシキティ
   const sourceSelect=el('lovelySourceFilter');
   const sourceButtons=el('lovelySourceButtons');
   function syncSourceButtons(){if(sourceButtons)for(const button of sourceButtons.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.source===sourceSelect.value));}
-  if(sourceButtons&&sourceSelect){for(const option of sourceSelect.options){if(option.hasAttribute('data-dropdown-only'))continue;const button=document.createElement('button');button.type='button';button.className='small-btn';button.dataset.source=option.value;button.textContent=option.textContent;sourceButtons.append(button);}sourceButtons.addEventListener('click',event=>{const button=event.target.closest('[data-source]');if(!button)return;sourceSelect.value=button.dataset.source;sourceSelect.dispatchEvent(new Event('change'));});}
+  if(sourceButtons&&sourceSelect){for(const option of sourceSelect.options){const button=document.createElement('button');button.type='button';button.className='small-btn';button.dataset.source=option.value;button.textContent=option.textContent;sourceButtons.append(button);}sourceButtons.addEventListener('click',event=>{const button=event.target.closest('[data-source]');if(!button)return;sourceSelect.value=button.dataset.source;sourceSelect.dispatchEvent(new Event('change'));});}
   const savedSource=state().sourceFilter;
   sourceMode=['all',...discoverySources,'news'].includes(savedSource)?savedSource:'all';
   if(sourceSelect)sourceSelect.value=sourceMode;syncSourceButtons();

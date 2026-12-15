@@ -83,7 +83,7 @@ test('楽天市場の商品画面をアプリで開くリンクを投稿準備�
  await expect(page.locator('#lovelyRakutenAffiliateOpen')).toContainText(/楽天アフィリエイトを(?:Chromeで)?開く/);
 });
 
-test('丸眞・エンスカイ・カミオジャパンは選択欄だけに追加し、初回取得や出荷日を発売日にしない',async({page})=>{
+test('丸眞・エンスカイ・カミオジャパンはボタンから選べて、初回取得や出荷日を発売日にしない',async({page})=>{
  const makers={
   marushin:{source:'丸眞',url:'https://sunheart-shop.com/c/gr1/sanrio/jewelpet/3725023200',thumbnail:'https://marushinbtoc.itembox.cloud/product/253/000000025381/000000025381-01.jpg?size=m&w=Mzg1&t=20261125102802'},
   ensky:{source:'エンスカイ',url:'https://www.enskyshop.com/products/detail/32959',thumbnail:'https://www.enskyshop.com/html/upload/save_image/1007150254_6ac5e08e40f20.jpg',schedule:'初回出荷予定：2027年1月14日'},
@@ -93,11 +93,14 @@ test('丸眞・エンスカイ・カミオジャパンは選択欄だけに追�
  await page.route(/\.(?:jpg|webp)(?:\?|$)/,route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'}));
  const requests=await setup(page,{extra:makers});
  const filter=page.locator('#lovelySourceFilter');
- await expect(filter).toBeVisible();
+ await expect(filter).toBeHidden();
  for(const [key,row] of Object.entries(makers)){
   expect(requests.some(x=>x.source===key)).toBeTruthy();
-  await expect(page.locator('#lovelySourceButtons [data-source="'+key+'"]')).toHaveCount(0);
-  await filter.selectOption(key);
+  const button=page.locator('#lovelySourceButtons [data-source="'+key+'"]');
+  await expect(button).toBeVisible();
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed','true');
+  await expect(filter).toHaveValue(key);
   await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveAttribute('data-lovely-select',row.url);
   await expect(page.locator('#lovelyList .lovely-thumb img')).toHaveAttribute('src',row.thumbnail);
   const evidence=await page.evaluate(row=>domesticCandidates.extract(row),row);
