@@ -494,6 +494,14 @@ def revise_published_article(batch, wp):
     # Post 264's former book CTA resolves to the unrelated TOP TOY hot spring figure.
     if post_id == 264 and current['slug'] == 'pompompurin-team-purin-sealbook':
         retained_links.discard('https://link.amazon/B0e0UBUS5')
+    affiliate_removals = set(article.get('affiliate_link_removals', []))
+    marketplace_hosts = {'www.amazon.co.jp', 'hb.afl.rakuten.co.jp'}
+    if any(link not in original.links or link in replacement.links
+           or parse.urlsplit(link).scheme != 'https'
+           or parse.urlsplit(link).netloc not in marketplace_hosts
+           for link in affiliate_removals):
+        raise RuntimeError('Invalid affiliate link removal.')
+    retained_links.difference_update(affiliate_removals)
     expected_images = original.images | {src for src, _ in gallery}
     if expected_images != replacement.images or not retained_links.issubset(replacement.links):
         raise RuntimeError('The revision would remove an existing image or link.')
