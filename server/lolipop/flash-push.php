@@ -16,7 +16,7 @@ function pair(){
 function validEndpoint($url){
  return preg_match('~^https://(?:web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com)/[a-zA-Z0-9_:/%.=-]{10,2000}$~D',$url);
 }
-function pushMessage($sub,$title,$private,$public){
+function pushMessage($sub,$title,$private,$public,int $ttl=1800){
  $url=$sub['endpoint'];
  if(!validEndpoint($url))return 400;
  $jwt=enc('{"typ":"JWT","alg":"ES256"}').'.'.enc(json_encode(['aud'=>'https://'.parse_url($url,PHP_URL_HOST),'exp'=>time()+3600,'sub'=>'https://zero830711-svg.github.io/-Sanrio-Post-Helper/']));
@@ -36,8 +36,15 @@ function pushMessage($sub,$title,$private,$public){
  $body=$salt.pack('N',4096).chr(65).$pub.$cipher.$tag;
  $ch=curl_init($url);
  curl_setopt_array($ch,[CURLOPT_POSTFIELDS=>$body,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>6,CURLOPT_HTTPHEADER=>[
- 'Content-Type: application/octet-stream','Content-Encoding: aes128gcm','TTL: 1800','Urgency: high','Authorization: vapid t='.$jwt.'.'.enc($raw).', k='.$public]]);
+ 'Content-Type: application/octet-stream','Content-Encoding: aes128gcm','TTL: '.$ttl,'Urgency: high','Authorization: vapid t='.$jwt.'.'.enc($raw).', k='.$public]]);
  curl_exec($ch);return curl_getinfo($ch,CURLINFO_HTTP_CODE);
+}
+function flashPushRows(array $rows,int $stamp,int $now):array{
+ // A row without an explicit deadline is a backlog discovery or a legacy snapshot row.
+ return array_values(array_filter($rows,static function($row)use($stamp,$now){
+  $at=$row['at']??null;$until=$row['pushUntil']??null;
+  return is_int($at)&&is_int($until)&&$at>max($stamp,$now-3600000)&&$at<=$now+60000&&$until>$now&&$until>$at&&$until<=$at+3600000;
+ }));
 }
 if(defined('FLASH_TEST'))return;
 try{
@@ -72,12 +79,14 @@ try{
   $feed=json_decode(curl_exec($ch),true);
   if(!isset($feed['rows']))done([],502);
   foreach($devices as $device){
-   $rows=array_values(array_filter($feed['rows'],fn($r)=>$r['at']>max($device['stamp'],(time()-3600)*1000)&&$r['at']<=(time()+60)*1000));
+   $now=(int)(microtime(true)*1000);
+   $rows=flashPushRows($feed['rows'],(int)$device['stamp'],$now);
    if(!$rows)continue;
    $first=$rows[0];
    $msg=$first['source'].'　'.mb_substr($first['title'],0,90,'UTF-8').(count($rows)>1?' ほか'.(count($rows)-1).'件':'');
    $sub=json_decode($device['val'],true);
-   $status=pushMessage($sub,$msg,$private,$public);
+   $ttl=min(1800,intdiv(min(array_column($rows,'pushUntil'))-$now,1000));
+   $status=pushMessage($sub,$msg,$private,$public,$ttl);
    if($status>=200&&$status<300)$run('UPDATE sph_flash SET stamp=? WHERE id=? AND stamp=?',$first['at'],$device['id'],$device['stamp']);
    elseif(in_array($status,[404,410]))$run('DELETE FROM sph_flash WHERE id=?',$device['id']);
    else $failed=true;

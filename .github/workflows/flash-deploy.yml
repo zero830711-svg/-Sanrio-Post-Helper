@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           php -l server/lolipop/flash-push.php
+          php tests/flash-push.php
           sudo apt-get update -qq
           sudo apt-get install -y lftp
       - env:
