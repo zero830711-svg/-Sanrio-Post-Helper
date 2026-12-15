@@ -897,7 +897,72 @@ def correct_published_tags(batch, wp):
     print('PUBLISHED TAGS VERIFIED', current['id'], tags, flush=True)
 
 
+def publish_text_feature(batch, wp):
+    """Publish a reviewed article whose source images cannot be republished."""
+    from publish_character_hub import link_changes, public_checks, save_links
+
+    article = batch['article']
+    slug = article['slug']
+    if not re.fullmatch(r'[a-z0-9-]{3,80}', slug):
+        raise RuntimeError('Invalid text feature slug.')
+    if any(k in article for k in ('image_base64', 'original_photo', 'original_gallery', 'featured_media')):
+        raise RuntimeError('Text features may not include a photo.')
+    if re.search(r'<\s*(?:img|picture|iframe|script)\b|\{\{[^}]+\}\}', article['content'], re.I):
+        raise RuntimeError('Text feature contains unexpected embedded content.')
+    url = f'{SITE}/{slug}/'
+    links = PublishedPage()
+    links.feed(article['content'])
+    if not set(article['sources']).issubset(links.links):
+        raise RuntimeError('Text feature is missing a source or merchant link.')
+    targets = batch['targets']
+    if any(item['url'] not in links.links or any(dest != url for dest, _ in item['links']) for item in targets):
+        raise RuntimeError('A related link edit is outside the article scope.')
+    changes = link_changes(wp, SITE, public_request, targets)
+    row = article_post(wp, article)
+    if row is None:
+        for code in article['codes']:
+            dup = parse.urlencode({'search': code, 'context': 'edit', 'per_page': 1,
+                                   'status': 'draft,publish,pending,private,future', '_fields': 'id'})
+            if wp.call('/wp/v2/posts?' + dup):
+                raise RuntimeError('Existing editorial content requires review for ' + code)
+        terms = wp.call('/wp/v2/categories?' + parse.urlencode({'slug': article['category_slug'], '_fields': 'id,slug'}))
+        if len(terms) != 1 or terms[0]['slug'] != article['category_slug']:
+            raise RuntimeError('The requested editorial category was not found.')
+        row = wp.call('/wp/v2/posts', data={
+            'status': 'draft', 'title': article['title'], 'slug': slug, 'content': article['content'],
+            'excerpt': article['excerpt'], 'categories': [terms[0]['id']], 'tags': article['tags'],
+            'meta': seo_metadata(article),
+        })
+    route = f"/wp/v2/posts/{row['id']}"
+    current = wp.call(route + '?context=edit')
+    if (current['slug'] != slug or current['status'] not in ('draft', 'publish')
+            or current['title']['raw'] != article['title'] or current['featured_media']
+            or current['content']['raw'].strip() != article['content'].strip()
+            or sorted(current['tags']) != sorted(article['tags'])):
+        raise RuntimeError('The saved text article differs from the reviewed draft.')
+    require_seo(current, article)
+    if current['status'] == 'draft':
+        wp.call(route, data={'status': 'publish'})
+    with public_request(SITE + '/wp-json' + route) as response:
+        live = json.load(response)
+    if live['status'] != 'publish' or live['link'] != url or live['featured_media']:
+        raise RuntimeError('The anonymous WordPress response did not match the text feature.')
+    source, _ = public_checks(public_request, url)
+    page = PublishedPage()
+    page.feed(source)
+    if (''.join(page.titles).strip() != article['seo_title']
+            or set(page.descriptions) != {article['excerpt']}
+            or not set(article['sources']).issubset(page.links)):
+        raise RuntimeError('The public title, metadata or merchant links did not match the draft.')
+    print('PUBLISHED AND VERIFIED', live['id'], url, flush=True)
+    for change in changes:
+        save_links(wp, SITE, public_request, change)
+
+
 def process_reviewed_batch(batch, wp):
+    if batch['mode'] == 'publish_text_feature':
+        publish_text_feature(batch, wp)
+        return
     if batch['mode'] == 'correct_published_tags':
         correct_published_tags(batch, wp)
         return
