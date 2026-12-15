@@ -1,0 +1,34 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {choose,angle,localDay}=require('../surprise-picks.js');
+const now=Date.parse('2026-12-15T11:35:00Z');
+const make=(title,extra={})=>({eligible:true,item:{title,url:'https://www.sanrio.co.jp/news/'+encodeURIComponent(title)+'/',date:'2026/12/15'},...extra});
+test('ranks up to three explicit real angles and ignores generic hype',()=>{
+ const rare=make('ウサハナ どーりーみっくすぷち マスコット');
+ const tea=make('美濃焼の寿司湯呑にハローキティデザインが新登場！');
+ const crossover=make('ハローキティ×新幹線 コラボキーホルダー');
+ const fourth=make('マロンクリーム アクリルチャーム');
+ const generic=make('限定・激レア！ハローキティ ポーチ');
+ const withoutPartner=make('ハローキティのコラボポーチ');
+ const rows=choose([generic,rare,tea,withoutPartner,crossover,fourth],now);
+ assert.deepEqual(rows.map(x=>x.item.title),[crossover,tea,rare].map(x=>x.item.title));
+ assert.match(rows[1].opening,/🍣 お寿司屋さん気分の湯呑に、ハローキティ🎀/);
+ assert.match(rows[1].reason,/寿司湯呑/);
+ assert.ok(rows.every(x=>!/限定|激レア|人気|在庫/.test(x.opening)));
+ assert.equal(angle({title:'ちいかわ×新幹線 コラボキーホルダー'}),null);
+ assert.equal(angle({title:'ハローキティ×新幹線 スタンプラリー'}),null);
+});
+test('checks JST day, exact release and excludes reviewed/duplicate identities',()=>{
+ const a=make('ハローキティのコネクタチャーム', {ids:['jan:4540000000000']});
+ const duplicate=make('ハローキティのコネクタチャーム 型違いの見出し',{ids:[...a.ids]});
+ const handled=make('前に投稿したハローキティのコネクタチャーム',{ids:[...a.ids],handled:true});
+ const old=make('ウサハナ ヘアクリップ ポーチ');old.item.date='2026/12/14';
+ const update=make('【更新】ウサハナ チャーム ');
+ const noDate=make('チョコキャット キーホルダー');noDate.item.date='';
+ const release=make('キティではなくクロミのキッチンタイマー',{releaseToday:true});release.item.date='2026/12/10';
+ assert.deepEqual(choose([a,duplicate,handled,old,update,noDate,release],now).map(x=>x.item.title),[release.item.title]);
+ assert.equal(choose([a,duplicate],now).length,1);
+ assert.equal(localDay('2026-12-14T16:00:00Z',now),'2026-12-15');
+ assert.equal(localDay('2026-12-15T23:00:00+0900',now),'');
+ assert.equal(localDay('2026/11/31',now),'');
+ assert.equal(localDay('2026/12',now),'');
+});

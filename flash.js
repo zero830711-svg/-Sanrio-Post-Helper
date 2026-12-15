@@ -46,6 +46,7 @@
    const next=await r.json();
    if(!Number.isFinite(next.checked)||!Array.isArray(next.active)||!Array.isArray(next.rows))throw Error();
    snapshot=next;render();
+   document.dispatchEvent(new CustomEvent('sph-flash-updated',{detail:next.rows}));
   }catch{status.textContent=snapshot?'取得失敗・前回分を表示':'速報を取得できませんでした'}
   finally{button.disabled=false}
  }

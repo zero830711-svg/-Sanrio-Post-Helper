@@ -6,8 +6,8 @@ async function renderSnapshot(localStatus){
  const $=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)};
  const checked=Date.now();
  vm.runInNewContext(script,{
-  URL,Date,AbortSignal,$,newsState:{marks:{}},setInterval(){},
-  document:{hidden:false,createElement:node,addEventListener(){}},
+  URL,Date,AbortSignal,CustomEvent:class {},$,newsState:{marks:{}},setInterval(){},
+  document:{hidden:false,createElement:node,addEventListener(){},dispatchEvent(){}},
   DEFAULT_CLOUD_API_URL:'https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/api2580.php',
   fetch:async(url,options)=>{
    const u=new URL(url);called.push(u.toString());assert.equal(options.credentials,undefined);

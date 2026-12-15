@@ -5,7 +5,7 @@
  const labels={ready:'準備OK',photo:'写真待ち',link:'リンク待ち',body:'本文待ち'};
  const dayMs=86400000;
  let mode='drafts',drafts=[],draftRun=0,refreshingDates=false;
- let todayRefresh=null,todayRefreshStatus='';
+ let todayRefresh=null,todayRefreshStatus='',flashCandidates=[];
  const button=(label,action)=>{
   const control=document.createElement('button');
   control.className='small-btn';control.type='button';control.textContent=label;control.onclick=action;
@@ -43,6 +43,7 @@
  function controls(id,options,current,choose){
   el(id).replaceChildren(...Object.entries(options).map(([value,label])=>{
    const b=button(label,()=>choose(value));
+   if(value==='surprise')b.classList.add('surprise-mode');
    b.setAttribute('aria-pressed',String(current===value));return b;
   }));
  }
@@ -111,10 +112,11 @@
  function showFeed(next){
   if(next==='ready'){filter='ready';picking=false;selected.clear();mode='drafts';setHomeView('queue');return;}
   feed=next;
-  controls('todayModes',{focus:'注目10件',fresh:'本日発見',release:'発売間近',reserve:'予約開始',stock:'再入荷情報',reuse:'再投稿',ready:'準備OK'},feed,showFeed);
+  controls('todayModes',{focus:'注目10件',surprise:'意外な新作',fresh:'本日発見',release:'発売間近',reserve:'予約開始',stock:'再入荷情報',reuse:'再投稿',ready:'準備OK'},feed,showFeed);
   const host=el('todayFeed');host.replaceChildren();
   el('todayHomePanel').dataset.feed=feed;
   if(feed==='reuse')return;
+  if(feed==='surprise'){showSurprise(host);return;}
   const now=Date.now(),today=domesticCandidates.today(now);
   const pool=new Map();
   function add(item,label,action){
@@ -168,6 +170,49 @@
    host.append(refresh);
   }else if(!cards.length)empty(host,'取得済みの情報に該当する候補がありません。各タブで更新できます。');
  }
+ function showSurprise(host){
+  if(!window.surprisePicks||el('accountOta').getAttribute('aria-pressed')==='true')return;
+  const now=Date.now(),today=domesticCandidates.today(now),midnight=Date.parse(today);
+  const hidden=lovelyWatch.localScheduleHiddenUrls(),marks=new Set([...Object.keys(newsState.marks),...hidden].map(newsArticleKey));
+  const entries=[];
+  const info=(item,open,eligible,launch='',catalog=false)=>({item,open,eligible,releaseToday:!!launch,
+   timing:launch||(surprisePicks.localDay(item.date,now)===today?(catalog?'本日掲載':newsHasSource(item,'PR TIMES')?'本日発表':'本日掲載'):''),
+   urlKey:newsArticleKey(item.url),ids:lovelyWatch.candidateIds(item),handled:marks.has(newsArticleKey(item.url))||item.domesticPosted===true});
+  const newsShape=item=>({...item,facts:Array.isArray(item.facts)?item.facts:[]});
+  const launchToday=item=>{
+   const d=newsReleaseDates(newsShape(item),midnight,true).find(d=>d.start===midnight&&d.end===midnight&&['発売','登場','展開開始'].includes(d.kind));
+   return d?'本日'+d.kind+(/予定/.test(d.label)?'予定':'')+(d.label.includes('順次')?'（順次）':''):'';
+  };
+  const addNews=item=>{
+   // Only first-party company/product articles or PR TIMES item announcements, not aggregator headlines.
+   const official=domesticCandidates.trusted(item.url)||item.source==='IP4'&&/^https:\/\/www\.ip4\.co\.jp\/cupsuletoy\/[a-z0-9_-]+\/$/i.test(item.url);
+   const open=()=>{setHomeView('news');return newsPrepare(item.url);};
+   entries.push(info(item,open,official,official?launchToday(item):''));
+  };
+  for(const item of calendarNews())addNews(item);
+  for(const item of flashCandidates){
+   if(item?.title&&Number.isFinite(item.at)&&item.at<=now&&now-item.at<dayMs)addNews(item);
+  }
+  for(const {item,open} of lovelyWatch.dailyProducts(today,false)){
+   const evidence=domesticCandidates.extract(item,now);
+   const verified=evidence.verified&&!item.catalogUpdate&&!item.needsReview&&evidence.event==='new';
+   const released=domesticCandidates.upcomingDates(evidence,now).release===today;
+   entries.push(info(item,open,verified,verified&&released?'本日発売'+(/予定/.test(evidence.evidence.join(' '))?'予定':''):'',true));
+  }
+  const picks=surprisePicks.choose(entries,now,(a,b)=>newsSameStory(newsShape(a),newsShape(b)));
+  if(!picks.length){empty(host,'今日の取得済み情報に、切り口まで確認できた候補はありません。');return;}
+  empty(host,'今日の意外な新作：'+picks.length+'件');
+  for(const {item,open,reason,opening,timing} of picks){
+   const card=row(item.title,[timing,item.source,reason].filter(Boolean).join(' ／ '),button('投稿準備',open));
+   const example=document.createElement('p');example.className='surprise-opening';example.textContent='書き出し案：'+opening;
+   card.classList.add('surprise-pick');card.firstChild.append(example);host.append(card);
+  }
+ }
+ el('accountSanrio').addEventListener('click',()=>{if(feed==='surprise')showFeed(feed);});
+ document.addEventListener('sph-flash-updated',e=>{
+  flashCandidates=Array.isArray(e.detail)?e.detail:[];
+  if(feed==='surprise'&&!el('todayHomePanel').hidden)showFeed(feed);
+ });
  el('todayMore').addEventListener('click',()=>{if(feed==='focus')showFeed('reuse');},true);
  document.addEventListener('sph-today',()=>showFeed(feed));
  document.addEventListener('sph-domestic-evidence',()=>{if(!el('todayHomePanel').hidden)showFeed(feed);});
