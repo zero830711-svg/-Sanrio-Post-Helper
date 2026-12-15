@@ -10,6 +10,10 @@ const lovelyWatch = (()=>{
   let editorGeneration=0,imageBusy=0,uploadBusy=false;
   const pickedImages=new Set(),imageChoices=new Set(),imageFiles=new Map(),imageErrors=new Map(),imageActive=new Set();
   const preparations=new Map();
+  const originalImages=new Map(),bundleOversize=new Set();
+  const BUNDLE_LIMIT=20*1024*1024;
+  const imageExtensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  const bytes=values=>[...values].reduce((n,f)=>n+f.size,0);
   const detailCache=new Map();let chooseSequence=0,detailLoading=false;
   let postEdited=false,postLinks='',postStale=false,postAiPending=false;
   let externalEditor=null;
@@ -1113,7 +1117,7 @@ yoshikitty|ヨシキティ
     el('lovelyBrowse').hidden=editorView==='new';
     el('characterBrowse').hidden=editorView==='character';
     el('lovelyRestoreBox').hidden=!fashion;
-    editor.hidden=false;
+    editor.hidden=false;syncPhotoBundle();
     editor.scrollIntoView({block:'start'});el('lovelyBack').focus({preventScroll:true});
   }
   async function backToList(){
@@ -1138,7 +1142,8 @@ yoshikitty|ヨシキティ
     if(!externalEditor)return;
     const session=externalEditor;externalEditor=null;
     editorGeneration++;chooseSequence++;detailLoading=false;selected=null;files=[];
-    el('lovelyEditor').hidden=true;
+    originalImages.clear();bundleOversize.clear();resetPhotoBundle();
+    el('lovelyEditor').hidden=true;syncPhotoBundle();
     if(el('amazonSharedPhotoLabel')){const input=el('lovelyPhotos');el('amazonSharedPhotoLabel').before(input);el('amazonSharedPhotoLabel').remove();input.hidden=true;input.classList.add('hidden');input.setAttribute('aria-hidden','true');el('amazonSharedPaste')?.remove();el('amazonSharedApp')?.remove();el('amazonSharedSearchLink')?.remove();el('amazonSharedToNews')?.remove();}
     session.home.append(el('lovelyEditor'));
     session.host.classList.remove('lovely-editor-host');
@@ -1179,20 +1184,33 @@ yoshikitty|ヨシキティ
   function photoSignature(item){return JSON.stringify([item?.url,item?.title,item?.productInfo?.itemCode||'',item?.productInfo?.jan||item?.jan||'',item?.productInfo?.images||[],item?.manufacturerInfo?.facts||{},item?.productInfo?.specs||{},item?.productInfo?.contents||[]]);}
   function rememberPreparation(){
     if(!selected)return;
-    preparations.delete(selected.url);preparations.set(selected.url,{signature:photoSignature(selected),choices:[...imageChoices],files:new Map(imageFiles),uploaded:imageChoices.size?[]:files.slice(),confirmed:el('lovelyConfirmed').checked,links:linkSignature()});
+    preparations.delete(selected.url);preparations.set(selected.url,{signature:photoSignature(selected),choices:[...imageChoices],files:new Map(imageFiles),originals:new Map(originalImages),uploaded:imageChoices.size?[]:files.slice(),confirmed:el('lovelyConfirmed').checked,links:linkSignature()});
     if(preparations.size>10)preparations.delete(preparations.keys().next().value);
+    // Hold at most one bundle's total byte budget across in-memory preparations on iPhone.
+    let originalBytes=[...preparations.values()].reduce((total,item)=>total+bytes(item.originals.values()),0);
+    for(const entry of preparations.values()){
+      if(originalBytes<=BUNDLE_LIMIT)break;
+      originalBytes-=bytes(entry.originals.values());entry.originals.clear();
+    }
   }
   function restorePreparation(item){
     const session=preparations.get(item.url),draft=state().drafts?.[item.url]||state().draft;
     const signature=photoSignature(item),same=session?.signature===signature;
     const choices=same?session.choices: draft?.url===item.url&&draft.photoSignature===signature?draft.selectedPhotos||[]:item.selectedPhotos||[];
-    for(const index of choices){if(!item.productInfo?.images?.[index])continue;imageChoices.add(index);if(same&&session.files.has(index))imageFiles.set(index,session.files.get(index));const box=el('lovelyProductInfo').querySelector('[data-lovely-image="'+index+'"]');if(box)box.checked=true;}
+    for(const index of choices.slice(0,X_PHOTO_LIMIT)){
+      if(!item.productInfo?.images?.[index])continue;
+      imageChoices.add(index);
+      if(same&&session.files.has(index))imageFiles.set(index,session.files.get(index));
+      if(same&&photoBundleAvailable()&&session.originals.has(index))originalImages.set(index,session.originals.get(index));
+      const box=el('lovelyProductInfo').querySelector('[data-lovely-image="'+index+'"]');if(box)box.checked=true;
+    }
     if(same&&!choices.length)files=session.uploaded.slice();
     el('lovelyConfirmed').checked=!!(same&&session.confirmed&&session.links===linkSignature());
     if(imageChoices.size)queueImages();else if(files.length){el('lovelyPhotoCount').hidden=false;el('lovelyPhotoCount').textContent=files.length+'枚準備済み';}
+    syncPhotoBundle();
   }
   function edit(item){
-    editorGeneration++;selected=item;files=[];pickedImages.clear();imageChoices.clear();imageFiles.clear();imageErrors.clear();imageActive.clear();imageBusy=0;uploadBusy=false;el('lovelyTitle').textContent=item.title;
+    editorGeneration++;selected=item;files=[];pickedImages.clear();imageChoices.clear();imageFiles.clear();imageErrors.clear();imageActive.clear();originalImages.clear();bundleOversize.clear();resetPhotoBundle();imageBusy=0;uploadBusy=false;el('lovelyTitle').textContent=item.title;
     const saved=state();
     const group=groupedItems(editorView==='character'&&!externalEditor?characterSources(saved):rows,historyIds,saved.hidden||{},saved.identities||{}).find(g=>g.articles.some(a=>a.url===item.url));
     el('lovelyRelatedArticles').innerHTML=group&&group.articles.length>1?'<details><summary>同じ商品のほかの記事</summary>'+group.articles.filter(a=>a.url!==item.url).map(a=>'<p><a target="_blank" rel="noopener noreferrer" href="'+escape(a.url)+'">'+escape(a.title)+'</a></p>').join('')+'</details>':'';
@@ -1346,6 +1364,41 @@ yoshikitty|ヨシキティ
     const details=(Number.isSafeInteger(item.priceAtFetch)?row('楽天API取得時の価格',item.priceAtFetch.toLocaleString('ja-JP')+'円（現在価格・在庫は販売ページで確認）'):'')+row('販売ページの商品名',info.title||'')+(info.itemCode?row('商品コード',info.itemCode):'')+(info.jan?row('JAN',info.jan):'');
     root.innerHTML=manufacturerHtml+((info.itemCode||!manufacturer)?'<details class="lovely-product-facts"><summary>'+(item.origin==='amazon-search'?'Amazonの商品情報':'楽天の商品情報')+'</summary><p class="lovely-product-checked">確認 '+escape(new Date(info.checkedAt).toLocaleString('ja-JP'))+'</p>'+(specs?'<dl class="lovely-facts-grid">'+specs+'</dl>':'')+'<dl class="lovely-facts-grid">'+details+'</dl><p class="backup-note">商品との一致を確認してください。価格・在庫は投稿依頼文に追加しません。</p></details>':'')+'<div class="lovely-product-images">'+(info.images||[]).map((url,index)=>'<div><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer"><img src="'+escape(url)+'" alt="商品ページの画像候補 '+(index+1)+'" loading="lazy" decoding="async"></a><label><input type="checkbox" data-lovely-image="'+index+'"> この写真を共有する</label><p id="lovelyImageStatus'+index+'" class="backup-note" aria-live="polite"></p></div>').join('')+'</div><p class="backup-note">画像の利用可否を確認してから選んでください。別の商品・種類の写真は使わないでください。画像を取得できない場合は再試行してください。</p>';
   }
+  function photoBundleAvailable(){
+    return !!(selected&&!externalEditor&&editorView==='new'&&!selected.overseas&&selected.productInfo?.images?.length);
+  }
+  function resetPhotoBundle(){
+    el('lovelyPhotoBundleConfirmed').checked=false;
+    el('lovelyPhotoBundleStatus').textContent='';
+  }
+  function bundleFiles(){return [...imageChoices].sort((a,b)=>a-b).map(i=>originalImages.get(i)).filter(Boolean);}
+  function syncPhotoBundle(){
+    const panel=el('lovelyPhotoBundle'),count=el('lovelyPhotoBundleCount');
+    panel.hidden=!photoBundleAvailable()||detailLoading;
+    const total=imageChoices.size,ready=bundleFiles().length;
+    const blocked=[...imageChoices].some(index=>bundleOversize.has(index));
+    const failed=[...imageChoices].some(index=>!originalImages.has(index)&&imageErrors.has(index));
+    el('lovelyPhotoBundleConfirmed').disabled=!total;
+    el('lovelyPhotoBundleShare').disabled=panel.hidden||!total||total>X_PHOTO_LIMIT||ready!==total||blocked||!el('lovelyPhotoBundleConfirmed').checked;
+    count.textContent=!total?'共有する写真にチェックを入れてください。':total+'枚選択 ／ '+ready+'枚準備済み'+
+      (blocked?'。合計が20MBを超えています。写真を減らし、未準備の写真を選び直してください。':failed?'。取得できなかった写真を再試行してください。':ready<total?' ／ 取得中…':'');
+  }
+  function sharePhotoBundle(){
+    const status=el('lovelyPhotoBundleStatus'),generation=editorGeneration;
+    const originals=bundleFiles();
+    try{
+      if(!photoBundleAvailable()||detailLoading||el('lovelyEditor').hidden)throw new Error('商品の写真を選んでください。');
+      if(!el('lovelyPhotoBundleConfirmed').checked)throw new Error('写真と商品の一致、画像の利用可否を確認してください。');
+      if(!originals.length||originals.length!==imageChoices.size||originals.length>X_PHOTO_LIMIT||bytes(originals)>BUNDLE_LIMIT)throw new Error('選んだ写真の準備が終わっていません。');
+      if(!navigator.share||!navigator.canShare||!navigator.canShare({files:originals}))throw new Error('このブラウザーでは写真共有に対応していません。iPhoneのSafariで開いてください。');
+      // Keep Safari’s tap activation: no await, upload, caption, or post-state change.
+      navigator.share({files:originals}).then(()=>{
+        if(generation===editorGeneration)status.textContent='共有画面を閉じました。';
+      }).catch(error=>{
+        if(generation===editorGeneration)status.textContent=error.name==='AbortError'?'共有をキャンセルしました。':'写真を共有できませんでした。';
+      });
+    }catch(error){status.textContent=error.message;}
+  }
   function syncImages(){
     files=[...imageChoices].sort((a,b)=>a-b).map(i=>imageFiles.get(i)).filter(Boolean);
     const failed=[...imageChoices].filter(i=>imageErrors.has(i));
@@ -1356,12 +1409,14 @@ yoshikitty|ヨシキティ
       const status=el('lovelyImageStatus'+i);
       if(status)status.textContent=imageErrors.get(i)||(imageFiles.has(i)?'共有の準備完了':'取得中…');
     }
+    syncPhotoBundle();
   }
   function queueImages(){
     if(!selected)return;
     for(const i of imageChoices){
       if(imageBusy>=2)break;
-      if(!imageFiles.has(i)&&!imageActive.has(i)&&!imageErrors.has(i))pickImage(i);
+      const missingOriginal=photoBundleAvailable()&&!originalImages.has(i)&&!bundleOversize.has(i);
+      if((!imageFiles.has(i)||missingOriginal)&&!imageActive.has(i)&&!imageErrors.has(i))pickImage(i);
     }
     syncImages();
   }
@@ -1388,8 +1443,15 @@ yoshikitty|ヨシキティ
     const item=selected,generation=editorGeneration;imageActive.add(index);imageBusy++;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),40000);
     try{
-      let blob=externalEditor?.fetchImage?await externalEditor.fetchImage(index):await fetchProductPhoto(item,index,controller.signal);
-      if(!['image/jpeg','image/png','image/webp'].includes(blob.type)||blob.size>6000000)throw new Error('この画像は共有に使えません。');
+      let blob=originalImages.get(index)||(externalEditor?.fetchImage?await externalEditor.fetchImage(index):await fetchProductPhoto(item,index,controller.signal));
+      if(!Object.hasOwn(imageExtensions,blob.type)||blob.size>6000000)throw new Error('この画像は共有に使えません。');
+      if(generation!==editorGeneration||!imageChoices.has(index))return;
+      if(photoBundleAvailable()&&!originalImages.has(index)){
+        if(bytes(originalImages.values())+blob.size>BUNDLE_LIMIT)bundleOversize.add(index);
+        else originalImages.set(index,new File([blob],'product-'+(index+1)+'.'+imageExtensions[blob.type],{type:blob.type}));
+        syncPhotoBundle();
+      }
+      if(imageFiles.has(index))return; // When revisiting the editor, only the raw file may need preparing.
       blob=await sharePhotoPng(blob);
       if(generation!==editorGeneration||!imageChoices.has(index))return;
       if([...imageFiles.values()].reduce((n,f)=>n+f.size,blob.size)>20*1024*1024)throw new Error('写真の合計を20MB以内にしてください。');
@@ -1858,7 +1920,7 @@ yoshikitty|ヨシキティ
       return;
     }
     edit({...((draft?.url===url?draft:null)||characterProduct||rows.find(x=>x.url===url)||characterShopResults.get(characterKey)?.items.find(x=>x.url===url)||saved.characterCandidates?.[url]||fashionListDraft(url)||{title:isFashionProductUrl(url)?'楽天ファッションの商品':'商品情報を確認中…'}),...(characterProduct?.ownAmazon&&!draft?.ownAmazon?{ownAmazon:characterProduct.ownAmazon}:{}),url});
-    detailLoading=true;el('lovelyPhotos').disabled=true;el('lovelyConfirmed').disabled=true;el('lovelyRetailerRetry').disabled=true;
+    detailLoading=true;syncPhotoBundle();el('lovelyPhotos').disabled=true;el('lovelyConfirmed').disabled=true;el('lovelyRetailerRetry').disabled=true;
     if(!force)el('lovelyProductInfo').textContent=(fromManufacturer(selected)||['nakajima','takarajima'].includes(sourceOf(selected)))?'公式の商品情報を確認しています…':selected.overseas?'海外の公式一覧で取得した資料を読み込み中…':'記事と楽天の商品ページを確認しています…';
     el('lovelyStatus').textContent='商品情報を取得中…';
     try{
@@ -1876,7 +1938,7 @@ yoshikitty|ヨシキティ
       if(fashionListDraft(url)){renderProduct(selected);el('lovelyReview').textContent='一覧で確認した商品と写真を表示しています。詳細は楽天ファッションの商品ページをご確認ください。';}
       else el('lovelyProductInfo').textContent='商品情報を取得できませんでした。写真とリンクを手動で追加できます。';
     }else el('lovelyReview').textContent='再照合できませんでした：'+e.message;}}
-    finally{if(sequence===chooseSequence){el('lovelyRetailerRetry').disabled=false;detailLoading=false;el('lovelyPhotos').disabled=false;el('lovelyConfirmed').disabled=false;}}
+    finally{if(sequence===chooseSequence){el('lovelyRetailerRetry').disabled=false;detailLoading=false;el('lovelyPhotos').disabled=false;el('lovelyConfirmed').disabled=false;syncPhotoBundle();}}
   }
   function ownLink(url,store){
     if(!url)return '';let u;try{u=new URL(url)}catch(e){throw new Error(store+'リンクを確認してください。')}
@@ -1949,7 +2011,7 @@ yoshikitty|ヨシキティ
     if(selected?.url!==item.url){render();return;}
     chooseSequence++;detailLoading=false;el('lovelyPhotos').disabled=false;el('lovelyConfirmed').disabled=false;
     preparations.delete(item.url);
-    editorGeneration++;imageBusy=0;uploadBusy=false;selected=null;files=[];pickedImages.clear();imageChoices.clear();imageFiles.clear();imageErrors.clear();imageActive.clear();el('lovelyPhotos').value='';
+    editorGeneration++;imageBusy=0;uploadBusy=false;selected=null;files=[];pickedImages.clear();imageChoices.clear();imageFiles.clear();imageErrors.clear();imageActive.clear();originalImages.clear();bundleOversize.clear();resetPhotoBundle();syncPhotoBundle();el('lovelyPhotos').value='';
     render();if(isFashionProductUrl(item.url))renderFashionItems();await backToList();
   }
   el('lovelyPanel')?.addEventListener('toggle',async e=>{
@@ -2019,9 +2081,11 @@ yoshikitty|ヨシキティ
       if(imageChoices.size>=X_PHOTO_LIMIT){b.checked=false;el('lovelyPhotoCount').textContent='写真は20枚まで選べます。';return;}
       if(!imageChoices.size&&files.length){files=[];el('lovelyPhotos').value='';}
       imageChoices.add(index);imageErrors.delete(index);
-    }else{imageChoices.delete(index);imageFiles.delete(index);imageErrors.delete(index);const status=el('lovelyImageStatus'+index);if(status)status.textContent='';}
-    el('lovelyConfirmed').checked=false;queueImages();persist();
+    }else{imageChoices.delete(index);imageFiles.delete(index);imageErrors.delete(index);originalImages.delete(index);bundleOversize.delete(index);const status=el('lovelyImageStatus'+index);if(status)status.textContent='';}
+    el('lovelyConfirmed').checked=false;resetPhotoBundle();queueImages();persist();
   });
+  el('lovelyPhotoBundleConfirmed').addEventListener('change',syncPhotoBundle);
+  el('lovelyPhotoBundleShare').addEventListener('click',sharePhotoBundle);
   el('lovelyRetailerRetry')?.addEventListener('click',()=>{if(selected&&!detailLoading)choose(selected.url,true,editorView)});
   el('lovelyConfirmed')?.addEventListener('change',persist);
   el('lovelyImageRetry')?.addEventListener('click',()=>{for(const i of imageChoices)imageErrors.delete(i);queueImages();});

@@ -680,3 +680,9 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 #todayHomePanel:is([data-feed=fresh],[data-feed=stock],[data-feed=release],[data-feed=reserve]) :is(#todayList,#todayMore,#todayMoreStatus,.today-selection-help),
 #todayHomePanel[data-feed=focus] :is(#todayList article:nth-child(n+6),#todayMoreStatus,#domesticReusePanel){display:none}
 #amazonSearchArea .flow-source-card.has-image>small{grid-column:2;font-size:11px;overflow-wrap:anywhere}
+
+/* Preserve the existing product share controls; this is the separate photo-only handoff. */
+#lovelyPhotoBundle{margin:8px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+#lovelyPhotoBundle .lovely-confirmation{margin:6px 0 8px;overflow-wrap:anywhere}
+#lovelyEditor #lovelyPhotoBundle #lovelyPhotoBundleShare{min-height:44px}
+#lovelyPhotoBundleStatus:empty{display:none}
