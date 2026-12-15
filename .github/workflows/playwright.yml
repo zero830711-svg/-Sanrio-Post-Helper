@@ -139,6 +139,7 @@ jobs:
         run: |
           node tests/news-progress.test.cjs
           node tests/news-skip.test.cjs
+          node --test tests/news-flash.test.cjs
 
       - name: Install locked dependencies
         run: npm ci

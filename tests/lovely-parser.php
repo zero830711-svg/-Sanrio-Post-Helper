@@ -150,3 +150,34 @@ $greenParksPage='<script>window.__INITIAL_STATE__ = '.json_encode([
 $greenParksItems=lw_rakuten_fashion_list($greenParksPage,'greenparks','Green Parks','ハローキティ');
 lw_check(count($greenParksItems)===2&&$greenParksItems[0]['preorder']===true&&$greenParksItems[1]['preorder']===null);
 echo "Brand listing preorder title and variant deduplication passed\n";
+
+// The three official shops must not turn first observation, image timestamps or dispatch into release dates.
+$marushinUrl='https://sunheart-shop.com/c/gr1/sanrio/jewelpet/3725023200';
+$marushinPhoto='https://marushinbtoc.itembox.cloud/product/253/000000025381/000000025381-01.jpg?size=m&w=Mzg1&t=20261125102802';
+$marushinCard='<article data-product-id="25381"><img class="fs-c-productListItem__image__image" data-layzr="'.htmlspecialchars($marushinPhoto).'"><h2 class="fs-c-productListItem__productName"><a href="/c/gr1/sanrio/jewelpet/3725023200"><span class="fs-c-productName__name">ジュエルペット タオル<br>別倉庫から発送</span></a></h2></article>';
+$marushinList=lw_official_list($marushinCard.$marushinCard.str_replace('/sanrio/','/other/',$marushinCard),'marushin');
+lw_check(count($marushinList['items'])===1&&$marushinList['items'][0]['url']===$marushinUrl&&$marushinList['items'][0]['date']===''&&$marushinList['items'][0]['thumbnail']===$marushinPhoto&&$marushinList['items'][0]['title']==='ジュエルペット タオル');
+$marushinPage='<meta property="og:url" content="'.$marushinUrl.'"><meta property="og:image" content="'.htmlspecialchars($marushinPhoto).'"><h1><span class="fs-c-productNameHeading__name">ジュエルペット タオル</span></h1><span class="fs-c-productNumber__number">3725023200</span><script type="application/ld+json">'.json_encode(['@type'=>'Product','url'=>$marushinUrl,'gtin13'=>'4550681029150']).'</script>';
+$marushinDetail=lw_retailer_detail($marushinPage,$marushinUrl,'marushin');
+lw_check($marushinDetail['jan']==='4550681029150'&&$marushinDetail['productInfo']['images']===[$marushinPhoto]);
+$enskyUrl='https://www.enskyshop.com/products/detail/32959';
+$enskyRow=['item_id'=>32959,'name'=>'サンリオキャラクターズ ペーパーシアター','image_path'=>'1007150254_6ac5e08e40f20.jpg'];
+$enskyList=lw_official_list(json_encode(['items'=>[$enskyRow,$enskyRow,['item_id'=>123,'name'=>'bad','image_path'=>'../photo.jpg']]]),'ensky');
+lw_check(count($enskyList['items'])===1&&$enskyList['items'][0]['url']===$enskyUrl&&$enskyList['items'][0]['date']==='');
+$enskyPage=$enskyRow+['characters'=>[['id'=>323]],'shipping_start'=>'2027年1月','product_code'=>'4970381534790','images'=>[$enskyRow['image_path']],'price'=>3740];
+$enskyDetail=lw_retailer_detail(json_encode($enskyPage),$enskyUrl,'ensky');
+lw_check($enskyDetail['timingKind']==='shipping'&&$enskyDetail['date']===''&&$enskyDetail['jan']==='4970381534790'&&!isset($enskyDetail['manufacturerInfo']['facts']['発売日']));
+$kamioUrl='https://www.kamiojapan.shop/view/item/000000002282';
+$kamioPhoto='https://makeshop-multi-images.akamaized.net/kamiojapan/itemimages/0000000022822_jFIowfR.webp';
+$kamioCard='<div class="item-list --list-page"><a href="/view/item/000000002282?category_page_id=kjcm3"><img class="__photo-img" src="'.$kamioPhoto.'"><div class="__name">サンリオキャラクターズ シール</div></a></div>';
+$kamioList=lw_official_list($kamioCard.str_replace('kjcm3','other',$kamioCard),'kamiojapan');
+lw_check(count($kamioList['items'])===1&&$kamioList['items'][0]['url']===$kamioUrl&&$kamioList['items'][0]['thumbnail']===$kamioPhoto);
+$kamioPage='<meta property="og:url" content="'.$kamioUrl.'"><ol><li><a href="/view/category/kjcm3">サンリオキャラクターズ</a></li></ol><h1 class="item-name">サンリオ シール</h1><a class="__photo-link" href="https://makeshop-multi-images.akamaized.net/kamiojapan/shopimages/82/22/1_000000002282.webp?1794988589"></a><div class="item-price"><span data-id="makeshop-item-price:1">605</span>円(税込)</div>';
+$kamioDetail=lw_retailer_detail($kamioPage,$kamioUrl,'kamiojapan');
+lw_check(count($kamioDetail['productInfo']['images'])===1&&$kamioDetail['manufacturerInfo']['facts']['公式表示価格']==='605円（税込）'&&$kamioDetail['jan']==='');
+foreach(['marushin'=>[$marushinUrl,str_replace('3725023200</span>','3725023201</span>',$marushinPage)],'ensky'=>[$enskyUrl,json_encode(['characters'=>[['id'=>16]]]+$enskyPage)],'kamiojapan'=>[$kamioUrl,str_replace('kjcm3','other',$kamioPage)]] as $source=>[$url,$bad]){
+    lw_check(lw_article_url($url)===$url&&lw_article_url($url.'?external=1')===''&&lw_official_source(lw_official_sources()[$source]['list'])===$source);
+    $rejected=false;try{lw_retailer_detail($bad,$url,$source);}catch(RuntimeException $e){$rejected=true;}lw_check($rejected);
+}
+lw_check(lw_official_image(str_replace('/kamiojapan/','/other/',$kamioPhoto))===''&&lw_official_image($marushinPhoto.'&next=1')===''&&lw_article_url('https://www.enskyshop.com/api/products/32959')==='');
+echo "Marushin, Ensky and Kamio Japan first-party lists, product identities, images and shipping semantics passed\n";
