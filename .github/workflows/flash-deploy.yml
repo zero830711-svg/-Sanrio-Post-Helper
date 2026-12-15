@@ -2,7 +2,7 @@ name: Deploy flash notifications
 on:
   push:
     branches: [main]
-    paths: ['server/lolipop/flash-push.php', '.github/workflows/flash-deploy.yml']
+    paths: ['server/lolipop/flash-push.php', 'server/lolipop/flash-scan.php', 'server/lolipop/flash-store.php', '.github/workflows/flash-deploy.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           php -l server/lolipop/flash-push.php
+          php -l server/lolipop/flash-store.php
+          php -l server/lolipop/flash-scan.php
           php tests/flash-push.php
+          php tests/flash-scan.php
+          node --test tests/news-flash.test.cjs tests/flash-browser.test.cjs
           sudo apt-get update -qq
           sudo apt-get install -y lftp
       - env:
@@ -28,6 +32,8 @@ jobs:
           set ftp:ssl-protect-data true
           set ssl:verify-certificate yes
           cd "$DIR"
+          put server/lolipop/flash-store.php
+          put server/lolipop/flash-scan.php
           put server/lolipop/flash-push.php
           bye
           LFTP

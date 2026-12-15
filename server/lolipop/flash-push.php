@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
-ini_set('display_errors','0');
-header('Cache-Control: no-store');
-header('Content-Type: application/json');
+require_once __DIR__.'/flash-store.php';
 function done($data=[], $status=200){
  http_response_code($status);echo json_encode(['ok'=>$status===200]+$data);exit;
 }
@@ -46,18 +44,7 @@ function flashPushRows(array $rows,int $stamp,int $now):array{
   return is_int($at)&&is_int($until)&&$at>max($stamp,$now-3600000)&&$at<=$now+60000&&$until>$now&&$until>$at&&$until<=$at+3600000;
  }));
 }
-if(defined('FLASH_TEST'))return;
-try{
- $c=require __DIR__.'/config.php';
- $origin=$_SERVER['HTTP_ORIGIN']??'';
- if(in_array($origin,$c['allowed_origins'],true))header('Access-Control-Allow-Origin: '.$origin);
- header('Access-Control-Allow-Headers: Authorization, Content-Type');
- header('Access-Control-Allow-Methods: POST, OPTIONS');
- if($_SERVER['REQUEST_METHOD']==='OPTIONS')done();
- if($_SERVER['REQUEST_METHOD']!=='POST')done([],405);
- $action=$_GET['action']??'';
- if($action!=='tick'&&(!$c['sync_key']||!hash_equals('Bearer '.$c['sync_key'],$_SERVER['HTTP_AUTHORIZATION']??'')))done([],401);
- $db=new PDO($c['db_dsn'],$c['db_user'],$c['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+function flashDeliverySetup(PDO $db):array{
  $db->exec("CREATE TABLE IF NOT EXISTS sph_flash (id VARCHAR(64) PRIMARY KEY, val TEXT NOT NULL, stamp BIGINT NOT NULL)");
  $run=function($sql,...$params)use($db){$q=$db->prepare($sql);$q->execute($params);return $q;};
  $v=$run("SELECT val FROM sph_flash WHERE id='key'")->fetchColumn();
@@ -67,31 +54,59 @@ try{
   $v=$run("SELECT val FROM sph_flash WHERE id='key'")->fetchColumn();
  }
  [$private,$public]=json_decode($v,true);
+ return [$run,$private,$public];
+}
+function flashSendTick(PDO $db,Closure $run,string $private,string $public,?array $snapshot=null):int{
+ // Only stored/scanned data can drive delivery. External callers never pass a message.
+ $run("INSERT IGNORE INTO sph_flash VALUES ('tick','',0)");
+ if(!$run("UPDATE sph_flash SET stamp=? WHERE id='tick' AND stamp<?",time(),time()-45)->rowCount())return 200;
+ $devices=$run("SELECT * FROM sph_flash WHERE LENGTH(id)=64")->fetchAll(PDO::FETCH_ASSOC);
+ if(!$devices)return 200;
+ try{
+  // Once the local scanner exists, never reintroduce GitHub-only detections with different timestamps.
+  $feed=$snapshot??flashLocalSnapshot($db)??flashGithubSnapshot();
+ }catch(Throwable $error){return 502;}
+ $failed=false;
+ foreach($devices as $device){
+  $now=(int)(microtime(true)*1000);
+  $rows=flashPushRows($feed['rows'],(int)$device['stamp'],$now);
+  if(!$rows)continue;
+  $first=$rows[0];
+  $msg=$first['source'].'　'.mb_substr($first['title'],0,90,'UTF-8').(count($rows)>1?' ほか'.(count($rows)-1).'件':'');
+  $ttl=min(1800,intdiv(min(array_column($rows,'pushUntil'))-$now,1000));
+  $status=pushMessage(json_decode($device['val'],true),$msg,$private,$public,$ttl);
+  if($status>=200&&$status<300)$run('UPDATE sph_flash SET stamp=? WHERE id=? AND stamp=?',$first['at'],$device['id'],$device['stamp']);
+  elseif(in_array($status,[404,410]))$run('DELETE FROM sph_flash WHERE id=?',$device['id']);
+  else $failed=true;
+ }
+ return $failed?502:200;
+}
+
+if(defined('FLASH_TEST'))return;
+ini_set('display_errors','0');
+header('Cache-Control: no-store');
+header('Content-Type: application/json');
+try{
+ $c=require __DIR__.'/config.php';
+ $origin=$_SERVER['HTTP_ORIGIN']??'';
+ if(in_array($origin,$c['allowed_origins'],true))header('Access-Control-Allow-Origin: '.$origin);
+ header('Access-Control-Allow-Headers: Authorization, Content-Type');
+ header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+ header('Vary: Origin');
+ if($_SERVER['REQUEST_METHOD']==='OPTIONS')done();
+ $action=$_GET['action']??'';
+ if($_SERVER['REQUEST_METHOD']==='GET'&&$action==='snapshot'){
+  $snapshot=flashLocalSnapshot(flashConnect($c));
+  if($snapshot===null)done([],404);
+  done(flashPublicSnapshot($snapshot));
+ }
+ if($_SERVER['REQUEST_METHOD']!=='POST')done([],405);
+ if($action!=='tick'&&(!$c['sync_key']||!hash_equals('Bearer '.$c['sync_key'],$_SERVER['HTTP_AUTHORIZATION']??'')))done([],401);
+ $db=flashConnect($c);
+ [$run,$private,$public]=flashDeliverySetup($db);
  if($action==='key')done(['key'=>$public]);
  if($action==='tick'){
-  // Only the fixed public feed determines delivery. Callers cannot supply messages.
-  $run("INSERT IGNORE INTO sph_flash VALUES ('tick','',0)");
-  if(!$run("UPDATE sph_flash SET stamp=? WHERE id='tick' AND stamp<?",time(),time()-45)->rowCount())done();
-  $devices=$run("SELECT * FROM sph_flash WHERE LENGTH(id)=64")->fetchAll(PDO::FETCH_ASSOC);
-  if(!$devices)done();
-  $ch=curl_init('https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/refs/heads/news-flash/flash.json?t='.floor(time()/60));
-  curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>10]);
-  $feed=json_decode(curl_exec($ch),true);
-  if(!isset($feed['rows']))done([],502);
-  foreach($devices as $device){
-   $now=(int)(microtime(true)*1000);
-   $rows=flashPushRows($feed['rows'],(int)$device['stamp'],$now);
-   if(!$rows)continue;
-   $first=$rows[0];
-   $msg=$first['source'].'　'.mb_substr($first['title'],0,90,'UTF-8').(count($rows)>1?' ほか'.(count($rows)-1).'件':'');
-   $sub=json_decode($device['val'],true);
-   $ttl=min(1800,intdiv(min(array_column($rows,'pushUntil'))-$now,1000));
-   $status=pushMessage($sub,$msg,$private,$public,$ttl);
-   if($status>=200&&$status<300)$run('UPDATE sph_flash SET stamp=? WHERE id=? AND stamp=?',$first['at'],$device['id'],$device['stamp']);
-   elseif(in_array($status,[404,410]))$run('DELETE FROM sph_flash WHERE id=?',$device['id']);
-   else $failed=true;
-  }
-  done([],empty($failed)?200:502);
+  done([],flashSendTick($db,$run,$private,$public));
  }
  $sub=json_decode(file_get_contents('php://input',false,null,0,5000),true);
  if(!validEndpoint($sub['endpoint']??''))done([],400);
