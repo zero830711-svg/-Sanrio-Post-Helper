@@ -1,24 +1,24 @@
 {
-    "fetchedAt": "2026-12-14T06:51:34+00:00",
+    "fetchedAt": "2026-12-15T05:42:45+00:00",
     "trackingVersion": 2,
     "items": [
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/MU3813/",
-            "title": "【LA BAGAGERIE*HELLO KITTY】リボンチャーム付き デイリートート Mサイズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/813/mu3813-01_1.jpg",
-            "price": "19,800円",
+            "url": "https://brandavenue.rakuten.co.jp/item/MU3817/",
+            "title": "【LA BAGAGERIE*HELLO KITTY】リボンチャーム付き スクエアポシェット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/817/mu3817-01_1.jpg",
+            "price": "13,200円",
             "preorder": false,
             "stock": {
-                "variant-93708791": false,
-                "variant-93708792": true,
-                "variant-93708793": true,
-                "variant-93708794": false
+                "variant-93708864": false,
+                "variant-93708867": false,
+                "variant-93708869": false,
+                "variant-93708870": false
             },
             "prices": {
-                "sku-01": 19800,
-                "sku-02": 19800,
-                "sku-03": 19800,
-                "sku-04": 19800
+                "sku-01": 13200,
+                "sku-02": 13200,
+                "sku-03": 13200,
+                "sku-04": 13200
             }
         },
         {
@@ -41,22 +41,22 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/MU3817/",
-            "title": "【LA BAGAGERIE*HELLO KITTY】リボンチャーム付き スクエアポシェット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/817/mu3817-01_1.jpg",
-            "price": "13,200円",
+            "url": "https://brandavenue.rakuten.co.jp/item/MU3813/",
+            "title": "【LA BAGAGERIE*HELLO KITTY】リボンチャーム付き デイリートート Mサイズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/813/mu3813-01_1.jpg",
+            "price": "19,800円",
             "preorder": false,
             "stock": {
-                "variant-93708864": false,
-                "variant-93708867": true,
-                "variant-93708869": false,
-                "variant-93708870": false
+                "variant-93708791": false,
+                "variant-93708792": true,
+                "variant-93708793": true,
+                "variant-93708794": false
             },
             "prices": {
-                "sku-01": 13200,
-                "sku-02": 13200,
-                "sku-03": 13200,
-                "sku-04": 13200
+                "sku-01": 19800,
+                "sku-02": 19800,
+                "sku-03": 19800,
+                "sku-04": 19800
             }
         }
     ]

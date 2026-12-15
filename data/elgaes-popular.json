@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:37:24+00:00",
+    "fetchedAt": "2026-12-15T05:26:18+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -15,6 +15,38 @@
             "prices": {
                 "sku-01": 7150,
                 "sku-02": 7150
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5545/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY ラウンドファスナー長財布 PJKT-W011",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/545/tc5545-02_1.jpg",
+            "price": "15,730円",
+            "preorder": false,
+            "stock": {
+                "variant-99643567": true,
+                "variant-99643568": true
+            },
+            "prices": {
+                "sku-02": 15730,
+                "sku-01": 15730
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX7150/",
+            "title": "Sanrio characters(サンリオキャラクターズ) ダイカットサガラパスケース / ハローキティ SAN-0091",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/150/sx7150-03_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-99417202": true,
+                "variant-99417203": true,
+                "variant-99417204": true
+            },
+            "prices": {
+                "sku-03": 2750,
+                "sku-02": 2750,
+                "sku-01": 2750
             }
         },
         {
@@ -150,23 +182,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX7150/",
-            "title": "Sanrio characters(サンリオキャラクターズ) ダイカットサガラパスケース / ハローキティ SAN-0091",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/150/sx7150-03_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-99417202": true,
-                "variant-99417203": true,
-                "variant-99417204": true
-            },
-            "prices": {
-                "sku-03": 2750,
-                "sku-02": 2750,
-                "sku-01": 2750
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SR5274/",
             "title": "【ELGAES限定】sanrio(サンリオ)ティニーバッグ クロミ・ハローキティ SAN-0122",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/274/sr5274-02_1.jpg",
@@ -182,21 +197,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5545/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY ラウンドファスナー長財布 PJKT-W011",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/545/tc5545-02_1.jpg",
-            "price": "15,730円",
-            "preorder": false,
-            "stock": {
-                "variant-99643567": true,
-                "variant-99643568": true
-            },
-            "prices": {
-                "sku-02": 15730,
-                "sku-01": 15730
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SV8205/",
             "title": "HELLO KITTY(ハローキティ) カラビナ付きコインケース バッグチャーム / ハローキティ フェアリー KT-5131",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/205/sv8205-02_1.jpg",
@@ -209,6 +209,21 @@
             "prices": {
                 "sku-02": 748,
                 "sku-01": 748
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5544/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY リールコード付きパスコインケース PJKT-W001",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/544/tc5544-02_1.jpg",
+            "price": "4,070円",
+            "preorder": false,
+            "stock": {
+                "variant-99643428": true,
+                "variant-99643429": true
+            },
+            "prices": {
+                "sku-02": 4070,
+                "sku-01": 4070
             }
         },
         {
@@ -229,21 +244,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5544/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY リールコード付きパスコインケース PJKT-W001",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/544/tc5544-02_1.jpg",
-            "price": "4,070円",
-            "preorder": false,
-            "stock": {
-                "variant-99643428": true,
-                "variant-99643429": true
-            },
-            "prices": {
-                "sku-02": 4070,
-                "sku-01": 4070
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC5542/",
             "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY スクエアマルチポーチ PJKT-P002",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/542/tc5542-02_1.jpg",
@@ -256,21 +256,6 @@
             "prices": {
                 "sku-02": 4180,
                 "sku-01": 4180
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5540/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY ランチトートバッグ サブバッグ PJKT-B004",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/540/tc5540-01_1.jpg",
-            "price": "5,830円",
-            "preorder": false,
-            "stock": {
-                "variant-99643565": true,
-                "variant-99643566": true
-            },
-            "prices": {
-                "sku-01": 5830,
-                "sku-02": 5830
             }
         },
         {
@@ -301,6 +286,21 @@
             "prices": {
                 "sku-02": 9350,
                 "sku-01": 9350
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5540/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY ランチトートバッグ サブバッグ PJKT-B004",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/540/tc5540-01_1.jpg",
+            "price": "5,830円",
+            "preorder": false,
+            "stock": {
+                "variant-99643565": true,
+                "variant-99643566": true
+            },
+            "prices": {
+                "sku-01": 5830,
+                "sku-02": 5830
             }
         }
     ]

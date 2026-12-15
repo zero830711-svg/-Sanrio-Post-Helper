@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:52:53+00:00",
+    "fetchedAt": "2026-12-15T05:44:35+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -43,25 +43,6 @@
                 "sku-03": 3983,
                 "sku-05": 3983,
                 "sku-07": 3983
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6269/",
-            "title": "◆【ポムポムプリン】リールパスケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/269/rj6269-01_1.jpg",
-            "price": "2,391円",
-            "preorder": false,
-            "stock": {
-                "variant-97721655": false,
-                "variant-97721656": false,
-                "variant-97721657": false,
-                "variant-97721658": false
-            },
-            "prices": {
-                "sku-01": 2391,
-                "sku-02": 2391,
-                "sku-03": 2391,
-                "sku-04": 2391
             }
         },
         {

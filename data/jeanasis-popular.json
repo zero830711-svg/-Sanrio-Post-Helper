@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:36:50+00:00",
+    "fetchedAt": "2026-12-15T05:25:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,21 +20,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RK4630/",
-            "title": "【ハローキティ】ラバーバッチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/630/rk4630-02_1.jpg",
-            "price": "660円",
-            "preorder": false,
-            "stock": {
-                "variant-97897921": false,
-                "variant-97897922": false
-            },
-            "prices": {
-                "sku-02": 660,
-                "sku-01": 660
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ1396/",
             "title": "【ハローキティ】カットカーディガンSS",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/396/sj1396-01_1.jpg",
@@ -49,6 +34,21 @@
                 "sku-01": 2475,
                 "sku-02": 2475,
                 "sku-03": 2475
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RK4630/",
+            "title": "【ハローキティ】ラバーバッチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/630/rk4630-02_1.jpg",
+            "price": "660円",
+            "preorder": false,
+            "stock": {
+                "variant-97897921": false,
+                "variant-97897922": false
+            },
+            "prices": {
+                "sku-02": 660,
+                "sku-01": 660
             }
         },
         {

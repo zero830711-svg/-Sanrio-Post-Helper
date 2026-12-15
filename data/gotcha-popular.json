@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:52:47+00:00",
+    "fetchedAt": "2026-12-15T05:44:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -19,29 +19,6 @@
             "prices": {
                 "sku-01": 2990,
                 "sku-04": 2990
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0922/",
-            "title": "【GOTCHA ガッチャ】 KIDS 日焼け ハローキティ ライディングボード T",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/922/sj0922-01_1.jpg",
-            "price": "3,990円",
-            "preorder": false,
-            "stock": {
-                "variant-98795003": true,
-                "variant-98795005": false,
-                "variant-98795007": true,
-                "variant-98795009": false,
-                "variant-98795011": true,
-                "variant-98795004": true,
-                "variant-98795006": false,
-                "variant-98795008": true,
-                "variant-98795010": false,
-                "variant-98795012": true
-            },
-            "prices": {
-                "sku-01": 3990,
-                "sku-06": 3990
             }
         },
         {
@@ -91,6 +68,29 @@
             },
             "prices": {
                 "sku-01": 3990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0922/",
+            "title": "【GOTCHA ガッチャ】 KIDS 日焼け ハローキティ ライディングボード T",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/922/sj0922-01_1.jpg",
+            "price": "3,990円",
+            "preorder": false,
+            "stock": {
+                "variant-98795003": true,
+                "variant-98795005": false,
+                "variant-98795007": true,
+                "variant-98795009": false,
+                "variant-98795011": true,
+                "variant-98795004": true,
+                "variant-98795006": false,
+                "variant-98795008": true,
+                "variant-98795010": false,
+                "variant-98795012": true
+            },
+            "prices": {
+                "sku-01": 3990,
+                "sku-06": 3990
             }
         },
         {
@@ -172,6 +172,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RX9900/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ アクリルキーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/900/rx9900-01_1.jpg",
+            "price": "1,200円",
+            "preorder": false,
+            "stock": {
+                "variant-98356856": true,
+                "variant-98356857": true
+            },
+            "prices": {
+                "sku-01": 1200,
+                "sku-02": 1200
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0923/",
             "title": "【GOTCHA ガッチャ】 KIDS 日焼け ハローキティ ビックロゴ T",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/923/sj0923-01_1.jpg",
@@ -195,18 +210,41 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RX9900/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ アクリルキーホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/900/rx9900-01_1.jpg",
-            "price": "1,200円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SE3407/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ UVカット ハイブリッド ジップパーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/407/se3407-01_1.jpg",
+            "price": "9,990円",
             "preorder": false,
             "stock": {
-                "variant-98356856": true,
-                "variant-98356857": true
+                "variant-98621395": true,
+                "variant-98621397": true,
+                "variant-98621399": true,
+                "variant-98621401": false,
+                "variant-98621396": true,
+                "variant-98621398": true,
+                "variant-98621400": true,
+                "variant-98621402": false
             },
             "prices": {
-                "sku-01": 1200,
-                "sku-02": 1200
+                "sku-01": 9990,
+                "sku-05": 9990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE3405/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ミニタオル",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/405/se3405-01_1.jpg",
+            "price": "1,001円",
+            "preorder": false,
+            "stock": {
+                "variant-98637869": true,
+                "variant-98637870": true,
+                "variant-98637871": true
+            },
+            "prices": {
+                "sku-01": 1001,
+                "sku-02": 1001,
+                "sku-03": 1001
             }
         },
         {
@@ -270,27 +308,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE3407/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ UVカット ハイブリッド ジップパーカー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/407/se3407-01_1.jpg",
-            "price": "9,990円",
-            "preorder": false,
-            "stock": {
-                "variant-98621395": true,
-                "variant-98621397": true,
-                "variant-98621399": true,
-                "variant-98621401": false,
-                "variant-98621396": true,
-                "variant-98621398": true,
-                "variant-98621400": true,
-                "variant-98621402": false
-            },
-            "prices": {
-                "sku-01": 9990,
-                "sku-05": 9990
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RX9898/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ステッカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/898/rx9898-01_1.jpg",
@@ -307,23 +324,6 @@
                 "sku-02": 500,
                 "sku-03": 500,
                 "sku-04": 500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE3405/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ミニタオル",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/405/se3405-01_1.jpg",
-            "price": "1,001円",
-            "preorder": false,
-            "stock": {
-                "variant-98637869": true,
-                "variant-98637870": true,
-                "variant-98637871": true
-            },
-            "prices": {
-                "sku-01": 1001,
-                "sku-02": 1001,
-                "sku-03": 1001
             }
         },
         {

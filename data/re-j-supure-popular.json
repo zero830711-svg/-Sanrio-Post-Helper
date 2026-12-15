@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:47:02+00:00",
+    "fetchedAt": "2026-12-15T05:37:18+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -43,26 +43,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW8040/",
-            "title": "【サンリオキャラクターズ】刺繍ゆるロングTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/040/sw8040-03_1.jpg",
-            "price": "3,839円",
-            "preorder": false,
-            "stock": {
-                "variant-99373667": true,
-                "variant-99373664": true,
-                "variant-99373670": false,
-                "variant-99373665": true,
-                "variant-99373671": true,
-                "variant-99373666": true
-            },
-            "prices": {
-                "sku-03": 3839,
-                "sku-01": 3839,
-                "sku-05": 3839
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SC5753/",
             "title": "【サンリオキャラクターズ】クルーネック刺繍Tシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/753/sc5753-03_1.jpg",
@@ -80,6 +60,26 @@
                 "sku-03": 1089,
                 "sku-05": 1089,
                 "sku-01": 1089
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW8040/",
+            "title": "【サンリオキャラクターズ】刺繍ゆるロングTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/040/sw8040-03_1.jpg",
+            "price": "3,839円",
+            "preorder": false,
+            "stock": {
+                "variant-99373667": true,
+                "variant-99373664": true,
+                "variant-99373670": false,
+                "variant-99373665": true,
+                "variant-99373671": true,
+                "variant-99373666": true
+            },
+            "prices": {
+                "sku-03": 3839,
+                "sku-01": 3839,
+                "sku-05": 3839
             }
         },
         {

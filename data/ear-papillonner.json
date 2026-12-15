@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:35:10+00:00",
+    "fetchedAt": "2026-12-15T05:23:33+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -9,7 +9,7 @@
             "price": "18,700円",
             "preorder": false,
             "stock": {
-                "variant-98143581": false
+                "variant-98143581": true
             },
             "prices": {
                 "sku-01": 18700
@@ -22,7 +22,7 @@
             "price": "17,600円",
             "preorder": false,
             "stock": {
-                "variant-98143680": false
+                "variant-98143680": true
             },
             "prices": {
                 "sku-01": 17600
@@ -35,7 +35,7 @@
             "price": "11,000円",
             "preorder": false,
             "stock": {
-                "variant-98148181": false
+                "variant-98148181": true
             },
             "prices": {
                 "sku-01": 11000
@@ -48,7 +48,7 @@
             "price": "16,500円",
             "preorder": false,
             "stock": {
-                "variant-98143684": false
+                "variant-98143684": true
             },
             "prices": {
                 "sku-01": 16500
@@ -123,10 +123,10 @@
             "price": "31,350円",
             "preorder": false,
             "stock": {
-                "variant-99911739": false,
-                "variant-98148136": false,
-                "variant-99911738": false,
-                "variant-98148138": false
+                "variant-99911739": true,
+                "variant-98148136": true,
+                "variant-99911738": true,
+                "variant-98148138": true
             },
             "prices": {
                 "sku-04": 31350,
@@ -153,12 +153,12 @@
             "title": "【HELLO KITTY(ハローキティ)×ear】フラグメントケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/044/rr8044-02_1.jpg",
             "price": "15,675円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-98148113": true,
-                "variant-100010113": false,
-                "variant-100010115": false,
-                "variant-98148114": false
+                "variant-100010113": true,
+                "variant-100010115": true,
+                "variant-98148114": true
             },
             "prices": {
                 "sku-02": 15675,

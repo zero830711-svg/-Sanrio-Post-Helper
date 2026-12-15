@@ -1,27 +1,12 @@
 {
-    "fetchedAt": "2026-12-14T06:37:59+00:00",
+    "fetchedAt": "2026-12-15T05:27:00+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW9128/",
-            "title": "【HELLO KITTY コラボ】ストラップ付カードケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/128/sw9128-01_1.jpg",
-            "price": "2,998円",
-            "preorder": false,
-            "stock": {
-                "variant-99380061": true,
-                "variant-99380062": true
-            },
-            "prices": {
-                "sku-01": 2998,
-                "sku-02": 2998
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW9135/",
             "title": "【HELLO KITTYコラボ】刺繍ロンT",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/135/sw9135-01_1.jpg",
-            "price": "2,448円",
+            "price": "2,098円",
             "preorder": false,
             "stock": {
                 "variant-99379882": false,
@@ -42,10 +27,25 @@
                 "variant-99379897": false
             },
             "prices": {
-                "sku-01": 2448,
-                "sku-05": 2448,
-                "sku-09": 2448,
-                "sku-13": 2448
+                "sku-01": 2098,
+                "sku-05": 2098,
+                "sku-09": 2098,
+                "sku-13": 2098
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW9128/",
+            "title": "【HELLO KITTY コラボ】ストラップ付カードケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/128/sw9128-01_1.jpg",
+            "price": "2,998円",
+            "preorder": false,
+            "stock": {
+                "variant-99380061": true,
+                "variant-99380062": true
+            },
+            "prices": {
+                "sku-01": 2998,
+                "sku-02": 2998
             }
         },
         {

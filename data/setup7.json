@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:37:29+00:00",
+    "fetchedAt": "2026-12-15T05:26:27+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -64,7 +64,7 @@
             "preorder": false,
             "stock": {
                 "variant-100018343": true,
-                "variant-100018344": false,
+                "variant-100018344": true,
                 "variant-100018345": true,
                 "variant-100018346": true,
                 "variant-100018347": true,
@@ -91,9 +91,9 @@
                 "variant-100018614": true,
                 "variant-100018616": true,
                 "variant-100018618": true,
-                "variant-100018619": false,
+                "variant-100018619": true,
                 "variant-100018620": true,
-                "variant-100018621": false
+                "variant-100018621": true
             },
             "prices": {
                 "sku-01": 2200,
@@ -113,11 +113,11 @@
             "price": "3,168円",
             "preorder": false,
             "stock": {
-                "variant-100018559": false,
+                "variant-100018559": true,
                 "variant-100018560": true,
-                "variant-100018561": false,
-                "variant-100018562": false,
-                "variant-100018563": false,
+                "variant-100018561": true,
+                "variant-100018562": true,
+                "variant-100018563": true,
                 "variant-100018564": true
             },
             "prices": {
@@ -157,9 +157,9 @@
                 "variant-100018176": true,
                 "variant-100018177": true,
                 "variant-100018178": true,
-                "variant-100018179": false,
+                "variant-100018179": true,
                 "variant-100018180": true,
-                "variant-100018181": false
+                "variant-100018181": true
             },
             "prices": {
                 "sku-01": 1144,
@@ -293,6 +293,23 @@
             "prices": {
                 "sku-01": 5500,
                 "sku-02": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ2323/",
+            "title": "SETUP7/サンリオキャラクター ストラップウォッチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/323/tj2323-01_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-100141147": true,
+                "variant-100141148": true,
+                "variant-100141150": true
+            },
+            "prices": {
+                "sku-01": 4400,
+                "sku-06": 4400,
+                "sku-07": 4400
             }
         },
         {
@@ -753,7 +770,7 @@
             "preorder": false,
             "stock": {
                 "variant-97173671": false,
-                "variant-97173672": false,
+                "variant-97173672": true,
                 "variant-97173673": false
             },
             "prices": {

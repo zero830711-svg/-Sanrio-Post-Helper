@@ -1,22 +1,20 @@
 {
-    "fetchedAt": "2026-12-14T06:39:40+00:00",
+    "fetchedAt": "2026-12-15T05:28:50+00:00",
     "trackingVersion": 2,
     "items": [
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP0714/",
-            "title": "ハローキティ キルティングトートBAG",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/sp0714-03_1.jpg",
-            "price": "10,450円",
+            "url": "https://brandavenue.rakuten.co.jp/item/NW7070/",
+            "title": "ハローキティ サイドリボンデニム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/070/nw7070-01_1.jpg",
+            "price": "8,800円",
             "preorder": false,
             "stock": {
-                "variant-99385266": false,
-                "variant-99385267": false,
-                "variant-99385268": false
+                "variant-95192588": false,
+                "variant-95192587": false,
+                "variant-95192586": false
             },
             "prices": {
-                "sku-03": 10450,
-                "sku-02": 10450,
-                "sku-01": 10450
+                "sku-01": 8800
             }
         },
         {
@@ -35,18 +33,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/NW7070/",
-            "title": "ハローキティ サイドリボンデニム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/070/nw7070-01_1.jpg",
-            "price": "8,800円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SP0714/",
+            "title": "ハローキティ キルティングトートBAG",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/sp0714-03_1.jpg",
+            "price": "10,450円",
             "preorder": false,
             "stock": {
-                "variant-95192588": false,
-                "variant-95192587": false,
-                "variant-95192586": false
+                "variant-99385266": false,
+                "variant-99385267": false,
+                "variant-99385268": false
             },
             "prices": {
-                "sku-01": 8800
+                "sku-03": 10450,
+                "sku-02": 10450,
+                "sku-01": 10450
             }
         },
         {
@@ -84,23 +84,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/PN8276/",
-            "title": "サンリオキャラクターズ 総柄トート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/276/pn8276-01_1.jpg",
-            "price": "3,465円",
-            "preorder": false,
-            "stock": {
-                "variant-95926092": true,
-                "variant-95926093": true,
-                "variant-95926094": true
-            },
-            "prices": {
-                "sku-01": 3465,
-                "sku-03": 3465,
-                "sku-02": 3465
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/MD6592/",
             "title": "ハローキティ プチリボンニットCAP",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/592/md6592-01_1.jpg",
@@ -128,6 +111,23 @@
             "prices": {
                 "sku-01": 4950,
                 "sku-02": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PN8276/",
+            "title": "サンリオキャラクターズ 総柄トート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/276/pn8276-01_1.jpg",
+            "price": "3,465円",
+            "preorder": false,
+            "stock": {
+                "variant-95926092": true,
+                "variant-95926093": true,
+                "variant-95926094": true
+            },
+            "prices": {
+                "sku-01": 3465,
+                "sku-03": 3465,
+                "sku-02": 3465
             }
         },
         {

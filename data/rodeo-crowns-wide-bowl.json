@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:37:07+00:00",
+    "fetchedAt": "2026-12-15T05:25:57+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -28,7 +28,7 @@
             "price": "7,150円",
             "preorder": false,
             "stock": {
-                "variant-98885559": false,
+                "variant-98885559": true,
                 "variant-98885562": true,
                 "variant-98885560": false,
                 "variant-98885563": true,
@@ -218,23 +218,6 @@
                 "sku-01": 3300,
                 "sku-02": 3300,
                 "sku-05": 3300
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG6069/",
-            "title": "(サンリオキャラクターズ)KITTY スリッポン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/069/rg6069-01_1.jpg",
-            "price": "8,800円",
-            "preorder": false,
-            "stock": {
-                "variant-97613043": true,
-                "variant-97613045": true,
-                "variant-97613044": true,
-                "variant-97613046": true
-            },
-            "prices": {
-                "sku-01": 8800,
-                "sku-03": 8800
             }
         },
         {

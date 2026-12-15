@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-14T06:49:36+00:00",
+    "fetchedAt": "2026-12-15T05:40:19+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN3618/",
-            "title": "Ball&Chain(ボールアンドチェーン) HELLO KITTY/Lサイズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/618/tn3618-01_1.jpg",
-            "price": "7,700円",
-            "preorder": false,
-            "stock": {
-                "variant-100071059": true
-            },
-            "prices": {
-                "sku-01": 7700
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TN3617/",
             "title": "Ball&Chain(ボールアンドチェーン) HELLO KITTY/Mサイズ",
@@ -26,6 +13,19 @@
             },
             "prices": {
                 "sku-01": 7150
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN3618/",
+            "title": "Ball&Chain(ボールアンドチェーン) HELLO KITTY/Lサイズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/618/tn3618-01_1.jpg",
+            "price": "7,700円",
+            "preorder": false,
+            "stock": {
+                "variant-100071059": true
+            },
+            "prices": {
+                "sku-01": 7700
             }
         }
     ]

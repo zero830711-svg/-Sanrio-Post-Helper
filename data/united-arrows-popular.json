@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:35:05+00:00",
+    "fetchedAt": "2026-12-15T05:23:27+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -74,6 +74,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6555/",
+            "title": "<HELLO KITTY * UNITED ARROWS>ショート ソックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/555/ta6555-01_1.jpg",
+            "price": "3,850円",
+            "preorder": false,
+            "stock": {
+                "variant-99585694": true
+            },
+            "prices": {
+                "sku-01": 3850
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA6550/",
             "title": "<HELLO KITTY * UNITED ARROWS>リボン/エンブロイダリー キャップ UV",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/550/ta6550-02_1.jpg",
@@ -86,19 +99,6 @@
             "prices": {
                 "sku-02": 9900,
                 "sku-01": 9900
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6555/",
-            "title": "<HELLO KITTY * UNITED ARROWS>ショート ソックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/555/ta6555-01_1.jpg",
-            "price": "3,850円",
-            "preorder": false,
-            "stock": {
-                "variant-99585694": true
-            },
-            "prices": {
-                "sku-01": 3850
             }
         },
         {
@@ -130,6 +130,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6551/",
+            "title": "<HELLO KITTY * UNITED ARROWS>HelloUA キャップ UV",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/551/ta6551-01_1.jpg",
+            "price": "10,450円",
+            "preorder": false,
+            "stock": {
+                "variant-99585697": true
+            },
+            "prices": {
+                "sku-01": 10450
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA6553/",
             "title": "<HELLO KITTY * UNITED ARROWS>リボン/エンブロイダリー ハット UV",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/553/ta6553-02_1.jpg",
@@ -141,19 +154,6 @@
             },
             "prices": {
                 "sku-02": 10450,
-                "sku-01": 10450
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6551/",
-            "title": "<HELLO KITTY * UNITED ARROWS>HelloUA キャップ UV",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/551/ta6551-01_1.jpg",
-            "price": "10,450円",
-            "preorder": false,
-            "stock": {
-                "variant-99585697": true
-            },
-            "prices": {
                 "sku-01": 10450
             }
         },

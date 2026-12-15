@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:33:26+00:00",
+    "fetchedAt": "2026-12-15T05:21:48+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -164,8 +164,8 @@
             "preorder": false,
             "stock": {
                 "variant-99392825": true,
-                "variant-99392822": false,
-                "variant-99392819": false,
+                "variant-99392822": true,
+                "variant-99392819": true,
                 "variant-99392816": false,
                 "variant-99392826": false,
                 "variant-99392823": false,
@@ -374,7 +374,7 @@
                 "variant-97890873": false,
                 "variant-97890869": false,
                 "variant-97890865": false,
-                "variant-97890861": true,
+                "variant-97890861": false,
                 "variant-97890874": false,
                 "variant-97890870": false,
                 "variant-97890866": false,

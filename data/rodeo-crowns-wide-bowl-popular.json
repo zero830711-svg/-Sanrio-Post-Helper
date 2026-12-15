@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:37:13+00:00",
+    "fetchedAt": "2026-12-15T05:26:02+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,23 +37,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG6069/",
-            "title": "(サンリオキャラクターズ)KITTY スリッポン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/069/rg6069-01_1.jpg",
-            "price": "8,800円",
-            "preorder": false,
-            "stock": {
-                "variant-97613043": true,
-                "variant-97613045": true,
-                "variant-97613044": true,
-                "variant-97613046": true
-            },
-            "prices": {
-                "sku-01": 8800,
-                "sku-03": 8800
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU7417/",
             "title": "(サンリオキャラクターズ)トートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/417/su7417-01_1.jpg",
@@ -77,7 +60,7 @@
             "price": "7,150円",
             "preorder": false,
             "stock": {
-                "variant-98885559": false,
+                "variant-98885559": true,
                 "variant-98885562": true,
                 "variant-98885560": false,
                 "variant-98885563": true,
@@ -128,6 +111,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RQ0370/",
+            "title": "(サンリオキャラクターズ)KITTY カーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/370/rq0370-03_1.jpg",
+            "price": "6,600円",
+            "preorder": false,
+            "stock": {
+                "variant-98023193": false,
+                "variant-97926195": false,
+                "variant-97926196": false
+            },
+            "prices": {
+                "sku-03": 6600,
+                "sku-01": 6600,
+                "sku-02": 6600
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RG6073/",
             "title": "(サンリオキャラクターズ) キーホルダーチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/073/rg6073-03_1.jpg",
@@ -149,40 +149,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SQ3639/",
-            "title": "(サンリオキャラクターズ)ミニトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/639/sq3639-02_1.jpg",
-            "price": "2,200円",
-            "preorder": false,
-            "stock": {
-                "variant-99059505": false,
-                "variant-99059506": false,
-                "variant-99548752": false
-            },
-            "prices": {
-                "sku-02": 2200,
-                "sku-01": 2200,
-                "sku-03": 2200
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RQ0370/",
-            "title": "(サンリオキャラクターズ)KITTY カーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/370/rq0370-03_1.jpg",
-            "price": "6,600円",
-            "preorder": false,
-            "stock": {
-                "variant-98023193": false,
-                "variant-97926195": false,
-                "variant-97926196": false
-            },
-            "prices": {
-                "sku-03": 6600,
-                "sku-01": 6600,
-                "sku-02": 6600
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ4326/",
             "title": "(HELLO KITTY)パターンカーディガン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/326/sj4326-01_1.jpg",
@@ -200,6 +166,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SQ3639/",
+            "title": "(サンリオキャラクターズ)ミニトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/639/sq3639-02_1.jpg",
+            "price": "2,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99059505": false,
+                "variant-99059506": false,
+                "variant-99548752": false
+            },
+            "prices": {
+                "sku-02": 2200,
+                "sku-01": 2200,
+                "sku-03": 2200
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU7416/",
             "title": "(サンリオキャラクターズ)スウェットトップス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/416/su7416-02_1.jpg",
@@ -212,6 +195,25 @@
             "prices": {
                 "sku-02": 6600,
                 "sku-01": 6600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK5835/",
+            "title": "(サンリオキャラクターズ)サマーマスコットホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/835/sk5835-01_1.jpg",
+            "price": "2,970円",
+            "preorder": false,
+            "stock": {
+                "variant-98885645": true,
+                "variant-98885646": true,
+                "variant-98885647": true,
+                "variant-98885648": true
+            },
+            "prices": {
+                "sku-01": 2970,
+                "sku-02": 2970,
+                "sku-03": 2970,
+                "sku-04": 2970
             }
         },
         {
@@ -233,25 +235,6 @@
                 "sku-02": 1925,
                 "sku-03": 1925,
                 "sku-04": 1925
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK5835/",
-            "title": "(サンリオキャラクターズ)サマーマスコットホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/835/sk5835-01_1.jpg",
-            "price": "2,970円",
-            "preorder": false,
-            "stock": {
-                "variant-98885645": true,
-                "variant-98885646": true,
-                "variant-98885647": true,
-                "variant-98885648": true
-            },
-            "prices": {
-                "sku-01": 2970,
-                "sku-02": 2970,
-                "sku-03": 2970,
-                "sku-04": 2970
             }
         },
         {

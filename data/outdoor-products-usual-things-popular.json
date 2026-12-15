@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:43:57+00:00",
+    "fetchedAt": "2026-12-15T05:33:30+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -16,19 +16,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN4716/",
-            "title": "追加 HELLO KITTY 452U ex LEOPARD",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/716/tn4716-01_1.jpg",
-            "price": "7,920円",
-            "preorder": false,
-            "stock": {
-                "variant-100126072": true
-            },
-            "prices": {
-                "sku-01": 7920
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN4712/",
             "title": "HELLO KITTY 2WAY CUBE BAG",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/712/tn4712-03_1.jpg",
@@ -41,6 +28,19 @@
             "prices": {
                 "sku-03": 11000,
                 "sku-01": 11000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN4716/",
+            "title": "追加 HELLO KITTY 452U ex LEOPARD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/716/tn4716-01_1.jpg",
+            "price": "7,920円",
+            "preorder": false,
+            "stock": {
+                "variant-100126072": true
+            },
+            "prices": {
+                "sku-01": 7920
             }
         },
         {

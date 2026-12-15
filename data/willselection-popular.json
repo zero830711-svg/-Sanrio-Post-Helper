@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-14T06:40:07+00:00",
+    "fetchedAt": "2026-12-15T05:29:18+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TH0614/",
-            "title": "WILLSELECTION*HELLO KITTY ハローキティ&タイニーチャム ジャガードニット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/614/th0614-01_1.jpg",
-            "price": "10,890円",
-            "preorder": false,
-            "stock": {
-                "variant-99872380": true,
-                "variant-99872381": true,
-                "variant-99872382": true
-            },
-            "prices": {
-                "sku-01": 10890,
-                "sku-02": 10890,
-                "sku-03": 10890
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TH0624/",
             "title": "【セットアップ対応】WILLSELECTION*HELLO KITTY オーバーサイズZIPフーディー",
@@ -34,6 +17,23 @@
                 "sku-01": 16500,
                 "sku-02": 16500,
                 "sku-03": 16500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TH0614/",
+            "title": "WILLSELECTION*HELLO KITTY ハローキティ&タイニーチャム ジャガードニット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/614/th0614-01_1.jpg",
+            "price": "10,890円",
+            "preorder": false,
+            "stock": {
+                "variant-99872380": true,
+                "variant-99872381": true,
+                "variant-99872382": true
+            },
+            "prices": {
+                "sku-01": 10890,
+                "sku-02": 10890,
+                "sku-03": 10890
             }
         },
         {

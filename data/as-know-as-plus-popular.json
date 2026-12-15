@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-14T06:36:12+00:00",
+    "fetchedAt": "2026-12-15T05:25:01+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -34,7 +34,7 @@
             "price": "1,600円",
             "preorder": false,
             "stock": {
-                "variant-98887196": true,
+                "variant-98887196": false,
                 "variant-98887192": true,
                 "variant-98887193": true,
                 "variant-98887194": true,
@@ -46,25 +46,6 @@
                 "sku-02": 1600,
                 "sku-03": 1600,
                 "sku-04": 1600
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY4715/",
-            "title": "☆サンリオキャラクターズ『ダブルジップ』パーカー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/sy4715-03_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-99671661": false,
-                "variant-99671659": true,
-                "variant-99671660": true,
-                "variant-99671662": true
-            },
-            "prices": {
-                "sku-03": 4400,
-                "sku-01": 4400,
-                "sku-02": 4400,
-                "sku-04": 4400
             }
         },
         {
@@ -94,6 +75,25 @@
                 "sku-07": 3800,
                 "sku-11": 3800,
                 "sku-13": 3800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY4715/",
+            "title": "☆サンリオキャラクターズ『ダブルジップ』パーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/sy4715-03_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-99671661": false,
+                "variant-99671659": true,
+                "variant-99671660": true,
+                "variant-99671662": true
+            },
+            "prices": {
+                "sku-03": 4400,
+                "sku-01": 4400,
+                "sku-02": 4400,
+                "sku-04": 4400
             }
         },
         {

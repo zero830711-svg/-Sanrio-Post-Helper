@@ -1,50 +1,35 @@
 {
-    "fetchedAt": "2026-12-14T06:49:03+00:00",
+    "fetchedAt": "2026-12-15T05:39:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RB7462/",
             "title": "【HELLO KITTY】刺繍コンパクトチェックシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/462/rb7462-02_1.jpg",
-            "price": "5,500円",
+            "price": "4,950円",
             "preorder": false,
             "stock": {
                 "variant-98803556": true,
                 "variant-98803557": true
             },
             "prices": {
-                "sku-02": 5500,
-                "sku-01": 5500
+                "sku-02": 4950,
+                "sku-01": 4950
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QD3659/",
             "title": "【HELLO KITTY】刺繍ドッキングプルオーバー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/659/qd3659-02_1.jpg",
-            "price": "7,700円",
+            "price": "6,600円",
             "preorder": false,
             "stock": {
                 "variant-96797122": true,
                 "variant-96797123": true
             },
             "prices": {
-                "sku-02": 7700,
-                "sku-01": 7700
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SB4524/",
-            "title": "【HELLO KITTY】刺繍スウェットスカート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/524/sb4524-02_1.jpg",
-            "price": "6,237円",
-            "preorder": false,
-            "stock": {
-                "variant-98804727": false,
-                "variant-98804728": false
-            },
-            "prices": {
-                "sku-02": 6237,
-                "sku-01": 6237
+                "sku-02": 6600,
+                "sku-01": 6600
             }
         },
         {
@@ -60,6 +45,21 @@
             "prices": {
                 "sku-02": 6050,
                 "sku-01": 6050
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SB4524/",
+            "title": "【HELLO KITTY】刺繍スウェットスカート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/524/sb4524-02_1.jpg",
+            "price": "6,237円",
+            "preorder": false,
+            "stock": {
+                "variant-98804727": false,
+                "variant-98804728": false
+            },
+            "prices": {
+                "sku-02": 6237,
+                "sku-01": 6237
             }
         }
     ]
