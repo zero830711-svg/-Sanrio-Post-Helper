@@ -748,8 +748,16 @@ def add_feature_photos(batch, wp):
     original = current['content']['raw']
     content = original
     photos = []
+    cover_id = None
+    cover_anchor = batch.get('cover_anchor')
+    if cover_anchor and sum(p['anchor'] == cover_anchor for p in batch['photos']) != 1:
+        raise RuntimeError('Select exactly one reviewed photo for the cover.')
     for photo in batch['photos']:
-        heading = re.compile(r'<h3 id="' + re.escape(photo['anchor']) + r'">[^<]+</h3>')
+        level = photo.get('heading_level', 3)
+        size = photo.get('square_size', 900)
+        if level not in (2, 3) or not isinstance(size, int) or not 100 <= size <= 2400:
+            raise RuntimeError('Invalid reviewed photo placement or size.')
+        heading = re.compile(fr'<h{level} id="' + re.escape(photo['anchor']) + fr'">[^<]+</h{level}>')
         if len(heading.findall(original)) != 1:
             raise RuntimeError('The expected product heading was not found.')
         path = Path(__file__).resolve().parents[1] / photo['file']
@@ -759,26 +767,39 @@ def add_feature_photos(batch, wp):
         slug = path.stem
         media = upload_media(wp, slug, path.name, photo['alt'], base64.b64encode(binary).decode('ascii'))
         src = media['source_url']
+        if photo['anchor'] == cover_anchor:
+            cover_id = media['id']
         if not src.startswith(SITE + '/wp-content/uploads/'):
             raise RuntimeError('WordPress returned an unexpected media URL.')
         with public_request(src) as response:
-            if response.headers.get_content_type() != 'image/jpeg' or sha256(response.read()).hexdigest() != photo['sha256']:
+            if response.headers.get_content_type() != 'image/jpeg':
+                raise RuntimeError('The served media is not a JPEG.')
+            served = response.read()
+        if sha256(served).hexdigest() != photo['sha256']:
+            if not batch.get('verify_pixel_identical_if_reencoded'):
                 raise RuntimeError('The public image differs from the attached original.')
+            verify_photo_pixels(path, served)
         if src not in content:
             figure = (
                 '\n<figure class="wp-block-image size-large"><img src="' + escape(src, quote=True)
                 + '" alt="' + escape(photo['alt'], quote=True)
-                + '" width="900" height="900" loading="lazy" decoding="async"></figure>\n'
+                + f'" width="{size}" height="{size}" style="max-width:100%;height:auto;object-fit:contain" loading="lazy" decoding="async"></figure>\n'
             )
             content = heading.sub(lambda match: match[0] + figure, content, count=1)
         photos.append((photo, src))
     latest = wp.call(route + '?context=edit')
     if latest['content']['raw'] != original or latest['modified_gmt'] != current['modified_gmt']:
         raise RuntimeError('The article changed during photo preparation.')
-    if content != original:
-        wp.call(route, data={'content': content})
+    featured_id = current['featured_media']
+    if cover_id:
+        if featured_id not in (0, cover_id):
+            raise RuntimeError('A different featured image was added after review.')
+        featured_id = cover_id
+    if content != original or current['featured_media'] != featured_id:
+        wp.call(route, data={'content': content, 'featured_media': featured_id})
     saved = wp.call(route + '?context=edit')
-    if saved['content']['raw'].strip() != content.strip() or saved['featured_media'] != current['featured_media']:
+    if (saved['content']['raw'].strip() != content.strip() or saved['featured_media'] != featured_id
+            or saved['title'] != current['title'] or saved['meta'] != current['meta']):
         raise RuntimeError('WordPress did not save the expected photo update.')
     with public_request(url) as response:
         page = PublishedPage()

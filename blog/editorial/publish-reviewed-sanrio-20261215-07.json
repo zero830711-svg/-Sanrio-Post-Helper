@@ -1,0 +1,25 @@
+{
+  "mode": "feature_product_photos",
+  "id": 9129,
+  "slug": "dolly-mix-petit-usahana-marshmallow-nyanko",
+  "cover_anchor": "usahana",
+  "verify_pixel_identical_if_reencoded": true,
+  "photos": [
+    {
+      "anchor": "nyanko",
+      "file": "blog/editorial/dolly-mix-petit-usahana-marshmallow-nyanko/dolly-mix-petit-marshmallow-nyanko-232885.jpeg",
+      "sha256": "2cd1d9966ad2d854619af97da424f3fc63e3c02678b0da2714aaec2729f5a2df",
+      "alt": "どーりーみっくすぷち マシュマロみたいなふわふわにゃんこのマスコット。水色のリボンと星の入った青い瞳の正面写真",
+      "heading_level": 2,
+      "square_size": 800
+    },
+    {
+      "anchor": "usahana",
+      "file": "blog/editorial/dolly-mix-petit-usahana-marshmallow-nyanko/dolly-mix-petit-usahana-232878.jpeg",
+      "sha256": "b5f885726edc09097b6469a8669b1799dfa70b76a1a0b518f179c09a5b6de981",
+      "alt": "どーりーみっくすぷち ウサハナのマスコット。青とピンクの耳と水色のリボン、カラフルな手足の正面写真",
+      "heading_level": 2,
+      "square_size": 800
+    }
+  ]
+}
