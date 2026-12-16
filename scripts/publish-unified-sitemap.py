@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import ssl
 import uuid
-from urllib.parse import unquote, urlencode, urlsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
@@ -122,6 +122,36 @@ def recover_page_gaps(root, entries):
     return restored
 
 
+
+def sitemap_location_for_wire(location):
+    """Percent-escape Unicode in a page path while retaining existing escapes.
+
+    Do not re-encode an existing ASCII URL, query, fragment, or any image URL.
+    In the static sitemap the path identifies the same WordPress resource.
+    """
+    parts = urlsplit(location)
+    if parts.path.isascii():
+        return location
+    if parts.query or parts.fragment or parts.netloc != "sanrio-fan.site" or parts.scheme != "https":
+        raise ValueError("Unexpected Unicode page location in sitemap")
+    return urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%:@!$&'()*+,;=-._~"), "", ""))
+
+
+def encode_page_locations(root):
+    changed = 0
+    seen = set()
+    for item in root.findall(TAG + "url"):
+        loc = item.find(TAG + "loc")
+        wire = sitemap_location_for_wire(loc.text)
+        normal = re.sub(r"%[0-9a-fA-F]{2}", lambda m: m.group(0).upper(), wire)
+        if normal in seen:
+            raise ValueError("Duplicate sitemap URL after UTF-8 URL encoding")
+        seen.add(normal)
+        if wire != loc.text:
+            loc.text = wire
+            changed += 1
+    return changed
+
 def build():
     excluded_tags = set(json.loads(
         Path(__file__).with_name("sitemap-excluded-tags.json").read_text(encoding="utf-8")
@@ -198,6 +228,8 @@ def build():
             else:
                 images.add(location)
     print(f"Excluded {duplicate_images} duplicate image entries")
+    encoded_locations = encode_page_locations(root)
+    print(f"Percent-encoded {encoded_locations} Unicode page paths")
     data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     if not 0 < len(entries) <= 50000 or len(data) > 52428800:
         raise ValueError("Sitemap is outside protocol limits")
