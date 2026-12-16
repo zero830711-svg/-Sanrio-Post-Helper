@@ -6,7 +6,7 @@ from urllib import request, parse
 
 BASE='https://sanrio-fan.site/'
 PILOT={7909:'sanrio-chimapote-plush-shop-3/',7907:'kurahashirei-sanrio-can-memo/',806:'articles/'}
-RELEASE='pilot-01'
+RELEASE='pilot-03'
 EXPECTED='absent'
 TARGET='sfi-seo-loader.php'
 class NoRedirect(request.HTTPRedirectHandler):
@@ -31,6 +31,8 @@ class Head(HTMLParser):
     def __init__(self,raw):
         super().__init__()
         self.entry=False;self.can=[];self.desc=[];self.media=[];self.links=[];self.robots=[]
+        debug=re.findall(rb'<!-- sfip ([0-9 ]+) -->',raw)
+        if debug:print('pilot gate',debug[0].decode())
         self.feed(raw.decode('utf-8'))
     def handle_starttag(self,t,attrs):
         a=dict(attrs)

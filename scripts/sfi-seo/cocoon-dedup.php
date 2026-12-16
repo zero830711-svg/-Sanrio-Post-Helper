@@ -7,32 +7,39 @@ if (!defined('ABSPATH') || !function_exists('sfi_seo_enabled')) return;
 
 final class SFI_Cocoon_Dedup {
     private static $level = 0;
-    private static $emit = false;
 
     public static function begin() {
         if (self::$level || is_admin() || is_feed() || is_preview() || is_search() ||
-            is_404() || is_attachment() || !sfi_seo_enabled('cocoon') ||
-            !function_exists('generate_canonical_tag') ||
-            !function_exists('generate_meta_description_tag')) return;
-        if (ob_start([__CLASS__, 'filter'])) self::$level = ob_get_level();
+            is_404() || is_attachment() || !sfi_seo_enabled('cocoon')) return;
+        if (ob_start()) self::$level = ob_get_level();
     }
-
+    public static function early() {
+        if (!self::$level || ob_get_level()!==self::$level ||
+            !function_exists('generate_canonical_url') || !function_exists('get_meta_description_text')) return;
+        $s=(string)ob_get_contents();
+        if (preg_match_all('~<link rel="canonical" href="([^"<>]+)"\s*/?>~',$s,$m)===1 &&
+            strpos($m[1][0],'https://sanrio-fan.site/')===0 &&
+            self::value($m[1][0])===self::value((string)generate_canonical_url())) {
+            remove_action('wp_head','generate_canonical_tag',10);
+        }
+        if (preg_match_all('~<meta name="description" content="([^"<>]+)"\s*/?>~',$s,$m)===1) {
+            $a=self::value($m[1][0]);$b=self::value((string)get_meta_description_text());
+            if ($a!=='' && ($a===$b || (preg_match_all('/./us',$a)>=80 && !preg_match('/(?:…|\.{3})$/u',$a)))) {
+                remove_action('wp_head','generate_meta_description_tag',10);
+            }
+        }
+    }
     public static function finish() {
         if (!self::$level) return;
-        $same = ob_get_level() === self::$level &&
-            (ob_get_status()['name'] ?? '') === __CLASS__ . '::filter';
-        self::$level = 0;
-        if (!$same) return; // Never close another extension's buffer.
-        self::$emit = true;
-        ob_end_flush();
-        self::$emit = false;
-    }
-
-    public static function filter($head, $phase) {
-        // Unexpected flush, markup changes or mismatched buffer: fail open.
-        if (!self::$emit || !($phase & PHP_OUTPUT_HANDLER_FINAL) || strlen($head) > 2097152 ||
-            stripos($head, '</head') !== false || stripos($head, '<body') !== false) return $head;
-        return self::clean($head);
+        $ours=(ob_get_level()===self::$level && (ob_get_status()['name']??'')==='default output handler');
+        if ($ours) {
+            $head=ob_get_clean();
+            if (strlen($head)>2097152 || stripos($head,'</head')!==false || stripos($head,'<body')!==false) {
+                echo $head; return;
+            }
+            echo self::clean($head);
+        }
+        self::$level=0;
     }
 
     private static function value($encoded) {
@@ -70,4 +77,11 @@ final class SFI_Cocoon_Dedup {
     }
 }
 add_action('wp_head', ['SFI_Cocoon_Dedup', 'begin'], -1000);
-add_action('wp_head', ['SFI_Cocoon_Dedup', 'finish'], 20);
+add_action('wp_head', ['SFI_Cocoon_Dedup', 'early'], 9);
+add_action('wp_head', ['SFI_Cocoon_Dedup', 'finish'], PHP_INT_MAX);
+
+if (isset($_GET['sfi_health']) && is_string($_GET['sfi_health']) && preg_match('/^[a-f0-9]{10}$/D',$_GET['sfi_health'])) {
+    add_action('wp_head',static function() {
+        echo '<!-- sfip '.(int)sfi_seo_enabled('cocoon').' '.(int)has_action('wp_head','generate_canonical_tag').' '.(int)has_action('wp_head','generate_meta_description_tag').' '.(int)ob_get_level().' -->';
+    },11);
+}

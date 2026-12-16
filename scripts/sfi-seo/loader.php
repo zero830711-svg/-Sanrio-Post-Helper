@@ -5,7 +5,7 @@
  */
 if (!defined('ABSPATH') || !function_exists('add_action') || PHP_VERSION_ID < 70400) return;
 if (rtrim((string)get_option('home'), '/') !== 'https://sanrio-fan.site') return;
-const SFI_SEO_RELEASE = 'pilot-01';
+const SFI_SEO_RELEASE = 'pilot-03';
 const SFI_SEO_IDS = [7909,7907,806];
 const SFI_SEO_ALL = false;
 function sfi_seo_enabled($feature) {
