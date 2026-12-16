@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T15:37:19+00:00",
+    "fetchedAt": "2026-12-16T23:15:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -239,7 +239,7 @@
             "price": "3,582円",
             "preorder": false,
             "stock": {
-                "variant-99520960": false
+                "variant-99520960": true
             },
             "prices": {
                 "sku-01": 3582
@@ -416,23 +416,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RD8462/",
-            "title": "◆【ハローキティ】晴雨兼用裏側プリント折りたたみ傘",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/462/rd8462-01_1.jpg",
-            "price": "4,479円",
-            "preorder": false,
-            "stock": {
-                "variant-97475305": true,
-                "variant-97475307": true,
-                "variant-97475309": true
-            },
-            "prices": {
-                "sku-01": 4479,
-                "sku-02": 4479,
-                "sku-03": 4479
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RZ6317/",
             "title": "◆【ハローキティ】立体フェイスプリントセパレート保冷トート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/317/rz6317-01_1.jpg",
@@ -447,6 +430,23 @@
                 "sku-01": 4782,
                 "sku-02": 4782,
                 "sku-03": 4782
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RD8462/",
+            "title": "◆【ハローキティ】晴雨兼用裏側プリント折りたたみ傘",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/462/rd8462-01_1.jpg",
+            "price": "4,479円",
+            "preorder": false,
+            "stock": {
+                "variant-97475305": true,
+                "variant-97475307": true,
+                "variant-97475309": true
+            },
+            "prices": {
+                "sku-01": 4479,
+                "sku-02": 4479,
+                "sku-03": 4479
             }
         },
         {

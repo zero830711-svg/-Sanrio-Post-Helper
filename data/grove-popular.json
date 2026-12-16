@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T15:32:11+00:00",
+    "fetchedAt": "2026-12-16T23:10:21+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -88,21 +88,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8750/",
-            "title": "【ハローキティ】撥水キルトクリテトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/750/rs8750-01_1.jpg",
-            "price": "5,479円",
-            "preorder": false,
-            "stock": {
-                "variant-98071247": false,
-                "variant-98071249": false
-            },
-            "prices": {
-                "sku-01": 5479,
-                "sku-02": 5479
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QE4679/",
             "title": "【ハローキティ】Lee別注リボンキティキルトスクエアトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/679/qe4679-01_1.jpg",
@@ -115,21 +100,6 @@
             "prices": {
                 "sku-01": 5940,
                 "sku-02": 5940
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QE4717/",
-            "title": "【ハローキティ】フェイス刺繍チャームポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/717/qe4717-01_1.jpg",
-            "price": "1,977円",
-            "preorder": false,
-            "stock": {
-                "variant-96452453": false,
-                "variant-96452454": false
-            },
-            "prices": {
-                "sku-01": 1977,
-                "sku-02": 1977
             }
         },
         {
@@ -149,23 +119,6 @@
                 "sku-02": 5497,
                 "sku-03": 5497,
                 "sku-04": 5497
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8752/",
-            "title": "【ハローキティ】Leeスクエア2WAYトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/752/rs8752-01_1.jpg",
-            "price": "5,479円",
-            "preorder": false,
-            "stock": {
-                "variant-98071236": false,
-                "variant-98071237": false,
-                "variant-98071238": false
-            },
-            "prices": {
-                "sku-01": 5479,
-                "sku-02": 5479,
-                "sku-03": 5479
             }
         },
         {

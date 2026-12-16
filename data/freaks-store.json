@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T15:31:47+00:00",
+    "fetchedAt": "2026-12-16T23:10:04+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -21,22 +21,22 @@
             "url": "https://brandavenue.rakuten.co.jp/item/TG9756/",
             "title": "SANRIO CHARACTERS/サンリオキャラクターズ HAPIDANBUI",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/756/tg9756-02_1.jpg",
-            "price": "7,480円",
+            "price": "6,732円",
             "preorder": false,
             "stock": {
                 "variant-99870091": true,
                 "variant-99870092": true
             },
             "prices": {
-                "sku-02": 7480,
-                "sku-01": 7480
+                "sku-02": 6732,
+                "sku-01": 6732
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TF8010/",
             "title": "\"HELLO KITTY / ハローキティ\" CAP 刺繍 ニット 限定展開",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/010/tf8010-03_1.jpg",
-            "price": "4,897円",
+            "price": "4,826円",
             "preorder": false,
             "stock": {
                 "variant-99808333": true,
@@ -44,9 +44,9 @@
                 "variant-99808335": true
             },
             "prices": {
-                "sku-03": 4897,
-                "sku-02": 4897,
-                "sku-01": 4897
+                "sku-03": 4826,
+                "sku-02": 4826,
+                "sku-01": 4826
             }
         },
         {
@@ -62,25 +62,6 @@
             "prices": {
                 "sku-02": 3536,
                 "sku-01": 3536
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/MR2621/",
-            "title": "\"HELLO KITTY\" SWEAT SHIRT 24AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/621/mr2621-04_1.jpg",
-            "price": "2,028円",
-            "preorder": false,
-            "stock": {
-                "variant-93553500": false,
-                "variant-93553501": false,
-                "variant-93553502": false,
-                "variant-93553504": false
-            },
-            "prices": {
-                "sku-04": 2028,
-                "sku-03": 2028,
-                "sku-02": 2028,
-                "sku-01": 2028
             }
         },
         {
@@ -100,7 +81,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SY0308/",
             "title": "\"HELLO KITTY/ハローキティ\" フロッキー  PC スウェット 限定展開",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/sy0308-03_1.jpg",
-            "price": "4,897円",
+            "price": "4,826円",
             "preorder": false,
             "stock": {
                 "variant-99432004": true,
@@ -108,9 +89,9 @@
                 "variant-99432007": true
             },
             "prices": {
-                "sku-03": 4897,
-                "sku-02": 4897,
-                "sku-01": 4897
+                "sku-03": 4826,
+                "sku-02": 4826,
+                "sku-01": 4826
             }
         },
         {
@@ -134,7 +115,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SY0307/",
             "title": "\"SANRIO CHARACTERS/サンリオキャラクターズ\" バックプリントアートスウェット 限定展開",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/307/sy0307-06_1.jpg",
-            "price": "4,897円",
+            "price": "4,826円",
             "preorder": false,
             "stock": {
                 "variant-99431495": true,
@@ -145,12 +126,12 @@
                 "variant-99431501": true
             },
             "prices": {
-                "sku-06": 4897,
-                "sku-05": 4897,
-                "sku-04": 4897,
-                "sku-03": 4897,
-                "sku-02": 4897,
-                "sku-01": 4897
+                "sku-06": 4826,
+                "sku-05": 4826,
+                "sku-04": 4826,
+                "sku-03": 4826,
+                "sku-02": 4826,
+                "sku-01": 4826
             }
         },
         {
@@ -231,21 +212,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QR1193/",
-            "title": "商品名:\"SANRIO 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/193/qr1193-02_1.jpg",
-            "price": "2,798円",
-            "preorder": false,
-            "stock": {
-                "variant-96931865": false,
-                "variant-96931866": false
-            },
-            "prices": {
-                "sku-02": 2798,
-                "sku-01": 2798
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RV7080/",
             "title": "限定展開 別注/うさぎ姿のHELLO KITTY/フロント プリント 半袖 Tシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/080/rv7080-03_1.jpg",
@@ -283,15 +249,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RU5194/",
             "title": "HELLO KITTY アニマル柄プリントTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/194/ru5194-02_1.jpg",
-            "price": "4,196円",
+            "price": "4,136円",
             "preorder": false,
             "stock": {
                 "variant-98158437": true,
                 "variant-98158438": false
             },
             "prices": {
-                "sku-02": 4196,
-                "sku-01": 4196
+                "sku-02": 4136,
+                "sku-01": 4136
             }
         },
         {

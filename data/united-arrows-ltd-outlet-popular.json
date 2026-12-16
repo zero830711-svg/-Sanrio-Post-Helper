@@ -1,7 +1,24 @@
 {
-    "fetchedAt": "2026-12-16T15:40:10+00:00",
+    "fetchedAt": "2026-12-16T23:18:21+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA1545/",
+            "title": "<HELLO KITTY * UNITED ARROWS>トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/545/ta1545-01_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-99590725": false,
+                "variant-99590726": false,
+                "variant-99590727": false
+            },
+            "prices": {
+                "sku-01": 4400,
+                "sku-02": 4400,
+                "sku-03": 4400
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TN1340/",
             "title": "<HELLO KITTY*ATTISESSION>チャーム",
@@ -13,23 +30,6 @@
             },
             "prices": {
                 "sku-01": 2376
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA1545/",
-            "title": "<HELLO KITTY * UNITED ARROWS>トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/545/ta1545-01_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-99590725": false,
-                "variant-99590726": true,
-                "variant-99590727": false
-            },
-            "prices": {
-                "sku-01": 4400,
-                "sku-02": 4400,
-                "sku-03": 4400
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T15:47:26+00:00",
+    "fetchedAt": "2026-12-16T23:25:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -34,6 +34,40 @@
                 "sku-01": 115500,
                 "sku-02": 115500,
                 "sku-03": 115500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM6868/",
+            "title": "MCM x HELLO KITTY Aren スクールトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/868/sm6868-01_1.jpg",
+            "price": "130,900円",
+            "preorder": false,
+            "stock": {
+                "variant-98946548": true,
+                "variant-98946549": true,
+                "variant-98946550": true
+            },
+            "prices": {
+                "sku-01": 130900,
+                "sku-02": 130900,
+                "sku-03": 130900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM6865/",
+            "title": "MCM x HELLO KITTY AirPods Pro ケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/865/sm6865-01_1.jpg",
+            "price": "34,100円",
+            "preorder": false,
+            "stock": {
+                "variant-98946598": true,
+                "variant-98946599": true,
+                "variant-98946600": true
+            },
+            "prices": {
+                "sku-01": 34100,
+                "sku-02": 34100,
+                "sku-03": 34100
             }
         },
         {
@@ -83,40 +117,6 @@
                 "sku-01": 42900,
                 "sku-03": 42900,
                 "sku-04": 42900
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM6868/",
-            "title": "MCM x HELLO KITTY Aren スクールトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/868/sm6868-01_1.jpg",
-            "price": "130,900円",
-            "preorder": false,
-            "stock": {
-                "variant-98946548": true,
-                "variant-98946549": true,
-                "variant-98946550": true
-            },
-            "prices": {
-                "sku-01": 130900,
-                "sku-02": 130900,
-                "sku-03": 130900
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM6865/",
-            "title": "MCM x HELLO KITTY AirPods Pro ケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/865/sm6865-01_1.jpg",
-            "price": "34,100円",
-            "preorder": false,
-            "stock": {
-                "variant-98946598": true,
-                "variant-98946599": true,
-                "variant-98946600": true
-            },
-            "prices": {
-                "sku-01": 34100,
-                "sku-02": 34100,
-                "sku-03": 34100
             }
         }
     ]

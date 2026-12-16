@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T15:45:25+00:00",
+    "fetchedAt": "2026-12-16T23:23:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -23,19 +23,6 @@
             "preorder": false,
             "stock": {
                 "variant-99014756": false
-            },
-            "prices": {
-                "sku-01": 514
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP3443/",
-            "title": "音の鳴らないハーフ箸箱 18cm HAPIDANBUI <Sanrio サンリオ>",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/443/sp3443-01_1.jpg",
-            "price": "514円",
-            "preorder": false,
-            "stock": {
-                "variant-99014213": false
             },
             "prices": {
                 "sku-01": 514
