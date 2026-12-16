@@ -1,0 +1,22 @@
+<section class="sf-box" id="sf-release-202612" itemscope itemtype="https://schema.org/ItemList">
+<h2 itemprop="name">サンリオ新商品発売日カレンダー｜2026年12月〜2027年2月</h2>
+<p>同じ「発売日」でも、店舗ごとに入荷が違う商品と、事前予約ができない商品があります。サンリオや各社の発表から、買いに行く前に確かめたい違いをまとめました。</p>
+<p class="sf-note">編集：Sanrio fan info JP（非公式）／発表内容の確認日：<time datetime="2026-12-16">2026年12月16日</time>。価格は税込。日程は発表時点の予定で、在庫や現在の受付状況を示すものではありません。</p>
+<h3>12月の発売予定｜店舗によって日が変わるのは？</h3>
+<ul>
+<li id="sf-dec17" itemprop="itemListElement"><strong><time datetime="2026-12-17">12月17日（木）</time>　チョコボール×サンリオキャラクターズ</strong><br>沖縄県では航空便の遅れで発売が延期され、商品が届き次第の販売です。沖縄で探す場合は、出かける前に店舗のお知らせを確認してください。<a style="text-decoration:underline" href="https://www.sanrio.co.jp/news/goods/goods-release-202612-week3/">サンリオの発売日変更案内</a></li>
+<li id="sf-dec21" itemprop="itemListElement"><strong><time datetime="2026-12-21">12月21日（月）</time>から順次　ハローキティのシール＆アイロンワッペン</strong><br>ローソン店頭で全6種（シールとアイロン接着の両用）、標準価格は各726円。店舗ごとに販売開始日や時刻が異なり、なくなり次第終了です。<a style="text-decoration:underline" href="https://www.lawson.co.jp/lab/entertainment/art/20261215_bookkitty.html">ローソンの取扱案内</a></li>
+</ul>
+<h3>12月26日（土）のピューロランド｜どのキャラクターがいる？</h3>
+<p>どちらもエントランスショップでの発売予定です。ウサハナ、しろうさ、くろうさを探すなら鈴根付の一覧へ。3人分を1点ずつ選ぶと合計3,300円です。</p>
+<ul>
+<li id="sf-kimono" itemprop="itemListElement"><strong><time datetime="2026-12-26">12月26日</time>　着物マスコット</strong><br>ハローキティ、マイメロディ、クロミ、シナモンの4種。各3,850円。<a style="text-decoration:underline" href="https://www.puroland.jp/goods-feature/japanese_style/">ピューロランドの着物4種を見る</a></li>
+<li id="sf-netsuke" itemprop="itemListElement"><strong><time datetime="2026-12-26">12月26日</time>　リング付きキャラクター鈴根付</strong><br>全15種、各1,100円。同じページに載っている880円の「キャラクター鈴根付」とは別商品です。<a style="text-decoration:underline" href="https://www.puroland.jp/goods-feature/netsuke/">ピューロランドの鈴根付を見比べる</a></li>
+</ul>
+<h3>2027年1月・2月の新作｜予約できるもの、できないもの</h3>
+<ul>
+<li id="sf-anteprima" itemprop="itemListElement"><strong><time datetime="2027-01-06">1月6日（水）</time>　アンテプリマ×マイメロディ＆マイスウィートピアノ</strong><br>ショルダーバッグ2型とミニポシェット1型。公式オンラインストアとアンテプリマ／ワイヤーバッグの店舗で発売予定。事前予約はなく、整理券の有無は店舗ごとに確認してください。<a style="text-decoration:underline" href="https://prtimes.jp/main/html/rd/p/000000148.000007477.html">アンテプリマジャパンの販売条件</a></li>
+<li id="sf-gakken" itemprop="itemListElement"><strong><time datetime="2027-02-18">2月18日（木）</time>　サンリオキャラクターズ きらめき ステンドグラスシールパズル</strong><br>Gakkenが予約販売を始めたのは<time datetime="2026-12-01">2026年12月1日</time>。書店では第1弾と間違えないように「きらめき」の付いた書名か、ISBN 978-4-05-206424-1を伝えると探せます。定価1,870円。<a style="text-decoration:underline" href="https://prtimes.jp/main/html/rd/p/000009712.000002535.html">学研の発売・予約案内</a></li>
+</ul>
+<p>キャラクター別に探す：<a style="text-decoration:underline" href="https://sanrio-fan.site/usahana-goods/">ウサハナのグッズ</a>・<a style="text-decoration:underline" href="https://sanrio-fan.site/mymelody-new-goods/">マイメロディの発売予定</a></p>
+</section>
