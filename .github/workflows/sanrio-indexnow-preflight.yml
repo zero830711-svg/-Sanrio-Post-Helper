@@ -1,0 +1,115 @@
+name: Sanrio SEO preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-indexnow-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify WP plugin state and key responses without submitting URLs
+        env:
+          SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+          LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+          LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import base64, ftplib, hashlib, io, json, os, re, ssl
+          from urllib import request, error, parse
+          
+          class NoRedirect(request.HTTPRedirectHandler):
+              def redirect_request(self, *args): return None
+          opener = request.build_opener(NoRedirect())
+          base = 'https://sanrio-fan.site/'
+          def fetch(path, method='GET', auth=False):
+              headers = {'User-Agent':'SiteOwner-SEO-Health/1.0'}
+              if auth:
+                  assert path.startswith('wp-json/')
+                  user = os.environ['SANRIO_WP_USER']+':'+os.environ['SANRIO_WP_APP_PASSWORD']
+                  headers['Authorization'] = 'Basic '+base64.b64encode(user.encode()).decode()
+              req = request.Request(base + path, headers=headers, method=method)
+              with opener.open(req, timeout=35) as resp:
+                  return resp.read(1_500_000)
+          def call(name, path, method='GET'):
+              try: return json.loads(fetch('wp-json/'+path, method, True))
+              except error.HTTPError as exc: print(name, 'HTTP', int(exc.code))
+              except Exception as exc: print(name,'unavailable',type(exc).__name__)
+              return {}
+          def check_key(name, key):
+              if not isinstance(key,str) or not re.fullmatch('[a-zA-Z0-9-]{8,128}',key):
+                  print(name,'key format unavailable')
+                  return
+              try:
+                  data = fetch(key+'.txt')
+                  print(name,'HTTP 200 file matches',data.strip()==key.encode())
+              except error.HTTPError as exc: print(name, 'key HTTP', int(exc.code))
+              except Exception as exc: print(name,'key check unavailable',type(exc).__name__)
+          def version(txt):
+              return txt if re.fullmatch(r'[0-9.]{1,20}',str(txt)) else '?'
+          
+          plugins = call('plugins','wp/v2/plugins?_fields=plugin,status,version')
+          for row in plugins if isinstance(plugins,list) else []:
+              name = row.get('plugin','').split('/')[0]
+              if name in ('indexnow','wp-seopress','wp-seopress-pro','all-in-one-seo-pack','litespeed-cache','wordpress-seo'):
+                  print(name,'active',row.get('status')=='active','version',version(row.get('version')))
+          themes = call('themes','wp/v2/themes?_fields=stylesheet,status,version')
+          for row in themes if isinstance(themes,list) else []:
+              if row.get('stylesheet') in ('cocoon-master','cocoon-child-master','cocoon-child'):
+                  print(row['stylesheet'],'active',row.get('status')=='active','version',version(row.get('version')))
+          settings = call('SEO','seopress/v1/options/indexing-settings')
+          if isinstance(settings,dict):
+              print('SEO auto',str(settings.get('seopress_instant_indexing_automate_submission'))=='1',
+                    'Bing selected',str((settings.get('engines') or {}).get('bing'))=='1',
+                    'error present',bool(settings.get('error')))
+          diag = call('SEO self-test','seopress/v1/diagnostics/indexnow-key','POST')
+          print('SEO self-test success',diag.get('status')=='success','status',int(diag.get('http_code') or 0))
+          url=diag.get('url','')
+          if isinstance(url,str) and url.startswith(base) and url.endswith('.txt'):
+              check_key('SEO external',url[len(base):-4])
+          history=call('SEO history','seopress/v1/instant-indexing/history?per_page=1&source=auto')
+          print('SEO auto log count',int(history.get('total',-1)))
+          official=call('IndexNow','indexnow/v_1.0.4/apiKey')
+          if official:
+              print('Official key configured',official.get('hasAPIKey') is True)
+              check_key('Official external',official.get('APIKey'))
+          
+          def inspect_host():
+              host=os.environ['LOLIPOP_FTP_HOST']
+              endpoint=parse.urlsplit(host if '://' in host else 'ftp://'+host)
+              with ftplib.FTP_TLS(timeout=35,context=ssl.create_default_context()) as ftp:
+                  ftp.connect(endpoint.hostname,endpoint.port or 21)
+                  ftp.login(os.environ['LOLIPOP_FTP_USER'],os.environ['LOLIPOP_FTP_PASSWORD'])
+                  ftp.prot_p()
+                  ftp.cwd('sanrio-fan')
+                  def get(name):
+                      f=io.BytesIO()
+                      ftp.retrbinary('RETR '+name,f.write)
+                      return f.getvalue()
+                  if 'wp-config.php' not in ftp.nlst() or get('ads.txt')!=fetch('ads.txt'):
+                      print('WP path could not be verified')
+                      return
+                  print('FTPS site confirmed')
+                  ftp.cwd('wp-content')
+                  items=set(ftp.nlst())
+                  print('Must-use folder exists','mu-plugins' in items)
+                  if 'mu-plugins' in items:
+                      ftp.cwd('mu-plugins')
+                      files=[s for s in ftp.nlst() if s.endswith('.php')]
+                      print('Existing MU count',len(files),'loader occupied','sfi-seo-loader.php' in files)
+                      ftp.cwd('..')
+                  ftp.cwd('plugins')
+                  if 'indexnow' in ftp.nlst():
+                      for path in ['indexnow/admin/class-indexnow-url-submission-admin.php','indexnow/admin/utils/class-indexnow-url-submission-admin-utils.php']:
+                          c=get(path)
+                          print('Official code hash',hashlib.sha256(c.replace(b'\r\n',b'\n')).hexdigest(),
+                                'retry',b'retry_queue' in c,'1min guard',b'url_submitted_within_last_minute' in c)
+          try: inspect_host()
+          except Exception as exc: print('FTPS inspection unavailable',type(exc).__name__)
+          PY
