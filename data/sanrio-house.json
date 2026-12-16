@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T03:48:24+00:00",
+    "fetchedAt": "2026-12-16T15:29:08+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -384,7 +384,7 @@
             "preorder": false,
             "stock": {
                 "variant-99358999": false,
-                "variant-99833669": true,
+                "variant-99833669": false,
                 "variant-98667884": false,
                 "variant-98667885": false
             },
@@ -488,7 +488,7 @@
                 "variant-98047416": false,
                 "variant-98047418": true,
                 "variant-98047420": false,
-                "variant-98047421": false,
+                "variant-98047421": true,
                 "variant-98047423": false
             },
             "prices": {
@@ -847,7 +847,7 @@
             "price": "3,960円",
             "preorder": false,
             "stock": {
-                "variant-99584794": true
+                "variant-99584794": false
             },
             "prices": {
                 "sku-01": 3960
@@ -1870,7 +1870,7 @@
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW0894/",
-            "title": "Dreamy Palett HELLO KITTY",
+            "title": "Dreamy Palette HELLO KITTY",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/894/sw0894-01_1.jpg",
             "price": "4,730円",
             "preorder": false,

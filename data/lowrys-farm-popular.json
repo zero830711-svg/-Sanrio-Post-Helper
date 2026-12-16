@@ -1,7 +1,30 @@
 {
-    "fetchedAt": "2026-12-16T03:50:32+00:00",
+    "fetchedAt": "2026-12-16T15:31:30+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RW0617/",
+            "title": "【サンリオキャラクターズ】ポーチ付きエコBAG",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/617/rw0617-05_1.jpg",
+            "price": "3,490円",
+            "preorder": false,
+            "stock": {
+                "variant-98314991": false,
+                "variant-98314992": true,
+                "variant-98314994": true,
+                "variant-98314998": true,
+                "variant-98315001": true,
+                "variant-98315005": false
+            },
+            "prices": {
+                "sku-05": 3490,
+                "sku-06": 3490,
+                "sku-04": 3490,
+                "sku-03": 3490,
+                "sku-02": 3490,
+                "sku-01": 3490
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RV8527/",
             "title": "【サンリオキャラクターズ】ヌイキーホルダー8",
@@ -60,7 +83,7 @@
             "price": "2,490円",
             "preorder": false,
             "stock": {
-                "variant-97726342": false,
+                "variant-97726342": true,
                 "variant-97726344": false,
                 "variant-97726345": true,
                 "variant-97726347": true,
@@ -102,29 +125,6 @@
                 "sku-18": 2490,
                 "sku-19": 2490,
                 "sku-20": 2490
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0617/",
-            "title": "【サンリオキャラクターズ】ポーチ付きエコBAG",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/617/rw0617-05_1.jpg",
-            "price": "3,490円",
-            "preorder": false,
-            "stock": {
-                "variant-98314991": false,
-                "variant-98314992": true,
-                "variant-98314994": true,
-                "variant-98314998": true,
-                "variant-98315001": true,
-                "variant-98315005": false
-            },
-            "prices": {
-                "sku-05": 3490,
-                "sku-06": 3490,
-                "sku-04": 3490,
-                "sku-03": 3490,
-                "sku-02": 3490,
-                "sku-01": 3490
             }
         },
         {
@@ -284,21 +284,6 @@
                 "sku-03": 2490,
                 "sku-02": 2490,
                 "sku-01": 2490
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0618/",
-            "title": "【サンリオキャラクターズ】キンチャクポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/618/rw0618-02_1.jpg",
-            "price": "1,490円",
-            "preorder": false,
-            "stock": {
-                "variant-98315016": false,
-                "variant-98315020": true
-            },
-            "prices": {
-                "sku-02": 1490,
-                "sku-01": 1490
             }
         },
         {

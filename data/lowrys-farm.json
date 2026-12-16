@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T03:50:25+00:00",
+    "fetchedAt": "2026-12-16T15:31:24+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -167,21 +167,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0618/",
-            "title": "【サンリオキャラクターズ】キンチャクポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/618/rw0618-02_1.jpg",
-            "price": "1,490円",
-            "preorder": false,
-            "stock": {
-                "variant-98315016": false,
-                "variant-98315020": true
-            },
-            "prices": {
-                "sku-02": 1490,
-                "sku-01": 1490
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RW0613/",
             "title": "【サンリオキャラクターズ】ビーズキーチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/rw0613-05_1.jpg",
@@ -228,7 +213,7 @@
             "price": "2,490円",
             "preorder": false,
             "stock": {
-                "variant-97726342": false,
+                "variant-97726342": true,
                 "variant-97726344": false,
                 "variant-97726345": true,
                 "variant-97726347": true,

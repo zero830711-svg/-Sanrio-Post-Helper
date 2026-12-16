@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T03:56:55+00:00",
+    "fetchedAt": "2026-12-16T15:38:06+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,6 +37,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ4952/",
+            "title": "MILKFED. x HELLO KITTY F2F DRAWSTRING POUCH",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/952/sj4952-03_1.jpg",
+            "price": "2,772円",
+            "preorder": false,
+            "stock": {
+                "variant-98814248": true,
+                "variant-98814249": true,
+                "variant-98814250": false
+            },
+            "prices": {
+                "sku-03": 2772,
+                "sku-02": 2772,
+                "sku-01": 2772
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ4951/",
             "title": "MILKFED. x HELLO KITTY SUN-KISSED F2F S/S TEE",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/951/sj4951-02_1.jpg",
@@ -62,23 +79,6 @@
             },
             "prices": {
                 "sku-01": 1386
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ4952/",
-            "title": "MILKFED. x HELLO KITTY F2F DRAWSTRING POUCH",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/952/sj4952-03_1.jpg",
-            "price": "2,772円",
-            "preorder": false,
-            "stock": {
-                "variant-98814248": true,
-                "variant-98814249": true,
-                "variant-98814250": false
-            },
-            "prices": {
-                "sku-03": 2772,
-                "sku-02": 2772,
-                "sku-01": 2772
             }
         }
     ]

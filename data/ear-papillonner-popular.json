@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T03:51:38+00:00",
+    "fetchedAt": "2026-12-16T15:32:36+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -19,6 +19,19 @@
                 "sku-02": 33000,
                 "sku-03": 33000,
                 "sku-01": 33000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8124/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグLサイズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/124/rr8124-01_1.jpg",
+            "price": "18,700円",
+            "preorder": false,
+            "stock": {
+                "variant-98143581": true
+            },
+            "prices": {
+                "sku-01": 18700
             }
         },
         {
@@ -64,19 +77,6 @@
             },
             "prices": {
                 "sku-01": 17600
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8124/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグLサイズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/124/rr8124-01_1.jpg",
-            "price": "18,700円",
-            "preorder": false,
-            "stock": {
-                "variant-98143581": true
-            },
-            "prices": {
-                "sku-01": 18700
             }
         },
         {

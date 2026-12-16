@@ -1,7 +1,35 @@
 {
-    "fetchedAt": "2026-12-16T03:55:43+00:00",
+    "fetchedAt": "2026-12-16T15:36:55+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QT0203/",
+            "title": "【アビー×リトルツインスターズ】Tシャツ&ショートパンツSET",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/203/qt0203-02_1.jpg",
+            "price": "9,350円",
+            "preorder": false,
+            "stock": {
+                "variant-97060918": false,
+                "variant-97060919": false
+            },
+            "prices": {
+                "sku-02": 9350,
+                "sku-01": 9350
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QT0205/",
+            "title": "【アビー×リトルツインスターズ】チャーム付きミニシュシュ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/205/qt0205-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-97060904": false
+            },
+            "prices": {
+                "sku-01": 2750
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QT0209/",
             "title": "【アビー×リトルツインスターズ】スマホクリアケース&シート(iPhone13/14/15対応)",

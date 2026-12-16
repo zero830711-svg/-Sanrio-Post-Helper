@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T04:00:09+00:00",
+    "fetchedAt": "2026-12-16T15:41:30+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -9,12 +9,27 @@
             "price": "1,980円",
             "preorder": false,
             "stock": {
-                "variant-94325443": false,
-                "variant-94325444": false
+                "variant-94325443": true,
+                "variant-94325444": true
             },
             "prices": {
                 "sku-01": 1980,
                 "sku-02": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NG2082/",
+            "title": "ハローキティ / ポムポムプリン 刺しゅう スクエア ミニ ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/082/ng2082-01_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-94325162": false,
+                "variant-94325160": true
+            },
+            "prices": {
+                "sku-01": 4400,
+                "sku-02": 4400
             }
         },
         {
@@ -34,21 +49,6 @@
                 "sku-01": 7722,
                 "sku-02": 7722,
                 "sku-03": 7722
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NG2082/",
-            "title": "ハローキティ / ポムポムプリン 刺しゅう スクエア ミニ ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/082/ng2082-01_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-94325162": false,
-                "variant-94325160": true
-            },
-            "prices": {
-                "sku-01": 4400,
-                "sku-02": 4400
             }
         },
         {

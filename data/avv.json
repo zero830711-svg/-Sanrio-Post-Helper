@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T04:02:44+00:00",
+    "fetchedAt": "2026-12-16T15:44:01+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -32,7 +32,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SE8673/",
             "title": "[100-140]【サンリオ/数量限定】クロミ裾レースクロップドTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/673/se8673-01_1.jpg",
-            "price": "3,457円",
+            "price": "2,963円",
             "preorder": false,
             "stock": {
                 "variant-98970992": true,
@@ -47,28 +47,28 @@
                 "variant-98971003": true
             },
             "prices": {
-                "sku-01": 3457,
-                "sku-06": 3457
+                "sku-01": 2963,
+                "sku-06": 2963
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SB9968/",
             "title": "【数量限定】[クロミ]お顔ショルダーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/sb9968-01_1.jpg",
-            "price": "4,939円",
+            "price": "3,457円",
             "preorder": false,
             "stock": {
                 "variant-98970933": true
             },
             "prices": {
-                "sku-01": 4939
+                "sku-01": 3457
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SE8745/",
             "title": "[110-160]【サンリオ/数量限定/毛玉になりにくい/速乾】クロミパーカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/745/se8745-07_1.jpg",
-            "price": "4,612円",
+            "price": "3,953円",
             "preorder": false,
             "stock": {
                 "variant-98971112": true,
@@ -85,15 +85,15 @@
                 "variant-98971137": false
             },
             "prices": {
-                "sku-07": 4612,
-                "sku-01": 4612
+                "sku-07": 3953,
+                "sku-01": 3953
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SE8732/",
             "title": "[110-150]【サンリオ/数量限定】クロミレースアップTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/732/se8732-01_1.jpg",
-            "price": "3,457円",
+            "price": "2,963円",
             "preorder": false,
             "stock": {
                 "variant-98971099": true,
@@ -108,8 +108,8 @@
                 "variant-98971108": true
             },
             "prices": {
-                "sku-01": 3457,
-                "sku-06": 3457
+                "sku-01": 2963,
+                "sku-06": 2963
             }
         },
         {
