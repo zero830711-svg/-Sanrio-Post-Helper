@@ -1,0 +1,30 @@
+name: Verify Sanrio catalog photo guide links
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/seo-geo-links-804.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-editorial-publisher
+  cancel-in-progress: false
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check all three guides and catalog search and encrypt a restore point
+        env:
+          SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: python3 scripts/seo-geo-links-804.py prepare
+      - name: Preserve the encrypted content before changes
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog-encrypted-804-${{ github.run_id }}-${{ github.run_attempt }}
+          path: catalog804.cms
+          retention-days: 30
+          if-no-files-found: error
