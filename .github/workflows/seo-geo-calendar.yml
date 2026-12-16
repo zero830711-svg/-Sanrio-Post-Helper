@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check the 36-character directory and encrypt a restore point
+      - name: Read the 36-character directory and encrypt a restore point
         env:
           SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
           SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
