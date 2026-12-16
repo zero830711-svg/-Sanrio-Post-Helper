@@ -44,6 +44,17 @@ class WordPress:
 
 
 
+def photo_content_type(filename, data):
+    extension = Path(filename).suffix.lower()
+    if extension in ('.jpeg', '.jpg') and data.startswith(b'\xff\xd8\xff'):
+        return 'image/jpeg'
+    if extension == '.png' and data.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'image/png'
+    if extension == '.webp' and data.startswith(b'RIFF') and data[8:12] == b'WEBP':
+        return 'image/webp'
+    raise RuntimeError('The image format does not match its file extension.')
+
+
 def upload_media(wp, slug, filename, alt_text, encoded_image):
     rows = wp.call('/wp/v2/media?' + parse.urlencode({'slug': slug, '_fields': 'id,source_url'}))
     if rows:
@@ -54,12 +65,11 @@ def upload_media(wp, slug, filename, alt_text, encoded_image):
         image_bytes = base64.b64decode(encoded_image, validate=True)
     except (ValueError, TypeError):
         raise RuntimeError('An uploaded image is invalid.') from None
-    if not image_bytes.startswith(b'\xff\xd8\xff'):
-        raise RuntimeError('An uploaded image must be a JPEG.')
+    content_type = photo_content_type(filename, image_bytes)
     if len(image_bytes) > 4 * 1024 * 1024:
         raise RuntimeError('An uploaded image exceeds 4 MB.')
     media = wp.call('/wp/v2/media', binary=image_bytes, headers={
-        'Content-Type': 'image/jpeg',
+        'Content-Type': content_type,
         'Content-Disposition': f'attachment; filename="{filename}"',
     })
     wp.call('/wp/v2/media/' + str(media['id']), data={'slug': slug, 'alt_text': alt_text})
@@ -270,12 +280,11 @@ def publish(article, wp):
             image_bytes = base64.b64decode(article['image_base64'], validate=True)
         except (ValueError, TypeError):
             raise RuntimeError('The featured image data is invalid.') from None
-        if not image_bytes.startswith(b'\xff\xd8\xff'):
-            raise RuntimeError('The featured image must be a JPEG.')
+        content_type = photo_content_type(article['image_filename'], image_bytes)
         if len(image_bytes) > 4 * 1024 * 1024:
             raise RuntimeError('The featured image exceeds 4 MB.')
         media = wp.call('/wp/v2/media', binary=image_bytes, headers={
-            'Content-Type': 'image/jpeg',
+            'Content-Type': content_type,
             'Content-Disposition': f'attachment; filename="{article["image_filename"]}"',
         })
         wp.call('/wp/v2/media/' + str(media['id']), data={
