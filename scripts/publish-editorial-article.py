@@ -623,6 +623,9 @@ def publish_single_feature(batch, wp):
         article['image_base64'] = base64.b64encode(binary).decode('ascii')
     url = f"{SITE}/{article['slug']}/"
     targets = batch['targets']
+    keep_as_draft = batch.get('keep_as_draft', False)
+    if keep_as_draft and (article['status'] != 'draft' or targets):
+        raise RuntimeError('A draft-only feature must stay unpublished and have no backlink edits.')
     links = PublishedPage()
     links.feed(article['content'])
     if any(target['url'] not in links.links or any(dest != url for dest, _ in target['links'])
@@ -647,6 +650,8 @@ def publish_single_feature(batch, wp):
         row = article_post(wp, article)
     if not row or row['status'] not in ('draft', 'publish'):
         raise RuntimeError('The article is missing or has an unexpected status.')
+    if keep_as_draft and row['status'] != 'draft':
+        raise RuntimeError('A draft-only feature must target an unpublished draft.')
     route = f"/wp/v2/posts/{row['id']}"
     current = wp.call(route + '?context=edit')
     media = wp.call(f"/wp/v2/media/{current['featured_media']}?_fields=id,source_url,alt_text")
@@ -668,6 +673,11 @@ def publish_single_feature(batch, wp):
             fields['tags'] = article['tags']
         current = wp.call(route, data=fields)
         require_seo(current, article)
+        if keep_as_draft:
+            if current['status'] != 'draft' or current['featured_media'] != media['id']:
+                raise RuntimeError('The staged feature is not a draft with the reviewed image.')
+            print('FEATURE DRAFT VERIFIED', current['id'], 'MEDIA', media['id'], flush=True)
+            return
         wp.call(route, data={'status': 'publish'})
     item = wp.call(route + '?context=edit')
     require_seo(item, article)
