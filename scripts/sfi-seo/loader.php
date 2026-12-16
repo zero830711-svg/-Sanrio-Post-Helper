@@ -5,7 +5,7 @@
  */
 if (!defined('ABSPATH') || !function_exists('add_action') || PHP_VERSION_ID < 70400) return;
 if (rtrim((string)get_option('home'), '/') !== 'https://sanrio-fan.site') return;
-const SFI_SEO_RELEASE = 'pilot-03';
+const SFI_SEO_RELEASE = 'pilot-04';
 const SFI_SEO_IDS = [7909,7907,806];
 const SFI_SEO_ALL = false;
 function sfi_seo_enabled($feature) {
@@ -38,6 +38,18 @@ function sfi_seo_snapshot() {
             $where=$name==='retry_queue'?'':' WHERE submission_date > '.(time()-172800);
             $state[$name]=(int)$wpdb->get_var("SELECT COUNT(*) FROM $table".$where);
         }
+    }
+    $recent=(array)get_option('sfi_seo_results',[]);
+    $tail=end($recent);
+    $state['recent_count']=count($recent);
+    $state['latest_http']=(int)($tail['http']??0);
+    $state['latest_at']=(int)($tail['at']??0);
+    $state['accepted_48h']=0;$state['errors_48h']=0;$state['retry_48h']=0;
+    foreach ($recent as $line) {
+        if (($line['at']??0)<time()-172800) continue;
+        if ($line['state']==='accepted') $state['accepted_48h']++;
+        if (preg_match('/failed|conflict|error/',$line['state'])) $state['errors_48h']++;
+        if (strpos($line['state'],'_retry')!==false) $state['retry_48h']++;
     }
     return $state;
 }

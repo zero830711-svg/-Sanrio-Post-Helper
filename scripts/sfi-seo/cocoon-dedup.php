@@ -79,9 +79,3 @@ final class SFI_Cocoon_Dedup {
 add_action('wp_head', ['SFI_Cocoon_Dedup', 'begin'], -1000);
 add_action('wp_head', ['SFI_Cocoon_Dedup', 'early'], 9);
 add_action('wp_head', ['SFI_Cocoon_Dedup', 'finish'], PHP_INT_MAX);
-
-if (isset($_GET['sfi_health']) && is_string($_GET['sfi_health']) && preg_match('/^[a-f0-9]{10}$/D',$_GET['sfi_health'])) {
-    add_action('wp_head',static function() {
-        echo '<!-- sfip '.(int)sfi_seo_enabled('cocoon').' '.(int)has_action('wp_head','generate_canonical_tag').' '.(int)has_action('wp_head','generate_meta_description_tag').' '.(int)ob_get_level().' -->';
-    },11);
-}

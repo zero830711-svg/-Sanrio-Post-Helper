@@ -6,8 +6,8 @@ from urllib import request, parse
 
 BASE='https://sanrio-fan.site/'
 PILOT={7909:'sanrio-chimapote-plush-shop-3/',7907:'kurahashirei-sanrio-can-memo/',806:'articles/'}
-RELEASE='pilot-03'
-EXPECTED='absent'
+RELEASE='pilot-04'
+EXPECTED='e35889ef8aa345dae3d0391179327dc95ca045423a22724fc3263de227a876ce'
 TARGET='sfi-seo-loader.php'
 class NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self,*args):return None
@@ -31,8 +31,6 @@ class Head(HTMLParser):
     def __init__(self,raw):
         super().__init__()
         self.entry=False;self.can=[];self.desc=[];self.media=[];self.links=[];self.robots=[]
-        debug=re.findall(rb'<!-- sfip ([0-9 ]+) -->',raw)
-        if debug:print('pilot gate',debug[0].decode())
         self.feed(raw.decode('utf-8'))
     def handle_starttag(self,t,attrs):
         a=dict(attrs)
@@ -75,7 +73,7 @@ def connect():
     return ftp
 def compose():
     code=Path('loader.php').read_text()
-    for name in ['cocoon-dedup.php']:
+    for name in ['cocoon-dedup.php','indexnow.php']:
         src=Path(name).read_text()
         assert src.startswith('<?php\n')
         code+='\n'+src[6:]
@@ -116,13 +114,14 @@ def run():
                 print('Origin',i,'canonicals',len(h.can),'descriptions',list(map(len,h.desc)),
                       'images',len(h.media),'affiliate',len(h.links),flush=True)
                 assert len(h.can)==len(h.desc)==1 and 80<=len(h.desc[0])<=120 and h.desc[0] in before[i].desc
-            if state['targeted_cache']:
+            if False and state['targeted_cache']:
                 assert api('pilot-purge','POST')['requested']==list(PILOT)
                 print('Targeted purge requested',list(PILOT),flush=True)
                 time.sleep(3)
             for i,p in PILOT.items():
                 h=check(p,before[i],bare=True)
                 print('Public',i,'canonicals',len(h.can),'description lengths',list(map(len,h.desc)),flush=True)
+                assert len(h.can)==len(h.desc)==1 and 80<=len(h.desc[0])<=120
         except BaseException:
             # Never overwrite an unrelated concurrent deployment.
             with contextlib.closing(connect()) as restore:
@@ -132,4 +131,11 @@ def run():
                     assert current(restore)==old
                     print('Restored and verified',digest(old))
             raise
+    # The single pilot request is independent from the HTML deployment. No retries.
+    assert state['seo_enabled'] and state['seo_auto'] and state['seo_valid_key']
+    assert not state['official_auto'] and not state.get('retry_queue')
+    result=api('index-pilot','POST')
+    outcome=result.get('state','')
+    print('IndexNow 7909',outcome if re.fullmatch('[a-z_]{1,40}',outcome) else '?',int(result.get('http',0)),flush=True)
+    assert result['state']=='accepted' and result['http'] in [200,202]
 if __name__=='__main__':run()
