@@ -110,7 +110,9 @@ def fetch(route, content=None):
         headers['Content-Type']='application/json'
         data=json.dumps({'content':content},ensure_ascii=False).encode()
     with request.build_opener(NoRedirect).open(request.Request(route, headers=headers, data=data),timeout=45) as r:
-        check(r.status==200 and 'noindex' not in r.headers.get('x-robots-tag','').lower(), 'HTTP or robots header')
+        check(r.status==200, 'HTTP status')
+        if not route.startswith(ROUTE):
+            check('noindex' not in r.headers.get('x-robots-tag','').lower(), 'public robots header')
         return r.read().decode()
 
 def current():
