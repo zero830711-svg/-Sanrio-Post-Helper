@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-15T05:29:18+00:00",
+    "fetchedAt": "2026-12-16T03:56:44+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TH0624/",
-            "title": "【セットアップ対応】WILLSELECTION*HELLO KITTY オーバーサイズZIPフーディー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/624/th0624-01_1.jpg",
-            "price": "16,500円",
-            "preorder": false,
-            "stock": {
-                "variant-99872401": true,
-                "variant-99872402": true,
-                "variant-99872403": true
-            },
-            "prices": {
-                "sku-01": 16500,
-                "sku-02": 16500,
-                "sku-03": 16500
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TH0614/",
             "title": "WILLSELECTION*HELLO KITTY ハローキティ&タイニーチャム ジャガードニット",
@@ -34,6 +17,23 @@
                 "sku-01": 10890,
                 "sku-02": 10890,
                 "sku-03": 10890
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TH0624/",
+            "title": "【セットアップ対応】WILLSELECTION*HELLO KITTY オーバーサイズZIPフーディー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/624/th0624-01_1.jpg",
+            "price": "16,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99872401": true,
+                "variant-99872402": true,
+                "variant-99872403": true
+            },
+            "prices": {
+                "sku-01": 16500,
+                "sku-02": 16500,
+                "sku-03": 16500
             }
         },
         {
@@ -88,23 +88,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP7988/",
-            "title": "WILLSELECTION*HELLO KITTY 刺繍クロップドシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/988/sp7988-01_1.jpg",
-            "price": "15,950円",
-            "preorder": false,
-            "stock": {
-                "variant-99037823": false,
-                "variant-99037824": false,
-                "variant-99037825": false
-            },
-            "prices": {
-                "sku-01": 15950,
-                "sku-02": 15950,
-                "sku-03": 15950
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ2703/",
             "title": "WILLSELECTION*HELLO KITTY 刺繍ニットカーディガン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/703/sj2703-01_1.jpg",
@@ -119,6 +102,23 @@
                 "sku-01": 12980,
                 "sku-02": 12980,
                 "sku-03": 12980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP7988/",
+            "title": "WILLSELECTION*HELLO KITTY 刺繍クロップドシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/988/sp7988-01_1.jpg",
+            "price": "15,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99037823": false,
+                "variant-99037824": false,
+                "variant-99037825": false
+            },
+            "prices": {
+                "sku-01": 15950,
+                "sku-02": 15950,
+                "sku-03": 15950
             }
         }
     ]

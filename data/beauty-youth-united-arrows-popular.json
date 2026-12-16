@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-15T05:34:43+00:00",
+    "fetchedAt": "2026-12-16T04:02:01+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -72,6 +72,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3893/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>BIGBAG/バッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/893/td3893-01_1.jpg",
+            "price": "10,450円",
+            "preorder": false,
+            "stock": {
+                "variant-99686404": false,
+                "variant-99686406": false
+            },
+            "prices": {
+                "sku-01": 10450,
+                "sku-02": 10450
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TD3889/",
             "title": "【別注】<sanrio characters * 6 * byeA.>キーホルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/889/td3889-05_1.jpg",
@@ -92,29 +107,6 @@
                 "sku-03": 1980,
                 "sku-04": 1980,
                 "sku-06": 1980
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3891/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/891/td3891-04_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-99684347": false,
-                "variant-99684349": false,
-                "variant-99684350": false,
-                "variant-99684351": false,
-                "variant-99684353": false,
-                "variant-99684354": true
-            },
-            "prices": {
-                "sku-04": 4400,
-                "sku-01": 4400,
-                "sku-02": 4400,
-                "sku-03": 4400,
-                "sku-05": 4400,
-                "sku-06": 4400
             }
         },
         {
@@ -141,18 +133,26 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3893/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>BIGBAG/バッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/893/td3893-01_1.jpg",
-            "price": "10,450円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3891/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/891/td3891-04_1.jpg",
+            "price": "4,400円",
             "preorder": false,
             "stock": {
-                "variant-99686404": false,
-                "variant-99686406": false
+                "variant-99684347": false,
+                "variant-99684349": false,
+                "variant-99684350": false,
+                "variant-99684351": false,
+                "variant-99684353": false,
+                "variant-99684354": true
             },
             "prices": {
-                "sku-01": 10450,
-                "sku-02": 10450
+                "sku-04": 4400,
+                "sku-01": 4400,
+                "sku-02": 4400,
+                "sku-03": 4400,
+                "sku-05": 4400,
+                "sku-06": 4400
             }
         }
     ]

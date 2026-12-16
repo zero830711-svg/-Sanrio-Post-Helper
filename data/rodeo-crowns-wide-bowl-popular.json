@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-15T05:26:02+00:00",
+    "fetchedAt": "2026-12-16T03:53:47+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,23 +37,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU7417/",
-            "title": "(サンリオキャラクターズ)トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/417/su7417-01_1.jpg",
-            "price": "4,180円",
-            "preorder": false,
-            "stock": {
-                "variant-99270835": true,
-                "variant-99270836": false,
-                "variant-99693436": true
-            },
-            "prices": {
-                "sku-01": 4180,
-                "sku-02": 4180,
-                "sku-03": 4180
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SK5849/",
             "title": "(HELLOKITTY)アップリケスウェットパンツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/sk5849-01_1.jpg",
@@ -71,6 +54,40 @@
                 "sku-01": 7150,
                 "sku-03": 7150,
                 "sku-05": 7150
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU7417/",
+            "title": "(サンリオキャラクターズ)トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/417/su7417-01_1.jpg",
+            "price": "4,180円",
+            "preorder": false,
+            "stock": {
+                "variant-99270835": true,
+                "variant-99270836": false,
+                "variant-99693436": true
+            },
+            "prices": {
+                "sku-01": 4180,
+                "sku-02": 4180,
+                "sku-03": 4180
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RQ0370/",
+            "title": "(サンリオキャラクターズ)KITTY カーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/370/rq0370-03_1.jpg",
+            "price": "6,600円",
+            "preorder": false,
+            "stock": {
+                "variant-98023193": false,
+                "variant-97926195": false,
+                "variant-97926196": false
+            },
+            "prices": {
+                "sku-03": 6600,
+                "sku-01": 6600,
+                "sku-02": 6600
             }
         },
         {
@@ -111,23 +128,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RQ0370/",
-            "title": "(サンリオキャラクターズ)KITTY カーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/370/rq0370-03_1.jpg",
-            "price": "6,600円",
-            "preorder": false,
-            "stock": {
-                "variant-98023193": false,
-                "variant-97926195": false,
-                "variant-97926196": false
-            },
-            "prices": {
-                "sku-03": 6600,
-                "sku-01": 6600,
-                "sku-02": 6600
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RG6073/",
             "title": "(サンリオキャラクターズ) キーホルダーチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/073/rg6073-03_1.jpg",
@@ -149,23 +149,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ4326/",
-            "title": "(HELLO KITTY)パターンカーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/326/sj4326-01_1.jpg",
-            "price": "6,600円",
-            "preorder": false,
-            "stock": {
-                "variant-98812726": false,
-                "variant-98812727": true,
-                "variant-99548754": false
-            },
-            "prices": {
-                "sku-01": 6600,
-                "sku-02": 6600,
-                "sku-03": 6600
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SQ3639/",
             "title": "(サンリオキャラクターズ)ミニトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/639/sq3639-02_1.jpg",
@@ -180,6 +163,23 @@
                 "sku-02": 2200,
                 "sku-01": 2200,
                 "sku-03": 2200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ4326/",
+            "title": "(HELLO KITTY)パターンカーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/326/sj4326-01_1.jpg",
+            "price": "6,600円",
+            "preorder": false,
+            "stock": {
+                "variant-98812726": false,
+                "variant-98812727": true,
+                "variant-99548754": false
+            },
+            "prices": {
+                "sku-01": 6600,
+                "sku-02": 6600,
+                "sku-03": 6600
             }
         },
         {

@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-15T05:29:41+00:00",
+    "fetchedAt": "2026-12-16T03:57:07+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR1880/",
-            "title": "【公式】2WAY ショルダーバッグ モンチッチ ハローキティ レガートラルゴ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/880/sr1880-01_1.jpg",
-            "price": "9,020円",
-            "preorder": false,
-            "stock": {
-                "variant-99460307": false,
-                "variant-99460308": true,
-                "variant-99460309": true
-            },
-            "prices": {
-                "sku-01": 9020,
-                "sku-02": 9020,
-                "sku-03": 9020
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SR1881/",
             "title": "【公式】ミニショルダーバッグ モンチッチ ハローキティ  レガートラルゴ 肩楽",
@@ -34,6 +17,23 @@
                 "sku-02": 8250,
                 "sku-01": 8250,
                 "sku-03": 8250
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR1880/",
+            "title": "【公式】2WAY ショルダーバッグ モンチッチ ハローキティ レガートラルゴ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/880/sr1880-01_1.jpg",
+            "price": "9,020円",
+            "preorder": false,
+            "stock": {
+                "variant-99460307": false,
+                "variant-99460308": true,
+                "variant-99460309": true
+            },
+            "prices": {
+                "sku-01": 9020,
+                "sku-02": 9020,
+                "sku-03": 9020
             }
         },
         {

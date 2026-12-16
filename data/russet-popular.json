@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-15T05:23:55+00:00",
+    "fetchedAt": "2026-12-16T03:51:49+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -41,23 +41,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TK4252/",
-            "title": "《 Hello Kitty × russet 》リバーシブルショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/252/tk4252-01_1.jpg",
-            "price": "31,900円",
-            "preorder": true,
-            "stock": {
-                "variant-100036407": false,
-                "variant-100036408": true,
-                "variant-100036409": true
-            },
-            "prices": {
-                "sku-01": 31900,
-                "sku-02": 31900,
-                "sku-03": 31900
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TK4254/",
             "title": "《 Hello Kitty × russet 》フラップポケットマルチポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/254/tk4254-05_1.jpg",
@@ -79,6 +62,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK4252/",
+            "title": "《 Hello Kitty × russet 》リバーシブルショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/252/tk4252-01_1.jpg",
+            "price": "31,900円",
+            "preorder": true,
+            "stock": {
+                "variant-100036407": false,
+                "variant-100036408": true,
+                "variant-100036409": true
+            },
+            "prices": {
+                "sku-01": 31900,
+                "sku-02": 31900,
+                "sku-03": 31900
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TK4253/",
             "title": "《 Hello Kitty × russet 》リバーシブルビッグトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/253/tk4253-01_1.jpg",
@@ -86,7 +86,7 @@
             "preorder": true,
             "stock": {
                 "variant-100037383": true,
-                "variant-100037387": false
+                "variant-100037387": true
             },
             "prices": {
                 "sku-01": 36300,

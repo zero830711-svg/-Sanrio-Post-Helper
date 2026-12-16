@@ -1,12 +1,12 @@
 {
-    "fetchedAt": "2026-12-15T05:35:43+00:00",
+    "fetchedAt": "2026-12-16T04:02:49+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SE8673/",
             "title": "[100-140]【サンリオ/数量限定】クロミ裾レースクロップドTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/673/se8673-01_1.jpg",
-            "price": "3,110円",
+            "price": "3,457円",
             "preorder": false,
             "stock": {
                 "variant-98970992": true,
@@ -21,29 +21,15 @@
                 "variant-98971003": true
             },
             "prices": {
-                "sku-01": 3110,
-                "sku-06": 3110
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/PW9318/",
-            "title": "[KIDS]【クロミ】3Pソックスセット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/pw9318-01_1.jpg",
-            "price": "1,188円",
-            "preorder": false,
-            "stock": {
-                "variant-97217813": false,
-                "variant-97217814": false
-            },
-            "prices": {
-                "sku-01": 1188
+                "sku-01": 3457,
+                "sku-06": 3457
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SE8745/",
             "title": "[110-160]【サンリオ/数量限定/毛玉になりにくい/速乾】クロミパーカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/745/se8745-07_1.jpg",
-            "price": "4,150円",
+            "price": "4,612円",
             "preorder": false,
             "stock": {
                 "variant-98971112": true,
@@ -60,15 +46,15 @@
                 "variant-98971137": false
             },
             "prices": {
-                "sku-07": 4150,
-                "sku-01": 4150
+                "sku-07": 4612,
+                "sku-01": 4612
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SE8732/",
             "title": "[110-150]【サンリオ/数量限定】クロミレースアップTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/732/se8732-01_1.jpg",
-            "price": "3,110円",
+            "price": "3,457円",
             "preorder": false,
             "stock": {
                 "variant-98971099": true,
@@ -83,8 +69,35 @@
                 "variant-98971108": true
             },
             "prices": {
-                "sku-01": 3110,
-                "sku-06": 3110
+                "sku-01": 3457,
+                "sku-06": 3457
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PW9318/",
+            "title": "[KIDS]【クロミ】3Pソックスセット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/pw9318-01_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-97217813": false,
+                "variant-97217814": false
+            },
+            "prices": {
+                "sku-01": 1320
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SB9968/",
+            "title": "【数量限定】[クロミ]お顔ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/sb9968-01_1.jpg",
+            "price": "4,939円",
+            "preorder": false,
+            "stock": {
+                "variant-98970933": true
+            },
+            "prices": {
+                "sku-01": 4939
             }
         },
         {
@@ -121,36 +134,57 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RC2682/",
             "title": "[110-140]【数量限定】[シナモロール&クロミ]レーシーボーダーカーディガン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/682/rc2682-05_1.jpg",
-            "price": "2,963円",
+            "price": "3,293円",
             "preorder": false,
             "stock": {
-                "variant-97945395": true,
-                "variant-97945399": true,
-                "variant-97945397": true,
                 "variant-97945393": true,
+                "variant-97945395": true,
+                "variant-97945397": true,
+                "variant-97945399": true,
                 "variant-97945394": true,
                 "variant-97945396": false,
                 "variant-97945398": false,
                 "variant-97945400": false
             },
             "prices": {
-                "sku-06": 2963,
-                "sku-01": 2963
+                "sku-05": 3293,
+                "sku-01": 3293
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RC2693/",
+            "title": "[110-140]【数量限定】[シナモロール&クロミ]スパンコールTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/693/rc2693-05_1.jpg",
+            "price": "3,072円",
+            "preorder": false,
+            "stock": {
+                "variant-97945426": true,
+                "variant-97945431": true,
+                "variant-97945434": true,
+                "variant-97945436": true,
+                "variant-97945429": true,
+                "variant-97945433": true,
+                "variant-97945435": false,
+                "variant-97945437": false
+            },
+            "prices": {
+                "sku-05": 3072,
+                "sku-01": 3072
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RQ4264/",
             "title": "【数量限定】[シナモロール&クロミ]お顔ショルダーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/264/rq4264-02_1.jpg",
-            "price": "3,555円",
+            "price": "3,951円",
             "preorder": false,
             "stock": {
                 "variant-98225098": false,
                 "variant-98225097": false
             },
             "prices": {
-                "sku-02": 3555,
-                "sku-01": 3555
+                "sku-02": 3951,
+                "sku-01": 3951
             }
         },
         {
@@ -179,27 +213,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RC2693/",
-            "title": "[110-140]【数量限定】[シナモロール&クロミ]スパンコールTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/693/rc2693-05_1.jpg",
-            "price": "2,764円",
-            "preorder": false,
-            "stock": {
-                "variant-97945426": true,
-                "variant-97945431": true,
-                "variant-97945434": true,
-                "variant-97945436": true,
-                "variant-97945429": true,
-                "variant-97945433": true,
-                "variant-97945435": false,
-                "variant-97945437": false
-            },
-            "prices": {
-                "sku-05": 2764,
-                "sku-01": 2764
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RC2695/",
             "title": "[120-150]【数量限定】[クロミ]ストライプシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/695/rc2695-01_1.jpg",
@@ -216,23 +229,10 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SB9968/",
-            "title": "【数量限定】[クロミ]お顔ショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/sb9968-01_1.jpg",
-            "price": "4,445円",
-            "preorder": false,
-            "stock": {
-                "variant-98970933": true
-            },
-            "prices": {
-                "sku-01": 4445
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RC2697/",
             "title": "[120-150]【数量限定】[シナモロール&クロミ]オーバーチュールTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/697/rc2697-01_1.jpg",
-            "price": "3,999円",
+            "price": "4,445円",
             "preorder": false,
             "stock": {
                 "variant-97944953": false,
@@ -245,8 +245,8 @@
                 "variant-97944960": true
             },
             "prices": {
-                "sku-01": 3999,
-                "sku-05": 3999
+                "sku-01": 4445,
+                "sku-05": 4445
             }
         },
         {

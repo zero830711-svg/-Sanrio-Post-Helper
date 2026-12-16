@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-15T05:23:27+00:00",
+    "fetchedAt": "2026-12-16T03:51:27+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -46,6 +46,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC9969/",
+            "title": "<HELLO KITTY * UNITED ARROWS>ショッピングトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/969/tc9969-01_1.jpg",
+            "price": "31,900円",
+            "preorder": false,
+            "stock": {
+                "variant-99676520": false
+            },
+            "prices": {
+                "sku-01": 31900
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SY2477/",
             "title": "<HELLO KITTY * UNITED ARROWS>チャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/477/sy2477-02_1.jpg",
@@ -58,19 +71,6 @@
             "prices": {
                 "sku-02": 3300,
                 "sku-01": 3300
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC9969/",
-            "title": "<HELLO KITTY * UNITED ARROWS>ショッピングトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/969/tc9969-01_1.jpg",
-            "price": "31,900円",
-            "preorder": false,
-            "stock": {
-                "variant-99676520": false
-            },
-            "prices": {
-                "sku-01": 31900
             }
         },
         {
@@ -117,19 +117,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6577/",
-            "title": "<HELLO KITTY * UNITED ARROWS>ロング ソックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/577/ta6577-01_1.jpg",
-            "price": "4,290円",
-            "preorder": false,
-            "stock": {
-                "variant-99585698": true
-            },
-            "prices": {
-                "sku-01": 4290
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA6551/",
             "title": "<HELLO KITTY * UNITED ARROWS>HelloUA キャップ UV",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/551/ta6551-01_1.jpg",
@@ -140,6 +127,19 @@
             },
             "prices": {
                 "sku-01": 10450
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6577/",
+            "title": "<HELLO KITTY * UNITED ARROWS>ロング ソックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/577/ta6577-01_1.jpg",
+            "price": "4,290円",
+            "preorder": false,
+            "stock": {
+                "variant-99585698": true
+            },
+            "prices": {
+                "sku-01": 4290
             }
         },
         {
@@ -158,19 +158,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA8797/",
-            "title": "<HELLO KITTY * UNITED ARROWS>スタイルアップ マスコット ベスト",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/797/ta8797-01_1.jpg",
-            "price": "3,300円",
-            "preorder": false,
-            "stock": {
-                "variant-99634666": false
-            },
-            "prices": {
-                "sku-01": 3300
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA6591/",
             "title": "<HELLO KITTY * UNITED ARROWS>リボン 晴雨兼用 折り畳み傘",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/591/ta6591-01_1.jpg",
@@ -184,13 +171,13 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA8795/",
-            "title": "<HELLO KITTY * UNITED ARROWS>スタイルアップ マスコット ジャケット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/795/ta8795-01_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/TA8797/",
+            "title": "<HELLO KITTY * UNITED ARROWS>スタイルアップ マスコット ベスト",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/797/ta8797-01_1.jpg",
             "price": "3,300円",
             "preorder": false,
             "stock": {
-                "variant-99634638": false
+                "variant-99634666": false
             },
             "prices": {
                 "sku-01": 3300

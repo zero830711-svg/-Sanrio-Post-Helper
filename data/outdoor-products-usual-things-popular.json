@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-15T05:33:30+00:00",
+    "fetchedAt": "2026-12-16T04:00:48+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -44,19 +44,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN4718/",
-            "title": "HELLO KITTY THERMAL PANTS",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/718/tn4718-01_1.jpg",
-            "price": "6,050円",
-            "preorder": false,
-            "stock": {
-                "variant-100125726": true
-            },
-            "prices": {
-                "sku-01": 6050
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN4714/",
             "title": "HELLO KITTY THERMAL HENRY NECK",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/tn4714-01_1.jpg",
@@ -67,6 +54,19 @@
             },
             "prices": {
                 "sku-01": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN4718/",
+            "title": "HELLO KITTY THERMAL PANTS",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/718/tn4718-01_1.jpg",
+            "price": "6,050円",
+            "preorder": false,
+            "stock": {
+                "variant-100125726": true
+            },
+            "prices": {
+                "sku-01": 6050
             }
         }
     ]

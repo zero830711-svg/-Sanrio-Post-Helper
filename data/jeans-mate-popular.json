@@ -1,7 +1,28 @@
 {
-    "fetchedAt": "2026-12-15T05:34:31+00:00",
+    "fetchedAt": "2026-12-16T04:01:49+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG0714/",
+            "title": "CONVERSE/(W)サンリオキャラクターズ ワンポイント 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/tg0714-01_1.jpg",
+            "price": "4,389円",
+            "preorder": false,
+            "stock": {
+                "variant-99882233": true,
+                "variant-99882234": true,
+                "variant-99882235": true,
+                "variant-99882236": true,
+                "variant-99882237": true
+            },
+            "prices": {
+                "sku-01": 4389,
+                "sku-04": 4389,
+                "sku-05": 4389,
+                "sku-02": 4389,
+                "sku-03": 4389
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TE8778/",
             "title": "SANRIO/(W)サンリオキャラクターズ サガラ 刺繍 トレーナー スウェット レディース 裏起毛 立体感 かわいい 秋 冬 春",
@@ -23,27 +44,6 @@
                 "sku-03": 4389,
                 "sku-01": 4389,
                 "sku-05": 4389
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG0714/",
-            "title": "CONVERSE/(W)サンリオキャラクターズ ワンポイント 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/tg0714-01_1.jpg",
-            "price": "4,389円",
-            "preorder": false,
-            "stock": {
-                "variant-99882233": false,
-                "variant-99882234": false,
-                "variant-99882235": true,
-                "variant-99882236": true,
-                "variant-99882237": true
-            },
-            "prices": {
-                "sku-01": 4389,
-                "sku-04": 4389,
-                "sku-05": 4389,
-                "sku-02": 4389,
-                "sku-03": 4389
             }
         },
         {
@@ -128,23 +128,6 @@
                 "sku-05": 3289,
                 "sku-03": 3289,
                 "sku-01": 3289
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6367/",
-            "title": "CONVERSE/(W)サンリオキャラクターズ コンバース コラボ 5分袖 Tシャツ レディース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/367/su6367-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-99369774": false,
-                "variant-99369772": false,
-                "variant-99369773": false
-            },
-            "prices": {
-                "sku-01": 2750,
-                "sku-02": 2750,
-                "sku-03": 2750
             }
         }
     ]

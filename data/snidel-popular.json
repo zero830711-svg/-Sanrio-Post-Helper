@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-15T05:26:44+00:00",
+    "fetchedAt": "2026-12-16T03:54:21+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2822/",
+            "title": "【クロミ】ボリュームシュシュ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/822/sw2822-02_1.jpg",
+            "price": "6,930円",
+            "preorder": false,
+            "stock": {
+                "variant-99348568": true,
+                "variant-99348572": true
+            },
+            "prices": {
+                "sku-02": 6930,
+                "sku-01": 6930
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW2818/",
             "title": "【クロミ】ビッグTシャツ",
@@ -17,21 +32,6 @@
                 "sku-03": 9900,
                 "sku-02": 9900,
                 "sku-01": 9900
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW2822/",
-            "title": "【クロミ】ボリュームシュシュ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/822/sw2822-02_1.jpg",
-            "price": "6,930円",
-            "preorder": false,
-            "stock": {
-                "variant-99348568": true,
-                "variant-99348572": true
-            },
-            "prices": {
-                "sku-02": 6930,
-                "sku-01": 6930
             }
         },
         {
@@ -53,25 +53,6 @@
                 "sku-03": 15950,
                 "sku-02": 15950,
                 "sku-01": 15950
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW2816/",
-            "title": "【クロミ】プレミアムパーカー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/816/sw2816-04_1.jpg",
-            "price": "23,980円",
-            "preorder": false,
-            "stock": {
-                "variant-99347574": true,
-                "variant-99347575": true,
-                "variant-99347576": true,
-                "variant-99347577": false
-            },
-            "prices": {
-                "sku-04": 23980,
-                "sku-03": 23980,
-                "sku-02": 23980,
-                "sku-01": 23980
             }
         },
         {
@@ -108,6 +89,25 @@
                 "sku-03": 6930,
                 "sku-02": 6930,
                 "sku-01": 6930
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2816/",
+            "title": "【クロミ】プレミアムパーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/816/sw2816-04_1.jpg",
+            "price": "23,980円",
+            "preorder": false,
+            "stock": {
+                "variant-99347574": true,
+                "variant-99347575": true,
+                "variant-99347576": true,
+                "variant-99347577": false
+            },
+            "prices": {
+                "sku-04": 23980,
+                "sku-03": 23980,
+                "sku-02": 23980,
+                "sku-01": 23980
             }
         },
         {

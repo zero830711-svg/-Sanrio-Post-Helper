@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-15T05:41:11+00:00",
+    "fetchedAt": "2026-12-16T04:07:37+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -26,23 +26,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RV9747/",
-            "title": "Ocean Pacific/(W)ハローキティ ワッペンバッグチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/747/rv9747-01_1.jpg",
-            "price": "1,782円",
-            "preorder": false,
-            "stock": {
-                "variant-98331156": false,
-                "variant-98331157": false,
-                "variant-98331158": false
-            },
-            "prices": {
-                "sku-01": 1782,
-                "sku-02": 1782,
-                "sku-03": 1782
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RV9744/",
             "title": "Ocean Pacific/(W)【Ocean Pacific×ハローキティ】ラッシュTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/744/rv9744-03_1.jpg",
@@ -63,6 +46,23 @@
                 "sku-01": 4312,
                 "sku-04": 4312,
                 "sku-07": 4312
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RV9747/",
+            "title": "Ocean Pacific/(W)ハローキティ ワッペンバッグチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/747/rv9747-01_1.jpg",
+            "price": "1,782円",
+            "preorder": false,
+            "stock": {
+                "variant-98331156": false,
+                "variant-98331157": false,
+                "variant-98331158": false
+            },
+            "prices": {
+                "sku-01": 1782,
+                "sku-02": 1782,
+                "sku-03": 1782
             }
         },
         {
