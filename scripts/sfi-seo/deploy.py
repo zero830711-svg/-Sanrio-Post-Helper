@@ -30,20 +30,25 @@ def digest(data):
 class Head(HTMLParser):
     def __init__(self,raw):
         super().__init__()
-        self.can=[];self.desc=[];self.media=[];self.links=[];self.robots=[]
+        self.entry=False;self.can=[];self.desc=[];self.media=[];self.links=[];self.robots=[]
         self.feed(raw.decode('utf-8'))
     def handle_starttag(self,t,attrs):
         a=dict(attrs)
         if t=='link' and a.get('rel')=='canonical':self.can.append(a.get('href',''))
         if t=='meta' and a.get('name')=='description':self.desc.append(a.get('content','').strip())
         if t=='meta' and a.get('name') in {'robots','bingbot','googlebot'}:self.robots.append(a.get('content','').lower())
-        if t=='img': self.media.append(a.get('data-src') or a.get('src'))
+        if t=='article' and re.fullmatch(r'post-\d+',a.get('id','')):self.entry=True
+        if t=='img' and self.entry:self.media.append(tuple(a.get(k) for k in ('src','data-src','srcset','data-srcset','alt')) )
         if t=='a' and re.search(r'amzn\.|rakuten\.|r10\.|amazon',a.get('href','') or ''): self.links.append(a['href'])
+    def handle_endtag(self,t):
+        if t=='article':self.entry=False
 def check(p,old=None,bare=False):
     h=Head(fetch(p if bare else p+'?sfi_health='+uuid.uuid4().hex[:10]))
     assert set(h.can)=={BASE+p} and not any('noindex' in i for i in h.robots)
     if old:
-        assert h.media==old.media and h.links==old.links and h.robots==old.robots
+        assert h.media==old.media and len(h.media)>0,'article images changed'
+        assert h.links==old.links,'affiliate links changed'
+        assert h.robots==old.robots,'robots changed'
     return h
 def read(ftp,name):
     b=io.BytesIO()
@@ -82,6 +87,8 @@ def run():
     data=compose()
     print('deployment digest',digest(data),flush=True)
     before={i:check(p) for i,p in PILOT.items()}
+    for i,p in PILOT.items():
+        check(p,before[i])
     with contextlib.closing(connect()) as ftp:
         old=current(ftp)
         if old==data: print('Identical, no changes');return
@@ -103,6 +110,7 @@ def run():
             print('Active release',RELEASE,{k:v for k,v in state.items() if type(v) in [int,bool]},flush=True)
             for i,p in PILOT.items():
                 h=check(p,before[i])
+                check(p,before[i])
                 print('Origin',i,'canonicals',len(h.can),'descriptions',list(map(len,h.desc)),
                       'images',len(h.media),'affiliate',len(h.links),flush=True)
                 assert len(h.can)==len(h.desc)==1 and 80<=len(h.desc[0])<=120 and h.desc[0] in before[i].desc
@@ -111,7 +119,7 @@ def run():
                 print('Targeted purge requested',list(PILOT),flush=True)
                 time.sleep(3)
             for i,p in PILOT.items():
-                h=check(p,bare=True)
+                h=check(p,before[i],bare=True)
                 print('Public',i,'canonicals',len(h.can),'description lengths',list(map(len,h.desc)),flush=True)
         except BaseException:
             # Never overwrite an unrelated concurrent deployment.

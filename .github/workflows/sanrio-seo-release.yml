@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Test constraints before loading credentials
+      - name: Check bounded content verification before loading credentials
         run: php -l loader.php && php -l cocoon-dedup.php && python3 -m py_compile deploy.py
       - name: Deploy managed pilot, verify and restore on regression
         env:
