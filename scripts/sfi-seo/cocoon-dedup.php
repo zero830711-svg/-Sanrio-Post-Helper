@@ -1,0 +1,73 @@
+<?php
+/**
+ * Limit transformations to exact duplicate head output observed on this site.
+ * Never edit post data, robots, social, media, schema or other wp_head output.
+ */
+if (!defined('ABSPATH') || !function_exists('sfi_seo_enabled')) return;
+
+final class SFI_Cocoon_Dedup {
+    private static $level = 0;
+    private static $emit = false;
+
+    public static function begin() {
+        if (self::$level || is_admin() || is_feed() || is_preview() || is_search() ||
+            is_404() || is_attachment() || !sfi_seo_enabled('cocoon') ||
+            !function_exists('generate_canonical_tag') ||
+            !function_exists('generate_meta_description_tag')) return;
+        if (ob_start([__CLASS__, 'filter'])) self::$level = ob_get_level();
+    }
+
+    public static function finish() {
+        if (!self::$level) return;
+        $same = ob_get_level() === self::$level &&
+            (ob_get_status()['name'] ?? '') === __CLASS__ . '::filter';
+        self::$level = 0;
+        if (!$same) return; // Never close another extension's buffer.
+        self::$emit = true;
+        ob_end_flush();
+        self::$emit = false;
+    }
+
+    public static function filter($head, $phase) {
+        // Unexpected flush, markup changes or mismatched buffer: fail open.
+        if (!self::$emit || !($phase & PHP_OUTPUT_HANDLER_FINAL) || strlen($head) > 2097152 ||
+            stripos($head, '</head') !== false || stripos($head, '<body') !== false) return $head;
+        return self::clean($head);
+    }
+
+    private static function value($encoded) {
+        return trim(html_entity_decode($encoded, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
+
+    public static function clean($head) {
+        // Exact Cocoon comments plus the known SEOPress markup; don't guess on a third variant.
+        $k = '~(<!-- Cocoon canonical -->\s*)?<link rel="canonical" href="([^"<>]+)"\s*/?>~';
+        if (preg_match_all($k, $head, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) === 2 &&
+            $m[0][1][0] === '' && $m[1][1][0] !== '' &&
+            strpos(self::value($m[0][2][0]), 'https://sanrio-fan.site/') === 0 &&
+            self::value($m[0][2][0]) === self::value($m[1][2][0])) {
+            $head = substr_replace($head, '', $m[1][0][1], strlen($m[1][0][0]));
+        }
+        $k = '~(<!-- Cocoon meta description -->\s*)?<meta name="description" content="([^"<>]+)"\s*/?>~';
+        if (preg_match_all($k, $head, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) !== 2 ||
+            $m[0][1][0] !== '' || $m[1][1][0] === '') return $head;
+        $a = self::value($m[0][2][0]);
+        $b = self::value($m[1][2][0]);
+        if ($a === '' || $b === '') return $head;
+        $len = static function ($s) { return preg_match_all('/./us', $s); };
+        $cut = preg_match('/(?:…|\.{3})$/u', $a);
+        if ($a === $b || (!$cut && ($len($a) >= 80 || $len($a) >= $len($b)))) {
+            $drop = 1;
+        } elseif ($cut && !preg_match('/(?:…|\.{3})$/u', $b) &&
+            $len($b) > $len($a) && $len($b) <= 180 &&
+            (strpos($b, preg_replace('/(?:…|\.{3})$/u', '', $a)) === 0 ||
+             strpos($a, '非公式ファンサイト・アフィリエイト広告を含みます。') === 0)) {
+            $drop = 0; // Preserve the full version over a truncated or boilerplate excerpt.
+        } else {
+            return $head; // Ambiguous descriptions require editorial review.
+        }
+        return substr_replace($head, '', $m[$drop][0][1], strlen($m[$drop][0][0]));
+    }
+}
+add_action('wp_head', ['SFI_Cocoon_Dedup', 'begin'], -1000);
+add_action('wp_head', ['SFI_Cocoon_Dedup', 'finish'], 20);

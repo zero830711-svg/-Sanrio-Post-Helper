@@ -1,0 +1,33 @@
+name: Sanrio controlled SEO release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-seo-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-site-config
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: scripts/sfi-seo
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Test constraints before loading credentials
+        run: php -l loader.php && php -l cocoon-dedup.php && python3 -m py_compile deploy.py
+      - name: Deploy managed pilot, verify and restore on regression
+        env:
+          SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+          LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+          LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+        run: python3 -u deploy.py
