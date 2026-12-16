@@ -12,7 +12,7 @@ function newsReadDrafts(data){
  try{if(data===undefined)data=JSON.parse(localStorage.getItem(newsStorageKey('Drafts'))||'null');if(data?.version!==1||!Array.isArray(data.entries))return new Map();
  return new Map(data.entries.slice(0,40).filter(e=>e&&typeof e.item?.url==='string'&&/^https:\/\//.test(e.item.url)&&typeof e.text==='string'&&e.text.length<=20000&&Array.isArray(e.item.images)).map(e=>{
  const item={...e.item,images:e.item.images.filter(u=>typeof u==='string'&&/^https:\/\//.test(u)).slice(0,100)};
- const collageSize=newsCollageSize(e);
+ const collageSize=[2,6].includes(e.collageSize)?e.collageSize:e.collageMode?4:0;
  const selected=Array.isArray(e.selected)?[...new Set(e.selected)].filter(i=>Number.isInteger(i)&&i>=0&&i<item.images.length).slice(0,(collageSize?4*collageSize:X_PHOTO_LIMIT)):[];
  return [item.url,{...e,item,selected,collageSize,collageMode:!!collageSize,files:item.images.map(()=>null),loading:[],errors:[],aiPending:false,restored:true}];}));}catch{return new Map();}
 }
