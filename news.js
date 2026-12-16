@@ -12,7 +12,7 @@ function newsReadDrafts(data){
  try{if(data===undefined)data=JSON.parse(localStorage.getItem(newsStorageKey('Drafts'))||'null');if(data?.version!==1||!Array.isArray(data.entries))return new Map();
  return new Map(data.entries.slice(0,40).filter(e=>e&&typeof e.item?.url==='string'&&/^https:\/\//.test(e.item.url)&&typeof e.text==='string'&&e.text.length<=20000&&Array.isArray(e.item.images)).map(e=>{
  const item={...e.item,images:e.item.images.filter(u=>typeof u==='string'&&/^https:\/\//.test(u)).slice(0,100)};
- const collageSize=e.collageSize===6?6:e.collageMode?4:0;
+ const collageSize=newsCollageSize(e);
  const selected=Array.isArray(e.selected)?[...new Set(e.selected)].filter(i=>Number.isInteger(i)&&i>=0&&i<item.images.length).slice(0,(collageSize?4*collageSize:X_PHOTO_LIMIT)):[];
  return [item.url,{...e,item,selected,collageSize,collageMode:!!collageSize,files:item.images.map(()=>null),loading:[],errors:[],aiPending:false,restored:true}];}));}catch{return new Map();}
 }
@@ -298,7 +298,7 @@ function newsSourceLinks(url){
 }
 
 function newsCollageEntry(){return newsState.item&&newsState.drafts.get(newsState.item.url);}
-function newsCollageSize(entry=newsCollageEntry()){return entry?.collageSize===6?6:entry?.collageMode?4:0;}
+function newsCollageSize(entry=newsCollageEntry()){return [2,6].includes(entry?.collageSize)?entry.collageSize:entry?.collageMode?4:0;}
 function newsCollageGroups(){
  const size=newsCollageSize(),groups=[];
  if(size)for(let i=0;i<newsState.selected.length;i+=size)groups.push(newsState.selected.slice(i,i+size));
@@ -327,7 +327,7 @@ function newsPhotoStatus(){
  if(mode&&total&&loaded===total&&!failed)$('newsEditorStatus').textContent=entry.collageFailed===newsCollageKey()?'まとめ画像を作れませんでした。再作成するか、個別写真に切り替えてください。':ready?'共有する写真を'+groups.length+'枚にまとめました。完成画像を確認してください。':'写真をまとめています…';
  $('newsCollageRetry').hidden=!(mode&&entry.collageFailed===newsCollageKey());
  const preview=$('newsCollagePreview'),previewKey=mode&&ready&&total?newsCollageKey()+'|'+newsState.selected.join(','):'';
- if(preview.dataset.key!==previewKey){newsClearCollagePreview();if(previewKey){preview.hidden=false;preview.dataset.key=previewKey;preview.classList.toggle('news-collage-compact',entry.collageCompact===true);for(const [i,file] of newsChosenFiles().entries()){const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt=groups[i].length>1?'共有するまとめ画像 '+(i+1):'共有する個別写真 '+(i+1);preview.append(img);}}}
+ if(preview.dataset.key!==previewKey){newsClearCollagePreview();if(previewKey){preview.hidden=false;preview.dataset.key=previewKey;preview.classList.toggle('news-collage-compact',newsCollageSize(entry)===2||entry.collageCompact===true);for(const [i,file] of newsChosenFiles().entries()){const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt=groups[i].length>1?'共有するまとめ画像 '+(i+1):'共有する個別写真 '+(i+1);preview.append(img);}}}
  entry?.item.images.forEach((_,i)=>{const status=$('newsPhotoStatus'+i),retry=$('newsPhotoRetry'+i);if(status)status.textContent=entry.loading?.[i]?'写真を準備中…':entry.errors?.[i]?'取得失敗。再試行できます。':entry.files[i]?'写真を準備しました':'';if(retry){retry.hidden=!entry.errors?.[i];retry.disabled=!!entry.loading?.[i]||!newsState.selected.includes(i);}});
 }
 function newsPhotoArrived(entry,index){
@@ -1401,7 +1401,7 @@ function newsSyncCollageMode(entry){
  const size=newsCollageSize(entry);
  for(const button of $('newsCollageControls').querySelectorAll('[data-collage-size]'))button.setAttribute('aria-pressed',String(Number(button.dataset.collageSize)===size));
  $('newsCollageCompact').setAttribute('aria-pressed',String(Boolean(size&&entry.collageCompact)));
- $('newsPhotoHint').textContent=(entry.photoRefreshWarning||'')+(size?'チェックした順に'+size+'枚ずつ自動でまとめます。余りも共有できます。':'個別写真は20枚まで。「前へ／後へ」で並べ替えできます。');
+ $('newsPhotoHint').textContent=(entry.photoRefreshWarning||'')+(size===2?'選択順に2枚ずつ上下に並べます。「前へ／後へ」で入れ替えできます。余った1枚は個別に共有します。':size?'チェックした順に'+size+'枚ずつ自動でまとめます。余りも共有できます。':'個別写真は20枚まで。「前へ／後へ」で並べ替えできます。');
 }
 for(const button of $('newsCollageControls').querySelectorAll('[data-collage-size]'))button.addEventListener('click',()=>{
  const entry=newsCollageEntry(),size=Number(button.dataset.collageSize);if(!entry||size===newsCollageSize(entry)&&!entry.collageCompact)return;

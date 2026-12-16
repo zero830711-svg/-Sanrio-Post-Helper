@@ -84,3 +84,29 @@ test('横長の4〜6枚を詰め、5枚の先頭は全幅にする',async({page}
  });
  expect(result).toEqual([[1600,916,[0,255,0,255]],[1600,1815,[255,0,0,255]],[1600,1368,[0,255,0,255]]]);
 });
+
+test('横長2枚を上下に並べ、入れ替えと余白なしの共有に対応する',async({page})=>{
+ await setup(page,{...item,images:item.images.slice(0,2)});
+ await mode(page,2).click();
+ await expect(page.locator('#newsCollagePreview img')).toHaveCount(1);
+ await page.getByRole('button',{name:'写真2を前へ',exact:true}).click();
+ expect(await page.evaluate(()=>newsCollageGroups())).toEqual([[1,0]]);
+ await page.locator('#newsCollageCompact').click();
+ await expect(page.locator('#newsShare')).toBeEnabled();
+ await page.locator('#newsShare').click();
+ expect(await page.evaluate(()=>window.sharedCollage)).toEqual([{name:'news-collage-1.png',type:'image/png'}]);
+ const result=await page.evaluate(async()=>{
+  const files=[];
+  for(const [height,color] of [[90,'red'],[80,'blue']]){
+   const c=document.createElement('canvas');c.width=160;c.height=height;
+   const ctx=c.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,160,height);
+   files.push(await new Promise(resolve=>c.toBlob(resolve)));
+  }
+  const [file]=await newsCollageFiles(files,2,true);
+  const img=await createImageBitmap(file);
+  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+  const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+  return [img.width,img.height,...[899,900].map(y=>Array.from(ctx.getImageData(800,y,1,1).data))];
+ });
+ expect(result).toEqual([1600,1700,[255,0,0,255],[0,0,255,255]]);
+});

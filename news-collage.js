@@ -1,13 +1,13 @@
 // Use downloaded originals; contain each image without cropping or changing it.
 async function newsCollageFiles(files,size=4,compact=false){
- const all=size==='all';
+ const all=size==='all',stack=size===2;
  if(!files.length)return [];
- size=all?files.length:size===6?6:4;
+ size=all?files.length:stack?2:size===6?6:4;
  const output=[];
  for(let start=0;start<files.length;start+=size){
   const group=files.slice(start,start+size);if(group.length===1){output.push(group[0]);continue;}
   const canvas=document.createElement('canvas');canvas.width=1600;
-  if(compact)await newsDrawCompactCollage(canvas,group);
+  if(stack||compact)await newsDrawCompactCollage(canvas,group,stack,compact);
   else{
    const columns=all?Math.ceil(Math.sqrt(group.length)):2;
    const cell=canvas.width/columns;
@@ -31,14 +31,14 @@ async function newsCollageFiles(files,size=4,compact=false){
 
 
 // Match heights within each row while preserving every photo's aspect ratio.
-async function newsDrawCompactCollage(canvas,files){
+async function newsDrawCompactCollage(canvas,files,stack=false,compact=false){
  const photos=await Promise.all(files.map(async file=>{
   const url=URL.createObjectURL(file),image=new Image();
   try{image.src=url;await image.decode();return image;}finally{URL.revokeObjectURL(url);}
  }));
- const rows=[],gap=12;
+ const rows=[],gap=stack?(compact?0:6):12;
  for(let i=0;i<photos.length;){
-  const count=i===0&&photos.length%2?1:2;
+  const count=stack||(i===0&&photos.length%2)?1:2;
   const images=photos.slice(i,i+count);
   const ratio=images.reduce((sum,image)=>sum+image.naturalWidth/image.naturalHeight,0);
   rows.push({images,height:(1600-gap*(count+1))/ratio});
