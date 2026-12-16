@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAAn0lEQVR42u3RAQ0AAAjDsEu/c/ABTaZgzbQ6XCwALMACLMACLMACDFiABViABViABRiwAAuwAAuwAAuwAAMWYAEWYAEWYAEGLMACLMACLMACDFiABViABViABViAAQuwAAuwAAuwAAMWYAEWYAEWYAEG7AJgARZgARZgARZgwAIswAIswAIswIAFWIAFWIAFWIAFGLAAC7AAC7AAC/CvFnifTlHLkxKbAAAAAElFTkSuQmCC','base64');
 const item={title:'サンリオのクリスマス菓子',source:'サンリオ公式',url:'https://www.sanrio.co.jp/news/goods/collage-test/',images:Array.from({length:8},(_,i)=>'https://example.invalid/'+i+'.png'),paragraphs:[]};
 async function setup(page,source=item){
  await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.sharedCollage=data.files.map(f=>({name:f.name,type:f.type}));}});});
