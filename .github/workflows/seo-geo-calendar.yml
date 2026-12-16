@@ -1,0 +1,30 @@
+name: Verify Sanrio character calendar 2026-12
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/seo-geo-calendar.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-editorial-publisher
+  cancel-in-progress: false
+jobs:
+  calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the 36-character directory and encrypt a restore point
+        env:
+          SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: python3 scripts/seo-geo-calendar.py prepare
+      - name: Preserve the encrypted content before changes
+        uses: actions/upload-artifact@v4
+        with:
+          name: calendar-encrypted-821-${{ github.run_id }}-${{ github.run_attempt }}
+          path: page821.cms
+          retention-days: 30
+          if-no-files-found: error
