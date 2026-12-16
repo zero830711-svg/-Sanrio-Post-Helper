@@ -5,11 +5,13 @@
  */
 if (!defined('ABSPATH') || !function_exists('add_action') || PHP_VERSION_ID < 70400) return;
 if (rtrim((string)get_option('home'), '/') !== 'https://sanrio-fan.site') return;
-const SFI_SEO_RELEASE = 'pilot-04';
-const SFI_SEO_IDS = [7909,7907,806];
+const SFI_SEO_RELEASE = 'canary-05';
+const SFI_SEO_IDS = [7909,7907,806,821,3100,3386,3615,7634,7632,7631,7633];
 const SFI_SEO_ALL = false;
 function sfi_seo_enabled($feature) {
+    if ($feature==='sitemap') return defined('SEOPRESS_VERSION');
     if ($feature !== 'cocoon' || !defined('SEOPRESS_VERSION')) return false;
+    if (is_category()) return !is_paged() && (int)get_queried_object_id()===188;
     if (is_home()) $id=(int)get_option('page_for_posts');
     elseif (is_singular(['post','page'])) $id=(int)get_queried_object_id();
     else return false;
@@ -63,8 +65,14 @@ add_action('rest_api_init',static function () {
         'methods'=>'POST','permission_callback'=>$guard,
         'callback'=>static function() {
             if (!has_action('litespeed_purge_post')) return new WP_Error('no_cache_api','No targeted purge provider',['status'=>409]);
-            foreach (SFI_SEO_IDS as $id) do_action('litespeed_purge_post',$id);
-            return rest_ensure_response(['requested'=>SFI_SEO_IDS]);
+            $ids=[821,3100,3386,3615,7634,7632,7631,7633];
+            foreach ($ids as $id) do_action('litespeed_purge_post',$id);
+            if (has_action('litespeed_purge_url')!==false) {
+                do_action('litespeed_purge_url','https://sanrio-fan.site/category/shopping-products/');
+                do_action('litespeed_purge_url','https://sanrio-fan.site/sitemaps.xml');
+                $ids[]=188;
+            }
+            return rest_ensure_response(['requested'=>$ids]);
         }
     ]);
 });

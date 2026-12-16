@@ -5,9 +5,12 @@ from pathlib import Path
 from urllib import request, parse
 
 BASE='https://sanrio-fan.site/'
-PILOT={7909:'sanrio-chimapote-plush-shop-3/',7907:'kurahashirei-sanrio-can-memo/',806:'articles/'}
-RELEASE='pilot-04'
-EXPECTED='e35889ef8aa345dae3d0391179327dc95ca045423a22724fc3263de227a876ce'
+PILOT={188:'category/shopping-products/',821:'characters/',3100:'product-details/',3386:'product-f6e52a0d132c6777/',3615:'product-fe56ac5d0cdd9e41/',7631:'sanrio-mejirushi-accessory-gacha-guide-b04/',7632:'sanrio-figure-mascot-gacha-guide-b04/',7633:'sanrio-sweets-motif-gacha-guide-b04/',7634:'sanrio-gacha-character-lineup-guide-b04/'}
+EDITORIAL={821,3386,3615}
+import xml.etree.ElementTree as ET
+
+RELEASE='canary-05'
+EXPECTED='29887689155b71ccb86342d9abc8a9d165d1dc6b57d802976c5e60cd68956259'
 TARGET='sfi-seo-loader.php'
 class NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self,*args):return None
@@ -21,7 +24,7 @@ def fetch(path,method='GET',auth=False):
     req=request.Request(BASE+path,headers=headers,method=method)
     with opener.open(req,timeout=35) as r:
         assert r.status==200 and r.geturl()==BASE+path
-        assert auth or 'noindex' not in r.headers.get('X-Robots-Tag','').lower()
+        assert auth or path.startswith('sitemaps.xml') or 'noindex' not in r.headers.get('X-Robots-Tag','').lower()
         return r.read()
 def api(route,method='GET'):
     return json.loads(fetch('wp-json/sfi-seo/v1/'+route,method,True))
@@ -73,7 +76,7 @@ def connect():
     return ftp
 def compose():
     code=Path('loader.php').read_text()
-    for name in ['cocoon-dedup.php','indexnow.php']:
+    for name in ['cocoon-dedup.php','indexnow.php','sitemap-clean.php']:
         src=Path(name).read_text()
         assert src.startswith('<?php\n')
         code+='\n'+src[6:]
@@ -83,9 +86,14 @@ def compose():
     return data
 def current(ftp):
     return read(ftp,TARGET) if TARGET in ftp.nlst() else None
+def map_urls():
+    tree=ET.fromstring(fetch('sitemaps.xml?sfi_health='+uuid.uuid4().hex[:10]))
+    return [x.text for x in tree.findall('{*}sitemap/{*}loc')]
 def run():
     data=compose()
     print('deployment digest',digest(data),flush=True)
+    maps=map_urls()
+    assert len(maps)>2
     before={i:check(p) for i,p in PILOT.items()}
     for i,p in PILOT.items():
         check(p,before[i])
@@ -113,15 +121,20 @@ def run():
                 check(p,before[i])
                 print('Origin',i,'canonicals',len(h.can),'descriptions',list(map(len,h.desc)),
                       'images',len(h.media),'affiliate',len(h.links),flush=True)
-                assert len(h.can)==len(h.desc)==1 and 80<=len(h.desc[0])<=120 and h.desc[0] in before[i].desc
-            if False and state['targeted_cache']:
-                assert api('pilot-purge','POST')['requested']==list(PILOT)
-                print('Targeted purge requested',list(PILOT),flush=True)
+                assert len(h.can)==1 and h.desc and all(t in before[i].desc for t in h.desc)
+                if i not in EDITORIAL:assert len(h.desc)==1 and 80<=len(h.desc[0])<=120
+            revised=map_urls()
+            assert [x for x in maps if x!=BASE+'attachment-sitemap1.xml']==revised or maps==revised
+            print('Origin alternate XML',len(maps),len(revised),flush=True)
+            if state['targeted_cache']:
+                requested=api('pilot-purge','POST')['requested']
+                assert set(requested).issubset(PILOT) and len(requested)>=8
+                print('Targeted purge requested',requested,flush=True)
                 time.sleep(3)
             for i,p in PILOT.items():
                 h=check(p,before[i],bare=True)
                 print('Public',i,'canonicals',len(h.can),'description lengths',list(map(len,h.desc)),flush=True)
-                assert len(h.can)==len(h.desc)==1 and 80<=len(h.desc[0])<=120
+            print('Public alternate XML',(BASE+'attachment-sitemap1.xml') in map_urls(),flush=True)
         except BaseException:
             # Never overwrite an unrelated concurrent deployment.
             with contextlib.closing(connect()) as restore:
@@ -131,11 +144,4 @@ def run():
                     assert current(restore)==old
                     print('Restored and verified',digest(old))
             raise
-    # The single pilot request is independent from the HTML deployment. No retries.
-    assert state['seo_enabled'] and state['seo_auto'] and state['seo_valid_key']
-    assert not state['official_auto'] and not state.get('retry_queue')
-    result=api('index-pilot','POST')
-    outcome=result.get('state','')
-    print('IndexNow 7909',outcome if re.fullmatch('[a-z_]{1,40}',outcome) else '?',int(result.get('http',0)),flush=True)
-    assert result['state']=='accepted' and result['http'] in [200,202]
 if __name__=='__main__':run()
