@@ -46,13 +46,24 @@ final class SFI_Cocoon_Dedup {
         return trim(html_entity_decode($encoded, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
+    private static function same_path($a,$b) {
+        // Normalize only UTF-8 percent sequences. Never decode path delimiters (%2F,%3F...).
+        $normalize=static function($s) {
+            return preg_replace_callback('/(?:%[89A-F][0-9A-F])+/i',static function($m){
+                $bytes=rawurldecode($m[0]);
+                return preg_match('//u',$bytes)===1 ? $bytes : $m[0];
+            }, self::value($s));
+        };
+        return $normalize($a)===$normalize($b);
+    }
+
     public static function clean($head) {
         // Exact Cocoon comments plus the known SEOPress markup; don't guess on a third variant.
         $k = '~(<!-- Cocoon canonical -->\s*)?<link rel="canonical" href="([^"<>]+)"\s*/?>~';
         if (preg_match_all($k, $head, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) === 2 &&
             $m[0][1][0] === '' && $m[1][1][0] !== '' &&
             strpos(self::value($m[0][2][0]), 'https://sanrio-fan.site/') === 0 &&
-            self::value($m[0][2][0]) === self::value($m[1][2][0])) {
+            self::same_path($m[0][2][0],$m[1][2][0])) {
             $head = substr_replace($head, '', $m[1][0][1], strlen($m[1][0][0]));
         }
         $k = '~(<!-- Cocoon meta description -->\s*)?<meta name="description" content="([^"<>]+)"\s*/?>~';

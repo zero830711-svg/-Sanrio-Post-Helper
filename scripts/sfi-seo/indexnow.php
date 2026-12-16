@@ -4,10 +4,9 @@ if (!defined('ABSPATH') || !defined('SFI_SEO_RELEASE')) return;
 final class SFI_IndexNow {
     const EVENT = 'sfi_seo_indexnow_v1';
     const OPTION = 'seopress_instant_indexing_option_name';
-    const REPLAY = 'sfi_seo_first_7909_v1';
     static function managed($p) {
         return $p && in_array($p->post_type,['page','post'],true) &&
-            (SFI_SEO_ALL || $p->ID===7909) && function_exists('seopress_instant_indexing_fn') &&
+            SFI_SEO_INDEXNOW && function_exists('seopress_instant_indexing_fn') &&
             function_exists('seopress_instant_indexing_get_api_key') && function_exists('seopress_get_toggle_option') &&
             seopress_get_toggle_option('instant-indexing')==='1' &&
             (get_option(self::OPTION)['seopress_instant_indexing_automate_submission']??'')==='1';
@@ -23,13 +22,21 @@ final class SFI_IndexNow {
             seopress_instant_indexing_on_post_publish($new,$old,$p);
             return;
         }
-        if (self::eligible($p)) self::schedule($p->ID,0,75);
+    }
+    static function changed($id,$p,$update,$before) {
+        if (!self::eligible($p)) return;
+        if ($before && $before->post_status==='publish' &&
+            $before->post_content===$p->post_content && $before->post_title===$p->post_title &&
+            $before->post_excerpt===$p->post_excerpt && $before->post_name===$p->post_name &&
+            $before->post_parent===$p->post_parent && $before->post_password===$p->post_password) return;
+        self::schedule($id,0,75);
     }
     static function register() {
         if (!function_exists('seopress_instant_indexing_on_post_publish') ||
             !function_exists('seopress_instant_indexing_get_api_key')) return;
         if (remove_action('transition_post_status','seopress_instant_indexing_on_post_publish',10)) {
             add_action('transition_post_status',[__CLASS__,'route'],10,3);
+            add_action('wp_after_insert_post',[__CLASS__,'changed'],150,4);
         }
     }
     static function schedule($id,$attempt,$delay) {
@@ -39,7 +46,8 @@ final class SFI_IndexNow {
     }
     static function note($id,$state,$code,$attempt) {
         $lines=(array)get_option('sfi_seo_results',[]);
-        $lines[]=['at'=>time(),'id'=>(int)$id,'state'=>$state,'http'=>(int)$code,'attempt'=>(int)$attempt];
+        $next=wp_next_scheduled(self::EVENT,[$id,$attempt+1]) ?: wp_next_scheduled(self::EVENT,[$id,$attempt]);
+        $lines[]=['next'=>(int)$next,'at'=>time(),'id'=>(int)$id,'state'=>$state,'http'=>(int)$code,'attempt'=>(int)$attempt];
         update_option('sfi_seo_results',array_slice($lines,-100),false);
         return end($lines);
     }
@@ -95,32 +103,32 @@ final class SFI_IndexNow {
         if (!$code && ($log['log']['urls']??[])===[$url]) $code=(int)($log['bing']['response']['code']??0);
         return $code;
     }
-    static function run($id,$attempt=0,$pilot=false) {
+    static function run($id,$attempt=0) {
         $p=get_post($id);
         if (!self::eligible($p)) return self::note($id,'ineligible',0,$attempt);
         $url=get_permalink($p);
         // The separate IndexNow plugin is inactive as a sender. Fail closed if enabled later.
-        if (get_option('indexnow-auto_submission_enabled')==='1' && get_option('indexnow-is_valid_api_key')==='1')
+        if (get_option('indexnow-auto_submission_enabled')==='1' && get_option('indexnow-is_valid_api_key'))
             return self::note($id,'sender_conflict',0,$attempt);
         $key='sfi_sent_'.md5($url);
         $sig=hash('sha256',serialize([$p->post_title,$p->post_content,$p->post_excerpt,get_post_meta($id,'_seopress_titles_desc',true)]));
         $last=get_transient($key);
         if ($last && $last['sig']===$sig) return self::note($id,'duplicate',0,$attempt);
         if ($last && time()-$last['at']<900) {
-            if (!$pilot) self::schedule($id,$attempt,$last['at']+915-time());
+            self::schedule($id,$attempt,$last['at']+915-time());
             return self::note($id,'deferred',0,$attempt);
         }
         $lock='sfi_seo_indexnow_worker';
-        if ((int)get_option($lock,0)<time()-120) delete_option($lock);
+        $old=(int)get_option($lock,0);
+        if ($old>0 && $old<time()-120) delete_option($lock);
         if (!add_option($lock,time(),'',false)) {
-            if (!$pilot) self::schedule($id,$attempt,150);
+            self::schedule($id,$attempt,150);
             return self::note($id,'busy',0,$attempt);
         }
         $state='precheck';$code=0;
         try {
             if (self::key_ok() && ($code=self::public_page($url))===200) {
                 $state='sent';
-                if ($pilot && !add_option(self::REPLAY,time(),'',false)) return self::note($id,'pilot_already_run',0,$attempt);
                 $code=self::native($id,$url);
                 if (in_array($code,[200,202],true)) {
                     set_transient($key,['sig'=>$sig,'at'=>time()],604800);
@@ -129,22 +137,12 @@ final class SFI_IndexNow {
             }
         } catch (Throwable $e) { $code=0; }
         finally { delete_option($lock); }
-        if (!$pilot && $attempt<3 && ($code===0 || $code===408 || $code===429 || $code>=500)) {
+        if ($attempt<3 && ($code===0 || $code===408 || $code===429 || $code>=500)) {
             self::schedule($id,$attempt+1,[300,1800,7200][$attempt]);
             return self::note($id,$state.'_retry',$code,$attempt);
         }
         return self::note($id,$state.'_failed',$code,$attempt);
     }
-    static function pilot() {
-        if (get_permalink(7909)!=='https://sanrio-fan.site/sanrio-chimapote-plush-shop-3/') return new WP_Error('scope','Scope mismatch',['status'=>409]);
-        return rest_ensure_response(self::run(7909,0,true));
-    }
 }
 add_action('init',['SFI_IndexNow','register'],50);
 add_action(SFI_IndexNow::EVENT,['SFI_IndexNow','run'],10,2);
-if (!SFI_SEO_ALL) add_action('rest_api_init',static function(){
-    register_rest_route('sfi-seo/v1','/index-pilot',[
-        'methods'=>'POST','callback'=>['SFI_IndexNow','pilot'],
-        'permission_callback'=>static function(){return current_user_can('manage_options');}
-    ]);
-});

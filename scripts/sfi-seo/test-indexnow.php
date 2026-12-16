@@ -1,5 +1,5 @@
 <?php
-define('ABSPATH','test');define('SFI_SEO_RELEASE','test');define('SFI_SEO_ALL',false);
+define('ABSPATH','test');define('SFI_SEO_RELEASE','test');define('SFI_SEO_INDEXNOW',true);
 $settings=['seopress_instant_indexing_option_name'=>['seopress_instant_indexing_automate_submission'=>'1','seopress_instant_indexing_bing_api_key'=>'nosecret'],'blog_public'=>1];
 $filters=[];$events=[];$state=[];$requests=0;$response=200;$meta='one';$canonical=true;
 function get_option($name,$d=null){global $settings,$filters;$v=$settings[$name]??$d;return isset($filters['option_'.$name])?$filters['option_'.$name]($v):$v;}
@@ -31,9 +31,13 @@ function seopress_instant_indexing_fn($manual,$url,$id){
 function ensure($ok){if(!$ok)throw new Exception('failed invariant');}
 require __DIR__.'/indexnow.php';
 $p=get_post(7909);
-SFI_IndexNow::route('publish','draft',$p);SFI_IndexNow::route('publish','publish',$p);
+$p->post_name='valid';$p->post_parent=0;
+SFI_IndexNow::changed(7909,$p,true,$p);ensure(!$events);
+SFI_IndexNow::changed(7909,$p,false,null);SFI_IndexNow::changed(7909,$p,false,null);
+$edited=clone $p;$edited->post_content='changed';
+SFI_IndexNow::changed(7909,$edited,true,$p);
 ensure(count($events)===1 && !$requests);
-ensure(SFI_IndexNow::run(7909,0,true)['state']==='accepted' && $requests===1 && !$filters);
+ensure(SFI_IndexNow::run(7909)['state']==='accepted' && $requests===1 && !$filters);
 ensure(SFI_IndexNow::run(7909)['state']==='duplicate' && $requests===1);
 $meta='two';ensure(SFI_IndexNow::run(7909)['state']==='deferred');
 $state=[];$canonical=false;
@@ -44,5 +48,5 @@ $response=503;ensure(SFI_IndexNow::run(7909,3)['state']==='sent_failed');
 $response=202;ensure(SFI_IndexNow::run(7909,2)['state']==='accepted' && !$filters);
 $settings['indexnow-auto_submission_enabled']='1';$settings['indexnow-is_valid_api_key']='1';
 ensure(SFI_IndexNow::run(7909)['state']==='sender_conflict' && $requests===4);
-$p->post_password='protected';ensure(!SFI_IndexNow::eligible($p));ensure(!SFI_IndexNow::eligible(get_post(1234)));
+$p->post_password='protected';ensure(!SFI_IndexNow::eligible($p));$d=get_post(1234);$d->post_type='page';ensure(SFI_IndexNow::eligible($d));$d->post_status='draft';ensure(!SFI_IndexNow::eligible($d));
 echo "IndexNow 10 safeguards OK\n";

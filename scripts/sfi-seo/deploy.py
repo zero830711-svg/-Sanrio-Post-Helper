@@ -5,12 +5,15 @@ from pathlib import Path
 from urllib import request, parse
 
 BASE='https://sanrio-fan.site/'
-PILOT={188:'category/shopping-products/',821:'characters/',3100:'product-details/',3386:'product-f6e52a0d132c6777/',3615:'product-fe56ac5d0cdd9e41/',7631:'sanrio-mejirushi-accessory-gacha-guide-b04/',7632:'sanrio-figure-mascot-gacha-guide-b04/',7633:'sanrio-sweets-motif-gacha-guide-b04/',7634:'sanrio-gacha-character-lineup-guide-b04/'}
-EDITORIAL={821,3386,3615}
+def encoded(s):
+    return re.sub('%[0-9A-F]{2}',lambda m:m.group().lower(),parse.quote(s))
+PILOT={'page-16':encoded('お問い合わせ/')}
+PILOT.update({'tag-'+str(i):encoded('tag/'+n+'/') for i,n in [(16,'ハローキティ'),(17,'マイメロディ'),(37,'クロミ'),(67,'ポムポムプリン'),(70,'シナモロール')]})
+EDITORIAL=set()
 import xml.etree.ElementTree as ET
 
-RELEASE='canary-05'
-EXPECTED='29887689155b71ccb86342d9abc8a9d165d1dc6b57d802976c5e60cd68956259'
+RELEASE='guard-06'
+EXPECTED='c79aa562e8154d9a92fe39ad483c79236dedac1b05c4df5fe3a8292e43c56ad5'
 TARGET='sfi-seo-loader.php'
 class NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self,*args):return None
@@ -47,7 +50,7 @@ class Head(HTMLParser):
         if t=='article':self.entry=False
 def check(p,old=None,bare=False):
     h=Head(fetch(p if bare else p+'?sfi_health='+uuid.uuid4().hex[:10]))
-    assert set(h.can)=={BASE+p} and not any('noindex' in i for i in h.robots)
+    assert {parse.unquote(v) for v in h.can}=={parse.unquote(BASE+p)} and not any('noindex' in i for i in h.robots)
     if old:
         assert h.media==old.media and len(h.media)>0,'article images changed'
         assert h.links==old.links,'affiliate links changed'
@@ -76,7 +79,7 @@ def connect():
     return ftp
 def compose():
     code=Path('loader.php').read_text()
-    for name in ['cocoon-dedup.php','indexnow.php','sitemap-clean.php']:
+    for name in ['cocoon-dedup.php','indexnow.php','sitemap-clean.php','description.php']:
         src=Path(name).read_text()
         assert src.startswith('<?php\n')
         code+='\n'+src[6:]
@@ -115,6 +118,7 @@ def run():
             time.sleep(5)
             state=api('health')
             assert state['release']==RELEASE
+            assert state['metadata_hook'] and state['indexnow_hook']
             print('Active release',RELEASE,{k:v for k,v in state.items() if type(v) in [int,bool]},flush=True)
             for i,p in PILOT.items():
                 h=check(p,before[i])
@@ -128,13 +132,13 @@ def run():
             print('Origin alternate XML',len(maps),len(revised),flush=True)
             if state['targeted_cache']:
                 requested=api('pilot-purge','POST')['requested']
-                assert set(requested).issubset(PILOT) and len(requested)>=8
+                assert set(requested)==set(PILOT)
                 print('Targeted purge requested',requested,flush=True)
                 time.sleep(3)
             for i,p in PILOT.items():
                 h=check(p,before[i],bare=True)
                 print('Public',i,'canonicals',len(h.can),'description lengths',list(map(len,h.desc)),flush=True)
-            print('Public alternate XML',(BASE+'attachment-sitemap1.xml') in map_urls(),flush=True)
+            print('Public alternate XML attachment present:',(BASE+'attachment-sitemap1.xml') in fetch('sitemaps.xml').decode('utf-8'),flush=True)
         except BaseException:
             # Never overwrite an unrelated concurrent deployment.
             with contextlib.closing(connect()) as restore:

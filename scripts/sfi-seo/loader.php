@@ -5,17 +5,21 @@
  */
 if (!defined('ABSPATH') || !function_exists('add_action') || PHP_VERSION_ID < 70400) return;
 if (rtrim((string)get_option('home'), '/') !== 'https://sanrio-fan.site') return;
-const SFI_SEO_RELEASE = 'canary-05';
-const SFI_SEO_IDS = [7909,7907,806,821,3100,3386,3615,7634,7632,7631,7633];
-const SFI_SEO_ALL = false;
+const SFI_SEO_RELEASE = 'guard-06';
+// Each feature can be disabled independently in wp-config without changing plugin data.
+foreach (['HEAD','SITEMAP','META','INDEXNOW'] as $feature) {
+    $switch='SFI_SEO_'.$feature;
+    if (!defined($switch)) define($switch,true);
+}
+unset($feature,$switch);
 function sfi_seo_enabled($feature) {
-    if ($feature==='sitemap') return defined('SEOPRESS_VERSION');
-    if ($feature !== 'cocoon' || !defined('SEOPRESS_VERSION')) return false;
-    if (is_category()) return !is_paged() && (int)get_queried_object_id()===188;
+    if ($feature==='sitemap') return SFI_SEO_SITEMAP && defined('SEOPRESS_VERSION');
+    if (!SFI_SEO_HEAD || is_paged() || $feature !== 'cocoon' || !defined('SEOPRESS_VERSION')) return false;
+    if (is_category() || is_tag()) return (int)get_queried_object_id()>0;
     if (is_home()) $id=(int)get_option('page_for_posts');
     elseif (is_singular(['post','page'])) $id=(int)get_queried_object_id();
     else return false;
-    return $id > 0 && (SFI_SEO_ALL || in_array($id,SFI_SEO_IDS,true));
+    return $id > 0;
 }
 function sfi_seo_snapshot() {
     $opts=get_option('seopress_instant_indexing_option_name',[]);
@@ -23,6 +27,8 @@ function sfi_seo_snapshot() {
     $isValid=function_exists('seopress_instant_indexing_get_api_key') && seopress_instant_indexing_get_api_key($key)!=='';
     $state=[
         'release'=>SFI_SEO_RELEASE,
+        'metadata_hook'=>SFI_SEO_META && has_action('wp_after_insert_post',['SFI_Description','first_publish'])!==false,
+        'indexnow_hook'=>SFI_SEO_INDEXNOW && has_action('transition_post_status',['SFI_IndexNow','route'])!==false,
         'seo_enabled'=>function_exists('seopress_get_toggle_option') && seopress_get_toggle_option('instant-indexing')==='1',
         'seo_auto'=>($opts['seopress_instant_indexing_automate_submission']??'')==='1',
         'seo_bing_selected'=>($opts['engines']['bing']??'')==='1',
@@ -53,6 +59,10 @@ function sfi_seo_snapshot() {
         if (preg_match('/failed|conflict|error/',$line['state'])) $state['errors_48h']++;
         if (strpos($line['state'],'_retry')!==false) $state['retry_48h']++;
     }
+    $state['latest_state']=$tail['state']??'';
+    $state['latest_id']=(int)($tail['id']??0);
+    $state['next_retry_at']=(int)($tail['next']??0);
+    $state['next_event_at']=(int)wp_next_scheduled('sfi_seo_indexnow_v1',[(int)($tail['id']??0),0]);
     return $state;
 }
 add_action('rest_api_init',static function () {
@@ -65,12 +75,17 @@ add_action('rest_api_init',static function () {
         'methods'=>'POST','permission_callback'=>$guard,
         'callback'=>static function() {
             if (!has_action('litespeed_purge_post')) return new WP_Error('no_cache_api','No targeted purge provider',['status'=>409]);
-            $ids=[821,3100,3386,3615,7634,7632,7631,7633];
-            foreach ($ids as $id) do_action('litespeed_purge_post',$id);
-            if (has_action('litespeed_purge_url')!==false) {
-                do_action('litespeed_purge_url','https://sanrio-fan.site/category/shopping-products/');
-                do_action('litespeed_purge_url','https://sanrio-fan.site/sitemaps.xml');
-                $ids[]=188;
+            $ids=[];
+            if (!has_action('litespeed_purge_url')) return new WP_Error('no_api','No URL purge provider',['status'=>409]);
+            if ((int)url_to_postid(get_permalink(16))===16) {
+                do_action('litespeed_purge_post',16);
+                $ids[]='page-16';
+            }
+            foreach ([16,17,37,67,70] as $id) {
+                $url=get_tag_link($id);
+                if (!is_string($url) || strpos($url,'https://sanrio-fan.site/tag/')!==0) continue;
+                do_action('litespeed_purge_url',$url);
+                $ids[]='tag-'.$id;
             }
             return rest_ensure_response(['requested'=>$ids]);
         }
