@@ -28,3 +28,8 @@ jobs:
           path: catalog804.cms
           retention-days: 30
           if-no-files-found: error
+      - name: Amend only the reviewed catalog navigation and verify
+        env:
+          SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: python3 scripts/seo-geo-links-804.py apply be9ffe4e7e3facddf7b2b098c5e592bd6158b262fe205ce26168a09fa0a33f75
