@@ -110,3 +110,20 @@ test('横長2枚を上下に並べ、入れ替えと余白なしの共有に対�
  });
  expect(result).toEqual([1600,1700,[255,0,0,255],[0,0,255,255]]);
 });
+
+test('完成画像の下で2組目だけを入れ替え、保存する画像を確認する',async({page})=>{
+ await setup(page,{...item,images:item.images.slice(0,4)});
+ await mode(page,2).click();
+ const preview=page.locator('#newsCollagePreview');
+ await preview.getByRole('button',{name:'2組目の上下を入れ替え'}).click();
+ await expect(preview.locator('img')).toHaveCount(2);
+ expect(await page.evaluate(()=>newsCollageGroups())).toEqual([[0,1],[3,2]]);
+ await page.evaluate(()=>{
+  window.savedPairs=[];
+  HTMLAnchorElement.prototype.click=function(){window.savedPairs.push(this.download)};
+ });
+ await page.locator('#newsSavePhotos').click();
+ expect(await page.evaluate(()=>window.savedPairs)).toEqual(['news-collage-1.png','news-collage-2.png']);
+ await mode(page,0).click();
+ await expect(preview).toBeHidden();
+});

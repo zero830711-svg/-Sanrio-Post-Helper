@@ -327,7 +327,20 @@ function newsPhotoStatus(){
  if(mode&&total&&loaded===total&&!failed)$('newsEditorStatus').textContent=entry.collageFailed===newsCollageKey()?'まとめ画像を作れませんでした。再作成するか、個別写真に切り替えてください。':ready?'共有する写真を'+groups.length+'枚にまとめました。完成画像を確認してください。':'写真をまとめています…';
  $('newsCollageRetry').hidden=!(mode&&entry.collageFailed===newsCollageKey());
  const preview=$('newsCollagePreview'),previewKey=mode&&ready&&total?newsCollageKey()+'|'+newsState.selected.join(','):'';
- if(preview.dataset.key!==previewKey){newsClearCollagePreview();if(previewKey){preview.hidden=false;preview.dataset.key=previewKey;preview.classList.toggle('news-collage-compact',newsCollageSize(entry)===2||entry.collageCompact===true);for(const [i,file] of newsChosenFiles().entries()){const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt=groups[i].length>1?'共有するまとめ画像 '+(i+1):'共有する個別写真 '+(i+1);preview.append(img);}}}
+ if(preview.dataset.key!==previewKey){newsClearCollagePreview();if(previewKey){preview.hidden=false;preview.dataset.key=previewKey;preview.classList.toggle('news-collage-compact',newsCollageSize(entry)===2||entry.collageCompact===true);for(const [i,file] of newsChosenFiles().entries()){const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt=groups[i].length>1?'共有するまとめ画像 '+(i+1):'共有する個別写真 '+(i+1);preview.append(img);
+  if(newsCollageSize(entry)===2&&groups[i].length===2){
+   const swap=document.createElement('button');
+   swap.type='button';swap.className='small-btn';
+   swap.textContent=(groups.length>1?(i+1)+'組目の':'')+'上下を入れ替え';
+   swap.onclick=()=>{
+    if(entry!==newsCollageEntry()||!newsPhotoReady())return;
+    const pos=i*2,order=newsState.selected;
+    [order[pos],order[pos+1]]=[order[pos+1],order[pos]];
+    newsKeepDraft();newsPhotosRender();newsPhotoStatus();
+   };
+   preview.append(swap);
+  }
+ }}}
  entry?.item.images.forEach((_,i)=>{const status=$('newsPhotoStatus'+i),retry=$('newsPhotoRetry'+i);if(status)status.textContent=entry.loading?.[i]?'写真を準備中…':entry.errors?.[i]?'取得失敗。再試行できます。':entry.files[i]?'写真を準備しました':'';if(retry){retry.hidden=!entry.errors?.[i];retry.disabled=!!entry.loading?.[i]||!newsState.selected.includes(i);}});
 }
 function newsPhotoArrived(entry,index){
