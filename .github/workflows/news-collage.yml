@@ -1,0 +1,19 @@
+name: News photo layouts
+on:
+  push:
+    branches: [main]
+    paths: ['news-collage.js','tests/news-collage.spec.js','.github/workflows/news-collage.yml']
+permissions:
+  contents: read
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test news-collage.spec.js --reporter=list --retries=0
