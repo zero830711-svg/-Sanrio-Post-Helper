@@ -92,6 +92,16 @@ class MonitorTests(TestCase):
                                   day=103, previous=clean, smoke=True)
         self.assertIn(['/characters/', 'description_short'], again['new'])
 
+    def test_retry_only_robots_transport_not_http(self):
+        r, _ = self.run_audit({'/robots.txt': 0}, smoke=True)
+        self.assertEqual(self.calls, ['/robots.txt'] * 2)
+        self.assertEqual(self.delays, [12])
+        self.assertEqual(r['attempts'], 2)
+        self.assertIn(['/robots.txt', 'transport_error'], r['alerts'])
+        for status in (403, 429, 503):
+            self.run_audit({'/robots.txt': status}, smoke=True)
+            self.assertEqual(self.calls, ['/robots.txt'])
+
     def test_halt_and_redirect(self):
         for status in (403, 429):
             r, _ = self.run_audit({'/': status})

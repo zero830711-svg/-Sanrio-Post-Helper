@@ -61,7 +61,7 @@ def fetch(path):
     start = time.monotonic()
     try:
         try:
-            response = request.build_opener(NoRedirect).open(req, timeout=20)
+            response = request.build_opener(NoRedirect).open(req, timeout=45)
         except error.HTTPError as exc:
             response = exc
         with response:
@@ -151,6 +151,7 @@ class Audit:
         self.stopped = False
         self.complete = True
         self.bad = 0
+        self.retried = False
         self.delay = 2
         self.rules = robotparser.RobotFileParser()
         self.pages = {}
@@ -166,7 +167,15 @@ class Audit:
         if self.records:
             self.pause(self.delay)
         status, ms, headers, data = self.get(path)
+        # A timeout on the first request would lose the entire daily snapshot.
+        # At most one retry per run, only for transport failure on robots.txt.
+        if role == 'robots' and status == 0:
+            self.retried = True
+            self.pause(12)
+            status, ms, headers, data = self.get(path)
         self.records[path] = row = {'role': role, 'status': status, 'ttfb_ms': ms}
+        if role == 'robots' and self.retried:
+            row['transport_retries'] = 1
         cache = headers.get('X-LiteSpeed-Cache', '').lower()
         if cache in ('hit', 'miss'):
             row['cache'] = cache
@@ -334,6 +343,7 @@ class Audit:
         report = {'origin': SITE, 'mode': 'smoke' if self.smoke else 'daily',
                   'sitemap_urls': len(self.urls), 'sitemap_complete': self.complete,
                   'paused': self.stopped, 'checked_html': len(self.pages),
+                  'attempts': len(self.records) + int(self.retried),
                   'baseline': not self.previous, 'findings': dict(sorted(counts.items())),
                   'alerts': alerts[:50], 'new_count': len(new), 'new': new[:100], 'requests': self.records,
                   'issues': {p: sorted(v) for p, v in self.issues.items() if v},
