@@ -28,3 +28,8 @@ jobs:
           path: page821.cms
           retention-days: 30
           if-no-files-found: error
+      - name: Amend only the reviewed character page and verify
+        env:
+          SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: python3 scripts/seo-geo-calendar.py apply a582195c715b4addbaf853cfe4c8ff70036a8359fe934b940bf7acff80b49965
