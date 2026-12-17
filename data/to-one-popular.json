@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T06:19:22+00:00",
+    "fetchedAt": "2026-12-17T15:24:57+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -13,19 +13,6 @@
             },
             "prices": {
                 "sku-01": 3190
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW3290/",
-            "title": "【to/one×Hello Kitty】ドリーム フローラ ブースター セラム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/290/sw3290-01_1.jpg",
-            "price": "4,180円",
-            "preorder": false,
-            "stock": {
-                "variant-99583457": true
-            },
-            "prices": {
-                "sku-01": 4180
             }
         },
         {
@@ -49,6 +36,19 @@
             "preorder": false,
             "stock": {
                 "variant-99676040": false
+            },
+            "prices": {
+                "sku-01": 4180
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW3290/",
+            "title": "【to/one×Hello Kitty】ドリーム フローラ ブースター セラム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/290/sw3290-01_1.jpg",
+            "price": "4,180円",
+            "preorder": false,
+            "stock": {
+                "variant-99583457": true
             },
             "prices": {
                 "sku-01": 4180

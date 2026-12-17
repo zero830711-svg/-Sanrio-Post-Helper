@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T06:25:23+00:00",
+    "fetchedAt": "2026-12-17T15:31:14+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -22,14 +22,14 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RD1562/",
             "title": "HELLO KITTY x little sunny bite long tee",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/562/rd1562-01_1.jpg",
-            "price": "15,664円",
+            "price": "13,706円",
             "preorder": false,
             "stock": {
                 "variant-97447887": true,
                 "variant-97447888": false
             },
             "prices": {
-                "sku-01": 15664
+                "sku-01": 13706
             }
         }
     ]

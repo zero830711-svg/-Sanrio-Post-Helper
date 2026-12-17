@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T06:11:37+00:00",
+    "fetchedAt": "2026-12-17T15:17:15+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -35,21 +35,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW2821/",
-            "title": "【クロミ】ビジューヘアピン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/821/sw2821-02_1.jpg",
-            "price": "6,930円",
-            "preorder": false,
-            "stock": {
-                "variant-99348684": false,
-                "variant-99348686": true
-            },
-            "prices": {
-                "sku-02": 6930,
-                "sku-01": 6930
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW2819/",
             "title": "【クロミ】ぬいぐるみチャーム付きバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/819/sw2819-05_1.jpg",
@@ -68,6 +53,21 @@
                 "sku-03": 15950,
                 "sku-02": 15950,
                 "sku-01": 15950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2821/",
+            "title": "【クロミ】ビジューヘアピン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/821/sw2821-02_1.jpg",
+            "price": "6,930円",
+            "preorder": false,
+            "stock": {
+                "variant-99348684": false,
+                "variant-99348686": true
+            },
+            "prices": {
+                "sku-02": 6930,
+                "sku-01": 6930
             }
         },
         {

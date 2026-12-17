@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T06:07:14+00:00",
+    "fetchedAt": "2026-12-17T15:13:07+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -10,8 +10,8 @@
             "preorder": false,
             "stock": {
                 "variant-100128304": false,
-                "variant-100128305": false,
-                "variant-100128306": false
+                "variant-100128305": true,
+                "variant-100128306": true
             },
             "prices": {
                 "sku-03": 2970,
@@ -27,7 +27,7 @@
             "preorder": false,
             "stock": {
                 "variant-100128403": false,
-                "variant-100128404": false
+                "variant-100128404": true
             },
             "prices": {
                 "sku-01": 2090,
@@ -41,18 +41,18 @@
             "price": "3,190円",
             "preorder": false,
             "stock": {
-                "variant-100128981": false,
-                "variant-100128975": false,
+                "variant-100128981": true,
+                "variant-100128975": true,
                 "variant-100128970": false,
-                "variant-100128982": false,
-                "variant-100128976": false,
+                "variant-100128982": true,
+                "variant-100128976": true,
                 "variant-100128972": false,
-                "variant-100128983": false,
-                "variant-100128978": false,
+                "variant-100128983": true,
+                "variant-100128978": true,
                 "variant-100128973": false,
-                "variant-100128984": false,
-                "variant-100128980": false,
-                "variant-100128974": false
+                "variant-100128984": true,
+                "variant-100128980": true,
+                "variant-100128974": true
             },
             "prices": {
                 "sku-04": 3190,
@@ -68,14 +68,14 @@
             "price": "3,520円",
             "preorder": false,
             "stock": {
-                "variant-100128603": false,
-                "variant-100128599": false,
-                "variant-100128594": false,
-                "variant-100128604": false,
-                "variant-100128601": false,
-                "variant-100128596": false,
-                "variant-100128605": false,
-                "variant-100128602": false,
+                "variant-100128603": true,
+                "variant-100128599": true,
+                "variant-100128594": true,
+                "variant-100128604": true,
+                "variant-100128601": true,
+                "variant-100128596": true,
+                "variant-100128605": true,
+                "variant-100128602": true,
                 "variant-100128598": false
             },
             "prices": {
@@ -96,7 +96,7 @@
                 "variant-99768583": true,
                 "variant-99768580": true,
                 "variant-99768576": true,
-                "variant-99768572": false,
+                "variant-99768572": true,
                 "variant-99768594": true,
                 "variant-99768588": true,
                 "variant-99768584": true,
@@ -303,7 +303,7 @@
                 "variant-98727103": true,
                 "variant-98727124": false,
                 "variant-98727120": false,
-                "variant-98727116": true,
+                "variant-98727116": false,
                 "variant-98727112": true,
                 "variant-98727108": true,
                 "variant-98727104": true,

@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-17T06:23:12+00:00",
+    "fetchedAt": "2026-12-17T15:28:51+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM6866/",
-            "title": "MCM x HELLO KITTY 二つ折りジップカードウォレット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/866/sm6866-01_1.jpg",
-            "price": "51,700円",
-            "preorder": false,
-            "stock": {
-                "variant-98946592": false,
-                "variant-98946593": true,
-                "variant-98946594": false
-            },
-            "prices": {
-                "sku-01": 51700,
-                "sku-02": 51700,
-                "sku-03": 51700
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SM6865/",
             "title": "MCM x HELLO KITTY AirPods Pro ケース",
@@ -51,6 +34,23 @@
                 "sku-01": 130900,
                 "sku-02": 130900,
                 "sku-03": 130900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM6866/",
+            "title": "MCM x HELLO KITTY 二つ折りジップカードウォレット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/866/sm6866-01_1.jpg",
+            "price": "51,700円",
+            "preorder": false,
+            "stock": {
+                "variant-98946592": false,
+                "variant-98946593": true,
+                "variant-98946594": false
+            },
+            "prices": {
+                "sku-01": 51700,
+                "sku-02": 51700,
+                "sku-03": 51700
             }
         },
         {

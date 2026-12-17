@@ -1,20 +1,20 @@
 {
-    "fetchedAt": "2026-12-17T06:11:14+00:00",
+    "fetchedAt": "2026-12-17T15:16:52+00:00",
     "trackingVersion": 2,
     "items": [
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SS8560/",
-            "title": "HELLO KITTY(ハローキティ) 名刺入れ キルティング KT-W5273",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/560/ss8560-02_1.jpg",
-            "price": "4,950円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SS8559/",
+            "title": "HELLO KITTY(ハローキティ) ラウンドファスナー長財布 キルティング KT-W5271",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/559/ss8559-02_1.jpg",
+            "price": "7,700円",
             "preorder": false,
             "stock": {
-                "variant-99174188": true,
-                "variant-99174189": true
+                "variant-99173821": true,
+                "variant-99173822": true
             },
             "prices": {
-                "sku-02": 4950,
-                "sku-01": 4950
+                "sku-02": 7700,
+                "sku-01": 7700
             }
         },
         {
@@ -30,21 +30,6 @@
             "prices": {
                 "sku-01": 7150,
                 "sku-02": 7150
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SS8559/",
-            "title": "HELLO KITTY(ハローキティ) ラウンドファスナー長財布 キルティング KT-W5271",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/559/ss8559-02_1.jpg",
-            "price": "7,700円",
-            "preorder": false,
-            "stock": {
-                "variant-99173821": true,
-                "variant-99173822": true
-            },
-            "prices": {
-                "sku-02": 7700,
-                "sku-01": 7700
             }
         },
         {
@@ -65,20 +50,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB2427/",
-            "title": "Sanrio characters(サンリオキャラクターズ) プリントトートバッグ / ハローキティ KT-5301",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/427/tb2427-03_1.jpg",
-            "price": "1,430円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SS8560/",
+            "title": "HELLO KITTY(ハローキティ) 名刺入れ キルティング KT-W5273",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/560/ss8560-02_1.jpg",
+            "price": "4,950円",
             "preorder": false,
             "stock": {
-                "variant-99570824": true,
-                "variant-99570825": true,
-                "variant-99570826": true
+                "variant-99174188": true,
+                "variant-99174189": true
             },
             "prices": {
-                "sku-03": 1430,
-                "sku-02": 1430,
-                "sku-01": 1430
+                "sku-02": 4950,
+                "sku-01": 4950
             }
         },
         {
@@ -94,6 +77,23 @@
             "prices": {
                 "sku-01": 5060,
                 "sku-02": 5060
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB2427/",
+            "title": "Sanrio characters(サンリオキャラクターズ) プリントトートバッグ / ハローキティ KT-5301",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/427/tb2427-03_1.jpg",
+            "price": "1,430円",
+            "preorder": false,
+            "stock": {
+                "variant-99570824": true,
+                "variant-99570825": true,
+                "variant-99570826": true
+            },
+            "prices": {
+                "sku-03": 1430,
+                "sku-02": 1430,
+                "sku-01": 1430
             }
         },
         {

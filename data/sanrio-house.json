@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T06:05:38+00:00",
+    "fetchedAt": "2026-12-17T15:11:31+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -683,7 +683,7 @@
             "price": "1,980円",
             "preorder": false,
             "stock": {
-                "variant-98047397": true,
+                "variant-98047397": false,
                 "variant-98047401": false,
                 "variant-98047402": false,
                 "variant-98047404": false,
@@ -697,7 +697,7 @@
                 "variant-98047416": false,
                 "variant-98047418": true,
                 "variant-98047420": false,
-                "variant-98047421": true,
+                "variant-98047421": false,
                 "variant-98047423": false
             },
             "prices": {
@@ -3845,7 +3845,7 @@
                 "variant-98349834": true,
                 "variant-98349836": true,
                 "variant-98349837": true,
-                "variant-98349838": true,
+                "variant-98349838": false,
                 "variant-98349839": true
             },
             "prices": {
@@ -5848,16 +5848,16 @@
             "price": "5,940円",
             "preorder": false,
             "stock": {
-                "variant-98049132": false,
                 "variant-98049129": false,
-                "variant-98049133": false,
+                "variant-98049132": false,
                 "variant-98049130": true,
+                "variant-98049133": false,
                 "variant-98049134": true,
                 "variant-98049131": true
             },
             "prices": {
-                "sku-05": 5940,
-                "sku-03": 5940,
+                "sku-06": 5940,
+                "sku-04": 5940,
                 "sku-01": 5940
             }
         },
@@ -6001,7 +6001,7 @@
                 "variant-98047362": false,
                 "variant-98047357": true,
                 "variant-98047352": true,
-                "variant-98047365": true,
+                "variant-98047365": false,
                 "variant-98047360": true,
                 "variant-98047355": true
             },

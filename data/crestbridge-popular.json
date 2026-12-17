@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T06:22:25+00:00",
+    "fetchedAt": "2026-12-17T15:28:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -29,19 +29,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RF1034/",
-            "title": "【ハローキティコラボ】クレストブリッジチェックチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/034/rf1034-01_1.jpg",
-            "price": "9,900円",
-            "preorder": false,
-            "stock": {
-                "variant-97542659": false
-            },
-            "prices": {
-                "sku-01": 9900
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SM1216/",
             "title": "【ハローキティコラボ】クレストブリッジチェックキティドライバーズトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/216/sm1216-01_1.jpg",
@@ -54,6 +41,19 @@
             "prices": {
                 "sku-01": 13200,
                 "sku-02": 13200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RF1034/",
+            "title": "【ハローキティコラボ】クレストブリッジチェックチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/034/rf1034-01_1.jpg",
+            "price": "9,900円",
+            "preorder": false,
+            "stock": {
+                "variant-97542659": false
+            },
+            "prices": {
+                "sku-01": 9900
             }
         },
         {
@@ -134,12 +134,12 @@
             "stock": {
                 "variant-97542491": true,
                 "variant-97542493": false,
-                "variant-97542492": false,
-                "variant-97542494": false
+                "variant-97542494": false,
+                "variant-97542492": false
             },
             "prices": {
                 "sku-01": 26400,
-                "sku-03": 26400
+                "sku-04": 26400
             }
         },
         {
@@ -174,7 +174,7 @@
                 "variant-98577614": true,
                 "variant-98577612": false,
                 "variant-98577617": false,
-                "variant-98577619": false,
+                "variant-98577619": true,
                 "variant-98577615": false,
                 "variant-98577613": false
             },
@@ -346,7 +346,7 @@
             "price": "16,500円",
             "preorder": false,
             "stock": {
-                "variant-98270188": false,
+                "variant-98270188": true,
                 "variant-98270189": false
             },
             "prices": {

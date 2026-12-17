@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T06:17:09+00:00",
+    "fetchedAt": "2026-12-17T15:22:46+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -9,23 +9,10 @@
             "price": "17,600円",
             "preorder": false,
             "stock": {
-                "variant-99973243": false
+                "variant-99973243": true
             },
             "prices": {
                 "sku-01": 17600
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TK0465/",
-            "title": "【ポムポムプリン】パールビジューチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/tk0465-01_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-99973366": true
-            },
-            "prices": {
-                "sku-01": 4950
             }
         },
         {
@@ -36,6 +23,19 @@
             "preorder": false,
             "stock": {
                 "variant-99972930": true
+            },
+            "prices": {
+                "sku-01": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK0465/",
+            "title": "【ポムポムプリン】パールビジューチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/tk0465-01_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99973366": true
             },
             "prices": {
                 "sku-01": 4950

@@ -1,7 +1,28 @@
 {
-    "fetchedAt": "2026-12-17T06:18:59+00:00",
+    "fetchedAt": "2026-12-17T15:24:34+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG0714/",
+            "title": "CONVERSE/(W)サンリオキャラクターズ ワンポイント 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/tg0714-01_1.jpg",
+            "price": "4,389円",
+            "preorder": false,
+            "stock": {
+                "variant-99882233": true,
+                "variant-99882234": true,
+                "variant-99882235": true,
+                "variant-99882236": true,
+                "variant-99882237": true
+            },
+            "prices": {
+                "sku-01": 4389,
+                "sku-04": 4389,
+                "sku-05": 4389,
+                "sku-02": 4389,
+                "sku-03": 4389
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TE8778/",
             "title": "SANRIO/(W)サンリオキャラクターズ サガラ 刺繍 トレーナー スウェット レディース 裏起毛 立体感 かわいい 秋 冬 春",
@@ -23,27 +44,6 @@
                 "sku-03": 4389,
                 "sku-01": 4389,
                 "sku-05": 4389
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG0714/",
-            "title": "CONVERSE/(W)サンリオキャラクターズ ワンポイント 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/tg0714-01_1.jpg",
-            "price": "4,389円",
-            "preorder": false,
-            "stock": {
-                "variant-99882233": true,
-                "variant-99882234": true,
-                "variant-99882235": true,
-                "variant-99882236": true,
-                "variant-99882237": true
-            },
-            "prices": {
-                "sku-01": 4389,
-                "sku-04": 4389,
-                "sku-05": 4389,
-                "sku-02": 4389,
-                "sku-03": 4389
             }
         },
         {

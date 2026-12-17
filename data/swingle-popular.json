@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-17T06:19:33+00:00",
+    "fetchedAt": "2026-12-17T15:25:08+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ9096/",
-            "title": "Hello Kitty ハローキティ リボンプリントスカート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/096/tj9096-01_1.jpg",
-            "price": "16,500円",
-            "preorder": false,
-            "stock": {
-                "variant-99963857": true,
-                "variant-99963858": true,
-                "variant-99963859": true
-            },
-            "prices": {
-                "sku-01": 16500,
-                "sku-02": 16500,
-                "sku-03": 16500
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TJ9095/",
             "title": "Hello Kitty ハローキティ 刺繍ニットカーデガン",
@@ -34,6 +17,23 @@
                 "sku-01": 11990,
                 "sku-02": 11990,
                 "sku-03": 11990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ9096/",
+            "title": "Hello Kitty ハローキティ リボンプリントスカート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/096/tj9096-01_1.jpg",
+            "price": "16,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99963857": true,
+                "variant-99963858": true,
+                "variant-99963859": true
+            },
+            "prices": {
+                "sku-01": 16500,
+                "sku-02": 16500,
+                "sku-03": 16500
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T06:16:14+00:00",
+    "fetchedAt": "2026-12-17T15:21:50+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -63,6 +63,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1339/",
+            "title": "<HELLO KITTY*ATTISESSION>ビーチ サンダル",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/339/tn1339-03_1.jpg",
+            "price": "4,158円",
+            "preorder": false,
+            "stock": {
+                "variant-100053689": true,
+                "variant-100053687": true,
+                "variant-100053688": true,
+                "variant-100053690": true
+            },
+            "prices": {
+                "sku-03": 4158,
+                "sku-01": 4158
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA3361/",
             "title": "【別注】<URBAMENT>SANRIO スウェット / トレーナー / キッズ  100cm-130cm",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/361/ta3361-09_1.jpg",
@@ -101,23 +118,6 @@
             "prices": {
                 "sku-02": 17358,
                 "sku-01": 17358
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1339/",
-            "title": "<HELLO KITTY*ATTISESSION>ビーチ サンダル",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/339/tn1339-03_1.jpg",
-            "price": "4,158円",
-            "preorder": false,
-            "stock": {
-                "variant-100053689": true,
-                "variant-100053687": true,
-                "variant-100053688": true,
-                "variant-100053690": true
-            },
-            "prices": {
-                "sku-03": 4158,
-                "sku-01": 4158
             }
         },
         {
