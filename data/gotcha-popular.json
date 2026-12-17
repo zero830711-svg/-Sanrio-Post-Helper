@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T23:29:18+00:00",
+    "fetchedAt": "2026-12-17T06:26:44+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,6 +37,29 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0922/",
+            "title": "【GOTCHA ガッチャ】 KIDS 日焼け ハローキティ ライディングボード T",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/922/sj0922-01_1.jpg",
+            "price": "3,990円",
+            "preorder": false,
+            "stock": {
+                "variant-98795003": true,
+                "variant-98795005": false,
+                "variant-98795007": true,
+                "variant-98795009": false,
+                "variant-98795011": true,
+                "variant-98795004": true,
+                "variant-98795006": false,
+                "variant-98795008": true,
+                "variant-98795010": false,
+                "variant-98795012": true
+            },
+            "prices": {
+                "sku-01": 3990,
+                "sku-06": 3990
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SE9430/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ デニム トートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/430/se9430-01_1.jpg",
@@ -71,22 +94,22 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0922/",
-            "title": "【GOTCHA ガッチャ】 KIDS 日焼け ハローキティ ライディングボード T",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/922/sj0922-01_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0923/",
+            "title": "【GOTCHA ガッチャ】 KIDS 日焼け ハローキティ ビックロゴ T",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/923/sj0923-01_1.jpg",
             "price": "3,990円",
             "preorder": false,
             "stock": {
-                "variant-98795003": true,
-                "variant-98795005": false,
-                "variant-98795007": true,
-                "variant-98795009": false,
-                "variant-98795011": true,
-                "variant-98795004": true,
-                "variant-98795006": false,
-                "variant-98795008": true,
-                "variant-98795010": false,
-                "variant-98795012": true
+                "variant-98794821": true,
+                "variant-98794823": false,
+                "variant-98794825": true,
+                "variant-98794827": false,
+                "variant-98794829": false,
+                "variant-98794822": true,
+                "variant-98794824": false,
+                "variant-98794826": true,
+                "variant-98794828": false,
+                "variant-98794830": true
             },
             "prices": {
                 "sku-01": 3990,
@@ -201,29 +224,6 @@
             "prices": {
                 "sku-01": 1200,
                 "sku-02": 1200
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0923/",
-            "title": "【GOTCHA ガッチャ】 KIDS 日焼け ハローキティ ビックロゴ T",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/923/sj0923-01_1.jpg",
-            "price": "3,990円",
-            "preorder": false,
-            "stock": {
-                "variant-98794821": true,
-                "variant-98794823": false,
-                "variant-98794825": true,
-                "variant-98794827": false,
-                "variant-98794829": false,
-                "variant-98794822": true,
-                "variant-98794824": false,
-                "variant-98794826": true,
-                "variant-98794828": false,
-                "variant-98794830": true
-            },
-            "prices": {
-                "sku-01": 3990,
-                "sku-06": 3990
             }
         },
         {

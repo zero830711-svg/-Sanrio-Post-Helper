@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T23:09:58+00:00",
+    "fetchedAt": "2026-12-17T06:08:12+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -26,6 +26,19 @@
             },
             "prices": {
                 "sku-01": 28600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF0439/",
+            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック トートバッグ 8314HJ44 LeSportsac",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/439/tf0439-01_1.jpg",
+            "price": "17,600円",
+            "preorder": false,
+            "stock": {
+                "variant-99896313": false
+            },
+            "prices": {
+                "sku-01": 17600
             }
         },
         {
@@ -65,19 +78,6 @@
             },
             "prices": {
                 "sku-01": 7480
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF0439/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック トートバッグ 8314HJ44 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/439/tf0439-01_1.jpg",
-            "price": "17,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99896313": false
-            },
-            "prices": {
-                "sku-01": 17600
             }
         },
         {

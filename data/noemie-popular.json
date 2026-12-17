@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-16T23:18:37+00:00",
+    "fetchedAt": "2026-12-17T06:16:30+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/JR3149/",
-            "title": "NOEMIEオリジナル クロミぬいぐるみキーホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/149/jr3149-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-86427480": true
-            },
-            "prices": {
-                "sku-01": 2750
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TK1814/",
             "title": "クロミ ハートビジューモノグラムエンボスバッグ",
@@ -26,6 +13,19 @@
             },
             "prices": {
                 "sku-01": 9900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/JR3149/",
+            "title": "NOEMIEオリジナル クロミぬいぐるみキーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/149/jr3149-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-86427480": true
+            },
+            "prices": {
+                "sku-01": 2750
             }
         },
         {

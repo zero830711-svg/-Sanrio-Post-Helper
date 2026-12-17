@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T23:09:47+00:00",
+    "fetchedAt": "2026-12-17T06:08:00+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -153,28 +153,41 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0619/",
-            "title": "【サンリオキャラクターズ】シャカシャカキーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/619/rw0619-07_1.jpg",
-            "price": "1,690円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RW0613/",
+            "title": "【サンリオキャラクターズ】ビーズキーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/rw0613-05_1.jpg",
+            "price": "2,490円",
             "preorder": false,
             "stock": {
-                "variant-98315000": false,
-                "variant-98315006": false,
-                "variant-98315008": false,
-                "variant-98315009": true,
-                "variant-98315010": false,
-                "variant-98315011": false,
-                "variant-98315012": false
+                "variant-98314993": false,
+                "variant-98314996": false,
+                "variant-98314997": false,
+                "variant-98315002": false,
+                "variant-98315003": false,
+                "variant-98315007": false
             },
             "prices": {
-                "sku-07": 1690,
-                "sku-06": 1690,
-                "sku-05": 1690,
-                "sku-04": 1690,
-                "sku-03": 1690,
-                "sku-02": 1690,
-                "sku-01": 1690
+                "sku-05": 2490,
+                "sku-06": 2490,
+                "sku-04": 2490,
+                "sku-03": 2490,
+                "sku-02": 2490,
+                "sku-01": 2490
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NQ3391/",
+            "title": "【HELLO KITTY】モバイルトイグリップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/391/nq3391-02_1.jpg",
+            "price": "946円",
+            "preorder": false,
+            "stock": {
+                "variant-94647702": false,
+                "variant-94647704": false
+            },
+            "prices": {
+                "sku-02": 946,
+                "sku-01": 946
             }
         },
         {
@@ -209,18 +222,28 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/NQ3391/",
-            "title": "【HELLO KITTY】モバイルトイグリップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/391/nq3391-02_1.jpg",
-            "price": "946円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RW0619/",
+            "title": "【サンリオキャラクターズ】シャカシャカキーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/619/rw0619-07_1.jpg",
+            "price": "1,690円",
             "preorder": false,
             "stock": {
-                "variant-94647702": false,
-                "variant-94647704": false
+                "variant-98315000": false,
+                "variant-98315006": false,
+                "variant-98315008": false,
+                "variant-98315009": true,
+                "variant-98315010": false,
+                "variant-98315011": false,
+                "variant-98315012": false
             },
             "prices": {
-                "sku-02": 946,
-                "sku-01": 946
+                "sku-07": 1690,
+                "sku-06": 1690,
+                "sku-05": 1690,
+                "sku-04": 1690,
+                "sku-03": 1690,
+                "sku-02": 1690,
+                "sku-01": 1690
             }
         },
         {
@@ -261,29 +284,6 @@
                 "sku-03": 1490,
                 "sku-02": 1490,
                 "sku-01": 1490
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0613/",
-            "title": "【サンリオキャラクターズ】ビーズキーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/rw0613-05_1.jpg",
-            "price": "2,490円",
-            "preorder": false,
-            "stock": {
-                "variant-98314993": false,
-                "variant-98314996": false,
-                "variant-98314997": false,
-                "variant-98315002": false,
-                "variant-98315003": false,
-                "variant-98315007": false
-            },
-            "prices": {
-                "sku-05": 2490,
-                "sku-06": 2490,
-                "sku-04": 2490,
-                "sku-03": 2490,
-                "sku-02": 2490,
-                "sku-01": 2490
             }
         },
         {

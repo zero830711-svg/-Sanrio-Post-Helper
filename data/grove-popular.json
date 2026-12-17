@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T23:10:21+00:00",
+    "fetchedAt": "2026-12-17T06:08:36+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -71,23 +71,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
-            "title": "【ハローキティ】フラップミニショルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
-            "price": "2,435円",
-            "preorder": false,
-            "stock": {
-                "variant-99267844": true,
-                "variant-99267845": true,
-                "variant-99267846": true
-            },
-            "prices": {
-                "sku-01": 2435,
-                "sku-02": 2435,
-                "sku-03": 2435
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QE4679/",
             "title": "【ハローキティ】Lee別注リボンキティキルトスクエアトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/679/qe4679-01_1.jpg",
@@ -119,6 +102,38 @@
                 "sku-02": 5497,
                 "sku-03": 5497,
                 "sku-04": 5497
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
+            "title": "【ハローキティ】フラップミニショルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
+            "price": "2,435円",
+            "preorder": false,
+            "stock": {
+                "variant-99267844": true,
+                "variant-99267845": true,
+                "variant-99267846": true
+            },
+            "prices": {
+                "sku-01": 2435,
+                "sku-02": 2435,
+                "sku-03": 2435
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6955/",
+            "title": "【ハローキティ】ミニシェルポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/955/su6955-01_1.jpg",
+            "price": "2,783円",
+            "preorder": false,
+            "stock": {
+                "variant-99268064": true,
+                "variant-99268065": true
+            },
+            "prices": {
+                "sku-01": 2783,
+                "sku-02": 2783
             }
         },
         {
@@ -154,21 +169,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6955/",
-            "title": "【ハローキティ】ミニシェルポーチチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/955/su6955-01_1.jpg",
-            "price": "2,783円",
-            "preorder": false,
-            "stock": {
-                "variant-99268064": true,
-                "variant-99268065": true
-            },
-            "prices": {
-                "sku-01": 2783,
-                "sku-02": 2783
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RS8662/",
             "title": "【ハローキティ】フラップチャームポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/662/rs8662-01_1.jpg",
@@ -183,6 +183,21 @@
                 "sku-01": 2200,
                 "sku-02": 2200,
                 "sku-03": 2200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8751/",
+            "title": "【ハローキティ】バンダナプリント多機能トート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/751/rs8751-01_1.jpg",
+            "price": "4,979円",
+            "preorder": false,
+            "stock": {
+                "variant-98070937": false,
+                "variant-98070938": false
+            },
+            "prices": {
+                "sku-01": 4979,
+                "sku-02": 4979
             }
         },
         {
@@ -217,21 +232,6 @@
                 "sku-01": 2200,
                 "sku-02": 2200,
                 "sku-03": 2200
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8751/",
-            "title": "【ハローキティ】バンダナプリント多機能トート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/751/rs8751-01_1.jpg",
-            "price": "4,979円",
-            "preorder": false,
-            "stock": {
-                "variant-98070937": false,
-                "variant-98070938": false
-            },
-            "prices": {
-                "sku-01": 4979,
-                "sku-02": 4979
             }
         }
     ]

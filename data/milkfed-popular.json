@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T23:16:23+00:00",
+    "fetchedAt": "2026-12-17T06:14:12+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,6 +37,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ4954/",
+            "title": "MILKFED. x HELLO KITTY SUN-KISSED SURF KEYCHAIN",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/954/sj4954-01_1.jpg",
+            "price": "1,386円",
+            "preorder": false,
+            "stock": {
+                "variant-98814265": true
+            },
+            "prices": {
+                "sku-01": 1386
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ4952/",
             "title": "MILKFED. x HELLO KITTY F2F DRAWSTRING POUCH",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/952/sj4952-03_1.jpg",
@@ -66,19 +79,6 @@
             "prices": {
                 "sku-02": 4235,
                 "sku-01": 4235
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ4954/",
-            "title": "MILKFED. x HELLO KITTY SUN-KISSED SURF KEYCHAIN",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/954/sj4954-01_1.jpg",
-            "price": "1,386円",
-            "preorder": false,
-            "stock": {
-                "variant-98814265": true
-            },
-            "prices": {
-                "sku-01": 1386
             }
         }
     ]

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T23:16:57+00:00",
+    "fetchedAt": "2026-12-17T06:14:47+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,19 +20,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SA9182/",
-            "title": "Hello Kitty * SHIPS any: ハローキティ ラバー キー チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/182/sa9182-01_1.jpg",
-            "price": "1,320円",
-            "preorder": false,
-            "stock": {
-                "variant-98469068": true
-            },
-            "prices": {
-                "sku-01": 1320
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SA9180/",
             "title": "Hello Kitty * SHIPS any: ハローキティ プリント トートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/180/sa9180-02_1.jpg",
@@ -45,6 +32,19 @@
             "prices": {
                 "sku-02": 3300,
                 "sku-01": 3300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SA9182/",
+            "title": "Hello Kitty * SHIPS any: ハローキティ ラバー キー チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/182/sa9182-01_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-98469068": true
+            },
+            "prices": {
+                "sku-01": 1320
             }
         },
         {

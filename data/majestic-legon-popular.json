@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-16T23:15:49+00:00",
+    "fetchedAt": "2026-12-17T06:13:38+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QV7932/",
-            "title": "ハローキティ リボンキャンバストート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/932/qv7932-02_1.jpg",
-            "price": "9,900円",
-            "preorder": false,
-            "stock": {
-                "variant-97264811": true,
-                "variant-97264810": false
-            },
-            "prices": {
-                "sku-02": 9900,
-                "sku-01": 9900
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/NW7070/",
             "title": "ハローキティ サイドリボンデニム",
@@ -30,6 +15,21 @@
             },
             "prices": {
                 "sku-01": 8800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV7932/",
+            "title": "ハローキティ リボンキャンバストート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/932/qv7932-02_1.jpg",
+            "price": "9,900円",
+            "preorder": false,
+            "stock": {
+                "variant-97264811": true,
+                "variant-97264810": false
+            },
+            "prices": {
+                "sku-02": 9900,
+                "sku-01": 9900
             }
         },
         {
@@ -67,19 +67,17 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/PN8276/",
-            "title": "サンリオキャラクターズ 総柄トート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/276/pn8276-01_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/MD6592/",
+            "title": "ハローキティ プチリボンニットCAP",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/592/md6592-01_1.jpg",
             "price": "3,465円",
             "preorder": false,
             "stock": {
-                "variant-95926092": true,
-                "variant-95926093": true,
-                "variant-95926094": true
+                "variant-93381156": true,
+                "variant-93381157": true
             },
             "prices": {
                 "sku-01": 3465,
-                "sku-03": 3465,
                 "sku-02": 3465
             }
         },
@@ -99,33 +97,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/MD6592/",
-            "title": "ハローキティ プチリボンニットCAP",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/592/md6592-01_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/PN8276/",
+            "title": "サンリオキャラクターズ 総柄トート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/276/pn8276-01_1.jpg",
             "price": "3,465円",
             "preorder": false,
             "stock": {
-                "variant-93381156": true,
-                "variant-93381157": true
+                "variant-95926092": true,
+                "variant-95926093": true,
+                "variant-95926094": true
             },
             "prices": {
                 "sku-01": 3465,
+                "sku-03": 3465,
                 "sku-02": 3465
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QV1507/",
-            "title": "ハローキティ クラシカルバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/507/qv1507-02_1.jpg",
-            "price": "6,930円",
-            "preorder": false,
-            "stock": {
-                "variant-97264148": true,
-                "variant-97264147": false
-            },
-            "prices": {
-                "sku-02": 6930,
-                "sku-01": 6930
             }
         },
         {
@@ -141,6 +126,21 @@
             "prices": {
                 "sku-01": 4950,
                 "sku-02": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV1507/",
+            "title": "ハローキティ クラシカルバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/507/qv1507-02_1.jpg",
+            "price": "6,930円",
+            "preorder": false,
+            "stock": {
+                "variant-97264148": true,
+                "variant-97264147": false
+            },
+            "prices": {
+                "sku-02": 6930,
+                "sku-01": 6930
             }
         },
         {

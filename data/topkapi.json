@@ -1,37 +1,7 @@
 {
-    "fetchedAt": "2026-12-16T23:19:30+00:00",
+    "fetchedAt": "2026-12-17T06:17:21+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NG2083/",
-            "title": "ハローキティ / ポムポムプリン ダイカットチャーム付き ビーズ チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/083/ng2083-01_1.jpg",
-            "price": "3,300円",
-            "preorder": false,
-            "stock": {
-                "variant-94325554": false,
-                "variant-94325555": true
-            },
-            "prices": {
-                "sku-01": 3300,
-                "sku-02": 3300
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NG2082/",
-            "title": "ハローキティ / ポムポムプリン 刺しゅう スクエア ミニ ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/082/ng2082-01_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-94325162": false,
-                "variant-94325160": true
-            },
-            "prices": {
-                "sku-01": 4400,
-                "sku-02": 4400
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/NG2084/",
             "title": "ハローキティ / ポムポムプリン ミニ キャンバス トートバッグ",
@@ -60,6 +30,36 @@
             "prices": {
                 "sku-02": 3630,
                 "sku-01": 3630
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NG2083/",
+            "title": "ハローキティ / ポムポムプリン ダイカットチャーム付き ビーズ チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/083/ng2083-01_1.jpg",
+            "price": "3,300円",
+            "preorder": false,
+            "stock": {
+                "variant-94325554": false,
+                "variant-94325555": true
+            },
+            "prices": {
+                "sku-01": 3300,
+                "sku-02": 3300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NG2082/",
+            "title": "ハローキティ / ポムポムプリン 刺しゅう スクエア ミニ ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/082/ng2082-01_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-94325162": false,
+                "variant-94325160": true
+            },
+            "prices": {
+                "sku-01": 4400,
+                "sku-02": 4400
             }
         },
         {

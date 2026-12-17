@@ -1,7 +1,216 @@
 {
-    "fetchedAt": "2026-12-16T23:07:31+00:00",
+    "fetchedAt": "2026-12-17T06:05:38+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP8015/",
+            "title": "【CAT&DOG】 ハローキティ&ハローミミィ フードボウルセット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/015/tp8015-01_1.jpg",
+            "price": "9,900円",
+            "preorder": false,
+            "stock": {
+                "variant-100147500": false
+            },
+            "prices": {
+                "sku-01": 9900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP8014/",
+            "title": "【CAT&DOG】フェイスモチーフベッド",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/014/tp8014-02_1.jpg",
+            "price": "13,200円",
+            "preorder": false,
+            "stock": {
+                "variant-100156723": true,
+                "variant-100156724": true
+            },
+            "prices": {
+                "sku-02": 13200,
+                "sku-01": 13200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP5313/",
+            "title": "星座 シングルアイシャドウ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/313/tp5313-12_1.jpg",
+            "price": "2,200円",
+            "preorder": false,
+            "stock": {
+                "variant-100147504": true,
+                "variant-100147505": true,
+                "variant-100147506": true,
+                "variant-100147507": true,
+                "variant-100147508": true,
+                "variant-100147509": true,
+                "variant-100147510": true,
+                "variant-100147511": true,
+                "variant-100147512": true,
+                "variant-100147513": true,
+                "variant-100147514": true,
+                "variant-100147515": true
+            },
+            "prices": {
+                "sku-12": 2200,
+                "sku-11": 2200,
+                "sku-10": 2200,
+                "sku-09": 2200,
+                "sku-08": 2200,
+                "sku-07": 2200,
+                "sku-06": 2200,
+                "sku-05": 2200,
+                "sku-04": 2200,
+                "sku-03": 2200,
+                "sku-02": 2200,
+                "sku-01": 2200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP5312/",
+            "title": "My Stars ハンドタオル",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/312/tp5312-12_1.jpg",
+            "price": "1,540円",
+            "preorder": false,
+            "stock": {
+                "variant-100156540": true,
+                "variant-100156541": true,
+                "variant-100156542": true,
+                "variant-100156543": true,
+                "variant-100156544": true,
+                "variant-100156545": true,
+                "variant-100156546": true,
+                "variant-100156547": true,
+                "variant-100156548": true,
+                "variant-100156549": true,
+                "variant-100156550": true,
+                "variant-100156551": true
+            },
+            "prices": {
+                "sku-12": 1540,
+                "sku-11": 1540,
+                "sku-10": 1540,
+                "sku-09": 1540,
+                "sku-08": 1540,
+                "sku-07": 1540,
+                "sku-06": 1540,
+                "sku-05": 1540,
+                "sku-04": 1540,
+                "sku-03": 1540,
+                "sku-02": 1540,
+                "sku-01": 1540
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP5311/",
+            "title": "My Stars アクセサリーポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/311/tp5311-12_1.jpg",
+            "price": "5,390円",
+            "preorder": false,
+            "stock": {
+                "variant-100156867": true,
+                "variant-100156868": true,
+                "variant-100156869": true,
+                "variant-100156870": true,
+                "variant-100156871": true,
+                "variant-100156872": true,
+                "variant-100156873": true,
+                "variant-100156874": true,
+                "variant-100156875": true,
+                "variant-100156876": true,
+                "variant-100156877": true,
+                "variant-100156878": true
+            },
+            "prices": {
+                "sku-12": 5390,
+                "sku-11": 5390,
+                "sku-10": 5390,
+                "sku-09": 5390,
+                "sku-08": 5390,
+                "sku-07": 5390,
+                "sku-06": 5390,
+                "sku-05": 5390,
+                "sku-04": 5390,
+                "sku-03": 5390,
+                "sku-02": 5390,
+                "sku-01": 5390
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP5310/",
+            "title": "ヴィンテージライク裏毛パーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/310/tp5310-03_1.jpg",
+            "price": "14,300円",
+            "preorder": false,
+            "stock": {
+                "variant-100156522": true,
+                "variant-100156523": true,
+                "variant-100156524": true
+            },
+            "prices": {
+                "sku-03": 14300,
+                "sku-02": 14300,
+                "sku-01": 14300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP5309/",
+            "title": "ヴィンテージライク裏毛パンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/309/tp5309-03_1.jpg",
+            "price": "14,300円",
+            "preorder": false,
+            "stock": {
+                "variant-100156498": true,
+                "variant-100156499": true,
+                "variant-100156500": true
+            },
+            "prices": {
+                "sku-03": 14300,
+                "sku-02": 14300,
+                "sku-01": 14300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP5308/",
+            "title": "【CAT&DOG】なりきりフーディ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/tp5308-04_1.jpg",
+            "price": "5,940円",
+            "preorder": false,
+            "stock": {
+                "variant-100156511": true,
+                "variant-100156509": true,
+                "variant-100156507": true,
+                "variant-100156512": true,
+                "variant-100156510": true,
+                "variant-100156508": true
+            },
+            "prices": {
+                "sku-04": 5940,
+                "sku-01": 5940
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP5307/",
+            "title": "【CAT&DOG】バックプリント裏毛プルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/307/tp5307-07_1.jpg",
+            "price": "5,280円",
+            "preorder": false,
+            "stock": {
+                "variant-100156610": true,
+                "variant-100156606": true,
+                "variant-100156600": true,
+                "variant-100156611": true,
+                "variant-100156608": true,
+                "variant-100156602": true,
+                "variant-100156612": true,
+                "variant-100156609": true,
+                "variant-100156604": true
+            },
+            "prices": {
+                "sku-07": 5280,
+                "sku-04": 5280,
+                "sku-01": 5280
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TM8502/",
             "title": "sanrio characters 総柄クリアポーチ",
@@ -474,7 +683,7 @@
             "price": "1,980円",
             "preorder": false,
             "stock": {
-                "variant-98047397": false,
+                "variant-98047397": true,
                 "variant-98047401": false,
                 "variant-98047402": false,
                 "variant-98047404": false,

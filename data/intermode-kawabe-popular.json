@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T23:29:57+00:00",
+    "fetchedAt": "2026-12-17T06:27:23+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -54,23 +54,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB3557/",
-            "title": "LAURA ASHLEY*サンリオキャラクターズ タオルハンカチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/557/tb3557-01_1.jpg",
-            "price": "1,100円",
-            "preorder": false,
-            "stock": {
-                "variant-99653518": true,
-                "variant-99653519": true,
-                "variant-99653520": true
-            },
-            "prices": {
-                "sku-01": 1100,
-                "sku-02": 1100,
-                "sku-03": 1100
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TB3561/",
             "title": "LAURA ASHLEY*サンリオキャラクターズ ミニタオルハンカチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/561/tb3561-02_1.jpg",
@@ -85,6 +68,23 @@
                 "sku-02": 880,
                 "sku-01": 880,
                 "sku-03": 880
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB3557/",
+            "title": "LAURA ASHLEY*サンリオキャラクターズ タオルハンカチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/557/tb3557-01_1.jpg",
+            "price": "1,100円",
+            "preorder": false,
+            "stock": {
+                "variant-99653518": true,
+                "variant-99653519": true,
+                "variant-99653520": true
+            },
+            "prices": {
+                "sku-01": 1100,
+                "sku-02": 1100,
+                "sku-03": 1100
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T23:30:20+00:00",
+    "fetchedAt": "2026-12-17T06:27:46+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,21 +20,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TM2284/",
-            "title": "《けろけろけろっぴ コラボ》フェイスコインケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/284/tm2284-02_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-100117268": false,
-                "variant-100117269": false
-            },
-            "prices": {
-                "sku-02": 4400,
-                "sku-01": 4400
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TM2286/",
             "title": "《けろけろけろっぴ コラボ》ドットスウェット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/286/tm2286-03_1.jpg",
@@ -49,6 +34,21 @@
             "prices": {
                 "sku-03": 19800,
                 "sku-01": 19800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TM2284/",
+            "title": "《けろけろけろっぴ コラボ》フェイスコインケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/284/tm2284-02_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-100117268": false,
+                "variant-100117269": false
+            },
+            "prices": {
+                "sku-02": 4400,
+                "sku-01": 4400
             }
         },
         {

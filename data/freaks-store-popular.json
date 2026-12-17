@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T23:10:09+00:00",
+    "fetchedAt": "2026-12-17T06:08:24+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -14,46 +14,6 @@
                 "variant-99808335": true
             },
             "prices": {
-                "sku-03": 4826,
-                "sku-02": 4826,
-                "sku-01": 4826
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY0308/",
-            "title": "\"HELLO KITTY/ハローキティ\" フロッキー  PC スウェット 限定展開",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/sy0308-03_1.jpg",
-            "price": "4,826円",
-            "preorder": false,
-            "stock": {
-                "variant-99432004": true,
-                "variant-99432006": true,
-                "variant-99432007": true
-            },
-            "prices": {
-                "sku-03": 4826,
-                "sku-02": 4826,
-                "sku-01": 4826
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY0307/",
-            "title": "\"SANRIO CHARACTERS/サンリオキャラクターズ\" バックプリントアートスウェット 限定展開",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/307/sy0307-06_1.jpg",
-            "price": "4,826円",
-            "preorder": false,
-            "stock": {
-                "variant-99431495": true,
-                "variant-99431496": true,
-                "variant-99431497": true,
-                "variant-99431498": true,
-                "variant-99431499": true,
-                "variant-99431501": true
-            },
-            "prices": {
-                "sku-06": 4826,
-                "sku-05": 4826,
-                "sku-04": 4826,
                 "sku-03": 4826,
                 "sku-02": 4826,
                 "sku-01": 4826
@@ -77,6 +37,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY0308/",
+            "title": "\"HELLO KITTY/ハローキティ\" フロッキー  PC スウェット 限定展開",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/sy0308-03_1.jpg",
+            "price": "4,826円",
+            "preorder": false,
+            "stock": {
+                "variant-99432004": true,
+                "variant-99432006": true,
+                "variant-99432007": true
+            },
+            "prices": {
+                "sku-03": 4826,
+                "sku-02": 4826,
+                "sku-01": 4826
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
             "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
@@ -89,6 +66,29 @@
             "prices": {
                 "sku-02": 4405,
                 "sku-01": 4405
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY0307/",
+            "title": "\"SANRIO CHARACTERS/サンリオキャラクターズ\" バックプリントアートスウェット 限定展開",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/307/sy0307-06_1.jpg",
+            "price": "4,826円",
+            "preorder": false,
+            "stock": {
+                "variant-99431495": true,
+                "variant-99431496": true,
+                "variant-99431497": true,
+                "variant-99431498": true,
+                "variant-99431499": true,
+                "variant-99431501": true
+            },
+            "prices": {
+                "sku-06": 4826,
+                "sku-05": 4826,
+                "sku-04": 4826,
+                "sku-03": 4826,
+                "sku-02": 4826,
+                "sku-01": 4826
             }
         },
         {
@@ -233,19 +233,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RN5104/",
-            "title": "\"HELLO KITTY\"ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/104/rn5104-01_1.jpg",
-            "price": "2,156円",
-            "preorder": false,
-            "stock": {
-                "variant-97957194": true
-            },
-            "prices": {
-                "sku-01": 2156
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QD9210/",
             "title": "'HELLO KITTY' ニュースペーパー プリントロンT 25AW",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/210/qd9210-02_1.jpg",
@@ -258,6 +245,19 @@
             "prices": {
                 "sku-02": 3536,
                 "sku-01": 3536
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RN5104/",
+            "title": "\"HELLO KITTY\"ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/104/rn5104-01_1.jpg",
+            "price": "2,156円",
+            "preorder": false,
+            "stock": {
+                "variant-97957194": true
+            },
+            "prices": {
+                "sku-01": 2156
             }
         },
         {
@@ -321,21 +321,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG9757/",
-            "title": "SANRIO CHARACTERS/サンリオキャラクターズ FUNKY FRIENDS",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/757/tg9757-02_1.jpg",
-            "price": "7,480円",
-            "preorder": false,
-            "stock": {
-                "variant-99869088": false,
-                "variant-99869089": false
-            },
-            "prices": {
-                "sku-02": 7480,
-                "sku-01": 7480
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RS1785/",
             "title": "\"SANRIO CHARACTERS/サンリオキャラクターズ\" 眼鏡 カレッジ風 プリントTシャツ 限定展開",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/rs1785-06_1.jpg",
@@ -356,6 +341,21 @@
                 "sku-03": 3536,
                 "sku-02": 3536,
                 "sku-01": 3536
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG9757/",
+            "title": "SANRIO CHARACTERS/サンリオキャラクターズ FUNKY FRIENDS",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/757/tg9757-02_1.jpg",
+            "price": "7,480円",
+            "preorder": false,
+            "stock": {
+                "variant-99869088": false,
+                "variant-99869089": false
+            },
+            "prices": {
+                "sku-02": 7480,
+                "sku-01": 7480
             }
         },
         {

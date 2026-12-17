@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-16T23:22:16+00:00",
+    "fetchedAt": "2026-12-17T06:20:03+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -48,25 +48,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW5615/",
-            "title": "【HELLO KITTY】 ハローキティ サガラ刺繍ロングスリーブカットソー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/615/sw5615-04_1.jpg",
-            "price": "15,840円",
-            "preorder": false,
-            "stock": {
-                "variant-99396443": true,
-                "variant-99396445": true,
-                "variant-99396447": false,
-                "variant-99396444": true,
-                "variant-99396446": true,
-                "variant-99396448": true
-            },
-            "prices": {
-                "sku-04": 15840,
-                "sku-01": 15840
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW5613/",
             "title": "【HELLO KITTY】 ハローキティ コラボ刺繍ブラウス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/sw5613-01_1.jpg",
@@ -103,6 +84,25 @@
             },
             "prices": {
                 "sku-01": 22770
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5615/",
+            "title": "【HELLO KITTY】 ハローキティ サガラ刺繍ロングスリーブカットソー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/615/sw5615-04_1.jpg",
+            "price": "15,840円",
+            "preorder": false,
+            "stock": {
+                "variant-99396443": true,
+                "variant-99396445": true,
+                "variant-99396447": false,
+                "variant-99396444": true,
+                "variant-99396446": true,
+                "variant-99396448": true
+            },
+            "prices": {
+                "sku-04": 15840,
+                "sku-01": 15840
             }
         },
         {

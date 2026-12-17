@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-16T23:10:32+00:00",
+    "fetchedAt": "2026-12-17T06:08:50+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6561/",
-            "title": "<HELLO KITTY * UNITED ARROWS>フェイス バッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/561/ta6561-02_1.jpg",
-            "price": "17,930円",
-            "preorder": false,
-            "stock": {
-                "variant-99585683": true,
-                "variant-99585684": true
-            },
-            "prices": {
-                "sku-02": 17930,
-                "sku-01": 17930
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TA8793/",
             "title": "<HELLO KITTY * UNITED ARROWS>ポーチ",
@@ -31,18 +16,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC9965/",
-            "title": "<HELLO KITTY * UNITED ARROWS>エコトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/965/tc9965-01_1.jpg",
-            "price": "6,600円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6561/",
+            "title": "<HELLO KITTY * UNITED ARROWS>フェイス バッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/561/ta6561-02_1.jpg",
+            "price": "17,930円",
             "preorder": false,
             "stock": {
-                "variant-99677545": false,
-                "variant-99677546": false
+                "variant-99585683": true,
+                "variant-99585684": true
             },
             "prices": {
-                "sku-01": 6600,
-                "sku-02": 6600
+                "sku-02": 17930,
+                "sku-01": 17930
             }
         },
         {
@@ -74,16 +59,16 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6555/",
-            "title": "<HELLO KITTY * UNITED ARROWS>ショート ソックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/555/ta6555-01_1.jpg",
-            "price": "3,850円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6577/",
+            "title": "<HELLO KITTY * UNITED ARROWS>ロング ソックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/577/ta6577-01_1.jpg",
+            "price": "4,290円",
             "preorder": false,
             "stock": {
-                "variant-99585694": true
+                "variant-99585698": true
             },
             "prices": {
-                "sku-01": 3850
+                "sku-01": 4290
             }
         },
         {
@@ -99,6 +84,19 @@
             "prices": {
                 "sku-02": 9900,
                 "sku-01": 9900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6555/",
+            "title": "<HELLO KITTY * UNITED ARROWS>ショート ソックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/555/ta6555-01_1.jpg",
+            "price": "3,850円",
+            "preorder": false,
+            "stock": {
+                "variant-99585694": true
+            },
+            "prices": {
+                "sku-01": 3850
             }
         },
         {
@@ -130,16 +128,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6577/",
-            "title": "<HELLO KITTY * UNITED ARROWS>ロング ソックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/577/ta6577-01_1.jpg",
-            "price": "4,290円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TC9965/",
+            "title": "<HELLO KITTY * UNITED ARROWS>エコトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/965/tc9965-01_1.jpg",
+            "price": "6,600円",
             "preorder": false,
             "stock": {
-                "variant-99585698": true
+                "variant-99677545": false,
+                "variant-99677546": false
             },
             "prices": {
-                "sku-01": 4290
+                "sku-01": 6600,
+                "sku-02": 6600
             }
         },
         {
