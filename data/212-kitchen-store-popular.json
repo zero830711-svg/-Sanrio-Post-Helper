@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T15:26:53+00:00",
+    "fetchedAt": "2026-12-17T20:54:11+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -55,19 +55,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP3435/",
-            "title": "牛乳ポーチ HELLO KITTY <Sanrio サンリオ>",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/435/sp3435-01_1.jpg",
-            "price": "1,650円",
-            "preorder": false,
-            "stock": {
-                "variant-99014738": false
-            },
-            "prices": {
-                "sku-01": 1650
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SK8481/",
             "title": "ワンハンドルクーラーバッグ HAPIDANBUI <Sanrio サンリオ>",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/481/sk8481-01_1.jpg",
@@ -78,6 +65,19 @@
             },
             "prices": {
                 "sku-01": 2574
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP3435/",
+            "title": "牛乳ポーチ HELLO KITTY <Sanrio サンリオ>",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/435/sp3435-01_1.jpg",
+            "price": "1,650円",
+            "preorder": false,
+            "stock": {
+                "variant-99014738": false
+            },
+            "prices": {
+                "sku-01": 1650
             }
         },
         {
@@ -211,6 +211,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK8479/",
+            "title": "レジかご用バッグ ソフトタイプ HAPIDANBUI <Sanrio サンリオ>",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/479/sk8479-01_1.jpg",
+            "price": "2,112円",
+            "preorder": false,
+            "stock": {
+                "variant-98898555": true
+            },
+            "prices": {
+                "sku-01": 2112
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SK8434/",
             "title": "長角ランチボックス HELLO KITTY <Sanrio サンリオ>",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/434/sk8434-01_1.jpg",
@@ -247,19 +260,6 @@
             },
             "prices": {
                 "sku-01": 1584
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK8479/",
-            "title": "レジかご用バッグ ソフトタイプ HAPIDANBUI <Sanrio サンリオ>",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/479/sk8479-01_1.jpg",
-            "price": "2,112円",
-            "preorder": false,
-            "stock": {
-                "variant-98898555": true
-            },
-            "prices": {
-                "sku-01": 2112
             }
         },
         {

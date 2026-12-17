@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T15:25:30+00:00",
+    "fetchedAt": "2026-12-17T20:52:52+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -131,6 +131,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RQ4264/",
+            "title": "【数量限定】[シナモロール&クロミ]お顔ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/264/rq4264-02_1.jpg",
+            "price": "3,951円",
+            "preorder": false,
+            "stock": {
+                "variant-98225098": false,
+                "variant-98225097": false
+            },
+            "prices": {
+                "sku-02": 3951,
+                "sku-01": 3951
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RC2693/",
             "title": "[110-140]【数量限定】[シナモロール&クロミ]スパンコールTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/693/rc2693-05_1.jpg",
@@ -149,21 +164,6 @@
             "prices": {
                 "sku-05": 3072,
                 "sku-01": 3072
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RQ4264/",
-            "title": "【数量限定】[シナモロール&クロミ]お顔ショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/264/rq4264-02_1.jpg",
-            "price": "3,951円",
-            "preorder": false,
-            "stock": {
-                "variant-98225098": false,
-                "variant-98225097": false
-            },
-            "prices": {
-                "sku-02": 3951,
-                "sku-01": 3951
             }
         },
         {
@@ -229,6 +229,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX1096/",
+            "title": "クロミリボンステッチハンカチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/096/sx1096-01_1.jpg",
+            "price": "594円",
+            "preorder": false,
+            "stock": {
+                "variant-99820214": true
+            },
+            "prices": {
+                "sku-01": 594
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RC2697/",
             "title": "[120-150]【数量限定】[シナモロール&クロミ]オーバーチュールTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/697/rc2697-01_1.jpg",
@@ -247,19 +260,6 @@
             "prices": {
                 "sku-01": 4445,
                 "sku-06": 4445
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX1096/",
-            "title": "クロミリボンステッチハンカチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/096/sx1096-01_1.jpg",
-            "price": "594円",
-            "preorder": false,
-            "stock": {
-                "variant-99820214": true
-            },
-            "prices": {
-                "sku-01": 594
             }
         }
     ]

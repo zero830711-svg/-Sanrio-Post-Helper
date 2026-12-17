@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-17T15:14:27+00:00",
+    "fetchedAt": "2026-12-17T20:41:43+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6954/",
-            "title": "【ハローキティ】リボン目隠しポーチチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/954/su6954-01_1.jpg",
-            "price": "2,779円",
-            "preorder": false,
-            "stock": {
-                "variant-99267765": true,
-                "variant-99267766": true
-            },
-            "prices": {
-                "sku-01": 2779,
-                "sku-02": 2779
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6915/",
             "title": "【Lee別注*ハローキティ】スクエア2wayトート",
@@ -34,6 +19,21 @@
                 "sku-02": 5479,
                 "sku-03": 5479,
                 "sku-04": 5479
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6954/",
+            "title": "【ハローキティ】リボン目隠しポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/954/su6954-01_1.jpg",
+            "price": "2,779円",
+            "preorder": false,
+            "stock": {
+                "variant-99267765": true,
+                "variant-99267766": true
+            },
+            "prices": {
+                "sku-01": 2779,
+                "sku-02": 2779
             }
         },
         {
@@ -57,7 +57,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SU6914/",
             "title": "【ハローキティ】撥水キルト巾着ショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/914/su6914-01_1.jpg",
-            "price": "3,834円",
+            "price": "3,452円",
             "preorder": false,
             "stock": {
                 "variant-99267628": true,
@@ -65,9 +65,9 @@
                 "variant-99267630": true
             },
             "prices": {
-                "sku-01": 3834,
-                "sku-02": 3834,
-                "sku-03": 3834
+                "sku-01": 3452,
+                "sku-02": 3452,
+                "sku-03": 3452
             }
         },
         {
@@ -89,7 +89,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
             "title": "【ハローキティ】フラップミニショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
-            "price": "2,435円",
+            "price": "2,192円",
             "preorder": false,
             "stock": {
                 "variant-99267844": true,
@@ -97,9 +97,9 @@
                 "variant-99267846": true
             },
             "prices": {
-                "sku-01": 2435,
-                "sku-02": 2435,
-                "sku-03": 2435
+                "sku-01": 2192,
+                "sku-02": 2192,
+                "sku-03": 2192
             }
         },
         {

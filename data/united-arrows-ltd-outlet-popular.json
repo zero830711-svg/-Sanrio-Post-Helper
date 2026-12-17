@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T15:21:50+00:00",
+    "fetchedAt": "2026-12-17T20:49:06+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -80,6 +80,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA1567/",
+            "title": "<HELLO KITTY * UNITED ARROWS>エンブロイダリー カーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/567/ta1567-02_1.jpg",
+            "price": "17,358円",
+            "preorder": false,
+            "stock": {
+                "variant-99597724": false,
+                "variant-99597725": false
+            },
+            "prices": {
+                "sku-02": 17358,
+                "sku-01": 17358
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA3361/",
             "title": "【別注】<URBAMENT>SANRIO スウェット / トレーナー / キッズ  100cm-130cm",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/361/ta3361-09_1.jpg",
@@ -103,21 +118,6 @@
                 "sku-09": 1155,
                 "sku-01": 1155,
                 "sku-05": 1155
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA1567/",
-            "title": "<HELLO KITTY * UNITED ARROWS>エンブロイダリー カーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/567/ta1567-02_1.jpg",
-            "price": "17,358円",
-            "preorder": false,
-            "stock": {
-                "variant-99597724": false,
-                "variant-99597725": false
-            },
-            "prices": {
-                "sku-02": 17358,
-                "sku-01": 17358
             }
         },
         {

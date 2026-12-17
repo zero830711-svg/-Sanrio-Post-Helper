@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T15:16:08+00:00",
+    "fetchedAt": "2026-12-17T20:43:29+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,21 +20,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM8907/",
-            "title": "FLAPPO ハローキティ ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/907/sm8907-01_1.jpg",
-            "price": "1,540円",
-            "preorder": false,
-            "stock": {
-                "variant-98945418": true,
-                "variant-98945417": true
-            },
-            "prices": {
-                "sku-01": 1540,
-                "sku-02": 1540
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SM8906/",
             "title": "mimi DO-MO ハローキティ がまぐちポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/906/sm8906-02_1.jpg",
@@ -47,6 +32,21 @@
             "prices": {
                 "sku-02": 1870,
                 "sku-01": 1870
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM8907/",
+            "title": "FLAPPO ハローキティ ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/907/sm8907-01_1.jpg",
+            "price": "1,540円",
+            "preorder": false,
+            "stock": {
+                "variant-98945418": true,
+                "variant-98945417": true
+            },
+            "prices": {
+                "sku-01": 1540,
+                "sku-02": 1540
             }
         },
         {

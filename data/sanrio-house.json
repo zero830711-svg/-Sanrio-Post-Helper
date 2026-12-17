@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T15:11:31+00:00",
+    "fetchedAt": "2026-12-17T20:39:06+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -5886,25 +5886,6 @@
                 "sku-03": 4950,
                 "sku-02": 4950,
                 "sku-01": 4950
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR6128/",
-            "title": "【gelato pique】【LADIES】ワンポイントTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/128/rr6128-04_1.jpg",
-            "price": "5,390円",
-            "preorder": false,
-            "stock": {
-                "variant-98047369": false,
-                "variant-98047371": false,
-                "variant-98047373": false,
-                "variant-98047374": false
-            },
-            "prices": {
-                "sku-04": 5390,
-                "sku-03": 5390,
-                "sku-02": 5390,
-                "sku-01": 5390
             }
         },
         {

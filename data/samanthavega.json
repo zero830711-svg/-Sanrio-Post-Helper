@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T15:13:18+00:00",
+    "fetchedAt": "2026-12-17T20:40:42+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -52,19 +52,6 @@
             },
             "prices": {
                 "sku-01": 5500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RC4055/",
-            "title": "【ポチャッココレクション】バッグチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/055/rc4055-01_1.jpg",
-            "price": "2,475円",
-            "preorder": false,
-            "stock": {
-                "variant-97418098": false
-            },
-            "prices": {
-                "sku-01": 2475
             }
         }
     ]
