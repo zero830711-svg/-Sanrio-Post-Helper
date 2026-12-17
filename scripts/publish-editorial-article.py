@@ -504,7 +504,9 @@ def revise_published_article(batch, wp):
     if post_id == 264 and current['slug'] == 'pompompurin-team-purin-sealbook':
         retained_links.discard('https://link.amazon/B0e0UBUS5')
     affiliate_removals = set(article.get('affiliate_link_removals', []))
-    marketplace_hosts = {'www.amazon.co.jp', 'hb.afl.rakuten.co.jp', 'brandavenue.rakuten.co.jp'}
+    marketplace_hosts = {
+        'www.amazon.co.jp', 'hb.afl.rakuten.co.jp', 'brandavenue.rakuten.co.jp', 'item.rakuten.co.jp',
+    }
     if any(link not in original.links or link in replacement.links
            or parse.urlsplit(link).scheme != 'https'
            or parse.urlsplit(link).netloc not in marketplace_hosts
