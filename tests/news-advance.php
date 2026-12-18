@@ -45,3 +45,42 @@ advance_check(news_advance_month('2026年12月1日発売予定',$now)===''&&news
 advance_check(count(news_merge_feeds([$shopRows,[$futureTom]],$now))===2,'New source names accepted by merge');
 advance_check(news_url('https://ja.otakumode.com/account')===''&&news_url('https://www.shopnui.jp/shopdetail/123/')===''&&news_advance_image('https://ja.otakumode.com/cdn/shop/files/logo.png')==='','Strict new product and image allowlist');
 echo "New reservation source and deadline tests passed.\n";
+$chappyTitle='【2月発売】再販 サンリオキャラクターズ ふにゅまる！ふわふわポーチコレクション 30個入り (400円カプセル)【二次予約】';
+$chappy='<div class="c-product_item"><a class="c-product_item__link" href="/shop/products/S-2R_215192"></a><div class="c-product_item__inner__title">'.$chappyTitle.'</div><li class="c-badge">予約商品</li><div class="c-product_item__inner__price word-break-all">・2027年2月発売予定・JANコード:4560461215192</div></div>';
+[$chRows,$chPending]=news_advance_capsule_chappy_list($chappy,$now);
+advance_check(count($chRows)===1&&$chPending===[]&&reset($chRows)['schedule']==='2027年2月 発売予定（予約掲載）'&&reset($chRows)['image']===''&&reset($chRows)['jan']==='4560461215192','Chappy date, JAN, reservation and no wholesale photos');
+[$chRows,$chPending]=news_advance_capsule_chappy_list(str_replace('2027年2月発売予定','2026年2月発売予定',$chappy),$now);
+advance_check(!$chRows&&!$chPending,'Chappy must exclude previous year');
+[$chRows,$chPending]=news_advance_capsule_chappy_list(str_replace('・2027年2月発売予定・JANコード:4560461215192','短い説明…',$chappy),$now);
+advance_check(!$chRows&&count($chPending)===1,'Missing year must use detail, never infer');
+$chDetail='<script type="application/ld+json">{"@type":"Product","name":"'.$chappyTitle.'","description":"商品情報
+・2027年2月発売予定
+・JANコード:4560461215192"}</script>';
+$cRow=news_advance_capsule_detail($chDetail,'https://chappy-net.com/shop/products/S-2R_215192','advance_chappy',$now);
+advance_check($cRow&&$cRow['jan']==='4560461215192'&&$cRow['capsule']===true,'Chappy detail with literal newline in JSON-LD');
+advance_check(news_advance_capsule_detail(str_replace('2027年2月','2026年2月',$chDetail),'https://chappy-net.com/shop/products/S-2R_215192','advance_chappy',$now)===null,'Chappy old detail rejected');
+$fsTitle='PEZ×サンリオキャラクターズ マスコット カプセル版 全6種セット 【2027年4月予約/コンプリート】';
+$fsData=['@type'=>'ItemList','itemListElement'=>[]];
+foreach([[$fsTitle,'https://schema.org/PreOrder','3904ken4'],[str_replace('2027年4月','2026年12月',$fsTitle),'https://schema.org/PreOrder','3904ken5'],[$fsTitle,'https://schema.org/InStock','3904ken6'],['ミッフィー カプセル全3種セット 【2027年4月予約】','https://schema.org/PreOrder','3904ken7']] as [$title,$avail,$code]){
+ $fsData['itemListElement'][]=['item'=>['@type'=>'Product','name'=>$title,'url'=>'https://store.shopping.yahoo.co.jp/fs4869/'.$code.'.html','image'=>'https://item-shopping.c.yimg.jp/i/n/fs4869_'.$code,'offers'=>['availability'=>$avail,'price'=>2800]]];
+}
+$fsHtml='<script type="application/ld+json">'.json_encode($fsData,JSON_UNESCAPED_UNICODE).'</script>';
+$fsRows=news_advance_rows($fsHtml,'advance_fs',$now);
+advance_check(count($fsRows)===1&&$fsRows[0]['schedule']==='2027年4月 入荷予定（予約掲載）'&&$fsRows[0]['image']!==''&&$fsRows[0]['date']==='','F&S public PreOrder, future month, no exact day or other characters');
+$hyTitle='2027年4月予約 ガチャ【GODZILLA・SANRIO CHARACTERS マスコットチャーム コンプリート 7種セット カプセルトイ】ゴジラ サンリオ';
+$hyHtml=str_replace([$fsTitle,'fs4869'],[$hyTitle,'hkksg'],$fsHtml);
+$hyRows=news_advance_rows($hyHtml,'advance_hobbylife',$now);
+advance_check(count($hyRows)===1&&$hyRows[0]['source']==='ホビーライフ（ガチャ予約）','Hobby Life store identity');
+$norPath='/products/'.rawurlencode('4月予約-送料無料-pez-サンリオキャラクターズ-マスコット-全6種');
+$norTitle='【4月予約】【送料無料】 PEZ×サンリオキャラクターズ マスコット 全6種 カプセル版 コンプリート';
+$norList='<a href="'.$norPath.'?_pos=3">'.$norTitle.'</a><a href="'.$norPath.'?_pos=4">'.$norTitle.'</a>';
+$norCandidates=news_advance_capsule_noris_candidates($norList);
+$norUrl='https://noris-collection.com'.$norPath;
+advance_check(array_keys($norCandidates)===[$norUrl],'Noris canonical Japanese Shopify URL');
+$norDetail='<h1>'.$norTitle.'</h1><p>説明【発売予定】2027年4月</p><meta property="og:image" content="http://noris-collection.com/cdn/shop/files/PEZ_abcdef_1200x1200.png?v=42">';
+$norRow=news_advance_capsule_detail($norDetail,$norUrl,'advance_noris',$now);
+advance_check($norRow&&$norRow['schedule']==='2027年4月 発売予定（予約掲載）'&&$norRow['image']==='https://noris-collection.com/cdn/shop/files/PEZ_abcdef_1200x1200.png','Noris explicit year and month, product image');
+advance_check(news_advance_capsule_detail(str_replace('2027年4月','4月',$norDetail),$norUrl,'advance_noris',$now)===null,'Noris ambiguous year excluded');
+advance_check(news_url('https://noris-collection.com/products/%2E%2E%2Faccount')===''&&news_url('https://noris-collection.com/products/a%2Fb')===''&&news_url('https://store.shopping.yahoo.co.jp/fs4869/search.html')===''&&news_advance_kind('https://store.shopping.yahoo.co.jp/another/item.html')===''&&news_advance_image('https://item-shopping.c.yimg.jp/i/n/another_12345')==='','Capsule domains and paths restricted');
+advance_check(count(news_merge_feeds([[$cRow],$fsRows,$hyRows,[$norRow]],$now))===4,'All capsule sources recognized');
+echo "Capsule reservation specialist tests passed.\n";

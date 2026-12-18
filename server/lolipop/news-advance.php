@@ -3,13 +3,17 @@ declare(strict_types=1);
 
 // Public catalogue pages only. No account, wholesale prices, or ordering APIs.
 function news_advance_sources():array{
- $kw=rawurlencode('サンリオ');
+ $kw=rawurlencode('サンリオ');$reserve=rawurlencode('サンリオ 予約');
  return [
   'advance_nakajima'=>['name'=>'ナカジマ（卸）','type'=>'wholesale','feeds'=>['https://nakajima-btob.com/list.php?c_id=3','https://nakajima-btob.com/list.php?c_id=3&pageID=2']],
   'advance_goodsmart'=>['name'=>'GoodsMart（卸）','type'=>'wholesale','feeds'=>['https://wholesale.goodsmart.jp/shop?q='.$kw,'https://wholesale.goodsmart.jp/shop?page=2&q='.$kw]],
   'advance_amiami'=>['name'=>'あみあみ（予約）','type'=>'reservation','feeds'=>['https://slist.amiami.jp/top/search/list?s_keywords='.$kw.'&s_st_list_preorder_available=1&s_sortkey=regtimed&pagemax=60']],
   'advance_shopnui'=>['name'=>'shopぬい（予約）','type'=>'reservation','feeds'=>['https://www.shopnui.jp/shopbrand/ct730/','https://www.shopnui.jp/shopbrand/ct730/page2/order/']],
   'advance_otakumode'=>['name'=>'Tokyo Otaku Mode（予約）','type'=>'reservation','feeds'=>['https://ja.otakumode.com/collections/sanrio-characters?sort_by=created-descending']],
+  'advance_chappy'=>['name'=>'チャッピー（ガチャ卸・予約）','type'=>'wholesale','feeds'=>['https://chappy-net.com/shop/search?q%5Bfreeword%5D='.$kw]],
+  'advance_fs'=>['name'=>'F&S（ガチャ予約）','type'=>'reservation','feeds'=>['https://store.shopping.yahoo.co.jp/fs4869/search.html?p='.$reserve,'https://store.shopping.yahoo.co.jp/fs4869/search.html?p='.$reserve.'&page=1']],
+  'advance_hobbylife'=>['name'=>'ホビーライフ（ガチャ予約）','type'=>'reservation','feeds'=>['https://store.shopping.yahoo.co.jp/hkksg/search.html?p='.$reserve]],
+  'advance_noris'=>['name'=>'ノリーズコレクション（ガチャ予約）','type'=>'reservation','feeds'=>['https://noris-collection.com/search?q='.$kw,'https://noris-collection.com/search?page=2&q='.$kw]],
   'advance_gourmandise'=>['name'=>'グルマンディーズ（予約）','type'=>'reservation','feeds'=>['https://www.gourmandise.jp/view/category/ct705']],
  ];
 }
@@ -23,16 +27,26 @@ function news_advance_url(string $host,string $path,array $query):string{
  if($host==='www.gourmandise.jp'&&preg_match('~^/view/item/[0-9]{12}$~D',$path))return 'https://'.$host.$path;
  if($host==='www.shopnui.jp'&&preg_match('~^/shopdetail/([0-9]{12})(?:/ct730/page[1-9][0-9]?/order)?/?$~D',$path,$m))return 'https://'.$host.'/shopdetail/'.$m[1].'/';
  if($host==='ja.otakumode.com'&&preg_match('~^/products/[a-z0-9][a-z0-9-]{2,240}$~D',$path))return 'https://'.$host.$path;
+ if($host==='chappy-net.com'&&preg_match('~^/shop/products/[A-Za-z0-9_-]{3,80}$~D',$path))return 'https://'.$host.$path;
+ if($host==='store.shopping.yahoo.co.jp'&&preg_match('~^/(?:fs4869|hkksg)/(?!search\.html$)[A-Za-z0-9_-]{3,100}\.html$~D',$path))return 'https://'.$host.$path;
+ if($host==='noris-collection.com'&&preg_match('~^/products/((?:[a-zA-Z0-9_-]|%[0-9a-fA-F]{2}|[^\x00-\x7f]){3,800})/?$~uD',$path,$m)){
+  $slug=rawurldecode($m[1]);if(preg_match('~^[\p{L}\p{N}_-]+$~uD',$slug))return 'https://'.$host.'/products/'.rawurlencode($slug);
+ }
  return '';
 }
 function news_advance_kind(string $url):string{
- return match(parse_url($url,PHP_URL_HOST)){
+ $host=parse_url($url,PHP_URL_HOST);$path=parse_url($url,PHP_URL_PATH)??'';
+ if($host==='store.shopping.yahoo.co.jp')return str_starts_with($path,'/fs4869/')?'advance_fs':(str_starts_with($path,'/hkksg/')?'advance_hobbylife':'');
+ return match($host){
+  'chappy-net.com'=>'advance_chappy','noris-collection.com'=>'advance_noris',
   'nakajima-btob.com'=>'advance_nakajima','wholesale.goodsmart.jp'=>'advance_goodsmart','www.amiami.jp'=>'advance_amiami','www.gourmandise.jp'=>'advance_gourmandise','www.shopnui.jp'=>'advance_shopnui','ja.otakumode.com'=>'advance_otakumode',default=>''};
 }
 function news_advance_image(string $url):string{
  $p=parse_url($url);
  if(($p['scheme']??'')!=='https'||isset($p['user'])||isset($p['pass'])||isset($p['port'])||isset($p['query'])||isset($p['fragment']))return '';
  $host=$p['host']??'';$path=$p['path']??'';
+ if($host==='item-shopping.c.yimg.jp'&&preg_match('~^/i/n/(?:fs4869|hkksg)_[A-Za-z0-9_-]{3,120}$~D',$path))return $url;
+ if($host==='noris-collection.com'&&preg_match('~^/cdn/shop/files/[A-Za-z0-9_-]{6,200}\.(?:png|jpg|jpeg|webp)$~iD',$path)&&!preg_match('/logo|banner|reservation|notice|placeholder|no[-_]?image/i',$path))return $url;
  if($host==='img.amiami.jp'&&preg_match('~^/images/product/(?:main|thumb300)/[0-9]+/[A-Z0-9-]+\.(?:jpg|png)$~D',$path))return $url;
  if($host==='makeshop-multi-images.akamaized.net'&&preg_match('~^/(?:gourmandise|sunrise3842)/itemimages/[0-9]+(?:_[a-zA-Z0-9]+)?\.(?:jpg|jpeg|png|webp)$~D',$path))return $url;
  if($host==='ja.otakumode.com'&&preg_match('~^/cdn/shop/files/[0-9]{6,20}(?:_[0-9]{1,3})?\.(?:jpg|jpeg|png|webp)$~D',$path))return $url;
@@ -81,6 +95,7 @@ function news_advance_row(string $kind,string $url,string $title,string $schedul
  return ['url'=>$url,'title'=>mb_substr($title,0,180),'source'=>$def['name'],'date'=>'','schedule'=>$schedule,'advance'=>true,'advanceKind'=>$def['type'],'tipsOnly'=>true,'image'=>$wholesale?'':news_advance_image($image),'jan'=>preg_match('/^\d{13}$/D',$jan)?$jan:'','facts'=>$facts];
 }
 function news_advance_rows(string $html,string $kind,int $now):array{
+ if(in_array($kind,news_advance_capsule_kinds(),true))return news_advance_capsule_rows($html,$kind,$now);
  if($kind==='advance_otakumode')return news_advance_otaku_rows($html,$now);
  $x=news_doc($html);$rows=[];$cards=match($kind){
   'advance_nakajima'=>'//li['.news_advance_class('__item').']/a',
@@ -129,6 +144,13 @@ function news_advance_rows(string $html,string $kind,int $now):array{
  return array_values($rows);
 }
 function news_advance_detail(string $html,string $url,string $kind):array{
+ if(in_array($kind,news_advance_capsule_kinds(),true)){
+  $row=news_advance_capsule_detail($html,$url,$kind,time());
+  if(!$row)throw new RuntimeException('発売前のカプセルトイ予約掲載を確認できませんでした。');
+  $row['paragraphs']=['店舗の公開予約掲載による予定情報です。メーカー公式の発売日・画像利用条件を別途確認してください。',$row['schedule']];
+  if($row['jan'])$row['paragraphs'][]='JAN：'.$row['jan'];
+  $row['images']=$row['image']?[$row['image']]:[];return $row;
+ }
  $x=news_doc($html);$now=time();$title='';$schedule='';$jan='';$price='';$img='';
  if($kind==='advance_otakumode'){
   $row=news_advance_otaku_detail($html,$url,$now);
@@ -242,4 +264,131 @@ function news_advance_otaku_rows(string $html,int $now):array{
   file_put_contents($cache,json_encode($rows,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),LOCK_EX);@chmod($cache,0600);
  }
  return $rows;
+}
+
+// Capsule-toy specialists: public, labelled future reservation schedules only.
+function news_advance_capsule_kinds():array{return ['advance_chappy','advance_fs','advance_hobbylife','advance_noris'];}
+function news_advance_capsule_schedule(int $year,int $month,int $now,bool $retail=false):string{
+ if(!checkdate($month,1,$year))return '';
+ $today=(new DateTimeImmutable('@'.$now))->setTimezone(new DateTimeZone('Asia/Tokyo'));
+ $start=new DateTimeImmutable(sprintf('%04d-%02d-01',$year,$month),new DateTimeZone('Asia/Tokyo'));
+ if($start->format('Y-m')<=$today->format('Y-m')||$start>$today->modify('+18 months'))return '';
+ return $year.'年'.$month.'月 '.($retail?'入荷予定（予約掲載）':'発売予定（予約掲載）');
+}
+function news_advance_capsule_json(DOMXPath $x,string $type):array{
+ foreach($x->query('//script[@type="application/ld+json"]') as $node){
+  // Some public catalogue JSON-LD contains literal newlines inside descriptions.
+  $data=json_decode((string)$node->textContent,true);
+  if(!is_array($data)){
+   $safe=preg_replace_callback('/"(?:[^"\\\\]|\\\\.)*"/s',static fn($m)=>str_replace(["\r","\n","\t"],['\\r','\\n','\\t'],$m[0]),(string)$node->textContent);
+   $data=json_decode($safe??'',true);
+  }
+  if(is_array($data)&&($data['@type']??'')===$type)return $data;
+ }
+ return [];
+}
+function news_advance_capsule_retail_title(string $title,int $now):string{
+ $title=mb_convert_kana($title,'n','UTF-8');
+ if(!news_catalog_character($title)||!preg_match('/(?:カプセル|ガチャ|全\s*\d+種セット|コンプリート)/u',$title)||preg_match('/ランダム|重複の場合|バラ売り|食玩|BOX販売|トレーディング/u',$title))return '';
+ if(!preg_match('/(20\d{2})年\s*(\d{1,2})月(?:上旬|中旬|下旬)?(?:再販)?予約/u',$title,$m))return '';
+ return news_advance_capsule_schedule((int)$m[1],(int)$m[2],$now,true);
+}
+function news_advance_capsule_row(string $kind,string $url,string $title,string $schedule,string $img='',string $jan=''):array{
+ $row=news_advance_row($kind,$url,$title,$schedule,$img,$jan);
+ $row['capsule']=true;
+ return $row;
+}
+function news_advance_capsule_yahoo_rows(string $html,string $kind,int $now):array{
+ $x=news_doc($html);$data=news_advance_capsule_json($x,'ItemList');$rows=[];
+ if(!isset($data['itemListElement'])||!is_array($data['itemListElement']))throw new RuntimeException('予約商品一覧を確認できませんでした。');
+ foreach($data['itemListElement'] as $record){
+  $p=$record['item']??[];if(!is_array($p)||($p['@type']??'')!=='Product')continue;
+  $title=(string)($p['name']??'');$url=news_url((string)($p['url']??''));
+  if(!$url||news_advance_kind($url)!==$kind||($p['offers']['availability']??'')!=='https://schema.org/PreOrder')continue;
+  $schedule=news_advance_capsule_retail_title($title,$now);if(!$schedule)continue;
+  $rows[$url]=news_advance_capsule_row($kind,$url,$title,$schedule,(string)($p['image']??''));
+ }
+ return array_values($rows);
+}
+function news_advance_capsule_jan(string $text):string{
+ return preg_match('/JAN(?:コード)?[：:\s]*([0-9]{13})(?![0-9])/u',$text,$m)?$m[1]:'';
+}
+function news_advance_capsule_chappy_schedule(string $title,string $description,int $now):string{
+ if(!news_catalog_character($title)||!str_contains($title,'予約')||!str_contains($title,'カプセル'))return '';
+ if(!preg_match('/【(\d{1,2})月発売】/u',$title,$t))return '';
+ if(!preg_match('/(20\d{2})年\s*(\d{1,2})月(?:発売(?:予定)?|\s*\.{3}|…)/u',$description,$d)||(int)$t[1] !== (int)$d[2])return '';
+ return news_advance_capsule_schedule((int)$d[1],(int)$d[2],$now);
+}
+function news_advance_capsule_chappy_list(string $html,int $now):array{
+ $x=news_doc($html);$cards=$x->query('//div['.news_advance_class('c-product_item').']');$rows=[];$pending=[];
+ if(!$cards->length)throw new RuntimeException('ガチャ卸の予約一覧を確認できませんでした。');
+ foreach($cards as $c){
+  $title=news_advance_text($x,'.//div['.news_advance_class('c-product_item__inner__title').']',$c);
+  if(!news_catalog_character($title)||!str_contains($title,'予約')||!str_contains($title,'カプセル')||!$x->query('.//li[normalize-space(.)="予約商品"]',$c)->length)continue;
+  $href=news_advance_text($x,'.//a['.news_advance_class('c-product_item__link').']/@href',$c);
+  $url=news_url(str_starts_with($href,'/shop/products/')?'https://chappy-net.com'.$href:$href);
+  if(!$url||news_advance_kind($url)!=='advance_chappy')continue;
+  $description=news_advance_text($x,'.//div['.news_advance_class('word-break-all').']',$c);
+  $schedule=news_advance_capsule_chappy_schedule($title,$description,$now);
+  if($schedule)$rows[$url]=news_advance_capsule_row('advance_chappy',$url,$title,$schedule,'',news_advance_capsule_jan($description));
+  elseif(!preg_match('/20\d{2}年\s*\d{1,2}月/u',$description))$pending[$url]=['url'=>$url,'kind'=>'advance_chappy'];
+ }
+ return [$rows,$pending];
+}
+function news_advance_capsule_noris_candidates(string $html):array{
+ $x=news_doc($html);$links=$x->query('//a[starts-with(@href,"/products/")]');$pending=[];
+ if(!$links->length)throw new RuntimeException('予約商品一覧を確認できませんでした。');
+ foreach($links as $a){
+  $title=news_text($a);
+  if(!news_catalog_character($title)||!preg_match('/【\d{1,2}月(?:再販)?予約】/u',$title)||!preg_match('/全\s*\d+種/u',$title)||!str_contains($title,'コンプリート'))continue;
+  $url=news_url('https://noris-collection.com'.$a->getAttribute('href'));
+  if($url)$pending[$url]=['url'=>$url,'kind'=>'advance_noris'];
+ }
+ return $pending;
+}
+function news_advance_capsule_detail(string $html,string $url,string $kind,int $now):?array{
+ $x=news_doc($html);$title='';$schedule='';$img='';$jan='';
+ if($kind==='advance_chappy'){
+  $data=news_advance_capsule_json($x,'Product');$title=(string)($data['name']??'');$desc=(string)($data['description']??'');
+  $schedule=news_advance_capsule_chappy_schedule($title,$desc,$now);$jan=news_advance_capsule_jan($desc);
+ }elseif($kind==='advance_noris'){
+  $title=news_advance_text($x,'//h1');
+  if(!preg_match('/【(\d{1,2})月(?:再販)?予約】/u',$title,$t)||!preg_match('/全\s*\d+種/u',$title)||!str_contains($title,'コンプリート'))return null;
+  $desc=news_advance_text($x,'//p[contains(.,"【発売予定】")]');
+  if(!preg_match('/【発売予定】\s*(20\d{2})年\s*(\d{1,2})月/u',$desc,$d)||(int)$t[1] !== (int)$d[2])return null;
+  $schedule=news_advance_capsule_schedule((int)$d[1],(int)$d[2],$now);
+  $og=news_advance_text($x,'//meta[@property="og:image"]/@content');$parts=parse_url($og);
+  if(($parts['host']??'')==='noris-collection.com'&&!isset($parts['port'])&&!isset($parts['user'])&&!isset($parts['pass']))$img='https://noris-collection.com'.($parts['path']??'');
+ }else{
+  $title=news_advance_text($x,'//meta[@property="og:title"]/@content');
+  $title=trim(preg_replace('/\s*:\s*[^:]+ - 通販 - Yahoo!ショッピング$/u','',$title)??$title);
+  $schedule=news_advance_capsule_retail_title($title,$now);
+  $img=news_advance_text($x,'//meta[@property="og:image"]/@content');
+ }
+ if(!$schedule||!news_catalog_character($title))return null;
+ return news_advance_capsule_row($kind,$url,$title,$schedule,$img,$jan);
+}
+function news_advance_capsule_hydrate(array $pending,string $kind,int $now):array{
+ // Limit traffic and keep a daily/2-hour cache of successful detail checks.
+ $pending=array_slice($pending,0,8,true);if(!$pending)return [];
+ $day=(new DateTimeImmutable('@'.$now))->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d');
+ $cache=sys_get_temp_dir().'/sph-capsule-v1-'.hash('sha256',__DIR__.$day.$kind.implode('|',array_keys($pending))).'.json';
+ if(is_file($cache)&&filemtime($cache)>time()-7200){
+  $stored=json_decode((string)file_get_contents($cache),true);if(is_array($stored))return $stored;
+ }
+ $bodies=news_fetch_feeds(array_values($pending));$rows=[];$success=0;
+ foreach(array_keys($pending) as $i=>$url){
+  if(($bodies[$i]??null)===null)continue;
+  $success++;$row=news_advance_capsule_detail($bodies[$i],$url,$kind,$now);if($row)$rows[$url]=$row;
+ }
+ if(!$success)throw new RuntimeException('予約商品詳細を取得できませんでした。');
+ if($success===count($pending)){file_put_contents($cache,json_encode($rows,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),LOCK_EX);@chmod($cache,0600);}
+ return $rows;
+}
+function news_advance_capsule_rows(string $html,string $kind,int $now):array{
+ if($kind==='advance_fs'||$kind==='advance_hobbylife')return news_advance_capsule_yahoo_rows($html,$kind,$now);
+ if($kind==='advance_noris')return array_values(news_advance_capsule_hydrate(news_advance_capsule_noris_candidates($html),$kind,$now));
+ [$rows,$pending]=news_advance_capsule_chappy_list($html,$now);
+ try{$rows+=news_advance_capsule_hydrate($pending,$kind,$now);}catch(RuntimeException $e){if(!$rows)throw $e;}
+ return array_values($rows);
 }

@@ -207,13 +207,33 @@ function newsTitleKey(title){return String(title||'').normalize('NFKC').toLowerC
 function newsCharacters(title){
  return [...new Set(String(title||'').normalize('NFKC').match(/ハローキティ|クロミ|マイメロディ|シナモロール|ポムポムプリン|ポチャッコ|ハンギョドン|バッドばつ丸|ウサハナ|リトルツインスターズ|タキシードサム|あひるのペックル|こぎみゅん|けろけろけろっぴ|ぐでたま/g)||[])].sort();
 }
+// Reservation listings use store-specific wrappers and bulk quantities. Compare
+// exact merchandise names and confirmed months, not similar-looking products.
+function newsCapsuleIdentity(item){
+ let title=String(item.title||'').normalize('NFKC');
+ const month=String(item.schedule||'').match(/(20\d{2})年(\d{1,2})月/);
+ if(!month)return null;
+ const count=title.match(/(?:全\s*(\d+)種|(\d+)種(?:セット|\s*コンプリート))/);
+ const resale=title.includes('再販');
+ title=title.replace(/【(?:送料無料|\d{1,2}月(?:発売|予約)|(?:20\d{2}年)?\d{1,2}月(?:再販)?予約(?:\/コンプリート)?|二次予約|予約)】/g,'')
+  .replace(/^\s*分納\d*\s*/,'').replace(/^\s*20\d{2}年\d{1,2}月予約\s*ガチャ\s*/,'')
+  .replace(/\s*\d+個入り\s*\(\d+円カプセル\)\s*$/,'')
+  .replace(/(?:全\s*\d+種(?:セット)?|\d+種(?:セット|\s*コンプリート))/g,'')
+  .replace(/コンプリート/g,'').replace(/カプセル版/g,'').replace(/\s*カプセルトイ】\s*(?:ガチャガチャ\s*カプセルトイ)?\s*$/,'')
+  .replace(/】\s*ガチャガチャ\s*カプセルトイ\s*$/,'').replace(/[【】]/g,'');
+ return {key:newsTitleKey(title),month:month[1]+'-'+Number(month[2]),count:count?Number(count[1]||count[2]):null,resale};
+}
 function newsSameStory(a,b){
  if(!!a.instagram!==!!b.instagram)return false;
  if(a.instagram&&instagramRegion(a.instagramAccount)!==instagramRegion(b.instagramAccount))return false;
- if(a.advance&&b.advance&&/^\d{13}$/.test(a.jan||'')&&/^\d{13}$/.test(b.jan||''))return a.jan===b.jan;
+ if(a.advance&&b.advance&&!a.capsule&&!b.capsule&&/^\d{13}$/.test(a.jan||'')&&/^\d{13}$/.test(b.jan||''))return a.jan===b.jan;
  if(!!a.tipsOnly!==!!b.tipsOnly)return false;
  if(!!a.prize!==!!b.prize)return false;
  const ua=newsArticleKey(a.url),ub=newsArticleKey(b.url);if(ua&&ua===ub)return true;
+ if(a.capsule&&b.capsule){
+  const x=newsCapsuleIdentity(a),y=newsCapsuleIdentity(b);
+  return !!x&&!!y&&x.key.length>=8&&x.key===y.key&&x.month===y.month&&x.resale===y.resale&&(!x.count||!y.count||x.count===y.count);
+ }
  if(a.advance&&b.advance&&a.source===b.source)return false;
  if((ua&&ua===newsArticleKey(b.relatedStoreUrl))||(ub&&ub===newsArticleKey(a.relatedStoreUrl)))return true;
  const ida=newsProductId(a.url),idb=newsProductId(b.url);if(ida&&idb&&ida!==idb)return false;
