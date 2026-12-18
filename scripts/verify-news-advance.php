@@ -2,7 +2,7 @@
 // Test live deployed endpoint, printing only counts and safe public sample titles.
 try{
  $config=require $argv[1];$key=$config['sync_key']??'';if(!$key)throw new RuntimeException();
- $names=['ナカジマ（卸）','GoodsMart（卸）','あみあみ（予約）','グルマンディーズ（予約）'];
+ $names=['ナカジマ（卸）','GoodsMart（卸）','あみあみ（予約）','グルマンディーズ（予約）','shopぬい（予約）','Tokyo Otaku Mode（予約）'];
  $request=static function(array $query)use($key):array{
   $curl=curl_init('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/news.php?'.http_build_query($query));
   curl_setopt_array($curl,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>45,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key]]);

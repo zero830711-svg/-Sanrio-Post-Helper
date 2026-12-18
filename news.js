@@ -742,9 +742,9 @@ function newsRender(){
  const source=document.createElement('span');source.className='backup-note news-row-source';
  const mark=newsGroupMark(item);
  const draftItem=!mark&&item.members.find(member=>newsState.drafts.has(member.url));
- source.textContent=(item.instagram?'地域：'+instagramRegion(item.instagramAccount)+' ・ ':'')+((item.instagram?newsGroupNew(item):newsUnread(item))?'NEW ・ ':'')+(newsGroupDraft(item)&&!mark?'下書きあり ・ ':'')+[...new Set(item.members.map(m=>m.source))].join('・')+(item.retailer?'・'+item.retailer:'')+' ・ '+(item.gashapon?(item.resale?'再販':'ガシャポン情報'):selectedItem.advance?(selectedItem.advanceKind==='wholesale'?'卸売先行情報':'予約候補'):item.tipsOnly?'公式新作情報'+(item.date?' ・ 発表 '+newsDateLabel(item.date):''):item.prize?'プライズ情報':item.date?'発表 '+newsDateLabel(item.date):'発表日未確認')+(mark?' ・ '+(mark.kind==='done'?'投稿済み':'見送り'):'');
+ source.textContent=(item.instagram?'地域：'+instagramRegion(item.instagramAccount)+' ・ ':'')+((item.instagram?newsGroupNew(item):newsUnread(item))?'NEW ・ ':'')+(newsGroupDraft(item)&&!mark?'下書きあり ・ ':'')+[...new Set(item.members.map(m=>m.source))].join('・')+(item.retailer?'・'+item.retailer:'')+' ・ '+(item.gashapon?(item.resale?'再販':'ガシャポン情報'):selectedItem.advance?(selectedItem.advanceKind==='wholesale'?'卸売先行情報':selectedItem.reservationState==='deadline_passed'?'発売前・予約期限経過':'予約候補'):item.tipsOnly?'公式新作情報'+(item.date?' ・ 発表 '+newsDateLabel(item.date):''):item.prize?'プライズ情報':item.date?'発表 '+newsDateLabel(item.date):'発表日未確認')+(mark?' ・ '+(mark.kind==='done'?'投稿済み':'見送り'):'');
  const scheduleLabels=newsDisplaySchedules(datesByItem.get(item)||[]);
- const schedule=scheduleLabels.join(' ／ ')||item.members.map(newsScheduleLabel).find(Boolean);
+ const schedule=selectedItem.advance&&selectedItem.schedule?selectedItem.schedule:scheduleLabels.join(' ／ ')||item.members.map(newsScheduleLabel).find(Boolean);
  if(schedule){
   const note=document.createElement('span');
   note.className='news-schedule';
@@ -753,7 +753,7 @@ function newsRender(){
  }
  if(compact){
   const headline=[...new Set([selectedItem.source,...item.members.map(member=>member.source)])].join('・');
-  source.textContent=[draftItem?'下書きあり':'',newsUnread(item)?'NEW':'',headline,selectedItem.gashapon?(selectedItem.resale?'再販':'ガシャポン情報'):selectedItem.prize?'プライズ情報':selectedItem.advance?(selectedItem.advanceKind==='wholesale'?'卸売先行情報':'予約候補'):'',selectedItem.date?'発表 '+newsDateLabel(selectedItem.date):'',selectedItem._newsStale?'前回取得':'',mark?(mark.kind==='done'?'投稿済み':'見送り'):''].filter(Boolean).join(' ・ ');
+  source.textContent=[draftItem?'下書きあり':'',newsUnread(item)?'NEW':'',headline,selectedItem.gashapon?(selectedItem.resale?'再販':'ガシャポン情報'):selectedItem.prize?'プライズ情報':selectedItem.advance?(selectedItem.advanceKind==='wholesale'?'卸売先行情報':selectedItem.reservationState==='deadline_passed'?'発売前・予約期限経過':'予約候補'):'',selectedItem.date?'発表 '+newsDateLabel(selectedItem.date):'',selectedItem._newsStale?'前回取得':'',mark?(mark.kind==='done'?'投稿済み':'見送り'):''].filter(Boolean).join(' ・ ');
   info.prepend(title);
   info.append(source);
  }else{info.prepend(source);info.append(title);}
