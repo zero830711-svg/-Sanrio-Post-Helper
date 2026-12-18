@@ -789,10 +789,20 @@ function newsRender(){
   media.href=selectedItem.url;media.target='_blank';media.rel='noopener noreferrer';
   media.className='news-thumb nakajima-preview';
   media.setAttribute('aria-label',selectedItem.title+'の画像をナカジマで確認（投稿用には使用不可）');
-  const fallback=()=>{media.textContent='画像を確認';};
-  if(/^https:\/\/nakajima-btob\.com\/(?:uploads|images)\/[a-zA-Z0-9_/-]+\.(?:jpe?g|png|webp)$/i.test(selectedItem.listPreview||'')){
-   img.onerror=fallback;img.draggable=false;media.append(img);img.src=selectedItem.listPreview;
-  }else fallback();
+  const previews=[];
+  if(/^https:\/\/nakajima-btob\.com\/(?:uploads|images)\/[a-zA-Z0-9_/-]+\.(?:jpe?g|png|webp)$/i.test(selectedItem.listPreview||''))previews.push(selectedItem.listPreview);
+  if(/^\d{13}$/.test(selectedItem.jan||'')){
+   for(const other of newsState.items){
+    if(other.source===selectedItem.source||other.jan!==selectedItem.jan||other.advanceKind==='wholesale'||other.capsule||!/^https:\/\//.test(other.image||''))continue;
+    if(!previews.includes(other.image))previews.push(other.image);
+    if(previews.length>=3)break;
+   }
+  }
+  const nextPreview=()=>{
+   if(previews.length)img.src=previews.shift();
+   else media.textContent='画像を確認';
+  };
+  img.onerror=nextPreview;img.draggable=false;media.append(img);nextPreview();
  }else if(selectedItem.image){
   img.src=selectedItem.image;
   img.onerror=()=>{img.hidden=true;if(selectedItem.tipsOnly&&selectedItem.advanceKind!=='wholesale')newsObserveThumbnail(row,img,selectedItem);};
