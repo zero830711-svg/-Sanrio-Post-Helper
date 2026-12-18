@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T20:44:48+00:00",
+    "fetchedAt": "2026-12-18T05:42:17+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -81,24 +81,6 @@
                 "sku-03": 770,
                 "sku-04": 770
             }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TQ6402/",
-            "title": "【ハローキティコラボ】ジャカードニットVネックカーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/402/tq6402-01_1.jpg",
-            "price": "5,498円",
-            "preorder": true,
-            "stock": [],
-            "prices": []
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TQ6400/",
-            "title": "【ハローキティコラボ】柄アソートジャカードニット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/400/tq6400-01_1.jpg",
-            "price": "4,998円",
-            "preorder": true,
-            "stock": [],
-            "prices": []
         }
     ]
 }

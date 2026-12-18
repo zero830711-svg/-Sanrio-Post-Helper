@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T20:41:10+00:00",
+    "fetchedAt": "2026-12-18T05:38:36+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -32,7 +32,7 @@
             "price": "2,490円",
             "preorder": false,
             "stock": {
-                "variant-97726342": true,
+                "variant-97726342": false,
                 "variant-97726344": false,
                 "variant-97726345": true,
                 "variant-97726347": true,
@@ -128,6 +128,29 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RW0613/",
+            "title": "【サンリオキャラクターズ】ビーズキーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/rw0613-05_1.jpg",
+            "price": "2,490円",
+            "preorder": false,
+            "stock": {
+                "variant-98314993": false,
+                "variant-98314996": false,
+                "variant-98314997": false,
+                "variant-98315002": false,
+                "variant-98315003": false,
+                "variant-98315007": false
+            },
+            "prices": {
+                "sku-05": 2490,
+                "sku-06": 2490,
+                "sku-04": 2490,
+                "sku-03": 2490,
+                "sku-02": 2490,
+                "sku-01": 2490
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RW0620/",
             "title": "【サンリオキャラクターズ】ヘアバンス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/620/rw0620-07_1.jpg",
@@ -146,29 +169,6 @@
                 "sku-07": 2490,
                 "sku-06": 2490,
                 "sku-05": 2490,
-                "sku-04": 2490,
-                "sku-03": 2490,
-                "sku-02": 2490,
-                "sku-01": 2490
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0613/",
-            "title": "【サンリオキャラクターズ】ビーズキーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/rw0613-05_1.jpg",
-            "price": "2,490円",
-            "preorder": false,
-            "stock": {
-                "variant-98314993": false,
-                "variant-98314996": false,
-                "variant-98314997": false,
-                "variant-98315002": false,
-                "variant-98315003": false,
-                "variant-98315007": false
-            },
-            "prices": {
-                "sku-05": 2490,
-                "sku-06": 2490,
                 "sku-04": 2490,
                 "sku-03": 2490,
                 "sku-02": 2490,

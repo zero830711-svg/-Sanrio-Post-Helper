@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-17T20:52:52+00:00",
+    "fetchedAt": "2026-12-18T05:50:06+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PR6834/",
+            "title": "【数量限定】[KIDS][マイメロディ/クロミ]お顔ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/834/pr6834-01_1.jpg",
+            "price": "3,457円",
+            "preorder": false,
+            "stock": {
+                "variant-95990453": false,
+                "variant-95990455": false
+            },
+            "prices": {
+                "sku-01": 3457,
+                "sku-02": 3457
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SE8673/",
             "title": "[100-140]【サンリオ/数量限定】クロミ裾レースクロップドTシャツ",
@@ -51,6 +66,20 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/PW9318/",
+            "title": "[KIDS]【クロミ】3Pソックスセット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/pw9318-01_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-97217813": false,
+                "variant-97217814": false
+            },
+            "prices": {
+                "sku-01": 1320
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SE8732/",
             "title": "[110-150]【サンリオ/数量限定】クロミレースアップTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/732/se8732-01_1.jpg",
@@ -74,17 +103,16 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/PW9318/",
-            "title": "[KIDS]【クロミ】3Pソックスセット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/pw9318-01_1.jpg",
-            "price": "1,320円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SX1120/",
+            "title": "クロミ香り付き保湿リップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/120/sx1120-01_1.jpg",
+            "price": "550円",
             "preorder": false,
             "stock": {
-                "variant-97217813": false,
-                "variant-97217814": false
+                "variant-99820197": false
             },
             "prices": {
-                "sku-01": 1320
+                "sku-01": 550
             }
         },
         {
@@ -115,34 +143,6 @@
             },
             "prices": {
                 "sku-01": 1919
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX1120/",
-            "title": "クロミ香り付き保湿リップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/120/sx1120-01_1.jpg",
-            "price": "550円",
-            "preorder": false,
-            "stock": {
-                "variant-99820197": false
-            },
-            "prices": {
-                "sku-01": 550
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RQ4264/",
-            "title": "【数量限定】[シナモロール&クロミ]お顔ショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/264/rq4264-02_1.jpg",
-            "price": "3,951円",
-            "preorder": false,
-            "stock": {
-                "variant-98225098": false,
-                "variant-98225097": false
-            },
-            "prices": {
-                "sku-02": 3951,
-                "sku-01": 3951
             }
         },
         {
@@ -210,6 +210,21 @@
             "prices": {
                 "sku-05": 3293,
                 "sku-01": 3293
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RQ4264/",
+            "title": "【数量限定】[シナモロール&クロミ]お顔ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/264/rq4264-02_1.jpg",
+            "price": "3,951円",
+            "preorder": false,
+            "stock": {
+                "variant-98225098": false,
+                "variant-98225097": false
+            },
+            "prices": {
+                "sku-02": 3951,
+                "sku-01": 3951
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T20:42:50+00:00",
+    "fetchedAt": "2026-12-18T05:40:21+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -22,23 +22,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN5378/",
-            "title": "【HELLO KITTY】ファーミニポーチ/1121363",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/378/tn5378-01_1.jpg",
-            "price": "3,300円",
-            "preorder": false,
-            "stock": {
-                "variant-100120903": true,
-                "variant-100120904": true,
-                "variant-100120905": true
-            },
-            "prices": {
-                "sku-01": 3300,
-                "sku-02": 3300,
-                "sku-03": 3300
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN5377/",
             "title": "【HELLO KITTY】バッグインバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/377/tn5377-01_1.jpg",
@@ -56,20 +39,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN5379/",
-            "title": "【HELLO KITTY】ファーバッグ/1121366",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/379/tn5379-03_1.jpg",
-            "price": "5,500円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TN5378/",
+            "title": "【HELLO KITTY】ファーミニポーチ/1121363",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/378/tn5378-01_1.jpg",
+            "price": "3,300円",
             "preorder": false,
             "stock": {
-                "variant-100120944": true,
-                "variant-100120945": true,
-                "variant-100120946": true
+                "variant-100120903": true,
+                "variant-100120904": true,
+                "variant-100120905": true
             },
             "prices": {
-                "sku-03": 5500,
-                "sku-01": 5500,
-                "sku-02": 5500
+                "sku-01": 3300,
+                "sku-02": 3300,
+                "sku-03": 3300
             }
         },
         {
@@ -87,6 +70,23 @@
                 "sku-01": 3850,
                 "sku-02": 3850,
                 "sku-03": 3850
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN5379/",
+            "title": "【HELLO KITTY】ファーバッグ/1121366",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/379/tn5379-03_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-100120944": true,
+                "variant-100120945": true,
+                "variant-100120946": true
+            },
+            "prices": {
+                "sku-03": 5500,
+                "sku-01": 5500,
+                "sku-02": 5500
             }
         },
         {
@@ -126,6 +126,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TM4267/",
+            "title": "【HELLO KITTY】レオパードニットカーディガン/1115962",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/267/tm4267-02_1.jpg",
+            "price": "9,900円",
+            "preorder": false,
+            "stock": {
+                "variant-100120940": true,
+                "variant-100120941": true
+            },
+            "prices": {
+                "sku-02": 9900,
+                "sku-01": 9900
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SR7998/",
             "title": "【HELLO KITTY】クリアマルチケース/658150",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/998/sr7998-01_1.jpg",
@@ -140,21 +155,6 @@
                 "sku-01": 1980,
                 "sku-02": 1980,
                 "sku-03": 1980
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TM4267/",
-            "title": "【HELLO KITTY】レオパードニットカーディガン/1115962",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/267/tm4267-02_1.jpg",
-            "price": "9,900円",
-            "preorder": false,
-            "stock": {
-                "variant-100120940": true,
-                "variant-100120941": true
-            },
-            "prices": {
-                "sku-02": 9900,
-                "sku-01": 9900
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T20:41:38+00:00",
+    "fetchedAt": "2026-12-18T05:39:08+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -42,15 +42,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SU6955/",
             "title": "【ハローキティ】ミニシェルポーチチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/955/su6955-01_1.jpg",
-            "price": "2,783円",
+            "price": "2,192円",
             "preorder": false,
             "stock": {
                 "variant-99268064": true,
                 "variant-99268065": true
             },
             "prices": {
-                "sku-01": 2783,
-                "sku-02": 2783
+                "sku-01": 2192,
+                "sku-02": 2192
             }
         },
         {

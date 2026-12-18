@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T20:42:56+00:00",
+    "fetchedAt": "2026-12-18T05:40:26+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -225,29 +225,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QQ9910/",
-            "title": "Sanrio characters と一緒ボールチェーンマスコット付トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/910/qq9910-06_1.jpg",
-            "price": "2,700円",
-            "preorder": false,
-            "stock": {
-                "variant-96943898": false,
-                "variant-96943899": false,
-                "variant-96943900": false,
-                "variant-96943901": false,
-                "variant-96943902": true,
-                "variant-96943903": false
-            },
-            "prices": {
-                "sku-06": 2700,
-                "sku-01": 2700,
-                "sku-02": 2700,
-                "sku-03": 2700,
-                "sku-04": 2700,
-                "sku-05": 2700
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QQ9909/",
             "title": "Sanrio characters と一緒ボールチェーンマスコット 【Sanrio/サンリオ】",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/909/qq9909-03_1.jpg",
@@ -287,6 +264,29 @@
                 "sku-02": 3795,
                 "sku-03": 3795,
                 "sku-04": 3795
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QQ9910/",
+            "title": "Sanrio characters と一緒ボールチェーンマスコット付トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/910/qq9910-06_1.jpg",
+            "price": "2,700円",
+            "preorder": false,
+            "stock": {
+                "variant-96943898": false,
+                "variant-96943899": false,
+                "variant-96943900": false,
+                "variant-96943901": false,
+                "variant-96943902": true,
+                "variant-96943903": false
+            },
+            "prices": {
+                "sku-06": 2700,
+                "sku-01": 2700,
+                "sku-02": 2700,
+                "sku-03": 2700,
+                "sku-04": 2700,
+                "sku-05": 2700
             }
         },
         {

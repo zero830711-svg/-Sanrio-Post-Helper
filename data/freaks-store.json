@@ -1,7 +1,20 @@
 {
-    "fetchedAt": "2026-12-17T20:41:27+00:00",
+    "fetchedAt": "2026-12-18T05:38:54+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG9758/",
+            "title": "ファンキー フレンズ ハローキティ チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/758/tg9758-01_1.jpg",
+            "price": "3,993円",
+            "preorder": false,
+            "stock": {
+                "variant-99869873": false
+            },
+            "prices": {
+                "sku-01": 3993
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG9757/",
             "title": "SANRIO CHARACTERS/サンリオキャラクターズ FUNKY FRIENDS",

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T20:44:20+00:00",
+    "fetchedAt": "2026-12-18T05:41:50+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -525,7 +525,7 @@
                 "variant-99520329": true,
                 "variant-99520330": true,
                 "variant-99520331": true,
-                "variant-99520332": true,
+                "variant-99520332": false,
                 "variant-99520333": true,
                 "variant-99520334": true,
                 "variant-99520335": true

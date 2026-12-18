@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-17T20:42:28+00:00",
+    "fetchedAt": "2026-12-18T05:39:58+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,23 +37,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ7343/",
-            "title": "【SANRIO CHARACTERS × FRAY I.D】ツイードリップケース&ミラーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/343/tj7343-03_1.jpg",
-            "price": "7,920円",
-            "preorder": false,
-            "stock": {
-                "variant-99981694": true,
-                "variant-99981695": true,
-                "variant-99981696": true
-            },
-            "prices": {
-                "sku-03": 7920,
-                "sku-02": 7920,
-                "sku-01": 7920
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TJ7345/",
             "title": "【SANRIO CHARACTERS × FRAY I.D】チャーミーキティぬいぐるみチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/345/tj7345-03_1.jpg",
@@ -68,6 +51,23 @@
                 "sku-03": 7480,
                 "sku-02": 7480,
                 "sku-01": 7480
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ7343/",
+            "title": "【SANRIO CHARACTERS × FRAY I.D】ツイードリップケース&ミラーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/343/tj7343-03_1.jpg",
+            "price": "7,920円",
+            "preorder": false,
+            "stock": {
+                "variant-99981694": true,
+                "variant-99981695": true,
+                "variant-99981696": true
+            },
+            "prices": {
+                "sku-03": 7920,
+                "sku-02": 7920,
+                "sku-01": 7920
             }
         },
         {

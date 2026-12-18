@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-17T21:00:56+00:00",
+    "fetchedAt": "2026-12-18T05:57:58+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7686/",
+            "title": "【シナモロール】ぬいぐるみチャーム付きキルティングトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/686/sh7686-03_1.jpg",
+            "price": "17,930円",
+            "preorder": false,
+            "stock": {
+                "variant-98978565": true,
+                "variant-98978566": false
+            },
+            "prices": {
+                "sku-03": 17930,
+                "sku-02": 17930
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SH7684/",
             "title": "【シナモロール】サイドレーススウェットパンツ",
@@ -17,21 +32,6 @@
                 "sku-03": 15400,
                 "sku-02": 15400,
                 "sku-01": 15400
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SH7686/",
-            "title": "【シナモロール】ぬいぐるみチャーム付きキルティングトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/686/sh7686-03_1.jpg",
-            "price": "17,930円",
-            "preorder": false,
-            "stock": {
-                "variant-98978565": true,
-                "variant-98978566": false
-            },
-            "prices": {
-                "sku-03": 17930,
-                "sku-02": 17930
             }
         },
         {
