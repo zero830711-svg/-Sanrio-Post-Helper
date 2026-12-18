@@ -7,7 +7,7 @@ function news_advance_sources():array{
  return [
   'advance_nakajima'=>['name'=>'ナカジマ（卸）','type'=>'wholesale','feeds'=>['https://nakajima-btob.com/list.php?c_id=3','https://nakajima-btob.com/list.php?c_id=3&pageID=2']],
   'advance_goodsmart'=>['name'=>'GoodsMart（卸）','type'=>'wholesale','feeds'=>['https://wholesale.goodsmart.jp/shop?q='.$kw,'https://wholesale.goodsmart.jp/shop?page=2&q='.$kw]],
-  'advance_amiami'=>['name'=>'あみあみ（予約）','type'=>'reservation','feeds'=>['https://www.amiami.jp/top/search/list?s_keywords='.$kw.'&s_st_list_preorder_available=1&s_sortkey=regtimed&pagemax=60']],
+  'advance_amiami'=>['name'=>'あみあみ（予約）','type'=>'reservation','feeds'=>['https://slist.amiami.jp/top/search/list?s_keywords='.$kw.'&s_st_list_preorder_available=1&s_sortkey=regtimed&pagemax=60']],
   'advance_gourmandise'=>['name'=>'グルマンディーズ（予約）','type'=>'reservation','feeds'=>['https://www.gourmandise.jp/view/category/ct705']],
  ];
 }
@@ -80,7 +80,7 @@ function news_advance_rows(string $html,string $kind,int $now):array{
  if(!$links->length)throw new RuntimeException('先行商品一覧を確認できませんでした。');
  foreach($links as $a){
   $url=$a->getAttribute('href');
-  if(str_starts_with($url,'/'))$url='https://'.parse_url(news_advance_sources()[$kind]['feeds'][0],PHP_URL_HOST).$url;
+  if(str_starts_with($url,'/')&&!str_starts_with($url,'//'))$url='https://'.($kind==='advance_amiami'?'www.amiami.jp':parse_url(news_advance_sources()[$kind]['feeds'][0],PHP_URL_HOST)).$url;
   $url=news_url($url);if(!$url||news_advance_kind($url)!==$kind)continue;
   $title='';$schedule='';$img='';$jan='';
   if($kind==='advance_nakajima'){

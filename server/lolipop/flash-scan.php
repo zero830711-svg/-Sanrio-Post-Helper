@@ -85,13 +85,16 @@ try{
   $previous=flashLocalSnapshot($db);$bootstrap=$previous===null;
   if($bootstrap){try{$previous=flashGithubSnapshot();}catch(Throwable $ignored){$previous=[];}}
   $feeds=[];$healthy=[];
+  // Fetch the selected feeds concurrently, including shared dependencies only once.
+  $batch=function_exists('news_select_many_source_feeds')?news_list('',FLASH_SOURCES):null;
   foreach(FLASH_SOURCES as $source){
-   try{
-    $data=news_list($source);
-    $state=$data['sourceStatuses'][$source]['state']??'';
-    if(in_array($state,['ok','partial'],true)&&is_array($data['items']??null))$feeds[$source]=$data['items'];
-    if($state==='ok')$healthy[$source]=true;
-   }catch(Throwable $ignored){error_log('Flash source unavailable: '.$source);}
+   // Keep the earlier per-source scanner working during staggered deployment.
+   try{$data=$batch??news_list($source);}catch(Throwable $ignored){error_log('Flash source unavailable: '.$source);continue;}
+   $state=$data['sourceStatuses'][$source]['state']??'';
+   if(in_array($state,['ok','partial'],true)&&is_array($data['items']??null)){
+    $feeds[$source]=array_values(array_filter($data['items'],static fn($item)=>in_array($source,[$item['source']??'',$item['publisher']??'',$item['retailer']??''],true)));
+   }
+   if($state==='ok')$healthy[$source]=true;
   }
   $snapshot=flashScanUpdate($previous,$feeds,$healthy,(int)(microtime(true)*1000),$bootstrap);
   if(!$snapshot['active'])throw new RuntimeException('No active flash sources');

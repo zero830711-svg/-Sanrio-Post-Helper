@@ -10,7 +10,7 @@ advance_check(count($n)===1&&$n[0]['schedule']==='2027年5月 発売予定'&&$n[
 $good='<div class="home-card-content"><h3><a class="product-name-link" href="/shop-details/2d594c7a-4ba2-481e-baf8-b14c514d5921">ふんばるず マイメロディ</a></h3><div><p class="home-meta-line">メーカー</p><p class="home-meta-line">2027-05-30</p><time>2027-01-04</time></div></div>';
 $g=news_advance_rows($good,'advance_goodsmart',$now);
 advance_check(count($g)===1&&$g[0]['schedule']==='2027年5月 発売予定（卸掲載）','Wholesale listing date must not be confused with order deadline');
-$ami='<div class="product_box"><a href="https://www.amiami.jp/top/detail/detail?gcode=GOODS-04924410"><img data-src="https://img.amiami.jp/images/product/thumb300/264/GOODS-04924410.jpg"><div class="icon_preorder"></div><div class="product_name_inner">サンリオ 食玩<!-- 《2027-06-30》 --></div></a></div><div class="product_box"><a href="https://www.amiami.jp/top/detail/detail?gcode=GOODS-04924411"><div class="product_name_inner">サンリオ 販売済み商品</div></a></div>';
+$ami='<div class="product_box"><a href="/top/detail/detail?gcode=GOODS-04924410"><img data-src="https://img.amiami.jp/images/product/thumb300/264/GOODS-04924410.jpg"><div class="icon_preorder"></div><div class="product_name_inner">サンリオ 食玩<!-- 《2027-06-30》 --></div></a></div><div class="product_box"><a href="https://www.amiami.jp/top/detail/detail?gcode=GOODS-04924411"><div class="product_name_inner">サンリオ 販売済み商品</div></a></div>';
 $a=news_advance_rows($ami,'advance_amiami',$now);
 advance_check(count($a)===1&&$a[0]['date']===''&&$a[0]['image']!==''&&!str_contains($a[0]['schedule'],'06-30'),'Reserve only; do not use internal sort dates');
 $future=(new DateTimeImmutable('now',new DateTimeZone('Asia/Tokyo')))->modify('+2 months');
@@ -23,4 +23,8 @@ advance_check(count($r)===1&&$r[0]['schedule']==='2027年1月下旬 発売予定
 advance_check(count(news_merge_feeds([$n,$g,$a,$r],$now))===4,'All four source names accepted; future schedules retained');
 foreach(news_advance_sources() as $kind=>$def)advance_check(count(news_select_source_feeds(news_feeds(),$def['name']))===count($def['feeds']),'Individual source refresh');
 advance_check(news_url('https://www.amiami.jp/top/detail/detail?gcode[]=123')===''&&news_url('https://wholesale.goodsmart.jp/login')===''&&news_advance_image('https://img.amiami.jp/images/product/blank.gif')==='','Allowlist only');
+advance_check(parse_url(news_advance_sources()['advance_amiami']['feeds'][0],PHP_URL_HOST)==='slist.amiami.jp','Use public search destination directly');
+$batch=news_select_many_source_feeds(news_feeds(),['ナカジマ（卸）','あみあみ（予約）','リーメント','ガシャポン公式']);
+advance_check(count($batch)===count(array_unique(array_map('serialize',$batch))),'Batch dependencies not duplicated');
+advance_check(array_diff(array_unique(array_map('news_feed_source',$batch)),['ナカジマ（卸）','あみあみ（予約）','リーメント','ガシャポン公式','キタンクラブ'])===[],'Batch must not expand to unrelated sources');
 echo "Advance wholesale and reservation parser tests passed.\n";

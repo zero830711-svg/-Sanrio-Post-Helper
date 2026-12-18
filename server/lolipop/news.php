@@ -1177,16 +1177,27 @@ function news_select_source_feeds(array $feeds,string $source):array{
  if(in_array($source,['ナムコ限定プライズ','フリュー'],true))$required=['ナムコ限定プライズ','フリュー'];
  return array_values(array_filter($feeds,static fn($feed)=>in_array(news_feed_source($feed),$required,true)));
 }
-function news_list(string $onlySource=''):array{
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v50-'.hash('sha256',__DIR__).'.json';if($onlySource===''&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
- $crux=$onlySource===''?news_crux_snapshot(time()):null;
+// Internal batch selector for the CLI flash scanner. The HTTP API retains its
+// existing single-source and all-source behaviour.
+function news_select_many_source_feeds(array $feeds,array $sources):array{
+ $selected=[];
+ foreach($sources as $source){
+  foreach(news_select_source_feeds($feeds,$source) as $feed)$selected[serialize($feed)]=$feed;
+ }
+ return array_values($selected);
+}
+function news_list(string $onlySource='',array $selectedSources=[]):array{
+ $batch=$onlySource===''&&$selectedSources!==[];
+ $all=$onlySource===''&&!$batch;
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v51-'.hash('sha256',__DIR__).'.json';if($all&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $crux=$all?news_crux_snapshot(time()):null;
  $feeds=news_feeds($crux!==null);
- if($onlySource!==''){
-  $feeds=news_select_source_feeds($feeds,$onlySource);
+ if(!$all){
+  $feeds=$batch?news_select_many_source_feeds($feeds,$selectedSources):news_select_source_feeds($feeds,$onlySource);
   if(!$feeds)throw new InvalidArgumentException('指定の情報元を確認できませんでした。');
   $feeds=array_map(static fn($feed)=>$feed+['force'=>true],$feeds);
  }
- $bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies,$onlySource);$lists=[$retail['official_shop']??[],$retail['aeonfantasy']??[],$retail['namco']??[],$retail['pal']??[],$retail['qbb']??[],$retail['fleur']??[]];
+ $bodies=news_fetch_feeds($feeds);$retail=news_retail_rows($feeds,$bodies,$batch?'サンリオ公式':$onlySource);$lists=[$retail['official_shop']??[],$retail['aeonfantasy']??[],$retail['namco']??[],$retail['pal']??[],$retail['qbb']??[],$retail['fleur']??[]];
  $errors=[];$gashapon=[];$rement=[];$kitan=[];$attempts=[];
  foreach(news_brand_press_sources() as $kind=>$definition){
   if(empty($retail[$kind]))continue;
@@ -1250,12 +1261,13 @@ function news_list(string $onlySource=''):array{
   if(!isset($attempts[$store])||($attempts[$store]['ok']===0&&$official['ok']>0))$attempts[$store]=$official;
  }
  $rows=news_link_namco_products(news_merge_feeds($lists,time()));
- if($onlySource!==''){
-  $attempts=array_intersect_key($attempts,[$onlySource=>true]);
-  $rows=array_values(array_filter($rows,static fn($item)=>in_array($onlySource,[$item['source']??'',$item['publisher']??'',$item['retailer']??''],true)));
+ if(!$all){
+  $selected=$batch?$selectedSources:[$onlySource];
+  $attempts=array_intersect_key($attempts,array_fill_keys($selected,true));
+  $rows=array_values(array_filter($rows,static fn($item)=>array_intersect($selected,[$item['source']??'',$item['publisher']??'',$item['retailer']??''])!==[]));
  }
  $result=['items'=>$rows,'sourceStatuses'=>news_source_statuses($attempts,$rows),'warnings'=>array_values(array_unique($errors)),'fetchedAt'=>gmdate('c')];
- if($onlySource===''){file_put_contents($cache,json_encode($result),LOCK_EX);@chmod($cache,0600);}
+ if($all){file_put_contents($cache,json_encode($result),LOCK_EX);@chmod($cache,0600);}
  return $result;
 }
 
