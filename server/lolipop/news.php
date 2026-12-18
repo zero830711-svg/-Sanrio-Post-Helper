@@ -132,6 +132,7 @@ function news_fetch(string $u,int $limit=2000000):string {
  $c=curl_init($u);$body='';curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>true,CURLOPT_MAXREDIRS=>4,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>20,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_USERAGENT=>'SanrioPostHelper News/1.0',CURLOPT_WRITEFUNCTION=>static function($c,$chunk)use(&$body,$limit){if(strlen($body)+strlen($chunk)>$limit)return 0;$body.=$chunk;return strlen($chunk);}]);
  news_crux_request_options($c,$u);
  news_partner_request_options($c,$u);
+ news_advance_request_options($c,$u);
  $ok=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);if($ok===false||$status!==200)throw new RuntimeException('ニュースを取得できませんでした。時間をおいて再試行してください。');return $body;
 }
 function news_crux_request_options($curl,string $url):void{
@@ -1121,6 +1122,7 @@ function news_fetch_feeds(array $feeds):array{
   if($village)curl_setopt($c,CURLOPT_ENCODING,'');
   news_crux_request_options($c,$feed['url']);
   news_partner_request_options($c,$feed['url']);
+  news_advance_request_options($c,$feed['url']);
   if(isset($feed['post']))curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$feed['post']]);
   curl_multi_add_handle($multi,$c);$requests[$i]=[$c,$state,$cache];
  }
@@ -1189,7 +1191,7 @@ function news_select_many_source_feeds(array $feeds,array $sources):array{
 function news_list(string $onlySource='',array $selectedSources=[]):array{
  $batch=$onlySource===''&&$selectedSources!==[];
  $all=$onlySource===''&&!$batch;
- $cache=sys_get_temp_dir().'/sph-news-list-makers-v53-'.hash('sha256',__DIR__).'.json';if($all&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
+ $cache=sys_get_temp_dir().'/sph-news-list-makers-v54-'.hash('sha256',__DIR__).'.json';if($all&&is_file($cache)){$a=json_decode((string)file_get_contents($cache),true);if(is_array($a)&&filemtime($cache)>time()-(empty($a['warnings'])?900:60))return $a;}
  $crux=$all?news_crux_snapshot(time()):null;
  $feeds=news_feeds($crux!==null);
  if(!$all){

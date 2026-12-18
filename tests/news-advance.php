@@ -84,3 +84,8 @@ advance_check(news_advance_capsule_detail(str_replace('2027年4月','4月',$norD
 advance_check(news_url('https://noris-collection.com/products/%2E%2E%2Faccount')===''&&news_url('https://noris-collection.com/products/a%2Fb')===''&&news_url('https://store.shopping.yahoo.co.jp/fs4869/search.html')===''&&news_advance_kind('https://store.shopping.yahoo.co.jp/another/item.html')===''&&news_advance_image('https://item-shopping.c.yimg.jp/i/n/another_12345')==='','Capsule domains and paths restricted');
 advance_check(count(news_merge_feeds([[$cRow],$fsRows,$hyRows,[$norRow]],$now))===4,'All capsule sources recognized');
 echo "Capsule reservation specialist tests passed.\n";
+$fsPage2='<div><img src="https://item-shopping.c.yimg.jp/i/j/fs4869_3904ken4?resolution=2x"><div><a class="SearchResult_SearchResultItem__detailLink__G4Top" href="https://store.shopping.yahoo.co.jp/fs4869/3904ken4.html">'.$fsTitle.'</a><ul class="ItemLabels_SearchResultItemLabels__YNR18"><li><span>在庫なし</span></li><li><span>予約</span></li></ul></div></div>';
+$fsMore=news_advance_rows($fsPage2,'advance_fs',$now);
+advance_check(count($fsMore)===1&&str_contains($fsMore[0]['schedule'],'店舗在庫なし表示')&&$fsMore[0]['image']==='https://item-shopping.c.yimg.jp/i/j/fs4869_3904ken4','Yahoo second page: public reservation badge, sold out notice and image');
+advance_check(news_advance_rows(str_replace('<span>予約</span>','<span>通常販売</span>',$fsPage2),'advance_fs',$now)===[],'Yahoo fallback must not infer reservation from title alone');
+echo "Yahoo pagination fallback tests passed.\n";

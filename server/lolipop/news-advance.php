@@ -45,7 +45,7 @@ function news_advance_image(string $url):string{
  $p=parse_url($url);
  if(($p['scheme']??'')!=='https'||isset($p['user'])||isset($p['pass'])||isset($p['port'])||isset($p['query'])||isset($p['fragment']))return '';
  $host=$p['host']??'';$path=$p['path']??'';
- if($host==='item-shopping.c.yimg.jp'&&preg_match('~^/i/n/(?:fs4869|hkksg)_[A-Za-z0-9_-]{3,120}$~D',$path))return $url;
+ if($host==='item-shopping.c.yimg.jp'&&preg_match('~^/i/(?:n|j)/(?:fs4869|hkksg)_[A-Za-z0-9_-]{3,120}$~D',$path))return $url;
  if($host==='noris-collection.com'&&preg_match('~^/cdn/shop/files/[A-Za-z0-9_-]{6,200}\.(?:png|jpg|jpeg|webp)$~iD',$path)&&!preg_match('/logo|banner|reservation|notice|placeholder|no[-_]?image/i',$path))return $url;
  if($host==='img.amiami.jp'&&preg_match('~^/images/product/(?:main|thumb300)/[0-9]+/[A-Z0-9-]+\.(?:jpg|png)$~D',$path))return $url;
  if($host==='makeshop-multi-images.akamaized.net'&&preg_match('~^/(?:gourmandise|sunrise3842)/itemimages/[0-9]+(?:_[a-zA-Z0-9]+)?\.(?:jpg|jpeg|png|webp)$~D',$path))return $url;
@@ -300,7 +300,25 @@ function news_advance_capsule_row(string $kind,string $url,string $title,string 
 }
 function news_advance_capsule_yahoo_rows(string $html,string $kind,int $now):array{
  $x=news_doc($html);$data=news_advance_capsule_json($x,'ItemList');$rows=[];
- if(!isset($data['itemListElement'])||!is_array($data['itemListElement']))throw new RuntimeException('予約商品一覧を確認できませんでした。');
+ // Yahoo omits JSON-LD from later search pages. Read the public cards
+ // with the explicit reservation badge instead of treating them as an outage.
+ if(!isset($data['itemListElement'])||!is_array($data['itemListElement'])){
+  $links=$x->query('//a[contains(@class,"SearchResult_SearchResultItem__detailLink__")]');
+  if(!$links->length)throw new RuntimeException('予約商品一覧を確認できませんでした。');
+  foreach($links as $a){
+   $title=news_text($a);$url=news_url($a->getAttribute('href'));
+   if(!$url||news_advance_kind($url)!==$kind)continue;
+   $schedule=news_advance_capsule_retail_title($title,$now);if(!$schedule)continue;
+   $card=$a->parentNode;$labels='.//ul[contains(@class,"ItemLabels_SearchResultItemLabels__")]';
+   if(!$x->query($labels.'//span[normalize-space(.)="予約"]',$card)->length)continue;
+   $sold=$x->query($labels.'//span[normalize-space(.)="在庫なし"]',$card)->length>0;
+   $img=news_advance_text($x,'.//img/@src',$card->parentNode);$parts=parse_url($img);
+   $img=($parts['scheme']??'')==='https'&&($parts['host']??'')==='item-shopping.c.yimg.jp'&&!isset($parts['user'])&&!isset($parts['pass'])&&!isset($parts['port'])?'https://item-shopping.c.yimg.jp'.($parts['path']??''):'';
+   if($sold)$schedule.=' ／ 店舗在庫なし表示';
+   $rows[$url]=news_advance_capsule_row($kind,$url,$title,$schedule,$img);
+  }
+  return array_values($rows);
+ }
  foreach($data['itemListElement'] as $record){
   $p=$record['item']??[];if(!is_array($p)||($p['@type']??'')!=='Product')continue;
   $title=(string)($p['name']??'');$url=news_url((string)($p['url']??''));
@@ -391,4 +409,9 @@ function news_advance_capsule_rows(string $html,string $kind,int $now):array{
  [$rows,$pending]=news_advance_capsule_chappy_list($html,$now);
  try{$rows+=news_advance_capsule_hydrate($pending,$kind,$now);}catch(RuntimeException $e){if(!$rows)throw $e;}
  return array_values($rows);
+}
+
+function news_advance_request_options(CurlHandle $curl,string $url):void{
+ if(parse_url($url,PHP_URL_HOST)!=='noris-collection.com')return;
+ curl_setopt_array($curl,[CURLOPT_ENCODING=>'',CURLOPT_IPRESOLVE=>CURL_IPRESOLVE_V4,CURLOPT_HTTPHEADER=>['Accept: text/html,application/xhtml+xml;q=0.9,*/*;q=0.8','Accept-Language: ja']]);
 }
