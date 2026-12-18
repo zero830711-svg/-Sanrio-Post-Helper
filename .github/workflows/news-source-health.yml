@@ -1,0 +1,54 @@
+name: News source list and live source health
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/news-source-health.yml','scripts/verify-news-source-health.php','tests/news-source-list.spec.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node tests/news-source-list.test.cjs
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test news-source-list.spec.js --reporter=list --retries=0
+  source-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+      LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+      LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+      LOLIPOP_TREND_DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify read-only live source counts
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$LOLIPOP_FTP_HOST" || -z "$LOLIPOP_FTP_USER" || -z "$LOLIPOP_FTP_PASSWORD" || -z "$LOLIPOP_TREND_DIR" ]]; then
+            echo "::error::Live source verification is unavailable without the existing server credentials."
+            exit 1
+          fi
+          umask 077
+          verify_tmp=$(mktemp -d)
+          trap 'rm -rf "$verify_tmp"' EXIT
+          sudo apt-get update -qq
+          sudo apt-get install --yes -qq lftp
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          get config.php -o "$verify_tmp/config.php"
+          bye
+          LFTP
+          php scripts/verify-news-source-health.php "$verify_tmp/config.php"

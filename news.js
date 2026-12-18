@@ -285,6 +285,39 @@ function newsGroups(){
  newsGroupsCache={items:newsState.items,key,accounts:newsState.instagramAccounts,groups:result};return result;
 }
 function newsHasSource(item,source){return item.source===source||item.publisher===source||item.retailer===source;}
+function newsMatchesSource(item,source){
+ if(source==='all')return true;
+ if(source==='makers')return !!item.source&&!['サンリオ公式','PR TIMES','Instagram'].includes(item.source);
+ return newsHasSource(item,source);
+}
+function newsSourceCount(source){
+ return newsState.items.filter(item=>!item.instagram&&newsMatchesSource(item,source)).length;
+}
+function newsSourceButtonInfo(button,value,label,counts){
+ button.dataset.value=value;
+ const count=counts.get(value)||0,status=newsState.sourceStatuses[value];
+ const known=!!status||count>0;
+ const waiting=['partial','failed'].includes(status?.state);
+ button.textContent=label;
+ button.setAttribute('aria-label',label);
+ if(known){
+  const badge=document.createElement('span');badge.className='news-source-count';badge.setAttribute('aria-hidden','true');
+  badge.textContent=' '+count+(waiting?' !':'');button.append(badge);
+ }
+ button.dataset.waiting=String(waiting);
+ button.title=label+(known?'・取得済み '+count+'件':'・取得未確認')+(waiting?'・更新待ち':'');
+}
+function newsRefreshSourceButtons(){
+ const counts=new Map();
+ for(const item of newsState.items){
+  if(item.instagram)continue;
+  for(const name of new Set(['all',...(!['サンリオ公式','PR TIMES','Instagram'].includes(item.source)&&item.source?['makers']:[]),item.source,item.publisher,item.retailer].filter(Boolean)))counts.set(name,(counts.get(name)||0)+1);
+ }
+ const select=$('newsSourceFilter');
+ const labels=new Map(Array.from(select.options,option=>[option.value,option.textContent]));
+ for(const button of $('newsSourceButtons').querySelectorAll('button'))newsSourceButtonInfo(button,button.dataset.value,labels.get(button.dataset.value),counts);
+ return counts;
+}
 function newsGroupMark(item){return item.members.map(m=>newsState.marks[m.url]).find(Boolean);}
 function newsSourceLinks(url){
  const box=$('newsRelatedSources');box.replaceChildren();
@@ -398,30 +431,33 @@ function newsRenderSourceQuick(){
  const select=$('newsSourceFilter'),quick=$('newsSourceQuick'),pin=$('newsSourcePin');
  if(!quick||!pin)return;
  const pins=newsSourcePins(),source=select.value;
- const visible=new Set(['all',...pins,source]);
+ const visible=new Set(['all','makers',...pins,source]);
+ const counts=newsRefreshSourceButtons();
  quick.replaceChildren();
  for(const value of visible){
   const option=Array.from(select.options).find(option=>option.value===value);
   if(!option)continue;
   const button=document.createElement('button');button.type='button';button.className='news-filter-button';button.textContent=option.textContent;
   button.setAttribute('aria-pressed',String(value===source));
+  newsSourceButtonInfo(button,value,option.textContent,counts);
   button.onclick=()=>{if(value!==source){select.value=value;select.dispatchEvent(new Event('change'));}};
   quick.append(button);
  }
- pin.hidden=source==='all';
+ pin.hidden=source==='all'||source==='makers';
  pin.textContent=pins.includes(source)?'お気に入りから外す':'お気に入りに追加';
  pin.disabled=!pins.includes(source)&&pins.length>=4;
 }
 $('newsSourcePin')?.addEventListener('click',()=>{
  const pins=newsSourcePins(),source=$('newsSourceFilter').value;
- if(source==='all'||(!pins.includes(source)&&pins.length>=4))return;
+ if(source==='all'||source==='makers'||(!pins.includes(source)&&pins.length>=4))return;
  try{localStorage.setItem('sanrioNewsSourcePins',JSON.stringify(pins.includes(source)?pins.filter(pin=>pin!==source):[...pins,source]));newsRenderSourceQuick();}
  catch{newsShowMarkNotice('お気に入りを保存できませんでした。',true);}
 });
 $('newsSourceDetails')?.addEventListener('toggle',event=>{
  const details=event.currentTarget;
- details.querySelector('summary').textContent=details.open?'全情報元を閉じる':'全情報元を表示';
+ details.querySelector('summary').textContent='情報元一覧（'+($('newsSourceFilter').options.length-2)+'）'+(details.open?'を閉じる':'');
 });
+$('newsSourceDetails').querySelector('summary').textContent='情報元一覧（'+($('newsSourceFilter').options.length-2)+'）';
 newsRenderSourceQuick();
 newsInstallFilterButtons('newsFilter','newsFilterButtons');
 newsInstallFilterButtons('newsReleasePeriod','newsReleaseButtons');
@@ -430,7 +466,7 @@ $('newsSourceSearch').addEventListener('input',event=>{
  const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
  const query=normalize(event.currentTarget.value);
  const buttons=[...$('newsSourceButtons').querySelectorAll('button')];
- for(const button of buttons)button.hidden=!!query&&!normalize(button.textContent).includes(query);
+ for(const button of buttons)button.hidden=!!query&&!normalize(button.getAttribute('aria-label')||button.textContent).includes(query);
  $('newsSourceEmpty').hidden=buttons.some(button=>!button.hidden);
 });
 $('newsFilterToggle').addEventListener('click',event=>{
@@ -473,6 +509,11 @@ function newsRenderUpdateStatus(){
  const waiting=statusEntries.filter(([,status])=>['partial','failed'].includes(status.state));
  const selected=$('newsSourceFilter').value;
  const selectedStatus=statusEntries.find(([name])=>name===selected);
+ const selectedBar=$('newsSelectedSource'),selectedButton=$('newsSourceRefresh');
+ selectedBar.hidden=newsHomeView!=='news'||['all','makers'].includes(selected);
+ selectedButton.disabled=newsState.busy||Boolean(newsState.retrySource)||newsState.retryAll;
+ selectedButton.textContent=newsState.retrySource===selected?'取得中…':'この情報元を更新';
+ $('newsSelectedSourceStatus').textContent=selected+' ・ 取得済み '+newsSourceCount(selected)+'件'+(selectedStatus?(['partial','failed'].includes(selectedStatus[1].state)?' ・ 更新待ち':''):' ・ 取得状況未確認');
  const entries=waiting.length?waiting:(selectedStatus?[selectedStatus]:[]);
  const retryAll=$('newsRetryAll');
  retryAll.hidden=newsHomeView!=='news'||(!waiting.length&&!newsState.retryAll);
@@ -501,13 +542,14 @@ async function newsRefreshSource(source){
  const status=data.sourceStatuses?.[source];
  if(!status||!Array.isArray(data.items))throw new Error('取得状況を確認できませんでした。');
  const recent=newsState.added;newsTrackItems(data.items);
- const refreshed=new Set(data.items.map(item=>item.url));
- newsState.items=newsState.items.filter(item=>!(item.source===source&&status.state==='ok')&&!refreshed.has(item.url)).concat(data.items);
+ const refreshed=new Set(data.items.map(item=>item.url)),now=Date.now();
+ newsState.items=newsState.items.filter(item=>!refreshed.has(item.url)&&(item.source!==source||(status.state!=='ok'&&now-(item._newsFetchedAt??0)<=48*60*60*1000))).map(item=>item.source===source?{...item,_newsStale:true}:item).concat(data.items.map(item=>({...item,_newsFetchedAt:Date.parse(data.fetchedAt)||now})));
  newsState.sourceStatuses={...newsState.sourceStatuses,[source]:status};
  newsRecordSourceChecks(data,false);
  for(const key of recent)newsState.added.add(key);
  return status.state==='ok';
 }
+$('newsSourceRefresh').addEventListener('click',()=>newsRetrySource($('newsSourceFilter').value));
 async function newsRetrySource(source){
  if(newsState.busy||newsState.retrySource||newsState.retryAll)return;
  newsState.retrySource=source;newsRenderUpdateStatus();
@@ -663,7 +705,7 @@ function newsRender(){
  $('newsTodayOnly').setAttribute('aria-pressed',String($('newsReleasePeriod').value==='today'));
  $('newsDraftOnly').setAttribute('aria-pressed',String($('newsFilter').value==='draft'));
  reviewAll.disabled=!fresh.length;
- const filter=$('newsFilter').value;const sourceFilter=$('newsSourceFilter')?.value||'all';const rows=groups.filter(i=>(newsHomeView!=='news'||!newsState.unreadOnly||newsUnread(i))).filter(i=>(sourceFilter==='all'||i.members.some(m=>newsHasSource(m,sourceFilter)))).filter(i=>filter==='draft'?newsGroupDraft(i)&&!newsGroupMark(i):filter==='all'||(filter==='hidden'?!!newsGroupMark(i):!newsGroupMark(i)));
+ const filter=$('newsFilter').value;const sourceFilter=$('newsSourceFilter')?.value||'all';const rows=groups.filter(i=>(newsHomeView!=='news'||!newsState.unreadOnly||newsUnread(i))).filter(i=>(i.members.some(m=>newsMatchesSource(m,sourceFilter)))).filter(i=>filter==='draft'?newsGroupDraft(i)&&!newsGroupMark(i):filter==='all'||(filter==='hidden'?!!newsGroupMark(i):!newsGroupMark(i)));
  const period=$('newsReleasePeriod').value;
  const releaseWindow=period!=='all'&&newsHomeView!=='instagram'?newsReleaseWindow(period):null;
  const today=newsReleaseWindow('today')[0];
@@ -672,7 +714,7 @@ function newsRender(){
  const nearestByItem=new Map();
  for(const item of rows){
   if(newsHomeView==='instagram')break;
-  const dates=item.members.filter(member=>sourceFilter==='all'||newsHasSource(member,sourceFilter)).flatMap(member=>newsReleaseDates(member,today));
+  const dates=item.members.filter(member=>newsMatchesSource(member,sourceFilter)).flatMap(member=>newsReleaseDates(member,today));
   const matching=releaseWindow?dates.filter(date=>date.start<releaseWindow[1]&&date.end>=releaseWindow[0]):dates;
   datesByItem.set(item,matching);
   const upcoming=matching.filter(date=>date.end>=today).map(date=>Math.max(today,date.start));
@@ -691,8 +733,9 @@ function newsRender(){
  $('newsList').replaceChildren();
  for(const item of visibleRows.slice(0,newsState.limit)){
  const row=document.createElement('article');row.className='news-row';row.dataset.url=item.url;
+ const selectedItem=sourceFilter==='all'?item:(item.members.find(member=>sourceFilter==='makers'?newsMatchesSource(member,sourceFilter):member.source===sourceFilter)||item.members.find(member=>newsMatchesSource(member,sourceFilter))||item);
  const info=document.createElement('div');info.className='news-row-info';
- const title=document.createElement('strong');title.textContent=item.title;title.title=item.title;
+ const title=document.createElement('strong');title.textContent=selectedItem.title;title.title=selectedItem.title;
  const source=document.createElement('span');source.className='backup-note news-row-source';
  const mark=newsGroupMark(item);
  const draftItem=!mark&&item.members.find(member=>newsState.drafts.has(member.url));
@@ -706,8 +749,8 @@ function newsRender(){
   info.append(note);
  }
  if(compact){
-  const headline=[...new Set(item.members.map(member=>member.source))].join('・');
-  source.textContent=[draftItem?'下書きあり':'',newsUnread(item)?'NEW':'',headline,item.gashapon?(item.resale?'再販':'ガシャポン情報'):item.prize?'プライズ情報':'',item.date?'発表 '+newsDateLabel(item.date):'',mark?(mark.kind==='done'?'投稿済み':'見送り'):''].filter(Boolean).join(' ・ ');
+  const headline=[...new Set([selectedItem.source,...item.members.map(member=>member.source)])].join('・');
+  source.textContent=[draftItem?'下書きあり':'',newsUnread(item)?'NEW':'',headline,selectedItem.gashapon?(selectedItem.resale?'再販':'ガシャポン情報'):selectedItem.prize?'プライズ情報':'',selectedItem.date?'発表 '+newsDateLabel(selectedItem.date):'',selectedItem._newsStale?'前回取得':'',mark?(mark.kind==='done'?'投稿済み':'見送り'):''].filter(Boolean).join(' ・ ');
   info.prepend(title);
   info.append(source);
  }else{info.prepend(source);info.append(title);}
@@ -715,17 +758,16 @@ function newsRender(){
  if(mark?.kind==='done'){const stamp=document.createElement('span');stamp.className='backup-note';stamp.textContent='投稿記録：'+new Date(mark.at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'});info.append(stamp);if(newsValidPostedUrl(mark.xUrl)){const posted=document.createElement('a');posted.href=mark.xUrl;posted.textContent='投稿したXを確認';posted.target='_blank';posted.rel='noopener noreferrer';info.append(posted);}}
  const previous=instagramPreviouslyIntroduced(item);if(previous){const hint=document.createElement('details');const summary=document.createElement('summary');summary.textContent='紹介済み候補'+(/再販|再入荷|新色/.test(item.title)?'（更新情報か確認）':'');const description=document.createElement('p');description.className='backup-note';description.textContent='類似商品の過去投稿があります。新色・再販・販売地域の違いは手動で確認してください。';hint.append(summary,description);if(previous.xUrl&&/^https:\/\/(?:x.com|twitter.com)\//.test(previous.xUrl)){const link=document.createElement('a');link.href=previous.xUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='過去の投稿を確認';hint.append(link);}info.append(hint);}
  const img=document.createElement('img');img.className='news-thumb';img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
- if(item.image){
-  img.src=item.image;
-  img.onerror=()=>{img.hidden=true;if(item.tipsOnly)newsObserveThumbnail(row,img,item);};
+ if(selectedItem.image){
+  img.src=selectedItem.image;
+  img.onerror=()=>{img.hidden=true;if(selectedItem.tipsOnly)newsObserveThumbnail(row,img,selectedItem);};
  }else{
   img.hidden=true;
-  if(item.tipsOnly)newsObserveThumbnail(row,img,item);
+  if(selectedItem.tipsOnly)newsObserveThumbnail(row,img,selectedItem);
  }
- const btn=document.createElement('button');btn.type='button';btn.className='small-btn';btn.textContent=compact&&draftItem?'続きを編集':'投稿準備';btn.addEventListener('click',()=>newsPrepare(compact&&draftItem?draftItem.url:item.url,item.url));
+ const btn=document.createElement('button');btn.type='button';btn.className='small-btn';btn.textContent=compact&&draftItem?'続きを編集':'投稿準備';btn.addEventListener('click',()=>newsPrepare(compact&&draftItem?draftItem.url:selectedItem.url,item.url));
  const actions=document.createElement('div');actions.className='news-row-actions';actions.append(btn);
  if(newsBatch.active&&newsHomeView==='news'&&!mark){
-  const selectedItem=item.members.find(member=>member.source===sourceFilter)||item;
   const pick=document.createElement('button');pick.type='button';pick.className='small-btn news-batch-pick';
   pick.setAttribute('aria-label',selectedItem.title+'をまとめに選ぶ');
   const sync=()=>{const checked=newsBatch.selected.has(item.url);pick.setAttribute('aria-pressed',String(checked));pick.textContent=checked?'選択済み':'選ぶ';};
@@ -841,6 +883,19 @@ function newsSaveListCache(key,data){
  const sourceStatuses=Object.fromEntries(Object.entries(data.sourceStatuses||{}).filter(([source])=>source!=='Instagram'));
  try{localStorage.setItem(key,JSON.stringify({version:1,savedAt:Date.now(),items,sourceStatuses}));}catch{}
 }
+function newsMergePartialList(previous,data,now=Date.now()){
+ const fetchedAt=Date.parse(data.fetchedAt)||now;
+ const fresh=data.items.map(item=>({...item,_newsFetchedAt:fetchedAt}));
+ const urls=new Set(fresh.map(item=>item.url));
+ const statuses=data.sourceStatuses||{};
+ for(const item of previous){
+  if(item.instagram||urls.has(item.url)||(!['partial','failed'].includes(statuses[item.source]?.state)&&!(item._newsFetchedAt>fetchedAt)))continue;
+  if(!Number.isFinite(item._newsFetchedAt)||now-item._newsFetchedAt>48*60*60*1000)continue;
+  fresh.push({...item,_newsStale:true});
+  urls.add(item.url);
+ }
+ return fresh;
+}
 async function newsLoad(){
  if(newsState.busy||newsState.retrySource||newsState.retryAll)return;
  newsState.busy=true;newsState.listError='';$('newsBatchRetryProgress').textContent='';
@@ -852,7 +907,7 @@ async function newsLoad(){
    if(newsState.items.length||!cloudSettings().key)return;
    const cache=newsReadListCache(cacheKey);
    if(!cache)return;
-   newsState.items=cache.items;
+   newsState.items=cache.items.map(item=>({...item,_newsFetchedAt:item._newsFetchedAt??cache.savedAt}));
    newsState.sourceStatuses=cache.sourceStatuses||{};
    newsState.cachedList=true;
    newsRender();
@@ -862,16 +917,16 @@ async function newsLoad(){
   const {data}=result;
   const firstCheck=!newsState.seen;
   newsTrackItems(data.items);newsRecordSourceChecks(data,firstCheck);
-  newsState.items=data.items;newsState.cachedList=false;
+  newsState.items=newsMergePartialList(newsState.items,data);newsState.cachedList=false;
   newsState.instagramAccounts=data.instagramAccounts||[];newsState.accountsLoaded=true;instagramUpdateDropdown();
   newsState.warnings=data.warnings||[];newsState.sourceStatuses=data.sourceStatuses||{};
   newsState.instagramStatuses=data.instagramStatuses||[];newsState.instagramCollection=data.instagramCollection||{};
   newsState.busy=false;
   newsRender();
-  newsSaveListCache(cacheKey,data);
+  newsSaveListCache(cacheKey,newsState);
   domesticCandidates.ingest(data.items);
   if(data.items.some(item=>item.instagram)){
-   const items=data.items;
+   const items=newsState.items;
    dbGetAll().then(history=>{
     if(newsState.items!==items)return;
     newsState.history=history;

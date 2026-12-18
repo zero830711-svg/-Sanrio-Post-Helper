@@ -686,3 +686,14 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 #lovelyPhotoBundle .lovely-confirmation{margin:6px 0 8px;overflow-wrap:anywhere}
 #lovelyEditor #lovelyPhotoBundle #lovelyPhotoBundleShare{min-height:44px}
 #lovelyPhotoBundleStatus:empty{display:none}
+
+/* Information sources are directly accessible without opening the other filters. */
+#newsPanel #newsSourceControls { margin: 6px 0; color: var(--text); }
+#newsSourceQuick .news-filter-button { min-height: 30px; padding: 3px 6px; font-size: 11px; }
+#newsSourceDetails > summary { font-weight: 700; min-height: 26px; }
+#newsSourceButtons .news-filter-button { flex: 0 1 auto; min-height: 28px; padding: 3px 6px; font-size: 11px; }
+.news-source-count { font-size: .9em; font-weight: 400; color: var(--muted); }
+.news-filter-button[data-waiting="true"] .news-source-count { color: #a53d59; font-weight: 700; }
+#newsSelectedSource:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--muted); margin-top: 4px; }
+#newsSourceRefresh { min-height: 30px; font-size: 11px; }
+#newsSourceDetails .news-source-legend { margin: 0 0 3px; font-size: 10px; }
