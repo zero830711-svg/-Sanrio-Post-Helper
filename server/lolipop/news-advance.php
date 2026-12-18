@@ -29,7 +29,7 @@ function news_advance_url(string $host,string $path,array $query):string{
  if($host==='ja.otakumode.com'&&preg_match('~^/products/[a-z0-9][a-z0-9-]{2,240}$~D',$path))return 'https://'.$host.$path;
  if($host==='chappy-net.com'&&preg_match('~^/shop/products/[A-Za-z0-9_-]{3,80}$~D',$path))return 'https://'.$host.$path;
  if($host==='store.shopping.yahoo.co.jp'&&preg_match('~^/(?:fs4869|hkksg)/(?!search\.html$)[A-Za-z0-9_-]{3,100}\.html$~D',$path))return 'https://'.$host.$path;
- if($host==='noris-collection.com'&&preg_match('~^/products/((?:[a-zA-Z0-9_-]|%[0-9a-fA-F]{2}|[^\x00-\x7f]){3,800})/?$~uD',$path,$m)){
+ if($host==='noris-collection.com'&&strlen($path)<=2400&&preg_match('~^/products/((?:[a-zA-Z0-9_-]|%[0-9a-fA-F]{2}|[^\x00-\x7f])+)/?$~uD',$path,$m)){
   $slug=rawurldecode($m[1]);if(preg_match('~^[\p{L}\p{N}_-]+$~uD',$slug))return 'https://'.$host.'/products/'.rawurlencode($slug);
  }
  return '';
