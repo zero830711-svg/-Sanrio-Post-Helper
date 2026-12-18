@@ -697,3 +697,6 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 #newsSelectedSource:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--muted); margin-top: 4px; }
 #newsSourceRefresh { min-height: 30px; font-size: 11px; }
 #newsSourceDetails .news-source-legend { margin: 0 0 3px; font-size: 10px; }
+
+#newsPanel .nakajima-preview{display:grid;place-items:center;background:#fff3f7;color:#934866;text-align:center;font-size:12px;line-height:1.4;overflow:hidden;line-break:strict}
+#newsPanel .nakajima-preview img{-webkit-touch-callout:none;pointer-events:none}

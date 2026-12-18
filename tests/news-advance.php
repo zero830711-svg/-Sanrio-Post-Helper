@@ -7,6 +7,8 @@ $now=strtotime('2026-12-18T20:00:00+09:00');
 $nak='<li class="__item"><a href="https://nakajima-btob.com/product.php?id=123"><h2 class="__title">サンリオ マスコット 2027年5月発売</h2><img src="https://nakajima-btob.com/uploads/images/4548643238382.jpg"><div>卸価格はログイン後</div></a></li><li class="__item"><a href="https://nakajima-btob.com/product.php?id=124"><h2>サンリオ 2026年9月発売</h2></a></li>';
 $n=news_advance_rows($nak,'advance_nakajima',$now);
 advance_check(count($n)===1&&$n[0]['schedule']==='2027年5月 発売予定'&&$n[0]['date']===''&&$n[0]['image']===''&&$n[0]['jan']==='4548643238382','Wholesale release date, JAN and exclusion of private prices/photos');
+advance_check($n[0]['listPreview']==='https://nakajima-btob.com/uploads/images/4548643238382.jpg','Public thumbnail only on list');
+advance_check(news_advance_rows(str_replace('https://nakajima-btob.com/uploads','https://example.com/uploads',$nak),'advance_nakajima',$now)[0]['listPreview']==='','Reject other preview hosts');
 $good='<div class="home-card-content"><h3><a class="product-name-link" href="/shop-details/2d594c7a-4ba2-481e-baf8-b14c514d5921">ふんばるず マイメロディ</a></h3><div><p class="home-meta-line">メーカー</p><p class="home-meta-line">2027-05-30</p><time>2027-01-04</time></div></div>';
 $g=news_advance_rows($good,'advance_goodsmart',$now);
 advance_check(count($g)===1&&$g[0]['schedule']==='2027年5月 発売予定（卸掲載）','Wholesale listing date must not be confused with order deadline');

@@ -16,6 +16,14 @@ try{
   try{
    $data=$request(['action'=>'list-source','source'=>$name]);$rows=array_values(array_filter($data['items']??[],static fn($r)=>!empty($r['advance'])&&$r['source']===$name&&$r['date']===''));
    printf("%s: %s; %d rows\n",$name,$data['sourceStatuses'][$name]['state']??'unknown',count($rows));
+   if($name==='ナカジマ（卸）'&&$rows){
+    $urls=array_filter(array_column($rows,'listPreview'));
+    printf("Nakajima previews: %d/%d, JANs: %d\n",count($urls),count($rows),count(array_filter(array_column($rows,'jan'))));
+    if($urls&&preg_match('~^https://nakajima-btob\.com/[a-zA-Z0-9_./-]+$~D',reset($urls))){
+     $probe=curl_init(reset($urls));curl_setopt_array($probe,[CURLOPT_TIMEOUT=>10,CURLOPT_WRITEFUNCTION=>static fn($c,$s)=>strlen($s)]);
+     curl_exec($probe);printf("Preview HTTP %d, image: %s\n",curl_getinfo($probe,CURLINFO_RESPONSE_CODE),str_starts_with((string)curl_getinfo($probe,CURLINFO_CONTENT_TYPE),'image/')?'yes':'no');
+    }
+   }
    if($rows){$total+=count($rows);$healthy++;$item=$request(['action'=>'detail','url'=>$rows[0]['url']])['item']??[];printf("  detail verified: %s; %s\n",!empty($item['advance'])?'yes':'no',$item['schedule']??'');}
   }catch(Throwable $ignored){echo "$name: unavailable\n";}
  }

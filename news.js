@@ -616,7 +616,7 @@ function newsReleaseDates(item, today, strict=false){
  const typedSchedule=item.retailerSchedule||item.schedule;
  const timingKind=item.retailerSchedule?'deployment':item.timingKind;
  const isRange=timingKind==='event'||timingKind==='order';
- const lines=timingKind?[typedSchedule]:[item.schedule,...(item.facts||[]).filter(f=>f.kind==='schedule').map(f=>f.text),item.title];
+ const lines=(timingKind||(item.advance&&typedSchedule))?[typedSchedule]:[item.schedule,...(item.facts||[]).filter(f=>f.kind==='schedule').map(f=>f.text),item.title];
  const currentYear=new Date(today).getUTCFullYear();
  const publishedYear=String(item.date||'').match(/^(\d{4})[-/.]/)?.[1];
  const publishedMonth=Number(String(item.date||'').match(/^\d{4}[-/.](\d{1,2})/)?.[1]);
@@ -782,7 +782,18 @@ function newsRender(){
  if(mark?.kind==='done'){const stamp=document.createElement('span');stamp.className='backup-note';stamp.textContent='投稿記録：'+new Date(mark.at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'});info.append(stamp);if(newsValidPostedUrl(mark.xUrl)){const posted=document.createElement('a');posted.href=mark.xUrl;posted.textContent='投稿したXを確認';posted.target='_blank';posted.rel='noopener noreferrer';info.append(posted);}}
  const previous=instagramPreviouslyIntroduced(item);if(previous){const hint=document.createElement('details');const summary=document.createElement('summary');summary.textContent='紹介済み候補'+(/再販|再入荷|新色/.test(item.title)?'（更新情報か確認）':'');const description=document.createElement('p');description.className='backup-note';description.textContent='類似商品の過去投稿があります。新色・再販・販売地域の違いは手動で確認してください。';hint.append(summary,description);if(previous.xUrl&&/^https:\/\/(?:x.com|twitter.com)\//.test(previous.xUrl)){const link=document.createElement('a');link.href=previous.xUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='過去の投稿を確認';hint.append(link);}info.append(hint);}
  const img=document.createElement('img');img.className='news-thumb';img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
- if(selectedItem.image){
+ const nakajima=selectedItem.source==='ナカジマ（卸）'&&/^https:\/\/nakajima-btob\.com\/product\.php\?id=\d+$/.test(selectedItem.url);
+ let media=img;
+ if(nakajima){
+  media=document.createElement('a');
+  media.href=selectedItem.url;media.target='_blank';media.rel='noopener noreferrer';
+  media.className='news-thumb nakajima-preview';
+  media.setAttribute('aria-label',selectedItem.title+'の画像をナカジマで確認（投稿用には使用不可）');
+  const fallback=()=>{media.textContent='画像を確認';};
+  if(/^https:\/\/nakajima-btob\.com\/(?:uploads|images)\/[a-zA-Z0-9_/-]+\.(?:jpe?g|png|webp)$/i.test(selectedItem.listPreview||'')){
+   img.onerror=fallback;img.draggable=false;media.append(img);img.src=selectedItem.listPreview;
+  }else fallback();
+ }else if(selectedItem.image){
   img.src=selectedItem.image;
   img.onerror=()=>{img.hidden=true;if(selectedItem.tipsOnly&&selectedItem.advanceKind!=='wholesale')newsObserveThumbnail(row,img,selectedItem);};
  }else{
@@ -818,7 +829,7 @@ function newsRender(){
    menu.append(summary,skip);actions.append(menu);
   }else actions.append(skip);
  }
- row.append(img,info,actions);
+ row.append(media,info,actions);
  if(mark){const restore=document.createElement('button');restore.type='button';restore.className='small-btn news-restore';restore.textContent='戻す';restore.addEventListener('click',()=>newsMark(item.url,null));actions.append(restore);}
  $('newsList').append(row);
  }
@@ -1424,8 +1435,18 @@ $('newsBack').addEventListener('click',newsReturn);
 $('newsBackBottom').addEventListener('click',newsReturn);
 
 $('newsMore').addEventListener('click',()=>{const y=window.scrollY;newsState.limit+=5;newsRender();window.scrollTo({top:y,behavior:'instant'});});
-$('newsSourceFilter').addEventListener('change',()=>{newsState.limit=$('newsSourceFilter').value==='advance'?20:5;newsRender();});
-$('newsReleaseSort').addEventListener('change',()=>{newsState.limit=5;newsRender();});
+let newsStandardOrder=$('newsReleaseSort').value;
+$('newsSourceFilter').addEventListener('change',()=>{
+ const advance=$('newsSourceFilter').value==='advance';
+ $('newsReleaseSort').value=advance?'release':newsStandardOrder;
+ newsSyncFilterButtons('newsReleaseSort','newsReleaseSortButtons');
+ newsState.limit=advance?20:5;newsRender();
+});
+$('newsReleaseSort').addEventListener('change',()=>{
+ const advance=$('newsSourceFilter').value==='advance';
+ if(!advance)newsStandardOrder=$('newsReleaseSort').value;
+ newsState.limit=advance?20:5;newsRender();
+});
 $('newsReleasePeriod').addEventListener('change',()=>{newsState.limit=5;newsRender();});
 $('newsUnreadOnly').addEventListener('click',()=>{
  newsState.unreadOnly=!newsState.unreadOnly;newsState.limit=5;newsSaveSeen();newsRender();

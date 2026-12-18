@@ -102,6 +102,17 @@ function news_advance_row(string $kind,string $url,string $title,string $schedul
  $facts=$schedule?[['kind'=>'schedule','text'=>$schedule]]:[];
  return ['url'=>$url,'title'=>mb_substr($title,0,180),'source'=>$def['name'],'date'=>'','schedule'=>$schedule,'advance'=>true,'advanceKind'=>$def['type'],'tipsOnly'=>true,'image'=>$wholesale?'':news_advance_image($image),'jan'=>preg_match('/^\d{13}$/D',$jan)?$jan:'','facts'=>$facts];
 }
+// Only expose a display URL on the list. Never include wholesale previews in post media.
+function news_nakajima_preview(DOMXPath $x,DOMNode $link):string{
+ foreach($x->query('.//img',$link) as $img){
+  foreach(['data-src','data-original','src'] as $attr){
+   $src=trim($img->getAttribute($attr));
+   if(!preg_match('~^(?:(?:https:)?//nakajima-btob\.com/|/?|\./)((?:uploads/|images/)(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp))(?:\?[a-zA-Z0-9=&_-]+)?$~iD',$src,$m))continue;
+   if(!preg_match('/no[_-]?image|placeholder|loading|logo/i',$m[1]))return 'https://nakajima-btob.com/'.$m[1];
+  }
+ }
+ return '';
+}
 function news_advance_rows(string $html,string $kind,int $now):array{
  if(in_array($kind,news_advance_capsule_kinds(),true))return news_advance_capsule_rows($html,$kind,$now);
  if($kind==='advance_otakumode')return news_advance_otaku_rows($html,$now);
@@ -148,6 +159,7 @@ function news_advance_rows(string $html,string $kind,int $now):array{
   }
   if(!$schedule||!news_catalog_character($title))continue;
   $rows[$url]=news_advance_row($kind,$url,$title,$schedule,$img,$jan);
+  if($kind==='advance_nakajima')$rows[$url]['listPreview']=news_nakajima_preview($x,$a);
  }
  return array_values($rows);
 }
