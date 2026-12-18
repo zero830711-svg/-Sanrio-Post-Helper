@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T15:14:09+00:00",
+    "fetchedAt": "2026-12-18T20:44:39+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -130,21 +130,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB7341/",
-            "title": "◆【HELLO KITTY&TINY CHUM】ジャガードニットプルオーバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/341/tb7341-01_1.jpg",
-            "price": "4,891円",
-            "preorder": false,
-            "stock": {
-                "variant-99604133": true,
-                "variant-99604135": true
-            },
-            "prices": {
-                "sku-01": 4891,
-                "sku-02": 4891
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SZ8060/",
             "title": "◆【HELLO KITTY&TINY CHUM】ボアマルチケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/060/sz8060-02_1.jpg",
@@ -162,6 +147,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB7341/",
+            "title": "◆【HELLO KITTY&TINY CHUM】ジャガードニットプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/341/tb7341-01_1.jpg",
+            "price": "4,891円",
+            "preorder": false,
+            "stock": {
+                "variant-99604133": true,
+                "variant-99604135": true
+            },
+            "prices": {
+                "sku-01": 4891,
+                "sku-02": 4891
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RD8464/",
             "title": "◆【ハローキティ】ワンポイント刺しゅう入り裏毛プルオーバー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/464/rd8464-01_1.jpg",
@@ -176,25 +176,6 @@
                 "sku-01": 2987,
                 "sku-02": 2987,
                 "sku-03": 2987
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RD8465/",
-            "title": "◆【ハローキティ】立体フェイスプリントシェルポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/rd8465-01_1.jpg",
-            "price": "2,086円",
-            "preorder": false,
-            "stock": {
-                "variant-97475559": false,
-                "variant-97475560": false,
-                "variant-97475561": false,
-                "variant-97475562": false
-            },
-            "prices": {
-                "sku-01": 2086,
-                "sku-02": 2086,
-                "sku-03": 2086,
-                "sku-04": 2086
             }
         },
         {
@@ -285,6 +266,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RD8465/",
+            "title": "◆【ハローキティ】立体フェイスプリントシェルポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/rd8465-01_1.jpg",
+            "price": "2,086円",
+            "preorder": false,
+            "stock": {
+                "variant-97475559": false,
+                "variant-97475560": false,
+                "variant-97475561": false,
+                "variant-97475562": false
+            },
+            "prices": {
+                "sku-01": 2086,
+                "sku-02": 2086,
+                "sku-03": 2086,
+                "sku-04": 2086
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SZ8059/",
             "title": "◆【HELLO KITTY】ふわふわティペット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/059/sz8059-01_1.jpg",
@@ -295,27 +295,6 @@
             },
             "prices": {
                 "sku-01": 2910
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RH5790/",
-            "title": "◆【ハローキティ】フェイス型2WAYキラふわミニショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/790/rh5790-01_1.jpg",
-            "price": "2,987円",
-            "preorder": false,
-            "stock": {
-                "variant-97672972": false,
-                "variant-97672973": true,
-                "variant-97672974": false,
-                "variant-97672975": false,
-                "variant-97672976": false
-            },
-            "prices": {
-                "sku-01": 2987,
-                "sku-02": 2987,
-                "sku-03": 2987,
-                "sku-04": 2987,
-                "sku-05": 2987
             }
         },
         {
@@ -354,6 +333,27 @@
                 "sku-03": 2687,
                 "sku-04": 2687,
                 "sku-05": 2687
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RH5790/",
+            "title": "◆【ハローキティ】フェイス型2WAYキラふわミニショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/790/rh5790-01_1.jpg",
+            "price": "2,987円",
+            "preorder": false,
+            "stock": {
+                "variant-97672972": false,
+                "variant-97672973": true,
+                "variant-97672974": false,
+                "variant-97672975": false,
+                "variant-97672976": false
+            },
+            "prices": {
+                "sku-01": 2987,
+                "sku-02": 2987,
+                "sku-03": 2987,
+                "sku-04": 2987,
+                "sku-05": 2987
             }
         },
         {
@@ -484,6 +484,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RZ6318/",
+            "title": "◆【ハローキティ】ポケッタブルアドベンチャーハット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/rz6318-01_1.jpg",
+            "price": "2,687円",
+            "preorder": false,
+            "stock": {
+                "variant-98418297": false,
+                "variant-98418298": false
+            },
+            "prices": {
+                "sku-01": 2687,
+                "sku-02": 2687
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/QM9477/",
             "title": "【ハローキティ】ふわふわティペット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/477/qm9477-01_1.jpg",
@@ -502,21 +517,6 @@
                 "sku-03": 2687,
                 "sku-04": 2687,
                 "sku-05": 2687
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RZ6318/",
-            "title": "◆【ハローキティ】ポケッタブルアドベンチャーハット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/rz6318-01_1.jpg",
-            "price": "2,687円",
-            "preorder": false,
-            "stock": {
-                "variant-98418297": false,
-                "variant-98418298": false
-            },
-            "prices": {
-                "sku-01": 2687,
-                "sku-02": 2687
             }
         },
         {

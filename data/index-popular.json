@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T15:28:03+00:00",
+    "fetchedAt": "2026-12-18T20:58:12+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -45,21 +45,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6261/",
-            "title": "◆【ポムポムプリン】保冷機能付きランチトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/261/rj6261-01_1.jpg",
-            "price": "2,086円",
-            "preorder": false,
-            "stock": {
-                "variant-97720873": false,
-                "variant-97720874": false
-            },
-            "prices": {
-                "sku-01": 2086,
-                "sku-02": 2086
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RQ7005/",
             "title": "【ポムポムプリン】リンガーベロアTシャツ【洗濯機OK】",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/005/rq7005-01_1.jpg",
@@ -77,6 +62,21 @@
                 "sku-01": 2387,
                 "sku-03": 2387,
                 "sku-05": 2387
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ6261/",
+            "title": "◆【ポムポムプリン】保冷機能付きランチトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/261/rj6261-01_1.jpg",
+            "price": "2,086円",
+            "preorder": false,
+            "stock": {
+                "variant-97720873": false,
+                "variant-97720874": false
+            },
+            "prices": {
+                "sku-01": 2086,
+                "sku-02": 2086
             }
         },
         {
@@ -150,23 +150,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6259/",
-            "title": "◆【ポムポムプリン】2WAY軽量合皮ミドルバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/259/rj6259-01_1.jpg",
-            "price": "3,286円",
-            "preorder": false,
-            "stock": {
-                "variant-97721822": false,
-                "variant-97721823": false,
-                "variant-97721824": false
-            },
-            "prices": {
-                "sku-01": 3286,
-                "sku-02": 3286,
-                "sku-03": 3286
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6266/",
             "title": "【ポムポムプリン】三つ折りウォレット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/266/rj6266-01_1.jpg",
@@ -198,6 +181,23 @@
             "prices": {
                 "sku-01": 1320,
                 "sku-02": 1320
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ6259/",
+            "title": "◆【ポムポムプリン】2WAY軽量合皮ミドルバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/259/rj6259-01_1.jpg",
+            "price": "3,286円",
+            "preorder": false,
+            "stock": {
+                "variant-97721822": false,
+                "variant-97721823": false,
+                "variant-97721824": false
+            },
+            "prices": {
+                "sku-01": 3286,
+                "sku-02": 3286,
+                "sku-03": 3286
             }
         }
     ]

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T15:23:29+00:00",
+    "fetchedAt": "2026-12-18T20:53:30+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -310,7 +310,7 @@
                 "variant-98577614": true,
                 "variant-98577612": false,
                 "variant-98577617": false,
-                "variant-98577619": true,
+                "variant-98577619": false,
                 "variant-98577615": false,
                 "variant-98577613": false
             },
@@ -326,7 +326,7 @@
             "price": "16,500円",
             "preorder": false,
             "stock": {
-                "variant-98270188": true,
+                "variant-98270188": false,
                 "variant-98270189": false
             },
             "prices": {
@@ -394,19 +394,6 @@
             "prices": {
                 "sku-01": 26400,
                 "sku-03": 26400
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RF1034/",
-            "title": "【ハローキティコラボ】クレストブリッジチェックチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/034/rf1034-01_1.jpg",
-            "price": "9,900円",
-            "preorder": false,
-            "stock": {
-                "variant-97542659": false
-            },
-            "prices": {
-                "sku-01": 9900
             }
         },
         {

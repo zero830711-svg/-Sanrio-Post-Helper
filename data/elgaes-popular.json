@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T15:11:51+00:00",
+    "fetchedAt": "2026-12-18T20:42:27+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -65,6 +65,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SS8560/",
+            "title": "HELLO KITTY(ハローキティ) 名刺入れ キルティング KT-W5273",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/560/ss8560-02_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99174188": true,
+                "variant-99174189": true
+            },
+            "prices": {
+                "sku-02": 4950,
+                "sku-01": 4950
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TB2427/",
             "title": "Sanrio characters(サンリオキャラクターズ) プリントトートバッグ / ハローキティ KT-5301",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/427/tb2427-03_1.jpg",
@@ -82,36 +97,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SS8560/",
-            "title": "HELLO KITTY(ハローキティ) 名刺入れ キルティング KT-W5273",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/560/ss8560-02_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-99174188": true,
-                "variant-99174189": true
-            },
-            "prices": {
-                "sku-02": 4950,
-                "sku-01": 4950
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR5274/",
-            "title": "【ELGAES限定】sanrio(サンリオ)ティニーバッグ クロミ・ハローキティ SAN-0122",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/274/sr5274-02_1.jpg",
-            "price": "3,190円",
-            "preorder": false,
-            "stock": {
-                "variant-99110216": true,
-                "variant-99110217": false
-            },
-            "prices": {
-                "sku-02": 3190,
-                "sku-01": 3190
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SR5273/",
             "title": "【WEB限定商品】sanrio(サンリオ)トートバッグ クロミ・ハローキティ SAN-0121",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/273/sr5273-01_1.jpg",
@@ -124,6 +109,21 @@
             "prices": {
                 "sku-01": 4620,
                 "sku-02": 4620
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5543/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY タテ型マルチポーチ PJKT-P003",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/543/tc5543-01_1.jpg",
+            "price": "5,060円",
+            "preorder": false,
+            "stock": {
+                "variant-99643315": true,
+                "variant-99643316": true
+            },
+            "prices": {
+                "sku-01": 5060,
+                "sku-02": 5060
             }
         },
         {
@@ -148,21 +148,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5543/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY タテ型マルチポーチ PJKT-P003",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/543/tc5543-01_1.jpg",
-            "price": "5,060円",
-            "preorder": false,
-            "stock": {
-                "variant-99643315": true,
-                "variant-99643316": true
-            },
-            "prices": {
-                "sku-01": 5060,
-                "sku-02": 5060
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SS8557/",
             "title": "HELLO KITTY(ハローキティ) スクエアマルチポーチ キルティング KT-P5274",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/557/ss8557-01_1.jpg",
@@ -175,6 +160,21 @@
             "prices": {
                 "sku-01": 4950,
                 "sku-02": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR5274/",
+            "title": "【ELGAES限定】sanrio(サンリオ)ティニーバッグ クロミ・ハローキティ SAN-0122",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/274/sr5274-02_1.jpg",
+            "price": "3,190円",
+            "preorder": false,
+            "stock": {
+                "variant-99110216": true,
+                "variant-99110217": false
+            },
+            "prices": {
+                "sku-02": 3190,
+                "sku-01": 3190
             }
         },
         {

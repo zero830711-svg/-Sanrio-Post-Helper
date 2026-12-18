@@ -1,22 +1,20 @@
 {
-    "fetchedAt": "2026-12-18T15:14:23+00:00",
+    "fetchedAt": "2026-12-18T20:44:50+00:00",
     "trackingVersion": 2,
     "items": [
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP0713/",
-            "title": "ハローキティ キラキラキャンバスBAG",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/713/sp0713-03_1.jpg",
-            "price": "8,360円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SE1968/",
+            "title": "ハローキティ バニティバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/se1968-01_1.jpg",
+            "price": "4,455円",
             "preorder": false,
             "stock": {
-                "variant-99385791": false,
-                "variant-99385792": false,
-                "variant-99385793": false
+                "variant-98859232": true,
+                "variant-98859233": true
             },
             "prices": {
-                "sku-03": 8360,
-                "sku-02": 8360,
-                "sku-01": 8360
+                "sku-01": 4455,
+                "sku-02": 4455
             }
         },
         {
@@ -36,6 +34,23 @@
                 "sku-02": 9108,
                 "sku-01": 9108,
                 "sku-03": 9108
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP0713/",
+            "title": "ハローキティ キラキラキャンバスBAG",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/713/sp0713-03_1.jpg",
+            "price": "8,360円",
+            "preorder": false,
+            "stock": {
+                "variant-99385791": false,
+                "variant-99385792": false,
+                "variant-99385793": false
+            },
+            "prices": {
+                "sku-03": 8360,
+                "sku-02": 8360,
+                "sku-01": 8360
             }
         },
         {
@@ -130,21 +145,6 @@
             "prices": {
                 "sku-02": 4257,
                 "sku-01": 4257
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE1968/",
-            "title": "ハローキティ バニティバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/se1968-01_1.jpg",
-            "price": "4,455円",
-            "preorder": false,
-            "stock": {
-                "variant-98859232": true,
-                "variant-98859233": true
-            },
-            "prices": {
-                "sku-01": 4455,
-                "sku-02": 4455
             }
         },
         {

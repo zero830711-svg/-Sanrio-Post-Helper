@@ -1,20 +1,20 @@
 {
-    "fetchedAt": "2026-12-18T15:25:42+00:00",
+    "fetchedAt": "2026-12-18T20:55:48+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QV6164/",
             "title": "【HELLO KITTY】ジャラジャラチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/164/qv6164-01_1.jpg",
-            "price": "2,970円",
+            "price": "2,376円",
             "preorder": false,
             "stock": {
                 "variant-97133888": false,
                 "variant-97133889": false
             },
             "prices": {
-                "sku-01": 2970,
-                "sku-02": 2970
+                "sku-01": 2376,
+                "sku-02": 2376
             }
         }
     ]

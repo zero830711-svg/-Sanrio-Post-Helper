@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T15:09:11+00:00",
+    "fetchedAt": "2026-12-18T20:39:50+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -107,6 +107,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG9758/",
+            "title": "ファンキー フレンズ ハローキティ チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/758/tg9758-01_1.jpg",
+            "price": "3,993円",
+            "preorder": false,
+            "stock": {
+                "variant-99869873": false
+            },
+            "prices": {
+                "sku-01": 3993
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RN5102/",
             "title": "\"HELLO KITTY\"総柄 キルティングポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/102/rn5102-02_1.jpg",
@@ -119,19 +132,6 @@
             "prices": {
                 "sku-02": 2695,
                 "sku-01": 2695
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG9758/",
-            "title": "ファンキー フレンズ ハローキティ チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/758/tg9758-01_1.jpg",
-            "price": "3,993円",
-            "preorder": false,
-            "stock": {
-                "variant-99869873": false
-            },
-            "prices": {
-                "sku-01": 3993
             }
         },
         {
@@ -293,21 +293,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QD9210/",
-            "title": "'HELLO KITTY' ニュースペーパー プリントロンT 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/210/qd9210-02_1.jpg",
-            "price": "3,536円",
-            "preorder": false,
-            "stock": {
-                "variant-96427001": false,
-                "variant-96427003": false
-            },
-            "prices": {
-                "sku-02": 3536,
-                "sku-01": 3536
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RN5104/",
             "title": "\"HELLO KITTY\"ぬいぐるみチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/104/rn5104-01_1.jpg",
@@ -321,16 +306,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/NM8928/",
-            "title": "SANRIO 'HELLO KITTY' ラバーキーホルダー 25SS",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/928/nm8928-01_1.jpg",
-            "price": "808円",
+            "url": "https://brandavenue.rakuten.co.jp/item/QD9210/",
+            "title": "'HELLO KITTY' ニュースペーパー プリントロンT 25AW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/210/qd9210-02_1.jpg",
+            "price": "3,536円",
             "preorder": false,
             "stock": {
-                "variant-94568258": false
+                "variant-96427001": false,
+                "variant-96427003": false
             },
             "prices": {
-                "sku-01": 808
+                "sku-02": 3536,
+                "sku-01": 3536
             }
         },
         {
