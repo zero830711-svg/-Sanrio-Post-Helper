@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-18T05:56:50+00:00",
+    "fetchedAt": "2026-12-18T15:27:51+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RX9901/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ 折りたたみミラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/901/rx9901-01_1.jpg",
-            "price": "1,400円",
-            "preorder": false,
-            "stock": {
-                "variant-98357601": true,
-                "variant-98357602": true
-            },
-            "prices": {
-                "sku-01": 1400,
-                "sku-02": 1400
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SE3404/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ シャワーサンダル",
@@ -34,6 +19,21 @@
             "prices": {
                 "sku-01": 2990,
                 "sku-04": 2990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RX9901/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ 折りたたみミラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/901/rx9901-01_1.jpg",
+            "price": "1,400円",
+            "preorder": false,
+            "stock": {
+                "variant-98357601": true,
+                "variant-98357602": true
+            },
+            "prices": {
+                "sku-01": 1400,
+                "sku-02": 1400
             }
         },
         {

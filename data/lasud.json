@@ -1,5 +1,66 @@
 {
-    "fetchedAt": "2026-12-18T05:48:43+00:00",
+    "fetchedAt": "2026-12-18T15:19:18+00:00",
     "trackingVersion": 2,
-    "items": []
+    "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RZ0930/",
+            "title": "【MULGA×SANRIO CHARACTERS】 Random Typo Tote Bag",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/930/rz0930-01_1.jpg",
+            "price": "10,241円",
+            "preorder": false,
+            "stock": {
+                "variant-98392304": false,
+                "variant-98392305": false
+            },
+            "prices": {
+                "sku-01": 10241,
+                "sku-02": 10241
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RY6876/",
+            "title": "【MULGA×SANRIO CHARACTERS】 Pochacco T-Shirt",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/876/ry6876-01_1.jpg",
+            "price": "12,540円",
+            "preorder": false,
+            "stock": {
+                "variant-98372983": false,
+                "variant-98372986": false
+            },
+            "prices": {
+                "sku-01": 12540,
+                "sku-02": 12540
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RZ0928/",
+            "title": "【MULGA×SANRIO CHARACTERS】 Hello Kitty T-Shirt",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/928/rz0928-01_1.jpg",
+            "price": "12,540円",
+            "preorder": false,
+            "stock": {
+                "variant-98392065": false,
+                "variant-98392066": false
+            },
+            "prices": {
+                "sku-01": 12540,
+                "sku-02": 12540
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RZ0929/",
+            "title": "【MULGA×SANRIO CHARACTERS】 Random Typo T-Shirt",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/929/rz0929-01_1.jpg",
+            "price": "12,540円",
+            "preorder": false,
+            "stock": {
+                "variant-98392289": false,
+                "variant-98392291": false
+            },
+            "prices": {
+                "sku-01": 12540,
+                "sku-02": 12540
+            }
+        }
+    ]
 }

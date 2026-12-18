@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T05:38:54+00:00",
+    "fetchedAt": "2026-12-18T15:09:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -352,6 +352,36 @@
             "prices": {
                 "sku-02": 2695,
                 "sku-01": 2695
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QW4072/",
+            "title": "\"HELLOKITTY\" もこもこ チャームポーチ/ハローキティ キーチャーム ポーチ/ミニポーチ/カードケース 25AW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/072/qw4072-02_1.jpg",
+            "price": "2,156円",
+            "preorder": false,
+            "stock": {
+                "variant-97190110": false,
+                "variant-97190111": true
+            },
+            "prices": {
+                "sku-02": 2156,
+                "sku-01": 2156
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QW4071/",
+            "title": "\"HELLOKITTY\" もこもこポーチ 25AW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/071/qw4071-02_1.jpg",
+            "price": "2,945円",
+            "preorder": false,
+            "stock": {
+                "variant-97190120": false,
+                "variant-97190121": true
+            },
+            "prices": {
+                "sku-02": 2945,
+                "sku-01": 2945
             }
         },
         {

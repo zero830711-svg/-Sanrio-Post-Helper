@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T05:53:28+00:00",
+    "fetchedAt": "2026-12-18T15:24:20+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,6 +17,21 @@
                 "sku-01": 51700,
                 "sku-02": 51700,
                 "sku-03": 51700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM6867/",
+            "title": "MCM x HELLO KITTY Liz ショッパーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/867/sm6867-01_1.jpg",
+            "price": "126,500円",
+            "preorder": false,
+            "stock": {
+                "variant-98946608": true,
+                "variant-98946609": true
+            },
+            "prices": {
+                "sku-01": 126500,
+                "sku-02": 126500
             }
         },
         {
@@ -102,21 +117,6 @@
                 "sku-01": 207900,
                 "sku-02": 207900,
                 "sku-03": 207900
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM6867/",
-            "title": "MCM x HELLO KITTY Liz ショッパーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/867/sm6867-01_1.jpg",
-            "price": "126,500円",
-            "preorder": false,
-            "stock": {
-                "variant-98946608": true,
-                "variant-98946609": true
-            },
-            "prices": {
-                "sku-01": 126500,
-                "sku-02": 126500
             }
         }
     ]

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T05:39:35+00:00",
+    "fetchedAt": "2026-12-18T15:09:44+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -19,19 +19,6 @@
                 "sku-02": 31350,
                 "sku-03": 31350,
                 "sku-01": 31350
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8055/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグSサイズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/055/rr8055-01_1.jpg",
-            "price": "16,500円",
-            "preorder": false,
-            "stock": {
-                "variant-98143684": true
-            },
-            "prices": {
-                "sku-01": 16500
             }
         },
         {
@@ -64,6 +51,19 @@
                 "sku-03": 15675,
                 "sku-04": 15675,
                 "sku-01": 15675
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8055/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグSサイズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/055/rr8055-01_1.jpg",
+            "price": "16,500円",
+            "preorder": false,
+            "stock": {
+                "variant-98143684": true
+            },
+            "prices": {
+                "sku-01": 16500
             }
         },
         {
@@ -123,23 +123,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB1941/",
-            "title": "ミニ財布 サンリオキャラクターズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/941/tb1941-01_1.jpg",
-            "price": "12,870円",
-            "preorder": false,
-            "stock": {
-                "variant-99745240": false,
-                "variant-99745239": true,
-                "variant-99745241": true
-            },
-            "prices": {
-                "sku-01": 12870,
-                "sku-02": 12870,
-                "sku-03": 12870
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RR8046/",
             "title": "【HELLO KITTY(ハローキティ)×ear】コラボレザーケース《本革》",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/046/rr8046-01_1.jpg",
@@ -165,6 +148,23 @@
             },
             "prices": {
                 "sku-01": 27500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB1941/",
+            "title": "ミニ財布 サンリオキャラクターズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/941/tb1941-01_1.jpg",
+            "price": "12,870円",
+            "preorder": false,
+            "stock": {
+                "variant-99745240": false,
+                "variant-99745239": true,
+                "variant-99745241": true
+            },
+            "prices": {
+                "sku-01": 12870,
+                "sku-02": 12870,
+                "sku-03": 12870
             }
         }
     ]

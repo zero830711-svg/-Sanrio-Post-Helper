@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T05:43:44+00:00",
+    "fetchedAt": "2026-12-18T15:14:03+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -264,6 +264,23 @@
             "prices": {
                 "sku-01": 3286,
                 "sku-04": 3286
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RZ6321/",
+            "title": "◆【ハローキティ】保冷機能付き立体フェイスプリントスリムケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/321/rz6321-01_1.jpg",
+            "price": "1,734円",
+            "preorder": false,
+            "stock": {
+                "variant-98418889": false,
+                "variant-98418890": false,
+                "variant-98418891": false
+            },
+            "prices": {
+                "sku-01": 1734,
+                "sku-02": 1734,
+                "sku-03": 1734
             }
         },
         {

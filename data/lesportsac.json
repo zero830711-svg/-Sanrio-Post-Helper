@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T05:38:43+00:00",
+    "fetchedAt": "2026-12-18T15:08:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -13,6 +13,32 @@
             },
             "prices": {
                 "sku-01": 7260
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF0465/",
+            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 7507HJ42 LeSportsac",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/tf0465-01_1.jpg",
+            "price": "28,600円",
+            "preorder": false,
+            "stock": {
+                "variant-99896334": false
+            },
+            "prices": {
+                "sku-01": 28600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF0456/",
+            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ポーチ 4298HJ42 LeSportsac",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/456/tf0456-01_1.jpg",
+            "price": "7,480円",
+            "preorder": false,
+            "stock": {
+                "variant-99896410": false
+            },
+            "prices": {
+                "sku-01": 7480
             }
         },
         {
@@ -65,32 +91,6 @@
             },
             "prices": {
                 "sku-01": 5500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF0465/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 7507HJ42 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/tf0465-01_1.jpg",
-            "price": "28,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99896334": false
-            },
-            "prices": {
-                "sku-01": 28600
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF0456/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ポーチ 4298HJ42 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/456/tf0456-01_1.jpg",
-            "price": "7,480円",
-            "preorder": false,
-            "stock": {
-                "variant-99896410": false
-            },
-            "prices": {
-                "sku-01": 7480
             }
         }
     ]

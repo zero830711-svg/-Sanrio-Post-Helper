@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T05:48:15+00:00",
+    "fetchedAt": "2026-12-18T15:18:45+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -10,6 +10,19 @@
             "preorder": false,
             "stock": {
                 "variant-100125758": true
+            },
+            "prices": {
+                "sku-01": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN4714/",
+            "title": "HELLO KITTY THERMAL HENRY NECK",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/tn4714-01_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-100125709": true
             },
             "prices": {
                 "sku-01": 5500
@@ -41,19 +54,6 @@
             },
             "prices": {
                 "sku-01": 7920
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN4714/",
-            "title": "HELLO KITTY THERMAL HENRY NECK",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/tn4714-01_1.jpg",
-            "price": "5,500円",
-            "preorder": false,
-            "stock": {
-                "variant-100125709": true
-            },
-            "prices": {
-                "sku-01": 5500
             }
         },
         {

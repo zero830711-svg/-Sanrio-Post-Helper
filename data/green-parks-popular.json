@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-18T05:37:49+00:00",
+    "fetchedAt": "2026-12-18T15:08:03+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG5433/",
-            "title": "Hello Kitty ミニポーチチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/433/tg5433-03_1.jpg",
-            "price": "3,490円",
-            "preorder": false,
-            "stock": {
-                "variant-100029285": true,
-                "variant-100029286": true,
-                "variant-100029287": true
-            },
-            "prices": {
-                "sku-03": 3490,
-                "sku-02": 3490,
-                "sku-01": 3490
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG5439/",
             "title": "Hello Kitty スパンコールポーチ",
@@ -34,6 +17,23 @@
                 "sku-03": 2990,
                 "sku-02": 2990,
                 "sku-01": 2990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5433/",
+            "title": "Hello Kitty ミニポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/433/tg5433-03_1.jpg",
+            "price": "3,490円",
+            "preorder": false,
+            "stock": {
+                "variant-100029285": true,
+                "variant-100029286": true,
+                "variant-100029287": true
+            },
+            "prices": {
+                "sku-03": 3490,
+                "sku-02": 3490,
+                "sku-01": 3490
             }
         },
         {

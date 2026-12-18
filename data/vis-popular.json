@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-18T05:44:58+00:00",
+    "fetchedAt": "2026-12-18T15:15:20+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SH5978/",
-            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティハートカットバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/978/sh5978-01_1.jpg",
-            "price": "4,745円",
-            "preorder": false,
-            "stock": {
-                "variant-98773378": false
-            },
-            "prices": {
-                "sku-01": 4745
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SH5976/",
             "title": "【HELLO KITTY*VIS】日焼けデザイン  ハローキティ雑材トートバッグ",
@@ -30,6 +17,19 @@
                 "sku-03": 4745,
                 "sku-01": 4745,
                 "sku-02": 4745
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH5978/",
+            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティハートカットバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/978/sh5978-01_1.jpg",
+            "price": "4,745円",
+            "preorder": false,
+            "stock": {
+                "variant-98773378": false
+            },
+            "prices": {
+                "sku-01": 4745
             }
         },
         {
@@ -61,21 +61,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG9154/",
-            "title": "【HELLO KITTY*VIS】ハートカットバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/154/rg9154-02_1.jpg",
-            "price": "7,118円",
-            "preorder": false,
-            "stock": {
-                "variant-97630584": false,
-                "variant-97630585": false
-            },
-            "prices": {
-                "sku-02": 7118,
-                "sku-01": 7118
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TP4201/",
             "title": "【HELLO KITTY*VIS】フェイスポーチチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/201/tp4201-02_1.jpg",
@@ -88,6 +73,21 @@
             "prices": {
                 "sku-02": 3949,
                 "sku-01": 3949
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG9154/",
+            "title": "【HELLO KITTY*VIS】ハートカットバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/154/rg9154-02_1.jpg",
+            "price": "7,118円",
+            "preorder": false,
+            "stock": {
+                "variant-97630584": false,
+                "variant-97630585": false
+            },
+            "prices": {
+                "sku-02": 7118,
+                "sku-01": 7118
             }
         }
     ]

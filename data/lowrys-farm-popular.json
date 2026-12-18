@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T05:38:36+00:00",
+    "fetchedAt": "2026-12-18T15:08:48+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -32,7 +32,7 @@
             "price": "2,490円",
             "preorder": false,
             "stock": {
-                "variant-97726342": false,
+                "variant-97726342": true,
                 "variant-97726344": false,
                 "variant-97726345": true,
                 "variant-97726347": true,
@@ -282,6 +282,21 @@
                 "sku-05": 1490,
                 "sku-04": 1490,
                 "sku-03": 1490,
+                "sku-02": 1490,
+                "sku-01": 1490
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RW0618/",
+            "title": "【サンリオキャラクターズ】キンチャクポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/618/rw0618-02_1.jpg",
+            "price": "1,490円",
+            "preorder": false,
+            "stock": {
+                "variant-98315016": false,
+                "variant-98315020": true
+            },
+            "prices": {
                 "sku-02": 1490,
                 "sku-01": 1490
             }

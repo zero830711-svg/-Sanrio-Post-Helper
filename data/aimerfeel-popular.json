@@ -1,48 +1,12 @@
 {
-    "fetchedAt": "2026-12-18T05:46:57+00:00",
+    "fetchedAt": "2026-12-18T15:17:26+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN3394/",
-            "title": "クロミ フリース 長袖 上下セット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/394/tn3394-01_1.jpg",
-            "price": "8,580円",
-            "preorder": false,
-            "stock": {
-                "variant-100112151": true,
-                "variant-100112153": false,
-                "variant-100112155": false,
-                "variant-100112152": true,
-                "variant-100112154": true,
-                "variant-100112156": true
-            },
-            "prices": {
-                "sku-01": 8580,
-                "sku-04": 8580
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN3393/",
-            "title": "クロミ 総柄 ストレッチ ソフトボア 長袖 上下セット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/393/tn3393-01_1.jpg",
-            "price": "6,930円",
-            "preorder": false,
-            "stock": {
-                "variant-100112069": true,
-                "variant-100112071": true,
-                "variant-100112070": true,
-                "variant-100112072": true
-            },
-            "prices": {
-                "sku-01": 6930,
-                "sku-03": 6930
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TN3390/",
             "title": "クロミ ストレッチ ソフトボア 長袖 上下セット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/390/tn3390-01_1.jpg",
-            "price": "6,930円",
+            "price": "5,544円",
             "preorder": false,
             "stock": {
                 "variant-100111450": true,
@@ -53,15 +17,51 @@
                 "variant-100111457": false
             },
             "prices": {
-                "sku-01": 6930,
-                "sku-04": 6930
+                "sku-01": 5544,
+                "sku-04": 5544
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN3393/",
+            "title": "クロミ 総柄 ストレッチ ソフトボア 長袖 上下セット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/393/tn3393-01_1.jpg",
+            "price": "5,544円",
+            "preorder": false,
+            "stock": {
+                "variant-100112069": true,
+                "variant-100112071": true,
+                "variant-100112070": true,
+                "variant-100112072": true
+            },
+            "prices": {
+                "sku-01": 5544,
+                "sku-03": 5544
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN3394/",
+            "title": "クロミ フリース 長袖 上下セット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/394/tn3394-01_1.jpg",
+            "price": "6,864円",
+            "preorder": false,
+            "stock": {
+                "variant-100112151": true,
+                "variant-100112153": false,
+                "variant-100112155": false,
+                "variant-100112152": true,
+                "variant-100112154": true,
+                "variant-100112156": true
+            },
+            "prices": {
+                "sku-01": 6864,
+                "sku-04": 6864
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TN3395/",
             "title": "クロミ 総柄 ストレッチ ソフトボア 長袖 キッズ 上下セット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/395/tn3395-01_1.jpg",
-            "price": "6,160円",
+            "price": "4,928円",
             "preorder": false,
             "stock": {
                 "variant-100111874": true,
@@ -72,8 +72,8 @@
                 "variant-100111880": true
             },
             "prices": {
-                "sku-01": 6160,
-                "sku-04": 6160
+                "sku-01": 4928,
+                "sku-04": 4928
             }
         }
     ]

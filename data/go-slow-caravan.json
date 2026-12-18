@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T05:50:33+00:00",
+    "fetchedAt": "2026-12-18T15:21:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -18,15 +18,17 @@
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SB2580/",
             "title": "unify/ユニファイ SANRIO ナイロン エンブロイ2WAY ミニバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/580/sb2580-03_1.jpg",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/580/sb2580-04_1.jpg",
             "price": "4,620円",
             "preorder": false,
             "stock": {
+                "variant-98486130": true,
                 "variant-98486131": true,
                 "variant-98486132": true,
                 "variant-98486133": true
             },
             "prices": {
+                "sku-04": 4620,
                 "sku-03": 4620,
                 "sku-02": 4620,
                 "sku-01": 4620
