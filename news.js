@@ -214,12 +214,12 @@ function newsCapsuleIdentity(item){
  const month=String(item.schedule||'').match(/(20\d{2})年(\d{1,2})月/);
  if(!month)return null;
  const count=title.match(/(?:全\s*(\d+)種|(\d+)種(?:セット|\s*コンプリート))/);
- const resale=title.includes('再販');
- title=title.replace(/【(?:送料無料|\d{1,2}月(?:発売|予約)|(?:20\d{2}年)?\d{1,2}月(?:再販)?予約(?:\/コンプリート)?|二次予約|予約)】/g,'')
+ const resale=/再販|再入荷予約/.test(title);
+ title=title.replace(/^(?:【送料無料】)?ガチャガチャ【予約】/,'').replace(/【(?:送料無料|\d{1,2}月(?:発売|予約)|(?:20\d{2}年)?\d{1,2}月(?:再販)?予約(?:\/コンプリート)?|二次予約|予約)】/g,'')
   .replace(/^\s*分納\d*\s*/,'').replace(/^\s*20\d{2}年\d{1,2}月予約\s*ガチャ\s*/,'')
   .replace(/\s*\d+個入り\s*\(\d+円カプセル\)\s*$/,'')
   .replace(/(?:全\s*\d+種(?:セット)?|\d+種(?:セット|\s*コンプリート))/g,'')
-  .replace(/コンプリート/g,'').replace(/カプセル版/g,'').replace(/\s*カプセルトイ】\s*(?:ガチャガチャ\s*カプセルトイ)?\s*$/,'')
+  .replace(/(?:《再販》|再販)/g,'').replace(/\s*\d{1,2}月(?:再入荷|再販)?予約\s*(?:ご当地本舗夢屋|ケーツーステーション|タカラトミーアーツ|アイピーフォー|ティーシーピー|奇譚クラブ|バンダイ|エポック社|エール|キタンクラブ|夢屋|Qualia|クオリア)\s*(?:ガチャポン\s*)?ガチャガチャ\s*コンプリート\s*$/i,'').replace(/\s*カプセルトイ\s*発売時期20\d{2}年\d{1,2}月\s*$/,'').replace(/コンプリート/g,'').replace(/カプセル版/g,'').replace(/\s*カプセルトイ】\s*(?:ガチャガチャ\s*カプセルトイ)?\s*$/,'')
   .replace(/】\s*ガチャガチャ\s*カプセルトイ\s*$/,'').replace(/[【】]/g,'');
  return {key:newsTitleKey(title),month:month[1]+'-'+Number(month[2]),count:count?Number(count[1]||count[2]):null,resale};
 }

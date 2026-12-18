@@ -7,7 +7,7 @@ if(!in_array(PHP_SAPI,['cli','cgi-fcgi'],true)||isset($_SERVER['REQUEST_METHOD']
 }
 require_once __DIR__.'/flash-store.php';
 
-const FLASH_SOURCES=['サンリオ公式','PR TIMES','バンダイ キャンディ','バンダイ おもちゃ','ガシャポン公式','リーメント','サンキューマート','タカラトミーアーツ','IP4','ナカジマ（卸）','GoodsMart（卸）','あみあみ（予約）','グルマンディーズ（予約）','shopぬい（予約）','Tokyo Otaku Mode（予約）','チャッピー（ガチャ卸・予約）','F&S（ガチャ予約）','ホビーライフ（ガチャ予約）','ノリーズコレクション（ガチャ予約）'];
+const FLASH_SOURCES=['サンリオ公式','PR TIMES','バンダイ キャンディ','バンダイ おもちゃ','ガシャポン公式','リーメント','サンキューマート','タカラトミーアーツ','IP4','ナカジマ（卸）','GoodsMart（卸）','あみあみ（予約）','グルマンディーズ（予約）','shopぬい（予約）','Tokyo Otaku Mode（予約）','チャッピー（ガチャ卸・予約）','F&S（ガチャ予約）','ホビーライフ（ガチャ予約）','ノリーズコレクション（ガチャ予約）','遊you（ガチャ予約）','SMARQUE（ガチャ予約）'];
 const FLASH_HOUR=3600000;
 const FLASH_DAY=86400000;
 

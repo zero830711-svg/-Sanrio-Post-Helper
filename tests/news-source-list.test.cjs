@@ -32,3 +32,10 @@ assert.equal(ctx.newsSameStory(base,{...other,title:other.title.replace('全6種
 assert.equal(ctx.newsSameStory(base,{...other,schedule:'2027年5月 発売予定（予約掲載）'}),false);
 assert.equal(ctx.newsSameStory(base,{...other,title:other.title.replace('PEZ','再販 PEZ')}),false);
 console.log('Capsule reservation listings use exact product identity and month across stores.');
+const sm={...base,source:'SMARQUE（ガチャ予約）',url:'https://item.rakuten.co.jp/auc-isauto/gon-3904ken4/',title:'【予約】PEZ×サンリオキャラクターズ マスコット カプセル版 全6種セット カプセルトイ 発売時期2027年4月'};
+const yy={...base,source:'遊you（ガチャ予約）',url:'https://store.shopping.yahoo.co.jp/yuyou/abc123.html',title:'PEZ × サンリオ キャラクターズ マスコット 全6種セット 4月予約 ケーツーステーション ガチャポン ガチャガチャ コンプリート'};
+assert.equal(ctx.newsSameStory(base,sm),true);
+assert.equal(ctx.newsSameStory(base,yy),true);
+assert.equal(ctx.newsSameStory(base,{...yy,title:yy.title.replace('4月予約','4月再入荷予約')}),false);
+assert.equal(ctx.newsSameStory(base,{...sm,title:sm.title.replace('マスコット','マスコット 2')}),false);
+console.log('Yuyou and SMARQUE shop-specific wrappers removed for exact duplicate grouping.');
