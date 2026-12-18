@@ -7,7 +7,7 @@ if(!in_array(PHP_SAPI,['cli','cgi-fcgi'],true)||isset($_SERVER['REQUEST_METHOD']
 }
 require_once __DIR__.'/flash-store.php';
 
-const FLASH_SOURCES=['サンリオ公式','PR TIMES','バンダイ キャンディ','バンダイ おもちゃ','ガシャポン公式','リーメント','サンキューマート','タカラトミーアーツ','IP4'];
+const FLASH_SOURCES=['サンリオ公式','PR TIMES','バンダイ キャンディ','バンダイ おもちゃ','ガシャポン公式','リーメント','サンキューマート','タカラトミーアーツ','IP4','ナカジマ（卸）','GoodsMart（卸）','あみあみ（予約）','グルマンディーズ（予約）'];
 const FLASH_HOUR=3600000;
 const FLASH_DAY=86400000;
 
@@ -57,6 +57,7 @@ function flashScanUpdate(array $previous,array $feeds,array $healthy,int $now,bo
     $pushUntil=$bootstrap?0:flashPushDeadline($source,$date,$now,$continuous);
     if($pushUntil)$row['pushUntil']=$pushUntil;
     if($source==='IP4'){$row['date']='';$row['schedule']=$item['schedule']??'';$row['category']='カプセルトイ';}
+    if(!empty($item['advance'])){$row['date']='';$row['schedule']=$item['schedule']??'';$row['category']=($item['advanceKind']??'')==='wholesale'?'卸売先行情報':'予約候補';}
     $rows[]=$row;$urls[$url]=true;
    }
    $keys[$key]=true;

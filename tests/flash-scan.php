@@ -36,4 +36,9 @@ flashCheck(flashPushDeadline('PR TIMES',$publish,$now,false)===(int)(new DateTim
 $public=flashPublicSnapshot(flashSnapshotDecode(json_encode($second,JSON_THROW_ON_ERROR)));
 flashCheck(!array_key_exists('seen',$public)&&!array_key_exists('sourceChecked',$public),'Public projection must not leak dedup state');
 flashCheck(!array_key_exists('pushUntil',$public['rows'][0])&&count($public['rows'])===5,'The public projection must preserve all visible rows, not delivery metadata');
+$advance=['url'=>'https://nakajima-btob.com/product.php?id=10','title'=>'サンリオ 新作','date'=>'','advance'=>true,'advanceKind'=>'wholesale','schedule'=>'2027年5月 発売予定'];
+$base=flashScanUpdate($second,['ナカジマ（卸）'=>[$advance]],['ナカジマ（卸）'=>true],$now+600000);
+flashCheck(count($base['rows'])===count($second['rows']),'First advance scan is baseline only');
+$new=flashScanUpdate($base,['ナカジマ（卸）'=>[$advance,array_replace($advance,['url'=>'https://nakajima-btob.com/product.php?id=11'])]],['ナカジマ（卸）'=>true],$now+900000);
+flashCheck($new['rows'][0]['category']==='卸売先行情報'&&$new['rows'][0]['date']===''&&$new['rows'][0]['schedule']===$advance['schedule'],'New advance detection keeps release and discovery dates distinct');
 echo "Flash scanner bootstrap, dedup, freshness and public snapshot tests passed.\n";

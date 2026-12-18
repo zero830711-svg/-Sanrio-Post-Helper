@@ -18,6 +18,8 @@ on:
       - "scripts/verify-thankyou-news.php"
       - "server/lolipop/product-flow.php"
       - "server/lolipop/news.php"
+      - "server/lolipop/news-advance.php"
+      - "tests/news-advance.php"
       - "server/lolipop/news-partners.php"
       - "scripts/build-crux-feed.php"
       - "server/lolipop/news-instagram.php"
@@ -64,6 +66,8 @@ jobs:
           php -l server/lolipop/competitor.php
           php -l scripts/verify-competitor.php
           php -l server/lolipop/news.php
+          php -l server/lolipop/news-advance.php
+          php tests/news-advance.php
           php -l server/lolipop/news-partners.php
           php -l scripts/build-crux-feed.php
           php -l server/lolipop/news-instagram.php
@@ -126,6 +130,7 @@ jobs:
           put server/lolipop/news-thankyou.php
           put server/lolipop/news-instagram.php
           put server/lolipop/news-partners.php
+          put server/lolipop/news-advance.php
           put server/lolipop/news.php
           put server/lolipop/trend.php
           put server/lolipop/archive-media-batch.php
@@ -135,6 +140,25 @@ jobs:
           put server/lolipop/overseas.php
           bye
           LFTP
+
+      - name: Verify advance sources after deployment
+        if: contains(github.event.head_commit.message, '[verify-advance]')
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          verify_tmp=$(mktemp -d)
+          trap 'rm -rf "$verify_tmp"' EXIT
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          get config.php -o "$verify_tmp/config.php"
+          bye
+          LFTP
+          php scripts/verify-news-advance.php "$verify_tmp/config.php"
 
       - name: Verify new official product sources
         if: contains(github.event.head_commit.message, '[verify-retail-makers]') || contains(github.event.head_commit.message, '[verify-retailer-sources]') || contains(github.event.head_commit.message, '[verify-epoch-sunstar]') || contains(github.event.head_commit.message, '[verify-beverly]') || contains(github.event.head_commit.message, '[verify-gakken-bandai]') || contains(github.event.head_commit.message, '[verify-hashy]') || contains(github.event.head_commit.message, '[verify-tsfa]') || contains(github.event.head_commit.message, '[verify-nakajima]') || contains(github.event.head_commit.message, '[verify-thankyou-shop]')

@@ -1,12 +1,17 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync('news.js','utf8');
-const ctx={Date,Set,Map};
+const ctx={Date,Set,Map,URL};
 vm.createContext(ctx);
 vm.runInContext(source.slice(source.indexOf('function newsHasSource('),source.indexOf('function newsSourceCount(')),ctx);
 vm.runInContext(source.slice(source.indexOf('function newsMergePartialList('),source.indexOf('async function newsLoad(')),ctx);
 const now=Date.now(),maker={source:'リーメント',url:'https://example.test/a',_newsFetchedAt:now-10000},official={source:'サンリオ公式',url:'https://example.test/b'};
 assert.equal(ctx.newsMatchesSource(maker,'makers'),true);
 assert.equal(ctx.newsMatchesSource(official,'makers'),false);
+assert.equal(ctx.newsMatchesSource({...maker,advance:true},'advance'),true);
+assert.equal(ctx.newsMatchesSource(official,'advance'),false);
+vm.runInContext(source.slice(0,source.indexOf('function newsProductId(')),ctx);
+assert.notEqual(ctx.newsArticleKey('https://nakajima-btob.com/product.php?id=1'),ctx.newsArticleKey('https://nakajima-btob.com/product.php?id=2'));
+assert.notEqual(ctx.newsArticleKey('https://www.amiami.jp/top/detail/detail?gcode=GOODS-1'),ctx.newsArticleKey('https://www.amiami.jp/top/detail/detail?gcode=GOODS-2'));
 assert.equal(ctx.newsMatchesSource({source:'PR TIMES'},'makers'),false);
 assert.equal(ctx.newsMatchesSource({...maker,publisher:'PR TIMES'},'PR TIMES'),true);
 let result=ctx.newsMergePartialList([maker],{items:[official],sourceStatuses:{'リーメント':{state:'failed'}}},now);

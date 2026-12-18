@@ -1,0 +1,24 @@
+<?php
+// Test live deployed endpoint, printing only counts and safe public sample titles.
+try{
+ $config=require $argv[1];$key=$config['sync_key']??'';if(!$key)throw new RuntimeException();
+ $names=['ナカジマ（卸）','GoodsMart（卸）','あみあみ（予約）','グルマンディーズ（予約）'];
+ $request=static function(array $query)use($key):array{
+  $curl=curl_init('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/news.php?'.http_build_query($query));
+  curl_setopt_array($curl,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>45,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key]]);
+  $body=curl_exec($curl);$code=curl_getinfo($curl,CURLINFO_RESPONSE_CODE);curl_close($curl);
+  $data=json_decode((string)$body,true);
+  if($code!==200||empty($data['ok']))throw new RuntimeException();
+  return $data;
+ };
+ $total=0;$healthy=0;
+ foreach($names as $name){
+  try{
+   $data=$request(['action'=>'list-source','source'=>$name]);$rows=array_values(array_filter($data['items']??[],static fn($r)=>!empty($r['advance'])&&$r['source']===$name&&$r['date']===''));
+   printf("%s: %s; %d rows\n",$name,$data['sourceStatuses'][$name]['state']??'unknown',count($rows));
+   if($rows){$total+=count($rows);$healthy++;$item=$request(['action'=>'detail','url'=>$rows[0]['url']])['item']??[];printf("  detail verified: %s; %s\n",!empty($item['advance'])?'yes':'no',$item['schedule']??'');}
+  }catch(Throwable $ignored){echo "$name: unavailable\n";}
+ }
+ printf("Advance total: %d; sources with rows: %d/%d\n",$total,$healthy,count($names));
+ if(!$healthy)exit(1);
+}catch(Throwable $ignored){fwrite(STDERR,"Verification unavailable.\n");exit(1);}
