@@ -144,3 +144,8 @@ advance_check($amActual&&$amActual['schedule']==='2027年4月 入荷予定（予
 advance_check(news_advance_capsule_detail(str_replace('202704','202703',$amDetail),$amUrl,'advance_amuzu',$now)===null&&news_advance_capsule_detail(str_replace('202704','202604',$amDetail),$amUrl,'advance_amuzu',$now)===null,'Amuzu mismatched or passed year rejected');
 advance_check(news_url('https://www.a-muzu.com/cart_index.html')===''&&news_url('https://item.rakuten.co.jp/aromacoffee/c/0000000662/')===''&&news_advance_image('https://shop.r10s.jp/aromacoffee/cabinet/imgrc0073663535.gif')==='','No order endpoints, category product URLs or provisional gif images');
 echo "A-TOYS and Amuzu reservation tests passed.\n";
+
+foreach(['EUC-JP','SJIS-win'] as $encoding){
+ $legacy=mb_convert_encoding('<meta charset="'.$encoding.'">'.str_replace("\u{00A0}",' ',$atPage),$encoding,'UTF-8');
+ advance_check(array_keys(news_advance_atoys_month_rows($legacy,$now))===array_keys($atRows),'Rakuten category encoding '.$encoding);
+}

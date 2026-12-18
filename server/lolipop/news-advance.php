@@ -375,7 +375,13 @@ function news_advance_smarque_image(string $url):string{
  if(($p['scheme']??'')!=='https'||isset($p['user'])||isset($p['pass'])||isset($p['port']))return '';
  return news_advance_image('https://'.($p['host']??'').($p['path']??''));
 }
+function news_advance_rakuten_utf8(string $html):string{
+ if(mb_check_encoding($html,'UTF-8'))return $html;
+ $enc=preg_match('/charset\s*=\s*["\x27]?(?:shift[-_]jis|sjis|windows-31j)/i',substr($html,0,8192))?'SJIS-win':'EUC-JP';
+ return mb_convert_encoding($html,'UTF-8',$enc);
+}
 function news_advance_smarque_rows(string $html,int $now):array{
+ $html=news_advance_rakuten_utf8($html);
  $x=news_doc($html);$links=$x->query('//a[contains(@class,"title-link--") or '.news_advance_class('category_itemnamelink').']');$rows=[];
  if(!$links->length)throw new RuntimeException('SMARQUEの予約一覧を確認できませんでした。');
  $images=[];foreach($x->query('//a[contains(@href,"item.rakuten.co.jp/auc-isauto/gon-")][.//img]') as $a){
@@ -401,6 +407,7 @@ function news_advance_atoys_schedule(int $year,int $month,int $now):string{
  $base=news_advance_capsule_schedule($year,$month,$now);return $base?str_replace('予約掲載','仮予約掲載',$base):'';
 }
 function news_advance_atoys_month_rows(string $html,int $now):array{
+ $html=news_advance_rakuten_utf8($html);
  $x=news_doc($html);$page=news_advance_text($x,'//meta[@property="og:title"]/@content');
  if(!preg_match('/予約商品\s*>\s*(20\d{2})年\s*(\d{1,2})月：A-TOYS/u',$page,$d))throw new RuntimeException('A-TOYSの年月別予約一覧を確認できませんでした。');
  $schedule=news_advance_atoys_schedule((int)$d[1],(int)$d[2],$now);
@@ -431,6 +438,7 @@ function news_advance_atoys_categories(string $html,int $now):array{
  ksort($targets);return array_slice($targets,0,4,true);
 }
 function news_advance_atoys_rows(string $html,int $now):array{
+ $html=news_advance_rakuten_utf8($html);
  $x=news_doc($html);$page=news_advance_text($x,'//meta[@property="og:title"]/@content');
  if(!str_contains($page,'予約商品：A-TOYS')&&!preg_match('/予約商品\s*[:：]/u',$page)){
   if($x->query('//a[contains(@class,"title-link--")]')->length)return array_values(news_advance_capsule_hydrate(news_advance_atoys_candidates($html),'advance_atoys',$now));
@@ -499,6 +507,7 @@ function news_advance_capsule_noris_candidates(string $html):array{
  return $pending;
 }
 function news_advance_capsule_detail(string $html,string $url,string $kind,int $now):?array{
+ if(in_array($kind,['advance_smarque','advance_atoys'],true))$html=news_advance_rakuten_utf8($html);
  $x=news_doc($html);$title='';$schedule='';$img='';$jan='';
  if($kind==='advance_chappy'){
   $data=news_advance_capsule_json($x,'Product');$title=(string)($data['name']??'');$desc=(string)($data['description']??'');
@@ -578,6 +587,6 @@ function news_advance_capsule_rows(string $html,string $kind,int $now):array{
 }
 
 function news_advance_request_options(CurlHandle $curl,string $url):void{
- if(parse_url($url,PHP_URL_HOST)!=='noris-collection.com')return;
+ if(!in_array(parse_url($url,PHP_URL_HOST),['noris-collection.com','item.rakuten.co.jp','search.rakuten.co.jp'],true))return;
  curl_setopt_array($curl,[CURLOPT_ENCODING=>'',CURLOPT_IPRESOLVE=>CURL_IPRESOLVE_V4,CURLOPT_HTTPHEADER=>['Accept: text/html,application/xhtml+xml;q=0.9,*/*;q=0.8','Accept-Language: ja']]);
 }
