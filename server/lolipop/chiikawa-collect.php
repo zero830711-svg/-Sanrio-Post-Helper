@@ -148,6 +148,20 @@ function chii_store(PDO $db,string $source,array $result,int $now):array {
   return ['source'=>$source,'quality'=>$quality,'items'=>count($rows),'new'=>$new,'changed'=>$changed];
  }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
+function chii_public_backup(string $source,string $body,int $now):?array {
+ if(!in_array($source,['info','amiami'],true)||strlen($body)>500000)return null;
+ $saved=json_decode($body,true,24);
+ if(!is_array($saved)||($saved['source']??'')!==$source||!is_array($saved['items']??null))return null;
+ $fetched=strtotime((string)($saved['fetchedAt']??''));
+ if(!$fetched||$fetched>$now||$fetched<$now-36*3600)return null;
+ $items=array_values(array_filter(array_slice($saved['items'],0,40),static fn($v)=>is_array($v)&&chii_row($source,$v)!==null));
+ return $items?['items'=>$items,'fetchedAt'=>gmdate('c',$fetched),'failed'=>['live-unavailable'],'snapshot'=>true]:null;
+}
+function chii_read_public_backup(string $source,int $now):?array {
+ if(!in_array($source,['info','amiami'],true))return null;
+ $body=@file_get_contents(__DIR__.'/chiikawa-public-'.$source.'.json',false,null,0,500001);
+ return is_string($body)?chii_public_backup($source,$body,$now):null;
+}
 function chii_collect(PDO $db,string $source):array {
  $lock=$db->prepare('SELECT GET_LOCK(?,0)');$lock->execute(['sph_chii_'.$source]);
  if((int)$lock->fetchColumn()!==1)throw new RuntimeException('Collector already running');
@@ -158,7 +172,9 @@ function chii_collect(PDO $db,string $source):array {
    'market'=>ota_market_list(),'list'=>ota_list(),'bandai','takara'=>ota_manufacturer_list($source),
    'info'=>chii_extra_info_list(),'kitan'=>chii_extra_kitan_list(),'amiami'=>chii_extra_amiami_list(),'ensky'=>chii_extra_ensky_list(),'seven'=>chii_extra_seven_list()
   };}
-  catch(Throwable $e){chii_run_record($db,$source,'failed',null,0,0,0);return ['source'=>$source,'quality'=>'failed','items'=>0,'new'=>0,'changed'=>0];}
+  catch(Throwable){$result=null;}
+  if($result===null||(empty($result['items'])&&!empty($result['failed'])))$result=chii_read_public_backup($source,time())??$result;
+  if($result===null){chii_run_record($db,$source,'failed',null,0,0,0);return ['source'=>$source,'quality'=>'failed','items'=>0,'new'=>0,'changed'=>0];}
   return chii_store($db,$source,$result,time());
  }finally{$release=$db->prepare('SELECT RELEASE_LOCK(?)');$release->execute(['sph_chii_'.$source]);$release->closeCursor();}
 }

@@ -80,3 +80,9 @@ if(isset($db)){
  expect_chii(!chii_extra_views($db,$checkTime+37*3600)['info']['items']);
 }
 echo "Five-source endpoint fixtures: verified JAN, exact event dates, and retailer date separation passed\n";
+
+$backupTime=$today->modify('+9 hours')->getTimestamp();
+$backup=chii_json(['source'=>'info','items'=>[$event],'fetchedAt'=>gmdate('c',$backupTime)]);
+expect_chii(chii_public_backup('info',$backup,$backupTime+3600)['snapshot']===true);
+expect_chii(chii_public_backup('info',$backup,$backupTime+37*3600)===null&&chii_public_backup('amiami',$backup,$backupTime+1)===null);
+echo "Public-source fallback freshness and source separation passed\n";
