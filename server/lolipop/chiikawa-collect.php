@@ -133,16 +133,66 @@ function chii_report(PDO $db):array {
  return ['counts'=>$counts,'sources'=>$sources];
 }
 
+function chii_exact(string $value,DateTimeZone $zone):?DateTimeImmutable {
+ if(!preg_match('/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/D',$value))return null;
+ $dt=DateTimeImmutable::createFromFormat('!Y-m-d',$value,$zone);
+ return $dt&&$dt->format('Y-m-d')===$value?$dt:null;
+}
+function chii_today_rank(array $f,DateTimeImmutable $today):?array {
+ $zone=$today->getTimezone();$choices=[];
+ if(preg_match('/(?:発売|販売|予約)(?:日|開始|受付)?(?:の|を)?(?:延期|中止|停止|見合わせ)/u',(string)($f['title']??'')))return null;
+ foreach(['release','reservation'] as $kind){
+  $dt=chii_exact((string)($f[$kind]??''),$zone);if(!$dt)continue;
+  $gap=(int)$today->diff($dt)->format('%r%a');$date=$dt->format('Y-m-d');
+  if($gap===0)$choices[]=['rank'=>0,'gap'=>0,'kind'=>$kind==='release'?'release_today':'reservation_today','date'=>$date];
+  elseif($gap>0&&$gap<=7)$choices[]=['rank'=>2,'gap'=>$gap,'kind'=>$kind==='release'?'release_soon':'reservation_soon','date'=>$date];
+ }
+ $field=isset($f['announced'])?'announced':'listed';$recent=chii_exact((string)($f[$field]??''),$zone);
+ if($recent&&($f['offerAvailable']??null)!==false){
+  $gap=(int)$today->diff($recent)->format('%r%a');
+  if($gap===0||$gap===-1)$choices[]=['rank'=>$gap===0?1:3,'gap'=>abs($gap),'kind'=>$field,'date'=>$recent->format('Y-m-d')];
+ }
+ if(!$choices)return null;
+ usort($choices,static fn($a,$b)=>[$a['rank'],$a['gap']]<=>[$b['rank'],$b['gap']]);
+ return $choices[0];
+}
+function chii_today(PDO $db,int $now):array {
+ $zone=new DateTimeZone('Asia/Tokyo');$today=(new DateTimeImmutable('@'.$now))->setTimezone($zone)->setTime(0,0);
+ $q=$db->prepare('SELECT item_key,source,item_json,facts_json,last_seen FROM sph_chii_listings WHERE last_seen>=? ORDER BY last_seen DESC,item_key ASC,source ASC LIMIT 400');
+ $q->execute([$now-36*3600]);$items=[];
+ foreach($q as $row){
+  $f=json_decode($row['facts_json'],true,16,JSON_THROW_ON_ERROR);$item=json_decode($row['item_json'],true,32,JSON_THROW_ON_ERROR);
+  if(!is_array($item)||!is_array($f)||!chii_url($row['source'],(string)($item['url']??'')))continue;
+  $rank=chii_today_rank($f,$today);
+  if(!$rank)continue;
+  $key=$row['item_key'];$priority=[$rank['rank'],$rank['gap'],(int)($row['source']!=='market'),-(int)$row['last_seen'],$key];
+  if(isset($items[$key])&&$items[$key]['sort']<=$priority)continue;
+  $item['dailyKey']=$key;
+  $items[$key]=['sort'=>$priority,'item'=>$item,'reason'=>$rank['kind'],'date'=>$rank['date'],'facts'=>array_intersect_key($f,array_flip(['title','reservation','release','price']))];
+ }
+ $items=array_values($items);usort($items,static fn($a,$b)=>$a['sort']<=>$b['sort']);
+ foreach($items as &$v)unset($v['sort']);unset($v);
+ // The client hides posted and skipped drafts held on the device before showing the first three.
+ return ['asOf'=>$today->format('Y-m-d'),'candidates'=>array_slice($items,0,32)];
+}
+
 if(defined('CHII_COLLECT_TEST'))return;
 header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store');
 function chii_out(array $a,int $status=200):void {http_response_code($status);echo chii_json($a);exit;}
 $config=require __DIR__.'/config.php';
+$source=(string)($_GET['source']??'');$method=$_SERVER['REQUEST_METHOD']??'';$origin=(string)($_SERVER['HTTP_ORIGIN']??'');
+if($source==='today'&&$origin!==''){
+ if(!in_array($origin,$config['allowed_origins']??[],true))chii_out(['ok'=>false],403);
+ header('Access-Control-Allow-Origin: '.$origin);header('Vary: Origin');
+ header('Access-Control-Allow-Headers: Authorization');header('Access-Control-Allow-Methods: GET, OPTIONS');
+ if($method==='OPTIONS'){http_response_code(204);exit;}
+}
 $token='';if(preg_match('/^Bearer\s+(.+)$/i',$_SERVER['HTTP_AUTHORIZATION']??'',$m))$token=trim($m[1]);
 $key=(string)($config['sync_key']??'');if(!$key||!hash_equals($key,$token))chii_out(['ok'=>false],401);
-// This backend is called only by the scheduled collector, never by a browser or a public request.
-if(!empty($_SERVER['HTTP_ORIGIN']))chii_out(['ok'=>false],403);
-$source=(string)($_GET['source']??'');$method=$_SERVER['REQUEST_METHOD']??'';
+// Only the read-only shortlist is available to the browser; collection and counters stay server-only.
+if($origin!==''&&($source!=='today'||$method!=='GET'))chii_out(['ok'=>false],403);
 try{
+ if($method==='GET'&&$source==='today')chii_out(['ok'=>true]+chii_today(chii_db($config),time()));
  if($method==='POST'&&isset(CHII_FEEDS[$source]))chii_out(['ok'=>true]+chii_collect(chii_db($config),$source));
  if($method==='GET'&&$source==='report')chii_out(['ok'=>true]+chii_report(chii_db($config)));
  chii_out(['ok'=>false],400);

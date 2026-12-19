@@ -37,3 +37,19 @@ if(($dsn=getenv('CHII_TEST_DSN'))!==false&&$dsn!==''){
  expect_chii($r['sources']['market']['result']==='snapshot');
  echo "Isolated MySQL storage, idempotency, date update and stale-source tests passed\n";
 }
+
+$jst=new DateTimeZone('Asia/Tokyo');$today=new DateTimeImmutable('2026-12-19 00:00:00',$jst);
+expect_chii(chii_today_rank(['release'=>'2026-12-19','reservation'=>'2026-12-19','listed'=>'2026-12-18'],$today)['kind']==='release_today');
+expect_chii(chii_today_rank(['release'=>'2026-12-26','listed'=>'2026-12-18'],$today)['kind']==='release_soon');
+expect_chii(chii_today_rank(['announced'=>'2026-12-18'],$today)['kind']==='announced');
+expect_chii(chii_today_rank(['announced'=>'2026-12-17','shipping'=>'2026-12-19','release'=>'2026-12/下旬'],$today)===null);
+expect_chii(chii_today_rank(['listed'=>'2026-12-19','offerAvailable'=>false],$today)===null);
+if(isset($db)){
+ $result['items']=[$before];$result['fetchedAt']='2026-12-19T00:00:00+09:00';
+ // A new fixture URL and identity keep the SQL test isolated from the earlier scenario.
+ $result['items'][0]['url']='https://chiikawamarket.jp/products/shortlist-fixture';$result['items'][0]['officialProductCode']='';$result['items'][0]['date']='2026-12-17T10:00:00+09:00';
+ chii_store($db,'market',$result,$today->getTimestamp());
+ $deck=chii_today($db,$today->modify('+9 hours')->getTimestamp());
+ $pick=array_values(array_filter($deck['candidates'],static fn($r)=>str_ends_with($r['item']['url'],'/shortlist-fixture')))[0]??[];
+ expect_chii($deck['asOf']==='2026-12-19'&&($pick['reason']??'')==='release_soon'&&!isset($pick['sort']));
+}
