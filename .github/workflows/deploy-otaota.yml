@@ -7,6 +7,7 @@ on:
       - server/lolipop/chiikawa-collect.php
       - server/lolipop/chiikawa-source-*.php
       - scripts/chiikawa-collect.php
+      - scripts/chiikawa-public-backup.php
       - .github/workflows/deploy-otaota.yml
   schedule:
     - cron: '23 22,2 * * *'
@@ -32,6 +33,7 @@ jobs:
           php tests/otaota.php
           php -l server/lolipop/chiikawa-collect.php
           php -l scripts/chiikawa-collect.php
+          php -l scripts/chiikawa-public-backup.php
           php tests/chiikawa-collect.php
           for f in server/lolipop/chiikawa-source-*.php; do php -l "$f"; done
           for f in tests/chiikawa-source-*.php; do php "$f"; done
@@ -69,6 +71,31 @@ jobs:
           elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
             echo 'Official collection retrieval was unavailable; kept the previous backup feed.' >&2
           fi
+          # A normal public HTTPS fetch from the scheduled runner. Never use challenge or sign-in workarounds.
+          for src in info amiami; do
+            ( php scripts/chiikawa-public-backup.php "$src" > "$ota_tmp/chiikawa-public-$src.json" || rm -f "$ota_tmp/chiikawa-public-$src.json" ) &
+          done
+          wait
+          for src in info amiami; do
+            file="chiikawa-public-$src.json"
+            if [ ! -s "$ota_tmp/$file" ]; then
+              echo "Public snapshot $src unavailable; retained earlier data if present."
+              continue
+            fi
+            lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          put "$ota_tmp/$file" -o "$file.tmp"
+          mv "$file.tmp" "$file"
+          bye
+          LFTP
+            echo "Public snapshot $src updated."
+          done
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
             lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
           set cmd:fail-exit yes
