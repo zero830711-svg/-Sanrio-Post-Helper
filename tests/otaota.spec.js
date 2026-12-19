@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 test.beforeEach(async({page})=>{
- await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin'].map(k=>[k,{items:[],failed:[]}]))}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','gigo','sega','takashimaya_kyoto','sogo_omiya'].map(k=>[k,{items:[],failed:[]}]))}}));
 });
 
 test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
@@ -528,7 +528,7 @@ test('adds accessible source groups and retains retailer timing without repostin
  await page.locator('#otaBack').click();
  await page.locator('#otaMoreSources summary').click();
  const buttons=page.locator('#otaMoreSources [data-ota-source]');
- await expect(buttons).toHaveCount(13);
+ await expect(buttons).toHaveCount(18);
  await page.locator('[data-ota-source="family"]').click();
  await expect(list).toContainText('午後から順次発売');
  await expect(page.locator('#otaStatus a')).toHaveText('掲載元を開く');
@@ -555,4 +555,20 @@ test('shows early gacha arrivals separately, in order, without converting wholes
  await page.locator('#otaAdvanceList article').filter({hasText:second.title}).getByRole('button',{name:'下書き'}).click();
  await expect(page.locator('#otaText')).toHaveValue(/卸出荷予定：2027年4月[\s\S]*店頭発売日・在庫は未確認/);
  await expect(page.locator('#otaSource')).toHaveAttribute('href',second.url);
+});
+
+test('an official capsule period does not become a wholesale date or unknown release in the post draft',async({page})=>{
+ const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit'}).format(new Date());
+ const item={source:'バンダイ公式ガチャ',extraSource:'bandai_capsule',url:'https://www.bandai.co.jp/catalog/item.php?jan_cd=4582770055139000',title:'ちいかわ マカロンミラーチャーム',dateFacts:{release:now+'/下旬'},schedule:'メーカー公式の発売時期：12月下旬発売',otaTopic:'chiikawa',manual:true};
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{bandai_capsule:{items:[item],failed:[]},stale:{items:[],failed:[]},gashaonline:{items:[],failed:[]},shindaikin:{items:[],failed:[]}}}}));
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaAdvanceToggle').click();
+ await expect(page.locator('#otaAdvanceList')).toContainText('メーカー公式の発売情報');
+ await page.locator('#otaAdvanceList').getByRole('button',{name:'下書き'}).click();
+ await expect(page.locator('#otaSource')).toHaveText('バンダイ公式ガチャの公式ページを確認');
+ await expect(page.locator('#otaText')).toHaveValue(/メーカー公式の発売時期/);
+ await expect(page.locator('#otaText')).not.toHaveValue(/店頭発売日・在庫は未確認|卸の出荷予定/);
+ await expect(page.locator('#otaText')).toHaveValue(/取扱店舗・在庫は未確認/);
 });
