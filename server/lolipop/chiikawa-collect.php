@@ -29,7 +29,7 @@ function chii_public_source(string $column):string{
  $source=array_search($column,CHII_DB_SOURCE_ALIASES,true);
  return $source===false?$column:$source;
 }
-const CHII_DATE_FIELDS=['announced','listed','reservation','release','shipping','appearance','event_start','event_end'];
+const CHII_DATE_FIELDS=['announced','listed','reservation','admission','release','shipping','appearance','event_start','event_end'];
 function chii_json(array $x): string {
  return json_encode($x,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
 }
@@ -288,11 +288,12 @@ function chii_today_rank(array $f,DateTimeImmutable $today):?array {
  if(preg_match('/(?:発売|販売|予約|開催)(?:日|開始|受付)?(?:の|を)?(?:延期|中止|停止|見合わせ)/u',(string)($f['title']??'')))return null;
  $end=chii_exact((string)($f['event_end']??''),$zone);
  if($end&&$end<$today)return null;
- $labels=['release'=>'release','reservation'=>'reservation','appearance'=>'appearance','event_start'=>'event_start','event_end'=>'event_end'];
+ $labels=['admission'=>'admission','release'=>'release','reservation'=>'reservation','appearance'=>'appearance','event_start'=>'event_start','event_end'=>'event_end'];
  foreach($labels as $kind=>$label){
   $dt=chii_exact((string)($f[$kind]??''),$zone);if(!$dt)continue;
   $gap=(int)$today->diff($dt)->format('%r%a');$date=$dt->format('Y-m-d');
-  if($gap===0)$choices[]=['rank'=>0,'gap'=>0,'kind'=>$label.'_today','date'=>$date];
+  if(($kind==='reservation'||$kind==='admission')&&($gap===0||$gap===1))$choices[]=['rank'=>-1,'gap'=>$gap,'kind'=>$label.($gap===0?'_today':'_soon'),'date'=>$date];
+  elseif($gap===0)$choices[]=['rank'=>0,'gap'=>0,'kind'=>$label.'_today','date'=>$date];
   elseif($gap>0&&$gap<=7&&($kind!=='event_end'||$gap<=2))$choices[]=['rank'=>2,'gap'=>$gap,'kind'=>$label.'_soon','date'=>$date];
  }
  $field=isset($f['announced'])?'announced':'listed';$recent=chii_exact((string)($f[$field]??''),$zone);
@@ -328,7 +329,7 @@ function chii_today(PDO $db,int $now):array {
   $priority=[$rank['rank'],$rank['gap'],($row['source']==='market'?0:(in_array($row['source'],['bandai','takara'],true)?1:2)),-(int)$row['last_seen'],$key];
   if(isset($items[$key])&&$items[$key]['sort']<=$priority)continue;
   $item['dailyKey']=$key;
-  $items[$key]=['sort'=>$priority,'item'=>$item,'reason'=>$rank['kind'],'date'=>$rank['date'],'facts'=>array_intersect_key($f,array_flip(['title','reservation','release','appearance','event_start','event_end','price']))];
+  $items[$key]=['sort'=>$priority,'item'=>$item,'reason'=>$rank['kind'],'date'=>$rank['date'],'facts'=>array_intersect_key($f,array_flip(['title','reservation','admission','release','appearance','event_start','event_end','price','offerAvailable']))];
  }
  $items=array_values($items);usort($items,static fn($a,$b)=>$a['sort']<=>$b['sort']);
  foreach($items as &$v){
@@ -337,7 +338,7 @@ function chii_today(PDO $db,int $now):array {
  }unset($v);
  // Keep a separate dated pool so high-volume announcements cannot crowd out the calendar.
  $end=$today->modify('+6 days');$weekly=array_filter($items,static function(array $entry)use($today,$end,$zone):bool{
-  foreach(['release','reservation','appearance','event_start','event_end'] as $field){
+  foreach(['release','reservation','admission','appearance','event_start','event_end'] as $field){
    $date=chii_exact((string)($entry['facts'][$field]??''),$zone);
    if($date&&$date>=$today&&$date<=$end)return true;
   }

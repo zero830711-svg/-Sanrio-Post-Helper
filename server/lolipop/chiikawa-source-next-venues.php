@@ -74,6 +74,17 @@ function chii_next_venue_facts(string $term,string $article):array{
  if(!$s||!$e||$e<$s||(new DateTimeImmutable($s))->diff(new DateTimeImmutable($e))->days>75)return [];
  return ['event_start'=>$s,'event_end'=>$e];
 }
+// Only a labeled start with an explicit year qualifies, not the dates requiring a ticket.
+function chii_venue_admission_start(string $text,string $eventEnd):string{
+ $text=mb_convert_kana($text,'n','UTF-8');
+ preg_match_all('/(?:入場整理券|入店整理券|入場チケット|入店チケット|入店予約)(?:の)?\s*(?:の)?(?:予約受付開始|受付開始|予約開始|配布開始)(?:日時?|日)?\s*[：:]?\s*(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日/u',$text,$ms,PREG_SET_ORDER);
+ $dates=[];foreach($ms as $m){
+  if(!checkdate((int)$m[2],(int)$m[3],(int)$m[1]))continue;
+  $value=sprintf('%04d-%02d-%02d',(int)$m[1],(int)$m[2],(int)$m[3]);
+  if($value&&$value<=$eventEnd)$dates[$value]=true;
+ }
+ return count($dates)===1?array_key_first($dates):'';
+}
 function chii_next_venue_image(string $key,string $image):string{
  if($key==='takashimaya_kyoto'&&preg_match('~^https://www\.takashimaya\.co\.jp/image/[a-zA-Z0-9_-]{3,80}\.(?:jpe?g|png|webp)$~D',$image))return $image;
  if($key==='sogo_omiya'&&preg_match('~^(https://static\.wixstatic\.com/media/4fd7f2_[a-f0-9]{32})(?:\~mv2|%7Emv2)(\.(?:jpe?g|png|webp))(?:/v1/[^?#]+)?$~iD',$image,$m))return $m[1].'~mv2'.$m[2];
@@ -96,8 +107,10 @@ function chii_next_venue_row(string $key,string $url,string $body,DateTimeImmuta
  if(!$facts)throw new RuntimeException('Official venue event dates not recognized');
  if($facts['event_end']<$now->format('Y-m-d')||$facts['event_start']>$now->modify('+100 days')->format('Y-m-d'))return null;
  $loc=$cfg['location'];
+ $admission=chii_venue_admission_start($mainText,$facts['event_end']);
+ if($admission)$facts['admission']=$admission;
  $row=['title'=>$title.'（'.$cfg['label'].'）','source'=>$cfg['label'],'url'=>$url,'otaTopic'=>'chiikawa','manual'=>true,'dateFacts'=>$facts,
-  'schedule'=>'開催期間：'.str_replace('-','/',$facts['event_start']).'〜'.str_replace('-','/',$facts['event_end']).'／'.$loc.'。休業日・入場方法は公式ページで確認'];
+  'schedule'=>($admission?'整理券受付開始：'.str_replace('-','/',$admission).'／':'').'開催期間：'.str_replace('-','/',$facts['event_start']).'〜'.str_replace('-','/',$facts['event_end']).'／'.$loc.'。休業日・入場方法は公式ページで確認'];
  $meta=$x->query('//meta[@property="og:image"]/@content')->item(0);
  $image=chii_next_venue_image($key,news_text($meta));
  if($image)$row['image']=$image;

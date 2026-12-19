@@ -572,3 +572,49 @@ test('an official capsule period does not become a wholesale date or unknown rel
  await expect(page.locator('#otaText')).not.toHaveValue(/店頭発売日・在庫は未確認|卸の出荷予定/);
  await expect(page.locator('#otaText')).toHaveValue(/取扱店舗・在庫は未確認/);
 });
+
+test('puts tomorrow ticket and reservation openings ahead of today launches and never fills with closed or handled picks',async({page})=>{
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const day=n=>{const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+ const mk=(id,title,reason,facts)=>({item:{url:'https://chiikawamarket.jp/products/'+id,title:'ちいかわ '+title,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa'},reason,date:today,facts});
+ const released=mk('released','今日発売グミ','release_today',{release:today});
+ const booked=mk('booked','明日ぬい予約','reservation_soon',{reservation:day(1)});
+ const tickets={item:{url:'https://www.sogo-seibu.jp/omiya/topics/chiikawa-2612',title:'ちいかわ 整理券つき催事',source:'そごう大宮店',extraSource:'sogo_omiya',manual:true,otaTopic:'chiikawa',schedule:'整理券受付開始：'+day(1)},reason:'admission_soon',date:day(1),facts:{admission:day(1),event_start:day(4)}};
+ const closed=mk('closed','予約受付終了のマスコット','reservation_today',{reservation:today});
+ const handled=mk('done','すでに投稿した予約','reservation_today',{reservation:today});
+ const uncertain=mk('uncertain','未確認の予約掲載','listing_found',{});
+ let candidates=[released,tickets,closed,handled,booked,uncertain];
+ await page.addInitScript(item=>{localStorage.setItem('sanrioCloudSyncKey','fixture');localStorage.setItem('otaotaNewsV1',JSON.stringify({[item.url]:{item,state:'done'}}));},handled.item);
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,candidates}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaTodayTitle')).toHaveText('今日出すならこの3件');
+ await expect(page.locator('#otaTodayList article strong')).toHaveText([tickets.item.title,booked.item.title,released.item.title]);
+ await expect(page.locator('#otaTodayList')).toContainText('明日整理券受付開始');
+ await expect(page.locator('#otaTodayList')).not.toContainText('すでに投稿した予約');
+ candidates=[closed,handled,uncertain];await page.locator('#otaRefresh').click();
+ await expect(page.locator('#otaTodayList article')).toHaveCount(0);
+ await expect(page.locator('#otaTodayStatus')).toContainText('未投稿候補はありません');
+});
+
+test('a live future gacha can be recommended, but a closed or stale listing stays out of recommendations',async({page})=>{
+ const now=new Date(),today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(now);
+ const month=today.slice(0,7);
+ const mk=(id,title,status)=>({url:'https://shindaikin.jp/b2b-products/?product_id='+id,title:'ちいかわ '+title,source:'シンダイキン（ガチャ卸）',extraSource:'shindaikin',otaTopic:'chiikawa',manual:true,schedule:'卸の出荷予定：'+month,expectedArrival:month,preorderStatus:status});
+ const live=mk(22,'ガチャ先行予約','open'),closed=mk(23,'終了したガチャ','closed');
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','fixture'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ let stale=false;
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{shindaikin:{items:[live,closed],failed:stale?['shindaikin']:[],snapshot:stale}}}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaTodayList article strong')).toHaveText([live.title]);
+ await expect(page.locator('#otaTodayList')).toContainText('店頭発売日は未確認');
+ await page.locator('#otaTodayList').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue(/卸の出荷予定/);
+ await page.locator('#otaBack').click();stale=true;await page.locator('#otaRefresh').click();
+ await expect(page.locator('#otaTodayList article')).toHaveCount(0);
+ await page.locator('#otaAdvanceToggle').click();
+ await expect(page.locator('#otaAdvanceList')).toContainText('終了したガチャ');
+});
