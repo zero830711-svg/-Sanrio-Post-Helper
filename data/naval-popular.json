@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T14:32:22+00:00",
+    "fetchedAt": "2026-12-19T20:06:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -81,25 +81,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF8046/",
-            "title": "ハローキティ*ラインストーンジップパーカー / sqnzU HK thermal zip p/k / ハローキティ 小花柄 ユニセックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/046/tf8046-01_1.jpg",
-            "price": "7,700円",
-            "preorder": false,
-            "stock": {
-                "variant-100092940": false,
-                "variant-100092942": false,
-                "variant-100092944": false,
-                "variant-100092941": false,
-                "variant-100092943": false,
-                "variant-100092945": false
-            },
-            "prices": {
-                "sku-01": 7700,
-                "sku-04": 7700
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN9493/",
             "title": "ハローキティ*ワッペンジップパーカー / sqnzU HK thermal applique zip p/k / ハローキティ ユニセックス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/493/tn9493-01_1.jpg",
@@ -135,6 +116,25 @@
             "prices": {
                 "sku-01": 6930,
                 "sku-04": 6930
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF8046/",
+            "title": "ハローキティ*ラインストーンジップパーカー / sqnzU HK thermal zip p/k / ハローキティ 小花柄 ユニセックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/046/tf8046-01_1.jpg",
+            "price": "7,700円",
+            "preorder": false,
+            "stock": {
+                "variant-100092940": false,
+                "variant-100092942": false,
+                "variant-100092944": false,
+                "variant-100092941": false,
+                "variant-100092943": false,
+                "variant-100092945": false
+            },
+            "prices": {
+                "sku-01": 7700,
+                "sku-04": 7700
             }
         }
     ]

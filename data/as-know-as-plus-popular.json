@@ -1,7 +1,28 @@
 {
-    "fetchedAt": "2026-12-19T14:23:30+00:00",
+    "fetchedAt": "2026-12-19T19:57:53+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK1339/",
+            "title": "Sanrio characters と一緒ボールチェーンマスコット 【Sanrio/サンリオ】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/339/sk1339-05_1.jpg",
+            "price": "1,600円",
+            "preorder": false,
+            "stock": {
+                "variant-98887196": false,
+                "variant-98887192": false,
+                "variant-98887193": true,
+                "variant-98887194": true,
+                "variant-98887195": false
+            },
+            "prices": {
+                "sku-05": 1600,
+                "sku-01": 1600,
+                "sku-02": 1600,
+                "sku-03": 1600,
+                "sku-04": 1600
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RP9368/",
             "title": "Sanrio characters と一緒 マスコットボールチェーン 【Sanrio/サンリオ】",
@@ -25,27 +46,6 @@
                 "sku-04": 2200,
                 "sku-05": 2200,
                 "sku-06": 2200
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK1339/",
-            "title": "Sanrio characters と一緒ボールチェーンマスコット 【Sanrio/サンリオ】",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/339/sk1339-05_1.jpg",
-            "price": "1,600円",
-            "preorder": false,
-            "stock": {
-                "variant-98887196": false,
-                "variant-98887192": false,
-                "variant-98887193": true,
-                "variant-98887194": true,
-                "variant-98887195": false
-            },
-            "prices": {
-                "sku-05": 1600,
-                "sku-01": 1600,
-                "sku-02": 1600,
-                "sku-03": 1600,
-                "sku-04": 1600
             }
         },
         {

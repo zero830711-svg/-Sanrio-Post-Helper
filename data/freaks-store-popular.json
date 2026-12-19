@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T14:21:53+00:00",
+    "fetchedAt": "2026-12-19T19:56:17+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,6 +37,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
+            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
+            "price": "4,405円",
+            "preorder": false,
+            "stock": {
+                "variant-98917256": true,
+                "variant-98917257": true
+            },
+            "prices": {
+                "sku-02": 4405,
+                "sku-01": 4405
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SY0313/",
             "title": "\"HELLO KITTY/ハローキティ\" アート ジャガード ニット 限定展開",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/313/sy0313-03_1.jpg",
@@ -51,21 +66,6 @@
                 "sku-03": 5526,
                 "sku-02": 5526,
                 "sku-01": 5526
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
-            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
-            "price": "4,405円",
-            "preorder": false,
-            "stock": {
-                "variant-98917256": true,
-                "variant-98917257": true
-            },
-            "prices": {
-                "sku-02": 4405,
-                "sku-01": 4405
             }
         },
         {
@@ -303,21 +303,6 @@
             },
             "prices": {
                 "sku-01": 2156
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QD9210/",
-            "title": "'HELLO KITTY' ニュースペーパー プリントロンT 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/210/qd9210-02_1.jpg",
-            "price": "3,536円",
-            "preorder": false,
-            "stock": {
-                "variant-96427001": false,
-                "variant-96427003": false
-            },
-            "prices": {
-                "sku-02": 3536,
-                "sku-01": 3536
             }
         },
         {

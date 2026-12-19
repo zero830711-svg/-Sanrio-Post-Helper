@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T14:41:05+00:00",
+    "fetchedAt": "2026-12-19T20:14:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -133,23 +133,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE3405/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ミニタオル",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/405/se3405-01_1.jpg",
-            "price": "1,001円",
-            "preorder": false,
-            "stock": {
-                "variant-98637869": true,
-                "variant-98637870": true,
-                "variant-98637871": true
-            },
-            "prices": {
-                "sku-01": 1001,
-                "sku-02": 1001,
-                "sku-03": 1001
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SE9429/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ソックス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/429/se9429-01_1.jpg",
@@ -198,6 +181,23 @@
             "prices": {
                 "sku-01": 2990,
                 "sku-04": 2990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE3405/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ミニタオル",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/405/se3405-01_1.jpg",
+            "price": "1,001円",
+            "preorder": false,
+            "stock": {
+                "variant-98637869": true,
+                "variant-98637870": true,
+                "variant-98637871": true
+            },
+            "prices": {
+                "sku-01": 1001,
+                "sku-02": 1001,
+                "sku-03": 1001
             }
         },
         {
@@ -294,25 +294,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RX9898/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ステッカー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/898/rx9898-01_1.jpg",
-            "price": "500円",
-            "preorder": false,
-            "stock": {
-                "variant-98357579": true,
-                "variant-98357580": true,
-                "variant-98357581": true,
-                "variant-98357582": true
-            },
-            "prices": {
-                "sku-01": 500,
-                "sku-02": 500,
-                "sku-03": 500,
-                "sku-04": 500
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RX9895/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ サングラス T",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/895/rx9895-01_1.jpg",
@@ -336,6 +317,25 @@
                 "sku-01": 5990,
                 "sku-05": 5990,
                 "sku-09": 5990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RX9898/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ステッカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/898/rx9898-01_1.jpg",
+            "price": "500円",
+            "preorder": false,
+            "stock": {
+                "variant-98357579": true,
+                "variant-98357580": true,
+                "variant-98357581": true,
+                "variant-98357582": true
+            },
+            "prices": {
+                "sku-01": 500,
+                "sku-02": 500,
+                "sku-03": 500,
+                "sku-04": 500
             }
         },
         {

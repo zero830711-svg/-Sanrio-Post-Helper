@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T14:27:34+00:00",
+    "fetchedAt": "2026-12-19T20:01:35+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,6 +20,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9067/",
+            "title": "別注「ハローキティ」ハッピーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/067/sx9067-01_1.jpg",
+            "price": "1,650円",
+            "preorder": false,
+            "stock": {
+                "variant-99433076": true
+            },
+            "prices": {
+                "sku-01": 1650
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX9053/",
             "title": "別注「ハローキティ」トキメキロンT",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/053/sx9053-03_1.jpg",
@@ -34,19 +47,6 @@
                 "sku-03": 2475,
                 "sku-02": 2475,
                 "sku-01": 2475
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX9067/",
-            "title": "別注「ハローキティ」ハッピーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/067/sx9067-01_1.jpg",
-            "price": "1,650円",
-            "preorder": false,
-            "stock": {
-                "variant-99433076": true
-            },
-            "prices": {
-                "sku-01": 1650
             }
         },
         {
@@ -72,7 +72,7 @@
             "preorder": false,
             "stock": {
                 "variant-99432829": true,
-                "variant-99432830": true
+                "variant-99432830": false
             },
             "prices": {
                 "sku-01": 4400,

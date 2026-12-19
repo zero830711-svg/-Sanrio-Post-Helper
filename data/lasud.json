@@ -1,36 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T14:32:44+00:00",
+    "fetchedAt": "2026-12-19T20:06:22+00:00",
     "trackingVersion": 2,
-    "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RZ0930/",
-            "title": "【MULGA×SANRIO CHARACTERS】 Random Typo Tote Bag",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/930/rz0930-01_1.jpg",
-            "price": "10,241円",
-            "preorder": false,
-            "stock": {
-                "variant-98392304": false,
-                "variant-98392305": false
-            },
-            "prices": {
-                "sku-01": 10241,
-                "sku-02": 10241
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RY6876/",
-            "title": "【MULGA×SANRIO CHARACTERS】 Pochacco T-Shirt",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/876/ry6876-01_1.jpg",
-            "price": "12,540円",
-            "preorder": false,
-            "stock": {
-                "variant-98372983": false,
-                "variant-98372986": false
-            },
-            "prices": {
-                "sku-01": 12540,
-                "sku-02": 12540
-            }
-        }
-    ]
+    "items": []
 }

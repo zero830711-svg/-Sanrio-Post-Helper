@@ -1,7 +1,24 @@
 {
-    "fetchedAt": "2026-12-19T14:37:04+00:00",
+    "fetchedAt": "2026-12-19T20:10:34+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW0646/",
+            "title": "【コラボアイテム】HELLO KITTY×MICO COULIER ラインストーン×ボリュームマフラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/646/sw0646-01_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99342174": true,
+                "variant-99342172": true,
+                "variant-99342173": true
+            },
+            "prices": {
+                "sku-01": 4950,
+                "sku-03": 4950,
+                "sku-02": 4950
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QK1011/",
             "title": "【HELLO KITTY × MICO COULIER】刺繍ストール",
@@ -21,23 +38,6 @@
                 "sku-03": 2970,
                 "sku-02": 2970,
                 "sku-01": 2970
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW0646/",
-            "title": "【コラボアイテム】HELLO KITTY×MICO COULIER ラインストーン×ボリュームマフラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/646/sw0646-01_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-99342174": true,
-                "variant-99342172": true,
-                "variant-99342173": true
-            },
-            "prices": {
-                "sku-01": 4950,
-                "sku-03": 4950,
-                "sku-02": 4950
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T14:22:10+00:00",
+    "fetchedAt": "2026-12-19T19:56:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -41,19 +41,6 @@
             },
             "prices": {
                 "sku-01": 7700
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA8797/",
-            "title": "<HELLO KITTY * UNITED ARROWS>スタイルアップ マスコット ベスト",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/797/ta8797-01_1.jpg",
-            "price": "3,300円",
-            "preorder": false,
-            "stock": {
-                "variant-99634666": false
-            },
-            "prices": {
-                "sku-01": 3300
             }
         },
         {
