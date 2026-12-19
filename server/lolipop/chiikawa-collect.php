@@ -6,10 +6,13 @@ require_once __DIR__.'/otaota.php';
 require_once __DIR__.'/chiikawa-source-events.php';
 require_once __DIR__.'/chiikawa-source-makers.php';
 require_once __DIR__.'/chiikawa-source-amiami.php';
+require_once __DIR__.'/chiikawa-source-more-events.php';
+require_once __DIR__.'/chiikawa-source-prizes.php';
+require_once __DIR__.'/chiikawa-source-more-retail.php';
 
-const CHII_EXTRA_FEEDS=['info'=>'ちいかわインフォ','kitan'=>'キタンクラブ','amiami'=>'あみあみ','ensky'=>'エンスカイ','seven'=>'セブン‐イレブン'];
+const CHII_EXTRA_FEEDS=['info'=>'ちいかわインフォ','kitan'=>'キタンクラブ','amiami'=>'あみあみ','ensky'=>'エンスカイ','seven'=>'セブン‐イレブン','chiikawapark'=>'ちいかわパーク','mogumogu'=>'ちいかわもぐもぐ本舗','namco'=>'ナムコ','taito'=>'タイトー','lawson'=>'ローソン','family'=>'ファミリーマート'];
 const CHII_FEEDS=['market'=>'ちいかわマーケット','list'=>'PR TIMES','bandai'=>'バンダイ','takara'=>'タカラトミーアーツ']+CHII_EXTRA_FEEDS;
-const CHII_DATE_FIELDS=['announced','listed','reservation','release','shipping','event_start','event_end'];
+const CHII_DATE_FIELDS=['announced','listed','reservation','release','shipping','appearance','event_start','event_end'];
 function chii_json(array $x): string {
  return json_encode($x,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
 }
@@ -30,6 +33,12 @@ function chii_url(string $source,string $url): string {
   'ensky'=>'~^https://(?:www\.enskyshop\.com/products/detail/[0-9]+|www\.ensky\.co\.jp/(?:item|products)/[A-Za-z0-9_/-]+(?:\.html)?)/?$~D',
   'amiami'=>'~^https://www\.amiami\.jp/top/detail/detail\?gcode=(?:GOODS-\d{8}|FIGURE-\d{6})(?:-S\d{3})?$~D',
   'seven'=>'~^https://www\.sej\.co\.jp/(?:cmp/[a-z0-9][a-z0-9_-]{1,48}\.html|company/news_release/news/20\d{2}/20\d{6}\.html)$~D',
+  'chiikawapark'=>'~^https://chiikawapark-tokyo\.jp/news/[a-z0-9_-]{6,24}/$~D',
+  'mogumogu'=>'~^https://www\.chiikawamogumogu\.jp/20\d{2}/\d{2}/\d{2}/(?:post-)?[0-9]+/$~D',
+  'namco'=>'~^https://bandainamco-am\.co\.jp/game_center/prize/detail\.html\?prize=P[0-9]{4,8}$~D',
+  'taito'=>'~^https://www\.taito\.co\.jp/prize/[0-9]{10}$~D',
+  'lawson'=>'~^https://www\.lawson\.co\.jp/lab/entertainment/art/[A-Za-z0-9_-]+\.html$~D',
+  'family'=>'~^https://www\.family\.co\.jp/(?:goods/[a-z0-9]+/[0-9]+\.html|company/news_releases/[0-9]{4}/[0-9]{8}_[0-9]+\.html|campaign/spot/[a-zA-Z0-9_-]+\.html)$~D',
  ];
  return isset($patterns[$source])&&preg_match($patterns[$source],$url)?$url:'';
 }
@@ -70,10 +79,14 @@ function chii_iso_date(int $y,int $m,int $d,string $part=''): ?string {
 }
 function chii_row(string $source,array $row): ?array {
  $url=chii_url($source,(string)($row['url']??''));$title=trim((string)($row['title']??''));
- if(!$url||!$title||($row['source']??'')!==(CHII_FEEDS[$source]??'')||($row['otaTopic']??'')!=='chiikawa'||ota_excluded($title)||ota_game_title($title))return null;
+ if(!$url||!$title||($row['source']??'')!==(CHII_FEEDS[$source]??'')||($row['otaTopic']??'')!=='chiikawa'||ota_excluded($title)||ota_game_title(in_array($source,['namco','taito'],true)?str_replace('ゲームセンター','',$title):$title))return null;
  // Exact product-level codes only: no title similarity or variant inference.
  $productCode=$source==='market'?chii_jan((string)($row['officialProductCode']??'')):(in_array($source,['kitan','ensky','amiami'],true)?chii_jan((string)($row['verifiedJan']??'')):'');
- $key=hash('sha256',$productCode?'jan:'.$productCode:'url:'.$url);
+ // This pair was compared on the two official pages: exact title, retail price,
+ // pack and launch date. Keep the existing manufacturer URL key for posted-state continuity.
+ $gummyBrand='https://www.bandai.co.jp/candy/products/2026/4570117933547000.html';
+ $identityUrl=$source==='family'&&$url==='https://www.family.co.jp/goods/charakuji/4754152.html'&&$title==='アニメちいかわ ヤーッ!!グミ'?$gummyBrand:$url;
+ $key=hash('sha256',$productCode?'jan:'.$productCode:'url:'.$identityUrl);
  $price=(string)($row['price']??'');$dates=chii_dates($row,$source);
  $facts=['title'=>mb_substr($title,0,500),'price'=>preg_match('/^[\d,]{1,15}円$/uD',$price)?$price:null,'offerAvailable'=>is_bool($row['offerAvailable']??null)?$row['offerAvailable']:null,'resaleMention'=>(bool)preg_match('/再販|再販売|再発売|再入荷/u',$title)]+$dates;
  $item=array_intersect_key($row,array_flip(['url','title','date','source','schedule','price','image','thumbnail','images','otaTopic','market','manufacturer','manual']));
@@ -88,7 +101,7 @@ function chii_row(string $source,array $row): ?array {
 function chii_extra_image(string $source,string $url):bool {
  if(strlen($url)>500||preg_match('/[\s<>"]/u',$url)||str_contains($url,chr(92)))return false;
  $parts=parse_url($url);if(!$parts||($parts['scheme']??'')!=='https'||isset($parts['user'])||isset($parts['pass'])||isset($parts['port'])||empty($parts['path']))return false;
- $hosts=['info'=>['chiikawa-info.jp'],'kitan'=>['kitan.jp'],'amiami'=>['img.amiami.jp','www.amiami.jp','img.amiami.com'],'ensky'=>['www.enskyshop.com','www.ensky.co.jp'],'seven'=>['www.sej.co.jp']];
+ $hosts=['info'=>['chiikawa-info.jp'],'kitan'=>['kitan.jp'],'amiami'=>['img.amiami.jp','www.amiami.jp','img.amiami.com'],'ensky'=>['www.enskyshop.com','www.ensky.co.jp'],'seven'=>['www.sej.co.jp'],'chiikawapark'=>['chiikawapark-tokyo.jp'],'mogumogu'=>['www.chiikawamogumogu.jp'],'namco'=>['bandainamco-am.co.jp'],'taito'=>['www.taito.co.jp'],'lawson'=>['www.lawson.co.jp'],'family'=>['www.family.co.jp']];
  return in_array($parts['host']??'',$hosts[$source]??[],true);
 }
 function chii_event_plan(?array $before,array $after):array {
@@ -170,7 +183,9 @@ function chii_collect(PDO $db,string $source):array {
   chii_init($db);
   try{$result=match($source){
    'market'=>ota_market_list(),'list'=>ota_list(),'bandai','takara'=>ota_manufacturer_list($source),
-   'info'=>chii_extra_info_list(),'kitan'=>chii_extra_kitan_list(),'amiami'=>chii_extra_amiami_list(),'ensky'=>chii_extra_ensky_list(),'seven'=>chii_extra_seven_list()
+   'info'=>chii_extra_info_list(),'kitan'=>chii_extra_kitan_list(),'amiami'=>chii_extra_amiami_list(),'ensky'=>chii_extra_ensky_list(),'seven'=>chii_extra_seven_list(),
+   'chiikawapark'=>chii_extra_chiikawapark_list(),'mogumogu'=>chii_extra_mogumogu_list(),
+   'namco'=>chii_extra_namco_list(),'taito'=>chii_extra_taito_list(),'lawson'=>chii_extra_lawson_list(),'family'=>chii_extra_family_list()
   };}
   catch(Throwable){$result=null;}
   if($result===null||(empty($result['items'])&&!empty($result['failed'])))$result=chii_read_public_backup($source,time())??$result;
@@ -223,7 +238,7 @@ function chii_today_rank(array $f,DateTimeImmutable $today):?array {
  if(preg_match('/(?:発売|販売|予約|開催)(?:日|開始|受付)?(?:の|を)?(?:延期|中止|停止|見合わせ)/u',(string)($f['title']??'')))return null;
  $end=chii_exact((string)($f['event_end']??''),$zone);
  if($end&&$end<$today)return null;
- $labels=['release'=>'release','reservation'=>'reservation','event_start'=>'event_start','event_end'=>'event_end'];
+ $labels=['release'=>'release','reservation'=>'reservation','appearance'=>'appearance','event_start'=>'event_start','event_end'=>'event_end'];
  foreach($labels as $kind=>$label){
   $dt=chii_exact((string)($f[$kind]??''),$zone);if(!$dt)continue;
   $gap=(int)$today->diff($dt)->format('%r%a');$date=$dt->format('Y-m-d');
@@ -250,7 +265,7 @@ function chii_today(PDO $db,int $now):array {
   if(!is_array($item)||!is_array($f)||!chii_url($row['source'],(string)($item['url']??'')))continue;
   if(isset($extraTimes[$row['source']])&&(int)$row['last_seen']!==$extraTimes[$row['source']])continue;
   $key=$row['item_key'];
-  $links[$key][$item['url']]=['source'=>$item['source'],'url'=>$item['url']];
+  $links[$key][$item['url']]=['source'=>$item['source'],'url'=>$item['url'],'schedule'=>mb_substr((string)($item['schedule']??''),0,110)];
   $rank=chii_today_rank($f,$today);
   if(!$rank&&$row['source']==='amiami'&&$amiBaseline&&(int)$row['first_seen']>$amiBaseline){
    // Observation in our collector, never a claimed reservation opening or launch date.
@@ -259,10 +274,10 @@ function chii_today(PDO $db,int $now):array {
    if($gap===0||$gap===1)$rank=['rank'=>3,'gap'=>$gap,'kind'=>'listing_found','date'=>$seen->format('Y-m-d')];
   }
   if(!$rank)continue;
-  $priority=[$rank['rank'],$rank['gap'],(int)($row['source']!=='market'),-(int)$row['last_seen'],$key];
+  $priority=[$rank['rank'],$rank['gap'],($row['source']==='market'?0:(in_array($row['source'],['bandai','takara'],true)?1:2)),-(int)$row['last_seen'],$key];
   if(isset($items[$key])&&$items[$key]['sort']<=$priority)continue;
   $item['dailyKey']=$key;
-  $items[$key]=['sort'=>$priority,'item'=>$item,'reason'=>$rank['kind'],'date'=>$rank['date'],'facts'=>array_intersect_key($f,array_flip(['title','reservation','release','event_start','event_end','price']))];
+  $items[$key]=['sort'=>$priority,'item'=>$item,'reason'=>$rank['kind'],'date'=>$rank['date'],'facts'=>array_intersect_key($f,array_flip(['title','reservation','release','appearance','event_start','event_end','price']))];
  }
  $items=array_values($items);usort($items,static fn($a,$b)=>$a['sort']<=>$b['sort']);
  foreach($items as &$v){
@@ -271,7 +286,7 @@ function chii_today(PDO $db,int $now):array {
  }unset($v);
  // Keep a separate dated pool so high-volume announcements cannot crowd out the calendar.
  $end=$today->modify('+6 days');$weekly=array_filter($items,static function(array $entry)use($today,$end,$zone):bool{
-  foreach(['release','reservation','event_start','event_end'] as $field){
+  foreach(['release','reservation','appearance','event_start','event_end'] as $field){
    $date=chii_exact((string)($entry['facts'][$field]??''),$zone);
    if($date&&$date>=$today&&$date<=$end)return true;
   }
