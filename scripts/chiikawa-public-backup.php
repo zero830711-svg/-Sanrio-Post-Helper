@@ -5,7 +5,7 @@ require __DIR__.'/../server/lolipop/chiikawa-collect.php';
 $source=$argv[1]??'';
 if(!in_array($source,CHII_PUBLIC_BACKUP_KEYS,true))exit(2);
 try{
- $fetch='chii_extra_'.$source.'_list';$result=$fetch();
+ $fetch='chii_extra_'.$source.'_list';$result=$source==='epoch'?chii_catalog_list($source):$fetch();
  $rows=array_values(array_filter($result['items']??[],static fn($item)=>chii_row($source,$item)!==null));
  if(!$rows)exit(1);
  $fetched=strtotime((string)($result['fetchedAt']??''));
