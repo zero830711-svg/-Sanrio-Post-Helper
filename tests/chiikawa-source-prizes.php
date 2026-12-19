@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+define("OTAOTA_TEST",true);
 require_once __DIR__.'/../server/lolipop/otaota.php';
 require_once __DIR__.'/../server/lolipop/chiikawa-source-prizes.php';
 

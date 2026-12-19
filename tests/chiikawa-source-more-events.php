@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+define("SPH_NEWS_TEST",true);
 require_once __DIR__.'/../server/lolipop/news.php';
 require_once __DIR__.'/../server/lolipop/chiikawa-source-more-events.php';
 $now=new DateTimeImmutable('2026-12-19',new DateTimeZone('Asia/Tokyo'));
