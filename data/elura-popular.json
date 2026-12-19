@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-19T19:57:41+00:00",
+    "fetchedAt": "2026-12-19T23:14:45+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN5377/",
-            "title": "【HELLO KITTY】バッグインバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/377/tn5377-01_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-100121665": false,
-                "variant-100121666": true,
-                "variant-100121667": false
-            },
-            "prices": {
-                "sku-01": 4400,
-                "sku-02": 4400,
-                "sku-03": 4400
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TN5378/",
             "title": "【HELLO KITTY】ファーミニポーチ/1121363",
@@ -34,6 +17,23 @@
                 "sku-01": 3300,
                 "sku-02": 3300,
                 "sku-03": 3300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN5377/",
+            "title": "【HELLO KITTY】バッグインバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/377/tn5377-01_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-100121665": false,
+                "variant-100121666": true,
+                "variant-100121667": false
+            },
+            "prices": {
+                "sku-01": 4400,
+                "sku-02": 4400,
+                "sku-03": 4400
             }
         },
         {
@@ -70,6 +70,21 @@
                 "sku-03": 5500,
                 "sku-01": 5500,
                 "sku-02": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TM4267/",
+            "title": "【HELLO KITTY】レオパードニットカーディガン/1115962",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/267/tm4267-02_1.jpg",
+            "price": "9,900円",
+            "preorder": false,
+            "stock": {
+                "variant-100120940": true,
+                "variant-100120941": true
+            },
+            "prices": {
+                "sku-02": 9900,
+                "sku-01": 9900
             }
         },
         {
@@ -123,21 +138,6 @@
                 "sku-03": 3850,
                 "sku-04": 3850,
                 "sku-05": 3850
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TM4267/",
-            "title": "【HELLO KITTY】レオパードニットカーディガン/1115962",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/267/tm4267-02_1.jpg",
-            "price": "9,900円",
-            "preorder": false,
-            "stock": {
-                "variant-100120940": true,
-                "variant-100120941": true
-            },
-            "prices": {
-                "sku-02": 9900,
-                "sku-01": 9900
             }
         },
         {
