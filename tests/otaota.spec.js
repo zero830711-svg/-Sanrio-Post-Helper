@@ -30,10 +30,10 @@ test('combine four or eight selected article photos and restore the selection',a
  await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');window.shared=[];Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{window.shared.push((d.files||[]).map(f=>({name:f.name,type:f.type,size:f.size})));}})});
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[{url,title:'ちいかわ 新商品',date:'2026-10-30'}],failed:[],fetchedAt:'2026-10-30T00:00:00Z'}}));
  await page.route('**/news.php?**',r=>{const action=new URL(r.request().url()).searchParams.get('action');if(action==='image')return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64')});return r.fulfill({json:{ok:true,item:{url,images:photos,facts:[]}}})});
- await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaImages img')).toHaveCount(8);await page.locator('#otaText').fill('新商品');await page.locator('#otaCollageMode').check();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaImages img')).toHaveCount(8);await page.locator('#otaText').fill('新商品');await page.locator('[data-ota-collage-size="4"]').click();await page.locator('#otaCollageRightsCheck').check();
  for(let i=1;i<=4;i++)await page.getByLabel(`写真${i}を選択`).check();await expect(page.locator('#otaPhotoStatus')).toContainText('共有用 1枚を準備', {timeout:20000});await expect(page.locator('#otaCollagePreview img')).toHaveCount(1);await page.locator('#otaShare').click();expect((await page.evaluate(()=>window.shared))[0]).toHaveLength(1);for(let i=1;i<=4;i++)await page.getByLabel(`写真${i}を選択`).uncheck();await page.locator('#otaShare').click();expect((await page.evaluate(()=>window.shared))[1]).toHaveLength(0);for(let i=1;i<=4;i++)await page.getByLabel(`写真${i}を選択`).check();
  for(let i=5;i<=8;i++)await page.getByLabel(`写真${i}を選択`).check();await expect(page.locator('#otaPhotoStatus')).toContainText('共有用 2枚を準備', {timeout:20000});await page.locator('#otaShare').click();expect((await page.evaluate(()=>window.shared))[2]).toHaveLength(2);
- await page.locator('#otaBack').click();await page.reload();await page.locator('[data-ota-filter="draft"]').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaCollageMode')).toBeChecked();await expect(page.getByLabel('写真8を選択')).toBeChecked();await expect(page.locator('#otaPhotoStatus')).toContainText('共有用 2枚を準備',{timeout:20000});
+ await page.locator('#otaBack').click();await page.reload();await page.locator('[data-ota-filter="draft"]').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('[data-ota-collage-size="4"]')).toHaveAttribute('aria-pressed','true');await page.locator('#otaCollageRightsCheck').check();await expect(page.getByLabel('写真8を選択')).toBeChecked();await expect(page.locator('#otaPhotoStatus')).toContainText('共有用 2枚を準備',{timeout:20000});
 });
 test('manual entry form is absent from otaota news',async({page})=>{
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
@@ -152,7 +152,7 @@ test('Chiikawa Market prepares source-backed text and shares only selected origi
  await page.route('https://cdn.shopify.com/**',r=>{if(r.request().resourceType()==='fetch')downloads++;return r.fulfill({headers:{'content-type':'image/png','access-control-allow-origin':'*'},body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64')})});
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaImages img')).toHaveCount(2);await expect(page.getByLabel('写真1を選択')).toBeDisabled();expect(downloads).toBe(0);
- await expect(page.locator('#otaAi')).toBeHidden();await expect(page.locator('#otaCollageLabel')).toBeHidden();
+ await expect(page.locator('#otaAi')).toBeHidden();await expect(page.locator('#otaCollageControls')).toBeVisible();
  await page.locator('#otaMarketDraft').click();
  const text=await page.locator('#otaText').inputValue();
  expect(text).toContain('先行予約：2026年12月18日');expect(text).toContain('発売日：2026年12月25日');expect(text).toContain('1,650円');expect(text).not.toContain('予約受付中');
@@ -162,4 +162,38 @@ test('Chiikawa Market prepares source-backed text and shares only selected origi
  await page.locator('#otaShare').click();await expect.poll(()=>page.evaluate(()=>window.shares)).toEqual([{text:'既存の編集内容',files:['chiikawa-photo-2.png']}]);
  await page.locator('#otaBack').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaMarketRightsCheck')).not.toBeChecked();await expect(page.locator('#otaShare')).toBeDisabled();
+});
+
+test('uses the Sanrio two-up, four-up, and six-up layouts for official market photos',async({page})=>{
+ const url='https://chiikawamarket.jp/products/4571609412267';
+ const photos=Array.from({length:7},(_,i)=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/p'+i+'.png');
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');window.preparedFiles=[];Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async d=>window.preparedFiles.push((d.files||[]).map(f=>f.name))})});
+ const pixels=await page.evaluate(async()=>Promise.all(['#f00000','#0040ff','#00c000'].map(async color=>{const c=document.createElement('canvas');c.width=400;c.height=200;const g=c.getContext('2d');g.fillStyle=color;g.fillRect(0,0,400,200);return c.toDataURL('image/png').split(',')[1]})));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[{url,title:'ちいかわ 写真サンプル',source:'ちいかわマーケット',market:true,manual:true,images:photos}]:[],failed:[]}}));
+ await page.route('https://cdn.shopify.com/**',r=>{const n=photos.indexOf(r.request().url());return r.fulfill({headers:{'content-type':'image/png','access-control-allow-origin':'*'},body:Buffer.from(pixels[n%3]||pixels[0],'base64')})});
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaImages img')).toHaveCount(7);
+ await page.locator('#otaText').fill('ちいかわ');
+ await page.locator('#otaMarketRightsCheck').check();
+ await page.getByRole('button',{name:'2枚を上下'}).click();
+ await page.getByLabel('写真1を選択').check();await page.getByLabel('写真2を選択').check();
+ await expect(page.locator('#otaCollagePreview')).toBeHidden();await expect(page.locator('#otaShare')).toBeDisabled();
+ await page.locator('#otaCollageRightsCheck').check();
+ const preview=page.locator('#otaCollagePreview img').first();
+ const colors=()=>preview.evaluate(async img=>{await img.decode();const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;const g=cv.getContext('2d');g.drawImage(img,0,0);return [0.25,0.75].map(y=>{const p=g.getImageData(Math.floor(cv.width/2),Math.floor(cv.height*y),1,1).data;return p[0]>p[2]?'red':'blue'});});
+ await expect(preview).toBeVisible();expect(await colors()).toEqual(['red','blue']);
+ await page.getByRole('button',{name:'上下を入れ替え'}).click();await expect(preview).toBeVisible();expect(await colors()).toEqual(['blue','red']);
+ await page.getByRole('button',{name:'4枚ずつ'}).click();
+ for(let i=3;i<=4;i++)await page.getByLabel('写真'+i+'を選択').check();
+ await expect(page.locator('#otaPhotoStatus')).toContainText('写真 4枚から共有用 1枚');
+ expect(await preview.evaluate(async i=>{await i.decode();return [i.naturalWidth,i.naturalHeight]})).toEqual([1600,1600]);
+ await page.getByRole('button',{name:'余白を詰める'}).click();
+ await expect(page.locator('#otaCollageCompact')).toHaveAttribute('aria-pressed','true');
+ await expect(preview).toBeVisible();expect(await preview.evaluate(async i=>{await i.decode();return i.naturalHeight})).toBeLessThan(1600);
+ await page.getByRole('button',{name:'6枚ずつ'}).click();
+ for(let i=5;i<=7;i++)await page.getByLabel('写真'+i+'を選択').check();
+ await expect(page.locator('#otaPhotoStatus')).toContainText('写真 7枚から共有用 2枚');
+ expect(await preview.evaluate(async i=>{await i.decode();return [i.naturalWidth,i.naturalHeight]})).toEqual([1600,2400]);
+ await page.locator('#otaShare').click();await expect.poll(()=>page.evaluate(()=>window.preparedFiles)).toEqual([['news-collage-1.png','chiikawa-photo-7.png']]);
 });
