@@ -17,6 +17,18 @@ require_once __DIR__.'/chiikawa-source-bandai-capsule.php';
 
 const CHII_EXTRA_FEEDS=['info'=>'ちいかわインフォ','kitan'=>'キタンクラブ','amiami'=>'あみあみ','ensky'=>'エンスカイ','seven'=>'セブン‐イレブン','chiikawapark'=>'ちいかわパーク','mogumogu'=>'ちいかわもぐもぐ本舗','namco'=>'ナムコ','taito'=>'タイトー','lawson'=>'ローソン','family'=>'ファミリーマート','bakery'=>'ちいかわベーカリー','anymy'=>'エニマイくじ','furyu'=>'フリュープライズ','gourmandise'=>'グルマンディーズ','gashaonline'=>'ガシャポンオンライン','stale'=>'STALE（ガチャ予約）','shindaikin'=>'シンダイキン（ガチャ卸）','bandai_capsule'=>'バンダイ公式ガチャ','gigo'=>'GiGO','sega'=>'セガプラザ','takashimaya_kyoto'=>'京都高島屋','sogo_omiya'=>'そごう大宮店'];
 const CHII_FEEDS=['market'=>'ちいかわマーケット','list'=>'PR TIMES','bandai'=>'バンダイ','takara'=>'タカラトミーアーツ']+CHII_EXTRA_FEEDS;
+// The deployed source columns are VARCHAR(12). Retain external feed IDs and read
+// rows already collected under the database's legacy 12-character aliases.
+const CHII_DB_SOURCE_ALIASES=['bandai_capsule'=>'bandai_capsu','takashimaya_kyoto'=>'takashimaya_'];
+function chii_storage_source(string $source):string{
+ $column=CHII_DB_SOURCE_ALIASES[$source]??$source;
+ if(!preg_match('/^[a-z_]{1,12}$/D',$column))throw new InvalidArgumentException('Invalid database source key');
+ return $column;
+}
+function chii_public_source(string $column):string{
+ $source=array_search($column,CHII_DB_SOURCE_ALIASES,true);
+ return $source===false?$column:$source;
+}
 const CHII_DATE_FIELDS=['announced','listed','reservation','release','shipping','appearance','event_start','event_end'];
 function chii_json(array $x): string {
  return json_encode($x,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
@@ -154,11 +166,11 @@ function chii_init(PDO $db):void {
  $db->exec("CREATE TABLE IF NOT EXISTS sph_chii_runs (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, source VARCHAR(12) CHARACTER SET ascii NOT NULL, result VARCHAR(12) CHARACTER SET ascii NOT NULL, fetched_at BIGINT NULL, finished_at BIGINT NOT NULL, items INT UNSIGNED NOT NULL, added INT UNSIGNED NOT NULL, changed INT UNSIGNED NOT NULL, INDEX(source,id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 function chii_run_record(PDO $db,string $source,string $status,?int $fetched,int $items,int $new,int $changed):void {
- $db->prepare('INSERT INTO sph_chii_runs(source,result,fetched_at,finished_at,items,added,changed) VALUES(?,?,?,?,?,?,?)')->execute([$source,$status,$fetched,time(),$items,$new,$changed]);
+ $db->prepare('INSERT INTO sph_chii_runs(source,result,fetched_at,finished_at,items,added,changed) VALUES(?,?,?,?,?,?,?)')->execute([chii_storage_source($source),$status,$fetched,time(),$items,$new,$changed]);
 }
 function chii_event(PDO $db,array $v,string $source,string $kind,string $identity,array $facts,int $now):void {
  $hash=hash('sha256',$v['key'].':'.$kind.':'.$identity);
- $db->prepare('INSERT INTO sph_chii_events(event_key,item_key,source,kind,event_json,detected_at) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE event_key=VALUES(event_key)')->execute([$hash,$v['key'],$source,$kind,chii_json($facts),$now]);
+ $db->prepare('INSERT INTO sph_chii_events(event_key,item_key,source,kind,event_json,detected_at) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE event_key=VALUES(event_key)')->execute([$hash,$v['key'],chii_storage_source($source),$kind,chii_json($facts),$now]);
 }
 function chii_store(PDO $db,string $source,array $result,int $now):array {
  $fetched=strtotime((string)($result['fetchedAt']??''));
@@ -166,6 +178,7 @@ function chii_store(PDO $db,string $source,array $result,int $now):array {
  $quality=!empty($result['snapshot'])?'snapshot':(!empty($result['failed'])||!empty($result['detailFailures'])?'partial':'live');
  $rows=[];foreach(array_slice($result['items'],0,100) as $r)if(is_array($r)&&($v=chii_row($source,$r)))$rows[$v['key']]=$v;
  if($result['items']&&!$rows)$quality='partial';
+ $storageSource=chii_storage_source($source);
  $db->beginTransaction();
  try{
   $seen=$db->prepare('SELECT facts_json,revision,last_seen FROM sph_chii_listings WHERE source=? AND item_key=? FOR UPDATE');
@@ -173,13 +186,13 @@ function chii_store(PDO $db,string $source,array $result,int $now):array {
   $write=$db->prepare('INSERT INTO sph_chii_listings(source,item_key,url,item_json,facts_json,revision,first_seen,last_seen) VALUES(?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE url=VALUES(url),item_json=VALUES(item_json),facts_json=VALUES(facts_json),revision=VALUES(revision),last_seen=VALUES(last_seen)');
   $new=0;$changed=0;
   foreach($rows as $v){
-   $seen->execute([$source,$v['key']]);$old=$seen->fetch(PDO::FETCH_ASSOC);$seen->closeCursor();
+   $seen->execute([$storageSource,$v['key']]);$old=$seen->fetch(PDO::FETCH_ASSOC);$seen->closeCursor();
    if($old&&(int)$old['last_seen']>$fetched)continue;
    $before=$old?json_decode($old['facts_json'],true,16,JSON_THROW_ON_ERROR):null;
    $plan=chii_event_plan($before,$v['facts']);$revision=$old?(int)$old['revision']+($plan['changes']?1:0):1;
    $merged=array_replace($before??[],array_filter($v['facts'],static fn($x)=>$x!==null));
    $keep->execute([$v['key'],$v['jan'],$now]);
-   $write->execute([$source,$v['key'],$v['url'],chii_json($v['item']),chii_json($merged),$revision,$now,$fetched]);
+   $write->execute([$storageSource,$v['key'],$v['url'],chii_json($v['item']),chii_json($merged),$revision,$now,$fetched]);
    if($plan['new']){$new++;chii_event($db,$v,$source,'first_seen','first',[],$now);}
    if($plan['changes']){$changed++;chii_event($db,$v,$source,'changed',$source.':'.$revision,$plan['changes'],$now);}
    foreach($plan['dates'] as $kind=>$value)chii_event($db,$v,$source,$kind,$value,['date'=>$value],$now);
@@ -232,17 +245,18 @@ function chii_collect(PDO $db,string $source):array {
 function chii_report(PDO $db):array {
  $counts=[];foreach(['items','listings','events','runs'] as $table)$counts[$table]=(int)$db->query('SELECT COUNT(*) FROM sph_chii_'.$table)->fetchColumn();
  $q=$db->prepare('SELECT result,fetched_at,finished_at,items,added,changed FROM sph_chii_runs WHERE source=? ORDER BY id DESC LIMIT 1');
- $sources=[];foreach(array_keys(CHII_FEEDS) as $key){$q->execute([$key]);$sources[$key]=$q->fetch(PDO::FETCH_ASSOC)?:null;$q->closeCursor();}
+ $sources=[];foreach(array_keys(CHII_FEEDS) as $key){$q->execute([chii_storage_source($key)]);$sources[$key]=$q->fetch(PDO::FETCH_ASSOC)?:null;$q->closeCursor();}
  return ['counts'=>$counts,'sources'=>$sources];
 }
 
 // Read the last eligible collection only; an item disappearing from a live feed is not a cancellation.
 function chii_latest_feed_runs(PDO $db,string $source,int $now):array {
  $q=$db->prepare('SELECT result,fetched_at,items FROM sph_chii_runs WHERE source=? ORDER BY id DESC LIMIT 1');
- $q->execute([$source]);$latest=$q->fetch(PDO::FETCH_ASSOC)?:[];$q->closeCursor();
+ $storageSource=chii_storage_source($source);
+ $q->execute([$storageSource]);$latest=$q->fetch(PDO::FETCH_ASSOC)?:[];$q->closeCursor();
  if(($latest['result']??'')==='live'&&(int)($latest['fetched_at']??0)>=$now-36*3600)return [$latest,$latest];
  $q=$db->prepare("SELECT result,fetched_at,items FROM sph_chii_runs WHERE source=? AND fetched_at BETWEEN ? AND ? AND (result='live' OR items>0) ORDER BY fetched_at DESC,id DESC LIMIT 1");
- $q->execute([$source,$now-36*3600,$now]);$cached=$q->fetch(PDO::FETCH_ASSOC)?:[];$q->closeCursor();
+ $q->execute([$storageSource,$now-36*3600,$now]);$cached=$q->fetch(PDO::FETCH_ASSOC)?:[];$q->closeCursor();
  return [$latest,$cached];
 }
 function chii_extra_views(PDO $db,int $now):array {
@@ -252,7 +266,7 @@ function chii_extra_views(PDO $db,int $now):array {
   [$latest,$usable]=chii_latest_feed_runs($db,$source,$now);
   $fetched=(int)($usable['fetched_at']??0);$items=[];
   if($fetched){
-   $q->execute([$source,$fetched]);while($r=$q->fetch(PDO::FETCH_ASSOC)){
+   $q->execute([chii_storage_source($source),$fetched]);while($r=$q->fetch(PDO::FETCH_ASSOC)){
     $item=json_decode($r['item_json'],true,32,JSON_THROW_ON_ERROR);
     if(!chii_url($source,(string)($item['url']??'')))continue;
     $item['dailyKey']=$r['item_key'];$items[]=$item;
@@ -297,6 +311,7 @@ function chii_today(PDO $db,int $now):array {
  $q->execute([$now-36*3600,$now]);$items=[];$links=[];$extraTimes=[];
  foreach(CHII_EXTRA_FEEDS as $source=>$label){[, $usable]=chii_latest_feed_runs($db,$source,$now);$extraTimes[$source]=(int)($usable['fetched_at']??0);}
  foreach($q as $row){
+  $row['source']=chii_public_source($row['source']);
   $f=json_decode($row['facts_json'],true,16,JSON_THROW_ON_ERROR);$item=json_decode($row['item_json'],true,32,JSON_THROW_ON_ERROR);
   if(!is_array($item)||!is_array($f)||!chii_url($row['source'],(string)($item['url']??'')))continue;
   if(isset($extraTimes[$row['source']])&&(int)$row['last_seen']!==$extraTimes[$row['source']])continue;

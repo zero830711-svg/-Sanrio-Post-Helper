@@ -46,6 +46,8 @@ else echo sprintf("Database totals: %d identities, %d source listings, %d events
 $r=call_chii($base,$key,'feeds',false);
 if(count($r['feeds']??[])!==count($extra)){echo "Added source views unavailable\n";$bad=true;}
 else foreach($extra as $source){
- $view=$r['feeds'][$source]??[];echo sprintf("%s view: %d, %s\n",$source,count($view['items']??[]),empty($view['failed'])?'live':(!empty($view['snapshot'])?'previous data':(!empty($view['partial'])?'partial':'unavailable')));
+ $view=$r['feeds'][$source]??[];
+ if(($stats[$source]['quality']??'')==='live'&&(int)($stats[$source]['items']??0)>0&&empty($view['items'])){echo $source.": collected rows are missing from the app view\n";$bad=true;}
+ echo sprintf("%s view: %d, %s\n",$source,count($view['items']??[]),empty($view['failed'])?'live':(!empty($view['snapshot'])?'previous data':(!empty($view['partial'])?'partial':'unavailable')));
 }
 if($bad)exit(1);

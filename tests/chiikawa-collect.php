@@ -21,6 +21,10 @@ expect_chii($delta['dates']===['release'=>'2027-01-02']&&!isset($delta['changes'
 expect_chii(chii_dates(['schedule'=>'発売時期：2027年2月下旬'],'takara')['release']==='2027-02/下旬');
 expect_chii(chii_dates(['title'=>'ちいかわ 2027年2月31日発売'],'list')['release']===null);
 echo "Chiikawa collector URL, JAN, date separation, and change tracking fixtures passed\n";
+$sourceColumns=array_map('chii_storage_source',array_keys(CHII_FEEDS));
+expect_chii(count($sourceColumns)===count(array_unique($sourceColumns)));
+foreach(CHII_FEEDS as $key=>$label)expect_chii(chii_public_source(chii_storage_source($key))===$key);
+expect_chii(chii_storage_source('bandai_capsule')==='bandai_capsu'&&chii_storage_source('takashimaya_kyoto')==='takashimaya_');
 if(($dsn=getenv('CHII_TEST_DSN'))!==false&&$dsn!==''){
  $db=chii_db(['db_dsn'=>$dsn,'db_user'=>'chiitest','db_password'=>'fixture-only']);
  chii_init($db);
@@ -70,7 +74,15 @@ if(isset($db)){
  chii_store($db,'amiami',$run([$shop]),$checkTime);
  chii_store($db,'ensky',$run([$mfg]),$checkTime);
  chii_store($db,'info',$run([$event]),$checkTime);
+ $officialCapsule=['url'=>'https://www.bandai.co.jp/catalog/item.php?jan_cd=4582770055139000','title'=>'ちいかわ マカロンミラーチャーム','source'=>'バンダイ公式ガチャ','otaTopic'=>'chiikawa','dateFacts'=>['release'=>'2026-12/下旬']];
+ $officialVenue=['url'=>'https://www.takashimaya.co.jp/kyoto/departmentstore/topics/13_1_20261210113307/?category=event-campaign','title'=>'ちいかわ POP UP STORE（京都高島屋）','source'=>'京都高島屋','otaTopic'=>'chiikawa','dateFacts'=>['event_start'=>(new DateTimeImmutable('@'.$checkTime))->setTimezone(new DateTimeZone('Asia/Tokyo'))->modify('+2 days')->format('Y-m-d')]];
+ chii_store($db,'bandai_capsule',$run([$officialCapsule]),$checkTime);
+ chii_store($db,'takashimaya_kyoto',$run([$officialVenue]),$checkTime);
  $views=chii_extra_views($db,$checkTime);
+ expect_chii(($views['bandai_capsule']['items'][0]['url']??'')===$officialCapsule['url']);
+ expect_chii(($views['takashimaya_kyoto']['items'][0]['url']??'')===$officialVenue['url']);
+ expect_chii(count(array_filter(chii_today($db,$checkTime)['weekly'],static fn($r)=>($r['item']['url']??'')===$officialVenue['url']))===1);
+
  expect_chii(count($views)===count(CHII_EXTRA_FEEDS)&&$views['amiami']['items'][0]['verifiedJan']==='4571609412267'&&!$views['amiami']['failed']);
  chii_run_record($db,'info','failed',null,0,0,0);
  expect_chii(chii_extra_views($db,$checkTime)['info']['snapshot']);
