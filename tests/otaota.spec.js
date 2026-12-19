@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 test.beforeEach(async({page})=>{
- await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','gigo','sega','takashimaya_kyoto','sogo_omiya'].map(k=>[k,{items:[],failed:[]}]))}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory'].map(k=>[k,{items:[],failed:[]}]))}}));
 });
 
 test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
@@ -528,7 +528,7 @@ test('adds accessible source groups and retains retailer timing without repostin
  await page.locator('#otaBack').click();
  await page.locator('#otaMoreSources summary').click();
  const buttons=page.locator('#otaMoreSources [data-ota-source]');
- await expect(buttons).toHaveCount(18);
+ await expect(buttons).toHaveCount(23);
  await page.locator('[data-ota-source="family"]').click();
  await expect(list).toContainText('午後から順次発売');
  await expect(page.locator('#otaStatus a')).toHaveText('掲載元を開く');
@@ -682,4 +682,26 @@ test('shows an official manufacturer outage and a healthy empty source different
  await page.locator('[data-ota-maker="kitan"]').click();
  await expect(page.locator('#otaMakerStatus')).toContainText('この条件に合う商品はありません');
  await expect(page.locator('#otaMakerStatus')).not.toContainText('取得できなかった情報元');
+});
+
+test('new Chiikawa makers show only their official products and distinguish catalog entries from release dates',async({page})=>{
+ const item={url:'https://www.sho-bionlinestore.jp/c/character/charaChiikawa/CW02102',title:'ちいかわ ミルキーファー ミニトート',source:'粧美堂',extraSource:'shobido',manual:true,otaTopic:'chiikawa',price:'3,630円',catalogRank:1};
+ const e={url:'https://epoch.jp/ty/whip/item/w166.php',title:'ちいかわ きらめきスイーツDX',source:'エポック社',extraSource:'epoch',catalogOnly:true,manual:true,otaTopic:'chiikawa'};
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','fixture'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{shobido:{items:[item],failed:[]},epoch:{items:[e],failed:[]}}}}));
+ await page.setViewportSize({width:320,height:740});
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
+ await expect(page.locator('#otaMakerView [data-ota-maker]')).toHaveCount(13);
+ await page.locator('[data-ota-maker="shobido"]').click();
+ const list=page.locator('#otaMakerList');await expect(list.locator('strong')).toHaveText([item.title]);
+ await expect(list).toContainText('3,630円');
+ await page.locator('[data-ota-maker="epoch"]').click();
+ await expect(list.locator('strong')).toHaveText([e.title]);
+ await expect(list).toContainText('公式カタログ掲載');
+ await expect(list).not.toContainText('発売時期：');
+ await page.locator('[data-ota-maker-view="soon"]').click();
+ await expect(list.locator('strong')).toHaveCount(0);
+ expect(await page.locator('#otaMakerView').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
 });

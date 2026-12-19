@@ -154,6 +154,8 @@ jobs:
           mv chiikawa-source-next-prizes.php.tmp chiikawa-source-next-prizes.php
           put server/lolipop/chiikawa-source-bandai-capsule.php -o chiikawa-source-bandai-capsule.php.tmp
           mv chiikawa-source-bandai-capsule.php.tmp chiikawa-source-bandai-capsule.php
+          put server/lolipop/chiikawa-source-maker-catalogs.php -o chiikawa-source-maker-catalogs.php.tmp
+          mv chiikawa-source-maker-catalogs.php.tmp chiikawa-source-maker-catalogs.php
           put server/lolipop/chiikawa-collect.php -o chiikawa-collect.php.tmp
           mv chiikawa-collect.php.tmp chiikawa-collect.php
           bye
