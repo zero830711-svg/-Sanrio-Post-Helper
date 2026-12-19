@@ -146,7 +146,7 @@ test('all sources load on entry, distinguish failure, and preserve the official 
  await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaText')).toHaveValue('保存テスト');
 });
 
-test('Chiikawa Market prepares source-backed text and shares only selected originals after consent',async({page})=>{
+test('Chiikawa Market allows immediate selection and shares only selected originals by explicit action',async({page})=>{
  const title='ちいかわ ちいプラ ちいかわと自転車【2026年12月18日先行予約・2026年12月25日発売】',url='https://chiikawamarket.jp/products/4571609412267';
  const image1='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/official1.png?v=10',image2=image1.replace('official1','official2');
  const item={title,url,source:'ちいかわマーケット',market:true,manual:true,price:'1,650円',date:'2026-12-18T11:00:00+09:00',image:image1,images:[image1,image2,'https://other.example/wrong.png']};
@@ -156,17 +156,17 @@ test('Chiikawa Market prepares source-backed text and shares only selected origi
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[item]:[],failed:[]}}));
  await page.route('https://cdn.shopify.com/**',r=>{if(r.request().resourceType()==='fetch')downloads++;return r.fulfill({headers:{'content-type':'image/png','access-control-allow-origin':'*'},body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64')})});
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
- await expect(page.locator('#otaImages img')).toHaveCount(2);await expect(page.getByLabel('写真1を選択')).toBeDisabled();expect(downloads).toBe(0);
+ await expect(page.locator('#otaImages img')).toHaveCount(2);await expect(page.getByLabel('写真1を選択')).toBeEnabled();await expect(page.locator('#otaMarketRightsCheck')).toHaveCount(0);await expect(page.locator('#otaMarketRightsNote')).toBeVisible();expect(downloads).toBe(0);
  await expect(page.locator('#otaAi')).toBeHidden();await expect(page.locator('#otaCollageControls')).toBeVisible();
  await page.locator('#otaMarketDraft').click();
  const text=await page.locator('#otaText').inputValue();
  expect(text).toContain('先行予約：2026年12月18日');expect(text).toContain('発売日：2026年12月25日');expect(text).toContain('1,650円');expect(text).not.toContain('予約受付中');
  await page.locator('#otaText').fill('既存の編集内容');await page.locator('#otaMarketDraft').click();await expect(page.locator('#otaText')).toHaveValue('既存の編集内容');
- await page.locator('#otaMarketRightsCheck').check();await page.getByLabel('写真2を選択').check();await expect(page.locator('#otaPhotoStatus')).toContainText('1枚を準備しました');
+ await page.getByLabel('写真2を選択').check();await expect(page.locator('#otaPhotoStatus')).toContainText('1枚を準備しました');
  expect(downloads).toBe(1);expect(await page.evaluate(()=>window.shares.length)).toBe(0);
  await page.locator('#otaShare').click();await expect.poll(()=>page.evaluate(()=>window.shares)).toEqual([{text:'既存の編集内容',files:['chiikawa-photo-2.png']}]);
  await page.locator('#otaBack').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
- await expect(page.locator('#otaMarketRightsCheck')).not.toBeChecked();await expect(page.locator('#otaShare')).toBeDisabled();
+ await expect(page.getByLabel('写真2を選択')).toBeChecked();await expect(page.locator('#otaShare')).toBeEnabled();expect(await page.evaluate(()=>window.shares.length)).toBe(1);
 });
 
 test('uses the Sanrio two-up, four-up, and six-up layouts for official market photos',async({page})=>{
@@ -180,7 +180,6 @@ test('uses the Sanrio two-up, four-up, and six-up layouts for official market ph
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaImages img')).toHaveCount(7);
  await page.locator('#otaText').fill('ちいかわ');
- await page.locator('#otaMarketRightsCheck').check();
  await page.getByRole('button',{name:'2枚を上下'}).click();
  await page.getByLabel('写真1を選択').check();await page.getByLabel('写真2を選択').check();
  await expect(page.locator('#otaCollagePreview')).toBeHidden();await expect(page.locator('#otaShare')).toBeDisabled();
@@ -242,6 +241,7 @@ test('bundles verified series without mixing product types and marks only select
  await expect(page.locator('#otaText')).toHaveValue(/公式掲載価格：各770円/);
  await expect(page.locator('#otaSeriesMembers a')).toHaveCount(3);
  await expect(page.locator('#otaImages img')).toHaveCount(3);
+ await expect(page.getByLabel('写真1を選択')).toBeEnabled();
  await page.getByLabel('うさぎを投稿に含める').uncheck();
  await expect(page.locator('#otaImages img')).toHaveCount(2);
  await expect(page.locator('#otaText')).not.toHaveValue(/うさぎ/);
