@@ -43,7 +43,8 @@ if(($dsn=getenv('CHII_TEST_DSN'))!==false&&$dsn!==''){
 }
 
 $jst=new DateTimeZone('Asia/Tokyo');$today=new DateTimeImmutable('2026-12-19 00:00:00',$jst);
-expect_chii(chii_today_rank(['release'=>'2026-12-19','reservation'=>'2026-12-19','listed'=>'2026-12-18'],$today)['kind']==='release_today');
+expect_chii(chii_today_rank(['release'=>'2026-12-19','admission'=>'2026-12-20'],$today)['kind']==='admission_soon');
+expect_chii(chii_today_rank(['release'=>'2026-12-19','reservation'=>'2026-12-19','listed'=>'2026-12-18'],$today)['kind']==='reservation_today');
 expect_chii(chii_today_rank(['release'=>'2026-12-26','listed'=>'2026-12-18'],$today)['kind']==='release_soon');
 expect_chii(chii_today_rank(['announced'=>'2026-12-18'],$today)['kind']==='announced');
 expect_chii(chii_today_rank(['announced'=>'2026-12-17','shipping'=>'2026-12-19','release'=>'2026-12/下旬'],$today)===null);

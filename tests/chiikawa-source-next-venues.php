@@ -27,3 +27,8 @@ next_venue_check(str_contains(chii_next_sogo_sitemap($index),'dynamic-topics'),'
 $topics='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://www.sogo-seibu.jp/omiya/topics/chiikawa-2612</loc><lastmod>2026-12-14</lastmod></url><url><loc>https://www.sogo-seibu.jp/omiya/topics/chiikawa2512</loc><lastmod>2026-07-09</lastmod></url><url><loc>https://www.sogo-seibu.jp/omiya/topics/other-2612</loc><lastmod>2026-12-14</lastmod></url></urlset>';
 next_venue_check(chii_next_sogo_topic_urls($topics,$now)===[$cfg['sogo_omiya']['seed']],'restrict sitemap to recent exact Chiikawa notices');
 echo "official venue fixtures passed\n";
+
+if(chii_venue_admission_start('入場整理券の受付開始：2026年12月20日 10:00','2027-01-06')!=='2026-12-20')throw new RuntimeException('Verified ticket start not retained');
+if(chii_venue_admission_start('2026年12月23日～27日は入場整理券が必要です。','2027-01-06')!=='')throw new RuntimeException('Ticket-required dates are not the opening');
+if(chii_venue_admission_start('入場整理券受付開始：12月20日 10:00','2027-01-06')!=='')throw new RuntimeException('Unstated year must not be guessed');
+if(chii_venue_admission_start('入場整理券受付開始：2026年12月20日 入店チケット受付開始：2026年12月21日','2027-01-06')!=='')throw new RuntimeException('Different ticket waves cannot be reduced to one date');
