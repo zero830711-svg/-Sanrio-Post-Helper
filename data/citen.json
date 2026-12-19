@@ -1,36 +1,7 @@
 {
-    "fetchedAt": "2026-12-18T20:55:05+00:00",
+    "fetchedAt": "2026-12-19T05:44:21+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RF6248/",
-            "title": "【別注】<サンリオキャラクターズxCITEN>くるパチトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/248/rf6248-03_1.jpg",
-            "price": "2,530円",
-            "preorder": false,
-            "stock": {
-                "variant-97598037": true,
-                "variant-97598035": false,
-                "variant-97598036": false,
-                "variant-97598034": false,
-                "variant-97598038": false,
-                "variant-97598039": false,
-                "variant-97598040": false,
-                "variant-97598042": true,
-                "variant-97598043": false
-            },
-            "prices": {
-                "sku-03": 2530,
-                "sku-01": 2530,
-                "sku-02": 2530,
-                "sku-04": 2530,
-                "sku-05": 2530,
-                "sku-06": 2530,
-                "sku-07": 2530,
-                "sku-08": 2530,
-                "sku-09": 2530
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RF6249/",
             "title": "【別注】<サンリオキャラクターズxCITEN>フラットポーチ",
@@ -58,6 +29,35 @@
                 "sku-07": 1980,
                 "sku-08": 1980,
                 "sku-09": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RF6248/",
+            "title": "【別注】<サンリオキャラクターズxCITEN>くるパチトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/248/rf6248-03_1.jpg",
+            "price": "2,530円",
+            "preorder": false,
+            "stock": {
+                "variant-97598037": true,
+                "variant-97598035": false,
+                "variant-97598036": false,
+                "variant-97598034": false,
+                "variant-97598038": false,
+                "variant-97598039": false,
+                "variant-97598040": false,
+                "variant-97598042": true,
+                "variant-97598043": false
+            },
+            "prices": {
+                "sku-03": 2530,
+                "sku-01": 2530,
+                "sku-02": 2530,
+                "sku-04": 2530,
+                "sku-05": 2530,
+                "sku-06": 2530,
+                "sku-07": 2530,
+                "sku-08": 2530,
+                "sku-09": 2530
             }
         }
     ]

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T20:50:58+00:00",
+    "fetchedAt": "2026-12-19T05:40:15+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -33,21 +33,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW7442/",
-            "title": "<ハローキティコラボ>チェックフリルトートミニ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/442/sw7442-01_1.jpg",
-            "price": "12,980円",
-            "preorder": false,
-            "stock": {
-                "variant-99370401": false,
-                "variant-99370402": false
-            },
-            "prices": {
-                "sku-01": 12980,
-                "sku-02": 12980
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TE8446/",
             "title": "<ハローキティコラボ>ボリュームスウェット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/446/te8446-02_1.jpg",
@@ -60,6 +45,21 @@
             "prices": {
                 "sku-02": 12430,
                 "sku-01": 12430
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW7442/",
+            "title": "<ハローキティコラボ>チェックフリルトートミニ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/442/sw7442-01_1.jpg",
+            "price": "12,980円",
+            "preorder": false,
+            "stock": {
+                "variant-99370401": false,
+                "variant-99370402": false
+            },
+            "prices": {
+                "sku-01": 12980,
+                "sku-02": 12980
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T20:50:02+00:00",
+    "fetchedAt": "2026-12-19T05:39:17+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -58,23 +58,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0578/",
-            "title": "【ポチャッコ】撥水保冷バッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/578/sj0578-03_1.jpg",
-            "price": "6,490円",
-            "preorder": false,
-            "stock": {
-                "variant-98978069": false,
-                "variant-98978070": false,
-                "variant-98978072": false
-            },
-            "prices": {
-                "sku-03": 6490,
-                "sku-02": 6490,
-                "sku-01": 6490
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0575/",
             "title": "【ポチャッコ】カレッジプリントコンパクトTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/575/sj0575-04_1.jpg",
@@ -88,6 +71,23 @@
             },
             "prices": {
                 "sku-04": 6490,
+                "sku-03": 6490,
+                "sku-02": 6490,
+                "sku-01": 6490
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0578/",
+            "title": "【ポチャッコ】撥水保冷バッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/578/sj0578-03_1.jpg",
+            "price": "6,490円",
+            "preorder": false,
+            "stock": {
+                "variant-98978069": false,
+                "variant-98978070": false,
+                "variant-98978072": false
+            },
+            "prices": {
                 "sku-03": 6490,
                 "sku-02": 6490,
                 "sku-01": 6490

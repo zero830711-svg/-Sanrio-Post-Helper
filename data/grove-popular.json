@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T20:40:01+00:00",
+    "fetchedAt": "2026-12-19T05:29:23+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -103,23 +103,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8662/",
-            "title": "【ハローキティ】フラップチャームポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/662/rs8662-01_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-98070818": false,
-                "variant-98070819": false,
-                "variant-98070820": false
-            },
-            "prices": {
-                "sku-01": 1980,
-                "sku-02": 1980,
-                "sku-03": 1980
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6955/",
             "title": "【ハローキティ】ミニシェルポーチチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/955/su6955-01_1.jpg",
@@ -132,38 +115,6 @@
             "prices": {
                 "sku-01": 2435,
                 "sku-02": 2435
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8660/",
-            "title": "【ハローキティ】フェイスチャームポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/660/rs8660-01_1.jpg",
-            "price": "2,231円",
-            "preorder": false,
-            "stock": {
-                "variant-98070814": false,
-                "variant-98070815": false,
-                "variant-98070816": false
-            },
-            "prices": {
-                "sku-01": 2231,
-                "sku-02": 2231,
-                "sku-03": 2231
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8665/",
-            "title": "【ハローキティ】シェル型フェイスポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/665/rs8665-01_1.jpg",
-            "price": "3,131円",
-            "preorder": false,
-            "stock": {
-                "variant-98070451": false,
-                "variant-98070452": false
-            },
-            "prices": {
-                "sku-01": 3131,
-                "sku-02": 3131
             }
         },
         {
@@ -181,6 +132,38 @@
             "prices": {
                 "sku-01": 5280,
                 "sku-03": 5280
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8662/",
+            "title": "【ハローキティ】フラップチャームポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/662/rs8662-01_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-98070818": false,
+                "variant-98070819": false,
+                "variant-98070820": false
+            },
+            "prices": {
+                "sku-01": 1980,
+                "sku-02": 1980,
+                "sku-03": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8665/",
+            "title": "【ハローキティ】シェル型フェイスポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/665/rs8665-01_1.jpg",
+            "price": "3,131円",
+            "preorder": false,
+            "stock": {
+                "variant-98070451": false,
+                "variant-98070452": false
+            },
+            "prices": {
+                "sku-01": 3131,
+                "sku-02": 3131
             }
         },
         {
@@ -232,6 +215,23 @@
                 "sku-01": 1980,
                 "sku-02": 1980,
                 "sku-03": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8660/",
+            "title": "【ハローキティ】フェイスチャームポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/660/rs8660-01_1.jpg",
+            "price": "2,231円",
+            "preorder": false,
+            "stock": {
+                "variant-98070814": false,
+                "variant-98070815": false,
+                "variant-98070816": false
+            },
+            "prices": {
+                "sku-01": 2231,
+                "sku-02": 2231,
+                "sku-03": 2231
             }
         }
     ]

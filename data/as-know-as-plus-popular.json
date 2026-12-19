@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T20:41:19+00:00",
+    "fetchedAt": "2026-12-19T05:30:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -78,25 +78,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY4715/",
-            "title": "☆サンリオキャラクターズ『ダブルジップ』パーカー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/sy4715-03_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-99671661": false,
-                "variant-99671659": true,
-                "variant-99671660": true,
-                "variant-99671662": true
-            },
-            "prices": {
-                "sku-03": 4400,
-                "sku-01": 4400,
-                "sku-02": 4400,
-                "sku-04": 4400
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QQ9910/",
             "title": "Sanrio characters と一緒ボールチェーンマスコット付トートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/910/qq9910-06_1.jpg",
@@ -117,6 +98,25 @@
                 "sku-03": 2700,
                 "sku-04": 2700,
                 "sku-05": 2700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY4715/",
+            "title": "☆サンリオキャラクターズ『ダブルジップ』パーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/sy4715-03_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-99671661": false,
+                "variant-99671659": true,
+                "variant-99671660": true,
+                "variant-99671662": true
+            },
+            "prices": {
+                "sku-03": 4400,
+                "sku-01": 4400,
+                "sku-02": 4400,
+                "sku-04": 4400
             }
         },
         {

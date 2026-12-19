@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T20:53:35+00:00",
+    "fetchedAt": "2026-12-19T05:42:56+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -121,12 +121,12 @@
             "stock": {
                 "variant-97542491": true,
                 "variant-97542493": false,
-                "variant-97542492": false,
-                "variant-97542494": false
+                "variant-97542494": false,
+                "variant-97542492": false
             },
             "prices": {
                 "sku-01": 26400,
-                "sku-03": 26400
+                "sku-04": 26400
             }
         },
         {
@@ -148,19 +148,6 @@
             "prices": {
                 "sku-01": 16500,
                 "sku-05": 16500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW7016/",
-            "title": "【ハローキティコラボ】クレストブリッジチェックビッグトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/016/rw7016-01_1.jpg",
-            "price": "24,200円",
-            "preorder": false,
-            "stock": {
-                "variant-98267417": true
-            },
-            "prices": {
-                "sku-01": 24200
             }
         },
         {
@@ -237,6 +224,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RW7016/",
+            "title": "【ハローキティコラボ】クレストブリッジチェックビッグトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/016/rw7016-01_1.jpg",
+            "price": "24,200円",
+            "preorder": false,
+            "stock": {
+                "variant-98267417": true
+            },
+            "prices": {
+                "sku-01": 24200
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW5900/",
             "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックブルゾンキティTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/900/sw5900-01_1.jpg",
@@ -289,23 +289,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN8166/",
-            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックキティワッペンスタジャン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/166/tn8166-01_1.jpg",
-            "price": "79,200円",
-            "preorder": false,
-            "stock": {
-                "variant-100091942": false,
-                "variant-100091940": false,
-                "variant-100091941": false,
-                "variant-100091939": true,
-                "variant-100091938": false
-            },
-            "prices": {
-                "sku-01": 79200
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SD4884/",
             "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジピーキングキティTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/884/sd4884-01_1.jpg",
@@ -342,6 +325,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN8166/",
+            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックキティワッペンスタジャン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/166/tn8166-01_1.jpg",
+            "price": "79,200円",
+            "preorder": false,
+            "stock": {
+                "variant-100091942": false,
+                "variant-100091940": false,
+                "variant-100091941": false,
+                "variant-100091939": true,
+                "variant-100091938": false
+            },
+            "prices": {
+                "sku-01": 79200
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW5908/",
             "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジガーズマンキティフーディー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/908/sw5908-01_1.jpg",
@@ -353,9 +353,9 @@
                 "variant-99361566": true,
                 "variant-99361564": true,
                 "variant-99361570": true,
+                "variant-99361565": true,
                 "variant-99361573": false,
-                "variant-99361567": true,
-                "variant-99361565": true
+                "variant-99361567": true
             },
             "prices": {
                 "sku-01": 33000,
@@ -375,8 +375,8 @@
                 "variant-98578061": true,
                 "variant-98578066": true,
                 "variant-98578068": true,
-                "variant-98578064": true,
-                "variant-98578062": true
+                "variant-98578062": true,
+                "variant-98578064": true
             },
             "prices": {
                 "sku-01": 16500,

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T20:58:52+00:00",
+    "fetchedAt": "2026-12-19T05:47:54+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,21 +17,6 @@
             "prices": {
                 "sku-03": 19800,
                 "sku-01": 19800
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TM2283/",
-            "title": "《けろけろけろっぴ コラボ》ベルベットート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/283/tm2283-02_1.jpg",
-            "price": "7,700円",
-            "preorder": false,
-            "stock": {
-                "variant-100117381": false,
-                "variant-100117382": false
-            },
-            "prices": {
-                "sku-02": 7700,
-                "sku-01": 7700
             }
         },
         {
@@ -64,6 +49,21 @@
             "prices": {
                 "sku-02": 4400,
                 "sku-01": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TM2283/",
+            "title": "《けろけろけろっぴ コラボ》ベルベットート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/283/tm2283-02_1.jpg",
+            "price": "7,700円",
+            "preorder": false,
+            "stock": {
+                "variant-100117381": false,
+                "variant-100117382": false
+            },
+            "prices": {
+                "sku-02": 7700,
+                "sku-01": 7700
             }
         }
     ]

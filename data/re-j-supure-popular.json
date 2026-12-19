@@ -1,27 +1,7 @@
 {
-    "fetchedAt": "2026-12-18T20:52:15+00:00",
+    "fetchedAt": "2026-12-19T05:41:33+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW7784/",
-            "title": "【サンリオキャラクターズ】ダンボールゆるプルオーバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/784/sw7784-05_1.jpg",
-            "price": "4,389円",
-            "preorder": false,
-            "stock": {
-                "variant-99371832": true,
-                "variant-99371829": true,
-                "variant-99371833": true,
-                "variant-99371830": true,
-                "variant-99371834": true,
-                "variant-99371831": true
-            },
-            "prices": {
-                "sku-05": 4389,
-                "sku-03": 4389,
-                "sku-01": 4389
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SC5749/",
             "title": "【サンリオキャラクターズ】ハローキティラインストーン裾ドロストTシャツ",
@@ -40,6 +20,26 @@
                 "sku-05": 1639,
                 "sku-03": 1639,
                 "sku-01": 1639
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW7784/",
+            "title": "【サンリオキャラクターズ】ダンボールゆるプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/784/sw7784-05_1.jpg",
+            "price": "4,389円",
+            "preorder": false,
+            "stock": {
+                "variant-99371832": true,
+                "variant-99371829": true,
+                "variant-99371833": true,
+                "variant-99371830": true,
+                "variant-99371834": true,
+                "variant-99371831": true
+            },
+            "prices": {
+                "sku-05": 4389,
+                "sku-03": 4389,
+                "sku-01": 4389
             }
         },
         {

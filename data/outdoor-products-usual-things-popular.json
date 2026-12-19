@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-18T20:49:06+00:00",
+    "fetchedAt": "2026-12-19T05:38:32+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN4717/",
-            "title": "追加2 HELLO KITTY 230 ROLL BOSTON SMALL ex LEOPARD",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/717/tn4717-01_1.jpg",
-            "price": "5,500円",
-            "preorder": false,
-            "stock": {
-                "variant-100125758": true
-            },
-            "prices": {
-                "sku-01": 5500
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TN4714/",
             "title": "HELLO KITTY THERMAL HENRY NECK",
@@ -26,6 +13,32 @@
             },
             "prices": {
                 "sku-01": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN4717/",
+            "title": "追加2 HELLO KITTY 230 ROLL BOSTON SMALL ex LEOPARD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/717/tn4717-01_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-100125758": false
+            },
+            "prices": {
+                "sku-01": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN4716/",
+            "title": "追加 HELLO KITTY 452U ex LEOPARD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/716/tn4716-01_1.jpg",
+            "price": "7,920円",
+            "preorder": false,
+            "stock": {
+                "variant-100126072": true
+            },
+            "prices": {
+                "sku-01": 7920
             }
         },
         {
@@ -41,19 +54,6 @@
             "prices": {
                 "sku-03": 11000,
                 "sku-01": 11000
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN4716/",
-            "title": "追加 HELLO KITTY 452U ex LEOPARD",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/716/tn4716-01_1.jpg",
-            "price": "7,920円",
-            "preorder": false,
-            "stock": {
-                "variant-100126072": true
-            },
-            "prices": {
-                "sku-01": 7920
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T20:50:24+00:00",
+    "fetchedAt": "2026-12-19T05:39:41+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -55,23 +55,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3892/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>バンダナ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/892/td3892-02_1.jpg",
-            "price": "2,200円",
-            "preorder": false,
-            "stock": {
-                "variant-99685649": true,
-                "variant-99685650": false,
-                "variant-99685651": false
-            },
-            "prices": {
-                "sku-02": 2200,
-                "sku-01": 2200,
-                "sku-03": 2200
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TD3889/",
             "title": "【別注】<sanrio characters * 6 * byeA.>キーホルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/889/td3889-05_1.jpg",
@@ -92,6 +75,23 @@
                 "sku-03": 1980,
                 "sku-04": 1980,
                 "sku-06": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3892/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>バンダナ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/892/td3892-02_1.jpg",
+            "price": "2,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99685649": true,
+                "variant-99685650": false,
+                "variant-99685651": false
+            },
+            "prices": {
+                "sku-02": 2200,
+                "sku-01": 2200,
+                "sku-03": 2200
             }
         },
         {

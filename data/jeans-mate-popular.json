@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-18T20:50:13+00:00",
+    "fetchedAt": "2026-12-19T05:39:29+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -111,7 +111,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RU7217/",
             "title": "SANRIO/(W)サンリオキャラクターズ 日焼けキャラ サガラシシュウT",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/217/ru7217-07_1.jpg",
-            "price": "3,289円",
+            "price": "2,631円",
             "preorder": false,
             "stock": {
                 "variant-98293713": true,
@@ -124,10 +124,10 @@
                 "variant-98293720": true
             },
             "prices": {
-                "sku-07": 3289,
-                "sku-05": 3289,
-                "sku-03": 3289,
-                "sku-01": 3289
+                "sku-07": 2631,
+                "sku-05": 2631,
+                "sku-03": 2631,
+                "sku-01": 2631
             }
         }
     ]
