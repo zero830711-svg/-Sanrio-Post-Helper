@@ -30,3 +30,12 @@ $artsHtml=file_get_contents(__DIR__.'/arts-news-detail.html');$artsHtml=str_repl
 // The same manufacturer detail cannot be prepared if its title is unrelated.
 try{ota_arts_parse(str_replace('ちいかわ キラキラツインチャーム','ポケモン キラキラツインチャーム',$artsHtml),'https://www.takaratomy-arts.co.jp/items/item.html?n=Y111372');$rejected=false;}catch(RuntimeException $e){$rejected=true;}
 ota_check($rejected);
+
+$now=strtotime('2026-12-19T10:00:00+09:00');
+$fixture=['handle'=>'4571609413806','title'=>'ちいかわ マスコット','published_at'=>'2026-12-18T11:00:00+09:00','variants'=>[['price'=>'3080.00','available'=>false]],'images'=>[['src'=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/sample.jpg?v=123']]];
+$pre=array_replace($fixture,['handle'=>'4571609413806-01','title'=>'【予約・数量限定】ちいかわ マスコット【4月下旬より順次発送】','variants'=>[['price'=>'3080','available'=>true]]]);
+$out=ota_market_rows([$fixture,$pre,array_replace($fixture,['handle'=>'too-old','published_at'=>'2026-10-18T11:00:00+09:00']),array_replace($fixture,['handle'=>'unrelated','title'=>'サンリオ クロミ']),array_replace($fixture,['handle'=>'../offsite'])],$now);
+ota_check(count($out)===1&&$out[0]['url']==='https://chiikawamarket.jp/products/4571609413806-01'&&$out[0]['price']==='3,080円'&&str_contains($out[0]['schedule'],'予約')&&!str_contains($out[0]['title'],'4月'));
+$out=ota_market_rows([array_replace($fixture,['images'=>[['src'=>'https://example.org/file.jpg']]])],$now);
+ota_check($out[0]['image']===''&&$out[0]['schedule']==='');
+echo "Official market freshness, safe links and duplicate listing checks passed\n";
