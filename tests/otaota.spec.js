@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 test.beforeEach(async({page})=>{
- await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven'].map(k=>[k,{items:[],failed:[]}]))}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family'].map(k=>[k,{items:[],failed:[]}]))}}));
 });
 
 test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
@@ -499,4 +499,40 @@ test('the seven-day draft prepares verified Bandai and Market originals and shar
  await expect.poll(()=>page.evaluate(()=>window.weekShares[0]?.names)).toEqual(['chiikawa-week-2.png']);
  expect(await page.evaluate(()=>window.weekShares[0].text)).toContain('これから7日のちいかわ');
  expect(await photos.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+});
+
+test('adds accessible source groups and retains retailer timing without reposting the same product twice',async({page})=>{
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const bandai={url:'https://www.bandai.co.jp/candy/products/2026/4570117933547000.html',title:'アニメちいかわ ヤーッ!!グミ',source:'バンダイ',manufacturer:true,manual:true,otaTopic:'chiikawa',date};
+ const family={url:'https://www.family.co.jp/goods/charakuji/4754152.html',title:bandai.title,source:'ファミリーマート',extraSource:'family',manual:true,otaTopic:'chiikawa',date,schedule:'発売日：2026年12月21日（月）午後から順次発売'};
+ const prize={url:'https://bandainamco-am.co.jp/game_center/prize/detail.html?prize=P15708',title:'ちいかわ ふわふわクッション',source:'ナムコ',extraSource:'namco',manual:true,otaTopic:'chiikawa',date,dateFacts:{appearance:date},schedule:'景品登場（店舗により異なる）'};
+ const entry={item:prize,reason:'appearance_today',date,facts:{appearance:date}};
+ await page.setViewportSize({width:320,height:740});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>{
+   const a=new URL(r.request().url()).searchParams.get('action');
+   return r.fulfill({json:{ok:true,items:a==='bandai'?[bandai]:[],failed:[]}});
+ });
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{
+  family:{items:[family],failed:[]},namco:{items:[prize],failed:[]}
+ }}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[entry],weekly:[entry]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaTodayList')).toContainText('今日から登場');
+ const list=page.locator('#otaList');
+ await expect(list).toContainText('同じ商品：ファミリーマート');
+ await expect(list.locator('strong').filter({hasText:bandai.title})).toHaveCount(1);
+ await list.locator('article').filter({hasText:bandai.title}).getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaRelatedSources')).toContainText('午後から順次発売');
+ await page.locator('#otaBack').click();
+ await page.locator('#otaMoreSources summary').click();
+ const buttons=page.locator('#otaMoreSources [data-ota-source]');
+ await expect(buttons).toHaveCount(6);
+ await page.locator('[data-ota-source="family"]').click();
+ await expect(list).toContainText('午後から順次発売');
+ await expect(page.locator('#otaStatus a')).toHaveText('掲載元を開く');
+ expect(await page.locator('#otaMoreSources').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+ await page.locator('#accountSanrio').click();
+ await expect(page.locator('#otaMoreSources')).toBeHidden();
 });

@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+define('CHII_COLLECT_TEST',true);
+require __DIR__.'/../server/lolipop/chiikawa-collect.php';
 // Deployment runner. Never print HTTP bodies, headers, or the synced credentials.
 $config=require $argv[1];
 $base='https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/chiikawa-collect.php';
@@ -25,10 +27,10 @@ function call_extra_chii(string $base,string $key,array $sources):array{
   curl_multi_remove_handle($multi,$c);curl_close($c);
  }curl_multi_close($multi);return $results;
 }
-$bad=false;$extra=['info','kitan','amiami','ensky','seven'];$stats=[];
+$bad=false;$extra=array_keys(CHII_EXTRA_FEEDS);$stats=[];
 foreach(['market','list','bandai','takara'] as $source)$stats[$source]=call_chii($base,$key,$source,true);
 // A blocked optional feed must not stop the other feeds from being stored and shown.
-$stats+=call_extra_chii($base,$key,$extra);
+foreach(array_chunk($extra,4) as $batch)$stats+=call_extra_chii($base,$key,$batch);
 foreach($stats as $source=>$r){
  if(isset($r['error'])||($r['quality']??'')==='failed'){if(!in_array($source,$extra,true))$bad=true;echo $source.": unavailable\n";continue;}
  echo sprintf("%s: %s; stored %d, new %d, changed %d\n",$source,$r['quality'],(int)$r['items'],(int)$r['new'],(int)$r['changed']);
@@ -44,6 +46,6 @@ else echo sprintf("Database totals: %d identities, %d source listings, %d events
 $r=call_chii($base,$key,'feeds',false);
 if(count($r['feeds']??[])!==count($extra)){echo "Added source views unavailable\n";$bad=true;}
 else foreach($extra as $source){
- $view=$r['feeds'][$source]??[];echo sprintf("%s view: %d, %s\n",$source,count($view['items']??[]),empty($view['failed'])?'live':(!empty($view['snapshot'])?'previous data':'unavailable'));
+ $view=$r['feeds'][$source]??[];echo sprintf("%s view: %d, %s\n",$source,count($view['items']??[]),empty($view['failed'])?'live':(!empty($view['snapshot'])?'previous data':(!empty($view['partial'])?'partial':'unavailable')));
 }
 if($bad)exit(1);

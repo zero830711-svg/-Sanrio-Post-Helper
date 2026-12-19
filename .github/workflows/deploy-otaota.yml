@@ -138,6 +138,12 @@ jobs:
           mv chiikawa-source-makers.php.tmp chiikawa-source-makers.php
           put server/lolipop/chiikawa-source-amiami.php -o chiikawa-source-amiami.php.tmp
           mv chiikawa-source-amiami.php.tmp chiikawa-source-amiami.php
+          put server/lolipop/chiikawa-source-more-events.php -o chiikawa-source-more-events.php.tmp
+          mv chiikawa-source-more-events.php.tmp chiikawa-source-more-events.php
+          put server/lolipop/chiikawa-source-prizes.php -o chiikawa-source-prizes.php.tmp
+          mv chiikawa-source-prizes.php.tmp chiikawa-source-prizes.php
+          put server/lolipop/chiikawa-source-more-retail.php -o chiikawa-source-more-retail.php.tmp
+          mv chiikawa-source-more-retail.php.tmp chiikawa-source-more-retail.php
           put server/lolipop/chiikawa-collect.php -o chiikawa-collect.php.tmp
           mv chiikawa-collect.php.tmp chiikawa-collect.php
           bye

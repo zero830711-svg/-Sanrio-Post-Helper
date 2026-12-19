@@ -71,7 +71,7 @@ if(isset($db)){
  chii_store($db,'ensky',$run([$mfg]),$checkTime);
  chii_store($db,'info',$run([$event]),$checkTime);
  $views=chii_extra_views($db,$checkTime);
- expect_chii(count($views)===5&&$views['amiami']['items'][0]['verifiedJan']==='4571609412267'&&!$views['amiami']['failed']);
+ expect_chii(count($views)===count(CHII_EXTRA_FEEDS)&&$views['amiami']['items'][0]['verifiedJan']==='4571609412267'&&!$views['amiami']['failed']);
  chii_run_record($db,'info','failed',null,0,0,0);
  expect_chii(chii_extra_views($db,$checkTime)['info']['snapshot']);
  $deck=chii_today($db,$checkTime);
@@ -92,3 +92,13 @@ if(isset($db)){
  expect_chii(in_array($event['title'],$weeklyNames,true)&&in_array($mfg['title'],$weeklyNames,true));
  foreach($deck['weekly'] as $entry)expect_chii(($entry['reason']??'')!=='listing_found');
 }
+
+expect_chii(chii_today_rank(['appearance'=>'2026-12-19'],$today)['kind']==='appearance_today');
+expect_chii(chii_dates(['dateFacts'=>['appearance'=>'2026-12']],'namco')['appearance']==='2026-12');
+expect_chii(chii_url('taito','https://www.taito.co.jp/prize/1234567890')!=='');
+expect_chii(chii_url('namco','https://bandainamco-am.co.jp/game_center/prize/detail.html?prize=P15708')!=='');
+
+$familyRow=chii_row('family',['url'=>'https://www.family.co.jp/goods/charakuji/4754152.html','title'=>'アニメちいかわ ヤーッ!!グミ','source'=>'ファミリーマート','otaTopic'=>'chiikawa','dateFacts'=>['release'=>'2026-12-21'],'schedule'=>'発売日：12月21日 午後から順次発売']);
+expect_chii($familyRow!==null&&$familyRow['key']===hash('sha256','url:https://www.bandai.co.jp/candy/products/2026/4570117933547000.html'));
+expect_chii($familyRow['facts']['release']==='2026-12-21');
+expect_chii(chii_today_rank(['appearance'=>'2026-12/上旬'],$today)===null);
