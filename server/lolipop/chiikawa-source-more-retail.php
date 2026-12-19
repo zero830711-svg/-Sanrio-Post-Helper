@@ -98,6 +98,13 @@ function chii_retail_row(string $html,string $url,string $source,array $meta,Dat
  $dates=$release?['release'=>$release]:[];
  if($date!=='')$dates['announced']=$date;
  $row=['url'=>$url,'title'=>$title,'date'=>$date,'source'=>$source==='lawson'?'ローソン':'ファミリーマート','otaTopic'=>'chiikawa','manual'=>true,'schedule'=>$schedule,'dateFacts'=>$dates];
+ // Prefer the product-page photo with exactly the same item ID over generic metadata.
+ if($source==='family'&&preg_match('~/goods/[a-z0-9]+/([0-9]+)\.html$~D',$url,$product)){
+  foreach($x->query('//img/@data-src | //img/@src') as $node){
+   $img=chii_retail_img((string)$node->nodeValue,'family');
+   if($img&&pathinfo((string)parse_url($img,PHP_URL_PATH),PATHINFO_FILENAME)===$product[1]){$thumb=$img;break;}
+  }
+ }
  if($thumb)$row['thumbnail']=$thumb;
  return $row;
 }

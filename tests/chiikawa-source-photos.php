@@ -15,3 +15,8 @@ photos_ok(!chii_extra_image('mogumogu',$origin.'/prod/wp-content/uploads/2026/11
 photos_ok(chii_event_photos('chiikawapark','<main><img src="/cms/images/news/120902.jpg"><img src="/cms/images/news/120903.jpg"><img src="/cms/images/nav.png"></main>','https://chiikawapark-tokyo.jp/news/3d0vlu8v1egb/')===['https://chiikawapark-tokyo.jp/cms/images/news/120902.jpg','https://chiikawapark-tokyo.jp/cms/images/news/120903.jpg'],'Park preserves actual article images in order only');
 photos_ok(!chii_event_photo('info','https://chiikawa-info.jp/p26/another/img/main.jpg','https://chiikawa-info.jp/p26/this/index.html'),'Do not borrow images from a different event');
 echo "Chiikawa photo fixtures passed\n";
+$seven='<img src="/library/contents/cmp/ck2612/matome/img/img_items_collabo.jpg"><img src="/library/contents/cmp/other/kv_else.jpg"><img src="/library/contents/cmp/ck2612/matome/img/kv_ck2612.jpg"><img src="/library/contents/cmp/ck2612/matome/img/kv_logo.jpg">';
+photos_ok(chii_seven_campaign_photos(news_doc($seven),'https://www.sej.co.jp/cmp/ck2612.html')===['https://www.sej.co.jp/library/contents/cmp/ck2612/matome/img/kv_ck2612.jpg','https://www.sej.co.jp/library/contents/cmp/ck2612/matome/img/img_items_collabo.jpg'],'Seven shows hero and actual collab product pictures only for this campaign');
+$linked=str_replace('</section>','<a href="'.CHII_KAMAKURA_PRESS.'">公式プレスリリース</a></section>',$html);
+photos_ok(chii_with_event_photos(['url'=>$url],'mogumogu',$linked)['images']===[CHII_KAMAKURA_PRESS_IMAGE,...$rows],'Kamakura uses its explicitly cross-linked publisher photo while retaining the venue original');
+photos_ok(chii_with_event_photos(['url'=>$url],'mogumogu',$html)['images']===$rows,'A same-site URL alone does not import an outside photo');
