@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 test.beforeEach(async({page})=>{
- await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family'].map(k=>[k,{items:[],failed:[]}]))}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin'].map(k=>[k,{items:[],failed:[]}]))}}));
 });
 
 test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
@@ -528,11 +528,31 @@ test('adds accessible source groups and retains retailer timing without repostin
  await page.locator('#otaBack').click();
  await page.locator('#otaMoreSources summary').click();
  const buttons=page.locator('#otaMoreSources [data-ota-source]');
- await expect(buttons).toHaveCount(6);
+ await expect(buttons).toHaveCount(13);
  await page.locator('[data-ota-source="family"]').click();
  await expect(list).toContainText('午後から順次発売');
  await expect(page.locator('#otaStatus a')).toHaveText('掲載元を開く');
  expect(await page.locator('#otaMoreSources').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
  await page.locator('#accountSanrio').click();
  await expect(page.locator('#otaMoreSources')).toBeHidden();
+});
+
+test('shows early gacha arrivals separately, in order, without converting wholesale delivery into a retail launch',async({page})=>{
+ const item=(k,source,url,title,schedule,expectedArrival,preorderStatus)=>({extraSource:k,source,url,title,schedule,expectedArrival,preorderStatus,manual:true,otaTopic:'chiikawa'});
+ const first=item('stale','STALE（ガチャ予約）','https://www.stale.jp/product/11222','ちいかわ 予約店のガチャ','入荷予定：2027年3月', '2027-03','closed');
+ const second=item('shindaikin','シンダイキン（ガチャ卸）','https://shindaikin.jp/b2b-products/?product_id=22867','ちいかわ ペタぬい2','卸出荷予定：2027年4月','2027-04','closed');
+ const noDate=item('stale','STALE（ガチャ予約）','https://www.stale.jp/product/11223','ちいかわ 日程不明のガチャ','入荷時期は確認できません',null,'unknown');
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{stale:{items:[noDate,first],failed:[]},shindaikin:{items:[second],failed:[]},gashaonline:{items:[],failed:[]}}}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaAdvanceToggle')).toHaveText('先行発見：ガチャ（3件）');
+ await page.locator('#otaAdvanceToggle').click();
+ await expect(page.locator('#otaAdvanceList strong')).toHaveText([first.title,second.title,noDate.title]);
+ await expect(page.locator('#otaAdvanceList')).toContainText('予約受付終了');
+ await expect(page.locator('#otaTodayList')).not.toContainText(second.title);
+ await page.locator('#otaAdvanceList article').filter({hasText:second.title}).getByRole('button',{name:'下書き'}).click();
+ await expect(page.locator('#otaText')).toHaveValue(/卸出荷予定：2027年4月[\s\S]*店頭発売日・在庫は未確認/);
+ await expect(page.locator('#otaSource')).toHaveAttribute('href',second.url);
 });
