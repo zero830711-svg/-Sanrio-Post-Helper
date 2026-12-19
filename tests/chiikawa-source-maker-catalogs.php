@@ -27,3 +27,9 @@ catalogs_ok($r&&$r['dateFacts']['release']==='2027-05'&&$r['verifiedJan']==='454
 catalogs_ok(chii_catalog_detail('maxfactory',$row,str_replace('"brand":"マックスファクトリー"','"brand":"異なるメーカー"',$d),$now)===null,'Reject other manufacturers on same storefront');
 catalogs_ok(!chii_extra_image('maxfactory','https://www.goodsmile.com/unrelated/figure.jpg'),'Tight image path');
 echo "Official manufacturer expansion fixtures passed\n";
+
+$epoch=['title'=>'ちいかわ きらめきスイーツDX','source'=>'エポック社','url'=>'https://epoch.jp/ty/whip/item/w166.php','otaTopic'=>'chiikawa','catalogOnly'=>true];
+$t=$now->getTimestamp();
+$cache=chii_json(['source'=>'epoch','items'=>[$epoch],'fetchedAt'=>gmdate('c',$t)]);
+catalogs_ok(chii_public_backup('epoch',$cache,$t+60)['snapshot']===true,'Fresh official Epoch catalog can fall back if the live fetch is unavailable');
+catalogs_ok(chii_public_backup('epoch',$cache,$t+37*3600)===null&&chii_public_backup('agatsuma',$cache,$t+60)===null,'Epoch fallback is neither stale nor cross-source');
