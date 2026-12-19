@@ -258,3 +258,50 @@ test('bundles verified series without mixing product types and marks only select
  await expect(page.locator('#otaText')).toHaveValue(/ハチワレ・ネイビー 2,750円.*うさぎ・ブラウン 3,080円/s);
  await expect(page.locator('#otaText')).not.toHaveValue(/掲載価格：各/);
 });
+
+test('keeps the best daily item and adds distinct topics without hiding today deadlines',async({page})=>{
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const candidate=(id,title,reason='listed',source='ちいかわマーケット')=>({item:{url:(source==='PR TIMES'?'https://prtimes.jp/main/html/rd/p/':'https://chiikawamarket.jp/products/')+id,dailyKey:id,title,source,market:source!=='PR TIMES',manual:true,otaTopic:'chiikawa',date:date+'T10:00:00+09:00'},reason,date,facts:reason.includes('release')?{release:date}:{}});
+ let rows=[candidate('bike-a','ちいかわ ちいプラ ちいかわと自転車','release_soon'),candidate('bike-b','ちいかわ ちいプラ ハチワレと自転車','release_soon'),candidate('tee','ちいかわ Tシャツ'),candidate('sweat','ちいかわ ハーフジップスウェット'),candidate('beauty','ちいかわ はさんであがるヒートカーラー','announced','PR TIMES')];
+ await page.addInitScript(item=>{localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('otaotaNewsV1',JSON.stringify({[item.url]:{item,text:'編集中のシャツ投稿'}}));},rows[2].item);
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:rows}}));
+ await page.setViewportSize({width:320,height:760});
+ await page.goto('/');await page.locator('#accountOta').click();
+ const deck=page.locator('#otaTodayList'),cards=deck.locator('.ota-row');
+ await expect(cards).toHaveCount(3);
+ await expect(cards.nth(0)).toContainText('ちいプラ 自転車');
+ await expect(cards.nth(0)).toContainText('商品を個別に見る（2件）');
+ await expect(cards.nth(1).locator('.ota-today-check')).toHaveText('本文あり ・ 写真は要確認 ・ 日付は要確認');
+ await expect(cards.nth(2)).toContainText('ヒートカーラー');
+ await expect(deck).not.toContainText('ハーフジップスウェット');
+ expect(await deck.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+ rows=[...rows,candidate('deadline1','ちいかわ パーカー','release_today'),candidate('deadline2','ちいかわ ソックス','release_today'),candidate('deadline3','ちいかわ トレーナー','release_today')];
+ await page.locator('#otaRefresh').click();
+ await expect(deck.getByText(/今日発売/)).toHaveCount(3);
+ await expect(deck).not.toContainText('ヒートカーラー');
+});
+
+test('distinguishes official saved-data times from unavailable sources without treating either as a fresh fetch',async({page})=>{
+ const fetchedAt=new Date(Date.now()-30*60*1000).toISOString();
+ const localTime=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(fetchedAt));
+ const market={url:'https://chiikawamarket.jp/products/goods-fixture',title:'ちいかわ ラバーストラップ',source:'ちいかわマーケット',market:true};
+ let snapshot=true;
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>{
+  const action=new URL(r.request().url()).searchParams.get('action');
+  if(action==='market')return r.fulfill(snapshot?{json:{ok:true,items:[market],failed:['market-live'],snapshot:true,fetchedAt}}:{status:503,json:{ok:false}});
+  if(action==='takara')return r.fulfill({status:503,json:{ok:false}});
+  return r.fulfill({json:{ok:true,items:[],failed:[],fetchedAt}});
+ });
+ await page.goto('/');await page.locator('#accountOta').click();
+ const status=page.locator('#otaStatus');
+ await expect(status).toContainText('ちいかわマーケット：前回取得 '+localTime+'を表示中');
+ await expect(status).toContainText('取得できなかった情報元：タカラトミーアーツ');
+ await expect(status).not.toContainText('取得できなかった情報元：ちいかわマーケット');
+ snapshot=false;await page.locator('#otaRefresh').click();
+ await expect(status).toContainText('取得できなかった情報元：ちいかわマーケット、タカラトミーアーツ');
+ await expect(page.locator('#otaList')).toContainText('ちいかわ ラバーストラップ');
+});
