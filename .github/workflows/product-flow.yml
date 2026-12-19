@@ -64,6 +64,10 @@ jobs:
           get config.php -o "$flow_tmp/config.php"
           bye
           LFTP
+          if [[ "${{ contains(github.event.head_commit.message, '[verify-chiikawa-affiliate]') }}" == true ]]; then
+            php scripts/chiikawa-affiliate-smoke.php "$flow_tmp/config.php"
+            exit 0
+          fi
           php -r '
           define("SPH_FLOW_TEST",true);require "server/lolipop/product-flow.php";
           $config=require $argv[1];$base="https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/product-flow.php";

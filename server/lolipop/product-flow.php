@@ -592,6 +592,13 @@ try{
  if(($_SERVER['REQUEST_METHOD']??'')!=='POST'||!in_array($origin,$config['allowed_origins']??[],true))pf_out(['ok'=>false,'error'=>'許可されたアプリから実行してください。'],403);
  $raw=(string)file_get_contents('php://input',false,null,0,32769);$input=json_decode($raw,true);
  if(strlen($raw)>32768||!is_array($input))pf_out(['ok'=>false,'error'=>'入力内容を確認してください。'],400);
+ if($action==='affiliate-search-link'){
+  $keyword=$input['keywords']??'';
+  if(!is_string($keyword)||mb_strlen(trim($keyword))<2||mb_strlen(trim($keyword))>80)pf_out(['ok'=>false,'error'=>'楽天の検索語を2〜80文字で指定してください。'],400);
+  $settings=lw_settings();$link=pf_affiliate(pf_search_url(trim($keyword)),(string)($settings['affiliateId']??''));
+  if(!$link)pf_out(['ok'=>false,'error'=>'楽天アフィリエイトの設定を確認してください。'],400);
+  pf_out(['ok'=>true,'searchAffiliate'=>$link]);
+ }
  if($action==='affiliate-search'){
   $keyword=$input['keywords']??'';$page=$input['page']??1;
   if(!is_string($keyword)||mb_strlen(trim($keyword))<2||mb_strlen(trim($keyword))>80||!is_int($page)||$page<1||$page>100)pf_out(['ok'=>false,'error'=>'検索語は2〜80文字、ページは1〜100で指定してください。'],400);

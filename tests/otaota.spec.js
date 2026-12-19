@@ -775,3 +775,74 @@ test('compact manufacturer filters surface a complete candidate in the first pho
   await page.locator('[data-ota-maker="all"]').click();
  }
 });
+
+test('Chiikawa looks up Rakuten and Amazon in the open draft, uses only tagged links and keeps PR disclosure once',async({page})=>{
+ const name='ちいかわ マカロンミラーチャーム';
+ const item={url:'https://www.bandai.co.jp/catalog/item.php?jan_cd=4582770055139000',title:name,source:'バンダイ公式ガチャ',extraSource:'bandai_capsule',manual:true,otaTopic:'chiikawa',dateFacts:{release:'2026-12/下旬'}};
+ const rakuten='https://hb.afl.rakuten.co.jp/hgc/12345678.12345678.12345678.12345678/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ffixture%2Fmatching%2F';
+ const tag='fixture-22',amazon='https://www.amazon.co.jp/dp/B012345678?tag='+tag;
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','fixture'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{bandai_capsule:{items:[item],failed:[]}}}}));
+ const rakQueries=[];
+ await page.route('**/product-flow.php?action=affiliate-search',r=>{
+  rakQueries.push(r.request().postDataJSON().keywords);
+  return r.fulfill({json:{ok:true,items:[{title:name,shop:'テスト店舗',url:'https://item.rakuten.co.jp/fixture/matching/',affiliate:rakuten},{title:'紹介リンクのない商品',url:'https://item.rakuten.co.jp/fixture/plain/'}]}});
+ });
+ let amazonFailed=false;
+ await page.route('**/amazon-creators.php?action=search',r=>{
+  expect(r.request().postDataJSON().keywords).toBe(name.normalize('NFKC'));
+  return amazonFailed?r.fulfill({status:502,json:{ok:false,error:'service issue'}}):r.fulfill({json:{ok:true,partnerTag:tag,items:[{title:name,url:amazon},{title:'別タグは使わない',url:'https://www.amazon.co.jp/dp/B087654321?tag=other-22'}]}});
+ });
+ await page.route('**/amazon-creators.php?action=settings',r=>r.fulfill({json:{ok:true,partnerTag:tag}}));
+ await page.setViewportSize({width:320,height:650});
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();await page.locator('#otaMakerList').getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#otaText').fill('自分で編集した本文');
+ await page.locator('#otaReply').fill('編集した返信\n'+item.url);
+ await page.getByRole('button',{name:'楽天で探す',exact:true}).click();
+ const results=page.locator('#otaAffiliateResults');
+ await expect(results.locator('article')).toHaveCount(1);
+ expect(rakQueries).toEqual([name]);
+ await page.getByRole('button',{name:'JANで探す',exact:true}).click();
+ await expect.poll(()=>rakQueries).toEqual([name,'4582770055139']);
+ await results.getByRole('button',{name:'このリンクを返信へ'}).click();
+ await expect(page.locator('#otaReply')).toHaveValue('編集した返信\n'+item.url+'\n\n🛍️ 楽天\n'+rakuten+'\n\n#pr');
+ await page.getByRole('button',{name:'Amazonで探す',exact:true}).click();
+ await expect(results.locator('article')).toHaveCount(1);
+ await results.getByRole('button',{name:'このリンクを返信へ'}).click();
+ let reply=await page.locator('#otaReply').inputValue();
+ expect(reply).toContain(amazon);expect(reply.match(/#pr/g)).toHaveLength(1);
+ expect(reply).not.toContain('other-22');
+ await expect(page.locator('#otaText')).toHaveValue('自分で編集した本文');
+ amazonFailed=true;await page.getByRole('button',{name:'Amazonで探す',exact:true}).click();
+ await expect(page.locator('#otaAffiliateSearchStatus')).toContainText('検索結果リンクは使えます');
+ await page.getByRole('button',{name:'検索結果リンクを返信へ'}).click();
+ reply=await page.locator('#otaReply').inputValue();
+ expect(reply).not.toContain(amazon);expect(reply).toContain(rakuten);expect(reply).toContain('tag=fixture-22');expect(reply.match(/#pr/g)).toHaveLength(1);
+ expect(await page.locator('#otaEditor').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+ await page.locator('#otaBack').click();await page.reload();
+ await page.locator('#otaMakerList').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaReply')).toHaveValue(reply);
+});
+
+test('Chiikawa affiliate lookup keeps a failed Rakuten offer search separate from a usable search link',async({page})=>{
+ const item={url:'https://heart-ltd.jp/product/112100/',title:'ちいかわチョコラッピング缶',source:'ハート',extraSource:'heart',otaTopic:'chiikawa',manual:true};
+ const search='https://hb.afl.rakuten.co.jp/hgc/12345678.12345678.12345678.12345678/?pc=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2Ffixture%2F';
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','fixture'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{heart:{items:[item],failed:[]}}}}));
+ await page.route('**/product-flow.php?action=affiliate-search',r=>r.fulfill({status:502,json:{ok:false,error:'test outage'}}));
+ await page.route('**/product-flow.php?action=affiliate-search-link',r=>r.fulfill({json:{ok:true,searchAffiliate:search}}));
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();await page.locator('#otaMakerList').getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#otaReply').fill('あ'.repeat(138));
+ await page.getByRole('button',{name:'楽天で探す',exact:true}).click();
+ await expect(page.locator('#otaAffiliateResults article')).toHaveCount(0);
+ await page.getByRole('button',{name:'検索結果リンクを返信へ'}).click();
+ await expect(page.locator('#otaAffiliateStatus')).toContainText('280を超える');
+ await expect(page.locator('#otaReply')).toHaveValue('あ'.repeat(138));
+ await page.locator('#otaReply').fill('短い返信');
+ await page.getByRole('button',{name:'検索結果リンクを返信へ'}).click();
+ await expect(page.locator('#otaReply')).toHaveValue('短い返信\n\n🛍️ 楽天で検索\n'+search+'\n\n#pr');
+});

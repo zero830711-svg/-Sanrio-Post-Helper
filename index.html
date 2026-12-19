@@ -154,6 +154,12 @@
 #otaMakerStatus{margin:8px 0 2px;font-size:12px;line-height:1.35}
 @media(max-width:350px){#otaMakerView .news-filter-button{padding-inline:4px;font-size:11px}#otaMakerView .news-filter-buttons{gap:3px}#otaMakerView .ota-maker-options{gap:4px}}
 .ota-filter{display:block;margin:10px 0;font-size:13px;font-weight:700;color:var(--muted)}
+#otaAffiliate{margin:12px 0 8px}#otaAffiliateTitle{margin:0 0 6px;font-size:15px}#otaAffiliate [hidden]{display:none!important}
+#otaAffiliate .ota-affiliate-actions{margin:4px 0;gap:6px}#otaAffiliate .small-btn{min-height:36px}#otaAffiliateSearch label{margin:8px 0}#otaAffiliateStatus:empty,#otaAffiliateSearchStatus:empty{display:none}
+#otaAffiliateResults article{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+#otaAffiliateResults article:not(:has(img)){grid-template-columns:minmax(0,1fr)}
+#otaAffiliateResults img{width:50px;height:50px;object-fit:contain;border-radius:6px}
+#otaAffiliateResults p{margin:0 0 3px;overflow-wrap:anywhere}#otaAffiliateResults .small-btn{font-size:12px}
 #otaPanel .ota-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}#otaPanel .ota-thumb-slot{width:64px;height:64px;display:grid;place-items:center;background:#fbf4f8;border-radius:8px}#otaPanel .ota-thumb-empty{width:100%;padding:2px;box-sizing:border-box;text-align:center;font-size:.69rem;color:#6b5d66;line-height:1.25}#otaPanel .ota-thumb{width:64px;height:64px;object-fit:contain;border-radius:8px}#otaPanel .ota-row-info{min-width:0}#otaPanel .ota-row-info .backup-note{display:block;font-size:11px;margin:0 0 4px}#otaPanel .ota-row-info strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;line-height:1.45}#otaPanel .ota-row-actions{display:flex;flex-direction:column;gap:4px}#otaPanel .ota-row-actions button{font-size:12px;padding:9px 10px;margin:0}#otaPanel .ota-row-actions .ota-row-skip{padding:6px 10px;min-height:36px;background:transparent;color:#7f747d}#otaTitle{font-size:16px;line-height:1.5}#otaPanel .ota-check,#otaPanel .news-photo label{display:flex;align-items:center;gap:6px}#otaPanel .ota-check input,#otaPanel .news-photo input{width:auto;margin:0}#otaPanel .news-photo-controls button{min-width:0}#otaPanel .ota-buttons .small-btn{background:var(--pink2);font-weight:700}
 </style><style>#todayList{grid-template-columns:minmax(0,1fr)}.compare-picks{min-width:0}.compare-pick{box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;font:inherit;display:flex;align-items:center;gap:8px;width:100%;padding:5px;text-align:left;color:inherit;background:white;border:0;border-bottom:1px solid #eadfe6}.compare-pick>span:first-child,.compare-pick img{width:42px;height:42px;object-fit:contain;flex:none}.compare-pick>span:last-child{flex:1;min-width:0}.compare-pick strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compare-pick small{display:block;overflow-wrap:anywhere;color:#78445e}#todayHomePanel[data-feed=surprise] :is(#todayList,#todayMore,#todayMoreStatus,.today-selection-help){display:none}.surprise-pick>div{min-width:0;overflow-wrap:anywhere}.surprise-pick .surprise-opening{color:#78445e;font-weight:600}#todayFeed .surprise-pick>.small-btn{flex:none;min-height:44px}#todayModes button.surprise-mode{min-height:44px}#otaPanel #otaMarketRightsNote[hidden],#otaPanel #otaCollageControls[hidden],#otaPanel #otaCollageCompact[hidden],#otaPanel #otaAi[hidden],#otaPanel #otaMarketDraft[hidden]{display:none!important}
 #otaCollagePreview.news-collage-compact{grid-template-columns:minmax(0,1fr)}#otaCollagePreview.news-collage-compact img{width:100%;max-height:none}
@@ -206,7 +212,20 @@
 <section id="otaSeriesEditor" hidden aria-labelledby="otaSeriesTitle"><h4 id="otaSeriesTitle">この投稿に含める商品</h4><div id="otaSeriesMembers"></div><details id="otaSeriesAdd"><summary>ほかの商品を手動で追加</summary><label>商品名で検索<input id="otaSeriesQuery" type="search" placeholder="例：モモンガ"></label><div id="otaSeriesOptions"></div></details></section><label>投稿文（編集できます）<textarea id="otaText" rows="7"></textarea></label>
 <p id="otaCount" class="backup-note" aria-live="polite"></p><label class="ota-check"><input id="otaIncludeLink" type="checkbox"> <span id="otaSourceIncludeLabel">本文に元記事リンクを含める</span></label>
 <label>返信用コメント（投稿後に返信してください）<textarea id="otaReply" rows="3"></textarea></label><p id="otaReplyCount" class="backup-note" aria-live="polite"></p><button id="otaReplyCopy" class="small-btn" type="button">返信用コメントをコピー</button>
-<details><summary>楽天・Amazonリンクを追加</summary><p class="backup-note">紹介リンクをそのまま保存し、必要に応じて返信用コメントへ追加できます。検索結果リンクも使えます。</p><label>楽天リンク<input id="otaRakuten" type="url" placeholder="https://"></label><label>Amazonリンク<input id="otaAmazon" type="url" placeholder="https://"></label><button id="otaAddLinks" class="small-btn" type="button">返信用コメントへ追加</button></details>
+<section id="otaAffiliate" aria-labelledby="otaAffiliateTitle">
+<h4 id="otaAffiliateTitle">楽天・Amazonの紹介リンク</h4>
+<div class="cloud-sync-actions ota-affiliate-actions"><button id="otaRakutenFind" type="button" class="small-btn">楽天で探す</button><button id="otaAmazonFind" type="button" class="small-btn">Amazonで探す</button></div>
+<div id="otaAffiliateSearch" hidden>
+<label><span id="otaAffiliateQueryLabel">商品名・JANで検索</span><input id="otaAffiliateQuery" type="search" autocomplete="off" maxlength="80"></label>
+<div class="cloud-sync-actions ota-affiliate-actions"><button id="otaAffiliateRun" class="small-btn" type="button">検索</button><button id="otaAffiliateJan" class="small-btn" type="button" hidden>JANで探す</button><a id="otaAffiliateBrowser" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">ブラウザで探す</a></div>
+<p id="otaAffiliateSearchStatus" class="backup-note" role="status"></p><div id="otaAffiliateResults"></div>
+<div class="cloud-sync-actions ota-affiliate-actions"><button id="otaAffiliateMore" class="small-btn" type="button" hidden>さらに表示</button><button id="otaAffiliateUseSearch" class="small-btn" type="button" hidden>検索結果リンクを返信へ</button></div>
+</div>
+<details id="otaAffiliateManual"><summary>紹介リンクを手動で入力</summary><p class="backup-note">作成済みの紹介リンクは書き換えずに保存します。</p>
+<label>楽天リンク<input id="otaRakuten" type="url" placeholder="楽天アフィリエイトURL"></label>
+<label>Amazonリンク<input id="otaAmazon" type="url" placeholder="AmazonアソシエイトURL"></label>
+<button id="otaAddLinks" class="small-btn" type="button">返信用コメントへ追加</button></details>
+<p id="otaAffiliateStatus" class="backup-note" role="status"></p></section>
 <p id="otaDraftStatus" class="backup-note" aria-live="polite"></p><button id="otaAi" class="small-btn" type="button">🎀 AIで投稿文を作る</button><p id="otaAiNote" class="backup-note">ボタンを押すと記事の文章がGroqへ送信されます。生成後は元記事と照合してください。</p><button id="otaMarketDraft" class="small-btn" type="button" hidden>🎀 公式情報で投稿文を作る</button><p id="otaMarketDraftNote" class="backup-note" hidden>確認できた予約日・発売日・掲載価格だけを使います。入力済みの本文は上書きしません。</p>
 <details><summary>記事の情報を確認</summary><p id="otaFacts" class="backup-note"></p></details>
 <h3 id="otaPhotosTitle">記事の写真</h3>
@@ -963,14 +982,14 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.16-3648"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.19-3681"></script>
+<script src="./app.js?v=2026.12.19-3682"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
 <script src="./lovely-watch.js?v=2026.12.16-3652"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
-<script src="./otaota.js?v=20261219-chiikawa-photo-coverage-retail"></script>
+<script src="./otaota.js?v=20261219-chiikawa-affiliate-search"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
 <script src="./news.js?v=2026.12.19-3663"></script>
 <script defer src="./flash.js?v=2026.12.16-3651"></script>
