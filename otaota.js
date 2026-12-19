@@ -2,6 +2,57 @@
  const $=id=>document.getElementById(id), storage='otaotaNewsV1', choice='otaotaAccountV1';
  let saved={};try{saved=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch(_){} const sourceLabels={market:'ちいかわマーケット',list:'PR TIMES',bandai:'バンダイ',takara:'タカラトミーアーツ',info:'ちいかわインフォ',kitan:'キタンクラブ',amiami:'あみあみ',ensky:'エンスカイ',seven:'セブン‐イレブン'}, extraActions=['info','kitan','amiami','ensky','seven'], sourceActions=Object.keys(sourceLabels);let daily=[],dailyPending=false,dailyFailed=false,dailyChecked=0,dailyAsOf='',sourceCache={},sourceStatus={},sourcePending={},extraPending=null,started=false,selected=null,filter='all',sourceFilter='any',limit=3,detailSeq=0,photoUrls=[],photoOrder=[],photoFiles={},photoErrors={},collageFiles=[],collageKey="",collagePending="",collageFailed="",collageSize=0,collageCompact=false,previewUrls=[];
  const persist=()=>{try{localStorage.setItem(storage,JSON.stringify(saved));return true}catch(_){$('otaEditorStatus').textContent='保存できませんでした。本文をコピーして残してください。';return false}};
+ // Save posting status separately: a full draft, including all of its photos, is not needed.
+ const postingStorage='otaotaPostingV1';
+ let posting=Object.create(null),postingReady=false,postingLocked=false,postingDbPromise,postingNoticeTimer;
+ function postingArray(value){
+  try{const a=JSON.parse(value||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}
+ }
+ function mergePosting(entries){
+  for(const e of entries||[]){
+   if(!e||typeof e.id!=='string'||!e.id.startsWith('https://')||!Array.isArray(e.keys)||!['done','skip','clear'].includes(e.state)||!Number.isFinite(e.time))continue;
+   if(!posting[e.id]||posting[e.id].time<=e.time)posting[e.id]=e;
+  }
+ }
+ function importLocalPosting(){try{mergePosting(postingArray(localStorage.getItem(postingStorage)));}catch(_){}}
+ function postingDb(){
+  if(!postingDbPromise)postingDbPromise=new Promise((resolve,reject)=>{
+   const request=indexedDB.open('otaotaPostingJournal',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('marks',{keyPath:'id'});
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=request.onblocked=()=>reject(request.error||Error('Posting store unavailable'));
+  });
+  return postingDbPromise;
+ }
+ async function readPostingDb(){
+  const db=await postingDb();
+  return new Promise((resolve,reject)=>{
+   const request=db.transaction('marks').objectStore('marks').getAll();
+   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+  });
+ }
+ async function writePostingDb(entries){
+  const db=await postingDb();
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction('marks','readwrite'),store=tx.objectStore('marks');
+   for(const entry of entries){
+    const req=store.get(entry.id);
+    req.onsuccess=()=>{if(!req.result||req.result.time<=entry.time)store.put(entry);};
+   }
+   tx.oncomplete=()=>resolve(true);tx.onabort=tx.onerror=()=>reject(tx.error);
+  });
+ }
+ const postingWithin=(promise,ms)=>new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('Posting store timed out')),ms);
+  Promise.resolve(promise).then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)});
+ });
+ function postingNotice(message){
+  const box=$('otaPostingStatus');clearTimeout(postingNoticeTimer);
+  box.textContent=message;box.hidden=!message;
+  if(message)postingNoticeTimer=setTimeout(()=>{box.hidden=true;},6500);
+ }
+ importLocalPosting();
+ window.addEventListener('storage',e=>{if(e.key===postingStorage){mergePosting(postingArray(e.newValue));if(postingReady)render();}});
  function switchAccount(ota){$('accountApp').classList.toggle('ota-active',ota);$('otaPanel').hidden=!ota;$('otaHeader').hidden=!ota;$('otaTabs').hidden=!ota;$('accountSanrio').setAttribute('aria-pressed',String(!ota));$('accountOta').setAttribute('aria-pressed',String(ota));try{localStorage.setItem(choice,ota?'ota':'sanrio')}catch(_){} }
  $('accountSanrio').onclick=()=>switchAccount(false);$('accountOta').onclick=()=>{switchAccount(true);startNews()};try{switchAccount(localStorage.getItem(choice)==='ota')}catch(_){}
  function api(action){const s=cloudSettings();if(!s.key)throw Error('Sanrio画面の「データ・更新情報」で同期キーを設定してください。');const u=new URL((s.url||DEFAULT_CLOUD_API_URL).replace(/\/api[0-9]*\.php(?:\?.*)?$/,'/otaota.php'));u.searchParams.set('action',action);return {url:u.toString(),key:s.key};}
@@ -59,10 +110,65 @@
   let sum=0;for(let i=0;i<12;i++)sum+=Number(s[i])*(i%2?3:1);
   return (10-sum%10)%10===Number(s[12])?s:'';
  }
+ function candidateUrl(item){
+  try{
+   const u=new URL(item?.url||'');
+   if(u.protocol!=='https:'||u.username||u.password)return '';
+   u.hash='';for(const key of Array.from(u.searchParams.keys()))if(/^utm_/i.test(key))u.searchParams.delete(key);
+   return u.href;
+  }catch(_){return '';}
+ }
+ function candidateKeys(item){
+  const keys=[],url=candidateUrl(item),jan=validJan(item);
+  if(url)keys.push('url:'+url);
+  if(jan)keys.push('jan:'+jan);
+  // Market product URL suffixes can differ for a reservation listing. Restrict this alias
+  // to the same official shop and a checksum-valid product handle; it is never a cross-site JAN.
+  const marketId=item?.market&&url.match(/^https:\/\/chiikawamarket\.jp\/products\/(\d{13})(?:-\d+)?$/)?.[1];
+  if(marketId&&validJan({verifiedJan:marketId}))keys.push('market:'+marketId);
+  if(typeof item?.dailyKey==='string'&&/^[a-z0-9:_-]{1,100}$/i.test(item.dailyKey))keys.push('daily:'+item.dailyKey);
+  return keys;
+ }
  function sameIdentity(a,b){
   if(!a||!b)return false;
-  if(a.url===b.url||(a.dailyKey&&a.dailyKey===b.dailyKey))return true;
-  const code=validJan(a);return !!code&&code===validJan(b);
+  const keys=candidateKeys(a);return candidateKeys(b).some(key=>keys.includes(key));
+ }
+ function journalMatches(item){
+  const keys=candidateKeys(item);
+  return Object.values(posting).filter(e=>e.keys.some(key=>keys.includes(key)));
+ }
+ function statusOf(item){
+  const newest=journalMatches(item).sort((a,b)=>b.time-a.time)[0];
+  if(newest)return newest.state==='clear'?'':newest.state;
+  const exact=saved[item?.url];
+  if(['done','skip'].includes(exact?.state))return exact.state;
+  const records=Object.values(saved);
+  const individual=records.find(v=>!v?.item?.seriesId&&sameIdentity(item,v?.item)&&['done','skip'].includes(v?.state));
+  if(individual)return individual.state;
+  if(exact)return '';
+  const legacySeries=records.find(v=>v?.item?.seriesId&&['done','skip'].includes(v.state)&&v.item.seriesMembers?.some(m=>sameIdentity(item,m)&&!saved[m.url]));
+  return legacySeries?.state||'';
+ }
+ async function savePosting(items,state){
+  importLocalPosting();
+  const entries=items.flatMap(item=>{
+   const id=candidateUrl(item);if(!id)return [];
+   const matches=journalMatches(item);
+   const keys=[...new Set([...candidateKeys(item),...matches.flatMap(e=>e.keys)])];
+   const minimal=Object.fromEntries(['url','title','source','otaTopic','market','manufacturer','manual','extraSource','date','schedule','price','image','thumbnail','dailyKey','verifiedJan','officialProductCode'].filter(k=>item[k]!==undefined).map(k=>[k,item[k]]));
+   return [{id,item:minimal,keys,state,time:Math.max(Date.now(),...matches.map(e=>e.time+1))}];
+  });
+  if(!entries.length)return false;
+  let local=false;
+  try{
+   localStorage.setItem(postingStorage,JSON.stringify(Object.values({...posting,...Object.fromEntries(entries.map(e=>[e.id,e]))})));
+   local=true;
+  }catch(_){}
+  if(local){
+   mergePosting(entries);writePostingDb(entries).catch(()=>{});
+   return true;
+  }
+  try{await postingWithin(writePostingDb(entries),2500);mergePosting(entries);return true;}catch(_){return false;}
  }
  function altSources(item,others=[]){
   const primary=item.url,all=[...(item.relatedSources||[]),...others];
@@ -77,7 +183,7 @@
   return weighted(body)<=280?body:'';
  }
  const seriesOpenState=v=>!!(v?.text?.trim()||v?.photos?.length||v?.rakuten||v?.amazon);
- function marked(item){return ['done','skip'].includes(saved[item.url]?.state)||Object.values(saved).some(v=>!v?.item?.seriesId&&sameIdentity(item,v?.item)&&['done','skip'].includes(v?.state));}
+ function marked(item){return !!statusOf(item);}
  function seriesAvailable(){return [...new Map([...(sourceCache.market||[]),...daily.map(v=>v.item)].filter(x=>x?.market&&marketProductUrl.test(x.url||'')).map(x=>[x.url,x])).values()];}
  function seriesPool(id,items){return items.filter(x=>seriesMatch(x)?.id===id);}
  function currentSeriesDraft(id){return Object.values(saved).find(v=>v?.item?.seriesRoot===id&&!['done','skip'].includes(v.state));}
@@ -201,14 +307,15 @@
   try{const parsed=new URL(u);return parsed.protocol==='https:'&&hosts[item.extraSource]?.includes(parsed.host)?u:'';}catch(_){return '';}
  }
  function renderToday(){
-  const list=$('otaTodayList');list.replaceChildren();$('otaTodayRetry').hidden=!dailyFailed||dailyPending;
+  const list=$('otaTodayList');list.replaceChildren();$('otaTodayRetry').hidden=!postingReady||!dailyFailed||dailyPending;
+  if(!postingReady){$('otaTodayStatus').textContent='保存した投稿状況を確認中…';return;}
   const states=Object.entries(saved).filter(([,v])=>!v?.item?.seriesId),seen=new Set(),seenSeries=new Set(),eligible=[],available=seriesAvailable();
   const warn=dailyAsOf!==todayJst();
   if(!warn)for(const entry of daily){
    const item=entry?.item;if(!item||!todayLabels[entry.reason]||!otaRelevant(item)||!/^https:\/\//.test(item.url||''))continue;
-   const key=validJan(item)||item.dailyKey||item.url;if(seen.has(key))continue;seen.add(key);
+   if(marked(item))continue;
+   const key=validJan(item)||item.dailyKey||candidateUrl(item);if(seen.has(key))continue;seen.add(key);
    const records=states.filter(([url,v])=>url===item.url||sameIdentity(item,v?.item));
-   if(records.some(([,v])=>['done','skip'].includes(v?.state)))continue;
    const group=seriesMatch(item),members=group?seriesPool(group.id,available).filter(x=>!marked(x)):[];
    if(members.length>1){if(seenSeries.has(group.id))continue;seenSeries.add(group.id);eligible.push({entry,group,members,category:todayCategory(group.title)});continue;}
    const draft=records.find(([,v])=>seriesOpenState(v));
@@ -247,11 +354,16 @@
   const t=Date.parse(value||'');if(!Number.isFinite(t)||t>Date.now()+60000)return '';
   return new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(t);
  }
- function render(){renderToday();const list=$('otaList');list.replaceChildren();const actions=sourceFilter==='any'?sourceActions:[sourceFilter];
+ function render(){renderToday();const list=$('otaList');list.replaceChildren();
+ if(!postingReady){$('otaStatus').textContent='保存した投稿状況を確認中…';return;}
+ const actions=sourceFilter==='any'?sourceActions:[sourceFilter];
  const rows=actions.flatMap(a=>sourceCache[a]||[]);
  const combined=new Map(rows.map(x=>[x.url,x]));
  Object.entries(saved).forEach(([url,v])=>{if(!combined.has(url)&&v.item&&!v.item.seriesId&&(sourceFilter==='any'||(v.item.source||'PR TIMES')===sourceLabels[sourceFilter]))combined.set(url,v.item)});
- const shown=[...combined.values()].filter(otaRelevant).filter(x=>filter==='everything'?true:filter==='all'?!marked(x):filter==='draft'?!!saved[x.url]&&!['done','skip'].includes(saved[x.url].state):saved[x.url]?.state===filter);
+ for(const e of Object.values(posting)){
+  const item=e.item;if(item&&statusOf(item)&&!combined.has(item.url)&&(sourceFilter==='any'||item.source===sourceLabels[sourceFilter]))combined.set(item.url,item);
+ }
+ const shown=[...combined.values()].filter(otaRelevant).filter(x=>filter==='everything'?true:filter==='all'?!marked(x):filter==='draft'?!!saved[x.url]&&!marked(x):statusOf(x)===filter);
  if(sourceFilter==='any')shown.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
  const loading=actions.some(a=>sourcePending[a]);const errors=actions.filter(a=>sourceStatus[a]?.failed&&!sourceStatus[a]?.snapshot&&!sourceStatus[a]?.partial);
  const partials=actions.filter(a=>sourceStatus[a]?.partial);
@@ -302,12 +414,20 @@
     const equivalent=Object.values(saved).find(v=>!v?.item?.seriesId&&!['done','skip'].includes(v?.state)&&sameIdentity(item,v?.item)&&seriesOpenState(v));
     edit(equivalent?withSources(equivalent.item,[item,...(item.relatedSources||[])]):item,item.extraSource?sourceDraft(item):'');
    };actions.append(b);
-  if(!group){const skip=element('button',saved[item.url]?.state?'戻す':'見送り');skip.type='button';skip.className='small-btn ota-row-skip';skip.onclick=()=>{if(saved[item.url]?.state){delete saved[item.url].state;}else{saved[item.url]={...(saved[item.url]||{}),item,state:'skip'}}persist();render()};actions.append(skip);}
+  if(!group){const skip=element('button',marked(item)?'戻す':'見送り');skip.type='button';skip.className='small-btn ota-row-skip';skip.onclick=async()=>{
+   if(postingLocked)return;postingLocked=true;skip.disabled=true;$('forceLatest').disabled=true;
+   try{
+    const state=marked(item)?'clear':'skip';
+    if(!await savePosting([item],state)){postingNotice('投稿状況を保存できませんでした。再度お試しください。');return;}
+    if(state==='clear'){if(saved[item.url])delete saved[item.url].state;}else saved[item.url]={...(saved[item.url]||{}),item,state};
+    persist();render();
+   }finally{postingLocked=false;skip.disabled=false;$('forceLatest').disabled=false;}
+  };actions.append(skip);}
   row.append(actions);list.append(row);
  }
  $('otaMore').hidden=display.length<=limit;$('otaMore').textContent='もっと見る（あと'+Math.max(0,display.length-limit)+'枠）';}
 
- function save(){if(!selected)return;const key=seriesKey(selected),v=saved[key]||{};saved[key]={...v,item:selected,text:$('otaText').value,reply:$('otaReply').value,rakuten:$('otaRakuten').value,amazon:$('otaAmazon').value,includeLink:$('otaIncludeLink').checked,collageMode:!!collageSize,collageSize,collageCompact,photos:photoOrder.map(i=>photoUrls[i]).filter(Boolean)};persist();}
+ function save(write=true){if(!selected)return false;const key=seriesKey(selected),v=saved[key]||{};saved[key]={...v,item:selected,text:$('otaText').value,reply:$('otaReply').value,rakuten:$('otaRakuten').value,amazon:$('otaAmazon').value,includeLink:$('otaIncludeLink').checked,collageMode:!!collageSize,collageSize,collageCompact,photos:photoOrder.map(i=>photoUrls[i]).filter(Boolean)};return !write||persist();}
  function postText(){let t=$('otaText').value.trim();if($('otaIncludeLink').checked&&selected&&!t.includes(selected.url))t+=(t?'\n\n':'')+'出典：'+(selected.source||'PR TIMES')+'\n'+selected.url;return t;}
  function weighted(text){let n=0;const rest=String(text).replace(/https?:\/\/[^\s<>]+/gu,()=>{n+=23;return ''});for(const c of rest){const p=c.codePointAt(0);n+=(p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247))?1:2}return n;}
  function updateCounts(){const n=weighted(postText()),r=weighted($('otaReply').value);$('otaCount').textContent='本文：'+n+' / 280（日本語は2、URLは23換算・絵文字は安全側の目安）'+(n>280?'　文字数を超えています':'');$('otaReplyCount').textContent='返信：'+r+' / 280'+(r>280?'　文字数を超えています':'');}
@@ -443,6 +563,29 @@
  $('otaCopy').onclick=()=>copy(postText());$('otaReplyCopy').onclick=()=>copy($('otaReply').value);
  $('otaAddLinks').onclick=()=>{const links=[$('otaRakuten').value,$('otaAmazon').value].filter(Boolean);let reply=$('otaReply').value;for(const url of links)if(!reply.includes(url))reply+=(reply?'\n':'')+url;$('otaReply').value=reply;save();updateCounts();$('otaEditorStatus').textContent='返信用コメントにリンクを追加しました。';};
  $('otaShare').onclick=async()=>{const text=postText();if(!text){$('otaEditorStatus').textContent='本文を入力してください。';return}if(weighted(text)>280){$('otaEditorStatus').textContent='本文がXの文字数制限を超えています。短くしてから共有してください。';return}const files=collageSize?(photoOrder.length?collageFiles:[]):photoOrder.map(i=>photoFiles[i]);if(collageSize&&photoOrder.length&&(collageKey!==readyKey()||!files.length)){ $('otaEditorStatus').textContent='まとめ画像を準備してください。';return}if(files.some(f=>!(f instanceof File))){$('otaEditorStatus').textContent='写真を準備できませんでした。';return}save();try{if(files.length){if(!navigator.canShare?.({files,text})){ $('otaEditorStatus').textContent='この端末では本文と写真を一緒に共有できません。元記事で利用条件を確認し、Xに写真を添付してください。';return}await navigator.share({text,files});}else if(navigator.share)await navigator.share({text});else window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener');$('otaEditorStatus').textContent='Xでちいかわfan infoのアカウントを選び、本文と画像を確認して投稿してください。投稿後は「投稿済み」を押してください。'}catch(e){if(e.name!=='AbortError')$('otaEditorStatus').textContent='共有できませんでした。本文をコピーしてXに添付してください。'}};
- function mark(state){if(!selected)return;save();++detailSeq;clearPreview();saved[seriesKey(selected)].state=state;if(selected.seriesId)for(const item of selected.seriesMembers){const old=saved[item.url]||{};saved[item.url]={...old,item:old.item||item,state};}persist();$('otaEditor').hidden=true;$('otaBrowse').hidden=false;selected=null;render()}
- $('otaDone').onclick=()=>mark('done');$('otaSkip').onclick=()=>mark('skip');$('otaBack').onclick=$('otaBackBottom').onclick=()=>{save();++detailSeq;clearPreview();selected=null;$('otaEditor').hidden=true;$('otaBrowse').hidden=false;render()};render();if(!$('otaPanel').hidden)startNews();
+ async function mark(state){
+  if(!selected||postingLocked)return;
+  postingLocked=true;const item=selected;
+  const buttons=['otaDone','otaSkip','otaBack','otaBackBottom','forceLatest'].map($);
+  buttons.forEach(b=>b.disabled=true);
+  try{
+   const members=item.seriesId?item.seriesMembers:[item];
+   if(!await savePosting(members,state)){
+    $('otaEditorStatus').textContent='投稿状況を保存できませんでした。画面を閉じず、再度お試しください。';return;
+   }
+   save(false);
+   saved[seriesKey(item)].state=state;
+   if(item.seriesId)for(const member of members){const old=saved[member.url]||{};saved[member.url]={...old,item:old.item||member,state};}
+   const draftSaved=persist();
+   ++detailSeq;clearPreview();$('otaEditor').hidden=true;$('otaBrowse').hidden=false;selected=null;
+   postingNotice((state==='done'?'投稿済みにしました。':'見送った候補として保存しました。')+(draftSaved?'':' 下書き本文の変更は保存できませんでした。'));
+   render();
+  }finally{postingLocked=false;buttons.forEach(b=>b.disabled=false);}
+ }
+ $('otaDone').onclick=()=>mark('done');$('otaSkip').onclick=()=>mark('skip');
+ $('otaBack').onclick=$('otaBackBottom').onclick=()=>{if(postingLocked)return;save();++detailSeq;clearPreview();selected=null;$('otaEditor').hidden=true;$('otaBrowse').hidden=false;render()};
+ render();if(!$('otaPanel').hidden)startNews();
+ const initialJournal=readPostingDb();
+ initialJournal.then(entries=>{mergePosting(entries);if(postingReady)render();}).catch(()=>{});
+ postingWithin(initialJournal,1200).catch(()=>{}).finally(()=>{postingReady=true;render();});
 })();

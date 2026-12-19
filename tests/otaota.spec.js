@@ -349,3 +349,74 @@ test('shows all five added feeds, merges matching JAN only, and separates reserv
  expect(await page.locator('.ota-filter').first().evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
  await page.locator('#accountSanrio').click();await expect(page.locator('[data-ota-source="info"]')).toBeHidden();
 });
+
+test('posted state survives the real update button even if the full draft store is out of space',async({page})=>{
+ const item={url:'https://www.bandai.co.jp/candy/products/2026/4570117923098000.html',title:'ちいかわ テストグミ',source:'バンダイ',otaTopic:'chiikawa',manufacturer:true,manual:true};
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ await page.addInitScript(()=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');
+  const set=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){if(k==='otaotaNewsV1')throw new DOMException('fixture quota','QuotaExceededError');return set.call(this,k,v);};
+ });
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='bandai'?[item]:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[{item,reason:'release_today',date,facts:{release:date}}]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const deck=page.locator('#otaTodayList');await deck.getByRole('button',{name:'投稿準備'}).click();
+ await page.getByRole('button',{name:'投稿済み',exact:true}).click();
+ await expect(deck).not.toContainText(item.title);
+ await Promise.all([page.waitForURL(u=>u.searchParams.has('refresh')),page.locator('#forceLatest').click()]);
+ await expect(page.locator('#otaTodayStatus')).toContainText('未投稿候補はありません');
+ await expect(deck).not.toContainText(item.title);
+ await page.locator('[data-ota-filter="done"]').click();
+ await expect(page.locator('#otaList')).toContainText(item.title);
+});
+
+test('series posting survives an update in IndexedDB when both normal stores are full; unchecked members remain available',async({page})=>{
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const make=(id,char)=>({url:'https://chiikawamarket.jp/products/strap-'+id,title:'ちいかわ ラバーストラップキーホルダー（'+char+'）',source:'ちいかわマーケット',otaTopic:'chiikawa',market:true,manual:true,date:date+'T10:00:00+09:00'});
+ const rows=[make('a','ちいかわ'),make('b','ハチワレ'),make('c','うさぎ')];
+ await page.addInitScript(()=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');
+  const set=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){if(k==='otaotaNewsV1'||k==='otaotaPostingV1')throw new DOMException('fixture quota','QuotaExceededError');return set.call(this,k,v);};
+ });
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?rows:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:rows.map(item=>({item,reason:'listed',date,facts:{}}))}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const deck=page.locator('#otaTodayList');await deck.getByRole('button',{name:'まとめて投稿準備'}).click();
+ await page.getByLabel('うさぎを投稿に含める').uncheck();
+ await page.getByRole('button',{name:'選んだ商品を投稿済みにする'}).click();
+ await expect(deck).toContainText('（うさぎ）');
+ await Promise.all([page.waitForURL(u=>u.searchParams.has('refresh')),page.locator('#forceLatest').click()]);
+ await expect(deck.locator('strong')).toHaveText(rows[2].title);
+ await page.locator('[data-ota-filter="done"]').click();
+ const list=page.locator('#otaList');
+ await expect(list).toContainText(rows[0].title);
+ await expect(list).toContainText(rows[1].title);
+ await expect(list).not.toContainText(rows[2].title);
+ await list.locator('article').filter({hasText:rows[0].title}).getByRole('button',{name:'戻す'}).click();
+ await expect(list).not.toContainText(rows[0].title);
+ const prevRefresh=new URL(page.url()).searchParams.get('refresh');
+ await Promise.all([page.waitForURL(u=>u.searchParams.has('refresh')&&u.searchParams.get('refresh')!==prevRefresh),page.locator('#forceLatest').click()]);
+ await expect(deck).toContainText('商品を個別に見る（2件）');
+ await expect(deck).not.toContainText('ハチワレ');
+});
+
+test('an existing Market posting mark follows the same checksum-valid handle when the reservation suffix changes',async({page})=>{
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const original={url:'https://chiikawamarket.jp/products/4571609412267-01',title:'ちいかわ 自転車（予約）',source:'ちいかわマーケット',otaTopic:'chiikawa',market:true,manual:true};
+ const next={...original,url:'https://chiikawamarket.jp/products/4571609412267',title:'ちいかわ 自転車（発売）'};
+ const other={...original,url:'https://chiikawamarket.jp/products/test-other',title:'ちいかわ 別の自転車商品'};
+ await page.addInitScript(item=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');
+  if(!localStorage.getItem('otaotaNewsV1'))localStorage.setItem('otaotaNewsV1',JSON.stringify({[item.url]:{item,state:'done'}}));
+ },original);
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[next,other]:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[next,other].map(item=>({item,reason:'release_today',date,facts:{release:date}}))}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaTodayList strong')).toHaveText(other.title);
+ await expect(page.locator('#otaList')).not.toContainText(next.title);
+});
