@@ -4,6 +4,7 @@ define('OTAOTA_TEST',true);
 require_once __DIR__.'/otaota.php';
 
 require_once __DIR__.'/chiikawa-source-events.php';
+require_once __DIR__.'/chiikawa-source-photos.php';
 require_once __DIR__.'/chiikawa-source-makers.php';
 require_once __DIR__.'/chiikawa-source-amiami.php';
 require_once __DIR__.'/chiikawa-source-more-events.php';
@@ -141,7 +142,9 @@ function chii_row(string $source,array $row): ?array {
   }
   if(in_array($source,['agatsuma','epoch','heart','marumiya','dreams'],true)&&($row['catalogOnly']??false)===true)$item['catalogOnly']=true;
   if($source==='shobido'&&is_int($row['catalogRank']??null)&&$row['catalogRank']>0&&$row['catalogRank']<=30)$item['catalogRank']=$row['catalogRank'];
+  $images=chii_extra_photo_list($source,$row);
   $item['manual']=true;unset($item['manufacturer'],$item['market'],$item['images']);
+  if($images){$item['images']=$images;$item['image']=$images[0];}
   foreach(['image','thumbnail'] as $field)if(!chii_extra_image($source,(string)($item[$field]??'')))unset($item[$field]);
  }
  return ['key'=>$key,'url'=>$url,'jan'=>$productCode?:null,'facts'=>$facts,'item'=>$item];
@@ -160,6 +163,11 @@ function chii_extra_image(string $source,string $url):bool {
  if($source==='maxfactory'&&!preg_match('~^/gsc-webrevo-sdk-storage-prd/product/image/[a-z0-9_/-]+\.(?:png|jpe?g|webp)$~iD',$parts['path']))return false;
  if($source==='heart'&&!preg_match('~^/wp-content/uploads/20[0-9]{2}/[0-9]{2}/[a-z0-9_-]+\.(?:jpg|jpeg|png|webp)$~iD',$parts['path']))return false;
  if($source==='marumiya'&&!preg_match('~^/uploads/images/[0-9a-f.]+\.(?:jpg|jpeg|png|webp)$~iD',$parts['path']))return false;
+ if(in_array($source,['mogumogu','chiikawapark','info'],true)){
+  if(isset($parts['fragment']))return false;
+  if($source==='info'&&preg_match('~^(/p[0-9]{2}/[a-zA-Z0-9_-]+)/~D',$parts['path'],$m))return chii_event_photo($source,$url,'https://chiikawa-info.jp'.$m[1].'/index.html')===$url;
+  return chii_event_photo($source,$url,'')===$url;
+ }
  if($source==='dreams'&&!preg_match('~^/dreams6-shop\.com/pic-labo/(?:llimg/)?[a-z0-9_-]+\.(?:jpg|jpeg|png|webp)$~iD',$parts['path']))return false;
  return in_array($parts['host']??'',$hosts[$source]??[],true);
 }
@@ -375,7 +383,7 @@ header('Content-Type: application/json; charset=utf-8');header('Cache-Control: n
 function chii_out(array $a,int $status=200):void {http_response_code($status);echo chii_json($a);exit;}
 $config=require __DIR__.'/config.php';
 $source=(string)($_GET['source']??'');$method=$_SERVER['REQUEST_METHOD']??'';$origin=(string)($_SERVER['HTTP_ORIGIN']??'');
-if(in_array($source,['today','feeds'],true)&&$origin!==''){
+if(in_array($source,['today','feeds','photo'],true)&&$origin!==''){
  if(!in_array($origin,$config['allowed_origins']??[],true))chii_out(['ok'=>false],403);
  header('Access-Control-Allow-Origin: '.$origin);header('Vary: Origin');
  header('Access-Control-Allow-Headers: Authorization');header('Access-Control-Allow-Methods: GET, OPTIONS');
@@ -384,8 +392,14 @@ if(in_array($source,['today','feeds'],true)&&$origin!==''){
 $token='';if(preg_match('/^Bearer\s+(.+)$/i',$_SERVER['HTTP_AUTHORIZATION']??'',$m))$token=trim($m[1]);
 $key=(string)($config['sync_key']??'');if(!$key||!hash_equals($key,$token))chii_out(['ok'=>false],401);
 // Only the read-only shortlist is available to the browser; collection and counters stay server-only.
-if($origin!==''&&(!in_array($source,['today','feeds'],true)||$method!=='GET'))chii_out(['ok'=>false],403);
+if($origin!==''&&(!in_array($source,['today','feeds','photo'],true)||$method!=='GET'))chii_out(['ok'=>false],403);
 try{
+ if($method==='GET'&&$source==='photo'){
+  $feed=(string)($_GET['feed']??'');$url=(string)($_GET['url']??'');$image=(string)($_GET['image']??'');
+  if(!chii_photo_registered(chii_db($config),$feed,$url,$image))chii_out(['ok'=>false],404);
+  [$mime,$bytes]=chii_image_bytes($image);
+  header('Content-Type: '.$mime);header('X-Content-Type-Options: nosniff');echo $bytes;exit;
+ }
  if($method==='GET'&&$source==='today')chii_out(['ok'=>true]+chii_today(chii_db($config),time()));
  if($method==='GET'&&$source==='feeds')chii_out(['ok'=>true,'feeds'=>chii_extra_views(chii_db($config),time())]);
  if($method==='POST'&&isset(CHII_FEEDS[$source]))chii_out(['ok'=>true]+chii_collect(chii_db($config),$source));

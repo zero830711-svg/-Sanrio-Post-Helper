@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+
+// Only article artwork, never site-wide OG cards, navigation or unrelated items.
+function chii_event_photo(string $source,string $raw,string $url):string {
+ $raw=trim($raw);$p=parse_url($raw);
+ if(!$p||isset($p['query'])||isset($p['fragment'])||isset($p['user'])||isset($p['pass'])||isset($p['port']))return '';
+ $origin=match($source){'mogumogu'=>'www.chiikawamogumogu.jp','chiikawapark'=>'chiikawapark-tokyo.jp','info'=>'chiikawa-info.jp',default=>''};
+ if(!$origin)return '';
+ $path=$p['path']??'';
+ if(isset($p['host'])){
+  if(($p['scheme']??'')!=='https'||$p['host']!==$origin)return '';
+ }elseif(!str_starts_with($path,'/')){
+  if($source!=='info'||!preg_match('~^\.?/?(?:img|images)/~D',$path))return '';
+  $path=dirname((string)parse_url($url,PHP_URL_PATH)).'/'.preg_replace('~^\./~','',$path);
+ }
+ $pattern=match($source){
+  'mogumogu'=>'~^(/(?:prod/)?wp-content/uploads/20[0-9]{2}/[0-9]{2}/)([^/]+\.(?:jpe?g|png|webp))$~iuD',
+  'chiikawapark'=>'~^(/cms/images/news/)([^/]+\.(?:jpe?g|png|webp))$~iuD',
+  'info'=>'~^(/p[0-9]{2}/[a-zA-Z0-9_-]+/(?:img|images)/)([^/]+\.(?:jpe?g|png|webp))$~iuD',
+ };
+ if(!preg_match($pattern,$path,$m))return '';
+ if($source==='info'&&!str_starts_with($m[1],dirname((string)parse_url($url,PHP_URL_PATH)).'/'))return '';
+ $file=rawurldecode($m[2]);
+ if(preg_match('~[\x00-\x20/\\\\]|logo|icon|no[-_]?image|placeholder|coming[-_]?soon~iu',$file)||!preg_match('~^[\p{L}\p{N}\p{M}_.%()+-]+$~uD',$file))return '';
+ return 'https://'.$origin.$m[1].rawurlencode($file);
+}
+function chii_event_photos(string $source,string $html,string $url):array {
+ if(!$html)return [];
+ $x=news_doc($html);
+ $selector=match($source){
+  'mogumogu'=>'//section[contains(concat(" ",normalize-space(@class)," ")," news_single ")]//div[contains(concat(" ",normalize-space(@class)," ")," left_box ") or contains(concat(" ",normalize-space(@class)," ")," right_box ")]//img',
+  'chiikawapark'=>'//main//img',
+  'info'=>'//meta[@property="og:image"]',
+  default=>'',
+ };
+ if(!$selector)return [];
+ $out=[];
+ foreach($x->query($selector) as $img){
+  $u=chii_event_photo($source,$source==='info'?$img->getAttribute('content'):($img->getAttribute('data-src')?:$img->getAttribute('src')),$url);
+  if($u)$out[$u]=true;
+  if(count($out)>=12)break;
+ }
+ return array_keys($out);
+}
+function chii_with_event_photos(array $row,string $source,string $body):array {
+ $images=chii_event_photos($source,$body,(string)($row['url']??''));
+ if($images){$row['images']=$images;$row['image']=$images[0];}
+ return $row;
+}
+function chii_extra_photo_list(string $feed,array $item):array {
+ $out=[];
+ foreach(array_merge(is_array($item['images']??null)?$item['images']:[],[$item['image']??'',$item['thumbnail']??'']) as $img){
+  if(!is_string($img)||!chii_extra_image($feed,$img))continue;
+  $out[$img]=true;if(count($out)>=12)break;
+ }
+ return array_keys($out);
+}
+// Match a photo already collected for this exact source and listing. Request
+// parameters never become an upstream destination, and redirects are disabled.
+function chii_photo_registered(PDO $db,string $feed,string $url,string $image):bool{
+ if(!isset(CHII_EXTRA_FEEDS[$feed])||!chii_url($feed,$url)||!chii_extra_image($feed,$image))return false;
+ $q=$db->prepare('SELECT item_json FROM sph_chii_listings WHERE source=? AND url=? ORDER BY last_seen DESC LIMIT 3');
+ $q->execute([chii_storage_source($feed),$url]);
+ while(($raw=$q->fetchColumn())!==false){
+  $row=json_decode((string)$raw,true);
+  if(is_array($row)&&($row['url']??'')===$url&&in_array($image,chii_extra_photo_list($feed,$row),true))return true;
+ }
+ return false;
+}
+function chii_image_bytes(string $url):array {
+ $body='';$c=curl_init($url);
+ curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>14,
+  CURLOPT_USERAGENT=>'SanrioPostHelper News/1.0',CURLOPT_WRITEFUNCTION=>static function($c,string $part)use(&$body):int{
+   if(strlen($body)+strlen($part)>6000000)return 0;
+   $body.=$part;return strlen($part);
+  }]);
+ $ok=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);
+ if($ok===false||$status!==200)throw new RuntimeException('image unavailable');
+ $image=@getimagesizefromstring($body);
+ if(!$image||!in_array($image['mime'],['image/jpeg','image/png','image/webp'],true)||$image[0]*$image[1]>30000000)throw new RuntimeException('image unsupported');
+ return [$image['mime'],$body];
+}

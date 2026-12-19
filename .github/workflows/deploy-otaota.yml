@@ -20,7 +20,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     env:
       LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
       LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
@@ -156,6 +156,8 @@ jobs:
           mv chiikawa-source-bandai-capsule.php.tmp chiikawa-source-bandai-capsule.php
           put server/lolipop/chiikawa-source-maker-catalogs.php -o chiikawa-source-maker-catalogs.php.tmp
           mv chiikawa-source-maker-catalogs.php.tmp chiikawa-source-maker-catalogs.php
+          put server/lolipop/chiikawa-source-photos.php -o chiikawa-source-photos.php.tmp
+          mv chiikawa-source-photos.php.tmp chiikawa-source-photos.php
           put server/lolipop/chiikawa-collect.php -o chiikawa-collect.php.tmp
           mv chiikawa-collect.php.tmp chiikawa-collect.php
           bye
@@ -173,3 +175,6 @@ jobs:
           php -r '
           $cfg=require $argv[1];$c=curl_init("https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/chiikawa-collect.php?source=today");curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>18,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$cfg["sync_key"],"Origin: https://zero830711-svg.github.io"]]);$d=json_decode((string)curl_exec($c),true);$status=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);if($status!==200||empty($d["ok"])||!is_array($d["candidates"]??null)||!is_array($d["weekly"]??null))throw new RuntimeException("Chiikawa shortlist or weekly feed unavailable");$top=array_slice($d["candidates"],0,3);echo "Chiikawa shortlist: ".count($d["candidates"])." eligible; top reasons ".implode(",",array_column($top,"reason"))."\n";echo "Chiikawa weekly: ".count($d["weekly"])." date-verified entries before editorial grouping.\n";
           ' "$ota_tmp/config.php"
+          if [[ "${{ contains(github.event.head_commit.message, '[audit-chiikawa-photos]') }}" == true ]]; then
+            php scripts/chiikawa-image-audit.php "$ota_tmp/config.php"
+          fi

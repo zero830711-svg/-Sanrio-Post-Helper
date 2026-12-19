@@ -98,18 +98,16 @@ function chii_more_event_list(string $source):array{
  try{
   $html=news_fetch($url);
   $rows=$source==='mogumogu'?chii_more_mogu_rows($html,$now):chii_more_park_rows($html,$now);
-  if($source==='chiikawapark'){
-   $details=[];$indexes=[];
-   foreach($rows as $i=>$row){
-    if(count($details)>=4)break;
-    if(!preg_match('/\d{1,2}月\s*\d{1,2}日.*(?:開催|グリーティング|登場)/u',$row['title']))continue;
-    $details[]=['url'=>$row['url'],'kind'=>'html'];$indexes[]=$i;
-   }
-   if($details)foreach(news_fetch_feeds($details) as $i=>$body){
-    if(!is_string($body))continue; // The listing's publication date remains valid.
-    $x=news_doc($body);
-    $main=$x->query('//main')->item(0);
-    if($main)$rows[$indexes[$i]]=chii_more_event_context($rows[$indexes[$i]],news_text($main));
+  foreach(array_chunk($rows,6,true) as $batch){
+   $indexes=array_keys($batch);
+   $details=array_values(array_map(static fn($row)=>['url'=>$row['url'],'kind'=>'html'],$batch));
+   foreach(news_fetch_feeds($details) as $i=>$body){
+    if(!is_string($body))continue;
+    $idx=$indexes[$i];$rows[$idx]=chii_with_event_photos($rows[$idx],$source,$body);
+    if($source==='chiikawapark'){
+     $x=news_doc($body);$main=$x->query('//main')->item(0);
+     if($main)$rows[$idx]=chii_more_event_context($rows[$idx],news_text($main));
+    }
    }
   }
  }catch(RuntimeException){$failed[]=parse_url($url,PHP_URL_HOST);}
