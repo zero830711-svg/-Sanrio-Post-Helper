@@ -1,8 +1,7 @@
 <?php
 declare(strict_types=1);
-define('OTAOTA_TEST',true);
-require_once __DIR__.'/../server/lolipop/otaota.php';
-require_once __DIR__.'/../server/lolipop/chiikawa-source-events.php';
+define('CHII_COLLECT_TEST',true);
+require_once __DIR__.'/../server/lolipop/chiikawa-collect.php';
 function chii_evt_assert(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);}
 
 $today=new DateTimeImmutable('2026-12-19T11:00:00+09:00');

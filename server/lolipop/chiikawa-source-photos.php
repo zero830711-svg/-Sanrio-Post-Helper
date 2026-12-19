@@ -43,8 +43,32 @@ function chii_event_photos(string $source,string $html,string $url):array {
  }
  return array_keys($out);
 }
+const CHII_KAMAKURA_NOTICE='https://www.chiikawamogumogu.jp/2026/12/01/post-2848/';
+const CHII_KAMAKURA_PRESS='https://prtimes.jp/main/html/rd/p/000000192.000035374.html';
+const CHII_KAMAKURA_PRESS_IMAGE='https://prcdn.freetls.fastly.net/release_image/35374/192/35374-192-ace717bdb748c725efb0e4d6f70a1420-1200x700.jpg';
+function chii_seven_photo_path(string $path):bool {
+ return preg_match('~^/(?:library/contents/)?cmp/[a-z0-9_-]+/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.(?:jpe?g|png|webp)$~iD',$path)
+  &&!preg_match('/logo|icon|coming[-_]?soon|placeholder|no[-_]?image|prev|next/i',basename($path));
+}
+function chii_seven_campaign_photos(DOMXPath $x,string $url):array{
+ if(!preg_match('~^https://www\.sej\.co\.jp/cmp/([a-z0-9_-]+)\.html$~D',$url,$m))return [];
+ $photos=[];
+ foreach($x->query('//meta[@property="og:image"]/@content | //img/@src | //img/@data-src') as $node){
+  $raw=trim($node->nodeValue);
+  if(str_starts_with($raw,'/')&&!str_starts_with($raw,'//'))$raw='https://www.sej.co.jp'.$raw;
+  $path=parse_url($raw,PHP_URL_PATH)?:'';
+  if(!preg_match('~^/(?:library/contents/)?cmp/'.preg_quote($m[1],'~').'/~D',$path)||!chii_extra_image('seven',$raw))continue;
+  if(!preg_match('/^(?:kv|main(?:[-_]|\.)|img_(?:items|product|goods|prize)|item|product|goods|prize)/i',basename($path)))continue;
+  $photos[$raw]=preg_match('/^(?:kv|main)/i',basename($path))?0:1;
+ }
+ asort($photos);return array_slice(array_keys($photos),0,12);
+}
 function chii_with_event_photos(array $row,string $source,string $body):array {
  $images=chii_event_photos($source,$body,(string)($row['url']??''));
+ if($source==='mogumogu'&&($row['url']??'')===CHII_KAMAKURA_NOTICE&&$body&&news_doc($body)->query('//section[contains(concat(" ",normalize-space(@class)," ")," news_single ")]//a[@href="'.CHII_KAMAKURA_PRESS.'"]')->length>0){
+  // Lead image from the operator's own press release, linked by this exact notice.
+  array_unshift($images,CHII_KAMAKURA_PRESS_IMAGE);$images=array_slice(array_values(array_unique($images)),0,12);
+ }
  if($images){$row['images']=$images;$row['image']=$images[0];}
  return $row;
 }

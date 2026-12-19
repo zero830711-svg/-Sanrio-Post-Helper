@@ -163,6 +163,8 @@ function chii_extra_image(string $source,string $url):bool {
  if($source==='maxfactory'&&!preg_match('~^/gsc-webrevo-sdk-storage-prd/product/image/[a-z0-9_/-]+\.(?:png|jpe?g|webp)$~iD',$parts['path']))return false;
  if($source==='heart'&&!preg_match('~^/wp-content/uploads/20[0-9]{2}/[0-9]{2}/[a-z0-9_-]+\.(?:jpg|jpeg|png|webp)$~iD',$parts['path']))return false;
  if($source==='marumiya'&&!preg_match('~^/uploads/images/[0-9a-f.]+\.(?:jpg|jpeg|png|webp)$~iD',$parts['path']))return false;
+ if($source==='seven')return ($parts['host']??'')==='www.sej.co.jp'&&!isset($parts['query'])&&!isset($parts['fragment'])&&chii_seven_photo_path($parts['path']);
+ if($source==='mogumogu'&&$url===CHII_KAMAKURA_PRESS_IMAGE)return true;
  if(in_array($source,['mogumogu','chiikawapark','info'],true)){
   if(isset($parts['fragment']))return false;
   if($source==='info'&&preg_match('~^(/p[0-9]{2}/[a-zA-Z0-9_-]+)/~D',$parts['path'],$m))return chii_event_photo($source,$url,'https://chiikawa-info.jp'.$m[1].'/index.html')===$url;

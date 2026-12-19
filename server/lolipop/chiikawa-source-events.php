@@ -117,6 +117,7 @@ function chii_extra_seven_row(string $html,string $url,DateTimeImmutable $now):?
  if(count($terms)===1&&count($liveTerms)===1){$f=array_values($liveTerms)[0];$schedule=chii_event_schedule($f);}
  $row=['url'=>$url,'title'=>$title,'source'=>'セブン‐イレブン','otaTopic'=>'chiikawa','manual'=>true,'schedule'=>$schedule];
  if($f)$row['dateFacts']=$f;
+ $images=chii_seven_campaign_photos($x,$url);if($images){$row['image']=$images[0];$row['images']=$images;}
  return $row;
 }
 function chii_extra_seven_list():array{
