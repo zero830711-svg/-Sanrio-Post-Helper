@@ -1,0 +1,149 @@
+<?php
+declare(strict_types=1);
+define('OTAOTA_TEST',true);
+require_once __DIR__.'/otaota.php';
+
+const CHII_FEEDS=['market'=>'ちいかわマーケット','list'=>'PR TIMES','bandai'=>'バンダイ','takara'=>'タカラトミーアーツ'];
+const CHII_DATE_FIELDS=['announced','listed','reservation','release','shipping'];
+function chii_json(array $x): string {
+ return json_encode($x,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+}
+function chii_jan(string $s): string {
+ if(!preg_match('/^\d{13}$/D',$s)||$s==='0000000000000')return '';
+ $sum=0;for($i=0;$i<12;$i++)$sum+=(int)$s[$i]*($i%2?3:1);
+ return (10-$sum%10)%10===(int)$s[12]?$s:'';
+}
+function chii_url(string $source,string $url): string {
+ if(strlen($url)>300)return '';
+ $patterns=[
+  'market'=>'~^https://chiikawamarket\.jp/products/[a-z0-9]+(?:-[a-z0-9]+)*$~D',
+  'list'=>'~^https://prtimes\.jp/main/html/rd/p/\d{9}\.\d{9}\.html$~D',
+  'bandai'=>'~^https://(?:www\.bandai\.co\.jp/candy/products/20\d\d/[a-zA-Z0-9_-]+\.html|toy\.bandai\.co\.jp/ja/item/[a-zA-Z0-9_-]+/?)$~D',
+  'takara'=>'~^https://www\.takaratomy-arts\.co\.jp/items/item\.html\?n=Y\d{6}$~D',
+ ];
+ return isset($patterns[$source])&&preg_match($patterns[$source],$url)?$url:'';
+}
+function chii_dates(array $row,string $source): array {
+ $out=array_fill_keys(CHII_DATE_FIELDS,null);
+ $when=strtotime((string)($row['date']??''));
+ if($when&&in_array($source,['market','list'],true)){
+  $out[$source==='market'?'listed':'announced']=(new DateTimeImmutable('@'.$when))->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d');
+ }
+ // Only explicit labelled dates. A store posting date is not a launch date.
+ $title=(string)($row['officialTitle']??$row['title']??'');
+ $text=$source==='market'||$source==='list'?$title:(string)($row['schedule']??'');
+ $text=mb_convert_kana($text,'n','UTF-8');
+ preg_match_all('/(20\d{2})年(\d{1,2})月(?:(\d{1,2})日|(上旬|中旬|下旬))?\s*(?:以降|より|から)?\s*(先行予約|予約開始|予約受付開始|発売予定|発売|順次発送|順次お届け|入荷次第の順次発送)/u',$text,$dates,PREG_SET_ORDER);
+ foreach($dates as $m){
+  $kind=mb_strpos($m[5],'予約')!==false?'reservation':(mb_strpos($m[5],'発売')!==false?'release':'shipping');
+  $ym=chii_iso_date((int)$m[1],(int)$m[2],(int)$m[3],$m[4]);
+  if($ym!==null&&$out[$kind]===null)$out[$kind]=$ym;
+ }
+ if($out['release']===null&&($source==='bandai'||$source==='takara')&&preg_match('/^発売時期：\s*(20\d{2})年(\d{1,2})月(?:(\d{1,2})日|(上旬|中旬|下旬))?(?:予定)?$/u',$text,$m)){
+  $out['release']=chii_iso_date((int)$m[1],(int)$m[2],(int)($m[3]??0),$m[4]??'');
+ }
+ return $out;
+}
+function chii_iso_date(int $y,int $m,int $d,string $part=''): ?string {
+ if(!checkdate($m,$d?:1,$y))return null;
+ return sprintf('%04d-%02d',$y,$m).($d?sprintf('-%02d',$d):($part!==''?'/'.$part:''));
+}
+function chii_row(string $source,array $row): ?array {
+ $url=chii_url($source,(string)($row['url']??''));$title=trim((string)($row['title']??''));
+ if(!$url||!$title||($row['source']??'')!==(CHII_FEEDS[$source]??'')||($row['otaTopic']??'')!=='chiikawa'||ota_excluded($title)||ota_game_title($title))return null;
+ // An explicitly matching Shopify SKU + product handle is required before trusting a shop JAN.
+ $productCode=$source==='market'?chii_jan((string)($row['officialProductCode']??'')):'';
+ $key=hash('sha256',$productCode?'jan:'.$productCode:'url:'.$url);
+ $price=(string)($row['price']??'');
+ $facts=['title'=>mb_substr($title,0,500),'price'=>preg_match('/^[\d,]{1,15}円$/uD',$price)?$price:null,'offerAvailable'=>is_bool($row['offerAvailable']??null)?$row['offerAvailable']:null,'resaleMention'=>(bool)preg_match('/再販|再販売|再発売|再入荷/u',$title)]+chii_dates($row,$source);
+ return ['key'=>$key,'url'=>$url,'jan'=>$productCode?:null,'facts'=>$facts,'item'=>array_intersect_key($row,array_flip(['url','title','date','source','schedule','price','image','thumbnail','images','otaTopic','market','manufacturer','manual']))];
+}
+function chii_event_plan(?array $before,array $after):array {
+ if($before===null)return ['new'=>true,'changes'=>[],'dates'=>array_filter(array_intersect_key($after,array_flip(CHII_DATE_FIELDS)),static fn($v)=>$v!==null)];
+ $changes=[];$dates=[];
+ foreach($after as $k=>$v)if($v!==($before[$k]??null)){
+  // A source omitting a field does not establish a cancellation or a new date.
+  if($v===null)continue;
+  $changes[$k]=['from'=>$before[$k]??null,'to'=>$v];
+  if(in_array($k,CHII_DATE_FIELDS,true))$dates[$k]=$v;
+ }
+ return ['new'=>false,'changes'=>$changes,'dates'=>$dates];
+}
+function chii_db(array $config):PDO {
+ $pdo=new PDO($config['db_dsn'],$config['db_user'],$config['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
+ return $pdo;
+}
+function chii_init(PDO $db):void {
+ $db->exec("CREATE TABLE IF NOT EXISTS sph_chii_items (item_key CHAR(64) CHARACTER SET ascii PRIMARY KEY, jan CHAR(13) CHARACTER SET ascii NULL, first_seen BIGINT NOT NULL, INDEX (jan)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ $db->exec("CREATE TABLE IF NOT EXISTS sph_chii_listings (source VARCHAR(12) CHARACTER SET ascii NOT NULL, item_key CHAR(64) CHARACTER SET ascii NOT NULL, url VARCHAR(300) NOT NULL, item_json MEDIUMTEXT NOT NULL, facts_json TEXT NOT NULL, revision INT UNSIGNED NOT NULL DEFAULT 1, first_seen BIGINT NOT NULL, last_seen BIGINT NOT NULL, PRIMARY KEY(source,item_key), INDEX(item_key), INDEX(last_seen)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ $db->exec("CREATE TABLE IF NOT EXISTS sph_chii_events (event_key CHAR(64) CHARACTER SET ascii PRIMARY KEY, item_key CHAR(64) CHARACTER SET ascii NOT NULL, source VARCHAR(12) CHARACTER SET ascii NOT NULL, kind VARCHAR(20) CHARACTER SET ascii NOT NULL, event_json TEXT NOT NULL, detected_at BIGINT NOT NULL, INDEX(item_key,detected_at), INDEX(detected_at,kind)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ $db->exec("CREATE TABLE IF NOT EXISTS sph_chii_runs (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, source VARCHAR(12) CHARACTER SET ascii NOT NULL, result VARCHAR(12) CHARACTER SET ascii NOT NULL, fetched_at BIGINT NULL, finished_at BIGINT NOT NULL, items INT UNSIGNED NOT NULL, added INT UNSIGNED NOT NULL, changed INT UNSIGNED NOT NULL, INDEX(source,id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function chii_run_record(PDO $db,string $source,string $status,?int $fetched,int $items,int $new,int $changed):void {
+ $db->prepare('INSERT INTO sph_chii_runs(source,result,fetched_at,finished_at,items,added,changed) VALUES(?,?,?,?,?,?,?)')->execute([$source,$status,$fetched,time(),$items,$new,$changed]);
+}
+function chii_event(PDO $db,array $v,string $source,string $kind,string $identity,array $facts,int $now):void {
+ $hash=hash('sha256',$v['key'].':'.$kind.':'.$identity);
+ $db->prepare('INSERT INTO sph_chii_events(event_key,item_key,source,kind,event_json,detected_at) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE event_key=VALUES(event_key)')->execute([$hash,$v['key'],$source,$kind,chii_json($facts),$now]);
+}
+function chii_store(PDO $db,string $source,array $result,int $now):array {
+ $fetched=strtotime((string)($result['fetchedAt']??''));
+ if(!$fetched||!isset($result['items'])||!is_array($result['items']))throw new RuntimeException('Missing source result');
+ $quality=!empty($result['snapshot'])?'snapshot':(!empty($result['failed'])||!empty($result['detailFailures'])?'partial':'live');
+ $rows=[];foreach(array_slice($result['items'],0,100) as $r)if(is_array($r)&&($v=chii_row($source,$r)))$rows[$v['key']]=$v;
+ if($result['items']&&!$rows)$quality='partial';
+ $db->beginTransaction();
+ try{
+  $seen=$db->prepare('SELECT facts_json,revision,last_seen FROM sph_chii_listings WHERE source=? AND item_key=? FOR UPDATE');
+  $keep=$db->prepare('INSERT INTO sph_chii_items(item_key,jan,first_seen) VALUES(?,?,?) ON DUPLICATE KEY UPDATE item_key=VALUES(item_key)');
+  $write=$db->prepare('INSERT INTO sph_chii_listings(source,item_key,url,item_json,facts_json,revision,first_seen,last_seen) VALUES(?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE url=VALUES(url),item_json=VALUES(item_json),facts_json=VALUES(facts_json),revision=VALUES(revision),last_seen=VALUES(last_seen)');
+  $new=0;$changed=0;
+  foreach($rows as $v){
+   $seen->execute([$source,$v['key']]);$old=$seen->fetch(PDO::FETCH_ASSOC);$seen->closeCursor();
+   if($old&&(int)$old['last_seen']>$fetched)continue;
+   $before=$old?json_decode($old['facts_json'],true,16,JSON_THROW_ON_ERROR):null;
+   $plan=chii_event_plan($before,$v['facts']);$revision=$old?(int)$old['revision']+($plan['changes']?1:0):1;
+   $merged=array_replace($before??[],array_filter($v['facts'],static fn($x)=>$x!==null));
+   $keep->execute([$v['key'],$v['jan'],$now]);
+   $write->execute([$source,$v['key'],$v['url'],chii_json($v['item']),chii_json($merged),$revision,$now,$fetched]);
+   if($plan['new']){$new++;chii_event($db,$v,$source,'first_seen','first',[],$now);}
+   if($plan['changes']){$changed++;chii_event($db,$v,$source,'changed',$source.':'.$revision,$plan['changes'],$now);}
+   foreach($plan['dates'] as $kind=>$value)chii_event($db,$v,$source,$kind,$value,['date'=>$value],$now);
+  }
+  chii_run_record($db,$source,$quality,$fetched,count($rows),$new,$changed);
+  $db->commit();
+  return ['source'=>$source,'quality'=>$quality,'items'=>count($rows),'new'=>$new,'changed'=>$changed];
+ }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+}
+function chii_collect(PDO $db,string $source):array {
+ $lock=$db->prepare('SELECT GET_LOCK(?,0)');$lock->execute(['sph_chii_'.$source]);
+ if((int)$lock->fetchColumn()!==1)throw new RuntimeException('Collector already running');
+ $lock->closeCursor();
+ try{
+  chii_init($db);
+  try{$result=match($source){'market'=>ota_market_list(),'list'=>ota_list(),default=>ota_manufacturer_list($source)};}
+  catch(Throwable $e){chii_run_record($db,$source,'failed',null,0,0,0);return ['source'=>$source,'quality'=>'failed','items'=>0,'new'=>0,'changed'=>0];}
+  return chii_store($db,$source,$result,time());
+ }finally{$release=$db->prepare('SELECT RELEASE_LOCK(?)');$release->execute(['sph_chii_'.$source]);$release->closeCursor();}
+}
+function chii_report(PDO $db):array {
+ $counts=[];foreach(['items','listings','events','runs'] as $table)$counts[$table]=(int)$db->query('SELECT COUNT(*) FROM sph_chii_'.$table)->fetchColumn();
+ $q=$db->prepare('SELECT result,fetched_at,finished_at,items,added,changed FROM sph_chii_runs WHERE source=? ORDER BY id DESC LIMIT 1');
+ $sources=[];foreach(array_keys(CHII_FEEDS) as $key){$q->execute([$key]);$sources[$key]=$q->fetch(PDO::FETCH_ASSOC)?:null;$q->closeCursor();}
+ return ['counts'=>$counts,'sources'=>$sources];
+}
+
+if(defined('CHII_COLLECT_TEST'))return;
+header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store');
+function chii_out(array $a,int $status=200):void {http_response_code($status);echo chii_json($a);exit;}
+$config=require __DIR__.'/config.php';
+$token='';if(preg_match('/^Bearer\s+(.+)$/i',$_SERVER['HTTP_AUTHORIZATION']??'',$m))$token=trim($m[1]);
+$key=(string)($config['sync_key']??'');if(!$key||!hash_equals($key,$token))chii_out(['ok'=>false],401);
+// This backend is called only by the scheduled collector, never by a browser or a public request.
+if(!empty($_SERVER['HTTP_ORIGIN']))chii_out(['ok'=>false],403);
+$source=(string)($_GET['source']??'');$method=$_SERVER['REQUEST_METHOD']??'';
+try{
+ if($method==='POST'&&isset(CHII_FEEDS[$source]))chii_out(['ok'=>true]+chii_collect(chii_db($config),$source));
+ if($method==='GET'&&$source==='report')chii_out(['ok'=>true]+chii_report(chii_db($config)));
+ chii_out(['ok'=>false],400);
+}catch(Throwable $e){chii_out(['ok'=>false,'error'=>'collection unavailable'],502);}

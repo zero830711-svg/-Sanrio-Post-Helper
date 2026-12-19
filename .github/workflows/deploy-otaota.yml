@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - server/lolipop/otaota.php
+      - server/lolipop/chiikawa-collect.php
+      - scripts/chiikawa-collect.php
       - .github/workflows/deploy-otaota.yml
   schedule:
     - cron: '23 22,2 * * *'
@@ -27,6 +29,9 @@ jobs:
       - run: |
           php -l server/lolipop/otaota.php
           php tests/otaota.php
+          php -l server/lolipop/chiikawa-collect.php
+          php -l scripts/chiikawa-collect.php
+          php tests/chiikawa-collect.php
           sudo apt-get update -qq
           sudo apt-get install -y lftp
       - name: Check dependency and deploy only otaota
@@ -60,9 +65,22 @@ jobs:
             echo 'Updated the official market backup feed.'
           elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
             echo 'Official collection retrieval was unavailable; kept the previous backup feed.' >&2
-            exit 1
           fi
-          if [ "$GITHUB_EVENT_NAME" = schedule ]; then exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          get config.php -o "$ota_tmp/config.php"
+          bye
+          LFTP
+            php scripts/chiikawa-collect.php "$ota_tmp/config.php"
+            exit 0
+          fi
           lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
           set cmd:fail-exit yes
           set net:timeout 20
@@ -84,6 +102,8 @@ jobs:
           cd "$LOLIPOP_TREND_DIR"
           put server/lolipop/otaota.php -o otaota.php.tmp
           mv otaota.php.tmp otaota.php
+          put server/lolipop/chiikawa-collect.php -o chiikawa-collect.php.tmp
+          mv chiikawa-collect.php.tmp chiikawa-collect.php
           bye
           LFTP
           php -r '
@@ -92,3 +112,7 @@ jobs:
           $c=curl_init($url);curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>45,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$cfg["sync_key"],"Origin: https://zero830711-svg.github.io"]]);$body=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);$d=json_decode((string)$body,true);if($status!==200||empty($d["ok"])||!isset($d["items"]))throw new RuntimeException("otaota endpoint failed verification");echo "Endpoint verified; ".count($d["items"])." candidates, ".count($d["failed"]??[])." source failures.\n";
           $c=curl_init(str_replace("action=list","action=market",$url));curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>28,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$cfg["sync_key"],"Origin: https://zero830711-svg.github.io"]]);$market=json_decode((string)curl_exec($c),true);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);if($status!==200||empty($market["ok"])||!is_array($market["items"]??null)||!array_filter($market["items"],static fn($item)=>count($item["images"]??[])>1))throw new RuntimeException("Chiikawa Market collection failed verification");echo "Chiikawa Market verified; ".count($market["items"])." candidates via ".(!empty($market["snapshot"])?"backup feed":"live official feed").".\n";
           ' "$ota_tmp/config.php"
+          php -r '
+          $c=curl_init("https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/chiikawa-collect.php?source=report");curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>20]);curl_exec($c);$status=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);if($status!==401)throw new RuntimeException("Unauthenticated collection report was not rejected");
+          '
+          php scripts/chiikawa-collect.php "$ota_tmp/config.php" verify
