@@ -631,7 +631,7 @@ test('Chiikawa manufacturer arrivals are their own view: exact maker choices, cr
  const seen=pkg('ensky','エンスカイ','https://www.ensky.co.jp/item/55.html','エンスカイ投稿済み',day(1),day(-1));
  const venue={url:'https://www.sogo-seibu.jp/omiya/topics/chiikawa-2612',title:'ちいかわ 催事のみ掲載',extraSource:'sogo_omiya',source:'そごう大宮店',manual:true,otaTopic:'chiikawa'};
  await page.setViewportSize({width:320,height:740});
- await page.addInitScript(item=>{localStorage.setItem('sanrioCloudSyncKey','fixture');localStorage.setItem('otaotaNewsV1',JSON.stringify({[item.url]:{item,state:'done'}}));window.sent=0;Object.defineProperty(navigator,'share',{configurable:true,value:async()=>window.sent++});},seen);
+ await page.addInitScript(item=>{localStorage.setItem('sanrioCloudSyncKey','fixture');if(!localStorage.getItem('otaotaNewsV1'))localStorage.setItem('otaotaNewsV1',JSON.stringify({[item.url]:{item,state:'done'}}));window.sent=0;Object.defineProperty(navigator,'share',{configurable:true,value:async()=>window.sent++});},seen);
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='bandai'?[bandaiToy]:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{bandai_capsule:{items:[capsule],failed:[]},ensky:{items:[ensky,noDate,older,seen],failed:[]},sogo_omiya:{items:[venue],failed:[]},kitan:{items:[],failed:[]}}}}));
