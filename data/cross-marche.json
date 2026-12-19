@@ -1,12 +1,12 @@
 {
-    "fetchedAt": "2026-12-19T05:46:13+00:00",
+    "fetchedAt": "2026-12-19T14:40:19+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TB7642/",
             "title": "【sanrio characters】HELLO KITTY/ハローキティジャガードニット/クラシック/レトロ《サンリオキャラクターズ》(2026AW)",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/642/tb7642-04_1.jpg",
-            "price": "7,920円",
+            "price": "4,752円",
             "preorder": false,
             "stock": {
                 "variant-99605168": true,
@@ -17,15 +17,15 @@
                 "variant-99605165": true
             },
             "prices": {
-                "sku-04": 7920,
-                "sku-01": 7920
+                "sku-04": 4752,
+                "sku-01": 4752
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TB7645/",
             "title": "【sanrio characters】パティ&ジミージャガードニットプルオーバー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/645/tb7645-04_1.jpg",
-            "price": "7,920円",
+            "price": "4,752円",
             "preorder": false,
             "stock": {
                 "variant-99604541": true,
@@ -36,15 +36,15 @@
                 "variant-99604538": true
             },
             "prices": {
-                "sku-04": 7920,
-                "sku-01": 7920
+                "sku-04": 4752,
+                "sku-01": 4752
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TB6803/",
             "title": "【sanrio characters】HELLO KITTY/ハローキティもこもこルームウェア長袖トップス(上下別売り)",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/803/tb6803-04_1.jpg",
-            "price": "5,500円",
+            "price": "4,400円",
             "preorder": false,
             "stock": {
                 "variant-99592826": true,
@@ -55,15 +55,15 @@
                 "variant-99592823": false
             },
             "prices": {
-                "sku-04": 5500,
-                "sku-01": 5500
+                "sku-04": 4400,
+                "sku-01": 4400
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TB6802/",
             "title": "【sanrio characters】HELLO KITTY/ハローキティもこもこルームウェアロングパンツ(上下別売り)",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/802/tb6802-04_1.jpg",
-            "price": "5,500円",
+            "price": "4,400円",
             "preorder": false,
             "stock": {
                 "variant-99592600": true,
@@ -74,15 +74,15 @@
                 "variant-99592597": true
             },
             "prices": {
-                "sku-04": 5500,
-                "sku-01": 5500
+                "sku-04": 4400,
+                "sku-01": 4400
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TB6583/",
             "title": "【sanrio characters】ハローキティ/ましゅまろニットラグランプルオーバー(上下別売り)",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/583/tb6583-04_1.jpg",
-            "price": "4,499円",
+            "price": "3,599円",
             "preorder": false,
             "stock": {
                 "variant-99587910": false,
@@ -93,15 +93,15 @@
                 "variant-99587907": true
             },
             "prices": {
-                "sku-04": 4499,
-                "sku-01": 4499
+                "sku-04": 3599,
+                "sku-01": 3599
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TB6549/",
             "title": "【sanrio characters】ハローキティ/ましゅまろニットショートパンツ(上下別売り)",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/549/tb6549-04_1.jpg",
-            "price": "3,500円",
+            "price": "2,799円",
             "preorder": false,
             "stock": {
                 "variant-99590620": true,
@@ -112,8 +112,8 @@
                 "variant-99590617": true
             },
             "prices": {
-                "sku-04": 3500,
-                "sku-01": 3500
+                "sku-04": 2799,
+                "sku-01": 2799
             }
         }
     ]

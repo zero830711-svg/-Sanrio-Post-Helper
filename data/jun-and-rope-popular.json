@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T05:47:27+00:00",
+    "fetchedAt": "2026-12-19T14:41:33+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -19,20 +19,20 @@
             "url": "https://brandavenue.rakuten.co.jp/item/QM1736/",
             "title": "【シナモロール】ゴルフボール",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/736/qm1736-01_1.jpg",
-            "price": "3,080円",
+            "price": "1,848円",
             "preorder": false,
             "stock": {
                 "variant-96732847": true
             },
             "prices": {
-                "sku-01": 3080
+                "sku-01": 1848
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QM1735/",
             "title": "【シナモロール】半袖ポロシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/735/qm1735-01_1.jpg",
-            "price": "19,800円",
+            "price": "15,840円",
             "preorder": false,
             "stock": {
                 "variant-96732966": true,
@@ -41,8 +41,8 @@
                 "variant-96732969": true
             },
             "prices": {
-                "sku-01": 19800,
-                "sku-03": 19800
+                "sku-01": 15840,
+                "sku-03": 15840
             }
         },
         {
@@ -69,22 +69,22 @@
             "url": "https://brandavenue.rakuten.co.jp/item/QM1738/",
             "title": "【シナモロール】ワッペン付きカートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/738/qm1738-02_1.jpg",
-            "price": "14,850円",
+            "price": "10,395円",
             "preorder": false,
             "stock": {
                 "variant-96733152": true,
                 "variant-96733153": false
             },
             "prices": {
-                "sku-02": 14850,
-                "sku-01": 14850
+                "sku-02": 10395,
+                "sku-01": 10395
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QM1737/",
             "title": "【シナモロール】カラビナ付き今治タオル",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/737/qm1737-02_1.jpg",
-            "price": "6,380円",
+            "price": "3,828円",
             "preorder": false,
             "stock": {
                 "variant-96733094": true,
@@ -92,9 +92,9 @@
                 "variant-96733096": true
             },
             "prices": {
-                "sku-02": 6380,
-                "sku-01": 6380,
-                "sku-03": 6380
+                "sku-02": 3828,
+                "sku-01": 3828,
+                "sku-03": 3828
             }
         },
         {

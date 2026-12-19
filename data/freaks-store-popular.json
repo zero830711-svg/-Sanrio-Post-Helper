@@ -1,7 +1,24 @@
 {
-    "fetchedAt": "2026-12-19T05:29:12+00:00",
+    "fetchedAt": "2026-12-19T14:21:53+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY0308/",
+            "title": "\"HELLO KITTY/ハローキティ\" フロッキー  PC スウェット 限定展開",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/sy0308-03_1.jpg",
+            "price": "4,826円",
+            "preorder": false,
+            "stock": {
+                "variant-99432004": true,
+                "variant-99432006": true,
+                "variant-99432007": false
+            },
+            "prices": {
+                "sku-03": 4826,
+                "sku-02": 4826,
+                "sku-01": 4826
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TF8010/",
             "title": "\"HELLO KITTY / ハローキティ\" CAP 刺繍 ニット 限定展開",
@@ -12,38 +29,6 @@
                 "variant-99808333": true,
                 "variant-99808334": true,
                 "variant-99808335": true
-            },
-            "prices": {
-                "sku-03": 4826,
-                "sku-02": 4826,
-                "sku-01": 4826
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
-            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
-            "price": "4,405円",
-            "preorder": false,
-            "stock": {
-                "variant-98917256": true,
-                "variant-98917257": true
-            },
-            "prices": {
-                "sku-02": 4405,
-                "sku-01": 4405
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY0308/",
-            "title": "\"HELLO KITTY/ハローキティ\" フロッキー  PC スウェット 限定展開",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/sy0308-03_1.jpg",
-            "price": "4,826円",
-            "preorder": false,
-            "stock": {
-                "variant-99432004": true,
-                "variant-99432006": true,
-                "variant-99432007": true
             },
             "prices": {
                 "sku-03": 4826,
@@ -69,18 +54,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QW4072/",
-            "title": "\"HELLOKITTY\" もこもこ チャームポーチ/ハローキティ キーチャーム ポーチ/ミニポーチ/カードケース 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/072/qw4072-02_1.jpg",
-            "price": "2,156円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
+            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
+            "price": "4,405円",
             "preorder": false,
             "stock": {
-                "variant-97190110": false,
-                "variant-97190111": true
+                "variant-98917256": true,
+                "variant-98917257": true
             },
             "prices": {
-                "sku-02": 2156,
-                "sku-01": 2156
+                "sku-02": 4405,
+                "sku-01": 4405
             }
         },
         {
@@ -104,32 +89,6 @@
                 "sku-03": 4826,
                 "sku-02": 4826,
                 "sku-01": 4826
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG9758/",
-            "title": "ファンキー フレンズ ハローキティ チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/758/tg9758-01_1.jpg",
-            "price": "3,993円",
-            "preorder": false,
-            "stock": {
-                "variant-99869873": false
-            },
-            "prices": {
-                "sku-01": 3993
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RN5103/",
-            "title": "\"HELLO KITTY\"総柄 エコバック/プリントエコバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/rn5103-02_1.jpg",
-            "price": "1,716円",
-            "preorder": false,
-            "stock": {
-                "variant-97957384": true
-            },
-            "prices": {
-                "sku-02": 1716
             }
         },
         {
@@ -165,18 +124,16 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QW4071/",
-            "title": "\"HELLOKITTY\" もこもこポーチ 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/071/qw4071-02_1.jpg",
-            "price": "2,945円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RN5103/",
+            "title": "\"HELLO KITTY\"総柄 エコバック/プリントエコバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/rn5103-02_1.jpg",
+            "price": "1,716円",
             "preorder": false,
             "stock": {
-                "variant-97190120": false,
-                "variant-97190121": true
+                "variant-97957384": true
             },
             "prices": {
-                "sku-02": 2945,
-                "sku-01": 2945
+                "sku-02": 1716
             }
         },
         {
@@ -192,6 +149,21 @@
             "prices": {
                 "sku-02": 2937,
                 "sku-01": 2937
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QW4072/",
+            "title": "\"HELLOKITTY\" もこもこ チャームポーチ/ハローキティ キーチャーム ポーチ/ミニポーチ/カードケース 25AW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/072/qw4072-02_1.jpg",
+            "price": "2,156円",
+            "preorder": false,
+            "stock": {
+                "variant-97190110": false,
+                "variant-97190111": true
+            },
+            "prices": {
+                "sku-02": 2156,
+                "sku-01": 2156
             }
         },
         {
@@ -273,6 +245,34 @@
             "prices": {
                 "sku-02": 4136,
                 "sku-01": 4136
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QW4071/",
+            "title": "\"HELLOKITTY\" もこもこポーチ 25AW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/071/qw4071-02_1.jpg",
+            "price": "2,945円",
+            "preorder": false,
+            "stock": {
+                "variant-97190120": false,
+                "variant-97190121": true
+            },
+            "prices": {
+                "sku-02": 2945,
+                "sku-01": 2945
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG9758/",
+            "title": "ファンキー フレンズ ハローキティ チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/758/tg9758-01_1.jpg",
+            "price": "3,993円",
+            "preorder": false,
+            "stock": {
+                "variant-99869873": false
+            },
+            "prices": {
+                "sku-01": 3993
             }
         },
         {

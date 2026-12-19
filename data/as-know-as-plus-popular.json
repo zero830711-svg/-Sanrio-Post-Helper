@@ -1,36 +1,7 @@
 {
-    "fetchedAt": "2026-12-19T05:30:53+00:00",
+    "fetchedAt": "2026-12-19T14:23:30+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SB1897/",
-            "title": "0サンリオキャラクターズ ペット用ほわプルオーバー ワンちゃん服 【Sanrio】",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/897/sb1897-05_1.jpg",
-            "price": "3,800円",
-            "preorder": false,
-            "stock": {
-                "variant-98525970": false,
-                "variant-98525976": false,
-                "variant-98525968": false,
-                "variant-98525974": false,
-                "variant-98525969": false,
-                "variant-98525975": false,
-                "variant-98525971": false,
-                "variant-98525977": false,
-                "variant-98525972": false,
-                "variant-98525978": false,
-                "variant-98525973": false,
-                "variant-98525979": false
-            },
-            "prices": {
-                "sku-05": 3800,
-                "sku-01": 3800,
-                "sku-03": 3800,
-                "sku-07": 3800,
-                "sku-11": 3800,
-                "sku-13": 3800
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RP9368/",
             "title": "Sanrio characters と一緒 マスコットボールチェーン 【Sanrio/サンリオ】",
@@ -64,7 +35,7 @@
             "preorder": false,
             "stock": {
                 "variant-98887196": false,
-                "variant-98887192": true,
+                "variant-98887192": false,
                 "variant-98887193": true,
                 "variant-98887194": true,
                 "variant-98887195": false
@@ -75,6 +46,35 @@
                 "sku-02": 1600,
                 "sku-03": 1600,
                 "sku-04": 1600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SB1897/",
+            "title": "0サンリオキャラクターズ ペット用ほわプルオーバー ワンちゃん服 【Sanrio】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/897/sb1897-05_1.jpg",
+            "price": "3,800円",
+            "preorder": false,
+            "stock": {
+                "variant-98525970": false,
+                "variant-98525976": false,
+                "variant-98525968": false,
+                "variant-98525974": false,
+                "variant-98525969": false,
+                "variant-98525975": false,
+                "variant-98525971": false,
+                "variant-98525977": false,
+                "variant-98525972": false,
+                "variant-98525978": false,
+                "variant-98525973": false,
+                "variant-98525979": false
+            },
+            "prices": {
+                "sku-05": 3800,
+                "sku-01": 3800,
+                "sku-03": 3800,
+                "sku-07": 3800,
+                "sku-11": 3800,
+                "sku-13": 3800
             }
         },
         {

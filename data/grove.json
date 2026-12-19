@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T05:29:17+00:00",
+    "fetchedAt": "2026-12-19T14:21:59+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -28,7 +28,7 @@
             "stock": {
                 "variant-99267830": false,
                 "variant-99267831": false,
-                "variant-99267832": true,
+                "variant-99267832": false,
                 "variant-99267834": true
             },
             "prices": {
@@ -72,7 +72,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SU6950/",
             "title": "【ハローキティ】撥水キルトPCケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/950/su6950-01_1.jpg",
-            "price": "3,979円",
+            "price": "3,781円",
             "preorder": false,
             "stock": {
                 "variant-99267943": true,
@@ -80,9 +80,9 @@
                 "variant-99267945": false
             },
             "prices": {
-                "sku-01": 3979,
-                "sku-02": 3979,
-                "sku-03": 3979
+                "sku-01": 3781,
+                "sku-02": 3781,
+                "sku-03": 3781
             }
         },
         {

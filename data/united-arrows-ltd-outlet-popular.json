@@ -1,7 +1,20 @@
 {
-    "fetchedAt": "2026-12-19T05:36:44+00:00",
+    "fetchedAt": "2026-12-19T14:30:05+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1340/",
+            "title": "<HELLO KITTY*ATTISESSION>チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tn1340-01_1.jpg",
+            "price": "2,376円",
+            "preorder": false,
+            "stock": {
+                "variant-100052948": true
+            },
+            "prices": {
+                "sku-01": 2376
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TA1545/",
             "title": "<HELLO KITTY * UNITED ARROWS>トートバッグ",
@@ -17,19 +30,6 @@
                 "sku-01": 4400,
                 "sku-02": 4400,
                 "sku-03": 4400
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1340/",
-            "title": "<HELLO KITTY*ATTISESSION>チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tn1340-01_1.jpg",
-            "price": "2,376円",
-            "preorder": false,
-            "stock": {
-                "variant-100052948": true
-            },
-            "prices": {
-                "sku-01": 2376
             }
         },
         {
@@ -89,23 +89,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1339/",
-            "title": "<HELLO KITTY*ATTISESSION>ビーチ サンダル",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/339/tn1339-03_1.jpg",
-            "price": "4,158円",
-            "preorder": false,
-            "stock": {
-                "variant-100053689": true,
-                "variant-100053687": true,
-                "variant-100053688": true,
-                "variant-100053690": true
-            },
-            "prices": {
-                "sku-03": 4158,
-                "sku-01": 4158
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC9117/",
             "title": "<HELLO KITTY*ATTISESSION>ボクサー ショーツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/117/tc9117-02_1.jpg",
@@ -133,6 +116,23 @@
             "prices": {
                 "sku-02": 17358,
                 "sku-01": 17358
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1339/",
+            "title": "<HELLO KITTY*ATTISESSION>ビーチ サンダル",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/339/tn1339-03_1.jpg",
+            "price": "4,158円",
+            "preorder": false,
+            "stock": {
+                "variant-100053689": true,
+                "variant-100053687": true,
+                "variant-100053688": true,
+                "variant-100053690": true
+            },
+            "prices": {
+                "sku-03": 4158,
+                "sku-01": 4158
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T05:27:23+00:00",
+    "fetchedAt": "2026-12-19T14:20:09+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,21 +17,6 @@
                 "sku-03": 9680,
                 "sku-02": 9680,
                 "sku-01": 9680
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SH7699/",
-            "title": "【クロミ】レースリボンぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/699/sh7699-02_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-98978089": true,
-                "variant-98978090": true
-            },
-            "prices": {
-                "sku-02": 4950,
-                "sku-01": 4950
             }
         },
         {
@@ -75,9 +60,9 @@
             "price": "5,720円",
             "preorder": false,
             "stock": {
-                "variant-99297731": false,
-                "variant-99297732": false,
-                "variant-99297733": false
+                "variant-99297731": true,
+                "variant-99297732": true,
+                "variant-99297733": true
             },
             "prices": {
                 "sku-03": 5720,
@@ -134,6 +119,21 @@
                 "sku-03": 10780,
                 "sku-02": 10780,
                 "sku-01": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7699/",
+            "title": "【クロミ】レースリボンぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/699/sh7699-02_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-98978089": true,
+                "variant-98978090": true
+            },
+            "prices": {
+                "sku-02": 4950,
+                "sku-01": 4950
             }
         },
         {
@@ -203,23 +203,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU0971/",
-            "title": "【Cinnamoroll】サテン開襟シャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/971/su0971-03_1.jpg",
-            "price": "10,780円",
-            "preorder": false,
-            "stock": {
-                "variant-99297724": true,
-                "variant-99297727": true,
-                "variant-99297729": true
-            },
-            "prices": {
-                "sku-03": 10780,
-                "sku-02": 10780,
-                "sku-01": 10780
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU0983/",
             "title": "【Cinnamoroll】デザインボタンニットカーディガン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/983/su0983-03_1.jpg",
@@ -234,6 +217,23 @@
                 "sku-03": 11880,
                 "sku-02": 11880,
                 "sku-01": 11880
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU0971/",
+            "title": "【Cinnamoroll】サテン開襟シャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/971/su0971-03_1.jpg",
+            "price": "10,780円",
+            "preorder": false,
+            "stock": {
+                "variant-99297724": true,
+                "variant-99297727": true,
+                "variant-99297729": true
+            },
+            "prices": {
+                "sku-03": 10780,
+                "sku-02": 10780,
+                "sku-01": 10780
             }
         },
         {
@@ -305,21 +305,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SH7705/",
-            "title": "【クロミ】ニットパーカー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/705/sh7705-02_1.jpg",
-            "price": "15,180円",
-            "preorder": false,
-            "stock": {
-                "variant-98978113": true,
-                "variant-98978114": true
-            },
-            "prices": {
-                "sku-02": 15180,
-                "sku-01": 15180
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SH7688/",
             "title": "【クロミ】【接触冷感】カットセットアップ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/688/sh7688-03_1.jpg",
@@ -334,6 +319,21 @@
                 "sku-03": 10780,
                 "sku-02": 10780,
                 "sku-01": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7705/",
+            "title": "【クロミ】ニットパーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/705/sh7705-02_1.jpg",
+            "price": "15,180円",
+            "preorder": false,
+            "stock": {
+                "variant-98978113": true,
+                "variant-98978114": true
+            },
+            "prices": {
+                "sku-02": 15180,
+                "sku-01": 15180
             }
         },
         {
