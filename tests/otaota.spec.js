@@ -1,4 +1,8 @@
 const {test,expect}=require('@playwright/test');
+const otaFixturePng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64');
+test.beforeEach(async({page})=>{
+ await page.route('**/*',r=>r.request().resourceType()==='image'&&/^https:\/\//.test(r.request().url())?r.fulfill({contentType:'image/png',body:otaFixturePng}):r.fallback());
+});
 test.beforeEach(async({page})=>{
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
 });
@@ -713,4 +717,39 @@ test('new Chiikawa makers show only their official products and distinguish cata
  await page.locator('[data-ota-maker-view="soon"]').click();
  await expect(list.locator('strong')).toHaveCount(0);
  expect(await page.locator('#otaMakerView').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+});
+
+test('Kamakura poster is visible, official file fallback works, saved text stays, nothing attaches itself',async({page})=>{
+ const url='https://www.chiikawamogumogu.jp/2026/12/01/post-2848/';
+ const image='https://www.chiikawamogumogu.jp/prod/wp-content/uploads/2026/11/'+encodeURIComponent('鎌倉HPヘッダー画像.png');
+ const base={url,title:'ちいかわもぐもぐ本舗 鎌倉店 OPEN！',source:'ちいかわもぐもぐ本舗',extraSource:'mogumogu',otaTopic:'chiikawa',manual:true};
+ const row={...base,image,images:[image]};
+ await page.addInitScript(({url,base})=>{
+  localStorage.setItem('sanrioCloudSyncKey','fixture');
+  localStorage.setItem('otaotaNewsV1',JSON.stringify({[url]:{item:base,text:'編集済みの本文'}}));
+  window.photoShares=[];
+  Object.defineProperty(navigator,'share',{configurable:true,value:async({text,files})=>window.photoShares.push({text,count:files?.length||0})});
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+ },{url,base});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{mogumogu:{items:[row],failed:[]}}}}));
+ await page.route(/^https:\/\/www\.chiikawamogumogu\.jp\/prod\/wp-content\/uploads\//,r=>r.fulfill({status:403,body:'unavailable'}));
+ let requests=0;
+ await page.route('**/chiikawa-collect.php?source=photo&**',r=>{
+  const params=new URL(r.request().url()).searchParams;expect(params.get('feed')).toBe('mogumogu');expect(params.get('url')).toBe(url);expect(params.get('image')).toBe(image);
+  requests++;return r.fulfill({contentType:'image/png',body:otaFixturePng});
+ });
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaList article').filter({hasText:base.title}).locator('img')).toHaveAttribute('src',/^blob:/);
+ await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue('編集済みの本文');
+ await expect(page.locator('#otaImages img')).toHaveAttribute('src',/^blob:/);
+ await expect(page.getByLabel('写真1を選択')).not.toBeChecked();
+ await expect(page.locator('#otaShare')).toHaveText('本文だけ共有');
+ await page.getByLabel('写真1を選択').check();
+ await expect(page.locator('#otaPhotoStatus')).toContainText('選んだ写真 1枚を準備しました。');
+ await page.locator('#otaShare').click();
+ await expect.poll(()=>page.evaluate(()=>window.photoShares)).toEqual([{text:'編集済みの本文',count:1}]);
+ expect(requests).toBeGreaterThan(0);
 });

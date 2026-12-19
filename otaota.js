@@ -1,6 +1,6 @@
 (()=>{
  const $=id=>document.getElementById(id), storage='otaotaNewsV1', choice='otaotaAccountV1';
- let saved={};try{saved=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch(_){} const sourceLabels={market:'ちいかわマーケット',list:'PR TIMES',bandai:'バンダイ',takara:'タカラトミーアーツ',info:'ちいかわインフォ',kitan:'キタンクラブ',amiami:'あみあみ',ensky:'エンスカイ',seven:'セブン‐イレブン',chiikawapark:'ちいかわパーク',mogumogu:'ちいかわもぐもぐ本舗',namco:'ナムコ',taito:'タイトー',lawson:'ローソン',family:'ファミリーマート',bakery:'ちいかわベーカリー',anymy:'エニマイくじ',furyu:'フリュープライズ',gourmandise:'グルマンディーズ',gashaonline:'ガシャポンオンライン',stale:'STALE（ガチャ予約）',shindaikin:'シンダイキン（ガチャ卸）',bandai_capsule:'バンダイ公式ガチャ',gigo:'GiGO',sega:'セガプラザ',takashimaya_kyoto:'京都高島屋',sogo_omiya:'そごう大宮店',shobido:'粧美堂',sunstar:'サンスター文具',agatsuma:'アガツマ',epoch:'エポック社',maxfactory:'マックスファクトリー',heart:'ハート',marumiya:'丸美屋',dreams:'ドリームズ'}, extraActions=['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'], sourceActions=Object.keys(sourceLabels);let daily=[],weekly=[],dailyPending=false,dailyFailed=false,dailyChecked=0,dailyAsOf='',sourceCache={},sourceStatus={},sourcePending={},extraPending=null,started=false,selected=null,filter='all',sourceFilter='any',limit=3,detailSeq=0,photoUrls=[],photoOrder=[],photoFiles={},photoErrors={},collageFiles=[],collageKey="",collagePending="",collageFailed="",collageSize=0,collageCompact=false,previewUrls=[];
+ let saved={};try{saved=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch(_){} const sourceLabels={market:'ちいかわマーケット',list:'PR TIMES',bandai:'バンダイ',takara:'タカラトミーアーツ',info:'ちいかわインフォ',kitan:'キタンクラブ',amiami:'あみあみ',ensky:'エンスカイ',seven:'セブン‐イレブン',chiikawapark:'ちいかわパーク',mogumogu:'ちいかわもぐもぐ本舗',namco:'ナムコ',taito:'タイトー',lawson:'ローソン',family:'ファミリーマート',bakery:'ちいかわベーカリー',anymy:'エニマイくじ',furyu:'フリュープライズ',gourmandise:'グルマンディーズ',gashaonline:'ガシャポンオンライン',stale:'STALE（ガチャ予約）',shindaikin:'シンダイキン（ガチャ卸）',bandai_capsule:'バンダイ公式ガチャ',gigo:'GiGO',sega:'セガプラザ',takashimaya_kyoto:'京都高島屋',sogo_omiya:'そごう大宮店',shobido:'粧美堂',sunstar:'サンスター文具',agatsuma:'アガツマ',epoch:'エポック社',maxfactory:'マックスファクトリー',heart:'ハート',marumiya:'丸美屋',dreams:'ドリームズ'}, extraActions=['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'], sourceActions=Object.keys(sourceLabels);let daily=[],weekly=[],dailyPending=false,dailyFailed=false,dailyChecked=0,dailyAsOf='',sourceCache={},sourceStatus={},sourcePending={},extraPending=null,started=false,selected=null,filter='all',sourceFilter='any',limit=3,detailSeq=0,photoUrls=[],photoOrder=[],photoFiles={},photoErrors={},collageFiles=[],collageKey="",collagePending="",collageFailed="",collageSize=0,collageCompact=false,previewUrls=[],remotePhotoIndex=[],photoWaiting=false;
  const advanceSources=['bandai_capsule','gashaonline','stale','shindaikin'];let advanceLimit=3;
  const persist=()=>{try{localStorage.setItem(storage,JSON.stringify(saved));return true}catch(_){$('otaEditorStatus').textContent='保存できませんでした。本文をコピーして残してください。';return false}};
  // Save posting status separately: a full draft, including all of its photos, is not needed.
@@ -480,10 +480,63 @@
   const line=element('span',[textLabel,'写真は要確認',signal.tier===3?(entry.item.extraSource==='bandai_capsule'?'発売時期のみ':'店頭発売日は未確認'):knownDate?'':'日付は要確認'].filter(Boolean).join(' ・ '));
   line.className='backup-note ota-today-check';return line;
  }
- function extraThumb(item){
-  const hosts={info:['chiikawa-info.jp'],kitan:['kitan.jp'],amiami:['img.amiami.jp','www.amiami.jp','img.amiami.com'],ensky:['www.enskyshop.com','www.ensky.co.jp'],seven:['www.sej.co.jp'],chiikawapark:['chiikawapark-tokyo.jp'],mogumogu:['www.chiikawamogumogu.jp'],namco:['bandainamco-am.co.jp'],taito:['www.taito.co.jp'],lawson:['www.lawson.co.jp'],family:['www.family.co.jp'],bakery:['chiikawabakery.jp'],anymy:['anymy.jp', 's3.ap-northeast-1.amazonaws.com'],furyu:['furyuprize.com'],gourmandise:['www.gourmandise.jp', 'makeshop-multi-images.akamaized.net'],gashaonline:['parks2.bandainamco-am.co.jp'],stale:['www.stale.jp'],shindaikin:['shindaikin.jp'],bandai_capsule:['www.bandai.co.jp', 'bandai-a.akamaihd.net'],gigo:['assets.gigo.co.jp'],sega:['segaplaza.jp'],takashimaya_kyoto:['www.takashimaya.co.jp'],sogo_omiya:['static.wixstatic.com'],shobido:['cocobeaumo.itembox.cloud'],sunstar:['www.sun-star-st.jp'],agatsuma:['agatsuma.co.jp', 'www.agatsuma.co.jp'],epoch:['epoch.jp'],maxfactory:['www.goodsmile.com'],heart:['heart-ltd.jp'],marumiya:['static.marumiya.co.jp'],dreams:['image1.shopserve.jp']};
-  const u=item.thumbnail||item.image||'';
-  try{const parsed=new URL(u);return parsed.protocol==='https:'&&hosts[item.extraSource]?.includes(parsed.host)?u:'';}catch(_){return '';}
+ const extraPhotoHosts={info:['chiikawa-info.jp'],kitan:['kitan.jp'],amiami:['img.amiami.jp','www.amiami.jp','img.amiami.com'],ensky:['www.enskyshop.com','www.ensky.co.jp'],seven:['www.sej.co.jp'],chiikawapark:['chiikawapark-tokyo.jp'],mogumogu:['www.chiikawamogumogu.jp'],namco:['bandainamco-am.co.jp'],taito:['www.taito.co.jp'],lawson:['www.lawson.co.jp'],family:['www.family.co.jp'],bakery:['chiikawabakery.jp'],anymy:['anymy.jp', 's3.ap-northeast-1.amazonaws.com'],furyu:['furyuprize.com'],gourmandise:['www.gourmandise.jp', 'makeshop-multi-images.akamaized.net'],gashaonline:['parks2.bandainamco-am.co.jp'],stale:['www.stale.jp'],shindaikin:['shindaikin.jp'],bandai_capsule:['www.bandai.co.jp', 'bandai-a.akamaihd.net'],gigo:['assets.gigo.co.jp'],sega:['segaplaza.jp'],takashimaya_kyoto:['www.takashimaya.co.jp'],sogo_omiya:['static.wixstatic.com'],shobido:['cocobeaumo.itembox.cloud'],sunstar:['www.sun-star-st.jp'],agatsuma:['agatsuma.co.jp', 'www.agatsuma.co.jp'],epoch:['epoch.jp'],maxfactory:['www.goodsmile.com'],heart:['heart-ltd.jp'],marumiya:['static.marumiya.co.jp'],dreams:['image1.shopserve.jp']};
+ const primaryPhoto=/^https:\/\/(?:prtimes\.jp|prcdn\.freetls\.fastly\.net|www\.bandai\.co\.jp|toy\.bandai\.co\.jp|bandai-a\.akamaihd\.net|assets-toy\.bandai\.co\.jp|www\.takaratomy-arts\.co\.jp)\//;
+ function extraPhotoUrl(item,u){
+  try{const v=new URL(u);return v.protocol==='https:'&&!v.username&&!v.password&&!v.port&&extraPhotoHosts[item.extraSource]?.includes(v.host)?v.href:'';}catch(_){return '';}
+ }
+ function itemPhotos(item){
+  return [...new Set([...(Array.isArray(item.images)?item.images:[]),item.image,item.thumbnail].map(u=>item.extraSource?extraPhotoUrl(item,u):item.market?marketImage(u):primaryPhoto.test(u||'')?u:'').filter(Boolean))].slice(0,24);
+ }
+ function fillPhoto(img,url,fallback,unavailable){
+  let active=true;
+  img.addEventListener('error',async()=>{
+   if(!active)return;active=false;
+   if(fallback)try{
+    const imgFile=await fallback();
+    if(!img.isConnected)return;
+    const object=URL.createObjectURL(imgFile),revoke=()=>URL.revokeObjectURL(object);
+    img.addEventListener('load',revoke,{once:true});img.addEventListener('error',()=>{revoke();unavailable();},{once:true});
+    img.src=object;return;
+   }catch(_){}
+   if(img.isConnected)unavailable();
+  });
+  img.src=url;
+ }
+ // Store the in-flight preview/file per exact image; avoids duplicate loads during row renders.
+ const extraMediaCache=new Map();
+ async function extraFile(item,url,index){
+  if(!extraPhotoUrl(item,url))throw Error('写真の掲載元を確認できませんでした。');
+  const key=item.extraSource+'\n'+item.url+'\n'+url;
+  if(!extraMediaCache.has(key)){
+   const task=(async()=>{
+    const a=api('list'),u=new URL(a.url);u.pathname=u.pathname.replace(/\/otaota\.php$/,'/chiikawa-collect.php');
+    u.search=new URLSearchParams({source:'photo',feed:item.extraSource,url:item.url,image:url});
+    const r=await fetch(u,{headers:{Authorization:'Bearer '+a.key},cache:'no-store',signal:AbortSignal.timeout(19000)});
+    if(!r.ok||Number(r.headers.get('Content-Length'))>6000000)throw Error('写真を取得できませんでした。');
+    const b=await r.blob(),ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[b.type];
+    if(!ext||!b.size||b.size>6000000)throw Error('画像形式または容量を確認してください。');
+    return b;
+   })();
+   extraMediaCache.set(key,task);task.catch(()=>{if(extraMediaCache.get(key)===task)extraMediaCache.delete(key);});
+   if(extraMediaCache.size>16)extraMediaCache.delete(extraMediaCache.keys().next().value);
+  }
+  const b=await extraMediaCache.get(key);
+  return new File([b],'chiikawa-photo-'+(index+1)+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[b.type]),{type:b.type});
+ }
+ function thumbnail(item){
+  const box=element('div','');box.className='ota-thumb-slot';
+  const note=element('span','画像なし');note.className='ota-thumb-empty';box.append(note);
+  const checked=[...new Set([item.thumbnail,item.image,...itemPhotos(item)].map(u=>item.extraSource?extraPhotoUrl(item,u):item.market?marketImage(u):primaryPhoto.test(u||'')?u:'').filter(Boolean))];
+  function show(pos){
+   const src=checked[pos];if(!src){note.hidden=false;note.textContent=checked.length?'画像を取得できません':'画像なし';return;}
+   const img=element('img','');img.className='ota-thumb';img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+   img.onload=()=>{note.hidden=true;};box.append(img);
+   fillPhoto(img,src,item.extraSource?()=>extraFile(item,src,0):null,()=>{img.remove();show(pos+1);});
+  }
+  if(checked.length)note.hidden=true;
+  show(0);if(!checked.length)note.hidden=false;
+  return box;
  }
  function renderToday(){
   const list=$('otaTodayList');list.replaceChildren();$('otaTodayRetry').hidden=!postingReady||!dailyFailed||dailyPending;
@@ -511,10 +564,7 @@
   $('otaTodayStatus').textContent=picks.length?'未投稿 '+picks.length+'件。確認して下書きへ'+(dailyFailed?'（一部更新できなかったため、表示できる候補のみ）':''):dailyPending?'候補を確認中…':dailyFailed?'投稿候補を取得できませんでした。':dailyChecked?'今すぐ投稿できる未投稿候補はありません。':'候補を確認中…';
   for(const {entry,signal,draft,body,group,members} of picks){
    const item=entry.item,row=element('article','');row.className='ota-row';
-   const img=element('img','');img.className='ota-thumb';img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
-   const thumb=item.manufacturer?item.thumbnail:item.image;
-   if(extraThumb(item))img.src=extraThumb(item);else if(item.market&&marketImage(thumb))img.src=thumb;else if(/^https:\/\/(?:prtimes\.jp|prcdn\.freetls\.fastly\.net|www\.bandai\.co\.jp|bandai-a\.akamaihd\.net|assets-toy\.bandai\.co\.jp|www\.takaratomy-arts\.co\.jp)\//.test(thumb||''))img.src=thumb;
-   row.append(img);const info=element('div','');info.className='ota-row-info';
+   row.append(thumbnail(item));const info=element('div','');info.className='ota-row-info';
    const meta=element('span',[signal.label,signal.day?displayDay(signal.day):null,item.source].filter(Boolean).join(' ・ '));meta.className='backup-note';
    info.append(meta,element('strong',group?group.title:item.title),todayCheckLine({entry,signal,draft,body,group,members}));if(group)info.append(seriesDetails(members));row.append(info);
    const actions=element('div','');actions.className='ota-row-actions';
@@ -568,7 +618,7 @@
   status.textContent=[pending?'掲載状況を確認中…':rows.length?'発売・入荷・お届けが近い順／日程不明は後ろ':'現在、未投稿の先行候補はありません。',snapshots.length?'前回の取得：'+snapshots.map(x=>sourceLabels[x]).join('、'):'',failed.length?'取得できなかった情報元：'+failed.map(x=>sourceLabels[x]).join('、'):''].filter(Boolean).join(' ・ ');
   for(const item of rows.slice(0,advanceLimit)){
    const row=element('article','');row.className='ota-row';
-   const thumb=element('img','');thumb.className='ota-thumb';thumb.alt='';thumb.loading='lazy';thumb.referrerPolicy='no-referrer';const src=extraThumb(item);if(src)thumb.src=src;
+   const thumb=thumbnail(item);
    const info=element('div','');info.className='ota-row-info';const meta=element('span',[item.source,advanceStatus(item)].join(' ・ '));meta.className='backup-note';
    const title=element('strong',item.title),when=element('div',String(item.schedule||'日程は掲載元で確認'));when.className='backup-note';
    info.append(meta,title,when);
@@ -684,9 +734,7 @@
   status.textContent=[active?'商品を確認中…':'','取得 '+unique.size+'件・表示 '+rows.length+'件',!active&&!rows.length&&!failed.length?'この条件に合う商品はありません。':'',failed.length?'取得できなかった情報元：'+failed.map(k=>sourceLabels[k]).join('、'):'',partial.length?'一部のみ取得：'+partial.map(k=>sourceLabels[k]).join('、'):'',stale.length?'前回取得分：'+staleText.join('、'):'',makerSort==='new'?'公式掲載日・初回取得順。不明なものは後ろ。':'今後の発売・登場が近い順。過去・未確認は後ろ。'].filter(Boolean).join(' ・ ');
   for(const {item,timing,known,key} of rows.slice(0,makerLimit)){
    const row=element('article','');row.className='ota-row';
-   const img=element('img','');img.className='ota-thumb';img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
-   const thumb=extraThumb(item)||(item.manufacturer&&/^https:\/\/(?:www\.bandai\.co\.jp|toy\.bandai\.co\.jp|bandai-a\.akamaihd\.net|assets-toy\.bandai\.co\.jp|www\.takaratomy-arts\.co\.jp)\//.test(item.thumbnail||'')?item.thumbnail:'');
-   if(thumb)img.src=thumb;
+   const img=thumbnail(item);
    const text=element('div','');text.className='ota-row-info';
    const statusLabel={done:'投稿済み',skip:'見送り'}[statusOf(item)]||'';
    const meta=element('span',[sourceLabels[key],statusLabel,known.label].filter(Boolean).join(' ・ '));meta.className='backup-note';
@@ -757,9 +805,7 @@
   if(members.length>1){seenGroups.add(group.id);for(const m of members){const c=verifiedProductIdentity(m);if(c)seenCodes.add(c);}display.push({item,group,members:members.map(m=>withSources(m,peers.get(verifiedProductIdentity(m))||[]))});}else display.push({item});
  }
  for(const {item,group,members} of display.slice(0,limit)){
-  const row=element('article','');row.className='ota-row';const img=element('img','');img.className='ota-thumb';img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
-  const thumb=item.manufacturer?item.thumbnail:item.image;if(extraThumb(item))img.src=extraThumb(item);else if(item.market&&marketImage(thumb))img.src=thumb;else if(/^https:\/\/(?:prtimes\.jp|prcdn\.freetls\.fastly\.net|www\.bandai\.co\.jp|bandai-a\.akamaihd\.net|assets-toy\.bandai\.co\.jp|www\.takaratomy-arts\.co\.jp)\//.test(thumb||''))img.src=thumb;
-  row.append(img);const info=element('div','');info.className='ota-row-info';
+  const row=element('article','');row.className='ota-row';row.append(thumbnail(item));const info=element('div','');info.className='ota-row-info';
   const meta=element('span',group?'ちいかわマーケット ・ シリーズ':itemMeta(item));meta.className='backup-note';info.append(meta,element('strong',group?group.title:item.title));
   if(group)info.append(seriesDetails(members));else if(item.relatedSources?.length){const related=element('span','同じ商品：'+[...new Set(item.relatedSources.map(x=>x.source))].join('、'));related.className='backup-note ota-related';info.append(related);}else if(others.some(x=>!x.seriesId&&x.url!==item.url&&similarTitle(x.title,item.title))){const warning=element('p','似た候補があります。投稿前に内容をご確認ください。');warning.className='backup-note';info.append(warning);}
   row.append(info);const actions=element('div','');actions.className='ota-row-actions';
@@ -819,20 +865,28 @@
   if(mode&&count&&!invalid&&!failed&&!pending)composePhotos();
   const combining=mode&&count&&collageKey!==key,combineFailed=!!(mode&&collageFailed===key);
   $('otaCollageRetry').hidden=!combineFailed;$('otaPhotoRetry').hidden=!failed;
+  $('otaShare').textContent=count?'本文＋写真を共有':'本文だけ共有';
   $('otaShare').disabled=!!count&&(pending||failed||invalid||combining);
-  $('otaPhotoStatus').textContent=!photoUrls.length?'記事の写真を確認中、または写真がありません。':!count?'写真を選んでください。':failed?'写真を取得できませんでした。再取得をお試しください。':invalid?'このまとめ方では'+collageLimit()+'枚までです。':pending?'選んだ写真を準備中…':combineFailed?'まとめ画像を作れませんでした。再作成してください。':combining?'写真をまとめています…':mode?'写真 '+count+'枚から共有用 '+collageFiles.length+'枚を準備しました。':'選んだ写真 '+count+'枚を準備しました。';
+  $('otaPhotoStatus').textContent=!photoUrls.length?(photoWaiting?'掲載元の写真を確認中…':'取得できる写真がありません。掲載元で確認できます。'):!count?'写真を選んでください。':failed?'写真を取得できませんでした。再取得をお試しください。':invalid?'このまとめ方では'+collageLimit()+'枚までです。':pending?'選んだ写真を準備中…':combineFailed?'まとめ画像を作れませんでした。再作成してください。':combining?'写真をまとめています…':mode?'写真 '+count+'枚から共有用 '+collageFiles.length+'枚を準備しました。':'選んだ写真 '+count+'枚を準備しました。';
  }
  async function manufacturerImage(url,index){const a=api('manufacturer_image'),u=new URL(a.url);u.searchParams.set('url',url);u.searchParams.set('index',String(index));const r=await fetch(u,{headers:{Authorization:'Bearer '+a.key},cache:'no-store',signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('写真を取得できませんでした。');const b=await r.blob();if(!/^image\/(?:jpeg|png|webp)$/.test(b.type))throw Error('画像形式が違います。');return new File([b],'photo-'+(index+1)+'.'+(b.type==='image/png'?'png':b.type==='image/webp'?'webp':'jpg'),{type:b.type});}
- function loadPhotos(){if(!selected){photoStatus();return;}const item=selected,seq=detailSeq;for(const i of photoOrder){if(photoFiles[i]||photoErrors[i])continue;photoFiles[i]='loading';(item.market?marketPhoto(photoUrls[i],i):item.manufacturer?manufacturerImage(item.url,i):newsRequest('image',item.url,i)).then(file=>{if(seq===detailSeq){photoFiles[i]=file;photoStatus();}}).catch(()=>{if(seq===detailSeq){delete photoFiles[i];photoErrors[i]=true;photoStatus();}});}photoStatus();}
- function renderPhotos(){const box=$('otaImages');box.replaceChildren();for(const i of [...photoOrder,...photoUrls.map((_,i)=>i).filter(i=>!photoOrder.includes(i))]){const card=element('div','');card.className='news-photo';const img=element('img','');img.alt='記事の写真 '+(i+1);img.src=photoUrls[i];img.loading='lazy';img.referrerPolicy='no-referrer';const label=element('label',''),check=element('input','');check.type='checkbox';check.checked=photoOrder.includes(i);check.setAttribute('aria-label','写真'+(i+1)+'を選択');label.append(check,document.createTextNode(check.checked?(photoOrder.indexOf(i)+1)+'枚目':'この写真を使う'));check.onchange=()=>{if(check.checked){if(photoOrder.length>=collageLimit()){check.checked=false;$('otaPhotoStatus').textContent=collageSize?'完成画像と個別写真は合計4枚まで選べます。':'個別写真は20枚まで選べます。';return}photoOrder.push(i);delete photoErrors[i];}else photoOrder=photoOrder.filter(n=>n!==i);save();renderPhotos();loadPhotos()};const controls=element('div','');controls.className='news-photo-controls';const pos=photoOrder.indexOf(i);['前へ','後へ'].forEach((text,n)=>{const btn=element('button',text);btn.type='button';btn.className='small-btn';btn.setAttribute('aria-label','写真'+(i+1)+'を'+text);btn.disabled=pos<0||(n===0?pos===0:pos===photoOrder.length-1);btn.onclick=()=>{let to=pos+(n?1:-1);[photoOrder[pos],photoOrder[to]]=[photoOrder[to],photoOrder[pos]];save();renderPhotos()};controls.append(btn)});card.append(img,label,controls);box.append(card)}photoStatus();}
- async function edit(item,prefill=''){if(!otaRelevant(item))return;selected=item;const seq=++detailSeq,v=saved[seriesKey(item)]||{};photoUrls=[];photoOrder=[];photoFiles={};photoErrors={};collageFiles=[];collageKey='';collagePending='';collageFailed='';clearPreview();collageSize=[0,2,4,6].includes(v.collageSize)?v.collageSize:v.collageMode?4:0;collageCompact=!!(collageSize&&v.collageCompact);$('otaTitle').textContent=item.title;$('otaMeta').textContent=itemMeta(item);$('otaSource').href=item.url;$('otaSource').textContent=(item.source||'PR TIMES')+'の記事を確認';$('otaAi').disabled=!!item.manual&&!item.manufacturer;$('otaText').value=(v.text||prefill);$('otaReply').value=v.reply??(item.seriesId?seriesReply(item):'🔎 詳細はこちら\n'+item.url);$('otaRakuten').value=v.rakuten??'';$('otaAmazon').value=v.amazon??'';$('otaIncludeLink').checked=!!v.includeLink;$('otaFacts').textContent='記事の情報を確認中…';$('otaEditorStatus').textContent='元記事と投稿先アカウントを確認してください。';$('otaEditor').hidden=false;$('otaBrowse').hidden=true;$('otaEditor').scrollIntoView({block:'start'});updateCounts();renderPhotos();
+ function photoFile(item,i){
+  if(item.extraSource)return extraFile(item,photoUrls[i],i);
+  if(item.market)return marketPhoto(photoUrls[i],i);
+  return item.manufacturer?manufacturerImage(item.url,remotePhotoIndex[i]??i):newsRequest('image',item.url,remotePhotoIndex[i]??i);
+ }
+ function loadPhotos(){if(!selected){photoStatus();return;}const item=selected,seq=detailSeq;for(const i of photoOrder){if(photoFiles[i]||photoErrors[i])continue;photoFiles[i]='loading';photoFile(item,i).then(file=>{if(seq===detailSeq){photoFiles[i]=file;photoStatus();}}).catch(()=>{if(seq===detailSeq){delete photoFiles[i];photoErrors[i]=true;photoStatus();}});}photoStatus();}
+ function renderPhotos(){const box=$('otaImages');box.replaceChildren();for(const i of [...photoOrder,...photoUrls.map((_,i)=>i).filter(i=>!photoOrder.includes(i))]){const card=element('div','');card.className='news-photo';const img=element('img','');img.alt='記事の写真 '+(i+1);img.loading='lazy';img.referrerPolicy='no-referrer';const active=selected;fillPhoto(img,photoUrls[i],()=>photoFile(active,i),()=>{const note=element('a','写真を元ページで確認');note.href=active.url;note.target='_blank';note.rel='noopener noreferrer';img.replaceWith(note);});const label=element('label',''),check=element('input','');check.type='checkbox';check.checked=photoOrder.includes(i);check.setAttribute('aria-label','写真'+(i+1)+'を選択');label.append(check,document.createTextNode(check.checked?(photoOrder.indexOf(i)+1)+'枚目':'この写真を使う'));check.onchange=()=>{if(check.checked){if(photoOrder.length>=collageLimit()){check.checked=false;$('otaPhotoStatus').textContent=collageSize?'完成画像と個別写真は合計4枚まで選べます。':'個別写真は20枚まで選べます。';return}photoOrder.push(i);delete photoErrors[i];}else photoOrder=photoOrder.filter(n=>n!==i);save();renderPhotos();loadPhotos()};const controls=element('div','');controls.className='news-photo-controls';const pos=photoOrder.indexOf(i);['前へ','後へ'].forEach((text,n)=>{const btn=element('button',text);btn.type='button';btn.className='small-btn';btn.setAttribute('aria-label','写真'+(i+1)+'を'+text);btn.disabled=pos<0||(n===0?pos===0:pos===photoOrder.length-1);btn.onclick=()=>{let to=pos+(n?1:-1);[photoOrder[pos],photoOrder[to]]=[photoOrder[to],photoOrder[pos]];save();renderPhotos()};controls.append(btn)});card.append(img,label,controls);box.append(card)}photoStatus();}
+ async function edit(item,prefill=''){if(!otaRelevant(item))return;
+  if(item.extraSource){const latest=[...(sourceCache[item.extraSource]||[]),...daily.map(x=>x.item)].find(x=>x?.url===item.url&&x.extraSource===item.extraSource&&itemPhotos(x).length);if(latest)item={...item,image:latest.image,images:latest.images,thumbnail:latest.thumbnail};}
+  selected=item;remotePhotoIndex=[];photoWaiting=false;const seq=++detailSeq,v=saved[seriesKey(item)]||{};photoUrls=[];photoOrder=[];photoFiles={};photoErrors={};collageFiles=[];collageKey='';collagePending='';collageFailed='';clearPreview();collageSize=[0,2,4,6].includes(v.collageSize)?v.collageSize:v.collageMode?4:0;collageCompact=!!(collageSize&&v.collageCompact);$('otaTitle').textContent=item.title;$('otaMeta').textContent=itemMeta(item);$('otaSource').href=item.url;$('otaSource').textContent=(item.source||'PR TIMES')+'の記事を確認';$('otaAi').disabled=!!item.manual&&!item.manufacturer;$('otaText').value=(v.text||prefill);$('otaReply').value=v.reply??(item.seriesId?seriesReply(item):'🔎 詳細はこちら\n'+item.url);$('otaRakuten').value=v.rakuten??'';$('otaAmazon').value=v.amazon??'';$('otaIncludeLink').checked=!!v.includeLink;$('otaFacts').textContent='記事の情報を確認中…';$('otaEditorStatus').textContent='元記事と投稿先アカウントを確認してください。';$('otaEditor').hidden=false;$('otaBrowse').hidden=true;$('otaEditor').scrollIntoView({block:'start'});updateCounts();renderPhotos();
  const related=$('otaRelatedSources');related.replaceChildren();const refs=altSources(item,item.seriesMembers?.flatMap(m=>m.relatedSources||[])||[]);related.hidden=!refs.length;
  for(const ref of refs){const a=element('a',ref.source+'の掲載情報');a.href=ref.url;a.rel='noopener noreferrer';a.target='_blank';related.append(a);if(ref.schedule){const t=element('div',ref.schedule);t.className='backup-note';related.append(t);}}
  $('otaDetailRetry').hidden=true;$('otaPhotoRetry').hidden=true;$('otaSeriesEditor').hidden=!item.seriesId;$('otaSeriesAdd').open=false;$('otaSeriesQuery').value='';
  $('otaSourceIncludeLabel').textContent=item.seriesId?'本文に先頭商品のリンクを含める':'本文に元記事リンクを含める';$('otaDone').textContent=item.seriesId?'選んだ商品を投稿済みにする':'投稿済み';$('otaSkip').textContent=item.seriesId?'選んだ商品を見送る':'見送る';
  const isMarket=!!item.market;
  $('otaAi').hidden=isMarket||!!item.extraSource;$('otaAiNote').hidden=isMarket||!!item.extraSource;$('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
- $('otaMarketRightsNote').hidden=!isMarket;$('otaPhotosTitle').textContent=isMarket?'公式商品の写真':'記事の写真';
+ $('otaMarketRightsNote').hidden=false;$('otaPhotosTitle').textContent=isMarket?'公式商品の写真':'記事の写真';
  if(item.seriesId){
   $('otaSource').textContent='先頭商品の公式ページを確認';$('otaMeta').textContent='ちいかわマーケット ・ '+item.seriesMembers.length+'点を選択中';
   $('otaFacts').textContent='日付や価格は選んだ各商品の公式ページで確認できます。';
@@ -850,12 +904,14 @@
  if(item.extraSource){
   $('otaSource').textContent=item.source+(item.extraSource==='amiami'?'の予約掲載を確認':item.extraSource!=='bandai_capsule'&&advanceSources.includes(item.extraSource)?'の掲載条件を確認':'の公式ページを確認');
   $('otaFacts').textContent=[item.schedule,item.price?'掲載価格：'+item.price:'','予約・販売・開催の最新条件は掲載元でご確認ください。'].filter(Boolean).join(' / ');
-  $('otaPhotoStatus').textContent='この情報元の写真は自動で添付しません。利用条件を元ページでご確認ください。';
+  photoUrls=itemPhotos(item);
+  photoOrder=(Array.isArray(v.photos)?v.photos:[]).map(u=>photoUrls.indexOf(u)).filter(i=>i>=0).slice(0,collageLimit());
+  renderPhotos();loadPhotos();
   $('otaEditorStatus').textContent='確認できた情報で本文案を用意しました。投稿前に掲載元をご確認ください。';return;
  }
  if(item.manual&&!item.manufacturer){$('otaFacts').textContent='公式ページを開き、発売日や内容をご確認ください。';$('otaPhotoStatus').textContent='公式ページで画像の利用条件を確認してください。';$('otaEditorStatus').textContent='公式ページを見ながら本文を入力してください。この記事はAI生成・画像取得に対応していません。';return;}
  await loadDetail(item,seq,v.photos||[]);}
- async function loadDetail(item,seq,previousPhotos){$('otaDetailRetry').hidden=true;$('otaFacts').textContent='記事の情報を確認中…';$('otaPhotoStatus').textContent='記事の写真を確認中…';try{const d=item.manufacturer?await request('manufacturer_detail',{url:item.url}):await newsRequest('detail',item.url);if(seq!==detailSeq)return;const article=d.item||{};photoUrls=(article.images||[]).filter(u=>/^https:\/\/(?:prtimes\.jp|prcdn\.freetls\.fastly\.net|www\.bandai\.co\.jp|bandai-a\.akamaihd\.net|assets-toy\.bandai\.co\.jp|www\.takaratomy-arts\.co\.jp)\//.test(u));photoOrder=previousPhotos.map(u=>photoUrls.indexOf(u)).filter(i=>i>=0).slice(0,collageLimit());$('otaFacts').textContent=(article.facts||[]).map(x=>x.text).join('\n')||'元記事で発売・開催情報をご確認ください。';renderPhotos();loadPhotos()}catch(e){if(seq===detailSeq){$('otaPhotoStatus').textContent='記事情報と写真を取得できませんでした。再取得するか元記事をご確認ください。';$('otaFacts').textContent='記事情報を取得できませんでした。';$('otaDetailRetry').hidden=false;}}}
+ async function loadDetail(item,seq,previousPhotos){photoWaiting=true;$('otaDetailRetry').hidden=true;$('otaFacts').textContent='記事の情報を確認中…';$('otaPhotoStatus').textContent='記事の写真を確認中…';try{const d=item.manufacturer?await request('manufacturer_detail',{url:item.url}):await newsRequest('detail',item.url);if(seq!==detailSeq)return;const article=d.item||{};const pairs=(Array.isArray(article.images)?article.images:[]).map((url,i)=>({url,i})).filter(x=>primaryPhoto.test(x.url||''));photoWaiting=false;photoUrls=pairs.map(x=>x.url);remotePhotoIndex=pairs.map(x=>x.i);photoOrder=previousPhotos.map(u=>photoUrls.indexOf(u)).filter(i=>i>=0).slice(0,collageLimit());$('otaFacts').textContent=(article.facts||[]).map(x=>x.text).join('\n')||'元記事で発売・開催情報をご確認ください。';renderPhotos();loadPhotos()}catch(e){if(seq===detailSeq){photoWaiting=false;$('otaPhotoStatus').textContent='記事情報と写真を取得できませんでした。再取得するか元記事をご確認ください。';$('otaFacts').textContent='記事情報を取得できませんでした。';$('otaDetailRetry').hidden=false;}}}
  $('otaDetailRetry').onclick=()=>{if(selected)loadDetail(selected,detailSeq,(saved[selected.url]||{}).photos||[])};
  $('otaPhotoRetry').onclick=()=>{photoErrors={};$('otaPhotoRetry').hidden=true;loadPhotos()};
 

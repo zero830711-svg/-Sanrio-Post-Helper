@@ -72,7 +72,13 @@ function chii_extra_info_list():array{
   try{if(!is_string($feed[$i]??null))throw new RuntimeException('unavailable');foreach(chii_extra_info_rows($feed[$i],$now) as $row)$rows[$row['url']]=$row;}
   catch(RuntimeException $e){$failed[]=basename($url);}
  }
- return ['items'=>array_slice(array_values($rows),0,32),'failed'=>$failed,'fetchedAt'=>gmdate('c')];
+ $rows=array_slice(array_values($rows),0,32);
+ foreach(array_chunk($rows,8,true) as $batch){
+  $indexes=array_keys($batch);
+  foreach(news_fetch_feeds(array_values(array_map(static fn($row)=>['url'=>$row['url'],'kind'=>'html'],$batch))) as $i=>$body)
+   if(is_string($body))$rows[$indexes[$i]]=chii_with_event_photos($rows[$indexes[$i]],'info',$body);
+ }
+ return ['items'=>$rows,'failed'=>$failed,'fetchedAt'=>gmdate('c')];
 }
 function chii_sej_campaign_url(string $s):string{
  return preg_match('~^(?:https://www\.sej\.co\.jp)?(/cmp/[a-z0-9][a-z0-9_-]{1,48}\.html)$~D',trim($s),$m)?'https://www.sej.co.jp'.$m[1]:'';
