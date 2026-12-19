@@ -3,9 +3,9 @@ declare(strict_types=1);
 define('CHII_COLLECT_TEST',true);
 require __DIR__.'/../server/lolipop/chiikawa-collect.php';
 $source=$argv[1]??'';
-if(!in_array($source,['info','amiami'],true))exit(2);
+if(!in_array($source,CHII_PUBLIC_BACKUP_KEYS,true))exit(2);
 try{
- $result=($source==='info'?'chii_extra_info_list':'chii_extra_amiami_list')();
+ $fetch='chii_extra_'.$source.'_list';$result=$fetch();
  $rows=array_values(array_filter($result['items']??[],static fn($item)=>chii_row($source,$item)!==null));
  if(!$rows)exit(1);
  $fetched=strtotime((string)($result['fetchedAt']??''));

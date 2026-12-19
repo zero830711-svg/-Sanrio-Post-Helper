@@ -72,11 +72,11 @@ jobs:
             echo 'Official collection retrieval was unavailable; kept the previous backup feed.' >&2
           fi
           # A normal public HTTPS fetch from the scheduled runner. Never use challenge or sign-in workarounds.
-          for src in info amiami; do
+          for src in info amiami bandai_capsule gigo sega; do
             ( php scripts/chiikawa-public-backup.php "$src" > "$ota_tmp/chiikawa-public-$src.json" || rm -f "$ota_tmp/chiikawa-public-$src.json" ) &
           done
           wait
-          for src in info amiami; do
+          for src in info amiami bandai_capsule gigo sega; do
             file="chiikawa-public-$src.json"
             if [ ! -s "$ota_tmp/$file" ]; then
               echo "Public snapshot $src unavailable; retained earlier data if present."
@@ -148,6 +148,12 @@ jobs:
           mv chiikawa-source-partners.php.tmp chiikawa-source-partners.php
           put server/lolipop/chiikawa-source-gacha-advance.php -o chiikawa-source-gacha-advance.php.tmp
           mv chiikawa-source-gacha-advance.php.tmp chiikawa-source-gacha-advance.php
+          put server/lolipop/chiikawa-source-next-venues.php -o chiikawa-source-next-venues.php.tmp
+          mv chiikawa-source-next-venues.php.tmp chiikawa-source-next-venues.php
+          put server/lolipop/chiikawa-source-next-prizes.php -o chiikawa-source-next-prizes.php.tmp
+          mv chiikawa-source-next-prizes.php.tmp chiikawa-source-next-prizes.php
+          put server/lolipop/chiikawa-source-bandai-capsule.php -o chiikawa-source-bandai-capsule.php.tmp
+          mv chiikawa-source-bandai-capsule.php.tmp chiikawa-source-bandai-capsule.php
           put server/lolipop/chiikawa-collect.php -o chiikawa-collect.php.tmp
           mv chiikawa-collect.php.tmp chiikawa-collect.php
           bye

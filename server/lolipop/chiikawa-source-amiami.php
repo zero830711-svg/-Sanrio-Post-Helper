@@ -38,15 +38,29 @@ function chii_amiami_details(string $html,string $url=''):array {
  return ['jan'=>preg_match('/^[0-9]{13}$/D',$jan)?$jan:'','release'=>$release];
 }
 function chii_extra_amiami_list():array {
- $from=news_fetch_feeds([['url'=>CHII_AMIAMI_LIST,'kind'=>'html']]);
- if(!is_string($from[0]??null))throw new RuntimeException('AmiAmi listing unavailable');
- $items=array_slice(chii_amiami_cards($from[0]),0,30);
- $failed=[];$details=$items?news_fetch_feeds(array_map(static fn($r)=>['url'=>$r['url'],'kind'=>'html'],$items)):[];
- foreach($items as $i=>&$item){
-  if(!is_string($details[$i]??null)){$failed[]='amiami-detail';continue;}
-  try{$facts=chii_amiami_details($details[$i],$item['url']);if($facts['jan'])$item['verifiedJan']=$facts['jan'];if($facts['release'])$item['schedule'].=' ・ 販売元の発売表記：'.$facts['release'];}
-  catch(Throwable $e){$failed[]='amiami-detail';}
+ $items=null;
+ foreach([CHII_AMIAMI_LIST,str_replace('https://slist.amiami.jp/','https://www.amiami.jp/',CHII_AMIAMI_LIST)] as $url){
+  $from=news_fetch_feeds([['url'=>$url,'kind'=>'html']]);
+  if(!is_string($from[0]??null))continue;
+  try{$items=array_slice(chii_amiami_cards($from[0]),0,24);break;}
+  catch(RuntimeException){}
  }
- unset($item);
+ if($items===null)throw new RuntimeException('AmiAmi listing unavailable');
+ $failed=[];$live=[];$cutoff=(new DateTimeImmutable('now',new DateTimeZone('Asia/Tokyo')))->modify('first day of previous month')->format('Y-m');
+ foreach(array_chunk($items,6) as $batch){
+  $details=news_fetch_feeds(array_map(static fn($r)=>['url'=>$r['url'],'kind'=>'html'],$batch));
+  foreach($batch as $i=>$item){
+   if(is_string($details[$i]??null)){
+    try{
+     $facts=chii_amiami_details($details[$i],$item['url']);
+     if($facts['release']&&preg_match('/^(20\d{2})年(\d{1,2})月/u',$facts['release'],$r)&&sprintf('%04d-%02d',$r[1],$r[2])<$cutoff)continue;
+     if($facts['jan'])$item['verifiedJan']=$facts['jan'];
+     if($facts['release'])$item['schedule'].=' ・ 販売元の発売表記：'.$facts['release'];
+    }catch(RuntimeException){$failed[]='amiami-detail';}
+   }else{$failed[]='amiami-detail';}
+   $live[]=$item;
+  }
+ }
+ $items=$live;
  return ['items'=>$items,'failed'=>array_values(array_unique($failed)),'fetchedAt'=>gmdate('c')];
 }
