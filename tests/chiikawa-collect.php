@@ -81,6 +81,7 @@ if(isset($db)){
  chii_store($db,'takashimaya_kyoto',$run([$officialVenue]),$checkTime);
  $views=chii_extra_views($db,$checkTime);
  expect_chii(($views['bandai_capsule']['items'][0]['url']??'')===$officialCapsule['url']);
+ expect_chii(($views['bandai_capsule']['items'][0]['firstCollectedAt']??'')===gmdate('c',$checkTime));
  expect_chii(($views['takashimaya_kyoto']['items'][0]['url']??'')===$officialVenue['url']);
  expect_chii(count(array_filter(chii_today($db,$checkTime)['weekly'],static fn($r)=>($r['item']['url']??'')===$officialVenue['url']))===1);
 
