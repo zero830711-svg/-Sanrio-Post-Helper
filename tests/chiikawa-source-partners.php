@@ -1,0 +1,30 @@
+<?php
+declare(strict_types=1);
+define('CHII_COLLECT_TEST',true);
+require_once __DIR__.'/../server/lolipop/chiikawa-collect.php';
+function partner_assert(bool $ok,string $message):void{if(!$ok)throw new RuntimeException($message);}
+$now=new DateTimeImmutable('2026-12-19T13:00:00+09:00');
+$rss='<rss><channel><item><title>【12月11日(金)発売】ちいかわベーカリー限定商品</title><link>https://chiikawabakery.jp/topics/20261209</link><pubDate>Wed, 09 Dec 2026 04:00:00 +0000</pubDate><encoded><![CDATA[2026年12月11日(金)より発売]]></encoded></item></channel></rss>';
+$rows=chii_partner_bakery($rss,$now);
+partner_assert(($rows[0]['dateFacts']??[])===['announced'=>'2026-12-09','release'=>'2026-12-11'],'Bakery release corroboration');
+$rows=chii_partner_bakery(str_replace('2026年12月11日','2026年12月10日',$rss),$now);
+partner_assert(!isset($rows[0]['dateFacts']['release']),'Do not infer uncorroborated Bakery date');
+$any='<div class="c-card"><a href="/kuji/projects/31"><h2>ちいかわのくじ</h2><p>2026年12月12日（土）より順次発売予定</p></a></div><div class="c-card"><a href="/kuji/projects/4"><h2>その他のくじ</h2><p>2026年12月12日発売</p></a></div>';
+$rows=chii_partner_anymy($any,$now);
+partner_assert(count($rows)===1&&$rows[0]['dateFacts']===['release'=>'2026-12-12'],'AnyMy character and release');
+$fur='<ul id="special-items-feed"><li><a href="https://furyuprize.com/item/1"><img src="/files/images/1.webp"></a><p class="character-name">ちいかわ</p><p class="s-date">2026年12月4週</p><h3 class="product-name">フィギュア</h3></li></ul>';
+$rows=chii_partner_furyu($fur,$now);
+partner_assert(count($rows)===1&&$rows[0]['dateFacts']===['appearance'=>'2026-12']&&str_contains($rows[0]['schedule'],'4週'),'FuRyu week is not exact date');
+$g='<a class="product-list-item" href="/view/item/000000011112?category_page_id=ct4773"><div class="product-name">2027年1月下旬発売予定 ちいかわ スタンド</div><div class="product-price">￥880</div></a>';
+$rows=chii_partner_gourmandise($g,$now);
+partner_assert($rows[0]['dateFacts']===['release'=>'2027-01/下旬']&&$rows[0]['price']==='880円','Gourmandise exact year and period');
+$rows=chii_partner_gourmandise(str_replace('2027年','',$g),$now);
+partner_assert(!$rows[0]['dateFacts'],'Do not infer a missing year');
+$url='https://parks2.bandainamco-am.co.jp/item/PRE_4570117984075.html';
+$detail='<title>ちいかわ ガチャ | NAMCO Parks</title><table><tr><th>お届け時期</th><td>2027年01月お届け予定</td></tr><tr><th>販売開始</th><td>2026年12月22日 (火) 12:00 から</td></tr><tr><th>販売終了</th><td>2026年12月25日 (金) 23:59 まで</td></tr></table>';
+$row=chii_gashaonline_detail($detail,$url,$now);
+$normalized=chii_row('gashaonline',$row);
+partner_assert($normalized['item']['expectedArrival']==='2027-01'&&$normalized['item']['preorderStatus']==='upcoming'&&$normalized['facts']['release']===null&&$normalized['facts']['reservation']==='2026-12-22','Online delivery is not store launch');
+partner_assert(chii_gashaonline_detail(str_replace('2027年01月','2026年11月',$detail),$url,$now)===null,'Do not resurface stale deliveries');
+partner_assert(!chii_extra_image('anymy','https://s3.ap-northeast-1.amazonaws.com/unrelated/file.jpg'),'Exclude arbitrary shared CDN files');
+echo "Official partner collection fixtures passed\n";
