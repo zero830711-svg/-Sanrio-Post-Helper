@@ -61,9 +61,17 @@ function ota_market_rows(array $products,int $now):array {
 function ota_market_list():array {
  $cache=sys_get_temp_dir().'/ota-market-v1-'.hash('sha256',__DIR__).'.json';
  if(is_file($cache)&&filemtime($cache)>time()-600){$d=json_decode((string)file_get_contents($cache),true);if(is_array($d)&&isset($d['items']))return $d;}
- $data=json_decode(news_fetch('https://chiikawamarket.jp/collections/newitems/products.json?limit=40',4000000),true);
- if(!isset($data['products'])||!is_array($data['products'])||!array_is_list($data['products']))throw new RuntimeException('Official collection is unavailable');
- $result=['items'=>ota_market_rows($data['products'],time()),'failed'=>[],'fetchedAt'=>gmdate('c')];
+ try{
+  $data=json_decode(news_fetch('https://chiikawamarket.jp/collections/newitems/products.json?limit=40',4000000),true);
+  if(!isset($data['products'])||!is_array($data['products'])||!array_is_list($data['products']))throw new RuntimeException('Official collection is unavailable');
+  $result=['items'=>ota_market_rows($data['products'],time()),'failed'=>[],'fetchedAt'=>gmdate('c')];
+ }catch(Throwable $e){
+  $file=__DIR__.'/otaota-market-snapshot.php';
+  if(!is_file($file))throw $e;
+  $snapshot=require $file;$ts=is_array($snapshot)?strtotime($snapshot['fetchedAt']??''):false;
+  if(!$ts||$ts>time()||$ts<time()-36*3600||!is_array($snapshot['items']??null))throw $e;
+  $result=['items'=>$snapshot['items'],'failed'=>['market-live'],'snapshot'=>true,'fetchedAt'=>$snapshot['fetchedAt']];
+ }
  @file_put_contents($cache,json_encode($result,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),LOCK_EX);return $result;
 }
 // Manufacturer pages are separate from Sanrio's feeds and never import article images.

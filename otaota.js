@@ -57,8 +57,8 @@
   const promise=Promise.resolve().then(()=>request(action)).then(d=>{
    if(!Array.isArray(d.items))throw Error('取得結果を確認できませんでした。');
    const next=d.items.filter(x=>otaRelevant(x)&&(x.source||'PR TIMES')===sourceLabels[action]);
-   const failed=!!(d.failed?.length||d.detailFailures);const stale=failed&&!next.length&&!!sourceCache[action]?.length;
-   if(!stale)sourceCache[action]=next;
+   const failed=!!(d.failed?.length||d.detailFailures);const preserve=failed&&!next.length&&!!sourceCache[action]?.length;const stale=!!d.snapshot||preserve;
+   if(!preserve)sourceCache[action]=next;
    sourceStatus[action]={failed,stale};
   }).catch(()=>{sourceStatus[action]={failed:true,stale:!!sourceCache[action]?.length};}).finally(()=>{delete sourcePending[action];render();});
   sourcePending[action]=promise;

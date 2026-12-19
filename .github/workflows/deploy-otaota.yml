@@ -5,6 +5,8 @@ on:
     paths:
       - server/lolipop/otaota.php
       - .github/workflows/deploy-otaota.yml
+  schedule:
+    - cron: '23 22,2 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +36,33 @@ jobs:
           test -n "$LOLIPOP_FTP_HOST" && test -n "$LOLIPOP_FTP_USER" && test -n "$LOLIPOP_FTP_PASSWORD" && test -n "$LOLIPOP_TREND_DIR"
           ota_tmp=$(mktemp -d)
           trap 'rm -rf "$ota_tmp"' EXIT
+          if curl --fail --silent --show-error --proto '=https' --max-time 20 'https://chiikawamarket.jp/collections/newitems/products.json?limit=40' -o "$ota_tmp/collection.json" &&
+             php -r '
+             define("OTAOTA_TEST",true);require "server/lolipop/otaota.php";
+             $d=json_decode((string)file_get_contents($argv[1]),true);
+             if(!isset($d["products"])||!is_array($d["products"])||!array_is_list($d["products"]))exit(1);
+             $items=ota_market_rows($d["products"],time());
+             if(!$items)exit(1);
+             echo "<?php\nreturn ".var_export(["items"=>$items,"fetchedAt"=>gmdate("c")],true).";\n";
+             ' "$ota_tmp/collection.json" > "$ota_tmp/otaota-market-snapshot.php"; then
+            lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          put "$ota_tmp/otaota-market-snapshot.php" -o otaota-market-snapshot.php.tmp
+          mv otaota-market-snapshot.php.tmp otaota-market-snapshot.php
+          bye
+          LFTP
+            echo 'Updated the official market backup feed.'
+          elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            echo 'Official collection retrieval was unavailable; kept the previous backup feed.' >&2
+            exit 1
+          fi
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then exit 0; fi
           lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
           set cmd:fail-exit yes
           set net:timeout 20
@@ -61,5 +90,5 @@ jobs:
           $cfg=require $argv[1];$url="https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/otaota.php?action=list";
           $c=curl_init($url);curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>30]);curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);if($status!==401)throw new RuntimeException("Unauthenticated request was not rejected");
           $c=curl_init($url);curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>45,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$cfg["sync_key"],"Origin: https://zero830711-svg.github.io"]]);$body=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);$d=json_decode((string)$body,true);if($status!==200||empty($d["ok"])||!isset($d["items"]))throw new RuntimeException("otaota endpoint failed verification");echo "Endpoint verified; ".count($d["items"])." candidates, ".count($d["failed"]??[])." source failures.\n";
-          $c=curl_init(str_replace("action=list","action=market",$url));curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>28,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$cfg["sync_key"],"Origin: https://zero830711-svg.github.io"]]);$market=json_decode((string)curl_exec($c),true);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);if($status!==200||empty($market["ok"])||!is_array($market["items"]??null))throw new RuntimeException("Chiikawa Market collection failed verification");echo "Chiikawa Market verified; ".count($market["items"])." candidates.\n";
+          $c=curl_init(str_replace("action=list","action=market",$url));curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>28,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$cfg["sync_key"],"Origin: https://zero830711-svg.github.io"]]);$market=json_decode((string)curl_exec($c),true);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);if($status!==200||empty($market["ok"])||!is_array($market["items"]??null))throw new RuntimeException("Chiikawa Market collection failed verification");echo "Chiikawa Market verified; ".count($market["items"])." candidates via ".(!empty($market["snapshot"])?"backup feed":"live official feed").".\n";
           ' "$ota_tmp/config.php"
