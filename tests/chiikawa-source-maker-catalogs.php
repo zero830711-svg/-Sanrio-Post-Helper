@@ -33,3 +33,24 @@ $t=$now->getTimestamp();
 $cache=chii_json(['source'=>'epoch','items'=>[$epoch],'fetchedAt'=>gmdate('c',$t)]);
 catalogs_ok(chii_public_backup('epoch',$cache,$t+60)['snapshot']===true,'Fresh official Epoch catalog can fall back if the live fetch is unavailable');
 catalogs_ok(chii_public_backup('epoch',$cache,$t+37*3600)===null&&chii_public_backup('agatsuma',$cache,$t+60)===null,'Epoch fallback is neither stale nor cross-source');
+
+$heart='<section class="p-product"><ul><li class="p-product-list__item"><a href="https://heart-ltd.jp/product/112100/"><img class="c-post-item__img" src="https://heart-ltd.jp/wp-content/uploads/2026/09/127431-480x480.jpg"><p class="c-post-item__date-txt">2027年1月中旬発売</p><h3 class="c-post-item__ttl">ちいかわチョコラッピング缶</h3></a></li><li class="p-product-list__item"><a href="https://heart-ltd.jp/product/999999/"><h3 class="c-post-item__ttl">無関係なお菓子</h3></a></li></ul></section>';
+$rs=array_values(chii_catalog_entries('heart',$heart));
+catalogs_ok(count($rs)===1&&$rs[0]['dateFacts']['release']==='2027-01/中旬'&&isset($rs[0]['image']),'Heart lists only Chiikawa and keeps mid-month precision');
+$detail='<link rel="canonical" href="https://heart-ltd.jp/product/112100/"><p class="p-single-data__date">2027年1月11日発売</p><table class="p-single-data__detail"><tr><th>本体価格</th><td>2100円</td></tr><tr><th>税込み価格</th><td>2268円</td></tr><tr><th>JANコード</th><td>4977629664448</td></tr></table>';
+$r=chii_catalog_detail('heart',$rs[0],$detail,$now);
+catalogs_ok($r&&$r['price']==='2268円'&&$r['dateFacts']['release']==='2027-01-11'&&chii_row('heart',$r)['jan']==='4977629664448','Heart uses exact date from official detail, tax-included price and validated JAN');
+catalogs_ok(chii_catalog_detail('heart',$rs[0],str_replace('112100','112099',$detail),$now)===null,'Heart does not import another product detail after a redirect');
+
+$maru='<div class="pdt_lineup_container"><table><tr><td><a href="/cms/web/viewitem/5943/1"><img src="https://static.marumiya.co.jp/uploads/images/19717478466ab5c6ef767cd2.32578503.jpg"></a></td></tr><tr><td><a class="btn_opac02" href="/cms/web/viewitem/5943/1 ">期間限定&#13;&#10;アニメちいかわ&#13;&#10;ほうれんそうのポタージュ</a></td></tr></table></div>';
+$rs=chii_catalog_entries('marumiya',$maru);
+$r=chii_maru_enrich($rs,'<div class="itemUnit"><h3>期間限定<br>アニメちいかわ<br>ほうれんそうのポタージュ</h3><b class="series_imp">※販売期間は、<br>2026年10月22日（木）～2027年2月28日（日）までを予定しております。</b><p class="itemInfo">17.8g 216円 ※表示価格は希望小売価格（税込み）</p></div>')[0];
+catalogs_ok($r['price']==='216円'&&isset($r['image'])&&$r['catalogOnly']&&str_contains($r['schedule'],'2027年2月28日')&&chii_row('marumiya',$r)['facts']['release']===null,'Marumiya links CMS identities, matches titles exactly, and keeps sales window out of release fields');
+
+$dreams='<section class="column4"><p class="itemThumb"><img src="https://image1.shopserve.jp/dreams6-shop.com/pic-labo/llimg/hippers_chiikawa_assort.png?t=20251007162215"></p><h2><a href="/SHOP/HIP67007assort.html">HIPPERS CHIIKAWA ヒッパーズ ちいかわ (Assort Box)</a></h2><span class="selling_price">&#165;17,160</span></section>';
+$rs=array_values(chii_catalog_entries('dreams',$dreams));
+$details='<script type="application/ld+json">[{"@type":"Product","name":"HIPPERS CHIIKAWA ヒッパーズ ちいかわ (Assort Box)","brand":{"name":"Dreams Inc."},"sku":"HIP67007assort","gtin13":["4542202670071"]}]</script>';
+$r=chii_catalog_detail('dreams',$rs[0],$details,$now);
+catalogs_ok($r&&$r['catalogOnly']&&$r['price']==='17,160円'&&chii_row('dreams',$r)['jan']==='4542202670071','Dreams product identity does not merge assort box with single item');
+catalogs_ok(chii_catalog_detail('dreams',$rs[0],str_replace('Dreams Inc.','Other Brand',$details),$now)===null,'Dreams rejects a generic seller without verified maker');
+catalogs_ok(!chii_extra_image('dreams','https://image1.shopserve.jp/other_shop/pic-labo/a.jpg'),'Do not accept unrelated CDN client paths');
