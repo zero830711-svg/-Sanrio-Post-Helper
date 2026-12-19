@@ -261,7 +261,7 @@ function chii_latest_feed_runs(PDO $db,string $source,int $now):array {
 }
 function chii_extra_views(PDO $db,int $now):array {
  $feeds=[];
- $q=$db->prepare('SELECT item_key,item_json FROM sph_chii_listings WHERE source=? AND last_seen=? ORDER BY first_seen DESC,item_key ASC LIMIT 40');
+ $q=$db->prepare('SELECT item_key,item_json,first_seen FROM sph_chii_listings WHERE source=? AND last_seen=? ORDER BY first_seen DESC,item_key ASC LIMIT 40');
  foreach(CHII_EXTRA_FEEDS as $source=>$label){
   [$latest,$usable]=chii_latest_feed_runs($db,$source,$now);
   $fetched=(int)($usable['fetched_at']??0);$items=[];
@@ -269,7 +269,9 @@ function chii_extra_views(PDO $db,int $now):array {
    $q->execute([chii_storage_source($source),$fetched]);while($r=$q->fetch(PDO::FETCH_ASSOC)){
     $item=json_decode($r['item_json'],true,32,JSON_THROW_ON_ERROR);
     if(!chii_url($source,(string)($item['url']??'')))continue;
-    $item['dailyKey']=$r['item_key'];$items[]=$item;
+    $item['dailyKey']=$r['item_key'];
+    $first=(int)($r['first_seen']??0);if($first>0&&$first<=$now)$item['firstCollectedAt']=gmdate('c',$first);
+    $items[]=$item;
    }$q->closeCursor();
   }
   $live=($latest['result']??'')==='live'&&$fetched===(int)($latest['fetched_at']??0)&&$fetched>0;
