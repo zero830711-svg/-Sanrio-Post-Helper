@@ -269,8 +269,16 @@ function chii_today(PDO $db,int $now):array {
   unset($v['sort']);$related=$links[$v['item']['dailyKey']]??[];unset($related[$v['item']['url']]);
   if($related)$v['item']['relatedSources']=array_slice(array_values($related),0,5);
  }unset($v);
+ // Keep a separate dated pool so high-volume announcements cannot crowd out the calendar.
+ $end=$today->modify('+6 days');$weekly=array_filter($items,static function(array $entry)use($today,$end,$zone):bool{
+  foreach(['release','reservation','event_start','event_end'] as $field){
+   $date=chii_exact((string)($entry['facts'][$field]??''),$zone);
+   if($date&&$date>=$today&&$date<=$end)return true;
+  }
+  return false;
+ });
  // The client hides posted and skipped drafts held on the device before showing the first three.
- return ['asOf'=>$today->format('Y-m-d'),'candidates'=>array_slice($items,0,32)];
+ return ['asOf'=>$today->format('Y-m-d'),'candidates'=>array_slice($items,0,32),'weekly'=>array_slice(array_values($weekly),0,48)];
 }
 
 if(defined('CHII_COLLECT_TEST'))return;

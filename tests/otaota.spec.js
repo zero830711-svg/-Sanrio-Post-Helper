@@ -420,3 +420,37 @@ test('an existing Market posting mark follows the same checksum-valid handle whe
  await expect(page.locator('#otaTodayList strong')).toHaveText(other.title);
  await expect(page.locator('#otaList')).not.toContainText(next.title);
 });
+
+test('prioritizes evidenced launch dates and builds a copy-only weekly calendar without guessing dates',async({page})=>{
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const day=n=>{const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+ const source=(id,title,reason='listed',facts={},date=today)=>({item:{url:'https://chiikawamarket.jp/products/'+id,title,source:'ちいかわマーケット',manual:true,market:true,otaTopic:'chiikawa'},reason,date,facts});
+ const general=source('sweat','ちいかわ 新着スウェット');
+ const release=source('gummy','ちいかわ テストグミ','listed',{release:day(2)});
+ const reservation=source('plush','ちいかわ テストぬいぐるみ','reservation_soon',{reservation:day(1)},day(1));
+ const event=source('event','ちいかわ テストイベント','event_start_soon',{event_start:day(4)},day(4));
+ const uncertain=source('unknown','ちいかわ 日付未定カプセル','listed',{release:day(2).slice(0,7)+'/下旬'});
+ const tooLate=source('later','ちいかわ 期間外テスト','release_soon',{release:day(7)},day(7));
+ await page.setViewportSize({width:320,height:760});
+ await page.addInitScript(()=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');window.weekCopied=[];window.xShares=0;
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>window.weekCopied.push(v)}});
+  Object.defineProperty(navigator,'share',{configurable:true,value:async()=>window.xShares++});
+ });
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,candidates:[general,release,uncertain,reservation],weekly:[event,reservation,release,tooLate,uncertain]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaTodayList strong')).toHaveText([reservation.item.title,release.item.title,general.item.title]);
+ await page.locator('#otaWeekToggle').click();
+ const week=page.locator('#otaWeekText');
+ await expect(week).toHaveValue(/これから7日のちいかわ.*予約開始｜テストぬいぐるみ.*発売｜テストグミ.*開催開始｜テストイベント/s);
+ await expect(week).not.toHaveValue(/日付未定|期間外/);
+ await expect(page.locator('#otaWeekLinks li')).toHaveCount(3);
+ await expect(page.locator('#otaWeekReply')).toHaveValue(/products\/plush.*products\/gummy.*products\/event/s);
+ await page.getByRole('button',{name:'まとめ本文をコピー'}).click();
+ await page.getByRole('button',{name:'公式リンクをコピー'}).click();
+ expect(await page.evaluate(()=>window.weekCopied.length)).toBe(2);
+ expect(await page.evaluate(()=>window.xShares)).toBe(0);
+ expect(await page.locator('#otaWeek').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+});

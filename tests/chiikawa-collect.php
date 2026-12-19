@@ -86,3 +86,9 @@ $backup=chii_json(['source'=>'info','items'=>[$event],'fetchedAt'=>gmdate('c',$b
 expect_chii(chii_public_backup('info',$backup,$backupTime+3600)['snapshot']===true);
 expect_chii(chii_public_backup('info',$backup,$backupTime+37*3600)===null&&chii_public_backup('amiami',$backup,$backupTime+1)===null);
 echo "Public-source fallback freshness and source separation passed\n";
+
+if(isset($db)){
+ $weeklyNames=array_column(array_column($deck['weekly']??[],'item'),'title');
+ expect_chii(in_array($event['title'],$weeklyNames,true)&&in_array($mfg['title'],$weeklyNames,true));
+ foreach($deck['weekly'] as $entry)expect_chii(($entry['reason']??'')!=='listing_found');
+}
