@@ -68,7 +68,7 @@ expect_chii($shopRow['facts']['reservation']===null&&$shopRow['facts']['release'
 expect_chii(chii_today_rank($eventRow['facts'],$today)['kind']==='event_start_today');
 expect_chii(chii_today_rank(array_replace($eventRow['facts'],['event_end'=>'2026-12-18']),$today)===null);
 expect_chii(chii_row('amiami',array_replace($shop,['url'=>'https://www.amiami.jp.evil.example/top/detail/detail?gcode=FIGURE-123456']))===null);
-expect_chii(chii_extra_image('seven','https://www.sej.co.jp/cmp/example.jpg')&&!chii_extra_image('seven','https://www.sej.co.jp.evil.example/x.jpg'));
+expect_chii(chii_extra_image('seven','https://www.sej.co.jp/library/contents/cmp/ck2612/matome/img/kv_ck2612.jpg')&&!chii_extra_image('seven','https://www.sej.co.jp.evil.example/x.jpg'));
 if(isset($db)){
  $checkTime=$today->modify('+10 hours')->getTimestamp();
  $run=static fn($items)=>['items'=>$items,'failed'=>[],'fetchedAt'=>gmdate('c',$checkTime)];
