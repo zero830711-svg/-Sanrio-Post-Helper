@@ -5,6 +5,7 @@ on:
     paths:
       - server/lolipop/otaota.php
       - server/lolipop/chiikawa-collect.php
+      - server/lolipop/chiikawa-source-*.php
       - scripts/chiikawa-collect.php
       - .github/workflows/deploy-otaota.yml
   schedule:
@@ -32,6 +33,8 @@ jobs:
           php -l server/lolipop/chiikawa-collect.php
           php -l scripts/chiikawa-collect.php
           php tests/chiikawa-collect.php
+          for f in server/lolipop/chiikawa-source-*.php; do php -l "$f"; done
+          for f in tests/chiikawa-source-*.php; do php "$f"; done
           sudo apt-get update -qq
           sudo apt-get install -y lftp
       - name: Check dependency and deploy only otaota
@@ -102,6 +105,12 @@ jobs:
           cd "$LOLIPOP_TREND_DIR"
           put server/lolipop/otaota.php -o otaota.php.tmp
           mv otaota.php.tmp otaota.php
+          put server/lolipop/chiikawa-source-events.php -o chiikawa-source-events.php.tmp
+          mv chiikawa-source-events.php.tmp chiikawa-source-events.php
+          put server/lolipop/chiikawa-source-makers.php -o chiikawa-source-makers.php.tmp
+          mv chiikawa-source-makers.php.tmp chiikawa-source-makers.php
+          put server/lolipop/chiikawa-source-amiami.php -o chiikawa-source-amiami.php.tmp
+          mv chiikawa-source-amiami.php.tmp chiikawa-source-amiami.php
           put server/lolipop/chiikawa-collect.php -o chiikawa-collect.php.tmp
           mv chiikawa-collect.php.tmp chiikawa-collect.php
           bye

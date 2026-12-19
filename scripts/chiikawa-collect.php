@@ -11,10 +11,26 @@ function call_chii(string $base,string $key,string $source,bool $write):array{
  return $json;
 }
 $key=(string)($config['sync_key']??'');if($key==='')throw new RuntimeException('Missing owner sync configuration');
-$bad=false;$stats=[];
-foreach(['market','list','bandai','takara'] as $source){
- $r=call_chii($base,$key,$source,true);$stats[$source]=$r;
- if(isset($r['error'])||($r['quality']??'')==='failed'){$bad=true;echo $source.": unavailable\n";continue;}
+function call_extra_chii(string $base,string $key,array $sources):array{
+ $multi=curl_multi_init();$handles=[];
+ foreach($sources as $source){
+  $c=curl_init($base.'?source='.rawurlencode($source));
+  curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>70,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'Accept: application/json']]);
+  curl_multi_add_handle($multi,$c);$handles[$source]=$c;
+ }
+ do{$status=curl_multi_exec($multi,$running);if($running)curl_multi_select($multi,0.2);}while($running&&$status===CURLM_OK);
+ $results=[];foreach($handles as $source=>$c){
+  $json=json_decode((string)curl_multi_getcontent($c),true);$http=curl_getinfo($c,CURLINFO_RESPONSE_CODE);
+  $results[$source]=$http===200&&!empty($json['ok'])?$json:['error'=>'HTTP '.$http];
+  curl_multi_remove_handle($multi,$c);curl_close($c);
+ }curl_multi_close($multi);return $results;
+}
+$bad=false;$extra=['info','kitan','amiami','ensky','seven'];$stats=[];
+foreach(['market','list','bandai','takara'] as $source)$stats[$source]=call_chii($base,$key,$source,true);
+// A blocked optional feed must not stop the other feeds from being stored and shown.
+$stats+=call_extra_chii($base,$key,$extra);
+foreach($stats as $source=>$r){
+ if(isset($r['error'])||($r['quality']??'')==='failed'){if(!in_array($source,$extra,true))$bad=true;echo $source.": unavailable\n";continue;}
  echo sprintf("%s: %s; stored %d, new %d, changed %d\n",$source,$r['quality'],(int)$r['items'],(int)$r['new'],(int)$r['changed']);
 }
 if(($argv[2]??'')==='verify'&&!isset($stats['market']['error'])&&($stats['market']['quality']??'')!=='failed'){
@@ -25,4 +41,9 @@ if(($argv[2]??'')==='verify'&&!isset($stats['market']['error'])&&($stats['market
 $r=call_chii($base,$key,'report',false);
 if(isset($r['error'])||!isset($r['counts'])){$bad=true;echo "Database report unavailable\n";}
 else echo sprintf("Database totals: %d identities, %d source listings, %d events, %d runs\n",(int)$r['counts']['items'],(int)$r['counts']['listings'],(int)$r['counts']['events'],(int)$r['counts']['runs']);
+$r=call_chii($base,$key,'feeds',false);
+if(count($r['feeds']??[])!==count($extra)){echo "Added source views unavailable\n";$bad=true;}
+else foreach($extra as $source){
+ $view=$r['feeds'][$source]??[];echo sprintf("%s view: %d, %s\n",$source,count($view['items']??[]),empty($view['failed'])?'live':(!empty($view['snapshot'])?'previous data':'unavailable'));
+}
 if($bad)exit(1);

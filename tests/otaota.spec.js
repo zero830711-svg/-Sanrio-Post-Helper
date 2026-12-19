@@ -1,4 +1,8 @@
 const {test,expect}=require('@playwright/test');
+test.beforeEach(async({page})=>{
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven'].map(k=>[k,{items:[],failed:[]}]))}}));
+});
+
 test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
 test('otaota drafts and posting marks stay independent of Sanrio data',async({page})=>{
  const item={url:'https://prtimes.jp/main/html/rd/p/000000001.000000001.html',title:'ちいかわ 新商品',date:'2026-10-30',source:'PR TIMES',image:'https://prcdn.freetls.fastly.net/release_image/1/1/test.png'};let aiCalls=0;
@@ -304,4 +308,43 @@ test('distinguishes official saved-data times from unavailable sources without t
  snapshot=false;await page.locator('#otaRefresh').click();
  await expect(status).toContainText('取得できなかった情報元：ちいかわマーケット、タカラトミーアーツ');
  await expect(page.locator('#otaList')).toContainText('ちいかわ ラバーストラップ');
+});
+
+test('shows all five added feeds, merges matching JAN only, and separates reservation listing from launch',async({page})=>{
+ const date='2026-12-19T10:00:00+09:00';
+ const market={url:'https://chiikawamarket.jp/products/4571609412267',source:'ちいかわマーケット',title:'ちいかわ 自転車グッズ',otaTopic:'chiikawa',market:true,manual:true,date,officialProductCode:'4571609412267'};
+ const fixture=(extraSource,source,url,title,schedule,verifiedJan)=>({extraSource,source,url,title,otaTopic:'chiikawa',manual:true,schedule,verifiedJan});
+ const info=fixture('info','ちいかわインフォ','https://chiikawa-info.jp/p26/event/index.html','ちいかわ 冬のイベント','開催期間：2026年12月19日〜12月23日');
+ const kitan=fixture('kitan','キタンクラブ','https://kitan.jp/products/chiikawa_mini/','ちいかわ ミニカプセル','発売時期：2027年1月上旬');
+ const amiami=fixture('amiami','あみあみ','https://www.amiami.jp/top/detail/detail?gcode=GOODS-04863262','ちいかわ 自転車グッズ（販売店表記）','予約掲載 ・ 販売元の発売表記：2027年4月（日付未定）','4571609412267');
+ const ensky=fixture('ensky','エンスカイ','https://www.ensky.co.jp/item/1234.html','ちいかわ 自転車グッズ','発売時期：2027年4月','4571609412260');
+ const seven=fixture('seven','セブン‐イレブン','https://www.sej.co.jp/cmp/ck2612.html','ちいかわ コラボフェア','企画の詳細は公式へ');
+ let requests=0;
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[market]:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>{requests++;return r.fulfill({json:{ok:true,feeds:Object.fromEntries([info,kitan,amiami,ensky,seven].map(m=>[m.extraSource,{items:[m],failed:[]}]))}});});
+ await page.setViewportSize({width:320,height:760});
+ await page.goto('/');await page.locator('#accountOta').click();
+ const list=page.locator('#otaList');
+ await expect(list).toContainText('同じ商品：あみあみ');
+ await expect(list).not.toContainText('販売店表記');
+ expect(requests).toBe(1);
+ for(const m of [info,kitan,amiami,ensky,seven]){
+  const filter=page.locator('[data-ota-source="'+m.extraSource+'"]');
+  await expect(filter).toBeVisible();await filter.click();await expect(list).toContainText(m.title);
+ }
+ await page.locator('[data-ota-source="amiami"]').click();
+ await list.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue(/予約掲載.*日付未定/);
+ await expect(page.locator('#otaText')).not.toHaveValue(/予約開始/);
+ await expect(page.locator('#otaRelatedSources a')).toHaveAttribute('href',market.url);
+ await expect(page.locator('#otaSource')).toHaveText('あみあみの予約掲載を確認');
+ await expect(page.locator('#otaAi')).toBeHidden();
+ await page.locator('#otaDone').click();
+ await page.locator('[data-ota-source="any"]').click();
+ await expect(list).not.toContainText('販売店表記');
+ await expect(list.locator('strong').filter({hasText:'ちいかわ 自転車グッズ'})).toHaveCount(1);
+ expect(await page.locator('.ota-filter').first().evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+ await page.locator('#accountSanrio').click();await expect(page.locator('[data-ota-source="info"]')).toBeHidden();
 });
