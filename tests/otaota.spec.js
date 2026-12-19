@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
 test('otaota drafts and posting marks stay independent of Sanrio data',async({page})=>{
  const item={url:'https://prtimes.jp/main/html/rd/p/000000001.000000001.html',title:'ちいかわ 新商品',date:'2026-10-30',source:'PR TIMES',image:'https://prcdn.freetls.fastly.net/release_image/1/1/test.png'};let aiCalls=0;
  await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('sanrioNewsMarks',JSON.stringify({'https://example.com/sanrio':'done'}));});
@@ -196,4 +197,22 @@ test('uses the Sanrio two-up, four-up, and six-up layouts for official market ph
  await expect(page.locator('#otaPhotoStatus')).toContainText('写真 7枚から共有用 2枚');
  expect(await preview.evaluate(async i=>{await i.decode();return [i.naturalWidth,i.naturalHeight]})).toEqual([1600,2400]);
  await page.locator('#otaShare').click();await expect.poll(()=>page.evaluate(()=>window.preparedFiles)).toEqual([['news-collage-1.png','chiikawa-photo-7.png']]);
+});
+
+test('shows three database-backed picks, restores drafts and skips handled candidates without auto posting',async({page})=>{
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ await page.setViewportSize({width:320,height:700});
+ const candidate=(id,reason='release_today')=>({item:{url:'https://chiikawamarket.jp/products/test-'+id,dailyKey:'item-'+id,title:'ちいかわ 当日候補 '+id,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',price:'1,650円'},reason,date,facts:{release:date,price:'1,650円'}});
+ const choices=[candidate(1),candidate(1),candidate(2),candidate(3),candidate(4),candidate(5),candidate(6)];
+ await page.addInitScript(items=>{localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('otaotaNewsV1',JSON.stringify({[items[2].item.url]:{item:items[2].item,state:'done'},[items[3].item.url]:{item:items[3].item,state:'skip'},[items[4].item.url]:{item:items[4].item,text:'編集済みの本文'}}));window.sends=0;Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{window.sends++}});},choices);
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:choices}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const list=page.locator('#otaTodayList');await expect(list.locator('.ota-row')).toHaveCount(3);
+ for(const title of ['当日候補 1','当日候補 4','当日候補 5'])await expect(list).toContainText(title);
+ for(const title of ['当日候補 2','当日候補 3','当日候補 6'])await expect(list).not.toContainText(title);
+ await list.getByRole('button',{name:'続きから'}).click();await expect(page.locator('#otaText')).toHaveValue('編集済みの本文');await page.locator('#otaBack').click();
+ await list.locator('.ota-row').first().getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaText')).toHaveValue(/発売情報.*1,650円/s);
+ expect(await page.evaluate(()=>window.sends)).toBe(0);await page.locator('#otaDone').click();await expect(list).toContainText('当日候補 6');await expect(list).not.toContainText('当日候補 1');
 });
