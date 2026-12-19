@@ -128,7 +128,9 @@ function chii_catalog_detail(string $k,array $row,string $html,DateTimeImmutable
    foreach((is_array($blob)&&array_is_list($blob)?$blob:[$blob]) as $j){
     if(!is_array($j)||($j['@type']??'')!=='Product'||($j['brand']['name']??'')!=='Dreams Inc.'||($j['name']??'')!==$row['title']||($j['sku']??'')!==pathinfo($url,PATHINFO_FILENAME))continue;
     $jan=$j['gtin13']??'';if(is_array($jan))$jan=count($jan)===1?reset($jan):'';
-    if(is_string($jan)&&chii_jan($jan))$row['verifiedJan']=$jan;
+    // The official assortment reuses the single-item GTIN. A bundle's storefront
+    // SKU and URL are distinct; do not carry the single-item identity into it.
+    if(!preg_match('/assort(?:ment)?|box|ボックス|アソート|セット/iu',$j['sku'].' '.$row['title'])&&is_string($jan)&&chii_jan($jan))$row['verifiedJan']=$jan;
     return $row;
    }
   }

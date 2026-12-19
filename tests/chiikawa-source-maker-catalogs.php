@@ -51,6 +51,9 @@ $dreams='<section class="column4"><p class="itemThumb"><img src="https://image1.
 $rs=array_values(chii_catalog_entries('dreams',$dreams));
 $details='<script type="application/ld+json">[{"@type":"Product","name":"HIPPERS CHIIKAWA ヒッパーズ ちいかわ (Assort Box)","brand":{"name":"Dreams Inc."},"sku":"HIP67007assort","gtin13":["4542202670071"]}]</script>';
 $r=chii_catalog_detail('dreams',$rs[0],$details,$now);
-catalogs_ok($r&&$r['catalogOnly']&&$r['price']==='17,160円'&&chii_row('dreams',$r)['jan']==='4542202670071','Dreams product identity does not merge assort box with single item');
+catalogs_ok($r&&$r['catalogOnly']&&$r['price']==='17,160円'&&chii_row('dreams',$r)['jan']===null,'Dreams keeps assortment distinct even when it advertises the single-item JAN');
+$single=$rs[0];$single['title']=str_replace(' (Assort Box)','',$single['title']);$single['url']=str_replace('assort.html','.html',$single['url']);
+$one=chii_catalog_detail('dreams',$single,str_replace([' (Assort Box)','HIP67007assort'],['','HIP67007'],$details),$now);
+catalogs_ok($one&&chii_row('dreams',$one)['jan']==='4542202670071'&&chii_row('dreams',$one)['key']!==chii_row('dreams',$r)['key'],'Dreams single keeps its verified GTIN without collapsing the assortment');
 catalogs_ok(chii_catalog_detail('dreams',$rs[0],str_replace('Dreams Inc.','Other Brand',$details),$now)===null,'Dreams rejects a generic seller without verified maker');
 catalogs_ok(!chii_extra_image('dreams','https://image1.shopserve.jp/other_shop/pic-labo/a.jpg'),'Do not accept unrelated CDN client paths');
