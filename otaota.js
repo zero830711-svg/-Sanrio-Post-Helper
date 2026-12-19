@@ -289,9 +289,9 @@
    if(!name)continue;
    for(const event of upcoming(entry,today,till)){
     const key=[event.day,event.kind,group?.id||validJan(item)||item.dailyKey||candidateUrl(item)].join('|');
-    if(!events.has(key))events.set(key,{...event,name,refs:new Map()});
+    if(!events.has(key))events.set(key,{...event,name,refs:new Map(),items:new Map()});
     const row=events.get(key);
-    row.refs.set(candidateUrl(item),item.source);
+    row.refs.set(candidateUrl(item),item.source);row.items.set(candidateUrl(item),item);
    }
   }
   const footer='\n🔖 保存して後でチェック\n🔎 公式情報はリプへ\n#ちいかわ';
@@ -306,6 +306,86 @@
   const urls=Array.from(new Map(rows.flatMap(row=>Array.from(row.refs))).keys()).slice(0,8);
   return {till,rows,body:rows.length?body+footer:'',reply:urls.length?'🔎 公式・掲載元の詳細\n'+urls.join('\n'):''};
  }
+ let weekPhotos=[],weekPhotoSignature='',weekPhotoGeneration=0;
+ function weeklyPhotoSource(item){
+  const url=candidateUrl(item);
+  if(item?.market&&marketProductUrl.test(url)){
+   const image=[item.image,...(Array.isArray(item.images)?item.images:[])].map(marketImage).find(Boolean);
+   if(image)return {key:image,type:'market',url:image,item};
+  }
+  if(item?.manufacturer&&((item.source==='バンダイ'&&/^https:\/\/(?:www\.bandai\.co\.jp\/candy\/products\/20[0-9]{2}\/[a-zA-Z0-9_-]+\.html|toy\.bandai\.co\.jp\/ja\/item\/[a-zA-Z0-9_-]+\/?)$/.test(url))||
+    (item.source==='タカラトミーアーツ'&&/^https:\/\/www\.takaratomy-arts\.co\.jp\/items\/item\.html\?n=Y[0-9]{6}$/.test(url))))return {key:url,type:'manufacturer',url,item};
+  return null;
+ }
+ function weeklyPhotoCandidates(plan){
+  const queues=plan.rows.map(row=>Array.from(row.items.values()).map(weeklyPhotoSource).filter(Boolean));
+  const picks=new Map();
+  while(picks.size<4&&queues.some(q=>q.length)){
+   for(const queue of queues){
+    const next=queue.shift();
+    if(next&&!picks.has(next.key)&&picks.size<4)picks.set(next.key,next);
+   }
+  }
+  return Array.from(picks.values());
+ }
+ function renderWeekPhotoControls(){
+  const list=$('otaWeekPhotos');list.replaceChildren();
+  const ready=weekPhotos.filter(p=>p.file),chosen=ready.filter(p=>p.selected);
+  const pending=weekPhotos.filter(p=>p.state==='idle'||p.state==='loading').length;
+  const failed=weekPhotos.filter(p=>p.state==='failed').length;
+  for(const p of ready){
+   const b=element('button','');b.type='button';b.className='ota-week-photo';
+   b.setAttribute('aria-pressed',String(p.selected));
+   b.setAttribute('aria-label',p.item.title+'の写真');
+   const img=element('img','');img.src=p.preview;img.alt='';
+   const caption=element('span',(p.item.market?marketFacts(p.item).name:p.item.title)||p.item.source);caption.className='ota-week-photo-title';
+   const label=element('small',p.selected?'写真を使用':'使わない');
+   b.append(img,caption,label);b.onclick=()=>{
+    p.selected=!p.selected;b.setAttribute('aria-pressed',String(p.selected));label.textContent=p.selected?'写真を使用':'使わない';
+    $('otaWeekShare').disabled=!!pending||!weekPhotos.some(row=>row.selected&&row.file);
+    $('otaWeekPhotoStatus').textContent=weekPhotos.filter(row=>row.selected&&row.file).length+'枚を選択中';
+   };list.append(b);
+  }
+  $('otaWeekShare').disabled=!!pending||!chosen.length;
+  $('otaWeekRetryPhotos').hidden=!failed;
+  $('otaWeekPhotoStatus').textContent=!weekPhotos.length?'このまとめに共有用の写真はありません。掲載元をご確認ください。':pending?'公式写真を準備中…':failed?'選択中 '+chosen.length+'枚 ・ '+failed+'枚を取得できませんでした。':'公式写真 '+chosen.length+'枚を選択中';
+ }
+ function setWeekPhotoPlan(plan){
+  const targets=weeklyPhotoCandidates(plan),signature=JSON.stringify(targets.map(p=>p.key));
+  if(signature!==weekPhotoSignature){
+   weekPhotoGeneration++;weekPhotoSignature=signature;
+   weekPhotos.forEach(p=>{if(p.preview)URL.revokeObjectURL(p.preview);});
+   weekPhotos=targets.map(p=>({...p,state:'idle',selected:true}));
+   renderWeekPhotoControls();
+  }
+  if($('otaWeek').open)prepareWeekPhotos();
+ }
+ function prepareWeekPhotos(retry=false){
+  const generation=weekPhotoGeneration;
+  let started=false;
+  for(const [i,p] of weekPhotos.entries()){
+   if(p.state!=='idle'&&!(retry&&p.state==='failed'))continue;
+   started=true;p.state='loading';
+   const task=p.type==='market'?marketPhoto(p.url,i):manufacturerImage(p.url,0);
+   task.then(file=>{
+    if(generation!==weekPhotoGeneration)return;
+    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+    p.file=new File([file],'chiikawa-week-'+(i+1)+'.'+ext,{type:file.type});p.preview=URL.createObjectURL(p.file);p.state='ready';
+   }).catch(()=>{if(generation===weekPhotoGeneration)p.state='failed';}).finally(()=>{if(generation===weekPhotoGeneration)renderWeekPhotoControls();});
+  }
+  if(started)renderWeekPhotoControls();
+ }
+ $('otaWeek').addEventListener('toggle',()=>{if($('otaWeek').open)prepareWeekPhotos();});
+ $('otaWeekRetryPhotos').onclick=()=>prepareWeekPhotos(true);
+ $('otaWeekShare').onclick=async()=>{
+  const text=$('otaWeekText').value.trim(),files=weekPhotos.filter(p=>p.selected&&p.file).map(p=>p.file);
+  if(!text||!files.length)return;
+  if(!navigator.share||!navigator.canShare?.({text,files})){
+   $('otaWeekCopyStatus').textContent='この端末では写真をまとめて共有できません。本文をコピーして、写真は掲載元から添付してください。';return;
+  }
+  try{await navigator.share({text,files});$('otaWeekCopyStatus').textContent='共有先で本文と写真をご確認ください。';}
+  catch(e){if(e.name!=='AbortError')$('otaWeekCopyStatus').textContent='共有できませんでした。本文をコピーして掲載元をご確認ください。';}
+ };
  function renderWeek(today){
   const plan=weeklyPlan(today),button=$('otaWeekToggle'),list=$('otaWeekLinks');
   button.textContent='これから7日のちいかわ'+(plan.rows.length?'（'+plan.rows.length+'件）':'');
@@ -313,6 +393,7 @@
   $('otaWeekStatus').textContent=help+(plan.rows.length&&dailyFailed?' 今日は前回取得分を表示中。':'');
   $('otaWeekDraft').hidden=!plan.rows.length;list.replaceChildren();
   $('otaWeekText').value=plan.body||'';$('otaWeekReply').value=plan.reply||'';
+  setWeekPhotoPlan(plan);
   for(const row of plan.rows){
    const li=element('li',displayDay(row.day)+' '+row.label+'｜'+row.name+' ');
    for(const [url,source] of row.refs){const a=element('a',source);a.href=url;a.target='_blank';a.rel='noopener noreferrer';li.append(a,' ');}
