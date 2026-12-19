@@ -39,9 +39,10 @@ function ota_market_rows(array $products,int $now):array {
   $source='ちいかわマーケット';$url='https://chiikawamarket.jp/products/'.$handle;
   $reservation=(bool)preg_match('/^【[^】]*(?:予約|受注)[^】]*】/u',$title);
   $schedule=$reservation?'予約商品（受付状況は公式ページへ）':'';
-  $prices=[];$available=false;
+  $prices=[];$available=false;$productCodes=[];
   foreach(($p['variants']??[]) as $v){
    if(($v['available']??false)===true)$available=true;
+   foreach(['barcode','sku'] as $field){$code=(string)($v[$field]??'');if(preg_match('/^(\d{13})(?:-\d+)?$/D',$code,$match))$productCodes[$match[1]]=true;}
    $price=(string)($v['price']??'');if(preg_match('/^[1-9][0-9]*(?:\.00)?$/D',$price)&&(int)$price<=10000000)$prices[(int)$price]=true;
   }
   $price=count($prices)===1?number_format(array_key_first($prices)).'円':'';
@@ -57,13 +58,13 @@ function ota_market_rows(array $products,int $now):array {
   if(isset($scores[$identity])&&$scores[$identity]>=$score)continue;
   $scores[$identity]=$score;
   $clean=preg_replace('/【[^】]*(?:順次発送|キャンペーン対象外)[^】]*】/u','',$title)??$title;
-  $rows[$identity]=['url'=>$url,'title'=>$clean,'source'=>$source,'otaTopic'=>'chiikawa','market'=>true,'manual'=>true,'date'=>$date,'schedule'=>$schedule,'price'=>$price,'image'=>$images[0]??'','images'=>$images];
+  $rows[$identity]=['url'=>$url,'title'=>$clean,'source'=>$source,'otaTopic'=>'chiikawa','market'=>true,'manual'=>true,'date'=>$date,'schedule'=>$schedule,'price'=>$price,'officialProductCode'=>count($productCodes)===1&&isset($productCodes[$identity])?$identity:'','officialTitle'=>$title,'offerAvailable'=>$available,'image'=>$images[0]??'','images'=>$images];
  }
  $out=array_values($rows);usort($out,static fn($a,$b)=>strtotime($b['date'])<=>strtotime($a['date']));
  return $out;
 }
 function ota_market_list():array {
- $cache=sys_get_temp_dir().'/ota-market-v2-'.hash('sha256',__DIR__).'.json';
+ $cache=sys_get_temp_dir().'/ota-market-v3-'.hash('sha256',__DIR__).'.json';
  if(is_file($cache)&&filemtime($cache)>time()-600){$d=json_decode((string)file_get_contents($cache),true);if(is_array($d)&&isset($d['items']))return $d;}
  try{
   $data=json_decode(news_fetch('https://chiikawamarket.jp/collections/newitems/products.json?limit=40',4000000),true);

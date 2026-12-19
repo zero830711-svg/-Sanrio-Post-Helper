@@ -5,6 +5,9 @@ on:
       - index.html
       - otaota.js
       - server/lolipop/otaota.php
+      - server/lolipop/chiikawa-collect.php
+      - scripts/chiikawa-collect.php
+      - tests/chiikawa-collect.php
       - tests/otaota.php
       - tests/otaota.spec.js
       - .github/workflows/otaota-check.yml
@@ -20,6 +23,9 @@ jobs:
         run: |
           php -l server/lolipop/otaota.php
           php tests/otaota.php
+          php -l server/lolipop/chiikawa-collect.php
+          php -l scripts/chiikawa-collect.php
+          php tests/chiikawa-collect.php
           php tests/news-parser.php
           node --check otaota.js
       - name: Probe PR TIMES candidate retrieval
@@ -31,6 +37,24 @@ jobs:
       - name: Probe sample Chiikawa manufacturer product details
         run: |
           php -r 'define("OTAOTA_TEST",true);require "server/lolipop/otaota.php";foreach(["bandai","takara"] as $source){$r=ota_manufacturer_list($source);if(!$r["items"]){echo "$source: no matching products available for live detail probe\n";continue;}$url=$r["items"][0]["url"];$x=ota_manufacturer_detail($url);if(ota_topic($x["title"])!=="chiikawa")throw new RuntimeException("Non-Chiikawa detail");echo $x["source"].": ".count($x["images"])." photos; ".count($x["paragraphs"])." facts\n";}'
+  collector-database:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: fixture-root
+          MYSQL_DATABASE: chiikawa_test
+          MYSQL_USER: chiitest
+          MYSQL_PASSWORD: fixture-only
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=15
+    steps:
+      - uses: actions/checkout@v6
+      - run: php tests/chiikawa-collect.php
+        env:
+          CHII_TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=chiikawa_test;charset=utf8mb4
   backend-check:
     runs-on: ubuntu-latest
     env:
