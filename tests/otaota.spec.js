@@ -116,3 +116,27 @@ test('rejects the former character categories and retains only Chiikawa',async({
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items,failed:[],fetchedAt:'2026-11-07T00:00:00Z'}}));
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();await expect(page.locator('#otaList .ota-row')).toHaveCount(1);await expect(page.locator('#otaList')).toContainText('ちいかわ');
 });
+
+test('all sources load on entry, distinguish failure, and preserve the official product editor',async({page})=>{
+ await page.setViewportSize({width:320,height:700});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ const url='https://chiikawamarket.jp/products/4571609413806',img='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/sample.jpg?v=123';
+ const official={url,title:'ちいかわ マスコット',source:'ちいかわマーケット',market:true,manual:true,schedule:'予約商品（受付状況は公式ページへ）',date:'2026-12-18T11:00:00+09:00',price:'3,080円',image:img};
+ const requests=new Set();
+ await page.route('**/otaota.php?**',r=>{const a=new URL(r.request().url()).searchParams.get('action');requests.add(a);if(a==='takara')return r.fulfill({status:502,json:{ok:false}});return r.fulfill({json:{ok:true,items:a==='market'?[official]:a==='list'?[{url:'https://prtimes.jp/a',title:'ちいかわ イベント',source:'PR TIMES',date:'2026-12-17'}]:[],failed:[]}})});
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('[data-ota-source=any]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#otaList .ota-row')).toHaveCount(2);
+ await expect(page.locator('#otaList .ota-row').first()).toContainText('公式掲載 12/18');
+ await expect(page.locator('#otaList .ota-thumb').first()).toHaveAttribute('src',img);
+ await expect(page.locator('#otaStatus')).toContainText('取得できなかった情報元：タカラトミーアーツ');
+ expect([...requests].sort()).toEqual(['bandai','list','market','takara']);
+ expect(await page.locator('#otaPanel').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ await page.locator('[data-ota-source=takara]').click();await expect(page.locator('#otaList')).toContainText('確認できなかった情報元');
+ await page.locator('[data-ota-source=bandai]').click();await expect(page.locator('#otaList')).toContainText('取得した情報元に候補はありません');
+ await page.locator('[data-ota-source=market]').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaSource')).toHaveAttribute('href',url);await expect(page.locator('#otaAi')).toBeDisabled();
+ await page.locator('#otaText').fill('保存テスト');await page.locator('#otaBack').click();
+ await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaText')).toHaveValue('保存テスト');
+});

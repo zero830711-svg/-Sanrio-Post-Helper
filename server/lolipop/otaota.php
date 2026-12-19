@@ -29,6 +29,43 @@ function ota_list():array {
  $result=['items'=>$verified,'failed'=>$failed,'detailFailures'=>$detailFailures,'fetchedAt'=>gmdate('c')];
  if(!$failed&&!$detailFailures){file_put_contents($cache,json_encode($result,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),LOCK_EX);@chmod($cache,0600);}return $result;
 }
+// Read only the fixed public Chiikawa Market collection. Store publication and shipping are not release dates.
+function ota_market_rows(array $products,int $now):array {
+ $rows=[];$scores=[];
+ foreach($products as $p){
+  if(!is_array($p))continue;
+  $handle=(string)($p['handle']??'');$title=trim((string)($p['title']??''));$date=(string)($p['published_at']??'');$ts=strtotime($date);
+  if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$handle)||strlen($handle)>140||!ota_topic($title)||ota_excluded($title)||ota_game_title($title)||!$ts||$ts>$now||$ts<$now-30*86400)continue;
+  $source='ちいかわマーケット';$url='https://chiikawamarket.jp/products/'.$handle;
+  $reservation=(bool)preg_match('/^【[^】]*(?:予約|受注)[^】]*】/u',$title);
+  $schedule=$reservation?'予約商品（受付状況は公式ページへ）':'';
+  $prices=[];$available=false;
+  foreach(($p['variants']??[]) as $v){
+   if(($v['available']??false)===true)$available=true;
+   $price=(string)($v['price']??'');if(preg_match('/^[1-9][0-9]*(?:\.00)?$/D',$price)&&(int)$price<=10000000)$prices[(int)$price]=true;
+  }
+  $price=count($prices)===1?number_format(array_key_first($prices)).'円':'';
+  $img=(string)($p['images'][0]['src']??'');
+  if(!preg_match('~^https://cdn\.shopify\.com/s/files/1/0626/7142/1681/(?:files|products)/[A-Za-z0-9_.%-]+\.(?:png|jpe?g|webp)(?:\?v=[0-9]+)?$~iD',$img))$img='';
+  $identity=preg_match('/^(\d{13})(?:-\d+)?$/D',$handle,$m)?$m[1]:$handle;
+  // If the same SKU has normal and reservation pages, prefer an available offer, then the regular listing.
+  $score=($available?2:0)+($reservation?0:1);
+  if(isset($scores[$identity])&&$scores[$identity]>=$score)continue;
+  $scores[$identity]=$score;
+  $clean=preg_replace('/【[^】]*(?:順次発送|キャンペーン対象外)[^】]*】/u','',$title)??$title;
+  $rows[$identity]=['url'=>$url,'title'=>$clean,'source'=>$source,'otaTopic'=>'chiikawa','market'=>true,'manual'=>true,'date'=>$date,'schedule'=>$schedule,'price'=>$price,'image'=>$img];
+ }
+ $out=array_values($rows);usort($out,static fn($a,$b)=>strtotime($b['date'])<=>strtotime($a['date']));
+ return $out;
+}
+function ota_market_list():array {
+ $cache=sys_get_temp_dir().'/ota-market-v1-'.hash('sha256',__DIR__).'.json';
+ if(is_file($cache)&&filemtime($cache)>time()-600){$d=json_decode((string)file_get_contents($cache),true);if(is_array($d)&&isset($d['items']))return $d;}
+ $data=json_decode(news_fetch('https://chiikawamarket.jp/collections/newitems/products.json?limit=40',4000000),true);
+ if(!isset($data['products'])||!is_array($data['products'])||!array_is_list($data['products']))throw new RuntimeException('Official collection is unavailable');
+ $result=['items'=>ota_market_rows($data['products'],time()),'failed'=>[],'fetchedAt'=>gmdate('c')];
+ @file_put_contents($cache,json_encode($result,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),LOCK_EX);return $result;
+}
 // Manufacturer pages are separate from Sanrio's feeds and never import article images.
 function ota_manufacturer_rows(string $html,string $source):array {
  $x=news_doc($html);$rows=[];
@@ -140,6 +177,7 @@ function ota_out(array $a,int $status=200):void{http_response_code($status);head
 $token='';if(preg_match('/^Bearer\s+(.+)$/i',$_SERVER['HTTP_AUTHORIZATION']??'',$m))$token=trim($m[1]);$key=(string)($config['sync_key']??'');if(!$key||!hash_equals($key,$token))ota_out(['ok'=>false,'error'=>'同期キーを設定してください。'],401);
 try{
  $action=$_GET['action']??'list';
+ if($action==='market'&&($_SERVER['REQUEST_METHOD']??'')==='GET')ota_out(['ok'=>true]+ota_market_list());
  if($action==='list'&&($_SERVER['REQUEST_METHOD']??'')==='GET')ota_out(['ok'=>true]+ota_list());
  if(in_array($action,['bandai','takara'],true)&&($_SERVER['REQUEST_METHOD']??'')==='GET')ota_out(['ok'=>true]+ota_manufacturer_list($action));
  if($action==='manufacturer_detail'&&($_SERVER['REQUEST_METHOD']??'')==='POST'&&in_array($origin,$config['allowed_origins']??[],true)){
