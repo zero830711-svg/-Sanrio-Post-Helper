@@ -52,9 +52,8 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 
 .ranking-card{min-height:auto}.ranking-note{margin:-2px 0 10px;color:var(--muted);font-size:11px}.rate-ranking{display:grid;gap:8px}.ranking-row{display:grid;grid-template-columns:28px 1fr auto;gap:9px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.ranking-row:first-child{border-top:0;padding-top:0}.ranking-rank{width:28px;height:28px;border-radius:9px;background:var(--pink2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#8c4964}.ranking-main{min-width:0}.ranking-main strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ranking-main span{display:block;margin-top:3px;font-size:10px;color:var(--muted)}.ranking-rate{font-size:14px;font-weight:900;color:#8c4964}.recent-used-card{padding:13px}
 
-.app-version-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.app-version-row span{font-size:10px;color:var(--muted)}.app-version-row button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;color:var(--text)}.exclude-btn{background:#fff;color:var(--muted);border-style:dashed}
+.app-version-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.app-version-row span{font-size:10px;color:var(--muted)}.exclude-btn{background:#fff;color:var(--muted);border-style:dashed}
 
-.app-version-row button.update-available{background:#2d2530;color:#fff;border-color:#2d2530}
 
 .health-card{display:grid;gap:10px}.health-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.health-item{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 6px;text-align:center;color:var(--text)}.health-item span{display:block;font-size:10px;color:var(--muted)}.health-item strong{display:block;margin-top:3px;font-size:15px}.backup-status{margin:8px 0 0;font-size:12px;color:var(--muted)}.backup-status strong{color:#8a641e}.ranking-actions{display:flex;gap:6px;margin-top:6px}.ranking-actions a,.ranking-actions button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 7px;font-size:10px;font-weight:800;color:var(--text);text-decoration:none}.ranking-row{align-items:start}@media(max-width:460px){.health-grid{grid-template-columns:repeat(3,1fr)}}
 
@@ -658,8 +657,12 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 @media(max-width:360px){.post-queue-schedule-actions{max-width:76px}}
 
 /* Keep the account switch and all seven destinations within the phone width. */
-#accountApp .account-switch{margin-bottom:3px;gap:4px}
+#accountApp .account-switch{margin-bottom:3px;gap:4px;align-items:center}
 #accountApp .account-switch button{min-height:32px;padding:3px 10px;font-size:12px}
+#accountApp .account-switch #forceLatest{margin-inline-start:auto;min-height:44px;flex:none;border:0;padding:0;background:transparent;color:var(--text);font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+#forceLatest span{display:inline-block;padding:6px 8px;border:1px solid #e3cbd7;border-radius:999px;background:#fff}
+#forceLatest.update-available span{background:#2d2530;color:#fff;border-color:#2d2530}
+@media(max-width:360px){#accountApp .account-switch button[aria-pressed]{padding-inline:6px;font-size:11px}#forceLatest span{padding-inline:6px}}
 #accountApp>.home-header:not(#otaHeader) .home-heading{display:none}
 #accountApp>.home-header .home-info{margin:0}
 #accountApp .candidate-tabs{position:sticky;top:0;z-index:10;margin:0 0 5px;background:#fff7fa;padding:3px 0;grid-template-columns:repeat(7,minmax(0,1fr))}
