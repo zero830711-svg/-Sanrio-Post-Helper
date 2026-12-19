@@ -6,6 +6,8 @@ on:
       - otaota.js
       - server/lolipop/otaota.php
       - server/lolipop/chiikawa-collect.php
+      - server/lolipop/chiikawa-source-*.php
+      - tests/chiikawa-source-*.php
       - scripts/chiikawa-collect.php
       - tests/chiikawa-collect.php
       - tests/otaota.php
@@ -26,6 +28,8 @@ jobs:
           php -l server/lolipop/chiikawa-collect.php
           php -l scripts/chiikawa-collect.php
           php tests/chiikawa-collect.php
+          for f in server/lolipop/chiikawa-source-*.php; do php -l "$f"; done
+          for f in tests/chiikawa-source-*.php; do php "$f"; done
           php tests/news-parser.php
           node --check otaota.js
       - name: Probe PR TIMES candidate retrieval

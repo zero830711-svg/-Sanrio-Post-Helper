@@ -53,3 +53,30 @@ if(isset($db)){
  $pick=array_values(array_filter($deck['candidates'],static fn($r)=>str_ends_with($r['item']['url'],'/shortlist-fixture')))[0]??[];
  expect_chii($deck['asOf']==='2026-12-19'&&($pick['reason']??'')==='release_soon'&&!isset($pick['sort']));
 }
+
+$shop=['source'=>'あみあみ','otaTopic'=>'chiikawa','title'=>'ちいかわ 自転車グッズ','url'=>'https://www.amiami.jp/top/detail/detail?gcode=FIGURE-123456','verifiedJan'=>'4571609412267','schedule'=>'予約掲載 ・ 販売元の発売表記：2027年4月（日付未定）','dateFacts'=>['reservation'=>'2026-12-19','release'=>'2027-04-01']];
+$mfg=['source'=>'エンスカイ','otaTopic'=>'chiikawa','title'=>'ちいかわ 自転車グッズ','url'=>'https://www.ensky.co.jp/item/1234.html','verifiedJan'=>'4571609412267','schedule'=>'発売日：2026年12月19日','dateFacts'=>['release'=>'2026-12-19']];
+$event=['source'=>'ちいかわインフォ','otaTopic'=>'chiikawa','title'=>'ちいかわ イベント','url'=>'https://chiikawa-info.jp/p26/event/index.html','dateFacts'=>['event_start'=>'2026-12-19','event_end'=>'2026-12-23','reservation'=>'2026-12-00']];
+$shopRow=chii_row('amiami',$shop);$mfgRow=chii_row('ensky',$mfg);$eventRow=chii_row('info',$event);
+expect_chii($shopRow&&$mfgRow&&$eventRow&&$shopRow['key']===$mfgRow['key']&&$mfgRow['key']===$v['key']);
+expect_chii($shopRow['facts']['reservation']===null&&$shopRow['facts']['release']===null&&$eventRow['facts']['reservation']===null);
+expect_chii(chii_today_rank($eventRow['facts'],$today)['kind']==='event_start_today');
+expect_chii(chii_today_rank(array_replace($eventRow['facts'],['event_end'=>'2026-12-18']),$today)===null);
+expect_chii(chii_row('amiami',array_replace($shop,['url'=>'https://www.amiami.jp.evil.example/top/detail/detail?gcode=FIGURE-123456']))===null);
+expect_chii(chii_extra_image('seven','https://www.sej.co.jp/cmp/example.jpg')&&!chii_extra_image('seven','https://www.sej.co.jp.evil.example/x.jpg'));
+if(isset($db)){
+ $checkTime=$today->modify('+10 hours')->getTimestamp();
+ $run=static fn($items)=>['items'=>$items,'failed'=>[],'fetchedAt'=>gmdate('c',$checkTime)];
+ chii_store($db,'amiami',$run([$shop]),$checkTime);
+ chii_store($db,'ensky',$run([$mfg]),$checkTime);
+ chii_store($db,'info',$run([$event]),$checkTime);
+ $views=chii_extra_views($db,$checkTime);
+ expect_chii(count($views)===5&&$views['amiami']['items'][0]['verifiedJan']==='4571609412267'&&!$views['amiami']['failed']);
+ chii_run_record($db,'info','failed',null,0,0,0);
+ expect_chii(chii_extra_views($db,$checkTime)['info']['snapshot']);
+ $deck=chii_today($db,$checkTime);
+ $pick=array_values(array_filter($deck['candidates'],static fn($r)=>$r['item']['url']===$mfg['url']))[0]??[];
+ expect_chii(in_array($shop['url'],array_column($pick['item']['relatedSources']??[],'url'),true)&&($pick['reason']??'')==='release_today');
+ expect_chii(!chii_extra_views($db,$checkTime+37*3600)['info']['items']);
+}
+echo "Five-source endpoint fixtures: verified JAN, exact event dates, and retailer date separation passed\n";

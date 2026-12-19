@@ -3,8 +3,13 @@ declare(strict_types=1);
 define('OTAOTA_TEST',true);
 require_once __DIR__.'/otaota.php';
 
-const CHII_FEEDS=['market'=>'ちいかわマーケット','list'=>'PR TIMES','bandai'=>'バンダイ','takara'=>'タカラトミーアーツ'];
-const CHII_DATE_FIELDS=['announced','listed','reservation','release','shipping'];
+require_once __DIR__.'/chiikawa-source-events.php';
+require_once __DIR__.'/chiikawa-source-makers.php';
+require_once __DIR__.'/chiikawa-source-amiami.php';
+
+const CHII_EXTRA_FEEDS=['info'=>'ちいかわインフォ','kitan'=>'キタンクラブ','amiami'=>'あみあみ','ensky'=>'エンスカイ','seven'=>'セブン‐イレブン'];
+const CHII_FEEDS=['market'=>'ちいかわマーケット','list'=>'PR TIMES','bandai'=>'バンダイ','takara'=>'タカラトミーアーツ']+CHII_EXTRA_FEEDS;
+const CHII_DATE_FIELDS=['announced','listed','reservation','release','shipping','event_start','event_end'];
 function chii_json(array $x): string {
  return json_encode($x,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
 }
@@ -20,6 +25,11 @@ function chii_url(string $source,string $url): string {
   'list'=>'~^https://prtimes\.jp/main/html/rd/p/\d{9}\.\d{9}\.html$~D',
   'bandai'=>'~^https://(?:www\.bandai\.co\.jp/candy/products/20\d\d/[a-zA-Z0-9_-]+\.html|toy\.bandai\.co\.jp/ja/item/[a-zA-Z0-9_-]+/?)$~D',
   'takara'=>'~^https://www\.takaratomy-arts\.co\.jp/items/item\.html\?n=Y\d{6}$~D',
+  'info'=>'~^https://chiikawa-info\.jp/(?:p[0-9]{2}/[A-Za-z0-9_-]+/index\.html|pus/[A-Za-z0-9_-]+(?:/index)?\.html)$~D',
+  'kitan'=>'~^https://kitan\.jp/(?:products|oem)/[A-Za-z0-9_-]+/$~D',
+  'ensky'=>'~^https://(?:www\.enskyshop\.com/products/detail/[0-9]+|www\.ensky\.co\.jp/(?:item|products)/[A-Za-z0-9_/-]+(?:\.html)?)/?$~D',
+  'amiami'=>'~^https://www\.amiami\.jp/top/detail/detail\?gcode=(?:GOODS-\d{8}|FIGURE-\d{6})(?:-S\d{3})?$~D',
+  'seven'=>'~^https://www\.sej\.co\.jp/(?:cmp/[a-z0-9][a-z0-9_-]{1,48}\.html|company/news_release/news/20\d{2}/20\d{6}\.html)$~D',
  ];
  return isset($patterns[$source])&&preg_match($patterns[$source],$url)?$url:'';
 }
@@ -28,6 +38,16 @@ function chii_dates(array $row,string $source): array {
  $when=strtotime((string)($row['date']??''));
  if($when&&in_array($source,['market','list'],true)){
   $out[$source==='market'?'listed':'announced']=(new DateTimeImmutable('@'.$when))->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d');
+ }
+ if(isset(CHII_EXTRA_FEEDS[$source])){
+  foreach(CHII_DATE_FIELDS as $kind){
+   $value=$row['dateFacts'][$kind]??'';
+   if($source==='amiami'&&in_array($kind,['release','reservation','event_start','event_end'],true))continue;
+   if(!is_string($value)||!preg_match('~^(20[0-9]{2})-([0-9]{2})(?:-([0-9]{2})|/(上旬|中旬|下旬))?$~uD',$value,$m))continue;
+   if(isset($m[3])&&$m[3]==='00')continue;
+   $out[$kind]=chii_iso_date((int)$m[1],(int)$m[2],(int)($m[3]??0),$m[4]??'');
+  }
+  return $out;
  }
  // Only explicit labelled dates. A store posting date is not a launch date.
  $title=(string)($row['officialTitle']??$row['title']??'');
@@ -51,12 +71,25 @@ function chii_iso_date(int $y,int $m,int $d,string $part=''): ?string {
 function chii_row(string $source,array $row): ?array {
  $url=chii_url($source,(string)($row['url']??''));$title=trim((string)($row['title']??''));
  if(!$url||!$title||($row['source']??'')!==(CHII_FEEDS[$source]??'')||($row['otaTopic']??'')!=='chiikawa'||ota_excluded($title)||ota_game_title($title))return null;
- // An explicitly matching Shopify SKU + product handle is required before trusting a shop JAN.
- $productCode=$source==='market'?chii_jan((string)($row['officialProductCode']??'')):'';
+ // Exact product-level codes only: no title similarity or variant inference.
+ $productCode=$source==='market'?chii_jan((string)($row['officialProductCode']??'')):(in_array($source,['kitan','ensky','amiami'],true)?chii_jan((string)($row['verifiedJan']??'')):'');
  $key=hash('sha256',$productCode?'jan:'.$productCode:'url:'.$url);
- $price=(string)($row['price']??'');
- $facts=['title'=>mb_substr($title,0,500),'price'=>preg_match('/^[\d,]{1,15}円$/uD',$price)?$price:null,'offerAvailable'=>is_bool($row['offerAvailable']??null)?$row['offerAvailable']:null,'resaleMention'=>(bool)preg_match('/再販|再販売|再発売|再入荷/u',$title)]+chii_dates($row,$source);
- return ['key'=>$key,'url'=>$url,'jan'=>$productCode?:null,'facts'=>$facts,'item'=>array_intersect_key($row,array_flip(['url','title','date','source','schedule','price','image','thumbnail','images','otaTopic','market','manufacturer','manual']))];
+ $price=(string)($row['price']??'');$dates=chii_dates($row,$source);
+ $facts=['title'=>mb_substr($title,0,500),'price'=>preg_match('/^[\d,]{1,15}円$/uD',$price)?$price:null,'offerAvailable'=>is_bool($row['offerAvailable']??null)?$row['offerAvailable']:null,'resaleMention'=>(bool)preg_match('/再販|再販売|再発売|再入荷/u',$title)]+$dates;
+ $item=array_intersect_key($row,array_flip(['url','title','date','source','schedule','price','image','thumbnail','images','otaTopic','market','manufacturer','manual']));
+ if($productCode)$item['verifiedJan']=$productCode;
+ if(isset(CHII_EXTRA_FEEDS[$source])){
+  $item['extraSource']=$source;$item['dateFacts']=array_filter($dates);
+  $item['manual']=true;unset($item['manufacturer'],$item['market'],$item['images']);
+  foreach(['image','thumbnail'] as $field)if(!chii_extra_image($source,(string)($item[$field]??'')))unset($item[$field]);
+ }
+ return ['key'=>$key,'url'=>$url,'jan'=>$productCode?:null,'facts'=>$facts,'item'=>$item];
+}
+function chii_extra_image(string $source,string $url):bool {
+ if(strlen($url)>500||preg_match('/[\s<>"]/u',$url)||str_contains($url,chr(92)))return false;
+ $parts=parse_url($url);if(!$parts||($parts['scheme']??'')!=='https'||isset($parts['user'])||isset($parts['pass'])||isset($parts['port'])||empty($parts['path']))return false;
+ $hosts=['info'=>['chiikawa-info.jp'],'kitan'=>['kitan.jp'],'amiami'=>['img.amiami.jp','www.amiami.jp','img.amiami.com'],'ensky'=>['www.enskyshop.com','www.ensky.co.jp'],'seven'=>['www.sej.co.jp']];
+ return in_array($parts['host']??'',$hosts[$source]??[],true);
 }
 function chii_event_plan(?array $before,array $after):array {
  if($before===null)return ['new'=>true,'changes'=>[],'dates'=>array_filter(array_intersect_key($after,array_flip(CHII_DATE_FIELDS)),static fn($v)=>$v!==null)];
@@ -121,7 +154,10 @@ function chii_collect(PDO $db,string $source):array {
  $lock->closeCursor();
  try{
   chii_init($db);
-  try{$result=match($source){'market'=>ota_market_list(),'list'=>ota_list(),default=>ota_manufacturer_list($source)};}
+  try{$result=match($source){
+   'market'=>ota_market_list(),'list'=>ota_list(),'bandai','takara'=>ota_manufacturer_list($source),
+   'info'=>chii_extra_info_list(),'kitan'=>chii_extra_kitan_list(),'amiami'=>chii_extra_amiami_list(),'ensky'=>chii_extra_ensky_list(),'seven'=>chii_extra_seven_list()
+  };}
   catch(Throwable $e){chii_run_record($db,$source,'failed',null,0,0,0);return ['source'=>$source,'quality'=>'failed','items'=>0,'new'=>0,'changed'=>0];}
   return chii_store($db,$source,$result,time());
  }finally{$release=$db->prepare('SELECT RELEASE_LOCK(?)');$release->execute(['sph_chii_'.$source]);$release->closeCursor();}
@@ -133,6 +169,34 @@ function chii_report(PDO $db):array {
  return ['counts'=>$counts,'sources'=>$sources];
 }
 
+// Read the last eligible collection only; an item disappearing from a live feed is not a cancellation.
+function chii_latest_feed_runs(PDO $db,string $source,int $now):array {
+ $q=$db->prepare('SELECT result,fetched_at,items FROM sph_chii_runs WHERE source=? ORDER BY id DESC LIMIT 1');
+ $q->execute([$source]);$latest=$q->fetch(PDO::FETCH_ASSOC)?:[];$q->closeCursor();
+ if(($latest['result']??'')==='live'&&(int)($latest['fetched_at']??0)>=$now-36*3600)return [$latest,$latest];
+ $q=$db->prepare("SELECT result,fetched_at,items FROM sph_chii_runs WHERE source=? AND fetched_at BETWEEN ? AND ? AND (result='live' OR items>0) ORDER BY fetched_at DESC,id DESC LIMIT 1");
+ $q->execute([$source,$now-36*3600,$now]);$cached=$q->fetch(PDO::FETCH_ASSOC)?:[];$q->closeCursor();
+ return [$latest,$cached];
+}
+function chii_extra_views(PDO $db,int $now):array {
+ $feeds=[];
+ $q=$db->prepare('SELECT item_key,item_json FROM sph_chii_listings WHERE source=? AND last_seen=? ORDER BY first_seen DESC,item_key ASC LIMIT 40');
+ foreach(CHII_EXTRA_FEEDS as $source=>$label){
+  [$latest,$usable]=chii_latest_feed_runs($db,$source,$now);
+  $fetched=(int)($usable['fetched_at']??0);$items=[];
+  if($fetched){
+   $q->execute([$source,$fetched]);while($r=$q->fetch(PDO::FETCH_ASSOC)){
+    $item=json_decode($r['item_json'],true,32,JSON_THROW_ON_ERROR);
+    if(!chii_url($source,(string)($item['url']??'')))continue;
+    $item['dailyKey']=$r['item_key'];$items[]=$item;
+   }$q->closeCursor();
+  }
+  $live=($latest['result']??'')==='live'&&$fetched===(int)($latest['fetched_at']??0)&&$fetched>0;
+  $partial=($latest['result']??'')==='partial'&&$fetched===(int)($latest['fetched_at']??0)&&!!$items;
+  $feeds[$source]=['items'=>$items,'failed'=>$live?[]:[$source],'partial'=>$partial,'snapshot'=>!$live&&!$partial&&!!$items,'fetchedAt'=>$fetched?gmdate('c',$fetched):null];
+ }
+ return $feeds;
+}
 function chii_exact(string $value,DateTimeZone $zone):?DateTimeImmutable {
  if(!preg_match('/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/D',$value))return null;
  $dt=DateTimeImmutable::createFromFormat('!Y-m-d',$value,$zone);
@@ -140,12 +204,15 @@ function chii_exact(string $value,DateTimeZone $zone):?DateTimeImmutable {
 }
 function chii_today_rank(array $f,DateTimeImmutable $today):?array {
  $zone=$today->getTimezone();$choices=[];
- if(preg_match('/(?:発売|販売|予約)(?:日|開始|受付)?(?:の|を)?(?:延期|中止|停止|見合わせ)/u',(string)($f['title']??'')))return null;
- foreach(['release','reservation'] as $kind){
+ if(preg_match('/(?:発売|販売|予約|開催)(?:日|開始|受付)?(?:の|を)?(?:延期|中止|停止|見合わせ)/u',(string)($f['title']??'')))return null;
+ $end=chii_exact((string)($f['event_end']??''),$zone);
+ if($end&&$end<$today)return null;
+ $labels=['release'=>'release','reservation'=>'reservation','event_start'=>'event_start','event_end'=>'event_end'];
+ foreach($labels as $kind=>$label){
   $dt=chii_exact((string)($f[$kind]??''),$zone);if(!$dt)continue;
   $gap=(int)$today->diff($dt)->format('%r%a');$date=$dt->format('Y-m-d');
-  if($gap===0)$choices[]=['rank'=>0,'gap'=>0,'kind'=>$kind==='release'?'release_today':'reservation_today','date'=>$date];
-  elseif($gap>0&&$gap<=7)$choices[]=['rank'=>2,'gap'=>$gap,'kind'=>$kind==='release'?'release_soon':'reservation_soon','date'=>$date];
+  if($gap===0)$choices[]=['rank'=>0,'gap'=>0,'kind'=>$label.'_today','date'=>$date];
+  elseif($gap>0&&$gap<=7&&($kind!=='event_end'||$gap<=2))$choices[]=['rank'=>2,'gap'=>$gap,'kind'=>$label.'_soon','date'=>$date];
  }
  $field=isset($f['announced'])?'announced':'listed';$recent=chii_exact((string)($f[$field]??''),$zone);
  if($recent&&($f['offerAvailable']??null)!==false){
@@ -158,20 +225,34 @@ function chii_today_rank(array $f,DateTimeImmutable $today):?array {
 }
 function chii_today(PDO $db,int $now):array {
  $zone=new DateTimeZone('Asia/Tokyo');$today=(new DateTimeImmutable('@'.$now))->setTimezone($zone)->setTime(0,0);
- $q=$db->prepare('SELECT item_key,source,item_json,facts_json,last_seen FROM sph_chii_listings WHERE last_seen>=? ORDER BY last_seen DESC,item_key ASC,source ASC LIMIT 400');
- $q->execute([$now-36*3600]);$items=[];
+ $amiBaseline=(int)$db->query("SELECT MIN(finished_at) FROM sph_chii_runs WHERE source='amiami' AND result IN ('live','partial')")->fetchColumn();
+ $q=$db->prepare('SELECT item_key,source,item_json,facts_json,last_seen,first_seen FROM sph_chii_listings WHERE last_seen BETWEEN ? AND ? ORDER BY last_seen DESC,item_key ASC,source ASC LIMIT 1000');
+ $q->execute([$now-36*3600,$now]);$items=[];$links=[];$extraTimes=[];
+ foreach(CHII_EXTRA_FEEDS as $source=>$label){[, $usable]=chii_latest_feed_runs($db,$source,$now);$extraTimes[$source]=(int)($usable['fetched_at']??0);}
  foreach($q as $row){
   $f=json_decode($row['facts_json'],true,16,JSON_THROW_ON_ERROR);$item=json_decode($row['item_json'],true,32,JSON_THROW_ON_ERROR);
   if(!is_array($item)||!is_array($f)||!chii_url($row['source'],(string)($item['url']??'')))continue;
+  if(isset($extraTimes[$row['source']])&&(int)$row['last_seen']!==$extraTimes[$row['source']])continue;
+  $key=$row['item_key'];
+  $links[$key][$item['url']]=['source'=>$item['source'],'url'=>$item['url']];
   $rank=chii_today_rank($f,$today);
+  if(!$rank&&$row['source']==='amiami'&&$amiBaseline&&(int)$row['first_seen']>$amiBaseline){
+   // Observation in our collector, never a claimed reservation opening or launch date.
+   $seen=(new DateTimeImmutable('@'.$row['first_seen']))->setTimezone($zone)->setTime(0,0);
+   $gap=(int)$seen->diff($today)->format('%r%a');
+   if($gap===0||$gap===1)$rank=['rank'=>3,'gap'=>$gap,'kind'=>'listing_found','date'=>$seen->format('Y-m-d')];
+  }
   if(!$rank)continue;
-  $key=$row['item_key'];$priority=[$rank['rank'],$rank['gap'],(int)($row['source']!=='market'),-(int)$row['last_seen'],$key];
+  $priority=[$rank['rank'],$rank['gap'],(int)($row['source']!=='market'),-(int)$row['last_seen'],$key];
   if(isset($items[$key])&&$items[$key]['sort']<=$priority)continue;
   $item['dailyKey']=$key;
-  $items[$key]=['sort'=>$priority,'item'=>$item,'reason'=>$rank['kind'],'date'=>$rank['date'],'facts'=>array_intersect_key($f,array_flip(['title','reservation','release','price']))];
+  $items[$key]=['sort'=>$priority,'item'=>$item,'reason'=>$rank['kind'],'date'=>$rank['date'],'facts'=>array_intersect_key($f,array_flip(['title','reservation','release','event_start','event_end','price']))];
  }
  $items=array_values($items);usort($items,static fn($a,$b)=>$a['sort']<=>$b['sort']);
- foreach($items as &$v)unset($v['sort']);unset($v);
+ foreach($items as &$v){
+  unset($v['sort']);$related=$links[$v['item']['dailyKey']]??[];unset($related[$v['item']['url']]);
+  if($related)$v['item']['relatedSources']=array_slice(array_values($related),0,5);
+ }unset($v);
  // The client hides posted and skipped drafts held on the device before showing the first three.
  return ['asOf'=>$today->format('Y-m-d'),'candidates'=>array_slice($items,0,32)];
 }
@@ -181,7 +262,7 @@ header('Content-Type: application/json; charset=utf-8');header('Cache-Control: n
 function chii_out(array $a,int $status=200):void {http_response_code($status);echo chii_json($a);exit;}
 $config=require __DIR__.'/config.php';
 $source=(string)($_GET['source']??'');$method=$_SERVER['REQUEST_METHOD']??'';$origin=(string)($_SERVER['HTTP_ORIGIN']??'');
-if($source==='today'&&$origin!==''){
+if(in_array($source,['today','feeds'],true)&&$origin!==''){
  if(!in_array($origin,$config['allowed_origins']??[],true))chii_out(['ok'=>false],403);
  header('Access-Control-Allow-Origin: '.$origin);header('Vary: Origin');
  header('Access-Control-Allow-Headers: Authorization');header('Access-Control-Allow-Methods: GET, OPTIONS');
@@ -190,9 +271,10 @@ if($source==='today'&&$origin!==''){
 $token='';if(preg_match('/^Bearer\s+(.+)$/i',$_SERVER['HTTP_AUTHORIZATION']??'',$m))$token=trim($m[1]);
 $key=(string)($config['sync_key']??'');if(!$key||!hash_equals($key,$token))chii_out(['ok'=>false],401);
 // Only the read-only shortlist is available to the browser; collection and counters stay server-only.
-if($origin!==''&&($source!=='today'||$method!=='GET'))chii_out(['ok'=>false],403);
+if($origin!==''&&(!in_array($source,['today','feeds'],true)||$method!=='GET'))chii_out(['ok'=>false],403);
 try{
  if($method==='GET'&&$source==='today')chii_out(['ok'=>true]+chii_today(chii_db($config),time()));
+ if($method==='GET'&&$source==='feeds')chii_out(['ok'=>true,'feeds'=>chii_extra_views(chii_db($config),time())]);
  if($method==='POST'&&isset(CHII_FEEDS[$source]))chii_out(['ok'=>true]+chii_collect(chii_db($config),$source));
  if($method==='GET'&&$source==='report')chii_out(['ok'=>true]+chii_report(chii_db($config)));
  chii_out(['ok'=>false],400);
