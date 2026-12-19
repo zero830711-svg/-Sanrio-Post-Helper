@@ -753,3 +753,25 @@ test('Kamakura poster is visible, official file fallback works, saved text stays
  await expect.poll(()=>page.evaluate(()=>window.photoShares)).toEqual([{text:'編集済みの本文',count:1}]);
  expect(requests).toBeGreaterThan(0);
 });
+
+test('compact manufacturer filters surface a complete candidate in the first phone screen',async({page})=>{
+ const item={url:'https://heart-ltd.jp/product/112100/',title:'ちいかわチョコラッピング缶',source:'ハート',extraSource:'heart',otaTopic:'chiikawa',catalogOnly:true,manual:true};
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','fixture'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{heart:{items:[item],failed:[]}}}}));
+ for(const [width,height] of [[320,650],[390,750]]){
+  await page.setViewportSize({width,height});
+  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
+  const makers=page.locator('#otaMakerView [data-ota-maker]');
+  await expect(makers).toHaveCount(16);
+  const row=page.locator('#otaMakerList article').first();await expect(row).toContainText(item.title);
+  const box=await row.boundingBox();expect(box.y+box.height).toBeLessThan(height);
+  const sizes=await makers.evaluateAll(buttons=>buttons.map(b=>[b.offsetWidth,b.offsetHeight,b.offsetTop]));
+  expect(sizes.every(([w,h])=>w>=34&&h>=34&&h<=38)).toBe(true);
+  expect(new Set(sizes.map(v=>v[2])).size).toBeLessThanOrEqual(width===320?5:4);
+  expect(await page.locator('#otaMakerView').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+  await page.getByRole('button',{name:'ハート',exact:true}).click();await expect(row).toContainText(item.title);
+  await page.locator('[data-ota-maker="all"]').click();
+ }
+});
