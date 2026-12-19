@@ -528,7 +528,7 @@ test('adds accessible source groups and retains retailer timing without repostin
  await page.locator('#otaBack').click();
  await page.locator('#otaMoreSources summary').click();
  const buttons=page.locator('#otaMoreSources [data-ota-source]');
- await expect(buttons).toHaveCount(23);
+ await expect(buttons).toHaveCount(26);
  await page.locator('[data-ota-source="family"]').click();
  await expect(list).toContainText('午後から順次発売');
  await expect(page.locator('#otaStatus a')).toHaveText('掲載元を開く');
