@@ -39,3 +39,6 @@ ota_check(count($out)===1&&$out[0]['url']==='https://chiikawamarket.jp/products/
 $out=ota_market_rows([array_replace($fixture,['images'=>[['src'=>'https://example.org/file.jpg']]])],$now);
 ota_check($out[0]['image']===''&&$out[0]['schedule']==='');
 echo "Official market freshness, safe links and duplicate listing checks passed\n";
+$fixture['images']=[['src'=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/first.jpg?v=123'],['src'=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/second.webp?v=123'],['src'=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/second.webp?v=123'],['src'=>'https://other.example/s/files/1/0626/7142/1681/files/bad.jpg']];
+$out=ota_market_rows([$fixture],$now);
+ota_check(count($out[0]['images'])===2&&$out[0]['image']===$out[0]['images'][0]);
