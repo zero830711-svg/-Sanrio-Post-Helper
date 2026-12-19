@@ -78,7 +78,8 @@ test('ホーム見出しを1行にまとめ、候補を上からすぐ確認で�
   await expect(header.locator('.badge')).toBeHidden();
   await expect(page.locator('#todayModes')).toBeInViewport();
   await expect(page.locator('.today-news-row').nth(1).getByRole('button',{name:'投稿準備'})).toBeInViewport();
-  await header.locator('.home-info>summary').click();await expect(page.locator('#forceLatest')).toBeVisible();
+  await expect(page.locator('#forceLatest')).toBeVisible();
+  await header.locator('.home-info>summary').click();await expect(header.locator('#appVersionStatus')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  }
 });
@@ -266,4 +267,31 @@ test('本日の切替と下書きの見送り・復元',async({page})=>{
  await page.locator('#queueFilters').getByText(/^すべて/).click();
  await expect(page.locator('#postQueueDraftList article')).toHaveCount(1);
  expect(errors).toEqual([]);
+});
+
+test('最新版に更新 is at the top right in both accounts and reloads without losing the selected account',async({page})=>{
+  await page.route('**/version.json?**',route=>route.fulfill({json:{version:'2099.01.01-1'}}));
+  await page.goto('/?fixture=keep',{waitUntil:'domcontentloaded'});
+  const update=page.getByRole('button',{name:'最新版に更新',exact:true});
+  await expect(page.locator('details.home-info')).not.toHaveAttribute('open','');
+  await expect(update).toHaveClass(/update-available/);
+  for(const width of [320,375,390]){
+    await page.setViewportSize({width,height:844});
+    for(const id of ['accountSanrio','accountOta']){
+      await page.locator('#'+id).click();
+      await expect(update).toBeInViewport();
+      const box=await update.boundingBox();
+      const tabs=await page.locator('.account-switch').boundingBox();
+      const chiikawa=await page.locator('#accountOta').boundingBox();
+      expect(Math.abs(box.x+box.width-tabs.x-tabs.width)).toBeLessThan(1);
+      expect(box.x).toBeGreaterThanOrEqual(chiikawa.x+chiikawa.width);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+  }
+  await page.evaluate(()=>localStorage.setItem('otaotaNewsV1','{"fixture":{"text":"保存済みの下書き"}}'));
+  await Promise.all([page.waitForURL(u=>u.searchParams.has('refresh')),update.click()]);
+  expect(new URL(page.url()).searchParams.get('fixture')).toBe('keep');
+  await expect(page.locator('#accountOta')).toHaveAttribute('aria-pressed','true');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('otaotaNewsV1')).fixture.text)).toBe('保存済みの下書き');
+  await expect(update).toBeVisible();
 });
