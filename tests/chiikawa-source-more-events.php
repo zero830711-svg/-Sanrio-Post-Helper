@@ -25,3 +25,13 @@ more_check(count($m)===1&&$m[0]['dateFacts']===['announced'=>'2026-12-04','event
 more_check(str_starts_with($m[0]['schedule'],'入店予約対象日'),'admission dates are not booking-open dates');
 more_check(chii_more_event_iso('2026.02.31')==='','calendar validation');
 echo "more official event fixtures passed\n";
+$notice=['title'=>'鎌倉店 事前入店予約のスケジュールについて','url'=>'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/','dateFacts'=>['announced'=>'2026-12-10']];
+$periods='○2026年12月28日（月）～2027年1月3日（日）のご入店 抽選申込み受付期間：12月14日（月）18：00～12月17日（木）18：00
+○2027年1月4日（月）～1月11日（月）のご入店 抽選申込み受付期間：12月21日（月）18：00～12月24日（木）18：00';
+$booking=chii_mogu_booking_context($notice,$periods,$now);
+more_check($booking['dateFacts']===['announced'=>'2026-12-10','admission'=>'2026-12-21','booking_deadline'=>'2026-12-24'],'active or next window, with admission dates separate');
+more_check($booking['bookingDeadlineAt']==='2026-12-24T18:00:00+09:00'&&str_contains($booking['schedule'],'入店対象：2027/1/4〜2027/1/11'),'includes the official time and target dates');
+more_check(chii_mogu_booking_context($notice,$periods,new DateTimeImmutable('2026-12-24 18:00:00',$now->getTimezone()))['offerAvailable']===false,'closed at official cutoff');
+more_check(chii_mogu_booking_context($notice,'12月24日 18:00頃に抽選の結果を発表',$now)===$notice,'no unlabelled booking deadlines');
+more_check(chii_mogu_booking_context($notice,$periods.' 入店予約を中止',$now)===$notice,'no actionable windows after a cancellation notice');
+echo "Timed reservation window fixtures passed\n";

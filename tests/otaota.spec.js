@@ -4,7 +4,7 @@ test.beforeEach(async({page})=>{
  await page.route('**/*',r=>r.request().resourceType()==='image'&&/^https:\/\//.test(r.request().url())?r.fulfill({contentType:'image/png',body:otaFixturePng}):r.fallback());
 });
 test.beforeEach(async({page})=>{
- await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','chiikawaland','marui_events','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','chiikawaland','marui_events','tokyo_bangai','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
 });
 
 test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
@@ -638,7 +638,8 @@ test('adds accessible source groups and retains retailer timing without repostin
  await page.locator('#otaBack').click();
  await page.locator('#otaMoreSources summary').click();
  const buttons=page.locator('#otaMoreSources [data-ota-source]');
- await expect(buttons).toHaveCount(29);
+ await expect(buttons).toHaveCount(30);
+ await expect(buttons.filter({hasText:'東京駅一番街'})).toHaveCount(1);
  await page.locator('[data-ota-source="family"]').click();
  await expect(list).toContainText('午後から順次発売');
  await expect(page.locator('#otaStatus a')).toHaveText('掲載元を開く');
@@ -1093,4 +1094,45 @@ test('verified same prize occupies one slot, keeps store dates and links, and pr
  await expect(news).toHaveCount(0);
  await page.locator('[data-ota-filter="done"]').click();
  await expect(news).toHaveCount(1);
+});
+
+test('an official lottery deadline outranks a release and disappears at the confirmed time',async({page})=>{
+ const date='2026-12-24',facts={admission:'2026-12-21',booking_deadline:date,bookingDeadlineAt:date+'T18:00:00+09:00'};
+ const fixture={item:{url:'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/',title:'鎌倉店 事前入店予約のスケジュールについて',source:'ちいかわもぐもぐ本舗',extraSource:'mogumogu',manual:true,otaTopic:'chiikawa',schedule:'入店抽選：2026/12/21 18:00〜2026/12/24 18:00 ／ 入店対象：2027/1/4〜2027/1/11'},reason:'booking_deadline_today',date,facts};
+ const other={item:{url:'https://chiikawamarket.jp/products/release',title:'ちいかわ 今日発売テスト',source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa'},reason:'release_today',date,facts:{release:date}};
+ await page.clock.setFixedTime(new Date(date+'T17:59:00+09:00'));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[other,fixture],weekly:[other,fixture]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const picks=page.locator('#otaTodayList article');await expect(picks.first()).toContainText('今日18:00 抽選締切');
+ await page.locator('#otaWeekToggle').click();
+ await expect(page.locator('#otaWeekText')).toHaveValue(/12\/24 抽選締切 18:00/);
+ await picks.first().getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue(/入店抽選：2026\/12\/21 18:00〜2026\/12\/24 18:00 ／ 入店対象：2027\/1\/4〜2027\/1\/11/);
+ await page.locator('#otaBack').click();
+ await page.clock.setFixedTime(new Date(date+'T18:00:00+09:00'));
+ await page.locator('#otaRefresh').click();
+ await expect(picks).toHaveCount(1);await expect(picks.first()).toContainText('今日発売テスト');
+ await expect(page.locator('#otaWeekText')).not.toHaveValue(/抽選締切/);
+});
+
+test('Tokyo First Avenue venue filter keeps exact event dates but does not claim ticket availability',async({page})=>{
+ const url='https://www.tokyoeki-1bangai.co.jp/event/detail/index_cd-001281.html';
+ const item={url,title:'ちいかわスタンプラリー',extraSource:'tokyo_bangai',source:'東京駅一番街',otaTopic:'chiikawa',manual:true,dateFacts:{event_start:'2026-11-27',event_end:'2026-12-24'},schedule:'開催：2026/11/27〜2026/12/24 ・ 会場：東京駅一番街'};
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{tokyo_bangai:{items:[item],failed:[]}}}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaMoreSources summary').click();
+ await page.locator('[data-ota-source="tokyo_bangai"]').click();
+ const list=page.locator('#otaList');
+ await expect(list).toContainText('ちいかわスタンプラリー');
+ await expect(list).toContainText('2026/11/27〜2026/12/24');
+ await expect(list).not.toContainText('予約開始');
+ await list.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaSource')).toHaveAttribute('href',url);
+ await expect(page.locator('#otaImages img')).toHaveCount(0);
 });

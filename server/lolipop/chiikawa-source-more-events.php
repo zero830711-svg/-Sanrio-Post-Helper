@@ -69,6 +69,53 @@ function chii_more_park_rows(string $html,DateTimeImmutable $now):array{
  if(!$recognized)throw new RuntimeException('ちいかわパークの記事と掲載日を確認できませんでした。');
  return array_slice(array_values($rows),0,12);
 }
+// Booking windows and visit dates are separate. Require a dated visit heading,
+// followed immediately by the publisher's explicitly labelled timed lottery window.
+function chii_mogu_booking_day(int $m,int $d,DateTimeImmutable $lower,DateTimeImmutable $upper, string $hour='00',string $minute='00'):?DateTimeImmutable{
+ if((int)$hour>23||(int)$minute>59)return null;
+ for($y=(int)$lower->format('Y');$y<=(int)$upper->format('Y');$y++){
+  if(!checkdate($m,$d,$y))continue;
+  $v=$lower->setDate($y,$m,$d)->setTime((int)$hour,(int)$minute);
+  if($v>=$lower&&$v<=$upper)return $v;
+ }
+ return null;
+}
+function chii_mogu_booking_context(array $row,string $body,DateTimeImmutable $now):array{
+ if(!preg_match('/事前入店予約.*スケジュール/u',$row['title']))return $row;
+ $body=strtr(mb_convert_kana($body,'as','UTF-8'),['（'=>'(','）'=>')','：'=>':']);
+ if(preg_match('/(?:抽選|入店予約)(?:受付|日程)?(?:を|の)?(?:中止|延期|見合わせ)/u',$body))return $row;
+ $weekday='(?:\([月火水木金土日](?:・祝)?\))?';
+ $md='(\d{1,2})月\s*(\d{1,2})日\s*'.$weekday.'\s*';
+ $clock='([01]?\d|2[0-3]):([0-5]\d)';
+ $sep='[〜～~]';
+ $re='/[○◯]\s*(20\d{2})年\s*'.$md.$sep.'\s*(?:(20\d{2})年\s*)?'.$md.'のご入店\s*抽選申込(?:み)?受付期間\s*:\s*'.$md.$clock.'\s*'.$sep.'\s*'.$md.$clock.'/u';
+ preg_match_all($re,$body,$windows,PREG_SET_ORDER|PREG_UNMATCHED_AS_NULL);
+ $booking=[];
+ foreach($windows as $m){
+  [, $y,$visitMonth,$visitDay,$endYear,$endMonth,$endDay,$startMonth,$startDay,$startH,$startM,$closeMonth,$closeDay,$closeH,$closeM]=$m;
+  if(!checkdate((int)$visitMonth,(int)$visitDay,(int)$y))continue;
+  $visit=$now->setDate((int)$y,(int)$visitMonth,(int)$visitDay)->setTime(0,0);
+  $last=chii_mogu_booking_day((int)$endMonth,(int)$endDay,$visit,$visit->modify('+31 days'));
+  $close=chii_mogu_booking_day((int)$closeMonth,(int)$closeDay,$visit->modify('-45 days'),$visit,$closeH,$closeM);
+  if(!$last||($endYear!==null&&$last->format('Y')!==$endYear)||!$close)continue;
+  $open=chii_mogu_booking_day((int)$startMonth,(int)$startDay,$close->modify('-31 days')->setTime(0,0),$close,$startH,$startM);
+  if(!$open||$open>=$close)continue;
+  $booking[]=[$open,$close,$visit,$last];
+ }
+ if(!$booking)return $row;
+ usort($booking,static fn($a,$b)=>$a[0]<=>$b[0]);
+ foreach($booking as [$open,$close,$visit,$last]){
+  if($now>=$close)continue;
+  $row['dateFacts']['admission']=$open->format('Y-m-d');
+  $row['dateFacts']['booking_deadline']=$close->format('Y-m-d');
+  $row['bookingDeadlineAt']=$close->format(DATE_ATOM);
+  $row['schedule']='入店抽選：'.$open->format('Y/n/j H:i').'〜'.$close->format('Y/n/j H:i').' ／ 入店対象：'.$visit->format('Y/n/j').'〜'.$last->format('Y/n/j');
+  return $row;
+ }
+ $row['offerAvailable']=false;
+ $row['schedule']='掲載されている入店抽選の受付は終了しました。';
+ return $row;
+}
 function chii_more_mogu_rows(string $xml,DateTimeImmutable $now):array{
  $doc=new DOMDocument();
  if(!$doc->loadXML($xml,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING)||$doc->doctype)throw new RuntimeException('もぐもぐ本舗の公式RSSを確認できませんでした。');
@@ -86,7 +133,7 @@ function chii_more_mogu_rows(string $xml,DateTimeImmutable $now):array{
   if(!$row)continue;
   $html=$x->query('./*[local-name()="encoded"]',$item)->item(0);
   $body=$html?html_entity_decode(strip_tags(preg_replace('~<[^/>]*>~',' $0',$html->textContent)??''),ENT_QUOTES|ENT_HTML5,'UTF-8'):'';
-  $rows[$url]=chii_more_event_context($row,$body);
+  $rows[$url]=chii_mogu_booking_context(chii_more_event_context($row,$body),$body,$now);
  }
  if(!$recognized)throw new RuntimeException('もぐもぐ本舗の記事と掲載日を確認できませんでした。');
  return array_slice(array_values($rows),0,12);

@@ -116,3 +116,11 @@ $familyRow=chii_row('family',['url'=>'https://www.family.co.jp/goods/charakuji/4
 expect_chii($familyRow!==null&&$familyRow['key']===hash('sha256','url:https://www.bandai.co.jp/candy/products/2026/4570117933547000.html'));
 expect_chii($familyRow['facts']['release']==='2026-12-21');
 expect_chii(chii_today_rank(['appearance'=>'2026-12/上旬'],$today)===null);
+
+$verifiedBooking=['source'=>'ちいかわもぐもぐ本舗','otaTopic'=>'chiikawa','title'=>'鎌倉店 事前入店予約のスケジュールについて','url'=>'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/','dateFacts'=>['admission'=>'2026-12-21','booking_deadline'=>'2026-12-24'],'bookingDeadlineAt'=>'2026-12-24T18:00:00+09:00'];
+$cutoffFacts=chii_row('mogumogu',$verifiedBooking)['facts'];
+$deadlineDay=new DateTimeImmutable('2026-12-24 00:00:00',$jst);
+expect_chii(chii_today_rank($cutoffFacts,$deadlineDay,$deadlineDay->modify('+17 hours')->getTimestamp())['kind']==='booking_deadline_today');
+expect_chii(chii_today_rank($cutoffFacts,$deadlineDay,$deadlineDay->modify('+18 hours')->getTimestamp())===null);
+expect_chii(chii_row('mogumogu',array_replace($verifiedBooking,['bookingDeadlineAt'=>'2026-12-24T18:00:00Z']))['facts']['booking_deadline']===null);
+echo "Official timed booking cutoff ranks independently and expires at the stated time\n";
