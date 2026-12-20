@@ -1772,3 +1772,74 @@ test('saved draft can check the same official listing on demand without editing 
  await expect(body).toHaveValue('手直しした本文');
  expect(requests).toEqual(['market']);
 });
+
+test('weekly summary offers official retailer photos without automatically attaching them',async({page})=>{
+ const day=n=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date(Date.now()+86400000*n));
+ const market={url:'https://chiikawamarket.jp/products/weekly-media-example',title:'ちいかわ 週まとめ公式グッズ',source:'ちいかわマーケット',otaTopic:'chiikawa',market:true,manual:true,image:'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/weekly-media-example.png'};
+ const images=['salad','seafood-cutlet'].map(name=>'https://www.sej.co.jp/library/contents/products/ehomaki2027/img/items/'+name+'-no-text.jpg');
+ const seven={url:'https://www.sej.co.jp/products/ehomaki.html',title:'セブンのちいかわ恵方巻',source:'セブン‐イレブン',otaTopic:'chiikawa',extraSource:'seven',manual:true,image:images[0],images};
+ const weekly=[{item:market,reason:'release_soon',date:day(1),facts:{release:day(1)}},{item:seven,reason:'reservation_soon',date:day(1),facts:{reservation:day(1)}}];
+ const allowed=[];
+ await page.setViewportSize({width:320,height:650});
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');window.shared=[];Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async x=>window.shared.push(x.files.length)});});
+ await page.route(market.image,r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:day(0),candidates:weekly,weekly}}));
+ await page.route('**/chiikawa-collect.php?source=photo&**',r=>{const u=new URL(r.request().url());allowed.push([u.searchParams.get('feed'),u.searchParams.get('url'),u.searchParams.get('image')]);return r.fulfill({contentType:'image/png',body:otaFixturePng});});
+ await page.goto('/');await page.locator('#accountOta').click();
+ const toggle=page.locator('#otaWeekToggle');await expect(toggle).toContainText('2件');
+ expect(allowed).toEqual([]);
+ await toggle.click();
+ const chosen=page.locator('#otaWeekPhotos').getByRole('button',{name:market.title+'の写真'});
+ const extra=page.locator('#otaWeekPhotos').getByRole('button',{name:seven.title+'の写真 1',exact:true});
+ const second=page.locator('#otaWeekPhotos').getByRole('button',{name:seven.title+'の写真 2',exact:true});
+ await expect(chosen).toHaveAttribute('aria-pressed','true');
+ await expect(extra).toHaveAttribute('aria-pressed','false');
+ await expect(second).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#otaWeekPhotoStatus')).toContainText('追加候補 2枚');
+ expect(allowed.map(a=>a.join(' ')).sort()).toEqual(images.map(u=>['seven',seven.url,u].join(' ')).sort());
+ await extra.click();await expect(extra).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#otaWeekPhotoStatus')).toContainText('公式写真 2枚');
+ expect(await page.evaluate(()=>window.shared)).toEqual([]);
+ await page.locator('#otaWeekShare').click();
+ expect(await page.evaluate(()=>window.shared)).toEqual([2]);
+ await page.reload();await expect(toggle).toContainText('2件');
+ await toggle.click();await expect(extra).toHaveAttribute('aria-pressed','true');
+});
+
+test('weekly series links distinguish same-shop character variants without changing their official URLs',async({page})=>{
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const ids=['4571609412267','4571609412274'];
+ const weekly=['ちいかわ','ハチワレ'].map((name,i)=>({item:{url:'https://chiikawamarket.jp/products/'+ids[i],title:'ちいかわ ちいプラ '+name+'と自転車',source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:'2026-12-18T11:00:00+09:00'},reason:'release_today',date:today,facts:{release:today}}));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,candidates:weekly,weekly}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaWeekToggle').click();
+ const list=page.locator('#otaWeekLinks');
+ await expect(list.locator('li')).toHaveCount(1);
+ await expect(list.getByRole('link',{name:'ちいかわマーケット（ちいかわ）'})).toHaveAttribute('href',weekly[0].item.url);
+ await expect(list.getByRole('link',{name:'ちいかわマーケット（ハチワレ）'})).toHaveAttribute('href',weekly[1].item.url);
+});
+
+test('weekly sharing waits for a selected failed photo to be retried or explicitly removed',async({page})=>{
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const root='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/';
+ const items=['available','broken'].map(x=>({url:'https://chiikawamarket.jp/products/weekly-'+x,title:'ちいかわ 写真の確認 '+x,source:'ちいかわマーケット',otaTopic:'chiikawa',market:true,manual:true,image:root+'weekly-'+x+'.png'}));
+ const weekly=items.map(item=>({item,reason:'release_today',date:today,facts:{release:today}}));
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');window.shares=[];Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async d=>window.shares.push(d.files.length)});});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route(items[0].image,r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.route(items[1].image,r=>r.fulfill({status:503,body:''}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,candidates:weekly,weekly}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaWeekToggle')).toContainText('2件');await page.locator('#otaWeekToggle').click();
+ const ignore=page.locator('#otaWeekDropFailed'),share=page.locator('#otaWeekShare');
+ await expect(ignore).toBeVisible();await expect(share).toBeDisabled();
+ expect(await page.evaluate(()=>window.shares)).toEqual([]);
+ await ignore.click();await expect(share).toBeEnabled();await expect(ignore).toBeHidden();
+ await share.click();expect(await page.evaluate(()=>window.shares)).toEqual([1]);
+});
