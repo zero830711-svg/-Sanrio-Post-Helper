@@ -29,10 +29,12 @@ function ota_list():array {
  $result=['items'=>$verified,'failed'=>$failed,'detailFailures'=>$detailFailures,'fetchedAt'=>gmdate('c')];
  if(!$failed&&!$detailFailures){file_put_contents($cache,json_encode($result,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),LOCK_EX);@chmod($cache,0600);}return $result;
 }
+const OTA_MARKET_PAGE_LIMIT=80;
+const OTA_MARKET_COLLECTION_URL='https://chiikawamarket.jp/collections/newitems/products.json?limit='.OTA_MARKET_PAGE_LIMIT;
 // Read only the fixed public Chiikawa Market collection. Store publication and shipping are not release dates.
 function ota_market_rows(array $products,int $now):array {
  $rows=[];$scores=[];
- foreach($products as $p){
+ foreach(array_slice($products,0,OTA_MARKET_PAGE_LIMIT) as $p){
   if(!is_array($p))continue;
   $handle=(string)($p['handle']??'');$title=trim((string)($p['title']??''));$date=(string)($p['published_at']??'');$ts=strtotime($date);
   if(!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',$handle)||strlen($handle)>140||!ota_topic($title)||ota_excluded($title)||ota_game_title($title)||!$ts||$ts>$now||$ts<$now-30*86400)continue;
@@ -64,10 +66,10 @@ function ota_market_rows(array $products,int $now):array {
  return $out;
 }
 function ota_market_list():array {
- $cache=sys_get_temp_dir().'/ota-market-v3-'.hash('sha256',__DIR__).'.json';
+ $cache=sys_get_temp_dir().'/ota-market-v4-'.hash('sha256',__DIR__).'.json';
  if(is_file($cache)&&filemtime($cache)>time()-600){$d=json_decode((string)file_get_contents($cache),true);if(is_array($d)&&isset($d['items']))return $d;}
  try{
-  $data=json_decode(news_fetch('https://chiikawamarket.jp/collections/newitems/products.json?limit=40',4000000),true);
+  $data=json_decode(news_fetch(OTA_MARKET_COLLECTION_URL,4000000),true);
   if(!isset($data['products'])||!is_array($data['products'])||!array_is_list($data['products']))throw new RuntimeException('Official collection is unavailable');
   $result=['items'=>ota_market_rows($data['products'],time()),'failed'=>[],'fetchedAt'=>gmdate('c')];
  }catch(Throwable $e){
