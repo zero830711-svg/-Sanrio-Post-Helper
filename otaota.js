@@ -1079,6 +1079,7 @@
  $('otaTodayNext').onclick=()=>{todayMoreLimit+=5;renderTodayMore();};
  async function refreshToday(force=false){
   if(dailyPending||(!force&&dailyAsOf===todayJst()&&Date.now()-dailyChecked<120000))return;
+  const requestedDay=todayJst();
   dailyPending=true;dailyFailed=false;renderToday();
   try{
    const a=api('list'),u=new URL(a.url);u.pathname=u.pathname.replace(/\/otaota\.php$/,'/chiikawa-collect.php');u.search='?source=today';
@@ -1087,7 +1088,23 @@
    if(!r.ok||!d.ok||!Array.isArray(d.candidates)||d.asOf!==todayJst())throw Error('daily data unavailable');
    daily=d.candidates;weekly=Array.isArray(d.weekly)?d.weekly:[];dailyAsOf=d.asOf;
   }catch(_){dailyFailed=true;}
-  finally{dailyChecked=Date.now();dailyPending=false;renderToday();}
+  finally{
+   dailyChecked=Date.now();dailyPending=false;
+   if(requestedDay!==todayJst()&&dailyAsOf!==todayJst()&&newsBrowseVisible())refreshToday(true);
+   else renderToday();
+  }
+ }
+ // An installed app may be left open all night without a visibility event.
+ let todayRolloverTimer, todayRolloverDay='';
+ function newsBrowseVisible(){return !document.hidden&&!$('otaPanel').hidden&&!$('otaBrowse').hidden&&makerTab==='news';}
+ function maintainToday(atResume=false){
+  clearTimeout(todayRolloverTimer);
+  if(!newsBrowseVisible())return;
+  const day=todayJst(), changed=!!todayRolloverDay&&todayRolloverDay!==day;
+  todayRolloverDay=day;
+  const midnight=Date.parse(dayOffset(day,1)+'T00:00:00+09:00');
+  todayRolloverTimer=setTimeout(()=>maintainToday(true),Math.max(50,midnight-Date.now()+50));
+  if(changed||atResume)refreshToday(changed);
  }
  function snapshotTime(value){
   const t=Date.parse(value||'');if(!Number.isFinite(t)||t>Date.now()+60000)return '';
@@ -1703,7 +1720,7 @@
   $('otaEditor').hidden=true;$('otaBrowse').hidden=false;render();
   if(!stored)postingNotice('下書きはまだ端末に保存できていません。「下書きの続き」から本文をコピーしてから更新してください。',null,true);
   else if($('otaPostingStatus').hasAttribute('data-save-warning'))postingNotice('');
-  if(restore)restoreBrowseScroll();else browseReturn=null;
+  if(restore){restoreBrowseScroll();maintainToday(todayRolloverDay!==todayJst());}else browseReturn=null;
  }
  let shortDraftUndo=null;
  const shortDateLabels={reservation:'予約開始',admission:'受付開始',release:'発売',appearance:'登場',event_start:'開催開始',first_sale:'初売り'};
@@ -1862,7 +1879,7 @@
   return promise;
  }
  async function refreshSource(force=true){const actions=sourceFilter==='any'?sourceActions:[sourceFilter];const jobs=actions.map(a=>refreshOne(a,force));render();await Promise.all(jobs);}
- function startNews(){if(makerTab==='makers'){refreshMaker(false);return;}refreshToday();if(started)return;started=true;refreshSource(false);}
+ function startNews(){maintainToday();if(makerTab==='makers'){refreshMaker(false);return;}refreshToday();if(started)return;started=true;refreshSource(false);}
  $('otaNewsTab').onclick=()=>changeMakerTab('news');$('otaMakerTab').onclick=()=>changeMakerTab('makers');
  $('otaMakerRefresh').onclick=()=>refreshMaker(true);
  const makerSearch=$('otaMakerSearch'),makerSearchToggle=$('otaMakerSearchToggle'),makerSearchBox=$('otaMakerSearchBox');
@@ -1882,7 +1899,7 @@
  for(const b of document.querySelectorAll('[data-ota-maker-sort]'))b.onclick=()=>{makerSort=b.dataset.otaMakerSort;makerLimit=12;saveMakerView();applyMakerView();renderMaker();};
  $('otaAdvanceMore').onclick=()=>{advanceLimit+=5;renderAdvance()};
  $('otaAdvanceHistory').onclick=()=>{advanceShowHistory=!advanceShowHistory;advanceLimit=3;renderAdvance();};
- $('otaRefresh').onclick=()=>{refreshToday(true);refreshSource()};$('otaTodayRetry').onclick=()=>refreshToday(true);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('otaPanel').hidden&&!$('otaBrowse').hidden&&makerTab==='news')refreshToday()});
+ $('otaRefresh').onclick=()=>{refreshToday(true);refreshSource()};$('otaTodayRetry').onclick=()=>refreshToday(true);document.addEventListener('visibilitychange',()=>maintainToday(true));
  document.querySelectorAll('[data-ota-source]').forEach(b=>b.onclick=()=>{sourceFilter=b.dataset.otaSource;limit=3;document.querySelectorAll('[data-ota-source]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.otaSource===sourceFilter)));refreshSource(false);});
 
  document.querySelectorAll('[data-ota-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.otaFilter;limit=3;render()});
@@ -2123,7 +2140,7 @@
    affReset();++detailSeq;clearPreview();$('otaEditor').hidden=true;$('otaBrowse').hidden=false;selected=null;
    const undo=canUndo?{entries:written,members,state,draftKeys:[...new Set([seriesKey(item),...members.map(m=>m.url)])]}:null;
    postingNotice((state==='done'?'投稿済みにしました。':'見送った候補として保存しました。')+(draftSaved?'':' 下書き本文の変更は保存できませんでした。'),undo);
-   render();restoreBrowseScroll();
+   render();restoreBrowseScroll();maintainToday(todayRolloverDay!==todayJst());
   }finally{postingLocked=false;buttons.forEach(b=>b.disabled=false);}
  }
  $('otaDone').onclick=()=>mark('done');$('otaSkip').onclick=()=>mark('skip');
