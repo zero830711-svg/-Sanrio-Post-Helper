@@ -4,7 +4,7 @@ test.beforeEach(async({page})=>{
  await page.route('**/*',r=>r.request().resourceType()==='image'&&/^https:\/\//.test(r.request().url())?r.fulfill({contentType:'image/png',body:otaFixturePng}):r.fallback());
 });
 test.beforeEach(async({page})=>{
- await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','chiikawaland','marui_events','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
 });
 
 test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
@@ -532,7 +532,7 @@ test('adds accessible source groups and retains retailer timing without repostin
  await page.locator('#otaBack').click();
  await page.locator('#otaMoreSources summary').click();
  const buttons=page.locator('#otaMoreSources [data-ota-source]');
- await expect(buttons).toHaveCount(26);
+ await expect(buttons).toHaveCount(29);
  await page.locator('[data-ota-source="family"]').click();
  await expect(list).toContainText('午後から順次発売');
  await expect(page.locator('#otaStatus a')).toHaveText('掲載元を開く');
@@ -700,7 +700,7 @@ test('new Chiikawa makers show only their official products and distinguish cata
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{shobido:{items:[item],failed:[]},epoch:{items:[e],failed:[]},heart:{items:[h],failed:[]},marumiya:{items:[m],failed:[]},dreams:{items:[d],failed:[]}}}}));
  await page.setViewportSize({width:320,height:740});
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
- await expect(page.locator('#otaMakerView [data-ota-maker]')).toHaveCount(16);
+ await expect(page.locator('#otaMakerView [data-ota-maker]')).toHaveCount(17);
  await page.locator('[data-ota-maker="shobido"]').click();
  const list=page.locator('#otaMakerList');await expect(list.locator('strong')).toHaveText([item.title]);
  await expect(list).toContainText('3,630円');
@@ -764,7 +764,7 @@ test('compact manufacturer filters surface a complete candidate in the first pho
   await page.setViewportSize({width,height});
   await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
   const makers=page.locator('#otaMakerView [data-ota-maker]');
-  await expect(makers).toHaveCount(16);
+  await expect(makers).toHaveCount(17);
   const row=page.locator('#otaMakerList article').first();await expect(row).toContainText(item.title);
   const box=await row.boundingBox();expect(box.y+box.height).toBeLessThan(height);
   const sizes=await makers.evaluateAll(buttons=>buttons.map(b=>[b.offsetWidth,b.offsetHeight,b.offsetTop]));
@@ -900,4 +900,41 @@ test('manufacturer series groups the verified characters but keeps prices, indiv
  await expect(list).not.toContainText('くりまんじゅう');
  await expect(list).toContainText('ねんどろいど うさぎ');
  expect(await list.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+});
+test('Parade appears as an official capsule manufacturer, not a wholesale preorder',async({page})=>{
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const item={url:'https://www.parade-inc.net/products/c261205',title:'ちいかわクリニック 巾着ポーチ',source:'パレード公式ガチャ',extraSource:'parade_caps',otaTopic:'chiikawa',manual:true,dateFacts:{release:day},schedule:'メーカー公式の発売時期：'+day+'より順次発売予定',price:'500円'};
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{parade_caps:{items:[item],failed:[]}}}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaAdvanceToggle').click();
+ const list=page.locator('#otaAdvanceList');
+ await expect(list).toContainText('メーカー公式の発売情報');
+ await expect(list).not.toContainText('予約受付中');
+ await list.getByRole('button',{name:'下書き',exact:true}).click();
+ await expect(page.locator('#otaText')).toHaveValue(/メーカー公式の発売時期/);
+ await expect(page.locator('#otaSource')).toHaveAttribute('href',item.url);
+ await page.locator('#otaMakerTab').click();
+ await page.getByRole('button',{name:'パレード',exact:true}).click();
+ await expect(page.locator('#otaMakerList').getByText(item.title,{exact:true})).toBeVisible();
+});
+test('Chiikawa Land first sale does not appear as ticket application opening',async({page})=>{
+ const asOf='2026-12-29',first='2027-01-01';
+ await page.clock.setFixedTime(new Date('2026-12-29T03:00:00Z'));
+ const item={url:'https://chiikawa-info.jp/chiikawa_happybag27/index.html',title:'ちいかわらんど ハッピーバッグ2027 初売り案内',source:'ちいかわらんど',extraSource:'chiikawaland',otaTopic:'chiikawa',manual:true,dateFacts:{first_sale:first},schedule:'国内16店舗の初売り：1/1・1/2・1/3（店舗別）。入店チケットの申込方法・受付状況は公式案内へ'};
+ const entry={item,reason:'first_sale_soon',date:first,facts:{first_sale:first}};
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf,candidates:[entry],weekly:[entry]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{chiikawaland:{items:[item],failed:[]}}}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaTodayList')).toContainText('初売り間近（店舗別）');
+ await expect(page.locator('#otaTodayList')).not.toContainText('受付開始');
+ await page.locator('#otaWeekToggle').click();
+ await expect(page.locator('#otaWeekText')).toHaveValue(/1\/1 初売り開始（店舗別）/);
+ await page.locator('#otaTodayList').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue(/国内16店舗の初売り：1\/1・1\/2・1\/3/);
 });
