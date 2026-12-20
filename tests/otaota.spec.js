@@ -4,7 +4,7 @@ test.beforeEach(async({page})=>{
  await page.route('**/*',r=>r.request().resourceType()==='image'&&/^https:\/\//.test(r.request().url())?r.fulfill({contentType:'image/png',body:otaFixturePng}):r.fallback());
 });
 test.beforeEach(async({page})=>{
- await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','parade_prize','chiikawaland','marui_events','tokyo_bangai','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','parade_prize','chiikawaland','marui_events','tokyo_bangai','gigo','sega','takashimaya_kyoto','sogo_omiya','yz_goods','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
 });
 
 test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
@@ -681,7 +681,7 @@ test('adds accessible source groups and retains retailer timing without repostin
  await page.locator('#otaBack').click();
  await page.locator('#otaMoreSources summary').click();
  const buttons=page.locator('#otaMoreSources [data-ota-source]');
- await expect(buttons).toHaveCount(31);
+ await expect(buttons).toHaveCount(32);
  await expect(buttons.filter({hasText:'東京駅一番街'})).toHaveCount(1);
  await page.locator('[data-ota-source="family"]').click();
  await expect(list).toContainText('午後から順次発売');
@@ -1384,4 +1384,59 @@ test('undoing an accidental local posting mark retains the edited body and photo
  await expect(page.locator('#otaText')).toHaveValue('まだ投稿していない本文');
  await expect(page.locator('#otaReply')).toHaveValue('残しておく返信');
  await expect(page.getByLabel('写真1を選択')).toBeChecked();
+});
+
+test('weekly body and reply are editable and survive changed official dates without silent replacement',async({page})=>{
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const tomorrow=new Date(new Date(today+'T00:00:00Z').getTime()+86400000).toISOString().slice(0,10);
+ const row=(id,title,date)=>({item:{url:'https://chiikawamarket.jp/products/'+id,title,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa'},date,reason:'release_soon',facts:{release:date}});
+ const old=row('before-week-edit','ちいかわ 最初の発売予定',today),next=row('after-week-edit','ちいかわ 更新後の発売予定',tomorrow);
+ let candidates=[old];
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');window.weekCopies=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async x=>window.weekCopies.push(x)}});});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,candidates,weekly:candidates}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaWeekToggle').click();
+ const body=page.locator('#otaWeekText'),reply=page.locator('#otaWeekReply'),hint=page.locator('#otaWeekEditStatus');
+ await expect(body).toHaveValue(/最初の発売予定/);
+ await body.fill('今日用に書き直した週まとめ');
+ await reply.fill('公式リンクの前に補足');
+ await expect(hint).toContainText('この端末に保存');
+ candidates=[next];await page.locator('#otaRefresh').click();
+ await expect(page.locator('#otaWeekLinks')).toContainText('更新後の発売予定');
+ await expect(hint).toContainText('手入力は残しています');
+ await expect(body).toHaveValue('今日用に書き直した週まとめ');
+ await expect(reply).toHaveValue('公式リンクの前に補足');
+ await page.reload();await page.locator('#otaWeekToggle').click();
+ await expect(body).toHaveValue('今日用に書き直した週まとめ');
+ await page.locator('#otaWeekCopyReply').click();
+ expect(await page.evaluate(()=>window.weekCopies)).toEqual(['公式リンクの前に補足']);
+ await body.fill('あ'.repeat(150));
+ await expect(page.locator('#otaWeekTextCount')).toContainText('300 / 280');
+ await page.locator('#otaWeekResetText').click();
+ await expect(body).toHaveValue(/更新後の発売予定/);
+ await expect(reply).toHaveValue(/after-week-edit/);
+ await expect(hint).toBeHidden();
+});
+
+test('YZ STORE exposes a confirmed online goods order and no apparel or stock promises',async({page})=>{
+ const date='2027-01-07',url='https://yz-store.com/pages/9090-chiikawa';
+ const item={url,title:'9090 × ちいかわ 第二弾 オンライン受注グッズ',source:'YZ STORE（9090）',extraSource:'yz_goods',manual:true,otaTopic:'chiikawa',schedule:'グッズ受注：2027/01/08 11:00（日本時間）〜2027/02/28 ・ オンライン（詳細は公式）',dateFacts:{reservation:'2027-01-08'}};
+ await page.clock.setFixedTime(new Date(date+'T10:00:00+09:00'));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{yz_goods:{items:[item],failed:[]}}}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[{item,facts:item.dateFacts,reason:'reservation_soon',date:'2027-01-08'}]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaTodayList')).toContainText('明日予約開始');
+ await page.locator('#otaMoreSources summary').click();
+ await page.locator('[data-ota-source="yz_goods"]').click();
+ const list=page.locator('#otaList');
+ await list.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue(/1\/08 11:00.*2\/28/);
+ await expect(page.locator('#otaText')).not.toHaveValue(/在庫あり|店舗販売|アパレル/);
+ await expect(page.locator('#otaSource')).toHaveAttribute('href',url);
+ await expect(page.locator('#otaImages img')).toHaveCount(0);
 });
