@@ -1712,3 +1712,26 @@ test('photo preview displays originals, navigates without selecting, and restore
  await expect(page.getByRole('checkbox',{name:'写真1を選択'})).not.toBeChecked();
  expect(await page.evaluate(()=>window.sharedCount)).toBe(0);
 });
+
+test('fetching one batch of sources repaints the visible Chiikawa news list at most twice',async({page})=>{
+ let release;const gate=new Promise(resolve=>{release=resolve;});
+ const market={url:'https://chiikawamarket.jp/products/render-batch-fixture',title:'ちいかわ 一覧の初期候補',source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:'2026-12-18'};
+ const seven={url:'https://www.sej.co.jp/cmp/ck2612.html',title:'ちいかわ 同時取得で追加',source:'セブン‐イレブン',extraSource:'seven',manual:true,otaTopic:'chiikawa'};
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[market]:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',async r=>{await gate;await r.fulfill({json:{ok:true,feeds:{seven:{items:[seven],failed:[]}}}});});
+ await page.goto('/');await page.locator('#accountOta').click();
+ const list=page.locator('#otaList');
+ await expect(list).toContainText(market.title);
+ await list.evaluate(el=>{
+  window.chiiPaintRecords=0;
+  new MutationObserver(records=>{window.chiiPaintRecords+=records.filter(record=>record.removedNodes.length).length;}).observe(el,{childList:true});
+ });
+ release();await expect(list).toContainText(seven.title);
+ await expect(page.locator('#otaRefresh')).toBeEnabled();
+ const repaintCount=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(window.chiiPaintRecords)))));
+ console.log('Source batch visible-list redraws:',repaintCount);
+ expect(repaintCount).toBeGreaterThanOrEqual(1);
+ expect(repaintCount).toBeLessThanOrEqual(2);
+});
