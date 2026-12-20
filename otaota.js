@@ -1100,7 +1100,7 @@
  }
  function changeMakerTab(tab){
   if(postingLocked)return;
-  if(!$('otaEditor').hidden)$('otaBack').click();
+  if(!$('otaEditor').hidden)backToBrowse(tab===makerTab);
   makerTab=tab;saveMakerView();applyMakerView();render();startNews();
  }
  function makerDayText(day){return day.slice(0,4)+'/'+Number(day.slice(5,7))+'/'+Number(day.slice(8,10));}
@@ -1532,7 +1532,20 @@
   if(!persist())draft.listingBaseline=previous;
   renderListingUpdate();
  };
+ let browseReturn=null;
+ function restoreBrowseScroll(){
+  const origin=browseReturn;browseReturn=null;
+  if(!origin||origin.tab!==makerTab||$('otaPanel').hidden)return;
+  window.scrollTo(0,origin.top);
+ }
+ function backToBrowse(restore=true){
+  if(postingLocked)return;
+  save();affReset();++detailSeq;clearPreview();selected=null;
+  $('otaEditor').hidden=true;$('otaBrowse').hidden=false;render();
+  if(restore)restoreBrowseScroll();else browseReturn=null;
+ }
  async function edit(item,prefill=''){if(!otaRelevant(item))return;
+  if(!$('otaBrowse').hidden)browseReturn={tab:makerTab,top:window.scrollY};
   if(item.extraSource&&!item.seriesMaker){const latest=[...(sourceCache[item.extraSource]||[]),...daily.map(x=>x.item)].find(x=>x?.url===item.url&&x.extraSource===item.extraSource&&itemPhotos(x).length);if(latest)item={...item,image:latest.image,images:latest.images,thumbnail:latest.thumbnail};}
   affReset();$('otaAffiliateManual').open=false;selected=item;remotePhotoIndex=[];photoWaiting=false;photoSelectionUnresolved=false;photoReviewOnly=false;const seq=++detailSeq,v=saved[seriesKey(item)]||{};if(v.item&&!Array.isArray(v.listingBaseline))v.listingBaseline=listingDraftRows(v.item);seriesPhotoExcluded=new Set(Array.isArray(v.seriesPhotoExcluded)?v.seriesPhotoExcluded:[]);$('otaSeriesPhotoResult').textContent='';photoUrls=[];photoOrder=[];photoFiles={};photoErrors={};collageFiles=[];collageKey='';collagePending='';collageFailed='';clearPreview();collageSize=[0,2,4,6].includes(v.collageSize)?v.collageSize:v.collageMode?4:0;collageCompact=!!(collageSize&&v.collageCompact);$('otaTitle').textContent=item.title;$('otaMeta').textContent=itemMeta(item);$('otaSource').href=item.url;$('otaSource').textContent=(item.source||'PR TIMES')+'の記事を確認';$('otaAi').disabled=!!item.manual&&!item.manufacturer;$('otaText').value=(v.text||prefill);$('otaReply').value=v.reply??defaultReply(item);$('otaRakuten').value=v.rakuten??'';$('otaAmazon').value=v.amazon??'';$('otaIncludeLink').checked=!!v.includeLink;$('otaFacts').textContent='記事の情報を確認中…';$('otaEditorStatus').textContent='元記事と投稿先アカウントを確認してください。';$('otaEditor').hidden=false;$('otaBrowse').hidden=true;$('otaEditor').scrollIntoView({block:'start'});updateCounts();renderPhotos();renderListingUpdate();
  const related=$('otaRelatedSources');related.replaceChildren();const refs=altSources(item,item.seriesMembers?.flatMap(m=>m.relatedSources||[])||[]),stores=prizeStoreLinks(item);related.hidden=!refs.length;
@@ -1886,11 +1899,11 @@
    affReset();++detailSeq;clearPreview();$('otaEditor').hidden=true;$('otaBrowse').hidden=false;selected=null;
    const undo=canUndo?{entries:written,members,state,draftKeys:[...new Set([seriesKey(item),...members.map(m=>m.url)])]}:null;
    postingNotice((state==='done'?'投稿済みにしました。':'見送った候補として保存しました。')+(draftSaved?'':' 下書き本文の変更は保存できませんでした。'),undo);
-   render();
+   render();restoreBrowseScroll();
   }finally{postingLocked=false;buttons.forEach(b=>b.disabled=false);}
  }
  $('otaDone').onclick=()=>mark('done');$('otaSkip').onclick=()=>mark('skip');
- $('otaBack').onclick=$('otaBackBottom').onclick=()=>{if(postingLocked)return;save();affReset();++detailSeq;clearPreview();selected=null;$('otaEditor').hidden=true;$('otaBrowse').hidden=false;render()};
+ $('otaBack').onclick=$('otaBackBottom').onclick=()=>backToBrowse();
  applyMakerView();render();if(!$('otaPanel').hidden)startNews();
  const initialJournal=readPostingDb();
  initialJournal.then(entries=>{mergePosting(entries);if(postingReady)render();}).catch(()=>{});
