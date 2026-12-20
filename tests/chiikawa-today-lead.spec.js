@@ -69,3 +69,35 @@ test('an equal-date candidate can supply a photo preview, but never jumps a book
  candidates.push(cutoff);await page.locator('#otaRefresh').click();
  await expect(lead).toContainText('今日18:00 抽選締切');
 });
+
+test('additional today candidates keep the top three intact and filter by verified schedule type',async({page})=>{
+ const localDay=n=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date(Date.now()+n*86400000));
+ const row=(i,kind,n)=>{const day=localDay(n),facts={[kind]:day};return {item:{url:'https://chiikawamarket.jp/products/today-more-'+i,title:'ちいかわ 追加候補商品'+i,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:localDay(0),dateFacts:facts},reason:kind+'_soon',date:day,facts};};
+ const candidates=[row(1,'reservation',0),row(2,'release',0),row(3,'appearance',0),row(4,'event_start',2),...Array.from({length:7},(_,i)=>row(5+i,'release',3))];
+ await page.setViewportSize({width:320,height:650});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:localDay(0),candidates,weekly:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const top=page.locator('#otaTodayList article'),more=page.locator('#otaTodayMore'),rows=page.locator('#otaTodayMoreList article');
+ await expect(top).toHaveCount(3);
+ await expect(top.first()).toContainText('追加候補商品1');
+ await expect(more).toBeVisible();await expect(rows).toHaveCount(0);
+ await more.locator('summary').click();await expect(rows).toHaveCount(5);
+ await expect(rows.first()).toContainText('追加候補商品4');
+ await more.getByRole('button',{name:'もっと見る（あと3件）'}).click();await expect(rows).toHaveCount(8);
+ await more.getByRole('button',{name:'イベント',exact:true}).click();await expect(rows).toHaveCount(1);
+ await expect(rows).toContainText('追加候補商品4');
+ await expect(top).toHaveCount(3);
+ await more.getByRole('button',{name:'ガチャ先行',exact:true}).click();await expect(rows).toHaveCount(0);
+ await expect(page.locator('#otaTodayMoreStatus')).toContainText('この種類の追加候補はありません');
+ await more.getByRole('button',{name:'イベント',exact:true}).click();
+ await rows.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaTitle')).toContainText('追加候補商品4');
+ await page.locator('#otaText').fill('追加候補の下書き');
+ await page.locator('#otaBackBottom').click();await expect(rows).toContainText('追加候補商品4');
+ await expect(more.getByRole('button',{name:'イベント',exact:true})).toHaveAttribute('aria-pressed','true');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
