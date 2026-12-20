@@ -1575,3 +1575,32 @@ test('weekly summary lets the user replace a planned item without overwriting ed
  await expect(picker.getByLabel(/候補番号1/)).toBeChecked();
  await expect(body).toHaveValue('編集中の手書き文を維持');
 });
+
+test('source health is compact and can retry one failed source without reloading healthy sources',async({page})=>{
+ const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ let calls={market:0,list:0},recovered=false;
+ await page.setViewportSize({width:320,height:650});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>{
+  const action=new URL(r.request().url()).searchParams.get('action');
+  if(action==='market'){
+   calls.market++;
+   if(!recovered)return r.fulfill({status:503,json:{ok:false}});
+   return r.fulfill({json:{ok:true,items:[{url:'https://chiikawamarket.jp/products/source-ready',title:'ちいかわ 取得が戻った新商品',source:'ちいかわマーケット',market:true,date:now}],failed:[]}});
+  }
+  if(action==='list')calls.list++;
+  return r.fulfill({json:{ok:true,items:[],failed:[]}});
+ });
+ await page.goto('/');await page.locator('#accountOta').click();
+ const health=page.locator('#otaFeedHealth');
+ await expect(health.locator('summary')).toHaveText('取得状況（要確認 1元）');
+ await expect(health.getByRole('button',{name:'要確認の情報元を再取得'})).toBeHidden();
+ await health.locator('summary').click();
+ await expect(health).toContainText('取得できなかった情報元：ちいかわマーケット');
+ const previous=calls.list;
+ recovered=true;
+ await health.getByRole('button',{name:'要確認の情報元を再取得'}).click();
+ await expect(health).toBeHidden();await expect(page.locator('#otaList')).toContainText('取得が戻った新商品');
+ expect(calls.market).toBe(2);expect(calls.list).toBe(previous);
+});
