@@ -44,6 +44,98 @@ test('combine four or eight selected article photos and restore the selection',a
  for(let i=5;i<=8;i++)await page.getByLabel(`写真${i}を選択`).check();await expect(page.locator('#otaPhotoStatus')).toContainText('共有用 2枚を準備', {timeout:20000});await page.locator('#otaShare').click();expect((await page.evaluate(()=>window.shared))[2]).toHaveLength(2);
  await page.locator('#otaBack').click();await page.reload();await page.locator('[data-ota-filter="draft"]').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('[data-ota-collage-size="4"]')).toHaveAttribute('aria-pressed','true');await expect(page.getByLabel('写真8を選択')).toBeChecked();await expect(page.locator('#otaPhotoStatus')).toContainText('共有用 2枚を準備',{timeout:20000});
 });
+test('mobile jumps between body, photos and share without altering the draft',async({page})=>{
+ const url='https://prtimes.jp/main/html/rd/p/000000001.000000001.html';
+ const photos=[1,2].map(n=>'https://prcdn.freetls.fastly.net/release_image/1/1/photo'+n+'.png');
+ await page.setViewportSize({width:390,height:750});
+ await page.addInitScript(()=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');
+  window.calls=[];
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+  Object.defineProperty(navigator,'share',{configurable:true,value:async d=>window.calls.push({text:d.text,files:d.files?.length??0})});
+ });
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/chiikawa-collect.php?**',r=>r.fulfill({json:{ok:true,feeds:{},asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[{url,title:'ちいかわ 新商品',source:'PR TIMES'}],failed:[]}}));
+ await page.route('**/news.php?**',r=>new URL(r.request().url()).searchParams.get('action')==='image'?
+  r.fulfill({contentType:'image/png',body:otaFixturePng}):r.fulfill({json:{ok:true,item:{url,images:photos,facts:[]}}}));
+ await page.route('https://prcdn.freetls.fastly.net/**',r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.goto('/');
+ await page.locator('#accountOta').click();
+ await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ const nav=page.getByRole('navigation',{name:'投稿準備の移動'});
+ await nav.getByRole('button',{name:'本文へ'}).click();
+ await expect(page.locator('#otaBodyStart')).toBeFocused();
+ await page.locator('#otaText').fill('手直しした投稿文');
+ await nav.getByRole('button',{name:'写真へ'}).click();
+ await expect(page.locator('#otaPhotosTitle')).toBeFocused();
+ await expect(nav).toBeInViewport();
+ const photo=n=>page.getByRole('checkbox',{name:'写真'+n+'を選択'});
+ await expect(photo(1)).not.toBeChecked();
+ await expect(photo(2)).not.toBeChecked();
+ await photo(1).check();
+ await photo(2).check();
+ await photo(1).uncheck();
+ await expect(nav.getByRole('button',{name:'写真へ（1枚選択中）'})).toBeInViewport();
+ await nav.getByRole('button',{name:'共有へ'}).click();
+ await expect(page.locator('#otaShareStart')).toBeFocused();
+ await expect(page.locator('#otaShare')).toBeInViewport();
+ expect(await page.evaluate(()=>window.calls)).toEqual([]);
+ await page.locator('#otaShare').click();
+ expect(await page.evaluate(()=>window.calls)).toEqual([{text:'手直しした投稿文',files:1}]);
+ await page.locator('#otaBackBottom').click();
+ await page.reload();
+ await page.locator('[data-ota-filter="draft"]').click();
+ await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue('手直しした投稿文');
+ await expect(photo(1)).not.toBeChecked();
+ await expect(photo(2)).toBeChecked();
+});
+
+test('saved photos survive slow or failed article detail, then return on retry',async({page})=>{
+ const url='https://prtimes.jp/main/html/rd/p/000000001.000000001.html';
+ const photo='https://prcdn.freetls.fastly.net/release_image/1/1/photo1.png';
+ let mode='slow',release,requested=false;
+ const gate=new Promise(resolve=>release=resolve);
+ await page.addInitScript(({url,photo})=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');
+  if(!localStorage.getItem('otaotaNewsV1'))localStorage.setItem('otaotaNewsV1',JSON.stringify({[url]:{
+   item:{url,title:'ちいかわ 新商品',source:'PR TIMES'},text:'保存済みの本文',photos:[photo]
+  }}));
+ },{url,photo});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/chiikawa-collect.php?**',r=>r.fulfill({json:{ok:true,feeds:{},asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[{url,title:'ちいかわ 新商品',source:'PR TIMES'}],failed:[]}}));
+ await page.route('**/news.php?**',async r=>{
+  if(new URL(r.request().url()).searchParams.get('action')==='image')return r.fulfill({contentType:'image/png',body:otaFixturePng});
+  if(mode==='slow'){requested=true;await gate;return r.fulfill({status:503,json:{ok:false}}).catch(()=>{});}
+  return mode==='fail'?r.fulfill({status:503,json:{ok:false}}):r.fulfill({json:{ok:true,item:{url,images:[photo],facts:[]}}});
+ });
+ await page.route('https://prcdn.freetls.fastly.net/**',r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.goto('/');
+ await page.locator('#accountOta').click();
+ const open=()=>page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ const savedPhotos=()=>page.evaluate(url=>JSON.parse(localStorage.getItem('otaotaNewsV1'))[url].photos,url);
+ await open();
+ await expect.poll(()=>requested).toBe(true);
+ await expect(page.locator('#otaShare')).toBeDisabled();
+ await page.locator('#otaText').fill('読み込み中に編集');
+ expect(await savedPhotos()).toEqual([photo]);
+ await page.locator('#otaBack').click();
+ expect(await savedPhotos()).toEqual([photo]);
+ mode='fail';release();
+ await open();
+ await expect(page.locator('#otaPhotoStatus')).toContainText('選択を保持しています');
+ await expect(page.locator('#otaShare')).toBeDisabled();
+ await page.locator('#otaText').fill('エラー後も編集');
+ expect(await savedPhotos()).toEqual([photo]);
+ mode='ok';
+ await page.locator('#otaDetailRetry').click();
+ await expect(page.getByRole('checkbox',{name:'写真1を選択'})).toBeChecked();
+ await expect(page.locator('#otaShare')).toBeEnabled();
+ await expect(page.locator('#otaText')).toHaveValue('エラー後も編集');
+});
+
 test('manual entry form is absent from otaota news',async({page})=>{
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.goto('/');await page.locator('#accountOta').click();
@@ -466,7 +558,7 @@ test('the seven-day draft prepares verified Bandai and Market originals and shar
  const bandai={url,title:'アニメちいかわ ヤーッ!!グミ',source:'バンダイ',manufacturer:true,manual:true,otaTopic:'chiikawa'};
  const market={url:'https://chiikawamarket.jp/products/weekly-bike',title:'ちいかわ ちいプラ 自転車',source:'ちいかわマーケット',market:true,manual:true,image:img,images:[img],otaTopic:'chiikawa'};
  const unsupported={url:'https://prtimes.jp/main/html/rd/p/000000475.000057928.html',title:'ちいかわ 対象外の写真',source:'PR TIMES',image:'https://example.test/not-an-official-image.png',otaTopic:'chiikawa'};
- const entries=[bandai,market,unsupported].map(item=>({item,reason:'release_today',date,facts:{release:date}}));
+ let entries=[bandai,market,unsupported].map(item=>({item,reason:'release_today',date,facts:{release:date}}));
  const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64');
  const photo={headers:{'content-type':'image/png','access-control-allow-origin':'*'},body:image};
  let bandaiImageRequests=0,marketImageRequests=0;
@@ -503,6 +595,20 @@ test('the seven-day draft prepares verified Bandai and Market originals and shar
  await expect.poll(()=>page.evaluate(()=>window.weekShares[0]?.names)).toEqual(['chiikawa-week-2.png']);
  expect(await page.evaluate(()=>window.weekShares[0].text)).toContain('これから7日のちいかわ');
  expect(await photos.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+ // A fresh weekly deck inserts another product but must not reselect an excluded photo.
+ const newPhoto=img.replace('weekly-bike','weekly-extra');
+ const newItem={...market,url:'https://chiikawamarket.jp/products/weekly-extra',title:'ちいかわ 追加グッズ',image:newPhoto,images:[newPhoto]};
+ await page.route(newPhoto,r=>r.fulfill(photo));
+ entries=[{item:newItem,reason:'release_today',date,facts:{release:date}},...entries];
+ await page.locator('#otaRefresh').click();
+ await expect(page.locator('#otaWeekToggle')).toContainText('4件');
+ await expect(photos.locator('img')).toHaveCount(3);
+ await expect(photos.getByRole('button',{name:/ヤーッ/})).toHaveAttribute('aria-pressed','false');
+ expect(bandaiImageRequests).toBe(1);expect(marketImageRequests).toBe(1);
+ await page.reload();
+ await page.locator('#otaWeekToggle').click();
+ await expect(photos.getByRole('button',{name:/ヤーッ/})).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#otaWeekPhotoStatus')).toContainText('2枚を選択中');
 });
 
 test('adds accessible source groups and retains retailer timing without reposting the same product twice',async({page})=>{
