@@ -1136,3 +1136,48 @@ test('Tokyo First Avenue venue filter keeps exact event dates but does not claim
  await expect(page.locator('#otaSource')).toHaveAttribute('href',url);
  await expect(page.locator('#otaImages img')).toHaveCount(0);
 });
+
+test('additional exact official prize pairs group without collapsing lookalike listings or source filters',async({page})=>{
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),appearance=new Date(Date.now()-2*86400000).toISOString().slice(0,10);
+ const fixtures={
+  namco:[['P15702','ちいかわ シーサー超BIGぬいぐるみ'],['P15708','ちいかわ ふわふわクッション']],
+  taito:[['0480548110','ちいかわ シーサー超BIGぬいぐるみ'],['0480548010','ちいかわ ふわふわクッション']],
+  gigo:[['k0u313256','ちいかわ シーサー超BIGぬいぐるみ'],['k0w316057','ちいかわ ふわふわクッション'],['k0w316139','ちいかわ プレミアムドームクッション‐ラッコ&古本屋‐'],['other-return','ちいかわ ふわふわクッション']],
+  sega:[['D123541','ちいかわ　プレミアムドームクッション‐ラッコ＆古本屋‐']]
+ };
+ const origins={namco:['ナムコ','https://bandainamco-am.co.jp/game_center/prize/detail.html?prize='],taito:['タイトー','https://www.taito.co.jp/prize/'],gigo:['GiGO','https://www.gigo.co.jp/prizes/'],sega:['セガプラザ','https://segaplaza.jp/prize/']};
+ const feeds=Object.fromEntries(Object.entries(fixtures).map(([key,items])=>[key,{failed:[],items:items.map(([id,title])=>({url:origins[key][1]+id+(key==='sega'?'/':''),title,source:origins[key][0],extraSource:key,manual:true,otaTopic:'chiikawa',dateFacts:{appearance},schedule:'登場予定：'+appearance}))}]));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const rows=page.locator('#otaList article');
+ await expect(page.locator('#otaMore')).toContainText('あと1枠');
+ await page.locator('#otaMore').click();
+ await expect(rows).toHaveCount(4);
+ await expect(rows.filter({hasText:'取扱店・登場日（3社）'})).toHaveCount(2);
+ await expect(rows.filter({hasText:'ラッコ'}).locator('summary')).toHaveText('取扱店・登場日（2社）');
+ await expect(rows.filter({hasText:'ふわふわクッション'})).toHaveCount(2);
+ await page.locator('[data-ota-filter="everything"]').click();
+ await expect(page.locator('#otaMore')).toContainText('あと1枠');
+ await page.locator('#otaMoreSources summary').click();await page.locator('[data-ota-source="taito"]').click();
+ await expect(rows).toHaveCount(2);
+});
+
+test('leaving the app open does not leave a just-expired lottery pinned',async({page})=>{
+ const date='2026-12-24',start=new Date(date+'T17:59:00+09:00');
+ const item={url:'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/',title:'鎌倉店 入店抽選',source:'ちいかわもぐもぐ本舗',extraSource:'mogumogu',manual:true,otaTopic:'chiikawa',schedule:'入店抽選：12/24 18:00まで'};
+ const entry={item,reason:'booking_deadline_today',date,facts:{booking_deadline:date,bookingDeadlineAt:date+'T18:00:00+09:00'}};
+ await page.clock.install({time:start});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[entry],weekly:[entry]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaTodayList')).toContainText('今日18:00 抽選締切');
+ await page.clock.fastForward(61500);
+ await expect(page.locator('#otaTodayList article')).toHaveCount(0);
+ await expect(page.locator('#otaWeekToggle')).toHaveText('これから7日のちいかわ');
+});
