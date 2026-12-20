@@ -17,7 +17,10 @@ require_once __DIR__.'/chiikawa-source-next-prizes.php';
 require_once __DIR__.'/chiikawa-source-bandai-capsule.php';
 require_once __DIR__.'/chiikawa-source-maker-catalogs.php';
 
-const CHII_EXTRA_FEEDS=['info'=>'ちいかわインフォ','kitan'=>'キタンクラブ','amiami'=>'あみあみ','ensky'=>'エンスカイ','seven'=>'セブン‐イレブン','chiikawapark'=>'ちいかわパーク','mogumogu'=>'ちいかわもぐもぐ本舗','namco'=>'ナムコ','taito'=>'タイトー','lawson'=>'ローソン','family'=>'ファミリーマート','bakery'=>'ちいかわベーカリー','anymy'=>'エニマイくじ','furyu'=>'フリュープライズ','gourmandise'=>'グルマンディーズ','gashaonline'=>'ガシャポンオンライン','stale'=>'STALE（ガチャ予約）','shindaikin'=>'シンダイキン（ガチャ卸）','bandai_capsule'=>'バンダイ公式ガチャ','gigo'=>'GiGO','sega'=>'セガプラザ','takashimaya_kyoto'=>'京都高島屋','sogo_omiya'=>'そごう大宮店','shobido'=>'粧美堂','sunstar'=>'サンスター文具','agatsuma'=>'アガツマ','epoch'=>'エポック社','maxfactory'=>'マックスファクトリー','heart'=>'ハート','marumiya'=>'丸美屋','dreams'=>'ドリームズ'];
+require_once __DIR__.'/chiikawa-source-parade-caps.php';
+require_once __DIR__.'/chiikawa-source-land.php';
+
+const CHII_EXTRA_FEEDS=['info'=>'ちいかわインフォ','kitan'=>'キタンクラブ','amiami'=>'あみあみ','ensky'=>'エンスカイ','seven'=>'セブン‐イレブン','chiikawapark'=>'ちいかわパーク','mogumogu'=>'ちいかわもぐもぐ本舗','namco'=>'ナムコ','taito'=>'タイトー','lawson'=>'ローソン','family'=>'ファミリーマート','bakery'=>'ちいかわベーカリー','anymy'=>'エニマイくじ','furyu'=>'フリュープライズ','gourmandise'=>'グルマンディーズ','gashaonline'=>'ガシャポンオンライン','stale'=>'STALE（ガチャ予約）','shindaikin'=>'シンダイキン（ガチャ卸）','bandai_capsule'=>'バンダイ公式ガチャ','parade_caps'=>'パレード公式ガチャ','chiikawaland'=>'ちいかわらんど','gigo'=>'GiGO','sega'=>'セガプラザ','takashimaya_kyoto'=>'京都高島屋','sogo_omiya'=>'そごう大宮店','shobido'=>'粧美堂','sunstar'=>'サンスター文具','agatsuma'=>'アガツマ','epoch'=>'エポック社','maxfactory'=>'マックスファクトリー','heart'=>'ハート','marumiya'=>'丸美屋','dreams'=>'ドリームズ'];
 const CHII_FEEDS=['market'=>'ちいかわマーケット','list'=>'PR TIMES','bandai'=>'バンダイ','takara'=>'タカラトミーアーツ']+CHII_EXTRA_FEEDS;
 // The deployed source columns are VARCHAR(12). Retain external feed IDs and read
 // rows already collected under the database's legacy 12-character aliases.
@@ -31,7 +34,7 @@ function chii_public_source(string $column):string{
  $source=array_search($column,CHII_DB_SOURCE_ALIASES,true);
  return $source===false?$column:$source;
 }
-const CHII_DATE_FIELDS=['announced','listed','reservation','admission','release','shipping','appearance','event_start','event_end'];
+const CHII_DATE_FIELDS=['announced','listed','reservation','admission','first_sale','release','shipping','appearance','event_start','event_end'];
 function chii_json(array $x): string {
  return json_encode($x,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
 }
@@ -66,6 +69,8 @@ function chii_url(string $source,string $url): string {
   'stale'=>'~^https://www\.stale\.jp/product/[1-9][0-9]{0,8}$~D',
   'shindaikin'=>'~^https://shindaikin\.jp/b2b-products/\?product_id=[1-9][0-9]{0,8}$~D',
   'bandai_capsule'=>'~^https://www\.bandai\.co\.jp/catalog/item\.php\?jan_cd=\d{16}$~D',
+  'chiikawaland'=>'~^https://chiikawa-info\.jp/chiikawa_happybag27/index\.html$~D',
+  'parade_caps'=>'~^https://www\.parade-inc\.net/products/c[0-9]{6}/?$~D',
   'gigo'=>'~^https://www\.gigo\.co\.jp/prizes/[a-z0-9-]+$~D',
   'sega'=>'~^https://segaplaza\.jp/prize/[A-Z][0-9]{5,8}/$~D',
   'takashimaya_kyoto'=>'~^https://www\.takashimaya\.co\.jp/kyoto/departmentstore/topics/13_1_\d{14}/\?category=event-campaign$~D',
@@ -152,7 +157,8 @@ function chii_row(string $source,array $row): ?array {
 function chii_extra_image(string $source,string $url):bool {
  if(strlen($url)>500||preg_match('/[\s<>"]/u',$url)||str_contains($url,chr(92)))return false;
  $parts=parse_url($url);if(!$parts||($parts['scheme']??'')!=='https'||isset($parts['user'])||isset($parts['pass'])||isset($parts['port'])||empty($parts['path']))return false;
- $hosts=['info'=>['chiikawa-info.jp'],'kitan'=>['kitan.jp'],'amiami'=>['img.amiami.jp','www.amiami.jp','img.amiami.com'],'ensky'=>['www.enskyshop.com','www.ensky.co.jp'],'seven'=>['www.sej.co.jp'],'chiikawapark'=>['chiikawapark-tokyo.jp'],'mogumogu'=>['www.chiikawamogumogu.jp'],'namco'=>['bandainamco-am.co.jp'],'taito'=>['www.taito.co.jp'],'lawson'=>['www.lawson.co.jp'],'family'=>['www.family.co.jp'],'bakery'=>['chiikawabakery.jp'],'anymy'=>['anymy.jp','s3.ap-northeast-1.amazonaws.com'],'furyu'=>['furyuprize.com'],'gourmandise'=>['www.gourmandise.jp','makeshop-multi-images.akamaized.net'],'gashaonline'=>['parks2.bandainamco-am.co.jp'],'stale'=>['www.stale.jp'],'shindaikin'=>['shindaikin.jp'],'bandai_capsule'=>['www.bandai.co.jp','bandai-a.akamaihd.net'],'gigo'=>['assets.gigo.co.jp'],'sega'=>['segaplaza.jp'],'takashimaya_kyoto'=>['www.takashimaya.co.jp'],'sogo_omiya'=>['static.wixstatic.com'],'shobido'=>['cocobeaumo.itembox.cloud'],'sunstar'=>['www.sun-star-st.jp'],'agatsuma'=>['agatsuma.co.jp', 'www.agatsuma.co.jp'],'epoch'=>['epoch.jp'],'maxfactory'=>['www.goodsmile.com'],'heart'=>['heart-ltd.jp'],'marumiya'=>['static.marumiya.co.jp'],'dreams'=>['image1.shopserve.jp']];
+ $hosts=['info'=>['chiikawa-info.jp'],'kitan'=>['kitan.jp'],'amiami'=>['img.amiami.jp','www.amiami.jp','img.amiami.com'],'ensky'=>['www.enskyshop.com','www.ensky.co.jp'],'seven'=>['www.sej.co.jp'],'chiikawapark'=>['chiikawapark-tokyo.jp'],'mogumogu'=>['www.chiikawamogumogu.jp'],'namco'=>['bandainamco-am.co.jp'],'taito'=>['www.taito.co.jp'],'lawson'=>['www.lawson.co.jp'],'family'=>['www.family.co.jp'],'bakery'=>['chiikawabakery.jp'],'anymy'=>['anymy.jp','s3.ap-northeast-1.amazonaws.com'],'furyu'=>['furyuprize.com'],'gourmandise'=>['www.gourmandise.jp','makeshop-multi-images.akamaized.net'],'gashaonline'=>['parks2.bandainamco-am.co.jp'],'stale'=>['www.stale.jp'],'shindaikin'=>['shindaikin.jp'],'bandai_capsule'=>['www.bandai.co.jp','bandai-a.akamaihd.net'],'parade_caps'=>['www.parade-inc.net'],'gigo'=>['assets.gigo.co.jp'],'sega'=>['segaplaza.jp'],'takashimaya_kyoto'=>['www.takashimaya.co.jp'],'sogo_omiya'=>['static.wixstatic.com'],'shobido'=>['cocobeaumo.itembox.cloud'],'sunstar'=>['www.sun-star-st.jp'],'agatsuma'=>['agatsuma.co.jp', 'www.agatsuma.co.jp'],'epoch'=>['epoch.jp'],'maxfactory'=>['www.goodsmile.com'],'heart'=>['heart-ltd.jp'],'marumiya'=>['static.marumiya.co.jp'],'dreams'=>['image1.shopserve.jp']];
+ if($source==='parade_caps'&&(!preg_match('~^/wp-parade/wp-content/uploads/20[0-9]{2}/(?:0[1-9]|1[0-2])/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp)$~iD',$parts['path'])||isset($parts['query'])||isset($parts['fragment'])))return false;
  if($source==='anymy'&&($parts['host']??'')==='s3.ap-northeast-1.amazonaws.com'&&!str_starts_with($parts['path'],'/img.fancommerce.jp/prod-anymy_/'))return false;
  if($source==='gourmandise'&&($parts['host']??'')==='makeshop-multi-images.akamaized.net'&&!str_starts_with($parts['path'],'/gourmandise/itemimages/'))return false;
  if($source==='sogo_omiya'&&!preg_match('~^/media/4fd7f2_[a-f0-9]{32}\~mv2\.(?:jpe?g|png|webp)$~iD',$parts['path']))return false;
@@ -231,7 +237,7 @@ function chii_store(PDO $db,string $source,array $result,int $now):array {
   return ['source'=>$source,'quality'=>$quality,'items'=>count($rows),'new'=>$new,'changed'=>$changed];
  }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
-const CHII_PUBLIC_BACKUP_KEYS=['info','amiami','bandai_capsule','gigo','sega','epoch'];
+const CHII_PUBLIC_BACKUP_KEYS=['info','amiami','bandai_capsule','gigo','sega','epoch','parade_caps','dreams'];
 function chii_public_backup(string $source,string $body,int $now):?array {
  if(!in_array($source,CHII_PUBLIC_BACKUP_KEYS,true)||strlen($body)>500000)return null;
  $saved=json_decode($body,true,24);
@@ -260,6 +266,8 @@ function chii_collect(PDO $db,string $source):array {
    'bakery','anymy','furyu','gourmandise'=>chii_partner_list($source),
    'gashaonline'=>chii_gashaonline_list(),'stale'=>chii_extra_stale_list(),'shindaikin'=>chii_extra_shindaikin_list(),
    'bandai_capsule'=>chii_extra_bandai_capsule_list(),
+   'parade_caps'=>chii_extra_parade_caps_list(),
+   'chiikawaland'=>chii_extra_chiikawaland_list(),
    'gigo'=>chii_extra_gigo_list(),
    'sega'=>chii_extra_sega_list(),
    'takashimaya_kyoto'=>chii_extra_takashimaya_kyoto_list(),
@@ -295,7 +303,7 @@ function chii_extra_views(PDO $db,int $now):array {
  foreach(CHII_EXTRA_FEEDS as $source=>$label){
   [$latest,$usable]=chii_latest_feed_runs($db,$source,$now);
   $fetched=(int)($usable['fetched_at']??0);$items=[];
-  if($fetched){
+  if($fetched&&($source!=='chiikawaland'||chii_land_notice_current($now))){
    $q->execute([chii_storage_source($source),$fetched]);while($r=$q->fetch(PDO::FETCH_ASSOC)){
     $item=json_decode($r['item_json'],true,32,JSON_THROW_ON_ERROR);
     if(!chii_url($source,(string)($item['url']??'')))continue;
@@ -320,11 +328,11 @@ function chii_today_rank(array $f,DateTimeImmutable $today):?array {
  if(preg_match('/(?:発売|販売|予約|開催)(?:日|開始|受付)?(?:の|を)?(?:延期|中止|停止|見合わせ)/u',(string)($f['title']??'')))return null;
  $end=chii_exact((string)($f['event_end']??''),$zone);
  if($end&&$end<$today)return null;
- $labels=['admission'=>'admission','release'=>'release','reservation'=>'reservation','appearance'=>'appearance','event_start'=>'event_start','event_end'=>'event_end'];
+ $labels=['admission'=>'admission','first_sale'=>'first_sale','release'=>'release','reservation'=>'reservation','appearance'=>'appearance','event_start'=>'event_start','event_end'=>'event_end'];
  foreach($labels as $kind=>$label){
   $dt=chii_exact((string)($f[$kind]??''),$zone);if(!$dt)continue;
   $gap=(int)$today->diff($dt)->format('%r%a');$date=$dt->format('Y-m-d');
-  if(($kind==='reservation'||$kind==='admission')&&($gap===0||$gap===1))$choices[]=['rank'=>-1,'gap'=>$gap,'kind'=>$label.($gap===0?'_today':'_soon'),'date'=>$date];
+  if(in_array($kind,['reservation','admission'],true)&&($gap===0||$gap===1))$choices[]=['rank'=>-1,'gap'=>$gap,'kind'=>$label.($gap===0?'_today':'_soon'),'date'=>$date];
   elseif($gap===0)$choices[]=['rank'=>0,'gap'=>0,'kind'=>$label.'_today','date'=>$date];
   elseif($gap>0&&$gap<=7&&($kind!=='event_end'||$gap<=2))$choices[]=['rank'=>2,'gap'=>$gap,'kind'=>$label.'_soon','date'=>$date];
  }
@@ -345,6 +353,7 @@ function chii_today(PDO $db,int $now):array {
  foreach(CHII_EXTRA_FEEDS as $source=>$label){[, $usable]=chii_latest_feed_runs($db,$source,$now);$extraTimes[$source]=(int)($usable['fetched_at']??0);}
  foreach($q as $row){
   $row['source']=chii_public_source($row['source']);
+  if($row['source']==='chiikawaland'&&!chii_land_notice_current($now))continue;
   $f=json_decode($row['facts_json'],true,16,JSON_THROW_ON_ERROR);$item=json_decode($row['item_json'],true,32,JSON_THROW_ON_ERROR);
   if(!is_array($item)||!is_array($f)||!chii_url($row['source'],(string)($item['url']??'')))continue;
   if(isset($extraTimes[$row['source']])&&(int)$row['last_seen']!==$extraTimes[$row['source']])continue;
@@ -361,7 +370,7 @@ function chii_today(PDO $db,int $now):array {
   $priority=[$rank['rank'],$rank['gap'],($row['source']==='market'?0:(in_array($row['source'],['bandai','takara'],true)?1:2)),-(int)$row['last_seen'],$key];
   if(isset($items[$key])&&$items[$key]['sort']<=$priority)continue;
   $item['dailyKey']=$key;
-  $items[$key]=['sort'=>$priority,'item'=>$item,'reason'=>$rank['kind'],'date'=>$rank['date'],'facts'=>array_intersect_key($f,array_flip(['title','reservation','admission','release','appearance','event_start','event_end','price','offerAvailable']))];
+  $items[$key]=['sort'=>$priority,'item'=>$item,'reason'=>$rank['kind'],'date'=>$rank['date'],'facts'=>array_intersect_key($f,array_flip(['title','reservation','admission','first_sale','release','appearance','event_start','event_end','price','offerAvailable']))];
  }
  $items=array_values($items);usort($items,static fn($a,$b)=>$a['sort']<=>$b['sort']);
  foreach($items as &$v){
@@ -370,7 +379,7 @@ function chii_today(PDO $db,int $now):array {
  }unset($v);
  // Keep a separate dated pool so high-volume announcements cannot crowd out the calendar.
  $end=$today->modify('+6 days');$weekly=array_filter($items,static function(array $entry)use($today,$end,$zone):bool{
-  foreach(['release','reservation','admission','appearance','event_start','event_end'] as $field){
+  foreach(['release','reservation','admission','first_sale','appearance','event_start','event_end'] as $field){
    $date=chii_exact((string)($entry['facts'][$field]??''),$zone);
    if($date&&$date>=$today&&$date<=$end)return true;
   }
