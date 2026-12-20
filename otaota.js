@@ -1,6 +1,6 @@
 (()=>{
  const $=id=>document.getElementById(id), storage='otaotaNewsV1', choice='otaotaAccountV1';
- let saved={};try{saved=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch(_){} const sourceLabels={market:'ちいかわマーケット',list:'PR TIMES',bandai:'バンダイ',takara:'タカラトミーアーツ',info:'ちいかわインフォ',kitan:'キタンクラブ',amiami:'あみあみ',ensky:'エンスカイ',seven:'セブン‐イレブン',chiikawapark:'ちいかわパーク',mogumogu:'ちいかわもぐもぐ本舗',namco:'ナムコ',taito:'タイトー',lawson:'ローソン',family:'ファミリーマート',bakery:'ちいかわベーカリー',anymy:'エニマイくじ',furyu:'フリュープライズ',gourmandise:'グルマンディーズ',gashaonline:'ガシャポンオンライン',stale:'STALE（ガチャ予約）',shindaikin:'シンダイキン（ガチャ卸）',bandai_capsule:'バンダイ公式ガチャ',parade_caps:'パレード公式ガチャ',parade_prize:'パレード公式プライズ',chiikawaland:'ちいかわらんど',marui_events:'マルイ催事',tokyo_bangai:'東京駅一番街',yz_goods:'YZ STORE（9090）',gigo:'GiGO',sega:'セガプラザ',takashimaya_kyoto:'京都高島屋',sogo_omiya:'そごう大宮店',shobido:'粧美堂',sunstar:'サンスター文具',agatsuma:'アガツマ',epoch:'エポック社',maxfactory:'マックスファクトリー',heart:'ハート',marumiya:'丸美屋',dreams:'ドリームズ'}, extraActions=['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','parade_prize','chiikawaland','marui_events','tokyo_bangai','yz_goods','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'], sourceActions=Object.keys(sourceLabels);let daily=[],weekly=[],dailyPending=false,dailyFailed=false,dailyChecked=0,dailyAsOf='',sourceCache={},sourceStatus={},sourcePending={},extraPending=null,started=false,selected=null,filter='all',sourceFilter='any',limit=3,detailSeq=0,photoUrls=[],photoOrder=[],photoFiles={},photoErrors={},collageFiles=[],collageKey="",collagePending="",collageFailed="",collageSize=0,collageCompact=false,previewUrls=[],remotePhotoIndex=[],photoWaiting=false;
+ let saved={};try{saved=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch(_){} const sourceLabels={market:'ちいかわマーケット',list:'PR TIMES',bandai:'バンダイ',takara:'タカラトミーアーツ',info:'ちいかわインフォ',kitan:'キタンクラブ',amiami:'あみあみ',ensky:'エンスカイ',seven:'セブン‐イレブン',chiikawapark:'ちいかわパーク',mogumogu:'ちいかわもぐもぐ本舗',namco:'ナムコ',taito:'タイトー',lawson:'ローソン',family:'ファミリーマート',bakery:'ちいかわベーカリー',anymy:'エニマイくじ',furyu:'フリュープライズ',gourmandise:'グルマンディーズ',gashaonline:'ガシャポンオンライン',stale:'STALE（ガチャ予約）',shindaikin:'シンダイキン（ガチャ卸）',bandai_capsule:'バンダイ公式ガチャ',parade_caps:'パレード公式ガチャ',parade_prize:'パレード公式プライズ',chiikawaland:'ちいかわらんど',marui_events:'マルイ催事',tokyo_bangai:'東京駅一番街',abema_market:'ちいかわクリスマスマーケット',yz_goods:'YZ STORE（9090）',gigo:'GiGO',sega:'セガプラザ',takashimaya_kyoto:'京都高島屋',sogo_omiya:'そごう大宮店',shobido:'粧美堂',sunstar:'サンスター文具',agatsuma:'アガツマ',epoch:'エポック社',maxfactory:'マックスファクトリー',heart:'ハート',marumiya:'丸美屋',dreams:'ドリームズ'}, extraActions=['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','parade_prize','chiikawaland','marui_events','tokyo_bangai','abema_market','yz_goods','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'], sourceActions=Object.keys(sourceLabels);let daily=[],weekly=[],dailyPending=false,dailyFailed=false,dailyChecked=0,dailyAsOf='',sourceCache={},sourceStatus={},sourcePending={},extraPending=null,started=false,selected=null,filter='all',sourceFilter='any',limit=3,detailSeq=0,photoUrls=[],photoOrder=[],photoFiles={},photoErrors={},collageFiles=[],collageKey="",collagePending="",collageFailed="",collageSize=0,collageCompact=false,previewUrls=[],remotePhotoIndex=[],photoWaiting=false;
  const officialCapsule=item=>['bandai_capsule','parade_caps'].includes(item.extraSource);
  const capsuleTiming=item=>officialCapsule(item)?(item.dateFacts?.release||item.dateFacts?.appearance):item.expectedArrival;
  const advanceSources=['bandai_capsule','parade_caps','gashaonline','stale','shindaikin'];let advanceLimit=3;
@@ -329,6 +329,7 @@
   return '';
  }
  function defaultReply(item){
+  if(item.extraSource==='abema_market')return '🔎 主催者の案内（一般受注）\n'+item.url+'\n🛍️ 受付予定の公式ストア\nhttps://chiikawa-pocket-goods-store.com/';
   const stores=prizeStores(item);
   if(stores.length>1){
    const first='🔎 '+(stores.some(x=>x.source===sourceLabels.parade_prize)?'取扱店・メーカー公式情報':'各社の取扱店・登場日');
@@ -523,6 +524,7 @@
    values.find(v=>v.kind==='event_start').label='入店予約の対象開始日';
    values.find(v=>v.kind==='event_end').label='入店予約の対象最終日';
   }
+  if(entry.item?.extraSource==='abema_market')values.find(v=>v.kind==='reservation').label='一般受注開始';
   if(cutoff){
    values.find(v=>v.kind==='booking_deadline').label='抽選締切 '+cutoff.time;
    values.find(v=>v.kind==='admission').label='入店抽選受付開始';
@@ -559,8 +561,9 @@
   const first=ticket||known[0];
   if(first){
    const admissionTarget=first.kind==='event_start'&&admissionVisitDates(item);
-   const label=admissionTarget?'入店予約の対象日':first.kind==='event_end'?'今日が開催最終日':cutoff&&first.kind==='admission'?(first.day===today?'今日':first.day===tomorrow?'明日':'')+first.label:first.kind==='booking_deadline'?first.label:first.day===today?(first.label==='発売予定'?'今日発売予定':todayLabels[first.kind+'_today']||first.label):first.day===tomorrow&&['reservation','admission'].includes(first.kind)?'明日'+first.label:
-    ({release:'発売間近',appearance:'登場間近',event_start:'開催間近',admission:'整理券受付開始',first_sale:'初売り間近（店舗別）',reservation:'予約開始間近'}[first.kind]||first.label);
+   const orderLabel=item.extraSource==='abema_market'&&first.kind==='reservation'?(first.day===today?'今日':first.day===tomorrow?'明日':'')+'一般受注開始':'';
+   const label=orderLabel|| (admissionTarget?'入店予約の対象日':first.kind==='event_end'?'今日が開催最終日':cutoff&&first.kind==='admission'?(first.day===today?'今日':first.day===tomorrow?'明日':'')+first.label:first.kind==='booking_deadline'?first.label:first.day===today?(first.label==='発売予定'?'今日発売予定':todayLabels[first.kind+'_today']||first.label):first.day===tomorrow&&['reservation','admission'].includes(first.kind)?'明日'+first.label:
+    ({release:'発売間近',appearance:'登場間近',event_start:'開催間近',admission:'整理券受付開始',first_sale:'初売り間近（店舗別）',reservation:'予約開始間近'}[first.kind]||first.label));
    return {tier:ticket?0:first.day===today?1:2,key:first.day,day:first.day,kind:admissionTarget?'admission':first.kind,label};
   }
   // A newly published official notice is useful but never outranks a dated or advance candidate.
