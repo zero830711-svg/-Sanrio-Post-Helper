@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-20T14:56:00+00:00",
+    "fetchedAt": "2026-12-20T20:26:31+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM1216/",
+            "title": "【ハローキティコラボ】クレストブリッジチェックキティドライバーズトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/216/sm1216-01_1.jpg",
+            "price": "13,200円",
+            "preorder": false,
+            "stock": {
+                "variant-98908809": false,
+                "variant-98908810": true
+            },
+            "prices": {
+                "sku-01": 13200,
+                "sku-02": 13200
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RF1029/",
             "title": "【ハローキティコラボ】バイカラートート",
@@ -26,42 +41,6 @@
             },
             "prices": {
                 "sku-01": 30800
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM1216/",
-            "title": "【ハローキティコラボ】クレストブリッジチェックキティドライバーズトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/216/sm1216-01_1.jpg",
-            "price": "13,200円",
-            "preorder": false,
-            "stock": {
-                "variant-98908809": false,
-                "variant-98908810": true
-            },
-            "prices": {
-                "sku-01": 13200,
-                "sku-02": 13200
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN8165/",
-            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックマフラーキティニット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/165/tn8165-01_1.jpg",
-            "price": "39,600円",
-            "preorder": false,
-            "stock": {
-                "variant-100091984": true,
-                "variant-100091986": true,
-                "variant-100091982": true,
-                "variant-100091980": true,
-                "variant-100091985": true,
-                "variant-100091987": false,
-                "variant-100091983": true,
-                "variant-100091981": true
-            },
-            "prices": {
-                "sku-01": 39600,
-                "sku-05": 39600
             }
         },
         {
@@ -141,12 +120,12 @@
             "stock": {
                 "variant-97542491": true,
                 "variant-97542493": false,
-                "variant-97542494": false,
-                "variant-97542492": false
+                "variant-97542492": false,
+                "variant-97542494": false
             },
             "prices": {
                 "sku-01": 26400,
-                "sku-04": 26400
+                "sku-03": 26400
             }
         },
         {
@@ -182,7 +161,7 @@
                 "variant-98577614": true,
                 "variant-98577612": false,
                 "variant-98577617": false,
-                "variant-98577619": true,
+                "variant-98577619": false,
                 "variant-98577615": false,
                 "variant-98577613": false
             },
@@ -202,19 +181,6 @@
             },
             "prices": {
                 "sku-01": 9900
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW7016/",
-            "title": "【ハローキティコラボ】クレストブリッジチェックビッグトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/016/rw7016-01_1.jpg",
-            "price": "24,200円",
-            "preorder": false,
-            "stock": {
-                "variant-98267417": true
-            },
-            "prices": {
-                "sku-01": 24200
             }
         },
         {
@@ -255,6 +221,19 @@
                 "sku-02": 16500,
                 "sku-03": 16500,
                 "sku-04": 16500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RW7016/",
+            "title": "【ハローキティコラボ】クレストブリッジチェックビッグトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/016/rw7016-01_1.jpg",
+            "price": "24,200円",
+            "preorder": false,
+            "stock": {
+                "variant-98267417": true
+            },
+            "prices": {
+                "sku-01": 24200
             }
         },
         {
@@ -306,6 +285,27 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN8165/",
+            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックマフラーキティニット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/165/tn8165-01_1.jpg",
+            "price": "39,600円",
+            "preorder": false,
+            "stock": {
+                "variant-100091984": true,
+                "variant-100091986": true,
+                "variant-100091982": true,
+                "variant-100091980": true,
+                "variant-100091985": true,
+                "variant-100091987": false,
+                "variant-100091983": true,
+                "variant-100091981": true
+            },
+            "prices": {
+                "sku-01": 39600,
+                "sku-05": 39600
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SD4884/",
             "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジピーキングキティTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/884/sd4884-01_1.jpg",
@@ -333,7 +333,7 @@
             "price": "16,500円",
             "preorder": false,
             "stock": {
-                "variant-98270188": true,
+                "variant-98270188": false,
                 "variant-98270189": false
             },
             "prices": {
@@ -353,9 +353,9 @@
                 "variant-99361566": true,
                 "variant-99361564": true,
                 "variant-99361570": true,
+                "variant-99361565": true,
                 "variant-99361573": false,
-                "variant-99361567": true,
-                "variant-99361565": true
+                "variant-99361567": true
             },
             "prices": {
                 "sku-01": 33000,

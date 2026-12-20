@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T14:44:56+00:00",
+    "fetchedAt": "2026-12-20T20:15:28+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -67,6 +67,25 @@
                 "sku-01": 2640,
                 "sku-02": 2640,
                 "sku-03": 2640
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SZ0404/",
+            "title": "SETUP7/パンシェル*サンリオトートバッグ SPD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/404/sz0404-01_1.jpg",
+            "price": "1,815円",
+            "preorder": false,
+            "stock": {
+                "variant-99485028": false,
+                "variant-99485029": false,
+                "variant-99485030": false,
+                "variant-99485032": false
+            },
+            "prices": {
+                "sku-01": 1815,
+                "sku-02": 1815,
+                "sku-03": 1815,
+                "sku-04": 1815
             }
         },
         {
@@ -222,25 +241,6 @@
                 "sku-02": 2717,
                 "sku-03": 2717,
                 "sku-04": 2717
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SZ0404/",
-            "title": "SETUP7/パンシェル*サンリオトートバッグ SPD",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/404/sz0404-01_1.jpg",
-            "price": "1,815円",
-            "preorder": false,
-            "stock": {
-                "variant-99485028": true,
-                "variant-99485029": false,
-                "variant-99485030": false,
-                "variant-99485032": false
-            },
-            "prices": {
-                "sku-01": 1815,
-                "sku-02": 1815,
-                "sku-03": 1815,
-                "sku-04": 1815
             }
         },
         {

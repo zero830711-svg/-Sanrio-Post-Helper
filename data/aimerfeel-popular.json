@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T14:50:08+00:00",
+    "fetchedAt": "2026-12-20T20:20:35+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -22,23 +22,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN3393/",
-            "title": "クロミ 総柄 ストレッチ ソフトボア 長袖 上下セット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/393/tn3393-01_1.jpg",
-            "price": "5,544円",
-            "preorder": false,
-            "stock": {
-                "variant-100112069": true,
-                "variant-100112071": true,
-                "variant-100112070": true,
-                "variant-100112072": true
-            },
-            "prices": {
-                "sku-01": 5544,
-                "sku-03": 5544
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN3395/",
             "title": "クロミ 総柄 ストレッチ ソフトボア 長袖 キッズ 上下セット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/395/tn3395-01_1.jpg",
@@ -55,6 +38,23 @@
             "prices": {
                 "sku-01": 4928,
                 "sku-04": 4928
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN3393/",
+            "title": "クロミ 総柄 ストレッチ ソフトボア 長袖 上下セット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/393/tn3393-01_1.jpg",
+            "price": "5,544円",
+            "preorder": false,
+            "stock": {
+                "variant-100112069": true,
+                "variant-100112071": true,
+                "variant-100112070": true,
+                "variant-100112072": true
+            },
+            "prices": {
+                "sku-01": 5544,
+                "sku-03": 5544
             }
         },
         {

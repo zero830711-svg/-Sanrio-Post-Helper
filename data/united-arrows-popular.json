@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T14:42:31+00:00",
+    "fetchedAt": "2026-12-20T20:12:49+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -102,6 +102,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6577/",
+            "title": "<HELLO KITTY * UNITED ARROWS>ロング ソックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/577/ta6577-01_1.jpg",
+            "price": "4,290円",
+            "preorder": false,
+            "stock": {
+                "variant-99585698": true
+            },
+            "prices": {
+                "sku-01": 4290
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC9965/",
             "title": "<HELLO KITTY * UNITED ARROWS>エコトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/965/tc9965-01_1.jpg",
@@ -114,19 +127,6 @@
             "prices": {
                 "sku-01": 6600,
                 "sku-02": 6600
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6577/",
-            "title": "<HELLO KITTY * UNITED ARROWS>ロング ソックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/577/ta6577-01_1.jpg",
-            "price": "4,290円",
-            "preorder": false,
-            "stock": {
-                "variant-99585698": true
-            },
-            "prices": {
-                "sku-01": 4290
             }
         },
         {

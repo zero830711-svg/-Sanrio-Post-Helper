@@ -1,7 +1,24 @@
 {
-    "fetchedAt": "2026-12-20T14:40:30+00:00",
+    "fetchedAt": "2026-12-20T20:10:45+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0571/",
+            "title": "【ハンギョドン】【HOMME】トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/571/sj0571-03_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-98978115": true,
+                "variant-98978116": false,
+                "variant-98978117": true
+            },
+            "prices": {
+                "sku-03": 4950,
+                "sku-02": 4950,
+                "sku-01": 4950
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0574/",
             "title": "【ハンギョドン】【HOMME】ジャガードプルオーバー&ハーフパンツセット",
@@ -20,23 +37,6 @@
                 "sku-05": 17490,
                 "sku-03": 17490,
                 "sku-01": 17490
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0571/",
-            "title": "【ハンギョドン】【HOMME】トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/571/sj0571-03_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-98978115": true,
-                "variant-98978116": false,
-                "variant-98978117": true
-            },
-            "prices": {
-                "sku-03": 4950,
-                "sku-02": 4950,
-                "sku-01": 4950
             }
         },
         {

@@ -1,31 +1,12 @@
 {
-    "fetchedAt": "2026-12-20T15:00:27+00:00",
+    "fetchedAt": "2026-12-20T20:31:02+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6269/",
-            "title": "◆【ポムポムプリン】リールパスケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/269/rj6269-01_1.jpg",
-            "price": "1,793円",
-            "preorder": false,
-            "stock": {
-                "variant-97721655": false,
-                "variant-97721656": false,
-                "variant-97721657": false,
-                "variant-97721658": false
-            },
-            "prices": {
-                "sku-01": 1793,
-                "sku-02": 1793,
-                "sku-03": 1793,
-                "sku-04": 1793
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RQ7004/",
             "title": "【ポムポムプリン】フリルケーブルニット【洗濯機OK・毛玉軽減】",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/004/rq7004-01_1.jpg",
-            "price": "2,987円",
+            "price": "3,484円",
             "preorder": false,
             "stock": {
                 "variant-97963037": false,
@@ -38,17 +19,36 @@
                 "variant-97963044": false
             },
             "prices": {
-                "sku-01": 2987,
-                "sku-03": 2987,
-                "sku-05": 2987,
-                "sku-07": 2987
+                "sku-01": 3484,
+                "sku-03": 3484,
+                "sku-05": 3484,
+                "sku-07": 3484
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ6269/",
+            "title": "◆【ポムポムプリン】リールパスケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/269/rj6269-01_1.jpg",
+            "price": "2,092円",
+            "preorder": false,
+            "stock": {
+                "variant-97721655": false,
+                "variant-97721656": false,
+                "variant-97721657": false,
+                "variant-97721658": false
+            },
+            "prices": {
+                "sku-01": 2092,
+                "sku-02": 2092,
+                "sku-03": 2092,
+                "sku-04": 2092
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6258/",
             "title": "◆【ポムポムプリン】晴雨兼用おりたたみ傘",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/258/rj6258-01_1.jpg",
-            "price": "2,987円",
+            "price": "3,484円",
             "preorder": false,
             "stock": {
                 "variant-97721617": true,
@@ -56,16 +56,16 @@
                 "variant-97721619": false
             },
             "prices": {
-                "sku-01": 2987,
-                "sku-02": 2987,
-                "sku-03": 2987
+                "sku-01": 3484,
+                "sku-02": 3484,
+                "sku-03": 3484
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RQ7005/",
             "title": "【ポムポムプリン】リンガーベロアTシャツ【洗濯機OK】",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/005/rq7005-01_1.jpg",
-            "price": "2,387円",
+            "price": "2,785円",
             "preorder": false,
             "stock": {
                 "variant-97964198": true,
@@ -76,31 +76,31 @@
                 "variant-97964203": false
             },
             "prices": {
-                "sku-01": 2387,
-                "sku-03": 2387,
-                "sku-05": 2387
+                "sku-01": 2785,
+                "sku-03": 2785,
+                "sku-05": 2785
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6261/",
             "title": "◆【ポムポムプリン】保冷機能付きランチトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/261/rj6261-01_1.jpg",
-            "price": "2,086円",
+            "price": "2,435円",
             "preorder": false,
             "stock": {
                 "variant-97720873": false,
                 "variant-97720874": false
             },
             "prices": {
-                "sku-01": 2086,
-                "sku-02": 2086
+                "sku-01": 2435,
+                "sku-02": 2435
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6265/",
             "title": "◆【ポムポムプリン】ふわふわフェイスポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/265/rj6265-01_1.jpg",
-            "price": "2,086円",
+            "price": "2,435円",
             "preorder": false,
             "stock": {
                 "variant-97720823": false,
@@ -108,16 +108,16 @@
                 "variant-97720825": false
             },
             "prices": {
-                "sku-01": 2086,
-                "sku-02": 2086,
-                "sku-03": 2086
+                "sku-01": 2435,
+                "sku-02": 2435,
+                "sku-03": 2435
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6260/",
             "title": "◆【ポムポムプリン】ポケッタブルエコバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/260/rj6260-01_1.jpg",
-            "price": "1,320円",
+            "price": "1,540円",
             "preorder": false,
             "stock": {
                 "variant-97721516": false,
@@ -125,16 +125,16 @@
                 "variant-97721520": false
             },
             "prices": {
-                "sku-01": 1320,
-                "sku-02": 1320,
-                "sku-03": 1320
+                "sku-01": 1540,
+                "sku-02": 1540,
+                "sku-03": 1540
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6263/",
             "title": "◆【ポムポムプリン】2WAYミラー付きバニティーポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/263/rj6263-01_1.jpg",
-            "price": "2,987円",
+            "price": "3,484円",
             "preorder": false,
             "stock": {
                 "variant-97720956": false,
@@ -143,51 +143,17 @@
                 "variant-97720959": false
             },
             "prices": {
-                "sku-01": 2987,
-                "sku-02": 2987,
-                "sku-03": 2987,
-                "sku-04": 2987
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6266/",
-            "title": "【ポムポムプリン】三つ折りウォレット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/266/rj6266-01_1.jpg",
-            "price": "2,687円",
-            "preorder": false,
-            "stock": {
-                "variant-97721413": false,
-                "variant-97721415": false,
-                "variant-97721416": false,
-                "variant-97721417": false
-            },
-            "prices": {
-                "sku-01": 2687,
-                "sku-02": 2687,
-                "sku-03": 2687,
-                "sku-04": 2687
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6268/",
-            "title": "◆【ポムポムプリン】保冷機能付きスリムケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/268/rj6268-01_1.jpg",
-            "price": "1,320円",
-            "preorder": false,
-            "stock": {
-                "variant-97721152": false,
-                "variant-97721153": false
-            },
-            "prices": {
-                "sku-01": 1320,
-                "sku-02": 1320
+                "sku-01": 3484,
+                "sku-02": 3484,
+                "sku-03": 3484,
+                "sku-04": 3484
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6259/",
             "title": "◆【ポムポムプリン】2WAY軽量合皮ミドルバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/259/rj6259-01_1.jpg",
-            "price": "3,286円",
+            "price": "3,834円",
             "preorder": false,
             "stock": {
                 "variant-97721822": false,
@@ -195,9 +161,9 @@
                 "variant-97721824": false
             },
             "prices": {
-                "sku-01": 3286,
-                "sku-02": 3286,
-                "sku-03": 3286
+                "sku-01": 3834,
+                "sku-02": 3834,
+                "sku-03": 3834
             }
         }
     ]

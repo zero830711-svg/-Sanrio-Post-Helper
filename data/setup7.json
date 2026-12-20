@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T14:44:50+00:00",
+    "fetchedAt": "2026-12-20T20:15:16+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -262,21 +262,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TH3383/",
-            "title": "SETUP7/『サンリオ/Sanrio』マルチポーチ モノクロシリーズ ONS",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/383/th3383-01_1.jpg",
-            "price": "5,500円",
-            "preorder": false,
-            "stock": {
-                "variant-99988397": true,
-                "variant-99988398": true
-            },
-            "prices": {
-                "sku-01": 5500,
-                "sku-02": 5500
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TH3387/",
             "title": "SETUP7/『サンリオ/Sanrio』ミニミニバニティポーチ ONS",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/387/th3387-01_1.jpg",
@@ -293,6 +278,21 @@
                 "sku-02": 4400,
                 "sku-03": 4400,
                 "sku-04": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TH3383/",
+            "title": "SETUP7/『サンリオ/Sanrio』マルチポーチ モノクロシリーズ ONS",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/383/th3383-01_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99988397": true,
+                "variant-99988398": true
+            },
+            "prices": {
+                "sku-01": 5500,
+                "sku-02": 5500
             }
         },
         {
@@ -733,7 +733,7 @@
             "price": "1,815円",
             "preorder": false,
             "stock": {
-                "variant-99485028": true,
+                "variant-99485028": false,
                 "variant-99485029": false,
                 "variant-99485030": false,
                 "variant-99485032": false
@@ -743,6 +743,23 @@
                 "sku-02": 1815,
                 "sku-03": 1815,
                 "sku-04": 1815
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM5221/",
+            "title": "ROOTOTE/IP.ベビールー ハローキティ チェックミニトートsanrio",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/221/qm5221-01_1.jpg",
+            "price": "5,940円",
+            "preorder": false,
+            "stock": {
+                "variant-96901182": false,
+                "variant-96901184": false,
+                "variant-96901186": true
+            },
+            "prices": {
+                "sku-01": 5940,
+                "sku-02": 5940,
+                "sku-03": 5940
             }
         },
         {
@@ -779,23 +796,6 @@
                 "sku-02": 10780,
                 "sku-03": 10780,
                 "sku-04": 10780
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QM5221/",
-            "title": "ROOTOTE/IP.ベビールー ハローキティ チェックミニトートsanrio",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/221/qm5221-01_1.jpg",
-            "price": "5,940円",
-            "preorder": false,
-            "stock": {
-                "variant-96901182": false,
-                "variant-96901184": false,
-                "variant-96901186": true
-            },
-            "prices": {
-                "sku-01": 5940,
-                "sku-02": 5940,
-                "sku-03": 5940
             }
         },
         {

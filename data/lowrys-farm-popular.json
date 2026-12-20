@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T14:41:41+00:00",
+    "fetchedAt": "2026-12-20T20:11:59+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -159,23 +159,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG6701/",
-            "title": "【HELLO KITTY】付箋SET",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/701/rg6701-02_1.jpg",
-            "price": "482円",
-            "preorder": false,
-            "stock": {
-                "variant-97727088": false,
-                "variant-97727089": true,
-                "variant-97727090": false
-            },
-            "prices": {
-                "sku-02": 482,
-                "sku-01": 482,
-                "sku-03": 482
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RW0613/",
             "title": "【サンリオキャラクターズ】ビーズキーチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/rw0613-05_1.jpg",
@@ -196,6 +179,23 @@
                 "sku-03": 1992,
                 "sku-02": 1992,
                 "sku-01": 1992
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG6701/",
+            "title": "【HELLO KITTY】付箋SET",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/701/rg6701-02_1.jpg",
+            "price": "482円",
+            "preorder": false,
+            "stock": {
+                "variant-97727088": false,
+                "variant-97727089": true,
+                "variant-97727090": false
+            },
+            "prices": {
+                "sku-02": 482,
+                "sku-01": 482,
+                "sku-03": 482
             }
         },
         {

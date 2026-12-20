@@ -1,35 +1,19 @@
 {
-    "fetchedAt": "2026-12-20T14:58:53+00:00",
+    "fetchedAt": "2026-12-20T20:29:25+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RP5442/",
-            "title": "hello kitty x little sunny bite long tee",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/442/rp5442-01_1.jpg",
-            "price": "13,904円",
-            "preorder": false,
-            "stock": {
-                "variant-97899149": false,
-                "variant-97899153": false,
-                "variant-97899151": false
-            },
-            "prices": {
-                "sku-01": 13904,
-                "sku-02": 13904
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RD1562/",
             "title": "HELLO KITTY x little sunny bite long tee",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/562/rd1562-01_1.jpg",
-            "price": "13,706円",
+            "price": "15,664円",
             "preorder": false,
             "stock": {
                 "variant-97447887": true,
                 "variant-97447888": false
             },
             "prices": {
-                "sku-01": 13706
+                "sku-01": 15664
             }
         }
     ]
