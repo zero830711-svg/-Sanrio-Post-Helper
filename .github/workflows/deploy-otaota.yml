@@ -46,7 +46,8 @@ jobs:
           test -n "$LOLIPOP_FTP_HOST" && test -n "$LOLIPOP_FTP_USER" && test -n "$LOLIPOP_FTP_PASSWORD" && test -n "$LOLIPOP_TREND_DIR"
           ota_tmp=$(mktemp -d)
           trap 'rm -rf "$ota_tmp"' EXIT
-          if curl --fail --silent --show-error --proto '=https' --max-time 20 'https://chiikawamarket.jp/collections/newitems/products.json?limit=40' -o "$ota_tmp/collection.json" &&
+          market_url="$(php -r 'define("OTAOTA_TEST",true);require "server/lolipop/otaota.php";echo OTA_MARKET_COLLECTION_URL;')"
+          if curl --fail --silent --show-error --proto '=https' --max-time 20 "$market_url" -o "$ota_tmp/collection.json" &&
              php -r '
              define("OTAOTA_TEST",true);require "server/lolipop/otaota.php";
              $d=json_decode((string)file_get_contents($argv[1]),true);

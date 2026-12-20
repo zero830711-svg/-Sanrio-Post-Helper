@@ -42,3 +42,12 @@ echo "Official market freshness, safe links and duplicate listing checks passed\
 $fixture['images']=[['src'=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/first.jpg?v=123'],['src'=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/second.webp?v=123'],['src'=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/second.webp?v=123'],['src'=>'https://other.example/s/files/1/0626/7142/1681/files/bad.jpg']];
 $out=ota_market_rows([$fixture],$now);
 ota_check(count($out[0]['images'])===2&&$out[0]['image']===$out[0]['images'][0]);
+
+$bulk=[];
+for($i=0;$i<OTA_MARKET_PAGE_LIMIT+1;$i++){
+ $bulk[]=array_replace($fixture,['handle'=>'market-fixture-'.$i,'title'=>'ちいかわ テスト商品'.$i]);
+}
+$expanded=ota_market_rows($bulk,$now);
+ota_check(OTA_MARKET_PAGE_LIMIT===80&&count($expanded)===80&&in_array('https://chiikawamarket.jp/products/market-fixture-79',array_column($expanded,'url'),true));
+ota_check(!in_array('https://chiikawamarket.jp/products/market-fixture-80',array_column($expanded,'url'),true));
+echo "One official page retains up to 80 verified market listings without inferring release dates\n";
