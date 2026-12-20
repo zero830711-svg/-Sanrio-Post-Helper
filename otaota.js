@@ -549,22 +549,22 @@
    const month=advanceMonth(item);
    if(exactDay(date)&&date<today)return null;
    if(!month||month.key.slice(0,7)<today.slice(0,7)||month.key.slice(0,7)>dayOffset(today,125).slice(0,7))return null;
-   return {tier:3,key:month.key,label:officialCapsule(item)?(item.dateFacts?.appearance?'メーカー公式のガチャ展開予定':'メーカー公式のガチャ発売予定'):'ガチャ先行情報'};
+   return {tier:3,key:month.key,kind:'advance',label:officialCapsule(item)?(item.dateFacts?.appearance?'メーカー公式のガチャ展開予定':'メーカー公式のガチャ発売予定'):'ガチャ先行情報'};
   }
   const endsToday=venueLastDay(entry,today);
   const known=upcoming(entry,today,till).filter(x=>x.kind!=='event_end'||endsToday);
   const cutoff=bookingCutoff(facts),deadline=known.find(x=>x.kind==='booking_deadline');
-  if(cutoff&&deadline&&deadline.day<=tomorrow)return {tier:deadline.day===today?-1:0,key:deadline.day,day:deadline.day,label:(deadline.day===today?'今日':'明日')+cutoff.time+' 抽選締切'};
+  if(cutoff&&deadline&&deadline.day<=tomorrow)return {tier:deadline.day===today?-1:0,key:deadline.day,day:deadline.day,kind:'booking_deadline',label:(deadline.day===today?'今日':'明日')+cutoff.time+' 抽選締切'};
   const ticket=known.find(x=>['reservation','admission'].includes(x.kind)&&x.day<=tomorrow);
   const first=ticket||known[0];
   if(first){
    const admissionTarget=first.kind==='event_start'&&admissionVisitDates(item);
    const label=admissionTarget?'入店予約の対象日':first.kind==='event_end'?'今日が開催最終日':cutoff&&first.kind==='admission'?(first.day===today?'今日':first.day===tomorrow?'明日':'')+first.label:first.kind==='booking_deadline'?first.label:first.day===today?(first.label==='発売予定'?'今日発売予定':todayLabels[first.kind+'_today']||first.label):first.day===tomorrow&&['reservation','admission'].includes(first.kind)?'明日'+first.label:
     ({release:'発売間近',appearance:'登場間近',event_start:'開催間近',admission:'整理券受付開始',first_sale:'初売り間近（店舗別）',reservation:'予約開始間近'}[first.kind]||first.label);
-   return {tier:ticket?0:first.day===today?1:2,key:first.day,day:first.day,label};
+   return {tier:ticket?0:first.day===today?1:2,key:first.day,day:first.day,kind:admissionTarget?'admission':first.kind,label};
   }
   // A newly published official notice is useful but never outranks a dated or advance candidate.
-  if((entry.reason==='listed'||entry.reason==='announced')&&entry.date===today&&facts.offerAvailable!==false&&!Object.keys(scheduleFields).some(k=>facts[k]))return {tier:4,key:today,day:today,label:todayLabels[entry.reason]};
+  if((entry.reason==='listed'||entry.reason==='announced')&&entry.date===today&&facts.offerAvailable!==false&&!Object.keys(scheduleFields).some(k=>facts[k]))return {tier:4,key:today,day:today,kind:'news',label:todayLabels[entry.reason]};
   return null;
  }
  const weekPickStorage='otaotaWeekEventChoicesV1',weekPickLimit=4;
@@ -873,7 +873,7 @@
  function todayCheckLine({entry,draft,body,group,members,signal,lead=false}){
   const stored=group?currentSeriesDraft(group.id):draft?.[1];
   const savedBody=stored?.text?.trim();
-  const prepared=savedBody||(group?seriesText({...entry.item,title:group.title,seriesMembers:members}):body);
+  const prepared=typeof stored?.text==='string'?savedBody:(group?seriesText({...entry.item,title:group.title,seriesMembers:members}):body);
   const measuredBody=(prepared||'')+(stored?.includeLink&&!prepared?.includes(entry.item.url)?'\n\n出典：'+entry.item.source+'\n'+entry.item.url:'');
   const textLabel=!prepared?'本文なし':weighted(measuredBody)>280?'本文を短く':savedBody?'本文あり':'本文案あり';
   const knownDate=group?members.every(m=>{const f=marketFacts(m);return f.release||f.reservation}):!!(Object.keys(scheduleFields).some(k=>exactDay(entry.facts?.[k]))||(entry.item.market&&(marketFacts(entry.item).release||marketFacts(entry.item).reservation)));
@@ -951,7 +951,7 @@
  function renderToday(){
   armBookingDeadline();
   const list=$('otaTodayList');list.replaceChildren();$('otaTodayRetry').hidden=!postingReady||!dailyFailed||dailyPending;
-  if(!postingReady){$('otaTodayStatus').textContent='保存した投稿状況を確認中…';return;}
+  if(!postingReady){$('otaTodayStatus').textContent='保存した投稿状況を確認中…';renderTodayMore([]);return;}
   const states=Object.entries(saved).filter(([,v])=>!v?.item?.seriesId),seen=new Set(),seenSeries=new Set(),eligible=[],available=seriesAvailable();
   const today=todayJst(),warn=dailyAsOf!==today;renderWeek(today);
   const advance=advanceSources.flatMap(key=>{
@@ -989,8 +989,11 @@
    if(photoIndex>0)picks.unshift(picks.splice(photoIndex,1)[0]);
   }
   $('otaTodayStatus').textContent=picks.length?'未投稿 '+picks.length+'件。確認して下書きへ'+(dailyFailed?'（一部更新できなかったため、表示できる候補のみ）':''):dailyPending?'候補を確認中…':dailyFailed?'投稿候補を取得できませんでした。':dailyChecked?'今すぐ投稿できる未投稿候補はありません。':'候補を確認中…';
-  for(const [index,{entry,signal,draft,body,group,members}] of picks.entries()){
-   const lead=index===0,item=entry.item,row=element('article','');row.className='ota-row'+(lead?' ota-today-lead':'');
+  picks.forEach((pick,index)=>list.append(todayCard(pick,index===0)));
+  const top=new Set(picks);renderTodayMore(eligible.filter(p=>!top.has(p)));
+ }
+ function todayCard({entry,signal,draft,body,group,members},lead=false){
+   const item=entry.item,row=element('article','');row.className='ota-row'+(lead?' ota-today-lead':'');
    const info=element('div','');info.className='ota-row-info';
    const photoState=lead?element('span','掲載元の写真を確認中…'):null;
    if(photoState){photoState.id='otaTodayLeadPhoto';photoState.className='backup-note ota-today-lead-photo';}
@@ -1005,9 +1008,34 @@
    const b=group?seriesButton(group,members):element('button',draft?'続きから':'投稿準備');b.type='button';b.className='small-btn';
    if(lead)b.setAttribute('aria-describedby','otaTodayLeadPhoto');
    if(!group)b.onclick=()=>{if(draft&&draft[0]!==item.url){edit(withSources({...draft[1].item,dailyKey:item.dailyKey},[item,...(item.relatedSources||[])]));}else edit(item,body);};
-   actions.append(b);row.append(actions);list.append(row);
-  }
+   actions.append(b);row.append(actions);return row;
  }
+ let todayMoreKind='all',todayMoreLimit=5,todayMoreRows=[],todayMoreDay='';
+ const todayKindButtons=Array.from(document.querySelectorAll('[data-ota-today-kind]'));
+ function todayKind(pick){
+  const kind=pick.signal.kind;
+  if(['admission','reservation','booking_deadline'].includes(kind))return 'booking';
+  if(['event_start','event_end'].includes(kind))return 'event';
+  if(kind==='advance')return 'advance';
+  if(['release','appearance','first_sale'].includes(kind))return 'product';
+  return pick.category==='event'?'event':'news';
+ }
+ function renderTodayMore(rows=todayMoreRows){
+  const day=todayJst(),pane=$('otaTodayMore'),list=$('otaTodayMoreList');
+  if(todayMoreDay!==day){todayMoreDay=day;todayMoreKind='all';todayMoreLimit=5;pane.open=false;}
+  todayMoreRows=rows;pane.hidden=!rows.length;
+  $('otaTodayMoreTitle').textContent='ほかの投稿候補（'+rows.length+'件）';
+  if(!pane.open||!rows.length)return;
+  for(const b of todayKindButtons)b.setAttribute('aria-pressed',String(b.dataset.otaTodayKind===todayMoreKind));
+  const filtered=todayMoreKind==='all'?rows:rows.filter(p=>todayKind(p)===todayMoreKind);
+  $('otaTodayMoreStatus').textContent=filtered.length?filtered.length+'件 ・ おすすめ3件は含みません':'この種類の追加候補はありません。';
+  list.replaceChildren(...filtered.slice(0,todayMoreLimit).map(pick=>todayCard(pick)));
+  $('otaTodayNext').hidden=filtered.length<=todayMoreLimit;
+  $('otaTodayNext').textContent='もっと見る（あと'+Math.max(0,filtered.length-todayMoreLimit)+'件）';
+ }
+ $('otaTodayMore').addEventListener('toggle',()=>{if($('otaTodayMore').open)renderTodayMore();});
+ for(const b of todayKindButtons)b.onclick=()=>{todayMoreKind=b.dataset.otaTodayKind;todayMoreLimit=5;renderTodayMore();};
+ $('otaTodayNext').onclick=()=>{todayMoreLimit+=5;renderTodayMore();};
  async function refreshToday(force=false){
   if(dailyPending||(!force&&dailyAsOf===todayJst()&&Date.now()-dailyChecked<120000))return;
   dailyPending=true;dailyFailed=false;renderToday();
