@@ -1560,27 +1560,53 @@
   return {action,url,facts};
  }
  function listingDraftRows(item){return (item?.seriesId?item.seriesMembers||[]:[item]).map(listingSnapshot).filter(Boolean);}
- function listingDiffs(){
+ function listingEligibleRows(){
   if(!selected||$('otaEditor').hidden)return [];
   const savedDraft=saved[seriesKey(selected)];
   if(!savedDraft?.item||['done','skip'].includes(savedDraft.state))return [];
   const active=new Set(listingDraftRows(selected).map(row=>row.action+' '+row.url));
+  return (savedDraft.listingBaseline||[]).filter(old=>old&&active.has(old.action+' '+old.url)&&Object.keys(old.facts||{}).length);
+ }
+ function liveListingMatch(old){
+  const status=sourceStatus[old.action];
+  if(!status||status.failed||status.stale||status.snapshot||status.partial)return null;
+  const item=(sourceCache[old.action]||[]).find(row=>candidateUrl(row)===old.url),current=listingSnapshot(item);
+  return current?.action===old.action?{current,title:item.title}:null;
+ }
+ function listingDiffs(){
   const changes=[];
-  for(const old of savedDraft.listingBaseline||[]){
-   if(!old||!active.has(old.action+' '+old.url))continue;
-   const status=sourceStatus[old.action];
-   if(!status||status.failed||status.stale||status.snapshot||status.partial)continue;
-   const match=(sourceCache[old.action]||[]).find(item=>candidateUrl(item)===old.url),current=listingSnapshot(match);
-   if(!current||current.action!==old.action)continue;
-   const fields=Object.keys(listingWatchFields).filter(k=>old.facts?.[k]&&current.facts[k]&&old.facts[k]!==current.facts[k]);
-   if(fields.length)changes.push({old,current,fields,title:match.title});
+  for(const old of listingEligibleRows()){
+   const match=liveListingMatch(old);if(!match)continue;
+   const fields=Object.keys(listingWatchFields).filter(k=>old.facts?.[k]&&match.current.facts[k]&&old.facts[k]!==match.current.facts[k]);
+   if(fields.length)changes.push({old,...match,fields});
   }
   return changes;
  }
+ let listingProbe={seq:-1,busy:false,text:''};
+ $('otaFactCheckButton').onclick=async()=>{
+  const rows=listingEligibleRows(),seq=detailSeq;
+  if(!rows.length||listingProbe.seq===seq&&listingProbe.busy)return;
+  listingProbe={seq,busy:true,text:'掲載元のデータを確認中…'};renderListingUpdate();
+  await Promise.all([...new Set(rows.map(row=>row.action))].map(action=>refreshOne(action,true)));
+  if(seq!==detailSeq||$('otaEditor').hidden)return;
+  const checked=rows.map(row=>{
+   const match=liveListingMatch(row);
+   const keys=Object.keys(row.facts||{});
+   return {known:keys.filter(k=>match?.current.facts[k]!==undefined).length,total:keys.length};
+  });
+  const known=checked.reduce((n,x)=>n+x.known,0),total=checked.reduce((n,x)=>n+x.total,0),diff=listingDiffs().length;
+  const extra=known&&known<total?' 確認できなかった項目は掲載元をご確認ください。':'';
+  const message=diff?'差分があります。下書きは変更していません。'+extra:known?'照合できた項目に差分はありません。'+extra:'同じ掲載元の最新情報と照合できませんでした。掲載元をご確認ください。';
+  listingProbe={seq,busy:false,text:message};renderListingUpdate();
+ };
  function listingFactLabel(key,value){
   return key==='price'?new Intl.NumberFormat('ja-JP').format(Number(value))+'円':makerDayText(value);
  }
  function renderListingUpdate(){
+  const relevant=listingEligibleRows().length>0,checking=listingProbe.seq===detailSeq;
+  $('otaFactCheck').hidden=!relevant;
+  $('otaFactCheckButton').disabled=checking&&listingProbe.busy;
+  $('otaFactCheckStatus').textContent=relevant&&checking?listingProbe.text:'';
   const panel=$('otaListingUpdate'),list=$('otaListingUpdateRows'),changes=listingDiffs();
   panel.hidden=!changes.length;
   const signature=JSON.stringify(changes);
@@ -1603,6 +1629,7 @@
    return change?{...row,facts:{...row.facts,...Object.fromEntries(change.fields.map(k=>[k,change.current.facts[k]]))}}:row;
   });
   if(!persist())draft.listingBaseline=previous;
+  else if(listingProbe.seq===detailSeq)listingProbe.text='差分を確認済みにしました。下書きは変更していません。';
   renderListingUpdate();
  };
  let browseReturn=null;

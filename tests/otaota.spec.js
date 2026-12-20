@@ -1735,3 +1735,40 @@ test('fetching one batch of sources repaints the visible Chiikawa news list at m
  expect(repaintCount).toBeGreaterThanOrEqual(1);
  expect(repaintCount).toBeLessThanOrEqual(2);
 });
+
+test('saved draft can check the same official listing on demand without editing the draft',async({page})=>{
+ const row={url:'https://chiikawamarket.jp/products/refresh-facts-fixture',title:'ちいかわ 再照合キーホルダー【2026年12月22日発売】',source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:'2026-12-18T10:00:00+09:00',price:'770円'};
+ let mode='initial',requests=[];
+ await page.setViewportSize({width:320,height:650});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>{
+  const action=new URL(r.request().url()).searchParams.get('action');
+  requests.push(action);
+  return r.fulfill({json:{ok:true,items:action==='market'?[{...row,price:mode==='initial'?'770円':mode==='changed'?'880円':'990円'}]:[],failed:mode==='snapshot'&&action==='market'?['market']:[],snapshot:mode==='snapshot'&&action==='market'}});
+ });
+ await page.goto('/');await page.locator('#accountOta').click();
+ const prepare=page.locator('#otaList').getByRole('button',{name:'投稿準備'});
+ await prepare.click();
+ const body=page.locator('#otaText'),reply=page.locator('#otaReply'),button=page.locator('#otaFactCheckButton');
+ await expect(button).toBeHidden();
+ await body.fill('手直しした本文');await reply.fill('手直しした返信');
+ await page.locator('#otaBack').click();
+ const shelf=page.locator('#otaDraftShelf');await shelf.locator('summary').click();await shelf.locator('#otaDraftShelfList button').first().click();
+ await expect(button).toBeVisible();
+ await expect(page.locator('#otaRefresh')).toBeHidden();
+ mode='changed';requests=[];
+ await button.click();
+ await expect(page.locator('#otaFactCheckStatus')).toContainText('差分があります');
+ await expect(page.locator('#otaListingUpdateRows')).toContainText('770円 → 880円');
+ expect(requests).toEqual(['market']);
+ await expect(body).toHaveValue('手直しした本文');await expect(reply).toHaveValue('手直しした返信');
+ await page.locator('#otaListingUpdateSeen').click();
+ await expect(page.locator('#otaFactCheckStatus')).toContainText('確認済み');
+ mode='snapshot';requests=[];
+ await button.click();
+ await expect(page.locator('#otaFactCheckStatus')).toContainText('照合できませんでした');
+ await expect(page.locator('#otaListingUpdate')).toBeHidden();
+ await expect(body).toHaveValue('手直しした本文');
+ expect(requests).toEqual(['market']);
+});
