@@ -1636,3 +1636,50 @@ test('returning from a draft keeps the filtered list and scroll position after p
  await expect(page.locator('#otaPostingStatus')).toContainText('投稿済みにしました');
  await expect.poll(async()=>Math.abs(await page.evaluate(()=>window.scrollY)-before)).toBeLessThan(5);
 });
+
+test('explicitly cleared series copy stays empty on variant changes and after reopening',async({page})=>{
+ const prefix='https://chiikawamarket.jp/products/';
+ const items=['ちいかわ','ハチワレ'].map((name,i)=>({
+  url:prefix+(i?'4571609412274':'4571609412267'),title:'ちいかわ ちいプラ '+name+'と自転車【2026年12月25日発売】',
+  source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:'2026-12-18T10:00:00+09:00'
+ }));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?items:[],failed:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const open=page.locator('#otaList').getByRole('button',{name:'まとめて投稿準備'});
+ await open.click();
+ const body=page.locator('#otaText'),reply=page.locator('#otaReply');
+ await expect(body).not.toHaveValue('');
+ await expect(reply).not.toHaveValue('');
+ await body.fill('');await reply.fill('');
+ await page.locator('#otaSeriesMembers input').last().uncheck();
+ await expect(body).toHaveValue('');await expect(reply).toHaveValue('');
+ await page.locator('#otaBackBottom').click();
+ await page.reload();
+ await page.locator('#otaList').getByRole('button',{name:/まとめて投稿準備|シリーズの続きから/}).click();
+ await expect(body).toHaveValue('');await expect(reply).toHaveValue('');
+});
+
+test('shows a visible warning instead of silently claiming an unavailable draft store saved',async({page})=>{
+ const item={url:'https://chiikawamarket.jp/products/store-quota-fixture',title:'ちいかわ 保存テストグッズ',source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:'2026-12-18T10:00:00+09:00'};
+ await page.addInitScript(()=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');
+  const write=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){if(window.failDraftWrite&&k==='otaotaNewsV1')throw new DOMException('Quota','QuotaExceededError');return write.call(this,k,v);};
+ });
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[item]:[],failed:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ await page.evaluate(()=>{window.failDraftWrite=true;});
+ await page.locator('#otaText').fill('この本文はまだ保存できていません');
+ await page.locator('#otaBackBottom').click();
+ await expect(page.locator('#otaPostingStatus')).toContainText('端末に保存できていません');
+ await expect(page.locator('#otaPostingStatus')).toBeInViewport();
+ const shelf=page.locator('#otaDraftShelf');await shelf.locator('summary').click();
+ await shelf.locator('#otaDraftShelfList button').first().click();
+ await expect(page.locator('#otaText')).toHaveValue('この本文はまだ保存できていません');
+ await page.evaluate(()=>{window.failDraftWrite=false;});await page.locator('#otaBackBottom').click();
+ await expect(page.locator('#otaPostingStatus')).toBeHidden();
+});
