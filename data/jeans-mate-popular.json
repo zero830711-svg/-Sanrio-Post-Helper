@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T23:24:10+00:00",
+    "fetchedAt": "2026-12-20T05:29:30+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -34,7 +34,7 @@
                 "variant-99809170": false,
                 "variant-99809167": true,
                 "variant-99809171": false,
-                "variant-99809168": false,
+                "variant-99809168": true,
                 "variant-99809172": false,
                 "variant-99809169": false,
                 "variant-99809173": true
@@ -44,23 +44,6 @@
                 "sku-03": 4389,
                 "sku-01": 4389,
                 "sku-05": 4389
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG0715/",
-            "title": "CONVERSE/(W)サンリオキャラクターズ シューズ 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/tg0715-03_1.jpg",
-            "price": "4,389円",
-            "preorder": false,
-            "stock": {
-                "variant-99882238": true,
-                "variant-99882239": true,
-                "variant-99882240": true
-            },
-            "prices": {
-                "sku-03": 4389,
-                "sku-01": 4389,
-                "sku-02": 4389
             }
         },
         {
@@ -88,6 +71,23 @@
                 "sku-04": 8789,
                 "sku-05": 8789,
                 "sku-03": 8789
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG0715/",
+            "title": "CONVERSE/(W)サンリオキャラクターズ シューズ 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/tg0715-03_1.jpg",
+            "price": "4,389円",
+            "preorder": false,
+            "stock": {
+                "variant-99882238": true,
+                "variant-99882239": true,
+                "variant-99882240": true
+            },
+            "prices": {
+                "sku-03": 4389,
+                "sku-01": 4389,
+                "sku-02": 4389
             }
         },
         {

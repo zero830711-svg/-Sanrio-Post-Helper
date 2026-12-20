@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T23:22:26+00:00",
+    "fetchedAt": "2026-12-20T05:27:48+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -16,19 +16,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TK0464/",
-            "title": "【ポムポムプリン】もこもこフェイスポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/464/tk0464-01_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-99972930": true
-            },
-            "prices": {
-                "sku-01": 4950
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TK0465/",
             "title": "【ポムポムプリン】パールビジューチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/tk0465-01_1.jpg",
@@ -36,6 +23,19 @@
             "preorder": false,
             "stock": {
                 "variant-99973366": true
+            },
+            "prices": {
+                "sku-01": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK0464/",
+            "title": "【ポムポムプリン】もこもこフェイスポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/464/tk0464-01_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99972930": true
             },
             "prices": {
                 "sku-01": 4950

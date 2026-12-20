@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T23:18:55+00:00",
+    "fetchedAt": "2026-12-20T05:24:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -138,6 +138,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9077/",
+            "title": "別注「ハローキティ」ヨリミチフリーストップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/077/sx9077-01_1.jpg",
+            "price": "4,990円",
+            "preorder": false,
+            "stock": {
+                "variant-99432895": false
+            },
+            "prices": {
+                "sku-01": 4990
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX9065/",
             "title": "別注「ハローキティ」ナカヨシリボンキャップ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/065/sx9065-02_1.jpg",
@@ -150,19 +163,6 @@
             "prices": {
                 "sku-02": 3490,
                 "sku-01": 3490
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX9077/",
-            "title": "別注「ハローキティ」ヨリミチフリーストップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/077/sx9077-01_1.jpg",
-            "price": "4,990円",
-            "preorder": false,
-            "stock": {
-                "variant-99432895": false
-            },
-            "prices": {
-                "sku-01": 4990
             }
         },
         {

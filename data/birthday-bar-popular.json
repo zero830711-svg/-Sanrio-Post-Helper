@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T23:15:28+00:00",
+    "fetchedAt": "2026-12-20T05:21:18+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -50,20 +50,22 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC7933/",
-            "title": "3D POCHI ハローキティ  がまぐちポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/933/tc7933-03_1.jpg",
-            "price": "2,420円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TC7931/",
+            "title": "mimi POCHI-Bit ハローキティ ミニポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/931/tc7931-04_1.jpg",
+            "price": "1,870円",
             "preorder": false,
             "stock": {
-                "variant-99655033": true,
-                "variant-99655034": true,
-                "variant-99655035": true
+                "variant-99655005": true,
+                "variant-99655006": true,
+                "variant-99655007": true,
+                "variant-99655008": true
             },
             "prices": {
-                "sku-03": 2420,
-                "sku-02": 2420,
-                "sku-01": 2420
+                "sku-04": 1870,
+                "sku-01": 1870,
+                "sku-02": 1870,
+                "sku-03": 1870
             }
         },
         {
@@ -82,22 +84,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC7931/",
-            "title": "mimi POCHI-Bit ハローキティ ミニポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/931/tc7931-04_1.jpg",
-            "price": "1,870円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TC7933/",
+            "title": "3D POCHI ハローキティ  がまぐちポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/933/tc7933-03_1.jpg",
+            "price": "2,420円",
             "preorder": false,
             "stock": {
-                "variant-99655005": true,
-                "variant-99655006": true,
-                "variant-99655007": true,
-                "variant-99655008": true
+                "variant-99655033": true,
+                "variant-99655034": true,
+                "variant-99655035": true
             },
             "prices": {
-                "sku-04": 1870,
-                "sku-01": 1870,
-                "sku-02": 1870,
-                "sku-03": 1870
+                "sku-03": 2420,
+                "sku-02": 2420,
+                "sku-01": 2420
             }
         }
     ]

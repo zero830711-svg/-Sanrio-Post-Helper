@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T23:18:44+00:00",
+    "fetchedAt": "2026-12-20T05:24:22+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -33,25 +33,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RA6713/",
-            "title": "ハローキティ トラベルボストン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/713/ra6713-04_1.jpg",
-            "price": "9,108円",
-            "preorder": false,
-            "stock": {
-                "variant-98665787": false,
-                "variant-97660674": false,
-                "variant-97660675": false,
-                "variant-98665788": false
-            },
-            "prices": {
-                "sku-04": 9108,
-                "sku-02": 9108,
-                "sku-01": 9108,
-                "sku-03": 9108
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QV7932/",
             "title": "ハローキティ リボンキャンバストート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/932/qv7932-02_1.jpg",
@@ -82,6 +63,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RA6713/",
+            "title": "ハローキティ トラベルボストン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/713/ra6713-04_1.jpg",
+            "price": "9,108円",
+            "preorder": false,
+            "stock": {
+                "variant-98665787": false,
+                "variant-97660674": false,
+                "variant-97660675": false,
+                "variant-98665788": false
+            },
+            "prices": {
+                "sku-04": 9108,
+                "sku-02": 9108,
+                "sku-01": 9108,
+                "sku-03": 9108
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SE1969/",
             "title": "ハローキティ ボディバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/969/se1969-02_1.jpg",
@@ -94,6 +94,23 @@
             "prices": {
                 "sku-02": 4257,
                 "sku-01": 4257
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PN8276/",
+            "title": "サンリオキャラクターズ 総柄トート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/276/pn8276-01_1.jpg",
+            "price": "2,899円",
+            "preorder": false,
+            "stock": {
+                "variant-95926092": true,
+                "variant-95926093": true,
+                "variant-95926094": true
+            },
+            "prices": {
+                "sku-01": 2899,
+                "sku-03": 2899,
+                "sku-02": 2899
             }
         },
         {
@@ -139,23 +156,6 @@
             "prices": {
                 "sku-02": 1914,
                 "sku-01": 1914
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/PN8276/",
-            "title": "サンリオキャラクターズ 総柄トート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/276/pn8276-01_1.jpg",
-            "price": "2,899円",
-            "preorder": false,
-            "stock": {
-                "variant-95926092": true,
-                "variant-95926093": true,
-                "variant-95926094": true
-            },
-            "prices": {
-                "sku-01": 2899,
-                "sku-03": 2899,
-                "sku-02": 2899
             }
         },
         {

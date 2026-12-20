@@ -1,22 +1,22 @@
 {
-    "fetchedAt": "2026-12-19T23:12:15+00:00",
+    "fetchedAt": "2026-12-20T05:18:17+00:00",
     "trackingVersion": 2,
     "items": [
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG5439/",
-            "title": "Hello Kitty スパンコールポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/439/tg5439-03_1.jpg",
-            "price": "2,990円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5438/",
+            "title": "Hello Kitty フラグメントケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/438/tg5438-03_1.jpg",
+            "price": "3,490円",
             "preorder": false,
             "stock": {
-                "variant-100029384": true,
-                "variant-100029385": true,
-                "variant-100029386": true
+                "variant-100028572": true,
+                "variant-100028573": true,
+                "variant-100028574": true
             },
             "prices": {
-                "sku-03": 2990,
-                "sku-02": 2990,
-                "sku-01": 2990
+                "sku-03": 3490,
+                "sku-02": 3490,
+                "sku-01": 3490
             }
         },
         {
@@ -54,20 +54,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG5438/",
-            "title": "Hello Kitty フラグメントケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/438/tg5438-03_1.jpg",
-            "price": "3,490円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5439/",
+            "title": "Hello Kitty スパンコールポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/439/tg5439-03_1.jpg",
+            "price": "2,990円",
             "preorder": false,
             "stock": {
-                "variant-100028572": true,
-                "variant-100028573": true,
-                "variant-100028574": true
+                "variant-100029384": true,
+                "variant-100029385": true,
+                "variant-100029386": true
             },
             "prices": {
-                "sku-03": 3490,
-                "sku-02": 3490,
-                "sku-01": 3490
+                "sku-03": 2990,
+                "sku-02": 2990,
+                "sku-01": 2990
             }
         },
         {
@@ -88,6 +88,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5437/",
+            "title": "Hello Kitty スウェット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/437/tg5437-03_1.jpg",
+            "price": "4,990円",
+            "preorder": false,
+            "stock": {
+                "variant-100029515": true,
+                "variant-100029516": true,
+                "variant-100029517": true
+            },
+            "prices": {
+                "sku-03": 4990,
+                "sku-02": 4990,
+                "sku-01": 4990
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TG5436/",
             "title": "Hello Kitty シャイニートートバック",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/436/tg5436-04_1.jpg",
@@ -104,23 +121,6 @@
                 "sku-03": 2990,
                 "sku-02": 2990,
                 "sku-01": 2990
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG5437/",
-            "title": "Hello Kitty スウェット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/437/tg5437-03_1.jpg",
-            "price": "4,990円",
-            "preorder": false,
-            "stock": {
-                "variant-100029515": true,
-                "variant-100029516": true,
-                "variant-100029517": true
-            },
-            "prices": {
-                "sku-03": 4990,
-                "sku-02": 4990,
-                "sku-01": 4990
             }
         }
     ]

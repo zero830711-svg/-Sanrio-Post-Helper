@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-19T23:14:45+00:00",
+    "fetchedAt": "2026-12-20T05:20:44+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -88,21 +88,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR7997/",
-            "title": "【HELLO KITTY】フードパーカー/657939",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/997/sr7997-01_1.jpg",
-            "price": "11,000円",
-            "preorder": false,
-            "stock": {
-                "variant-99130109": true,
-                "variant-99130110": false
-            },
-            "prices": {
-                "sku-01": 11000,
-                "sku-02": 11000
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SR5637/",
             "title": "【HELLO KITTY】マスコットコードチャーム/607788",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/637/sr5637-01_1.jpg",
@@ -117,6 +102,21 @@
                 "sku-01": 3850,
                 "sku-02": 3850,
                 "sku-03": 3850
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR7997/",
+            "title": "【HELLO KITTY】フードパーカー/657939",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/997/sr7997-01_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99130109": true,
+                "variant-99130110": false
+            },
+            "prices": {
+                "sku-01": 11000,
+                "sku-02": 11000
             }
         },
         {
@@ -141,20 +141,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR7998/",
-            "title": "【HELLO KITTY】クリアマルチケース/658150",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/998/sr7998-01_1.jpg",
-            "price": "1,980円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SR5638/",
+            "title": "【HELLO KITTY】マスコットパールチャーム/607789",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/638/sr5638-01_1.jpg",
+            "price": "3,850円",
             "preorder": false,
             "stock": {
-                "variant-99130201": true,
-                "variant-99130202": false,
-                "variant-99130203": false
+                "variant-99112745": true,
+                "variant-99139335": true
             },
             "prices": {
-                "sku-01": 1980,
-                "sku-02": 1980,
-                "sku-03": 1980
+                "sku-01": 3850,
+                "sku-02": 3850
             }
         },
         {
@@ -173,18 +171,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR5638/",
-            "title": "【HELLO KITTY】マスコットパールチャーム/607789",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/638/sr5638-01_1.jpg",
-            "price": "3,850円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SR7998/",
+            "title": "【HELLO KITTY】クリアマルチケース/658150",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/998/sr7998-01_1.jpg",
+            "price": "1,980円",
             "preorder": false,
             "stock": {
-                "variant-99112745": true,
-                "variant-99139335": true
+                "variant-99130201": true,
+                "variant-99130202": false,
+                "variant-99130203": false
             },
             "prices": {
-                "sku-01": 3850,
-                "sku-02": 3850
+                "sku-01": 1980,
+                "sku-02": 1980,
+                "sku-03": 1980
             }
         },
         {
