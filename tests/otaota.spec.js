@@ -4,7 +4,7 @@ test.beforeEach(async({page})=>{
  await page.route('**/*',r=>r.request().resourceType()==='image'&&/^https:\/\//.test(r.request().url())?r.fulfill({contentType:'image/png',body:otaFixturePng}):r.fallback());
 });
 test.beforeEach(async({page})=>{
- await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','parade_prize','chiikawaland','marui_events','tokyo_bangai','gigo','sega','takashimaya_kyoto','sogo_omiya','yz_goods','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','parade_prize','chiikawaland','marui_events','tokyo_bangai','abema_market','gigo','sega','takashimaya_kyoto','sogo_omiya','yz_goods','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
 });
 
 test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
@@ -733,7 +733,8 @@ test('adds accessible source groups and retains retailer timing without repostin
  await page.locator('#otaBack').click();
  await page.locator('#otaMoreSources summary').click();
  const buttons=page.locator('#otaMoreSources [data-ota-source]');
- await expect(buttons).toHaveCount(32);
+ await expect(buttons).toHaveCount(33);
+ await expect(page.locator('#otaMoreSources summary')).toHaveText('追加の情報元（33）');
  await expect(buttons.filter({hasText:'東京駅一番街'})).toHaveCount(1);
  await page.locator('[data-ota-source="family"]').click();
  await expect(list).toContainText('午後から順次発売');
