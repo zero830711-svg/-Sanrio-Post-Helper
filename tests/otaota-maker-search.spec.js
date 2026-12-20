@@ -61,3 +61,34 @@ test('maker search starts collapsed, preserves variant groups and filters, and c
   await expect(page.locator('['+attr+']')).toHaveAttribute('aria-pressed','true');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('maker list keeps search, sorting and scroll after closing its draft',async({page})=>{
+ const rows=Array.from({length:21},(_,i)=>({
+  url:'https://heart-ltd.jp/product/'+(44101+i)+'/',title:'ちいかわ メーカー確認用商品 '+String(i+1).padStart(2,'0'),
+  source:'ハート',extraSource:'heart',manual:true,otaTopic:'chiikawa',
+  dateFacts:{release:'2027-01-'+String(i+1).padStart(2,'0')}
+ }));
+ await page.setViewportSize({width:390,height:750});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{heart:{items:rows,failed:[]}}}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaMakerTab').click();
+ await page.locator('[data-ota-maker="heart"]').click();
+ await page.locator('[data-ota-maker-sort="release"]').click();
+ await page.locator('#otaMakerSearchToggle').click();
+ await page.locator('#otaMakerSearch').fill('メーカー確認用商品');
+ await page.locator('#otaMakerMore').click();
+ const entry=page.locator('#otaMakerList').getByRole('button',{name:'投稿準備'}).nth(14);
+ await entry.evaluate(el=>el.scrollIntoView({block:'center'}));
+ const before=await page.evaluate(()=>window.scrollY);
+ expect(before).toBeGreaterThan(750);
+ await entry.click();await expect(page.locator('#otaEditor')).toBeVisible();
+ await page.locator('#otaBackBottom').click();
+ await expect(page.locator('#otaMakerSearch')).toHaveValue('メーカー確認用商品');
+ await expect(page.locator('[data-ota-maker="heart"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('[data-ota-maker-sort="release"]')).toHaveAttribute('aria-pressed','true');
+ await expect(entry).toBeInViewport();
+ await expect.poll(async()=>Math.abs(await page.evaluate(()=>window.scrollY)-before)).toBeLessThan(5);
+});

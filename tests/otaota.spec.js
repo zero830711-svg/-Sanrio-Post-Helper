@@ -1604,3 +1604,35 @@ test('source health is compact and can retry one failed source without reloading
  await expect(health).toBeHidden();await expect(page.locator('#otaList')).toContainText('取得が戻った新商品');
  expect(calls.market).toBe(2);expect(calls.list).toBe(previous);
 });
+
+test('returning from a draft keeps the filtered list and scroll position after paging',async({page})=>{
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const rows=Array.from({length:25},(_,i)=>({
+  url:'https://chiikawamarket.jp/products/scroll-fixture-'+i,
+  title:'ちいかわ 投稿確認用商品 '+String(i+1).padStart(2,'0'),source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date
+ }));
+ await page.setViewportSize({width:320,height:650});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?rows:[],failed:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('[data-ota-source="market"]').click();
+ await page.locator('#otaProductSearch').fill('投稿確認用商品');
+ await page.locator('#otaMore').click();await page.locator('#otaMore').click();
+ const buttons=page.locator('#otaList article').getByRole('button',{name:'投稿準備'});
+ const entry=buttons.nth(6);
+ await entry.evaluate(el=>el.scrollIntoView({block:'center'}));
+ const before=await page.evaluate(()=>window.scrollY);
+ expect(before).toBeGreaterThan(650);
+ await entry.click();
+ await page.locator('#otaText').fill('編集中の本文');
+ await page.locator('#otaBackBottom').click();
+ await expect(page.locator('#otaProductSearch')).toHaveValue('投稿確認用商品');
+ await expect(page.locator('[data-ota-source="market"]')).toHaveAttribute('aria-pressed','true');
+ await expect(entry).toBeInViewport();
+ await expect.poll(async()=>Math.abs(await page.evaluate(()=>window.scrollY)-before)).toBeLessThan(4);
+ await entry.click();await expect(page.locator('#otaText')).toHaveValue('編集中の本文');
+ await page.locator('#otaDone').click();
+ await expect(page.locator('#otaPostingStatus')).toContainText('投稿済みにしました');
+ await expect.poll(async()=>Math.abs(await page.evaluate(()=>window.scrollY)-before)).toBeLessThan(5);
+});
