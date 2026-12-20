@@ -1317,7 +1317,7 @@
  }
  $('otaRetryProblemSources').onclick=()=>{
   const retry=feedHealthKeys.filter(x=>!sourcePending[x]);if(!retry.length)return;
-  $('otaRetryProblemSources').disabled=true;Promise.all(retry.map(x=>refreshOne(x,true))).finally(renderNewsList);
+  $('otaRetryProblemSources').disabled=true;for(const key of retry)refreshOne(key,true);
  };
  function renderNewsList(){const list=$('otaList');list.replaceChildren();
  const search=$('otaProductSearch').value.normalize('NFKC').trim(),terms=search.split(/\s+/u).map(productSearchText).filter(Boolean);
@@ -1701,6 +1701,15 @@
   }).finally(()=>{extraPending=null;});
   return extraPending;
  }
+ let feedPaintQueued=false;
+ function queueFeedPaint(){
+  if(feedPaintQueued)return;
+  feedPaintQueued=true;requestAnimationFrame(()=>{
+   feedPaintQueued=false;
+   if(!$('otaBrowse').hidden)render();
+   renderListingUpdate();
+  });
+ }
  function refreshOne(action,force=false){
   if(sourcePending[action])return sourcePending[action];
   if(!force&&sourceStatus[action])return Promise.resolve();
@@ -1710,7 +1719,7 @@
    const failed=!!(d.failed?.length||d.detailFailures);const preserve=failed&&!next.length&&!!sourceCache[action]?.length;const stale=!!d.snapshot||preserve;
    if(!preserve)sourceCache[action]=next;
    sourceStatus[action]={failed,stale,snapshot:d.snapshot===true&&next.length>0,partial:d.partial===true&&next.length>0,fetchedAt:preserve?sourceStatus[action]?.fetchedAt:d.fetchedAt};
-  }).catch(()=>{sourceStatus[action]={failed:true,stale:!!sourceCache[action]?.length,fetchedAt:sourceStatus[action]?.fetchedAt};}).finally(()=>{delete sourcePending[action];render();renderListingUpdate();});
+  }).catch(()=>{sourceStatus[action]={failed:true,stale:!!sourceCache[action]?.length,fetchedAt:sourceStatus[action]?.fetchedAt};}).finally(()=>{delete sourcePending[action];queueFeedPaint();});
   sourcePending[action]=promise;
   return promise;
  }
