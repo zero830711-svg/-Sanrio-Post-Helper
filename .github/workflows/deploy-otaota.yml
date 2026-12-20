@@ -205,6 +205,23 @@ jobs:
             }
             ' "$ota_tmp/config.php"
           fi
+          if [[ "${{ contains(github.event.head_commit.message, '[verify-chiikawa-listing-ai]') }}" == true ]]; then
+            php -r '
+            $cfg=require $argv[1];
+            $checks=[
+              "Shobido"=>[["kind"=>"single","title"=>"ちいかわ トラベルシリーズ＜キャリーオンバッグ＞","lines"=>["掲載価格：4,400円"]],"4,400円"],
+              "Parade"=>[["kind"=>"single","title"=>"ちいかわ プレゼントフォーユーなマスコット","lines"=>["登場時期：2026年11月下旬"]],"2026年11月下旬"],
+              "Weekly"=>[["kind"=>"week","title"=>"これから7日のちいかわ（12/21〜12/27）","lines"=>["12/25 登場｜ちいかわ おかおBIGシリコンポーチ"]],"12/25 登場"]
+            ];
+            foreach($checks as $source=>[$input,$expected]){
+              $c=curl_init("https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/otaota.php?action=listing_draft");
+              curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($input),CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>72,CURLOPT_HTTPHEADER=>["Origin: https://zero830711-svg.github.io","Content-Type: application/json","Authorization: Bearer ".$cfg["sync_key"]]]);
+              $result=json_decode((string)curl_exec($c),true);$status=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);
+              if($status!==200||empty($result["ok"])||!str_contains($result["text"]??"",$expected))throw new RuntimeException($source." live listing draft failed (HTTP ".$status.")");
+              echo $source." live listing AI verified\n";
+            }
+            ' "$ota_tmp/config.php"
+          fi
           if [[ "${{ contains(github.event.head_commit.message, '[audit-chiikawa-photos]') }}" == true ]]; then
             php scripts/chiikawa-image-audit.php "$ota_tmp/config.php"
           fi

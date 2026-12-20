@@ -62,3 +62,12 @@ $generated=ota_official_ai_preview($m,'🎀 '.$m['title'].'に行く方へ');
 ota_check(str_contains($generated,'来店前日の20時から公式LINEで先着受付')&&str_contains($generated,'12/25〜1/11の入店には事前チケットが必要')&&post_ai_weight($generated)<=280);
 try{ota_official_ai_preview($g,$g['title'].' 12/21に販売');$blocked=false;}catch(RuntimeException){$blocked=true;}ota_check($blocked);
 echo "Chiikawa official AI source/fact checks passed\n";
+$bag=ota_listing_ai_input(['kind'=>'single','title'=>'ちいかわ トラベルシリーズ＜キャリーオンバッグ＞','lines'=>['掲載価格：4,400円']]);
+ota_check(str_contains(ota_listing_ai_compose($bag,'お出かけ前にチェック'),'4,400円'));
+$week=ota_listing_ai_input(['kind'=>'week','title'=>'これから7日のちいかわ（12/21〜12/27）','lines'=>['12/25 登場｜ちいかわ おかおポーチ']]);
+ota_check(str_contains(ota_listing_ai_compose($week,'気になる予定をまとめました'),'12/25 登場'));
+foreach(['明日から発売','限定品をチェック','発売日：１２月２５日'] as $bad){
+ try{ota_listing_ai_compose($bag,$bad);$blocked=false;}catch(RuntimeException){$blocked=true;}ota_check($blocked);
+}
+try{ota_listing_ai_input(['kind'=>'single','title'=>'ちいかわ','lines'=>["公式 https://test.invalid/"]]);$blocked=false;}catch(RuntimeException){$blocked=true;}ota_check($blocked);
+echo "Listing/series/weekly AI input and no new facts checks passed\n";

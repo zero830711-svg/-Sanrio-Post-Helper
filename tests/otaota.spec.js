@@ -211,7 +211,7 @@ test('AI draft uses actual link setting for length checks',async({page})=>{
  await page.route('**/news.php?**',r=>r.fulfill({json:{ok:true,item:{images:[],facts:[]}}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:new URL(r.request().url()).searchParams.get('action')==='draft'?{ok:true,text}:{ok:true,items:[{url,title:'ちいかわ 新商品'}],failed:[],fetchedAt:'2026-11-07T00:00:00Z'}}));
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
- await page.locator('#otaAi').click();await expect(page.locator('#otaText')).toHaveValue(text);
+ await page.locator('#otaAi').click();await expect(page.locator('#otaOfficialAiText')).toHaveValue(text);await page.locator('#otaOfficialAiUse').click();await expect(page.locator('#otaText')).toHaveValue(text);
  await page.locator('#otaText').fill('元の文章');await page.locator('#otaIncludeLink').check();await page.locator('#otaAi').click();await expect(page.locator('#otaText')).toHaveValue('元の文章');await expect(page.locator('#otaEditorStatus')).toContainText('長すぎます');
 });
 
@@ -236,7 +236,7 @@ test('limits every status to Chiikawa without deleting saved data',async({page})
 
 test('manufacturer source tabs keep candidates separate',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));await page.route('**/otaota.php?**',r=>{const a=new URL(r.request().url()).searchParams.get('action');if(a==='manufacturer_detail')return r.fulfill({json:{ok:true,item:{images:['https://www.bandai.co.jp/candy/published/bnc_files/product/h78/000000486850hk-product-main.jpg'],facts:[]}}});if(a==='draft')return r.fulfill({json:{ok:true,text:'ちいかわの新商品です #ちいかわ'}});if(a==='manufacturer_image')return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64')});const item=a==='bandai'?{url:'https://www.bandai.co.jp/candy/products/2026/4570117923098000.html',title:'ちいかわ 缶バッジ',source:'バンダイ',otaTopic:'chiikawa',manufacturer:true,manual:true,thumbnail:'https://www.bandai.co.jp/candy/published/bnc_files/product/h78/000000486850hk-product-main.jpg'}:a==='takara'?{url:'https://www.takaratomy-arts.co.jp/items/item.html?n=Y904455',title:'ちいかわ フィギュア',source:'タカラトミーアーツ',otaTopic:'chiikawa',manufacturer:true,manual:true}:{url:'https://prtimes.jp/main/html/rd/p/1.2.html',title:'ちいかわ 新商品',source:'PR TIMES'};return r.fulfill({json:{ok:true,items:[item],failed:[],fetchedAt:'2026-11-07T00:00:00Z'}})});
- await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();await expect(page.locator('#otaList')).toContainText('ちいかわ 新商品');await page.locator('[data-ota-source="bandai"]').click();await expect(page.locator('#otaList')).toContainText('ちいかわ 缶バッジ');await expect(page.locator('#otaList .ota-thumb')).toHaveAttribute('src','https://www.bandai.co.jp/candy/published/bnc_files/product/h78/000000486850hk-product-main.jpg');await expect(page.locator('#otaList')).not.toContainText('ちいかわ 新商品');await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaSource')).toHaveAttribute('href','https://www.bandai.co.jp/candy/products/2026/4570117923098000.html');await expect(page.locator('#otaAi')).toBeEnabled();await expect(page.locator('#otaImages img')).toHaveCount(1);await page.locator('#otaAi').click();await expect(page.locator('#otaText')).toHaveValue('ちいかわの新商品です #ちいかわ');await page.getByLabel('写真1を選択').check();await expect(page.locator('#otaPhotoStatus')).toContainText('準備しました');await page.locator('#otaBack').click();await page.locator('[data-ota-source="takara"]').click();await expect(page.locator('#otaList')).toContainText('ちいかわ フィギュア');
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();await expect(page.locator('#otaList')).toContainText('ちいかわ 新商品');await page.locator('[data-ota-source="bandai"]').click();await expect(page.locator('#otaList')).toContainText('ちいかわ 缶バッジ');await expect(page.locator('#otaList .ota-thumb')).toHaveAttribute('src','https://www.bandai.co.jp/candy/published/bnc_files/product/h78/000000486850hk-product-main.jpg');await expect(page.locator('#otaList')).not.toContainText('ちいかわ 新商品');await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaSource')).toHaveAttribute('href','https://www.bandai.co.jp/candy/products/2026/4570117923098000.html');await expect(page.locator('#otaAi')).toBeEnabled();await expect(page.locator('#otaImages img')).toHaveCount(1);await page.locator('#otaAi').click();await expect(page.locator('#otaOfficialAiText')).toHaveValue('ちいかわの新商品です #ちいかわ');await page.locator('#otaOfficialAiUse').click();await expect(page.locator('#otaText')).toHaveValue('ちいかわの新商品です #ちいかわ');await page.getByLabel('写真1を選択').check();await expect(page.locator('#otaPhotoStatus')).toContainText('準備しました');await page.locator('#otaBack').click();await page.locator('[data-ota-source="takara"]').click();await expect(page.locator('#otaList')).toContainText('ちいかわ フィギュア');
 });
 
 test('shows acquired and filtered counts and explains an empty status',async({page})=>{
@@ -388,6 +388,7 @@ test('bundles verified series without mixing product types and marks only select
  await expect(straps).toContainText('商品を個別に見る（3件）');
  await straps.getByRole('button',{name:'まとめて投稿準備'}).click();
  await expect(page.locator('#otaText')).toHaveValue(/公式掲載価格：各770円/);
+ await expect(page.locator('#otaOfficialAiMake')).toBeVisible();
  await expect(page.locator('#otaSeriesMembers a')).toHaveCount(3);
  await expect(page.locator('#otaImages img')).toHaveCount(3);
  await expect(page.getByLabel('写真1を選択')).toBeEnabled();
@@ -2013,4 +2014,52 @@ test('GiGO and Mogumogu official AI previews preserve edits until applied',async
   await page.locator('#otaBack').click();
  }
  expect(calls).toBe(2);
+});
+
+test('listing AI appears on Shobido and Parade and sends no draft text or URL',async({page})=>{
+ const rows=[
+  {url:'https://www.sho-bionlinestore.jp/c/character/charaChiikawa/CW03044',title:'ちいかわ トラベルシリーズ＜キャリーオンバッグ＞',source:'粧美堂',extraSource:'shobido',price:'4,400円'},
+  {url:'https://www.parade-inc.net/products/p261207',title:'ちいかわ おかおBIGシリコンポーチ',source:'パレード公式プライズ',extraSource:'parade_prize',schedule:'登場時期：2026年12月下旬'}
+ ].map(i=>({...i,otaTopic:'chiikawa',manual:true,date:'2026-12-21'}));const calls=[];
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(rows.map(i=>[i.extraSource,{items:[i],failed:[]}]))}}));
+ await page.route('**/otaota.php?**',r=>{
+  if(new URL(r.request().url()).searchParams.get('action')!=='listing_draft')return r.fulfill({json:{ok:true,items:[],failed:[]}});
+  const body=r.request().postDataJSON();calls.push(body);return r.fulfill({json:{ok:true,text:'お出かけ前にチェック\n'+body.title+'\n'+body.lines.join('\n')+'\n#ちいかわ'}});
+ });
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();
+ for(const row of rows){
+  await page.locator('#otaList article').filter({hasText:row.title}).getByRole('button',{name:'投稿準備'}).click();
+  await page.locator('#otaText').fill('送信しない私の下書き');
+  await expect(page.locator('#otaOfficialAiMake')).toBeVisible();await page.locator('#otaOfficialAiMake').click();
+  await expect(page.locator('#otaOfficialAiText')).toHaveValue(/お出かけ前にチェック/);
+  await expect(page.locator('#otaText')).toHaveValue('送信しない私の下書き');
+  await page.locator('#otaOfficialAiUse').click();
+  await expect(page.locator('#otaText')).toHaveValue(/お出かけ前にチェック/);await page.locator('#otaBack').click();
+ }
+ expect(calls).toEqual([
+  {kind:'single',title:rows[0].title,lines:['掲載価格：4,400円']},
+  {kind:'single',title:rows[1].title,lines:[rows[1].schedule]}
+ ]);
+});
+
+test('weekly listing AI keeps selected dates and does not send or overwrite the edited weekly draft',async({page})=>{
+ const now='2026-12-21',item={url:'https://www.gigo.co.jp/prizes/k0g305130',title:'ちいかわ おかおBIGシリコンポーチ',source:'GiGO',extraSource:'gigo',otaTopic:'chiikawa',manual:true};
+ const card={item,date:'2026-12-25',reason:'appearance_soon',facts:{appearance:'2026-12-25'}};
+ await page.clock.setFixedTime(new Date(now+'T09:00:00+09:00'));await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:now,candidates:[card],weekly:[card]}}));
+ await page.route('**/otaota.php?**',r=>{
+  if(new URL(r.request().url()).searchParams.get('action')!=='listing_draft')return r.fulfill({json:{ok:true,items:[],failed:[]}});
+  const body=r.request().postDataJSON();
+  expect(body.kind).toBe('week');expect(body.lines.join(' ')).toContain('12/25');expect(JSON.stringify(body)).not.toContain('私の週間メモ');
+  return r.fulfill({json:{ok:true,text:['気になる予定をまとめました',body.title,...body.lines,'#ちいかわ'].join('\n')}});
+ });
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaWeekToggle').click();await page.locator('#otaWeekText').fill('私の週間メモ');
+ await page.locator('#otaWeekAiMake').click();await expect(page.locator('#otaWeekAiText')).toHaveValue(/12\/25/);
+ await expect(page.locator('#otaWeekText')).toHaveValue('私の週間メモ');
+ const originalReply=await page.locator('#otaWeekReply').inputValue();
+ await page.locator('#otaWeekAiUse').click();await expect(page.locator('#otaWeekText')).toHaveValue(/12\/25/);
+ await expect(page.locator('#otaWeekReply')).toHaveValue(originalReply);
 });

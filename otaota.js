@@ -1790,13 +1790,15 @@
  $('otaDetailRetry').hidden=true;$('otaPhotoRetry').hidden=true;$('otaSeriesEditor').hidden=!item.seriesId;$('otaSeriesAdd').open=false;$('otaSeriesAdd').hidden=!!item.seriesMaker;$('otaSeriesQuery').value='';
  $('otaSourceIncludeLabel').textContent=item.seriesId?'本文に先頭商品のリンクを含める':'本文に元記事リンクを含める';$('otaDone').textContent=item.seriesId?'選んだ商品を投稿済みにする':'投稿済み';$('otaSkip').textContent=item.seriesId?'選んだ商品を見送る':'見送る';
  const isMarket=!!item.market;
- $('otaOfficialAi').hidden=!!item.seriesId||!['gigo','mogumogu'].includes(item.extraSource);
+ const nativeAI=!item.seriesId&&!isMarket&&!item.extraSource&&(!item.manual||item.manufacturer);
+ $('otaOfficialAi').hidden=false;
+ $('otaOfficialAiMake').hidden=!!nativeAI;
  $('otaOfficialAiMake').disabled=false;
  $('otaOfficialAiPreview').hidden=true;
  $('otaOfficialAiText').value='';
  $('otaOfficialAiStatus').textContent='';
 
- $('otaAi').hidden=isMarket||!!item.extraSource;$('otaAiNote').hidden=isMarket||!!item.extraSource;$('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
+ $('otaAi').hidden=!nativeAI;$('otaAiNote').hidden=true;$('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
  $('otaMarketRightsNote').hidden=false;$('otaPhotosTitle').textContent=isMarket||item.seriesMaker?'公式商品の写真':'記事の写真';
  if(item.seriesId){
   $('otaSource').textContent='先頭商品の公式ページを確認';$('otaMeta').textContent=(item.seriesMaker?item.source:'ちいかわマーケット')+' ・ '+item.seriesMembers.length+'点を選択中';
@@ -1930,28 +1932,82 @@
   if(weighted(withLink)>280){$('otaEditorStatus').textContent='商品名が長いため、自動入力せずに止めました。公式情報を確認して短く入力してください。';return;}
   $('otaText').value=body;save();updateCounts();$('otaEditorStatus').textContent='下書きを作りました。投稿前に日付と受付状況を公式ページで確認してください。';
  };
+ function listingAiPayload(item){
+  const clean=(value,max)=>[...String(value||'').replace(/https?:\/\/\S+/gu,'').replace(/[<>♡♥☆★✦]/gu,'').replace(/\s+/gu,' ').trim()].slice(0,max).join('');
+  const title=clean(item.market&&!item.seriesId?marketFacts(item).name:item.title,89);
+  let lines=[];
+  if(item.seriesId)lines=seriesText(item).split('\n').slice(1,-1);
+  else if(item.market){const f=marketFacts(item);lines=[f.reservation,f.release,f.price];}
+  else {
+   const row=listingSnapshot(item),state=row&&sourceStatus[row.action];
+   const datesAvailable=!(state?.stale||state?.snapshot||state?.failed||state?.partial);
+   if(datesAvailable&&item.schedule)lines.push(item.schedule);
+   if(datesAvailable&&/^[0-9,]+円$/u.test(item.price||''))lines.push('掲載価格：'+item.price);
+   if(datesAvailable&&prizeStores(item).length>1)lines.push('取扱い案内：'+prizeStores(item).filter(x=>x.source!==sourceLabels.parade_prize).map(x=>x.source).join('・'));
+   if(!datesAvailable)lines.push('最新の条件は掲載元へ');
+  }
+  const picked=[];for(const line of lines.map(x=>clean(x,105)).filter(Boolean)){
+   if(!picked.includes(line)&&weighted(['🎀 '+title,...picked,line,'#ちいかわ'].join('\n'))<=220)picked.push(line);
+  }
+  return {kind:item.seriesId?'series':'single',title,lines:picked};
+ }
  function officialAiFits(text,item){
   return weighted(text+($('otaIncludeLink').checked&&!text.includes(item.url)?'\n\n出典：'+(item.source||'PR TIMES')+'\n'+item.url:''))<=280;
  }
- $('otaOfficialAiMake').onclick=async()=>{
-  const item=selected,seq=detailSeq,b=$('otaOfficialAiMake'),status=$('otaOfficialAiStatus');
+ let currentAiSelection='';
+ async function makeEditorAi(native){
+  const item=selected,seq=detailSeq,b=$(native?'otaAi':'otaOfficialAiMake'),status=$('otaOfficialAiStatus');
   if(!item||$('otaOfficialAi').hidden||b.disabled)return;
-  b.disabled=true;$('otaOfficialAiPreview').hidden=true;$('otaOfficialAiText').value='';status.textContent='公式情報からAIで投稿案を作成中…';
+  const live=!item.seriesId&&['gigo','mogumogu'].includes(item.extraSource);
+  const payload=listingAiPayload(item),signature=JSON.stringify(payload);
+  b.disabled=true;$('otaOfficialAiPreview').hidden=true;$('otaOfficialAiText').value='';status.textContent='掲載情報からAIで投稿案を作成中…';
   try{
-   const d=await request('draft',{url:item.url});
+   let d;
+   if(native||live){
+    try{d=await request('draft',{url:item.url});}
+    catch(e){if(native||seq!==detailSeq||!e.message.includes('公式ページの'))throw e;}
+   }
+   if(!d)d=await request('listing_draft',payload);
    if(seq!==detailSeq||selected!==item)return;
+   if(signature!==JSON.stringify(listingAiPayload(item)))throw Error('掲載内容や選んだ商品が変わりました。もう一度作ってください。');
    if(typeof d.text!=='string'||!d.text.trim())throw Error('投稿案を取得できませんでした。');
-   $('otaOfficialAiText').value=d.text;$('otaOfficialAiPreview').hidden=false;status.textContent='元の本文・写真は変更していません。内容を確認してから使えます。';
-  }catch(e){if(seq===detailSeq)status.textContent=e.message;}
+   if(!officialAiFits(d.text,item))throw Error('生成文が長すぎます。本文は変更していません。');
+   currentAiSelection=signature;
+   $('otaOfficialAiText').value=d.text;$('otaOfficialAiPreview').hidden=false;status.textContent='本文・写真は変更していません。内容を確認してから使えます。';
+  }catch(e){if(seq===detailSeq){status.textContent=e.message;$('otaEditorStatus').textContent=e.message;}}
   finally{if(seq===detailSeq)b.disabled=false;}
- };
+ }
+ $('otaOfficialAiMake').onclick=()=>makeEditorAi(false);
+ $('otaAi').onclick=()=>makeEditorAi(true);
  $('otaOfficialAiUse').onclick=()=>{
   const text=$('otaOfficialAiText').value;
   if(!selected||$('otaOfficialAi').hidden||$('otaOfficialAiPreview').hidden||!text)return;
+  if(currentAiSelection!==JSON.stringify(listingAiPayload(selected))){$('otaOfficialAiPreview').hidden=true;$('otaOfficialAiStatus').textContent='選んだ商品や掲載情報が変わりました。再生成してください。';return;}
   if(!officialAiFits(text,selected)){$('otaOfficialAiStatus').textContent='Xの文字数上限を超えるため、本文は変更していません。';return;}
   $('otaText').value=text;save();updateCounts();$('otaOfficialAiStatus').textContent='投稿本文に反映しました。写真と返信用コメントは変更していません。';
  };
- $('otaAi').onclick=async()=>{if(!selected||(selected.manual&&!selected.manufacturer))return;const item=selected,seq=detailSeq,b=$('otaAi'),before=$('otaText').value;b.disabled=true;$('otaEditorStatus').textContent='AIで本文を作成中…';try{const d=await request('draft',{url:item.url});if(seq!==detailSeq)return;if($('otaText').value!==before){$('otaEditorStatus').textContent='生成中に本文が編集されたため、変更を保持しました。';return}if(weighted(d.text+($('otaIncludeLink').checked&&!d.text.includes(item.url)?'\n\n出典：'+(item.source||'PR TIMES')+'\n'+item.url:''))>280){$('otaEditorStatus').textContent='生成文が長すぎます。本文は変更していません。再生成してください。';return}$('otaText').value=d.text;save();updateCounts();$('otaEditorStatus').textContent='生成しました。事実・条件を元記事で確認してください。'}catch(e){if(seq===detailSeq)$('otaEditorStatus').textContent=e.message}finally{b.disabled=!!selected?.manual&&!selected?.manufacturer}};
+ let weekAiPreviewKey='';
+ const weekAiKey=()=>JSON.stringify([todayJst(),weekOriginal.body]);
+ $('otaWeekAiMake').onclick=async()=>{
+  const b=$('otaWeekAiMake'),status=$('otaWeekAiStatus'),plan=weeklyPlan(todayJst()),signature=weekAiKey();
+  if(b.disabled||!plan.rows.length||$('otaWeekDraft').hidden)return;
+  const title=plan.body.split('\n')[0].replace(/^📅\s*/u,'');
+  const lines=plan.body.split('\n').slice(1,-3);
+  b.disabled=true;$('otaWeekAiPreview').hidden=true;
+  status.textContent='選んだ公式予定からAIで投稿案を作成中…';
+  try{
+   if(weighted(['🎀 '+title,...lines,'#ちいかわ'].join('\n'))>245)throw Error('予定が多く文字数に収まりません。選ぶ件数を減らしてください。');
+   const d=await request('listing_draft',{kind:'week',title,lines});
+   if(signature!==weekAiKey()||$('otaWeekDraft').hidden)throw Error('予定が変わりました。もう一度作ってください。');
+   if(!d.text||weighted(d.text)>280)throw Error('文字数に収まる案を作れませんでした。本文はそのままです。');
+   weekAiPreviewKey=signature;$('otaWeekAiText').value=d.text;$('otaWeekAiPreview').hidden=false;status.textContent='まとめ本文・写真・返信は変更していません。';
+  }catch(e){status.textContent=e.message;}finally{b.disabled=false;}
+ };
+ $('otaWeekAiUse').onclick=()=>{
+  if($('otaWeekAiPreview').hidden||$('otaWeekDraft').hidden||!$('otaWeekAiText').value)return;
+  if(weekAiPreviewKey!==weekAiKey()){$('otaWeekAiPreview').hidden=true;$('otaWeekAiStatus').textContent='予定が変わりました。もう一度作ってください。';return;}
+  const field=$('otaWeekText');field.value=$('otaWeekAiText').value;field.dispatchEvent(new Event('input'));$('otaWeekAiStatus').textContent='まとめ本文に反映しました。写真と公式リンクは変更していません。';
+ };
  async function copy(value){try{await navigator.clipboard.writeText(value);$('otaEditorStatus').textContent='コピーしました。'}catch(_){$('otaEditorStatus').textContent='文章を選択してコピーしてください。'}}
  $('otaCopy').onclick=()=>copy(postText());$('otaReplyCopy').onclick=()=>copy($('otaReply').value);
  // Keep search responses and generated links scoped to this one Chiikawa draft.
