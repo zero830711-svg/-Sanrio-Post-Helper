@@ -1902,3 +1902,27 @@ test('gacha defaults to actionable source records and does not let ended duplica
  await expect(list).toContainText(ended.title);
  await expect(list.getByText(title,{exact:true})).toHaveCount(1);
 });
+
+test('open Chiikawa news refreshes the dated recommendations at Tokyo midnight',async({page})=>{
+ const before='2026-12-20',after='2026-12-21';
+ const start=new Date('2026-12-20T14:59:10Z');
+ await page.clock.install({time:start});
+ await page.clock.pauseAt(new Date('2026-12-20T14:59:12Z'));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ let calls=0;
+ await page.route('**/chiikawa-collect.php?source=today',r=>{
+  const day=++calls===1?before:after;
+  const item={title:'ちいかわ '+(day===before?'前日グミ':'当日グミ'),url:'https://www.bandai.co.jp/candy/products/2026/'+(day===before?'4570117933547000':'4570117933548000')+'.html',source:'バンダイ',otaTopic:'chiikawa'};
+  return r.fulfill({json:{ok:true,asOf:day,candidates:[{item,reason:'release_today',date:day,facts:{release:day}}],weekly:[]}});
+ });
+ await page.goto('/');
+ await page.locator('#accountOta').click();
+ await expect(page.locator('#otaTodayList')).toContainText('前日グミ');
+ expect(calls).toBe(1);
+ await page.clock.fastForward(49_000);
+ await expect(page.locator('#otaTodayList')).toContainText('当日グミ');
+ await expect(page.locator('#otaTodayList')).not.toContainText('前日グミ');
+ expect(calls).toBe(2);
+});
