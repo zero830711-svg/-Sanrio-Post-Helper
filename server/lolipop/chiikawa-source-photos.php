@@ -47,6 +47,7 @@ const CHII_KAMAKURA_NOTICE='https://www.chiikawamogumogu.jp/2026/12/01/post-2848
 const CHII_KAMAKURA_PRESS='https://prtimes.jp/main/html/rd/p/000000192.000035374.html';
 const CHII_KAMAKURA_PRESS_IMAGE='https://prcdn.freetls.fastly.net/release_image/35374/192/35374-192-ace717bdb748c725efb0e4d6f70a1420-1200x700.jpg';
 function chii_seven_photo_path(string $path):bool {
+ if(preg_match('~^/library/contents/products/ehomaki2027/img/items/(?:salad|seafood-cutlet)-no-text\.jpg$~D',$path))return true;
  return preg_match('~^/(?:library/contents/)?cmp/[a-z0-9_-]+/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.(?:jpe?g|png|webp)$~iD',$path)
   &&!preg_match('/logo|icon|coming[-_]?soon|placeholder|no[-_]?image|prev|next/i',basename($path));
 }

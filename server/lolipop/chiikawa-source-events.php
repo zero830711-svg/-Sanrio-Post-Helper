@@ -120,13 +120,67 @@ function chii_extra_seven_row(string $html,string $url,DateTimeImmutable $now):?
  $images=chii_seven_campaign_photos($x,$url);if($images){$row['image']=$images[0];$row['images']=$images;}
  return $row;
 }
+const CHII_SEJ_EHOMAKI='https://www.sej.co.jp/products/ehomaki.html';
+// This campaign URL is reused annually. Only the 2027 Chiikawa collaboration is supported.
+function chii_sej_ehomaki_row(string $html,DateTimeImmutable $now):?array{
+ $x=news_doc($html);
+ $title=news_text($x->query('//title')->item(0));
+ if(!str_contains($title,'恵方巻'))throw new RuntimeException('恵方巻の公式ページを確認できませんでした。');
+ if(!preg_match('/2027年.{0,44}恵方巻/u',$title))return null;
+ $region=$x->query('//section[contains(concat(" ",normalize-space(@class)," ")," yoyaku-kikan ")]')->item(0);
+ if(!$region)throw new RuntimeException('予約期間の表示を確認できませんでした。');
+ $start=[];$end=[];
+ foreach(['店頭ご予約期間','7NOWご予約期間'] as $channel){
+  $label=$x->query('.//dt[normalize-space(.)="'.$channel.'"]',$region);
+  if($label->length!==1)throw new RuntimeException('予約経路が不明です。');
+  $v=news_text($x->query('following-sibling::dd[1]',$label->item(0))->item(0));
+  if(!preg_match('/^(2026)年(\d{1,2})月(\d{1,2})日\s*[（(][月火水木金土日][）)]\s*([01]\d|2[0-3]):([0-5]\d)\s*[～〜]\s*(2027)年(\d{1,2})月(\d{1,2})日/u',$v,$m))throw new RuntimeException('予約開始日時を確認できませんでした。');
+  $d=chii_iso_date((int)$m[1],(int)$m[2],(int)$m[3]);$e=chii_iso_date((int)$m[6],(int)$m[7],(int)$m[8]);
+  if(!$d||!$e||$d>=$e)throw new RuntimeException('予約期間が不正です。');
+  $start[]=$d.'T'.$m[4].':'.$m[5];$end[]=$e;
+ }
+ if($start[0]!==$start[1])throw new RuntimeException('予約経路ごとの開始日時が違います。');
+ $today=$now->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d');
+ if($today>max($end))return null;
+ $pickup=[];$photos=[];$prices=[];
+ $pickMap=['ちいかわサラダ恵方巻'=>['サラダ','salad'],'ちいかわ海老カツタルタル恵方巻'=>['海老カツ','seafood-cutlet']];
+ foreach($pickMap as $name=>[$short,$slug]){
+  $h=$x->query('//*[@id="ehomaki"]//h3[normalize-space(.)="'.$name.'"]');
+  if($h->length===0&&count($prices)===0)continue;
+  if($h->length!==1)throw new RuntimeException('ちいかわ商品の表示が不明です。');
+  $card=$x->query('ancestor::li[contains(concat(" ",normalize-space(@class)," ")," item ")][1]',$h->item(0))->item(0);
+  if(!$card)throw new RuntimeException('商品詳細がありません。');
+  $price=news_text($x->query('.//*[contains(concat(" ",normalize-space(@class)," ")," item_price ")]/dd',$card)->item(0));
+  if(!preg_match('/税込\s*([1-9][0-9]{0,3}\.[0-9]{2})円/u',$price,$p))throw new RuntimeException('税込価格が不明です。');
+  $prices[]=$short.$p[1].'円';
+  $range=news_text($x->query('.//table[thead//th[normalize-space(.)="受取期間"]]/tbody//td',$card)->item(0));
+  if(!preg_match('/^(2027)年(\d{1,2})月(\d{1,2})日\s*[（(][月火水木金土日][）)]\s*[～〜]\s*(?:(2027)年)?(\d{1,2})月(\d{1,2})日\s*[（(][月火水木金土日][）)]$/u',$range,$r))throw new RuntimeException('商品受取期間が不明です。');
+  $a=chii_iso_date((int)$r[1],(int)$r[2],(int)$r[3]);$b=chii_iso_date((int)($r[4]?:$r[1]),(int)$r[5],(int)$r[6]);
+  if(!$a||!$b||$a>$b||$a<max($end))throw new RuntimeException('受取期間が不正です。');
+  $pickup[]=[(int)$r[2].'/'.(int)$r[3],(int)$r[5].'/'.(int)$r[6]];
+  $path='/library/contents/products/ehomaki2027/img/items/'.$slug.'-no-text.jpg';
+  if($x->query('.//img[@src="'.$path.'"]',$card)->length)$photos[]='https://www.sej.co.jp'.$path;
+ }
+ if(!$prices)return null;
+ if(count($prices)!==count($pickMap)||$pickup[0]!==$pickup[1])throw new RuntimeException('ちいかわ対象商品の情報がそろっていません。');
+ [$day,$clock]=explode('T',$start[0]);
+ $schedule='店頭・7NOW予約開始：'.str_replace('-','/',$day).' '.$clock.'／受取：'.implode('〜',$pickup[0]).'／'.implode('・',$prices).'（税込）';
+ $row=['url'=>CHII_SEJ_EHOMAKI,'title'=>'セブンのちいかわ恵方巻','source'=>'セブン‐イレブン','otaTopic'=>'chiikawa','manual'=>true,'schedule'=>$schedule,'dateFacts'=>['reservation'=>$day]];
+ if($photos){$row['image']=$photos[0];$row['images']=$photos;}
+ return $row;
+}
 function chii_extra_seven_list():array{
  $failed=[];$rows=[];$now=new DateTimeImmutable('now',new DateTimeZone('Asia/Tokyo'));
+ $sources=news_fetch_feeds([['url'=>'https://www.sej.co.jp/cmp/','kind'=>'html'],['url'=>CHII_SEJ_EHOMAKI,'kind'=>'html']]);
  try{
-  $index=news_fetch_feeds([['url'=>'https://www.sej.co.jp/cmp/','kind'=>'html']])[0]??null;
+  if(!is_string($sources[1]??null))throw new RuntimeException('unavailable');
+  $season=chii_sej_ehomaki_row($sources[1],$now);if($season)$rows[]=$season;
+ }catch(RuntimeException $e){$failed[]='ehomaki';}
+ try{
+  $index=$sources[0]??null;
   if(!is_string($index))throw new RuntimeException('unavailable');
   $urls=chii_extra_seven_links($index);
- }catch(RuntimeException $e){return ['items'=>[],'failed'=>['cmp'],'fetchedAt'=>gmdate('c')];}
+ }catch(RuntimeException $e){$urls=[];$failed[]='cmp';}
  if($urls)$pages=news_fetch_feeds(array_map(static fn($url)=>['url'=>$url,'kind'=>'html'],$urls));
  foreach($urls as $i=>$url){
   try{if(!is_string($pages[$i]??null))throw new RuntimeException('unavailable');$row=chii_extra_seven_row($pages[$i],$url,$now);if($row)$rows[]=$row;}
