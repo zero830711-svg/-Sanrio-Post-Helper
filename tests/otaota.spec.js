@@ -1683,3 +1683,32 @@ test('shows a visible warning instead of silently claiming an unavailable draft 
  await page.evaluate(()=>{window.failDraftWrite=false;});await page.locator('#otaBackBottom').click();
  await expect(page.locator('#otaPostingStatus')).toBeHidden();
 });
+
+test('photo preview displays originals, navigates without selecting, and restores mobile focus',async({page})=>{
+ const prefix='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/';
+ const images=[prefix+'enlarge-original-one.png',prefix+'enlarge-original-two.png'];
+ const item={url:'https://chiikawamarket.jp/products/enlarge-fixture',title:'ちいかわ 拡大表示の確認',source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:'2026-12-18T10:00:00+09:00',images};
+ await page.setViewportSize({width:320,height:650});
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');window.sharedCount=0;Object.defineProperty(navigator,'share',{configurable:true,value:async()=>window.sharedCount++});});
+ await page.route(prefix+'*',r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[item]:[],failed:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ await page.getByRole('checkbox',{name:'写真2を選択'}).check();
+ const open=page.getByRole('button',{name:'写真2を拡大'});
+ const preview=page.locator('#otaPhotoPreview');
+ await open.click();await expect(preview).toBeVisible();
+ await expect(preview.locator('img')).toHaveAttribute('src',images[1]);
+ await expect(preview.locator('#otaPreviewStatus')).toContainText('選択済み');
+ await expect(preview.getByRole('button',{name:'前の写真'})).toBeDisabled();
+ await preview.getByRole('button',{name:'次の写真'}).click();
+ await expect(preview.locator('img')).toHaveAttribute('src',images[0]);
+ await expect(preview.locator('#otaPreviewStatus')).toHaveText('未選択');
+ await expect(preview.getByRole('button',{name:'次の写真'})).toBeDisabled();
+ await expect(preview.getByRole('button',{name:'閉じる'})).toBeInViewport();
+ await page.keyboard.press('Escape');await expect(preview).toBeHidden();await expect(open).toBeFocused();
+ await expect(page.getByRole('checkbox',{name:'写真2を選択'})).toBeChecked();
+ await expect(page.getByRole('checkbox',{name:'写真1を選択'})).not.toBeChecked();
+ expect(await page.evaluate(()=>window.sharedCount)).toBe(0);
+});
