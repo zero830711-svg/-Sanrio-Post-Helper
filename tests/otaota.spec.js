@@ -360,6 +360,49 @@ test('bundles verified series without mixing product types and marks only select
  await expect(page.locator('#otaText')).not.toHaveValue(/掲載価格：各/);
 });
 
+test('series representative photos are opt-in, additive, and honor excluded variants on mobile',async({page})=>{
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const img=(name,query='')=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/'+name+'.png'+query;
+ const product=(id,character,photo,images=[])=>({url:'https://chiikawamarket.jp/products/'+id,dailyKey:id,title:'ちいかわ ラバーストラップキーホルダー（'+character+'）',
+  source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:day+'T10:00:00+09:00',image:photo,images});
+ const products=[product('one','ちいかわ',img('one'),[img('one-detail')]),product('two','ハチワレ',img('two')),
+  product('three','うさぎ',img('shared','?v=100')),product('four','モモンガ',img('shared','?v=200')),product('five','ラッコ',img('five'))];
+ await page.setViewportSize({width:320,height:690});
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');window.shares=0;Object.defineProperty(navigator,'share',{configurable:true,value:async()=>window.shares++});});
+ await page.route('https://cdn.shopify.com/**',r=>r.fulfill({body:otaFixturePng,contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'}}));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?products:[],failed:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const group=page.locator('#otaList .ota-row').filter({hasText:'ラバーストラップキーホルダー'});
+ await group.getByRole('button',{name:'まとめて投稿準備'}).click();
+ const add=page.getByRole('button',{name:'各商品の代表写真を追加'});
+ const check=(url)=>page.locator('#otaImages .news-photo').filter({has:page.locator('img[src="'+url+'"]')}).getByRole('checkbox');
+ const chosen=()=>page.locator('#otaImages .news-photo:has(input:checked) img').evaluateAll(items=>items.map(i=>i.src));
+ await expect(add).toBeVisible();
+ expect(await chosen()).toEqual([]);
+ await page.getByLabel('モモンガを投稿に含める').uncheck();
+ await page.getByLabel('ラッコを投稿に含める').uncheck();
+ await page.locator('[data-ota-collage-size="2"]').click();
+ await expect(add).toBeDisabled();
+ await page.locator('[data-ota-collage-size="0"]').click();
+ await check(img('one-detail')).check();
+ await add.click();
+ await expect(page.locator('#otaSeriesPhotoResult')).toHaveText('1枚を追加しました。');
+ expect(await chosen()).toEqual([img('one-detail'),img('two')]);
+ await check(img('two')).uncheck();
+ await expect(add).toBeDisabled();
+ await page.locator('#otaBack').click();
+ await page.reload();
+ await group.getByRole('button',{name:'シリーズの続きから'}).click();
+ expect(await chosen()).toEqual([img('one-detail')]);
+ await expect(add).toBeDisabled();
+ await page.getByLabel('ラッコを投稿に含める').check();
+ await add.click();
+ expect(await chosen()).toEqual([img('one-detail'),img('five')]);
+ await expect(check(img('shared','?v=100'))).not.toBeChecked();
+ expect(await page.evaluate(()=>window.shares)).toBe(0);
+});
+
 test('keeps the best daily item and adds distinct topics without hiding today deadlines',async({page})=>{
  const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
  const candidate=(id,title,reason='listed',source='ちいかわマーケット')=>({item:{url:(source==='PR TIMES'?'https://prtimes.jp/main/html/rd/p/':'https://chiikawamarket.jp/products/')+id,dailyKey:id,title,source,market:source!=='PR TIMES',manual:true,otaTopic:'chiikawa',date:date+'T10:00:00+09:00'},reason,date,facts:reason.includes('release')?{release:date}:{}});
@@ -1309,4 +1352,36 @@ test('Parade prizes keep the official rollout period separate from early gacha a
  await expect(page.locator('#otaText')).toHaveValue(/2026年12月下旬.*順次展開予定/);
  await expect(page.locator('#otaText')).not.toHaveValue(/在庫あり|12月25日|発売日/);
  await expect(page.locator('#otaSource')).toHaveAttribute('href',item.url);
+});
+
+test('undoing an accidental local posting mark retains the edited body and photos after reload',async({page})=>{
+ const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const img='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/undo-fixture.png';
+ const item={url:'https://chiikawamarket.jp/products/undo-fixture',title:'ちいかわ 投稿済み操作を戻せる候補',source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:now,image:img};
+ await page.addInitScript(()=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');window.shared=0;
+  Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{window.shared++}});
+ });
+ await page.route(img,r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[item]:[],failed:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const news=page.locator('#otaList article');
+ await news.getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#otaText').fill('まだ投稿していない本文');
+ await page.locator('#otaReply').fill('残しておく返信');
+ await page.getByLabel('写真1を選択').check();
+ await page.locator('#otaDone').click();
+ const status=page.locator('#otaPostingStatus');
+ await expect(status).toContainText('投稿済みにしました');
+ await expect(news).toHaveCount(0);
+ await status.getByRole('button',{name:'直前の記録を戻す'}).click();
+ await expect(status).toContainText('Xの投稿は変更していません');
+ await expect(news).toHaveCount(1);
+ expect(await page.evaluate(()=>window.shared)).toBe(0);
+ await page.reload();
+ await news.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue('まだ投稿していない本文');
+ await expect(page.locator('#otaReply')).toHaveValue('残しておく返信');
+ await expect(page.getByLabel('写真1を選択')).toBeChecked();
 });

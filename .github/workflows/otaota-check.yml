@@ -14,6 +14,7 @@ on:
       - tests/otaota.spec.js
       - tests/chiikawa-today-lead.spec.js
       - tests/otaota-product-search.spec.js
+      - tests/otaota-draft-shelf.spec.js
       - .github/workflows/otaota-check.yml
   workflow_dispatch:
 permissions:
@@ -102,7 +103,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test tests/otaota.spec.js tests/chiikawa-today-lead.spec.js tests/otaota-product-search.spec.js
+      - run: npx playwright test tests/otaota.spec.js tests/chiikawa-today-lead.spec.js tests/otaota-product-search.spec.js tests/otaota-draft-shelf.spec.js
         env:
           CI: true
           BASE_URL: http://127.0.0.1:4173
