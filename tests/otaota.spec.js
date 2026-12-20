@@ -4,7 +4,7 @@ test.beforeEach(async({page})=>{
  await page.route('**/*',r=>r.request().resourceType()==='image'&&/^https:\/\//.test(r.request().url())?r.fulfill({contentType:'image/png',body:otaFixturePng}):r.fallback());
 });
 test.beforeEach(async({page})=>{
- await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','chiikawaland','marui_events','tokyo_bangai','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(['info','kitan','amiami','ensky','seven','chiikawapark','mogumogu','namco','taito','lawson','family','bakery','anymy','furyu','gourmandise','gashaonline','stale','shindaikin','bandai_capsule','parade_caps','parade_prize','chiikawaland','marui_events','tokyo_bangai','gigo','sega','takashimaya_kyoto','sogo_omiya','shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'].map(k=>[k,{items:[],failed:[]}]))}}));
 });
 
 test.beforeEach(async({page})=>{await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),candidates:[]}}))});
@@ -638,7 +638,7 @@ test('adds accessible source groups and retains retailer timing without repostin
  await page.locator('#otaBack').click();
  await page.locator('#otaMoreSources summary').click();
  const buttons=page.locator('#otaMoreSources [data-ota-source]');
- await expect(buttons).toHaveCount(30);
+ await expect(buttons).toHaveCount(31);
  await expect(buttons.filter({hasText:'東京駅一番街'})).toHaveCount(1);
  await page.locator('[data-ota-source="family"]').click();
  await expect(list).toContainText('午後から順次発売');
@@ -1257,4 +1257,53 @@ test('fast posting lookups preserve prior draft marks and update across open tab
  await expect(list).not.toContainText(a.title);
  await page.locator('[data-ota-filter="skip"]').click();
  await expect(list).toContainText(a.title);
+});
+
+test('the Parade prize catalog is a manufacturer reference, not a fourth retailer or an exact launch day',async({page})=>{
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),title='ちいかわ おかおBIGシリコンポーチ';
+ const sample=[
+  ['namco','ナムコ','https://bandainamco-am.co.jp/game_center/prize/detail.html?prize=P15716','12月25日から順次'],
+  ['taito','タイトー','https://www.taito.co.jp/prize/0480548310','12月25日登場'],
+  ['gigo','GiGO','https://www.gigo.co.jp/prizes/k0g305130','展開予定：12月25日'],
+  ['parade_prize','パレード公式プライズ','https://www.parade-inc.net/products/p261207','2026年12月下旬より順次展開予定']
+ ];
+ const items=sample.map(([extraSource,source,url,schedule],i)=>({extraSource,source,url,schedule,title,manual:true,otaTopic:'chiikawa',dateFacts:{appearance:i===3?'2026-12/下旬':today}}));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(items.map(item=>[item.extraSource,{items:[item],failed:[]}]))}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,
+  candidates:items.slice(0,3).map(item=>({item,reason:'appearance_today',date:today,facts:item.dateFacts}))}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const picks=page.locator('#otaTodayList article');
+ await expect(picks).toHaveCount(1);
+ await expect(picks.locator('summary')).toHaveText('取扱店・登場日（3社）＋メーカー公式');
+ await expect(page.locator('#otaList article')).toHaveCount(1);
+ await picks.locator('summary').click();
+ const manufacturer=picks.getByRole('link',{name:'パレードの商品情報'});
+ await expect(manufacturer).toHaveAttribute('href',sample[3][2]);
+ await expect(manufacturer.locator('..')).toContainText(sample[3][3]);
+ await expect(picks.getByRole('link',{name:'タイトーの取扱店'}).locator('..')).toContainText(sample[1][3]);
+ await picks.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaReply')).toHaveValue(/取扱店・メーカー公式情報[\s\S]*www\.parade-inc\.net\/products\/p261207/);
+});
+
+test('Parade prizes keep the official rollout period separate from early gacha and store stock',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-20T03:00:00Z'));
+ const item={url:'https://www.parade-inc.net/products/p261207',title:'ちいかわ おかおBIGシリコンポーチ',source:'パレード公式プライズ',extraSource:'parade_prize',otaTopic:'chiikawa',manual:true,dateFacts:{appearance:'2026-12/下旬'},schedule:'メーカー公式の展開時期：2026年12月下旬より 順次展開予定'};
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{parade_prize:{items:[item],failed:[]}}}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaAdvanceList')).not.toContainText(item.title);
+ await page.locator('#otaMakerTab').click();
+ await page.getByRole('button',{name:'パレード',exact:true}).click();
+ const list=page.locator('#otaMakerList');
+ await expect(list).toContainText(item.title);
+ await expect(list).toContainText('2026年12月下旬');
+ await list.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue(/2026年12月下旬.*順次展開予定/);
+ await expect(page.locator('#otaText')).not.toHaveValue(/在庫あり|12月25日|発売日/);
+ await expect(page.locator('#otaSource')).toHaveAttribute('href',item.url);
 });

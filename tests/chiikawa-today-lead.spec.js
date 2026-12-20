@@ -21,7 +21,10 @@ test('today lead has a source preview and opens the existing draft without selec
  expect(await lead.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
  const open=lead.getByRole('button',{name:'投稿準備'});
  expect((await open.boundingBox()).height).toBeGreaterThanOrEqual(44);
- await open.click();
+ const preview=lead.getByRole('button',{name:'おすすめ候補の写真欄を開く'});
+ expect((await preview.boundingBox()).width).toBeGreaterThanOrEqual(44);
+ await preview.click();
+ await expect(page.locator('#otaPhotosTitle')).toBeFocused();
  await expect(page.locator('#otaTitle')).toHaveText(picks[0].title);
  await expect(page.locator('#otaText')).toHaveValue(/予約開始/);
  await expect(page.getByRole('checkbox',{name:'写真1を選択'})).not.toBeChecked();
@@ -44,6 +47,7 @@ test('a broken source photo does not turn into a ready or approved label',async(
  const lead=page.locator('.ota-today-lead');
  await expect(lead).toContainText('写真を取得できませんでした');
  await expect(lead).not.toContainText('掲載元の写真あり');
+ await expect(lead.getByRole('button',{name:'おすすめ候補の写真欄を開く'})).toBeDisabled();
  await expect(lead.getByRole('button',{name:'投稿準備'})).toBeEnabled();
 });
 
