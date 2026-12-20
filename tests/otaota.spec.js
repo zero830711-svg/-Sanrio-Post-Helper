@@ -1181,3 +1181,80 @@ test('leaving the app open does not leave a just-expired lottery pinned',async({
  await expect(page.locator('#otaTodayList article')).toHaveCount(0);
  await expect(page.locator('#otaWeekToggle')).toHaveText('これから7日のちいかわ');
 });
+
+test('a venue final day can be recommended without treating the end of a visit-reservation range as a booking deadline',async({page})=>{
+ const date='2026-12-24';
+ const venue={item:{url:'https://www.tokyoeki-1bangai.co.jp/event/detail/index_cd-001281.html',title:'ちいかわスタンプラリー',source:'東京駅一番街',extraSource:'tokyo_bangai',manual:true,otaTopic:'chiikawa',schedule:'開催：2026/11/27〜2026/12/24'},date,reason:'event_end_today',facts:{event_start:'2026-11-27',event_end:date}};
+ const target={item:{url:'https://www.chiikawamogumogu.jp/2026/12/04/post-2857/',title:'ちいかわ京都伏見店の入店予約案内',source:'ちいかわもぐもぐ本舗',extraSource:'mogumogu',manual:true,otaTopic:'chiikawa',schedule:'入店予約対象日：2026/12/23〜2026/12/24'},date,reason:'event_end_today',facts:{event_start:'2026-12-23',event_end:date}};
+ await page.clock.setFixedTime(new Date(date+'T15:00:00+09:00'));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[target,venue],weekly:[target,venue]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const picks=page.locator('#otaTodayList article');
+ await expect(picks).toHaveCount(1);await expect(picks.first()).toContainText('今日が開催最終日');
+ await expect(picks.first()).toContainText(venue.item.title);
+ await page.locator('#otaWeekToggle').click();
+ await expect(page.locator('#otaWeekText')).toHaveValue(/入店予約の対象最終日/);
+ await expect(page.locator('#otaWeekText')).not.toHaveValue(/抽選締切/);
+ await picks.first().getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue(/12\/24が公式案内の最終日。時間・入場条件は公式へ/);
+});
+
+test('the explicit text-only fallback never removes a photo that failed to load',async({page})=>{
+ const url='https://chiikawamarket.jp/products/photo-fallback-visible',photo='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/failed-draft-photo.png';
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const item={url,title:'ちいかわ 写真失敗のときも下書きを保持',source:'ちいかわマーケット',date:day,market:true,manual:true,otaTopic:'chiikawa',image:photo};
+ await page.addInitScript(()=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');window.sharedTextOnly=[];
+  Object.defineProperty(navigator,'share',{configurable:true,value:async v=>window.sharedTextOnly.push({text:v.text,count:v.files?.length||0})});
+ });
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>{const a=new URL(r.request().url()).searchParams.get('action');return r.fulfill({json:{ok:true,items:a==='market'?[item]:[],failed:[]}});});
+ await page.route(photo,r=>r.request().resourceType()==='fetch'?r.fulfill({status:503}):r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#otaText').fill('手直しした投稿文');
+ await page.getByLabel('写真1を選択').check();
+ await expect(page.locator('#otaShare')).toBeDisabled();
+ await expect(page.locator('#otaShareTextOnly')).toBeVisible();
+ await page.locator('#otaShareTextOnly').click();
+ expect(await page.evaluate(()=>window.sharedTextOnly)).toEqual([{text:'手直しした投稿文',count:0}]);
+ await page.locator('#otaBack').click();
+ await page.reload();
+ await page.locator('[data-ota-filter="draft"]').click();
+ await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.getByLabel('写真1を選択')).toBeChecked();
+ await expect(page.locator('#otaText')).toHaveValue('手直しした投稿文');
+});
+
+test('fast posting lookups preserve prior draft marks and update across open tabs',async({page})=>{
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const item=(handle,title,officialProductCode)=>({url:'https://chiikawamarket.jp/products/'+handle,title,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:day,...(officialProductCode?{officialProductCode}:{})});
+ const a=item('journal-clear','ちいかわ 戻した候補'),b=item('legacy-retail','ちいかわ 同じJANの候補','4571609412267');
+ const bOld=item('legacy-mfg','ちいかわ 以前の同じJAN','4571609412267');
+ const c=item('series-child-stays','ちいかわ 個別下書きは維持');
+ const d=item('series-child-done','ちいかわ シリーズで投稿済み');
+ const series={seriesId:'legacy-series',url:c.url,seriesMembers:[c,d]};
+ const id='url:'+a.url,clear={id:a.url,item:a,state:'clear',keys:[id],time:2};
+ await page.addInitScript(({a,bOld,c,series,clear})=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');
+  localStorage.setItem('otaotaNewsV1',JSON.stringify({
+   [a.url]:{item:a,state:'done'},[bOld.url]:{item:bOld,state:'done'},[c.url]:{item:c,text:'個別で準備中'},'legacy-series':{item:series,state:'done'}
+  }));
+  localStorage.setItem('otaotaPostingV1',JSON.stringify([clear]));
+ },{a,bOld,c,series,clear});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[a,b,c,d]:[],failed:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const list=page.locator('#otaList');
+ await expect(list).toContainText(a.title);
+ await expect(list).toContainText(c.title);
+ await expect(list).not.toContainText(b.title);
+ await expect(list).not.toContainText(d.title);
+ await page.evaluate(row=>window.dispatchEvent(new StorageEvent('storage',{key:'otaotaPostingV1',newValue:JSON.stringify([row])})),{id:a.url,item:a,state:'skip',keys:[id],time:3});
+ await expect(list).not.toContainText(a.title);
+ await page.locator('[data-ota-filter="skip"]').click();
+ await expect(list).toContainText(a.title);
+});

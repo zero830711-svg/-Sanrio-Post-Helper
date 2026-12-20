@@ -4,8 +4,8 @@
  const officialCapsule=item=>['bandai_capsule','parade_caps'].includes(item.extraSource);
  const capsuleTiming=item=>officialCapsule(item)?(item.dateFacts?.release||item.dateFacts?.appearance):item.expectedArrival;
  const advanceSources=['bandai_capsule','parade_caps','gashaonline','stale','shindaikin'];let advanceLimit=3;
- let photoSelectionUnresolved=false;
- const persist=()=>{try{localStorage.setItem(storage,JSON.stringify(saved));return true}catch(_){$('otaEditorStatus').textContent='保存できませんでした。本文をコピーして残してください。';return false}};
+ let photoSelectionUnresolved=false,savedMarkIndex=null,journalIndex=null;
+ const persist=()=>{savedMarkIndex=null;try{localStorage.setItem(storage,JSON.stringify(saved));return true}catch(_){$('otaEditorStatus').textContent='保存できませんでした。本文をコピーして残してください。';return false}};
  // Save posting status separately: a full draft, including all of its photos, is not needed.
  const postingStorage='otaotaPostingV1';
  let posting=Object.create(null),postingReady=false,postingLocked=false,postingDbPromise,postingNoticeTimer;
@@ -15,7 +15,7 @@
  function mergePosting(entries){
   for(const e of entries||[]){
    if(!e||typeof e.id!=='string'||!e.id.startsWith('https://')||!Array.isArray(e.keys)||!['done','skip','clear'].includes(e.state)||!Number.isFinite(e.time))continue;
-   if(!posting[e.id]||posting[e.id].time<=e.time)posting[e.id]=e;
+   if(!posting[e.id]||posting[e.id].time<=e.time){posting[e.id]=e;journalIndex=null;}
   }
  }
  function importLocalPosting(){try{mergePosting(postingArray(localStorage.getItem(postingStorage)));}catch(_){}}
@@ -177,21 +177,59 @@
   if(!a||!b)return false;
   const keys=candidateKeys(a);return candidateKeys(b).some(key=>keys.includes(key));
  }
- function journalMatches(item){
-  const keys=candidateKeys(item),prize=prizeIdentity(item);
-  return Object.values(posting).filter(e=>e.keys.some(key=>keys.includes(key))||(prize&&prizeIdentity(e.item)===prize));
+ // Index by the same trusted keys used previously. Rebuild only when the
+ // saved posting state changes, rather than scanning the history per candidate.
+ function getJournalIndex(){
+  if(journalIndex)return journalIndex;
+  const byKey=new Map(),order=new Map();
+  for(const entry of Object.values(posting)){
+   order.set(entry,order.size);
+   const keys=new Set(entry.keys),prize=prizeIdentity(entry.item);if(prize)keys.add(prize);
+   for(const key of keys){
+    if(!byKey.has(key))byKey.set(key,[]);
+    byKey.get(key).push(entry);
+   }
+  }
+  return journalIndex={byKey,order};
+ }
+ function journalMatches(item,keys=candidateKeys(item)){
+  const {byKey,order}=getJournalIndex(),matches=new Set();
+  for(const key of keys)for(const entry of byKey.get(key)||[])matches.add(entry);
+  return Array.from(matches).sort((a,b)=>order.get(a)-order.get(b));
+ }
+ function getSavedMarkIndex(){
+  if(savedMarkIndex)return savedMarkIndex;
+  const individual=new Map(),series=new Map();
+  const add=(map,item,record)=>{
+   for(const key of candidateKeys(item))if(!map.has(key))map.set(key,record);
+  };
+  Object.values(saved).forEach((v,i)=>{
+   if(!v?.item||!['done','skip'].includes(v.state))return;
+   const record={state:v.state,i};
+   if(!v.item.seriesId)add(individual,v.item,record);
+   else for(const m of v.item.seriesMembers||[])if(!saved[m?.url])add(series,m,record);
+  });
+  return savedMarkIndex={individual,series};
+ }
+ function earliestSavedMark(index,keys){
+  let found;
+  for(const key of keys){
+   const record=index.get(key);
+   if(record&&(!found||record.i<found.i))found=record;
+  }
+  return found?.state||'';
  }
  function statusOf(item){
-  const newest=journalMatches(item).sort((a,b)=>b.time-a.time)[0];
+  const keys=candidateKeys(item);
+  // Match the prior ordering: latest journal entry wins, then exact legacy
+  // draft, then the first compatible legacy mark; a clear defeats old marks.
+  const newest=journalMatches(item,keys).reduce((best,entry)=>!best||entry.time>best.time?entry:best,null);
   if(newest)return newest.state==='clear'?'':newest.state;
   const exact=saved[item?.url];
   if(['done','skip'].includes(exact?.state))return exact.state;
-  const records=Object.values(saved);
-  const individual=records.find(v=>!v?.item?.seriesId&&sameIdentity(item,v?.item)&&['done','skip'].includes(v?.state));
-  if(individual)return individual.state;
-  if(exact)return '';
-  const legacySeries=records.find(v=>v?.item?.seriesId&&['done','skip'].includes(v.state)&&v.item.seriesMembers?.some(m=>sameIdentity(item,m)&&!saved[m.url]));
-  return legacySeries?.state||'';
+  const index=getSavedMarkIndex(),marked=earliestSavedMark(index.individual,keys);
+  if(marked||exact)return marked;
+  return earliestSavedMark(index.series,keys);
  }
  async function savePosting(items,state){
   importLocalPosting();
@@ -375,11 +413,25 @@
   if(cutoff&&Date.now()>=cutoff.stamp)return [];
   const values=Object.entries(scheduleFields).map(([kind,label])=>({kind,label,day:exactDay(facts[kind])}));
   const release=values.find(v=>v.kind==='release');if(release?.day&&/発売予定/u.test(entry.item.title||''))release.label='発売予定';
+  if(admissionVisitDates(entry.item)){
+   values.find(v=>v.kind==='event_start').label='入店予約の対象開始日';
+   values.find(v=>v.kind==='event_end').label='入店予約の対象最終日';
+  }
   if(cutoff){
    values.find(v=>v.kind==='booking_deadline').label='抽選締切 '+cutoff.time;
    values.find(v=>v.kind==='admission').label='入店抽選受付開始';
   }
   return values.filter(x=>(x.kind!=='booking_deadline'||cutoff)&&x.day>=today&&x.day<=till).sort((a,b)=>a.day.localeCompare(b.day));
+ }
+ const venueEndSources=new Set(['tokyo_bangai','chiikawapark','marui_events','takashimaya_kyoto','sogo_omiya']);
+ function admissionVisitDates(item){
+  return /^入店予約対象日/u.test(item?.schedule||'');
+ }
+ function venueLastDay(entry,today){
+  const item=entry?.item;
+  return venueEndSources.has(item?.extraSource)&&!admissionVisitDates(item)&&
+   exactDay(entry.facts?.event_end)===today&&entry.reason==='event_end_today'&&
+   !/(?:中止|延期|休止|見合わせ)/u.test(item.title||'');
  }
  const capsuleClosed=item=>item.preorderStatus==='closed'||/(?:受付終了|販売終了|予約終了|配布終了)(?!日|予定|時刻|日時|まで|：|:)|販売停止|発売中止|開催中止/u.test([item.title,item.schedule].filter(Boolean).join(' '));
  function todaySignal(entry,today){
@@ -393,14 +445,15 @@
    if(!month||month.key.slice(0,7)<today.slice(0,7)||month.key.slice(0,7)>dayOffset(today,125).slice(0,7))return null;
    return {tier:3,key:month.key,label:officialCapsule(item)?(item.dateFacts?.appearance?'メーカー公式のガチャ展開予定':'メーカー公式のガチャ発売予定'):'ガチャ先行情報'};
   }
-  const known=upcoming(entry,today,till).filter(x=>x.kind!=='event_end');
+  const endsToday=venueLastDay(entry,today);
+  const known=upcoming(entry,today,till).filter(x=>x.kind!=='event_end'||endsToday);
   const cutoff=bookingCutoff(facts),deadline=known.find(x=>x.kind==='booking_deadline');
   if(cutoff&&deadline&&deadline.day<=tomorrow)return {tier:deadline.day===today?-1:0,key:deadline.day,day:deadline.day,label:(deadline.day===today?'今日':'明日')+cutoff.time+' 抽選締切'};
   const ticket=known.find(x=>['reservation','admission'].includes(x.kind)&&x.day<=tomorrow);
   const first=ticket||known[0];
   if(first){
-   const admissionTarget=first.kind==='event_start'&&/^入店予約対象日/u.test(item.schedule||'');
-   const label=admissionTarget?'入店予約の対象日':cutoff&&first.kind==='admission'?(first.day===today?'今日':first.day===tomorrow?'明日':'')+first.label:first.kind==='booking_deadline'?first.label:first.day===today?(first.label==='発売予定'?'今日発売予定':todayLabels[first.kind+'_today']||first.label):first.day===tomorrow&&['reservation','admission'].includes(first.kind)?'明日'+first.label:
+   const admissionTarget=first.kind==='event_start'&&admissionVisitDates(item);
+   const label=admissionTarget?'入店予約の対象日':first.kind==='event_end'?'今日が開催最終日':cutoff&&first.kind==='admission'?(first.day===today?'今日':first.day===tomorrow?'明日':'')+first.label:first.kind==='booking_deadline'?first.label:first.day===today?(first.label==='発売予定'?'今日発売予定':todayLabels[first.kind+'_today']||first.label):first.day===tomorrow&&['reservation','admission'].includes(first.kind)?'明日'+first.label:
     ({release:'発売間近',appearance:'登場間近',event_start:'開催間近',admission:'整理券受付開始',first_sale:'初売り間近（店舗別）',reservation:'予約開始間近'}[first.kind]||first.label);
    return {tier:ticket?0:first.day===today?1:2,key:first.day,day:first.day,label};
   }
@@ -572,7 +625,12 @@
  $('otaWeekCopyText').onclick=()=>copyWeek('otaWeekText');$('otaWeekCopyReply').onclick=()=>copyWeek('otaWeekReply');
  function draftForToday(entry){
   const item=entry.item,sourceFacts=entry.facts||{},m=item.market?marketFacts(item):null;
-  if(item.extraSource)return sourceDraft(item);
+  if(item.extraSource){
+   const standard=sourceDraft(item);
+   if(!standard||!venueLastDay(entry,todayJst()))return standard;
+   const candidate=standard.replace('\n#ちいかわ','\n🗓️ '+displayDay(sourceFacts.event_end)+'が公式案内の最終日。時間・入場条件は公式へ。\n#ちいかわ');
+   return weighted(candidate)<=280?candidate:standard;
+  }
   const title=(m?.name||item.title||'').replace(/[♡♥☆★✦]/gu,'').trim();
   const date=k=>exactDay(sourceFacts[k])?sourceFacts[k].replace(/-/g,'/').replace(/\/0/g,'/'):'';
   const price=m?.price||(/^[0-9,]+円$/.test(sourceFacts.price||'')?'掲載価格：'+sourceFacts.price:'');
@@ -1054,7 +1112,7 @@
  }
  $('otaMore').hidden=results.length<=limit;$('otaMore').textContent='もっと見る（あと'+Math.max(0,results.length-limit)+'枠）';}
 
- function save(write=true){if(!selected)return false;const key=seriesKey(selected),v=saved[key]||{};saved[key]={...v,item:selected,text:$('otaText').value,reply:$('otaReply').value,rakuten:$('otaRakuten').value,amazon:$('otaAmazon').value,includeLink:$('otaIncludeLink').checked,collageMode:!!collageSize,collageSize,collageCompact,photos:photoSelectionUnresolved&&Array.isArray(v.photos)?v.photos:photoOrder.map(i=>photoUrls[i]).filter(Boolean)};return !write||persist();}
+ function save(write=true){if(!selected)return false;savedMarkIndex=null;const key=seriesKey(selected),v=saved[key]||{};saved[key]={...v,item:selected,text:$('otaText').value,reply:$('otaReply').value,rakuten:$('otaRakuten').value,amazon:$('otaAmazon').value,includeLink:$('otaIncludeLink').checked,collageMode:!!collageSize,collageSize,collageCompact,photos:photoSelectionUnresolved&&Array.isArray(v.photos)?v.photos:photoOrder.map(i=>photoUrls[i]).filter(Boolean)};return !write||persist();}
  function postText(){let t=$('otaText').value.trim();if($('otaIncludeLink').checked&&selected&&!t.includes(selected.url))t+=(t?'\n\n':'')+'出典：'+(selected.source||'PR TIMES')+'\n'+selected.url;return t;}
  function weighted(text){let n=0;const rest=String(text).replace(/https?:\/\/[^\s<>]+/gu,()=>{n+=23;return ''});for(const c of rest){const p=c.codePointAt(0);n+=(p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247))?1:2}return n;}
  function updateCounts(){const n=weighted(postText()),r=weighted($('otaReply').value);$('otaCount').textContent='本文：'+n+' / 280（日本語は2、URLは23換算・絵文字は安全側の目安）'+(n>280?'　文字数を超えています':'');$('otaReplyCount').textContent='返信：'+r+' / 280'+(r>280?'　文字数を超えています':'');}
@@ -1099,6 +1157,8 @@
   $('otaJumpPhotos').setAttribute('aria-label',selectedCount?'写真へ（'+selectedCount+'枚選択中）':'写真へ');
   $('otaShare').textContent=selectedCount?'本文＋写真を共有':'本文だけ共有';
   $('otaShare').disabled=!!savedCount||!!count&&(pending||failed||invalid||combining);
+  // Make text-only a deliberate fallback. Never silently omit selected photos.
+  $('otaShareTextOnly').hidden=!(failed||combineFailed||invalid||savedCount&&!photoWaiting);
   $('otaPhotoStatus').textContent=!photoUrls.length?(photoWaiting?'掲載元の写真を確認中…':'取得できる写真がありません。掲載元で確認できます。'):!count?'写真を選んでください。':failed?'写真を取得できませんでした。再取得をお試しください。':invalid?'このまとめ方では'+collageLimit()+'枚までです。':pending?'選んだ写真を準備中…':combineFailed?'まとめ画像を作れませんでした。再作成してください。':combining?'写真をまとめています…':mode?'写真 '+count+'枚から共有用 '+collageFiles.length+'枚を準備しました。':'選んだ写真 '+count+'枚を準備しました。';
  }
  async function manufacturerImage(url,index){const a=api('manufacturer_image'),u=new URL(a.url);u.searchParams.set('url',url);u.searchParams.set('index',String(index));const r=await fetch(u,{headers:{Authorization:'Bearer '+a.key},cache:'no-store',signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('写真を取得できませんでした。');const b=await r.blob();if(!/^image\/(?:jpeg|png|webp)$/.test(b.type))throw Error('画像形式が違います。');return new File([b],'photo-'+(index+1)+'.'+(b.type==='image/png'?'png':b.type==='image/webp'?'webp':'jpg'),{type:b.type});}
@@ -1412,7 +1472,27 @@
   const target=$(jump.dataset.otaEditorJump);
   target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
  };
- $('otaShare').onclick=async()=>{const text=postText();if(!text){$('otaEditorStatus').textContent='本文を入力してください。';return}if(weighted(text)>280){$('otaEditorStatus').textContent='本文がXの文字数制限を超えています。短くしてから共有してください。';return}const files=collageSize?(photoOrder.length?collageFiles:[]):photoOrder.map(i=>photoFiles[i]);if(collageSize&&photoOrder.length&&(collageKey!==readyKey()||!files.length)){ $('otaEditorStatus').textContent='まとめ画像を準備してください。';return}if(files.some(f=>!(f instanceof File))){$('otaEditorStatus').textContent='写真を準備できませんでした。';return}save();try{if(files.length){if(!navigator.canShare?.({files,text})){ $('otaEditorStatus').textContent='この端末では本文と写真を一緒に共有できません。元記事で利用条件を確認し、Xに写真を添付してください。';return}await navigator.share({text,files});}else if(navigator.share)await navigator.share({text});else window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener');$('otaEditorStatus').textContent='Xでちいかわfan infoのアカウントを選び、本文と画像を確認して投稿してください。投稿後は「投稿済み」を押してください。'}catch(e){if(e.name!=='AbortError')$('otaEditorStatus').textContent='共有できませんでした。本文をコピーしてXに添付してください。'}};
+ async function shareChiikawaDraft(textOnly=false){
+  if(!selected)return;
+  if(!textOnly&&$('otaShare').disabled)return;
+  const text=postText();
+  if(!text){$('otaEditorStatus').textContent='本文を入力してください。';return;}
+  if(weighted(text)>280){$('otaEditorStatus').textContent='本文がXの文字数制限を超えています。短くしてから共有してください。';return;}
+  const files=textOnly?[]:collageSize?(photoOrder.length?collageFiles:[]):photoOrder.map(i=>photoFiles[i]);
+  if(!textOnly&&collageSize&&photoOrder.length&&(collageKey!==readyKey()||!files.length)){$('otaEditorStatus').textContent='まとめ画像を準備してください。';return;}
+  if(files.some(f=>!(f instanceof File))){$('otaEditorStatus').textContent='写真を準備できませんでした。';return;}
+  save();
+  try{
+   if(files.length){
+    if(!navigator.canShare?.({files,text})){$('otaEditorStatus').textContent='この端末では本文と写真を一緒に共有できません。元記事で利用条件を確認し、Xに写真を添付してください。';return;}
+    await navigator.share({text,files});
+   }else if(navigator.share)await navigator.share({text});
+   else window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener');
+   $('otaEditorStatus').textContent=textOnly?'本文のみで共有しました。選んだ写真は下書きに残しています。':'Xでちいかわfan infoのアカウントを選び、本文と画像を確認して投稿してください。投稿後は「投稿済み」を押してください。';
+  }catch(e){if(e.name!=='AbortError')$('otaEditorStatus').textContent='共有できませんでした。本文をコピーしてXに添付してください。';}
+ }
+ $('otaShare').onclick=()=>shareChiikawaDraft();
+ $('otaShareTextOnly').onclick=()=>shareChiikawaDraft(true);
  async function mark(state){
   if(!selected||postingLocked)return;
   postingLocked=true;const item=selected;
