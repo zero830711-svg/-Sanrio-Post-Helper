@@ -124,19 +124,33 @@
  }
  const gummyBrandUrl='https://www.bandai.co.jp/candy/products/2026/4570117933547000.html';
  const gummyRetailUrl='https://www.family.co.jp/goods/charakuji/4754152.html';
- // Parade p261207 (8 silicone face pouches, W10cm). Only these verified
- // retailer product pages are aliases; similar titles never establish identity.
- const facePouchPrize=new Map([
-  ['https://bandainamco-am.co.jp/game_center/prize/detail.html?prize=P15716','ナムコ'],
-  ['https://www.taito.co.jp/prize/0480548310','タイトー'],
-  ['https://taito.co.jp/prize/0480548310','タイトー'],
-  ['https://www.gigo.co.jp/prizes/k0g305130','GiGO']
- ]);
+ // Same official product, independently cross-checked on each listed
+ // retailer page by item name, design/variants and product imagery.
+ const verifiedPrizes=[
+  ['confirmed:parade-p261207','ちいかわ おかおBIGシリコンポーチ',[
+   ['namco','P15716'],['taito','0480548310'],['gigo','k0g305130']]],
+  ['confirmed:parade-namco-p15702','ちいかわ シーサー超BIGぬいぐるみ',[
+   ['namco','P15702'],['taito','0480548110'],['gigo','k0u313256']]],
+  ['confirmed:parade-namco-p15708','ちいかわ ふわふわクッション',[
+   ['namco','P15708'],['taito','0480548010'],['gigo','k0w316057']]],
+  ['confirmed:sega-d123541','ちいかわ プレミアムドームクッション‐ラッコ&古本屋‐',[
+   ['sega','D123541'],['gigo','k0w316139']]]
+ ];
+ const officialPrizeOrigins={
+  namco:['https://bandainamco-am.co.jp/game_center/prize/detail.html?prize='],
+  taito:['https://www.taito.co.jp/prize/','https://taito.co.jp/prize/'],
+  gigo:['https://www.gigo.co.jp/prizes/'],
+  sega:['https://segaplaza.jp/prize/']
+ };
+ const prizeTitle=s=>String(s||'').normalize('NFKC').replace(/\s+/gu,'').replace(/[‐‑–−]/gu,'-');
+ const officialPrizeListings=new Map(verifiedPrizes.flatMap(([key,title,members])=>
+  members.flatMap(([site,id])=>officialPrizeOrigins[site].map(origin=>[
+   origin+id+(site==='sega'?'/':''),{key,title:prizeTitle(title),source:sourceLabels[site]}
+  ]))
+ ));
  function prizeIdentity(item){
-  const url=candidateUrl(item);
-  return facePouchPrize.has(url)&&facePouchPrize.get(url)===item.source&&
-   String(item.title||'').normalize('NFKC').replace(/\s+/gu,'')==='ちいかわおかおBIGシリコンポーチ'
-   ?'confirmed:parade-p261207':'';
+  const match=officialPrizeListings.get(candidateUrl(item));
+  return match&&item.source===match.source&&prizeTitle(item.title)===match.title?match.key:'';
  }
  function verifiedProductIdentity(item){
   const prize=prizeIdentity(item);if(prize)return prize;
@@ -210,8 +224,10 @@
   return key?pool.filter(x=>prizeIdentity(x)===key):[];
  }
  function prizeStores(item){
-  if(!prizeIdentity(item))return [];
-  return [...new Map([item,...altSources(item)].filter(x=>facePouchPrize.get(candidateUrl(x))===x.source)
+  const key=prizeIdentity(item);if(!key)return [];
+  return [...new Map([item,...altSources(item)].filter(x=>{
+   const official=officialPrizeListings.get(candidateUrl(x));return official?.key===key&&official.source===x.source;
+  })
    .map(x=>[x.source,x])).values()];
  }
  function prizeStoreLinks(item){
@@ -658,7 +674,14 @@
   show(0);if(!checked.length)note.hidden=false;
   return box;
  }
+ let bookingDeadlineTimer;
+ function armBookingDeadline(){
+  clearTimeout(bookingDeadlineTimer);
+  const now=Date.now(),delays=[...daily,...weekly].map(entry=>bookingCutoff(entry.facts)?.stamp-now).filter(ms=>ms>0&&ms<=86400000);
+  if(delays.length)bookingDeadlineTimer=setTimeout(renderToday,Math.min(...delays)+50);
+ }
  function renderToday(){
+  armBookingDeadline();
   const list=$('otaTodayList');list.replaceChildren();$('otaTodayRetry').hidden=!postingReady||!dailyFailed||dailyPending;
   if(!postingReady){$('otaTodayStatus').textContent='保存した投稿状況を確認中…';return;}
   const states=Object.entries(saved).filter(([,v])=>!v?.item?.seriesId),seen=new Set(),seenSeries=new Set(),eligible=[],available=seriesAvailable();
@@ -689,6 +712,14 @@
    eligible.push({entry,signal,draft,body,category:todayCategory(item.title)});
   }
   const picks=balanceTodayPicks(eligible);
+  // For equally urgent/displayed results, make an actual publisher preview
+  // easier to find. Never move a photo ahead of a nearer date or a cutoff.
+  if(picks.length>1&&picks[0].signal.tier>0){
+   const hasPreview=p=>itemPhotos(p.entry.item).length||p.members?.some(x=>itemPhotos(x).length);
+   const first=picks[0].signal;
+   const photoIndex=!hasPreview(picks[0])?picks.findIndex(p=>p.signal.tier===first.tier&&p.signal.key===first.key&&hasPreview(p)):-1;
+   if(photoIndex>0)picks.unshift(picks.splice(photoIndex,1)[0]);
+  }
   $('otaTodayStatus').textContent=picks.length?'未投稿 '+picks.length+'件。確認して下書きへ'+(dailyFailed?'（一部更新できなかったため、表示できる候補のみ）':''):dailyPending?'候補を確認中…':dailyFailed?'投稿候補を取得できませんでした。':dailyChecked?'今すぐ投稿できる未投稿候補はありません。':'候補を確認中…';
   for(const [index,{entry,signal,draft,body,group,members}] of picks.entries()){
    const lead=index===0,item=entry.item,row=element('article','');row.className='ota-row'+(lead?' ota-today-lead':'');
@@ -967,12 +998,12 @@
  document.querySelectorAll('[data-ota-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.otaFilter===filter)));
  if(!terms.length&&!shown.length&&!loading&&!(filter==='draft'&&(sourceFilter==='any'||sourceFilter==='market')&&Object.values(saved).some(v=>v?.item?.seriesId&&!['done','skip'].includes(v.state)&&v.item.seriesMembers.some(m=>!marked(m))))){list.append(element('p',!finished?'「更新」で候補を確認できます。':errors.length?'候補を確認できなかった情報元があります。「更新」で再試行できます。':fetched?'この表示条件に合う候補はありません。':'取得した情報元に候補はありません。'));if(fetched&&filter!=='everything'){const all=element('button','すべての投稿状況を見る');all.type='button';all.className='small-btn';all.onclick=()=>{filter='everything';limit=3;render()};list.append(all)}}
  const others=[...Object.values(sourceCache).flat(),...Object.values(saved).map(v=>v.item).filter(Boolean)];
- const peers=new Map();for(const item of [...Object.values(sourceCache).flat(),...daily.map(x=>x.item).filter(x=>prizeIdentity(x))]){
+ const peers=new Map();for(const item of [...Object.values(sourceCache).flat(),...daily.map(x=>x.item).filter(x=>prizeIdentity(x)),...shown.filter(x=>prizeIdentity(x))]){
   const id=verifiedProductIdentity(item);if(id){if(!peers.has(id))peers.set(id,[]);peers.get(id).push(item);}
  }
  const seenCodes=new Set(),seenGroups=new Set(),display=[];
  const allowedCode=(item)=>{
-  const code=verifiedProductIdentity(item);if(!code||sourceFilter!=='any'||filter!=='all')return true;
+  const code=verifiedProductIdentity(item);if(!code||sourceFilter!=='any'||(filter!=='all'&&(!prizeIdentity(item)||filter==='draft')))return true;
   if(seenCodes.has(code))return false;seenCodes.add(code);return true;
  };
 
@@ -985,7 +1016,7 @@
   // Prefer the Market anchor when it is present, preserving its related series.
   const code=verifiedProductIdentity(original),equivalents=peers.get(code)||[];
   if(original.extraSource&&sourceFilter==='any'&&filter==='all'&&equivalents.some(x=>(x.market||code==='confirmed:gummy-20261221'&&x.url===gummyBrandUrl)&&shown.some(y=>y.url===x.url)))continue;
-  const mergePrize=prizeIdentity(original)&&sourceFilter==='any'&&filter==='all';
+  const mergePrize=prizeIdentity(original)&&sourceFilter==='any'&&filter!=='draft';
   const anchor=mergePrize&&!itemPhotos(original).length?
    equivalents.find(x=>itemPhotos(x).length&&shown.some(y=>y.url===x.url))||original:original;
   if(!allowedCode(original))continue;

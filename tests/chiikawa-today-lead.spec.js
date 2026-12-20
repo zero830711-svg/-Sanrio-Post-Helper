@@ -46,3 +46,22 @@ test('a broken source photo does not turn into a ready or approved label',async(
  await expect(lead).not.toContainText('掲載元の写真あり');
  await expect(lead.getByRole('button',{name:'投稿準備'})).toBeEnabled();
 });
+
+test('an equal-date candidate can supply a photo preview, but never jumps a booking cutoff',async({page})=>{
+ const date='2026-12-24';
+ const bare={url:'https://chiikawamarket.jp/products/plain-priority-fixture',title:'ちいかわ 掲載元の写真なし',source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa'};
+ const photographed={...bare,url:'https://chiikawamarket.jp/products/photo-priority-fixture',title:'ちいかわ 写真つきの同日候補',image:'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/tie-break.png'};
+ const cutoff={item:{url:'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/',title:'鎌倉店 入店抽選',source:'ちいかわもぐもぐ本舗',extraSource:'mogumogu',manual:true,otaTopic:'chiikawa',schedule:'入店抽選：12/24 18:00まで'},reason:'booking_deadline_today',date,facts:{booking_deadline:date,bookingDeadlineAt:date+'T18:00:00+09:00'}};
+ let candidates=[bare,photographed].map(item=>({item,reason:'release_today',date,facts:{release:date}}));
+ await page.clock.setFixedTime(new Date(date+'T12:00:00+09:00'));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates,weekly:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const lead=page.locator('.ota-today-lead');
+ await expect(lead).toContainText(photographed.title);
+ candidates.push(cutoff);await page.locator('#otaRefresh').click();
+ await expect(lead).toContainText('今日18:00 抽選締切');
+});
