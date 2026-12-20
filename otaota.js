@@ -1525,6 +1525,7 @@
    box.hidden=false;
   }).catch(()=>{if(key===readyKey())collageFailed=key}).finally(()=>{if(collagePending===key)collagePending='';if(seq===detailSeq)photoStatus()});
  }
+ let photoShareFallbackKey='';
  function photoStatus(){
   if(!selected)return;syncCollageControls();syncSeriesPhotoQuick();const count=photoOrder.length,mode=collageSize>0;
   const failed=photoOrder.some(i=>photoErrors[i]),pending=photoOrder.some(i=>!(photoFiles[i] instanceof File)&&!photoErrors[i]),invalid=count>collageLimit(),key=readyKey();
@@ -1538,6 +1539,7 @@
   $('otaJumpPhotos').setAttribute('aria-label',selectedCount?'写真へ（'+selectedCount+'枚選択中）':'写真へ');
   $('otaShare').textContent=selectedCount?'本文＋写真を共有':'本文だけ共有';
   $('otaShare').disabled=!!savedCount||!!count&&(pending||failed||invalid||combining);
+  $('otaSharePhotosOnly').hidden=!(selectedCount&&!$('otaShare').disabled&&photoShareFallbackKey===key);
   // Make text-only a deliberate fallback. Never silently omit selected photos.
   $('otaShareTextOnly').hidden=!(failed||combineFailed||invalid||savedCount&&!photoWaiting);
   $('otaPhotoStatus').textContent=!photoUrls.length?(photoWaiting?'掲載元の写真を確認中…':'取得できる写真がありません。掲載元で確認できます。'):!count?'写真を選んでください。':failed?'写真を取得できませんでした。再取得をお試しください。':invalid?'このまとめ方では'+collageLimit()+'枚までです。':pending?'選んだ写真を準備中…':combineFailed?'まとめ画像を作れませんでした。再作成してください。':combining?'写真をまとめています…':mode?'写真 '+count+'枚から共有用 '+collageFiles.length+'枚を準備しました。':'選んだ写真 '+count+'枚を準備しました。';
@@ -2103,6 +2105,7 @@
  async function shareChiikawaDraft(textOnly=false){
   if(!selected)return;
   if(!textOnly&&$('otaShare').disabled)return;
+  const seq=detailSeq,photoKey=readyKey();
   const text=postText();
   if(!text){$('otaEditorStatus').textContent='本文を入力してください。';return;}
   if(weighted(text)>280){$('otaEditorStatus').textContent='本文がXの文字数制限を超えています。短くしてから共有してください。';return;}
@@ -2112,13 +2115,34 @@
   save();
   try{
    if(files.length){
-    if(!navigator.canShare?.({files,text})){$('otaEditorStatus').textContent='この端末では本文と写真を一緒に共有できません。元記事で利用条件を確認し、Xに写真を添付してください。';return;}
+    if(!canShareChiikawa({files,text})){offerPhotoOnly(files,photoKey);return;}
     await navigator.share({text,files});
    }else if(navigator.share)await navigator.share({text});
    else window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener');
+   if(seq!==detailSeq)return;
+   if(files.length){photoShareFallbackKey='';$('otaSharePhotosOnly').hidden=true;}
    $('otaEditorStatus').textContent=textOnly?'本文のみで共有しました。選んだ写真は下書きに残しています。':'Xでちいかわfan infoのアカウントを選び、本文と画像を確認して投稿してください。投稿後は「投稿済み」を押してください。';
-  }catch(e){if(e.name!=='AbortError')$('otaEditorStatus').textContent='共有できませんでした。本文をコピーしてXに添付してください。';}
+  }catch(e){
+   if(seq!==detailSeq||e.name==='AbortError')return;
+   if(files.length)offerPhotoOnly(files,photoKey);
+   else $('otaEditorStatus').textContent='共有できませんでした。「投稿文をコピー」をお試しください。';
+  }
  }
+ function canShareChiikawa(payload){try{return !!(navigator.share&&navigator.canShare?.(payload));}catch(_){return false;}}
+ function offerPhotoOnly(files,key){
+  const offered=key===readyKey()&&canShareChiikawa({files});
+  photoShareFallbackKey=offered?key:'';$('otaSharePhotosOnly').hidden=!offered;
+  $('otaEditorStatus').textContent=offered?'本文と写真を一緒に共有できませんでした。「投稿文をコピー」してから「写真だけ共有」を押し、Xで本文を貼り付けてください。':'写真を共有できませんでした。選択は下書きに残っています。';
+ }
+ $('otaSharePhotosOnly').onclick=async()=>{
+  if(!selected||$('otaShare').disabled||photoShareFallbackKey!==readyKey())return;
+  const seq=detailSeq,button=$('otaSharePhotosOnly'),files=collageSize?collageFiles:photoOrder.map(i=>photoFiles[i]);
+  if(!files.length||files.some(f=>!(f instanceof File))||!canShareChiikawa({files}))return;
+  button.disabled=true;
+  try{await navigator.share({files});if(seq===detailSeq)$('otaEditorStatus').textContent='写真だけを共有しました。Xでコピーした本文を貼り付け、内容を確認してください。';}
+  catch(e){if(seq===detailSeq&&e.name!=='AbortError')$('otaEditorStatus').textContent='写真を共有できませんでした。下書きの本文・写真選択はそのままです。';}
+  finally{button.disabled=false;}
+ };
  $('otaShare').onclick=()=>shareChiikawaDraft();
  $('otaShareTextOnly').onclick=()=>shareChiikawaDraft(true);
  async function mark(state){

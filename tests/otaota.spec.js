@@ -1926,3 +1926,34 @@ test('open Chiikawa news refreshes the dated recommendations at Tokyo midnight',
  await expect(page.locator('#otaTodayList')).not.toContainText('前日グミ');
  expect(calls).toBe(2);
 });
+
+test('when mixed sharing is unsupported, the chosen photo can be shared separately without clearing the draft',async({page})=>{
+ const url='https://chiikawamarket.jp/products/photo-only-fallback',photo='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/photo-only-fallback.png';
+ const item={url,title:'ちいかわ 共有テスト商品',source:'ちいかわマーケット',date:'2026-12-20',market:true,manual:true,otaTopic:'chiikawa',images:[photo]};
+ await page.addInitScript(()=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');
+  window.chiikawaShares=[];
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:v=>!!v.files?.length&&!v.text});
+  Object.defineProperty(navigator,'share',{configurable:true,value:async v=>window.chiikawaShares.push({text:v.text||'',files:v.files.map(f=>f.name)})});
+ });
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[item]:[],failed:[]}}));
+ await page.route(photo,r=>r.fulfill({contentType:'image/png',body:otaFixturePng,headers:{'access-control-allow-origin':'*'}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#otaText').fill('編集した投稿本文');
+ const photoSelect=page.getByLabel('写真1を選択');
+ if(!await photoSelect.isChecked())await photoSelect.check();
+ const share=page.locator('#otaShare'),photosOnly=page.locator('#otaSharePhotosOnly');
+ await expect(photosOnly).toBeHidden();
+ await expect(share).toBeEnabled();
+ await share.click();
+ await expect(photosOnly).toBeVisible();
+ expect(await page.evaluate(()=>window.chiikawaShares)).toEqual([]);
+ await photosOnly.click();
+ await expect.poll(()=>page.evaluate(()=>window.chiikawaShares)).toEqual([{text:'',files:['chiikawa-photo-1.png']}]);
+ await expect(page.locator('#otaText')).toHaveValue('編集した投稿本文');
+ await expect(photoSelect).toBeChecked();
+ await photoSelect.uncheck();
+ await expect(photosOnly).toBeHidden();
+});
