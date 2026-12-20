@@ -938,3 +938,53 @@ test('Chiikawa Land first sale does not appear as ticket application opening',as
  await page.locator('#otaTodayList').getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaText')).toHaveValue(/国内16店舗の初売り：1\/1・1\/2・1\/3/);
 });
+
+test('verified same prize occupies one slot, keeps store dates and links, and preserves posting state',async({page})=>{
+ const d=new Date(Date.now()+86400000),day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(d);
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const title='ちいかわ おかおBIGシリコンポーチ';
+ const row=(url,source,extraSource,schedule,image='')=>({url,source,extraSource,schedule,image,title,manual:true,otaTopic:'chiikawa',dateFacts:{appearance:day}});
+ const namco=row('https://bandainamco-am.co.jp/game_center/prize/detail.html?prize=P15716','ナムコ','namco','12月25日から順次');
+ const taito=row('https://www.taito.co.jp/prize/0480548310','タイトー','taito','12月25日登場','https://www.taito.co.jp/Content/images/zone/prize/480548310.jpg');
+ const gigo=row('https://www.gigo.co.jp/prizes/k0g305130','GiGO','gigo','店舗ごとに異なります');
+ const different={...gigo,url:'https://www.gigo.co.jp/prizes/different'};
+ const wrongTitle={...gigo,title:title+' ミニ'};
+ await page.setViewportSize({width:390,height:750});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{namco:{items:[namco]},taito:{items:[taito]},gigo:{items:[gigo,different,wrongTitle]}}}}));
+ // Deliberately omit GiGO from the daily response; its official link comes from the news feed.
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,
+  candidates:[namco,taito,different].map(item=>({item,reason:'appearance_soon',facts:item.dateFacts}))}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const picks=page.locator('#otaTodayList .ota-row'),news=page.locator('#otaList .ota-row');
+ await expect(picks).toHaveCount(2);
+ await expect(news).toHaveCount(3);
+ const group=picks.filter({hasText:'取扱店・登場日（3社）'});
+ const newsGroup=news.filter({hasText:'取扱店・登場日（3社）'});
+ await expect(newsGroup).toHaveCount(1);
+ await expect(group).toHaveCount(1);
+ await expect(group.locator('.ota-thumb')).toHaveAttribute('src',taito.image);
+ await group.locator('summary').click();
+ for(const store of [namco,taito,gigo]){
+  await expect(group.getByRole('link',{name:store.source+'の取扱店'})).toHaveAttribute('href',store.url);
+  await expect(group).toContainText(store.schedule);
+ }
+ await group.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaRelatedSources a')).toHaveCount(3);
+ for(const store of [namco,taito,gigo])await expect(page.locator('#otaReply')).toHaveValue(new RegExp(store.url.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+ await page.locator('#otaReply').fill('自分で編集した返信');
+ await page.locator('#otaBack').click();
+ await group.getByRole('button',{name:'続きから'}).click();
+ await expect(page.locator('#otaReply')).toHaveValue('自分で編集した返信');
+ await page.locator('#otaDone').click();
+ await expect(picks).toHaveCount(1);
+ await page.reload();
+ await expect(picks).toHaveCount(1);
+ await page.locator("#otaMoreSources > summary").click();
+ await page.locator('[data-ota-source="namco"]').click();
+ await expect(news).toHaveCount(0);
+ await page.locator('[data-ota-filter="done"]').click();
+ await expect(news).toHaveCount(1);
+});
