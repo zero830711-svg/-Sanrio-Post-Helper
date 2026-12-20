@@ -22,8 +22,9 @@ require_once __DIR__.'/chiikawa-source-parade-prize.php';
 require_once __DIR__.'/chiikawa-source-land.php';
 require_once __DIR__.'/chiikawa-source-marui.php';
 require_once __DIR__.'/chiikawa-source-tokyo_bangai.php';
+require_once __DIR__.'/chiikawa-source-yz-goods.php';
 
-const CHII_EXTRA_FEEDS=['info'=>'ちいかわインフォ','kitan'=>'キタンクラブ','amiami'=>'あみあみ','ensky'=>'エンスカイ','seven'=>'セブン‐イレブン','chiikawapark'=>'ちいかわパーク','mogumogu'=>'ちいかわもぐもぐ本舗','namco'=>'ナムコ','taito'=>'タイトー','lawson'=>'ローソン','family'=>'ファミリーマート','bakery'=>'ちいかわベーカリー','anymy'=>'エニマイくじ','furyu'=>'フリュープライズ','gourmandise'=>'グルマンディーズ','gashaonline'=>'ガシャポンオンライン','stale'=>'STALE（ガチャ予約）','shindaikin'=>'シンダイキン（ガチャ卸）','bandai_capsule'=>'バンダイ公式ガチャ','parade_caps'=>'パレード公式ガチャ','parade_prize'=>'パレード公式プライズ','chiikawaland'=>'ちいかわらんど','marui_events'=>'マルイ催事','tokyo_bangai'=>'東京駅一番街','gigo'=>'GiGO','sega'=>'セガプラザ','takashimaya_kyoto'=>'京都高島屋','sogo_omiya'=>'そごう大宮店','shobido'=>'粧美堂','sunstar'=>'サンスター文具','agatsuma'=>'アガツマ','epoch'=>'エポック社','maxfactory'=>'マックスファクトリー','heart'=>'ハート','marumiya'=>'丸美屋','dreams'=>'ドリームズ'];
+const CHII_EXTRA_FEEDS=['info'=>'ちいかわインフォ','kitan'=>'キタンクラブ','amiami'=>'あみあみ','ensky'=>'エンスカイ','seven'=>'セブン‐イレブン','chiikawapark'=>'ちいかわパーク','mogumogu'=>'ちいかわもぐもぐ本舗','namco'=>'ナムコ','taito'=>'タイトー','lawson'=>'ローソン','family'=>'ファミリーマート','bakery'=>'ちいかわベーカリー','anymy'=>'エニマイくじ','furyu'=>'フリュープライズ','gourmandise'=>'グルマンディーズ','gashaonline'=>'ガシャポンオンライン','stale'=>'STALE（ガチャ予約）','shindaikin'=>'シンダイキン（ガチャ卸）','bandai_capsule'=>'バンダイ公式ガチャ','parade_caps'=>'パレード公式ガチャ','parade_prize'=>'パレード公式プライズ','chiikawaland'=>'ちいかわらんど','marui_events'=>'マルイ催事','tokyo_bangai'=>'東京駅一番街','yz_goods'=>'YZ STORE（9090）','gigo'=>'GiGO','sega'=>'セガプラザ','takashimaya_kyoto'=>'京都高島屋','sogo_omiya'=>'そごう大宮店','shobido'=>'粧美堂','sunstar'=>'サンスター文具','agatsuma'=>'アガツマ','epoch'=>'エポック社','maxfactory'=>'マックスファクトリー','heart'=>'ハート','marumiya'=>'丸美屋','dreams'=>'ドリームズ'];
 const CHII_FEEDS=['market'=>'ちいかわマーケット','list'=>'PR TIMES','bandai'=>'バンダイ','takara'=>'タカラトミーアーツ']+CHII_EXTRA_FEEDS;
 // The deployed source columns are VARCHAR(12). Retain external feed IDs and read
 // rows already collected under the database's legacy 12-character aliases.
@@ -79,6 +80,7 @@ function chii_url(string $source,string $url): string {
   'gigo'=>'~^https://www\.gigo\.co\.jp/prizes/[a-z0-9-]+$~D',
   'sega'=>'~^https://segaplaza\.jp/prize/[A-Z][0-9]{5,8}/$~D',
   'takashimaya_kyoto'=>'~^https://www\.takashimaya\.co\.jp/kyoto/departmentstore/topics/13_1_\d{14}/\?category=event-campaign$~D',
+  'yz_goods'=>'~^https://yz-store\.com/pages/9090-chiikawa$~D',
   'tokyo_bangai'=>'~^https://www\.tokyoeki-1bangai\.co\.jp/event/detail/index_cd-[0-9]{6}\.html$~D',
   'sogo_omiya'=>'~^https://www\.sogo-seibu\.jp/omiya/topics/chiikawa-?\d{4,8}$~D',
   'shobido'=>'~^https://www\.sho-bionlinestore\.jp/c/character/charaChiikawa/[A-Za-z0-9_-]{3,40}$~D',
@@ -290,6 +292,7 @@ function chii_collect(PDO $db,string $source):array {
    'sega'=>chii_extra_sega_list(),
    'takashimaya_kyoto'=>chii_extra_takashimaya_kyoto_list(),
    'tokyo_bangai'=>chii_extra_tokyo_bangai_list(),
+   'yz_goods'=>chii_extra_yz_goods_list(),
    'sogo_omiya'=>chii_extra_sogo_omiya_list(),
    'shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'=>chii_catalog_list($source)
   };}

@@ -168,6 +168,8 @@ jobs:
           mv chiikawa-source-marui.php.tmp chiikawa-source-marui.php
           put server/lolipop/chiikawa-source-tokyo_bangai.php -o chiikawa-source-tokyo_bangai.php.tmp
           mv chiikawa-source-tokyo_bangai.php.tmp chiikawa-source-tokyo_bangai.php
+          put server/lolipop/chiikawa-source-yz-goods.php -o chiikawa-source-yz-goods.php.tmp
+          mv chiikawa-source-yz-goods.php.tmp chiikawa-source-yz-goods.php
           put server/lolipop/chiikawa-collect.php -o chiikawa-collect.php.tmp
           mv chiikawa-collect.php.tmp chiikawa-collect.php
           bye
