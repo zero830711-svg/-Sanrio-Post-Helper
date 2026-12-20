@@ -173,9 +173,34 @@ function chii_catalog_detail(string $k,array $row,string $html,DateTimeImmutable
   if(preg_match('/^20\d{2}年\s*\d{1,2}月(?:\s*(?:\d{1,2}日|上旬|中旬|下旬))?(?:\s*発売(?:予定)?)?$/uD',$v)&&($d=chii_partner_date($v))){
    $row['dateFacts']['release']=$d;$row['schedule']='メーカー掲載の発売時期：'.$v;
   }
+  $related=news_text($x->query('//*[@id="specification"]//dt[h3[normalize-space(.)="関連情報"]]/following-sibling::dd[1]')->item(0));
+  $history=chii_maxfactory_sales_history($related);
+  if($history&&($row['dateFacts']['release']??'')<$history['date']){
+   $row['dateFacts']['release']=$history['date'];
+   $parts=array_map('intval',explode('-',$history['date']));
+   $row['schedule']='メーカー公式の'.$history['label'].'時期：'.$parts[0].'年'.$parts[1].'月'.(isset($parts[2])?$parts[2].'日':'');
+  }
+  $row['catalogOnly']=true;
   return $row;
  }
  return $row;
+}
+// Good Smile lists verified sales runs in deliberately non-chronological order.
+// "Latest collected" is not evidence of a newly released product.
+function chii_maxfactory_sales_history(string $raw):?array {
+ if(mb_strlen($raw)>320)return null;
+ preg_match_all('/[【〖]\s*(販売|初回販売|(?:[一二三四五六七八九十0-9]{1,3}次)?再販)\s*[:：]\s*(20\d{2})年\s*(\d{1,2})月(?:\s*(\d{1,2})日)?\s*[】〗]/u',mb_convert_kana($raw,'n','UTF-8'),$m,PREG_SET_ORDER);
+ $rows=[];
+ foreach($m as $row){
+  $date=chii_iso_date((int)$row[2],(int)$row[3],(int)($row[4]??0));
+  if(!$date)continue;
+  $rows[$date][$row[1]]=true;
+ }
+ if(!$rows)return null;
+ krsort($rows);
+ $date=array_key_first($rows);
+ if(count($rows[$date])!==1)return null;
+ return ['date'=>$date,'label'=>array_key_first($rows[$date])];
 }
 function chii_catalog_list(string $key):array {
  $now=new DateTimeImmutable('now',new DateTimeZone('Asia/Tokyo'));$items=[];$failed=[];

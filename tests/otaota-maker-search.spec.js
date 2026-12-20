@@ -92,3 +92,22 @@ test('maker list keeps search, sorting and scroll after closing its draft',async
  await expect(entry).toBeInViewport();
  await expect.poll(async()=>Math.abs(await page.evaluate(()=>window.scrollY)-before)).toBeLessThan(5);
 });
+
+test('maker new arrivals distinguish an official past resale from a new release',async({page})=>{
+ const later=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date(Date.now()+86400000));
+ const previous={url:'https://www.goodsmile.com/ja/product/12139',title:'ちいかわ ねんどろいど うさぎ',source:'マックスファクトリー',extraSource:'maxfactory',manufacturer:true,manual:true,otaTopic:'chiikawa',firstCollectedAt:new Date().toISOString(),dateFacts:{release:'2026-07'},catalogOnly:true,schedule:'メーカー公式の二次再販時期：2026年7月'};
+ const dated={...previous,url:'https://www.goodsmile.com/ja/product/98765',title:'ちいかわ テスト用の発売予定フィギュア',catalogOnly:false,dateFacts:{release:later},schedule:'メーカーの発売予定'};
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{maxfactory:{items:[previous,dated],failed:[]}}}}));
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
+ await page.locator('[data-ota-maker="maxfactory"]').click();
+ const list=page.locator('#otaMakerList');
+ await expect(list.locator('article').first()).toContainText(dated.title);
+ await expect(list).toContainText('二次再販時期：2026年7月');
+ await expect(list).toContainText('公式カタログ掲載');
+ await page.locator('[data-ota-maker-view="soon"]').click();
+ await expect(list).toContainText(dated.title);
+ await expect(list).not.toContainText(previous.title);
+});

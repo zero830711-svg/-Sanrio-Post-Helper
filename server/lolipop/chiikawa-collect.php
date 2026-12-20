@@ -162,7 +162,7 @@ function chii_row(string $source,array $row): ?array {
    if(is_string($arrival)&&preg_match('~^(20\d{2})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12][0-9]|3[01])|/(上旬|中旬|下旬))?$~uD',$arrival,$d)&&checkdate((int)$d[2],(int)(($d[3]??'')?:1),(int)$d[1]))$item['expectedArrival']=$arrival;
    $status=$row['preorderStatus']??'unknown';$item['preorderStatus']=in_array($status,['open','closed','upcoming','unknown'],true)?$status:'unknown';
   }
-  if(in_array($source,['agatsuma','epoch','heart','marumiya','dreams'],true)&&($row['catalogOnly']??false)===true)$item['catalogOnly']=true;
+  if(in_array($source,['agatsuma','epoch','heart','marumiya','dreams','maxfactory'],true)&&($row['catalogOnly']??false)===true)$item['catalogOnly']=true;
   if($source==='shobido'&&is_int($row['catalogRank']??null)&&$row['catalogRank']>0&&$row['catalogRank']<=30)$item['catalogRank']=$row['catalogRank'];
   $images=chii_extra_photo_list($source,$row);
   $item['manual']=true;unset($item['manufacturer'],$item['market'],$item['images']);

@@ -57,3 +57,15 @@ $one=chii_catalog_detail('dreams',$single,str_replace([' (Assort Box)','HIP67007
 catalogs_ok($one&&chii_row('dreams',$one)['jan']==='4542202670071'&&chii_row('dreams',$one)['key']!==chii_row('dreams',$r)['key'],'Dreams single keeps its verified GTIN without collapsing the assortment');
 catalogs_ok(chii_catalog_detail('dreams',$rs[0],str_replace('Dreams Inc.','Other Brand',$details),$now)===null,'Dreams rejects a generic seller without verified maker');
 catalogs_ok(!chii_extra_image('dreams','https://image1.shopserve.jp/other_shop/pic-labo/a.jpg'),'Do not accept unrelated CDN client paths');
+
+$history=chii_maxfactory_sales_history('【販売：2023年12月】【二次再販：2026年07月】【再販：2024年08月】');
+if($history!==['date'=>'2026-07','label'=>'二次再販'])throw new RuntimeException('Select the latest confirmed sale period, not the last markup token');
+if(chii_maxfactory_sales_history('【再販：2026年02月30日】【出荷：2026年09月】')!==null)throw new RuntimeException('Invalid dates and shipment are not sales history');
+if(chii_maxfactory_sales_history('【販売：2026年07月】【再販：2026年07月】')!==null)throw new RuntimeException('Conflicting labels must not be guessed');
+$makerItem=chii_partner_row('maxfactory','https://www.goodsmile.com/ja/product/12139','ちいかわ ねんどろいど うさぎ',[],'メーカー公式の商品掲載','','5,800円');
+$makerPage='<div id="specification"><dl><dt><h3>作品名</h3></dt><dd>ちいかわ</dd><dt><h3>関連情報</h3></dt><dd>【販売：2023年12月】【二次再販：2026年07月】【再販：2024年08月】</dd></dl></div><script type="application/ld+json">{"@type":"Product","productID":"12139","brand":"マックスファクトリー","gtin":"4545784014998"}</script>';
+$checked=chii_catalog_detail('maxfactory',$makerItem,$makerPage,new DateTimeImmutable('2026-12-20T12:00:00+09:00'));
+$view=chii_row('maxfactory',$checked)['item']??[];
+if(empty($view['catalogOnly'])||($view['dateFacts']['release']??'')!=='2026-07'||!str_contains($view['schedule'],'二次再販時期'))throw new RuntimeException('Catalog is not an observed new release or stock claim');
+echo "Max Factory official historical sales dates and catalog classification verified
+";

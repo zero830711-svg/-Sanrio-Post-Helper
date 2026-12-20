@@ -1188,7 +1188,8 @@
  function makerTiming(item){
   const facts=item.dateFacts||{};
   for(const [k,label] of [['release','発売時期'],['appearance','登場時期']]){
-   const timing=makerPeriod(facts[k],label);if(timing)return timing;
+   const named=k==='release'&&item.extraSource==='maxfactory'?/^メーカー公式の(販売|初回販売|(?:[一二三四五六七八九十0-9]{1,3}次)?再販)時期：/u.exec(item.schedule||'')?.[1]:null;
+   const timing=makerPeriod(facts[k],named?named+'時期':label);if(timing)return timing;
   }
   const m=/^発売時期：\s*(20\d{2})年\s*(\d{1,2})月\s*(?:(\d{1,2})日|(上旬|中旬|下旬))?\s*(?:発売予定|発売|予定)?$/u.exec(String(item.schedule||'').normalize('NFKC'));
   return m?makerPeriod(m[1]+'-'+m[2].padStart(2,'0')+(m[3]?'-'+m[3].padStart(2,'0'):m[4]?'/'+m[4]:''),'発売時期'):null;
