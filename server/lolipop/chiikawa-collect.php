@@ -58,7 +58,7 @@ function chii_url(string $source,string $url): string {
   'kitan'=>'~^https://kitan\.jp/(?:products|oem)/[A-Za-z0-9_-]+/$~D',
   'ensky'=>'~^https://(?:www\.enskyshop\.com/products/detail/[0-9]+|www\.ensky\.co\.jp/(?:item|products)/[A-Za-z0-9_/-]+(?:\.html)?)/?$~D',
   'amiami'=>'~^https://www\.amiami\.jp/top/detail/detail\?gcode=(?:GOODS-\d{8}|FIGURE-\d{6})(?:-S\d{3})?$~D',
-  'seven'=>'~^https://www\.sej\.co\.jp/(?:cmp/[a-z0-9][a-z0-9_-]{1,48}\.html|company/news_release/news/20\d{2}/20\d{6}\.html)$~D',
+  'seven'=>'~^https://www\.sej\.co\.jp/(?:products/ehomaki\.html|cmp/[a-z0-9][a-z0-9_-]{1,48}\.html|company/news_release/news/20\d{2}/20\d{6}\.html)$~D',
   'chiikawapark'=>'~^https://chiikawapark-tokyo\.jp/news/[a-z0-9_-]{6,24}/$~D',
   'mogumogu'=>'~^https://www\.chiikawamogumogu\.jp/20\d{2}/\d{2}/\d{2}/(?:post-)?[0-9]+/$~D',
   'namco'=>'~^https://bandainamco-am\.co\.jp/game_center/prize/detail\.html\?prize=P[0-9]{4,8}$~D',
