@@ -1957,3 +1957,28 @@ test('when mixed sharing is unsupported, the chosen photo can be shared separate
  await photoSelect.uncheck();
  await expect(photosOnly).toBeHidden();
 });
+
+test('official Christmas Market general orders show the public window without ticket-holder conditions',async({page})=>{
+ const day='2026-12-25',start='2026-12-26',source='ちいかわクリスマスマーケット';
+ const url='https://contents-abema.com/chiikawa-christmas-market/news/#goods-sellout-apology';
+ const item={url,title:source+' グッズの一般受注',source,extraSource:'abema_market',otaTopic:'chiikawa',manual:true,
+  schedule:'一般受注：2026/12/26〜2027/01/10（チケット不要）',publicOrderEnd:'2027-01-10',dateFacts:{reservation:start}};
+ const entry={item,reason:'reservation_soon',date:start,facts:item.dateFacts};
+ await page.clock.setFixedTime(new Date(day+'T10:00:00+09:00'));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{abema_market:{items:[item],failed:[]}}}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:day,candidates:[entry],weekly:[entry]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const card=page.locator('#otaTodayList article').first();
+ await expect(card).toContainText('明日一般受注開始');
+ await page.locator('#otaWeekToggle').click();
+ await expect(page.locator('#otaWeekText')).toHaveValue(/12\/26 一般受注開始/);
+ await card.getByRole('button',{name:'投稿準備'}).click();
+ const body=page.locator('#otaText');
+ await expect(body).toHaveValue(/2026\/12\/26〜2027\/01\/10（チケット不要）/);
+ await expect(body).not.toHaveValue(/12:00|23:59|払い戻し/);
+ await expect(page.locator('#otaReply')).toHaveValue(/chiikawa-pocket-goods-store\.com/);
+ await expect(page.locator('#otaImages img')).toHaveCount(0);
+});
