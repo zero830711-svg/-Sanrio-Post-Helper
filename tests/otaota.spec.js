@@ -1983,3 +1983,34 @@ test('official Christmas Market general orders show the public window without ti
  await expect(page.locator('#otaReply')).toHaveValue(/chiikawa-pocket-goods-store\.com/);
  await expect(page.locator('#otaImages img')).toHaveCount(0);
 });
+
+test('GiGO and Mogumogu official AI previews preserve edits until applied',async({page})=>{
+ const now='2026-12-21',items=[
+  {url:'https://www.gigo.co.jp/prizes/k0g305130',title:'ちいかわ おかおBIGシリコンポーチ',source:'GiGO',extraSource:'gigo',schedule:'12/25登場予定'},
+  {url:'https://www.chiikawamogumogu.jp/2026/12/04/post-2857/',title:'京都伏見店 入店予約実施のお知らせ',source:'ちいかわもぐもぐ本舗',extraSource:'mogumogu',schedule:'入店予約対象日：2026/12/25〜2027/01/11'}
+ ].map(i=>({...i,otaTopic:'chiikawa',manual:true,date:now}));
+ const preview='🎀 公式情報から作った投稿案\n#ちいかわ';let calls=0;
+ await page.clock.setFixedTime(new Date(now+'T09:00:00+09:00'));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(items.map(i=>[i.extraSource,{items:[i],failed:[]}]))}}));
+ await page.route('**/otaota.php?**',async r=>{
+  if(new URL(r.request().url()).searchParams.get('action')!=='draft')return r.fulfill({json:{ok:true,items:[],failed:[]}});
+  expect(r.request().postDataJSON()).toEqual({url:items[calls++].url});
+  return r.fulfill({json:{ok:true,text:preview}});
+ });
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();
+ for(const item of items){
+  await page.locator('#otaList article').filter({hasText:item.title}).getByRole('button',{name:'投稿準備'}).click();
+  await page.locator('#otaText').fill('編集中の本文');
+  await page.locator('#otaReply').fill('自分の返信');
+  await page.locator('#otaOfficialAiMake').click();
+  await expect(page.locator('#otaOfficialAiText')).toHaveValue(preview);
+  await expect(page.locator('#otaText')).toHaveValue('編集中の本文');
+  await page.locator('#otaOfficialAiUse').click();
+  await expect(page.locator('#otaText')).toHaveValue(preview);
+  await expect(page.locator('#otaReply')).toHaveValue('自分の返信');
+  await page.locator('#otaBack').click();
+ }
+ expect(calls).toBe(2);
+});
