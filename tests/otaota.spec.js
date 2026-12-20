@@ -143,6 +143,58 @@ test('manual entry form is absent from otaota news',async({page})=>{
  await expect(page.locator('#otaList')).toBeVisible();
 });
 
+test('saved draft flags new facts only from the same live official listing without rewriting its content',async({page})=>{
+ const url='https://chiikawamarket.jp/products/single-listing';
+ const photo='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/unmodified.png';
+ const old={url,title:'ちいかわ 抱っこぬいぐるみ【2027年1月18日発売】',source:'ちいかわマーケット',market:true,manual:true,price:'1,650円',image:photo};
+ const current={...old,title:'ちいかわ 抱っこぬいぐるみ【2027年1月25日発売予定】',price:'1,980円'};
+ let phase='snapshot';
+ await page.setViewportSize({width:390,height:750});
+ await page.addInitScript(({url,old,photo})=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');
+  if(!localStorage.getItem('otaotaNewsV1'))localStorage.setItem('otaotaNewsV1',JSON.stringify({[url]:{
+   item:old,text:'手直しした投稿文',reply:'自分で編集した返信',photos:[photo]
+  }}));
+ },{url,old,photo});
+ await page.route('https://cdn.shopify.com/**',r=>r.fulfill({body:otaFixturePng,contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*'}}));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>{
+  const market=new URL(r.request().url()).searchParams.get('action')==='market';
+  const items=phase==='missing'?[{...old,title:'ちいかわ 抱っこぬいぐるみ',price:''},
+   {...current,url:'https://chiikawamarket.jp/products/different-listing'}]:[current];
+  return r.fulfill({json:{ok:true,items:market?items:[],failed:[],snapshot:market&&phase==='snapshot'}});
+ });
+ await page.goto('/');
+ await page.locator('#accountOta').click();
+ const openDraft=async()=>{
+  await page.locator('[data-ota-filter="draft"]').click();
+  await expect(page.locator('#otaRefresh')).toBeEnabled();
+  await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ };
+ const panel=page.locator('#otaListingUpdate');
+ await openDraft();
+ await expect(panel).toBeHidden(); // previous-data cache is not confirmation
+ phase='missing';await page.reload();await openDraft();
+ await expect(panel).toBeHidden(); // missing field isn't a change, and a different listing can't supply it
+ phase='changed';await page.reload();await openDraft();
+ await expect(panel).toBeVisible();
+ await expect(panel).toContainText('発売日：2027/1/18 → 2027/1/25');
+ await expect(panel).toContainText('掲載価格：1,650円 → 1,980円');
+ await expect(panel.getByRole('link',{name:/公式ページ/})).toHaveAttribute('href',url);
+ await expect(page.locator('#otaText')).toHaveValue('手直しした投稿文');
+ await expect(page.locator('#otaReply')).toHaveValue('自分で編集した返信');
+ await expect(page.getByRole('checkbox',{name:'写真1を選択'})).toBeChecked();
+ await page.locator('#otaText').fill('差分を見ながら手で直した本文');
+ await expect(panel).toBeVisible();
+ await panel.getByRole('button',{name:'差分を確認した'}).click();
+ await expect(panel).toBeHidden();
+ await page.reload();await openDraft();
+ await expect(panel).toBeHidden();
+ await expect(page.locator('#otaText')).toHaveValue('差分を見ながら手で直した本文');
+ await expect(page.locator('#otaReply')).toHaveValue('自分で編集した返信');
+ await expect(page.getByRole('checkbox',{name:'写真1を選択'})).toBeChecked();
+});
+
 test('filters unrelated fashion candidates while retaining character goods',async({page})=>{
  const items=[{url:'https://prtimes.jp/1',title:'韓国発ベビー・キッズ服ブランド「モイモルン」POP UP STORE'},{url:'https://prtimes.jp/2',title:'THE FRANKIE SHOPが、H BEAUTY&YOUTHにてPOPUPを開催'},{url:'https://prtimes.jp/3',title:'Able Carry POP-UPイベントを開催'},{url:'https://prtimes.jp/4',title:'ちいかわの新作グッズとポップアップ'}];
  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
@@ -1439,4 +1491,87 @@ test('YZ STORE exposes a confirmed online goods order and no apparel or stock pr
  await expect(page.locator('#otaText')).not.toHaveValue(/在庫あり|店舗販売|アパレル/);
  await expect(page.locator('#otaSource')).toHaveAttribute('href',url);
  await expect(page.locator('#otaImages img')).toHaveCount(0);
+});
+
+test('a mistaken skip in the filtered news list can be undone from a visible toast',async({page})=>{
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const row=(k,title)=>({url:'https://chiikawamarket.jp/products/skip-'+k,title,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:day});
+ const item=row('target','ちいかわ 取り消し確認キーホルダー');
+ await page.setViewportSize({width:320,height:650});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[row('other','ちいかわ 検索外のぬいぐるみ'),item]:[],failed:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('[data-ota-source="market"]').click();
+ await page.locator('#otaProductSearch').fill('取り消し確認');
+ const rowList=page.locator('#otaList article');
+ await rowList.getByRole('button',{name:'見送り'}).click();
+ await expect(rowList).toHaveCount(0);
+ const notice=page.locator('#otaPostingStatus');
+ const undo=notice.getByRole('button',{name:'直前の記録を戻す'});
+ await expect(undo).toBeVisible();
+ const box=await undo.boundingBox();expect(box.y+box.height).toBeLessThan(650);
+ await undo.click();
+ await expect(rowList).toContainText(item.title);
+ await expect(page.locator('#otaProductSearch')).toHaveValue('取り消し確認');
+ await expect(page.locator('[data-ota-source="market"]')).toHaveAttribute('aria-pressed','true');
+});
+
+test('filtering the photo gallery to chosen originals never changes the draft selection',async({page})=>{
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),prefix='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/';
+ const item={url:'https://chiikawamarket.jp/products/photo-review-fixture',title:'ちいかわ 写真の選択だけを確認',source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date,images:[prefix+'candidate-one.png',prefix+'candidate-two.png',prefix+'candidate-three.png']};
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route(prefix+'*',r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[item]:[],failed:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ const gallery=page.locator('#otaImages'),toggle=page.locator('#otaPhotoReviewToggle');
+ await expect(toggle).toBeHidden();await expect(gallery.locator('img')).toHaveCount(3);
+ await page.getByLabel('写真1を選択').check();await page.getByLabel('写真3を選択').check();
+ await toggle.click();await expect(toggle).toHaveAttribute('aria-pressed','true');
+ await expect(gallery.locator('img')).toHaveCount(2);
+ await expect(page.getByLabel('写真1を選択')).toBeChecked();await expect(page.getByLabel('写真3を選択')).toBeChecked();
+ await toggle.click();await expect(gallery.locator('img')).toHaveCount(3);
+ await toggle.click();
+ await page.getByLabel('写真3を選択').click();
+ await expect(page.getByLabel('写真3を選択')).toHaveCount(0);
+ await page.getByLabel('写真1を選択').click();
+ await expect(toggle).toBeHidden();await expect(gallery.locator('img')).toHaveCount(3);
+ await expect(gallery.locator('input:checked')).toHaveCount(0);
+});
+
+test('weekly summary lets the user replace a planned item without overwriting edited text',async({page})=>{
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const make=(i)=>({item:{url:'https://chiikawamarket.jp/products/week-plan-'+i,title:'ちいかわ 候補番号'+i,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa'},date,reason:'release_today',facts:{release:date}});
+ const candidates=[1,2,3,4,5].map(make);
+ await page.setViewportSize({width:320,height:650});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates,weekly:candidates}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const picker=page.locator('#otaWeekPicker'),body=page.locator('#otaWeekText');
+ await page.locator('#otaWeekToggle').click();await picker.locator('summary').click();
+ await expect(picker.locator('input:checked')).toHaveCount(4);
+ await expect(body).not.toHaveValue(/候補番号5/);
+ await picker.getByLabel(/候補番号5/).click();
+ await expect(picker.locator('input:checked')).toHaveCount(4);
+ await expect(page.locator('#otaWeekPickerStatus')).toContainText('先に1件外す');
+ await picker.getByLabel(/候補番号1/).uncheck();
+ await picker.getByLabel(/候補番号5/).check();
+ await expect(body).toHaveValue(/候補番号5/);
+ await expect(body).not.toHaveValue(/候補番号1/);
+ await expect(page.locator('#otaWeekReply')).toHaveValue(/week-plan-5/);
+ await body.fill('編集中の手書き文を維持');
+ await picker.getByLabel(/候補番号2/).uncheck();
+ await expect(body).toHaveValue('編集中の手書き文を維持');
+ await expect(page.locator('#otaWeekEditStatus')).toContainText('手入力は残しています');
+ await page.reload();await page.locator('#otaWeekToggle').click();await picker.locator('summary').click();
+ await expect(picker.getByLabel(/候補番号5/)).toBeChecked();
+ await expect(picker.getByLabel(/候補番号1/)).not.toBeChecked();
+ await expect(body).toHaveValue('編集中の手書き文を維持');
+ await page.locator('#otaWeekAutoPick').click();
+ await expect(picker.getByLabel(/候補番号1/)).toBeChecked();
+ await expect(body).toHaveValue('編集中の手書き文を維持');
 });

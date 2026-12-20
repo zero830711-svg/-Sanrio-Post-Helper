@@ -30,7 +30,7 @@ test('maker search starts collapsed, preserves variant groups and filters, and c
  await toggle.click();
  await expect(toggle).toHaveAttribute('aria-expanded','true');
  await expect(query).toBeFocused();
- await query.fill('ねんどろいど　ハチワレ');
+ await query.fill('ねんどろいど　はちわれ');
  await expect(list.locator('.ota-row')).toHaveCount(1);
  await expect(list.locator('.ota-maker-series')).toContainText('うさぎ');
  await expect(list.locator('.ota-maker-series')).toContainText('ハチワレ');
@@ -42,7 +42,7 @@ test('maker search starts collapsed, preserves variant groups and filters, and c
  await page.locator('[data-ota-maker-view="all"]').click();
  await page.locator('[data-ota-maker-sort="release"]').click();
  await page.locator('[data-ota-maker="heart"]').click();
- await expect(query).toHaveValue('ねんどろいど　ハチワレ');
+ await expect(query).toHaveValue('ねんどろいど　はちわれ');
  await expect(list.locator('.ota-row')).toHaveCount(0);
  await query.fill('big クッキー');
  await expect(list.locator('.ota-row')).toHaveCount(1);
