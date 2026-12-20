@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T05:24:34+00:00",
+    "fetchedAt": "2026-12-20T14:47:16+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -50,21 +50,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX9054/",
-            "title": "別注「ハローキティ」オリコウカーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/054/sx9054-01_1.jpg",
-            "price": "4,990円",
-            "preorder": false,
-            "stock": {
-                "variant-99432906": true,
-                "variant-99432907": true
-            },
-            "prices": {
-                "sku-01": 4990,
-                "sku-02": 4990
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX9063/",
             "title": "別注「ハローキティ」オデカケボストン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/063/sx9063-01_1.jpg",
@@ -95,18 +80,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX9056/",
-            "title": "別注「ハローキティ」オスワリセーター",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/056/sx9056-01_1.jpg",
-            "price": "7,150円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9054/",
+            "title": "別注「ハローキティ」オリコウカーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/054/sx9054-01_1.jpg",
+            "price": "4,990円",
             "preorder": false,
             "stock": {
-                "variant-99432846": false,
-                "variant-99432847": true
+                "variant-99432906": true,
+                "variant-99432907": true
             },
             "prices": {
-                "sku-01": 7150,
-                "sku-02": 7150
+                "sku-01": 4990,
+                "sku-02": 4990
             }
         },
         {
@@ -120,6 +105,21 @@
             },
             "prices": {
                 "sku-01": 1100
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9056/",
+            "title": "別注「ハローキティ」オスワリセーター",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/056/sx9056-01_1.jpg",
+            "price": "7,150円",
+            "preorder": false,
+            "stock": {
+                "variant-99432846": true,
+                "variant-99432847": true
+            },
+            "prices": {
+                "sku-01": 7150,
+                "sku-02": 7150
             }
         },
         {

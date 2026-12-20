@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-20T05:27:48+00:00",
+    "fetchedAt": "2026-12-20T14:50:42+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TK0463/",
-            "title": "【ポムポムプリン】もこもこルームウェア/ショートパンツセット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/463/tk0463-01_1.jpg",
-            "price": "17,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99973243": false
-            },
-            "prices": {
-                "sku-01": 17600
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TK0465/",
             "title": "【ポムポムプリン】パールビジューチャーム",
@@ -39,6 +26,19 @@
             },
             "prices": {
                 "sku-01": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK0463/",
+            "title": "【ポムポムプリン】もこもこルームウェア/ショートパンツセット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/463/tk0463-01_1.jpg",
+            "price": "17,600円",
+            "preorder": false,
+            "stock": {
+                "variant-99973243": false
+            },
+            "prices": {
+                "sku-01": 17600
             }
         }
     ]

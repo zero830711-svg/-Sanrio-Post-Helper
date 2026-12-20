@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T05:26:52+00:00",
+    "fetchedAt": "2026-12-20T14:49:40+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -30,6 +30,21 @@
                 "sku-01": 4400,
                 "sku-02": 4400,
                 "sku-03": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1168/",
+            "title": "<HELLO KITTY * UNITED ARROWS>リボン ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/168/tn1168-01_1.jpg",
+            "price": "6,160円",
+            "preorder": false,
+            "stock": {
+                "variant-100046918": true,
+                "variant-100046919": true
+            },
+            "prices": {
+                "sku-01": 6160,
+                "sku-02": 6160
             }
         },
         {
@@ -64,28 +79,13 @@
                 "variant-100063968": false,
                 "variant-100063953": true,
                 "variant-100063958": false,
-                "variant-100063964": true,
+                "variant-100063964": false,
                 "variant-100063970": true
             },
             "prices": {
                 "sku-02": 2002,
                 "sku-06": 2002,
                 "sku-01": 2002
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1168/",
-            "title": "<HELLO KITTY * UNITED ARROWS>リボン ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/168/tn1168-01_1.jpg",
-            "price": "6,160円",
-            "preorder": false,
-            "stock": {
-                "variant-100046918": true,
-                "variant-100046919": true
-            },
-            "prices": {
-                "sku-01": 6160,
-                "sku-02": 6160
             }
         },
         {

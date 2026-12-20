@@ -1,7 +1,37 @@
 {
-    "fetchedAt": "2026-12-20T05:22:03+00:00",
+    "fetchedAt": "2026-12-20T14:44:45+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR5273/",
+            "title": "【WEB限定商品】sanrio(サンリオ)トートバッグ クロミ・ハローキティ SAN-0121",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/273/sr5273-01_1.jpg",
+            "price": "4,620円",
+            "preorder": false,
+            "stock": {
+                "variant-99110226": true,
+                "variant-99110227": true
+            },
+            "prices": {
+                "sku-01": 4620,
+                "sku-02": 4620
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5545/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY ラウンドファスナー長財布 PJKT-W011",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/545/tc5545-02_1.jpg",
+            "price": "15,730円",
+            "preorder": false,
+            "stock": {
+                "variant-99643567": true,
+                "variant-99643568": true
+            },
+            "prices": {
+                "sku-02": 15730,
+                "sku-01": 15730
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SS8559/",
             "title": "HELLO KITTY(ハローキティ) ラウンドファスナー長財布 キルティング KT-W5271",
@@ -80,6 +110,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR5274/",
+            "title": "【ELGAES限定】sanrio(サンリオ)ティニーバッグ クロミ・ハローキティ SAN-0122",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/274/sr5274-02_1.jpg",
+            "price": "3,190円",
+            "preorder": false,
+            "stock": {
+                "variant-99110216": true,
+                "variant-99110217": false
+            },
+            "prices": {
+                "sku-02": 3190,
+                "sku-01": 3190
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX7150/",
             "title": "Sanrio characters(サンリオキャラクターズ) ダイカットサガラパスケース / ハローキティ SAN-0091",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/150/sx7150-03_1.jpg",
@@ -94,21 +139,6 @@
                 "sku-03": 2750,
                 "sku-02": 2750,
                 "sku-01": 2750
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR5273/",
-            "title": "【WEB限定商品】sanrio(サンリオ)トートバッグ クロミ・ハローキティ SAN-0121",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/273/sr5273-01_1.jpg",
-            "price": "4,620円",
-            "preorder": false,
-            "stock": {
-                "variant-99110226": true,
-                "variant-99110227": true
-            },
-            "prices": {
-                "sku-01": 4620,
-                "sku-02": 4620
             }
         },
         {
@@ -130,36 +160,6 @@
                 "sku-01": 1430,
                 "sku-04": 1430,
                 "sku-03": 1430
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR5274/",
-            "title": "【ELGAES限定】sanrio(サンリオ)ティニーバッグ クロミ・ハローキティ SAN-0122",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/274/sr5274-02_1.jpg",
-            "price": "3,190円",
-            "preorder": false,
-            "stock": {
-                "variant-99110216": true,
-                "variant-99110217": false
-            },
-            "prices": {
-                "sku-02": 3190,
-                "sku-01": 3190
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5545/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY ラウンドファスナー長財布 PJKT-W011",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/545/tc5545-02_1.jpg",
-            "price": "15,730円",
-            "preorder": false,
-            "stock": {
-                "variant-99643567": true,
-                "variant-99643568": true
-            },
-            "prices": {
-                "sku-02": 15730,
-                "sku-01": 15730
             }
         },
         {

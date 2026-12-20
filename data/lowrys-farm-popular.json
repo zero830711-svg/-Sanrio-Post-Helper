@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T05:19:01+00:00",
+    "fetchedAt": "2026-12-20T14:41:41+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -9,7 +9,7 @@
             "price": "1,742円",
             "preorder": false,
             "stock": {
-                "variant-97726342": false,
+                "variant-97726342": true,
                 "variant-97726344": false,
                 "variant-97726345": true,
                 "variant-97726347": true,
@@ -128,23 +128,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG6701/",
-            "title": "【HELLO KITTY】付箋SET",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/701/rg6701-02_1.jpg",
-            "price": "482円",
-            "preorder": false,
-            "stock": {
-                "variant-97727088": false,
-                "variant-97727089": true,
-                "variant-97727090": false
-            },
-            "prices": {
-                "sku-02": 482,
-                "sku-01": 482,
-                "sku-03": 482
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/NQ3392/",
             "title": "【HELLO KITTY】トイキーホルダー3",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/392/nq3392-06_1.jpg",
@@ -173,6 +156,23 @@
                 "sku-03": 1236,
                 "sku-02": 1236,
                 "sku-01": 1236
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG6701/",
+            "title": "【HELLO KITTY】付箋SET",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/701/rg6701-02_1.jpg",
+            "price": "482円",
+            "preorder": false,
+            "stock": {
+                "variant-97727088": false,
+                "variant-97727089": true,
+                "variant-97727090": false
+            },
+            "prices": {
+                "sku-02": 482,
+                "sku-01": 482,
+                "sku-03": 482
             }
         },
         {
@@ -261,6 +261,29 @@
                 "sku-03": 1351,
                 "sku-02": 1351,
                 "sku-01": 1351
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RW0626/",
+            "title": "【サンリオキャラクターズ】キラキラSETヘアピン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/626/rw0626-06_1.jpg",
+            "price": "1,192円",
+            "preorder": false,
+            "stock": {
+                "variant-98315013": false,
+                "variant-98315014": false,
+                "variant-98315017": false,
+                "variant-98315019": false,
+                "variant-98315021": false,
+                "variant-98315024": false
+            },
+            "prices": {
+                "sku-06": 1192,
+                "sku-05": 1192,
+                "sku-04": 1192,
+                "sku-03": 1192,
+                "sku-02": 1192,
+                "sku-01": 1192
             }
         },
         {

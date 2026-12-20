@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-20T05:24:28+00:00",
+    "fetchedAt": "2026-12-20T14:47:10+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX9057/",
-            "title": "別注「ハローキティ」バルーンブラウス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/sx9057-02_1.jpg",
-            "price": "5,990円",
-            "preorder": false,
-            "stock": {
-                "variant-99433085": true,
-                "variant-99433086": false
-            },
-            "prices": {
-                "sku-02": 5990,
-                "sku-01": 5990
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SX9080/",
             "title": "別注「ハローキティ」ヨリミチフリースパンツ",
@@ -125,7 +110,7 @@
             "price": "7,150円",
             "preorder": false,
             "stock": {
-                "variant-99432846": false,
+                "variant-99432846": true,
                 "variant-99432847": true
             },
             "prices": {
@@ -146,6 +131,21 @@
             "prices": {
                 "sku-01": 4990,
                 "sku-02": 4990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9057/",
+            "title": "別注「ハローキティ」バルーンブラウス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/sx9057-02_1.jpg",
+            "price": "5,990円",
+            "preorder": false,
+            "stock": {
+                "variant-99433085": true,
+                "variant-99433086": false
+            },
+            "prices": {
+                "sku-02": 5990,
+                "sku-01": 5990
             }
         },
         {

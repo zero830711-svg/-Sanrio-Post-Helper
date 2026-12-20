@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T05:37:05+00:00",
+    "fetchedAt": "2026-12-20T15:00:10+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -201,32 +201,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RX9895/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ サングラス T",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/895/rx9895-01_1.jpg",
-            "price": "5,990円",
-            "preorder": false,
-            "stock": {
-                "variant-98357566": false,
-                "variant-98357569": true,
-                "variant-98357572": true,
-                "variant-98357575": true,
-                "variant-98357567": true,
-                "variant-98357570": true,
-                "variant-98357573": true,
-                "variant-98357576": false,
-                "variant-98357568": true,
-                "variant-98357571": true,
-                "variant-98357574": true,
-                "variant-98357577": true
-            },
-            "prices": {
-                "sku-01": 5990,
-                "sku-05": 5990,
-                "sku-09": 5990
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RX9901/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ 折りたたみミラー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/901/rx9901-01_1.jpg",
@@ -317,6 +291,32 @@
             "prices": {
                 "sku-01": 5990,
                 "sku-05": 5990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RX9895/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ サングラス T",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/895/rx9895-01_1.jpg",
+            "price": "5,990円",
+            "preorder": false,
+            "stock": {
+                "variant-98357566": false,
+                "variant-98357569": true,
+                "variant-98357572": true,
+                "variant-98357575": true,
+                "variant-98357567": true,
+                "variant-98357570": true,
+                "variant-98357573": true,
+                "variant-98357576": false,
+                "variant-98357568": true,
+                "variant-98357571": true,
+                "variant-98357574": true,
+                "variant-98357577": true
+            },
+            "prices": {
+                "sku-01": 5990,
+                "sku-05": 5990,
+                "sku-09": 5990
             }
         },
         {

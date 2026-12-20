@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T05:19:37+00:00",
+    "fetchedAt": "2026-12-20T14:42:19+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -39,38 +39,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6954/",
-            "title": "【ハローキティ】リボン目隠しポーチチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/954/su6954-01_1.jpg",
-            "price": "2,779円",
-            "preorder": false,
-            "stock": {
-                "variant-99267765": true,
-                "variant-99267766": false
-            },
-            "prices": {
-                "sku-01": 2779,
-                "sku-02": 2779
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY5686/",
-            "title": "【ハローキティ】ミニケーブルニットカーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/686/sy5686-01_1.jpg",
-            "price": "4,752円",
-            "preorder": false,
-            "stock": {
-                "variant-99456461": true,
-                "variant-99456463": true,
-                "variant-99456462": true,
-                "variant-99456464": false
-            },
-            "prices": {
-                "sku-01": 4752,
-                "sku-03": 4752
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
             "title": "【ハローキティ】フラップミニショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
@@ -85,6 +53,21 @@
                 "sku-01": 2192,
                 "sku-02": 2192,
                 "sku-03": 2192
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6954/",
+            "title": "【ハローキティ】リボン目隠しポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/954/su6954-01_1.jpg",
+            "price": "2,779円",
+            "preorder": false,
+            "stock": {
+                "variant-99267765": true,
+                "variant-99267766": false
+            },
+            "prices": {
+                "sku-01": 2779,
+                "sku-02": 2779
             }
         },
         {
@@ -117,6 +100,23 @@
             "prices": {
                 "sku-01": 2192,
                 "sku-02": 2192
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY5686/",
+            "title": "【ハローキティ】ミニケーブルニットカーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/686/sy5686-01_1.jpg",
+            "price": "4,752円",
+            "preorder": false,
+            "stock": {
+                "variant-99456461": true,
+                "variant-99456463": true,
+                "variant-99456462": true,
+                "variant-99456464": false
+            },
+            "prices": {
+                "sku-01": 4752,
+                "sku-03": 4752
             }
         },
         {

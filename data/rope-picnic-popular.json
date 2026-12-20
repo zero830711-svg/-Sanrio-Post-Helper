@@ -1,7 +1,30 @@
 {
-    "fetchedAt": "2026-12-20T05:18:50+00:00",
+    "fetchedAt": "2026-12-20T14:41:26+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE7462/",
+            "title": "【サンリオキャラクターズ*ROPE' PICNIC】日焼けデザイン ワンポイント刺繍フェイスタオル",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/462/se7462-01_1.jpg",
+            "price": "1,188円",
+            "preorder": false,
+            "stock": {
+                "variant-98638303": true,
+                "variant-98651234": true,
+                "variant-98638304": true,
+                "variant-98638305": false,
+                "variant-98651235": true,
+                "variant-98651236": true
+            },
+            "prices": {
+                "sku-01": 1188,
+                "sku-04": 1188,
+                "sku-02": 1188,
+                "sku-03": 1188,
+                "sku-05": 1188,
+                "sku-06": 1188
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SN5231/",
             "title": "【サンリオキャラクターズ*ROPE' PICNIC】日焼けデザイン ハンドストラップスクエアポーチ",
@@ -40,29 +63,6 @@
                 "sku-03": 792,
                 "sku-05": 792,
                 "sku-06": 792
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE7462/",
-            "title": "【サンリオキャラクターズ*ROPE' PICNIC】日焼けデザイン ワンポイント刺繍フェイスタオル",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/462/se7462-01_1.jpg",
-            "price": "1,188円",
-            "preorder": false,
-            "stock": {
-                "variant-98638303": true,
-                "variant-98651234": true,
-                "variant-98638304": true,
-                "variant-98638305": false,
-                "variant-98651235": true,
-                "variant-98651236": true
-            },
-            "prices": {
-                "sku-01": 1188,
-                "sku-04": 1188,
-                "sku-02": 1188,
-                "sku-03": 1188,
-                "sku-05": 1188,
-                "sku-06": 1188
             }
         },
         {

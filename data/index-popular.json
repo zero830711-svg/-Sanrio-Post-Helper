@@ -1,7 +1,26 @@
 {
-    "fetchedAt": "2026-12-20T05:37:23+00:00",
+    "fetchedAt": "2026-12-20T15:00:27+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ6269/",
+            "title": "◆【ポムポムプリン】リールパスケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/269/rj6269-01_1.jpg",
+            "price": "1,793円",
+            "preorder": false,
+            "stock": {
+                "variant-97721655": false,
+                "variant-97721656": false,
+                "variant-97721657": false,
+                "variant-97721658": false
+            },
+            "prices": {
+                "sku-01": 1793,
+                "sku-02": 1793,
+                "sku-03": 1793,
+                "sku-04": 1793
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RQ7004/",
             "title": "【ポムポムプリン】フリルケーブルニット【洗濯機OK・毛玉軽減】",
@@ -26,32 +45,13 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6269/",
-            "title": "◆【ポムポムプリン】リールパスケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/269/rj6269-01_1.jpg",
-            "price": "1,793円",
-            "preorder": false,
-            "stock": {
-                "variant-97721655": false,
-                "variant-97721656": false,
-                "variant-97721657": false,
-                "variant-97721658": false
-            },
-            "prices": {
-                "sku-01": 1793,
-                "sku-02": 1793,
-                "sku-03": 1793,
-                "sku-04": 1793
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6258/",
             "title": "◆【ポムポムプリン】晴雨兼用おりたたみ傘",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/258/rj6258-01_1.jpg",
             "price": "2,987円",
             "preorder": false,
             "stock": {
-                "variant-97721617": false,
+                "variant-97721617": true,
                 "variant-97721618": false,
                 "variant-97721619": false
             },
@@ -150,21 +150,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6268/",
-            "title": "◆【ポムポムプリン】保冷機能付きスリムケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/268/rj6268-01_1.jpg",
-            "price": "1,320円",
-            "preorder": false,
-            "stock": {
-                "variant-97721152": false,
-                "variant-97721153": false
-            },
-            "prices": {
-                "sku-01": 1320,
-                "sku-02": 1320
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6266/",
             "title": "【ポムポムプリン】三つ折りウォレット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/266/rj6266-01_1.jpg",
@@ -181,6 +166,21 @@
                 "sku-02": 2687,
                 "sku-03": 2687,
                 "sku-04": 2687
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ6268/",
+            "title": "◆【ポムポムプリン】保冷機能付きスリムケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/268/rj6268-01_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-97721152": false,
+                "variant-97721153": false
+            },
+            "prices": {
+                "sku-01": 1320,
+                "sku-02": 1320
             }
         },
         {
