@@ -1286,6 +1286,9 @@ test('the Parade prize catalog is a manufacturer reference, not a fourth retaile
  await expect(picks.getByRole('link',{name:'タイトーの取扱店'}).locator('..')).toContainText(sample[1][3]);
  await picks.getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaReply')).toHaveValue(/取扱店・メーカー公式情報[\s\S]*www\.parade-inc\.net\/products\/p261207/);
+ await expect(page.locator('#otaReply')).toHaveValue(/タイトー（\d{1,2}\/\d{1,2} 登場案内）/);
+ await expect(page.locator('#otaReply')).toHaveValue(/パレード公式プライズ（12月下旬 順次展開予定）/);
+ await expect(page.locator('#otaReplyCount')).not.toContainText('文字数を超えています');
 });
 
 test('Parade prizes keep the official rollout period separate from early gacha and store stock',async({page})=>{
