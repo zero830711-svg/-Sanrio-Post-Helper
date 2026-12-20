@@ -255,7 +255,11 @@
  }
  function altSources(item,others=[]){
   const primary=item.url,all=[...(item.relatedSources||[]),...others];
-  return [...new Map(all.filter(x=>x?.url!==primary&&Object.values(sourceLabels).includes(x?.source)&&/^https:\/\//.test(x?.url||'')).map(x=>[x.url,{source:x.source,url:x.url,schedule:String(x.schedule||'').slice(0,110)}])).values()].slice(0,5);
+  return [...new Map(all.filter(x=>x?.url!==primary&&Object.values(sourceLabels).includes(x?.source)&&/^https:\/\//.test(x?.url||'')).map(x=>{
+   const ref={source:x.source,url:x.url,schedule:String(x.schedule||'').slice(0,110)};
+   if(officialPrizeListings.has(candidateUrl(x)))ref.appearance=prizeAppearance(x);
+   return [x.url,ref];
+  })).values()].slice(0,5);
  }
  function withSources(item,peers){return {...item,relatedSources:altSources(item,peers)};}
  function prizePeers(item,pool){
@@ -283,9 +287,28 @@
   }
   detail.append(links);return detail;
  }
+ function prizeAppearance(item){
+  const value=item?.dateFacts?.appearance??item?.appearance??'';
+  if(exactDay(value))return value;
+  const month=/^(20[0-9]{2})-(0[1-9]|1[0-2])\/(上旬|中旬|下旬)$/.exec(value);
+  return month&&item.source===sourceLabels.parade_prize?month[0]:'';
+ }
+ function prizeReplyDate(item){
+  const value=prizeAppearance(item),maker=item.source===sourceLabels.parade_prize;
+  if(exactDay(value))return displayDay(value)+(maker?' 展開予定':' 登場案内');
+  if(value&&maker)return Number(value.slice(5,7))+'月'+value.slice(8)+(String(item.schedule||'').includes('順次')?' 順次展開予定':' 展開予定');
+  return '';
+ }
  function defaultReply(item){
   const stores=prizeStores(item);
-  if(stores.length>1)return (stores.some(x=>x.source===sourceLabels.parade_prize)?'🔎 取扱店・メーカー公式情報\n':'🔎 各社の取扱店・登場日\n')+stores.map(x=>x.source+'：'+x.url).join('\n');
+  if(stores.length>1){
+   const first='🔎 '+(stores.some(x=>x.source===sourceLabels.parade_prize)?'取扱店・メーカー公式情報':'各社の取扱店・登場日');
+   const plain=[first,...stores.map(x=>x.source+'：'+x.url)].join('\n');
+   const dated=[first,...stores.map(x=>{
+    const date=prizeReplyDate(x);return x.source+(date?'（'+date+'）':'')+'：'+x.url;
+   })].join('\n');
+   return weighted(dated)<=280?dated:plain;
+  }
   return item.seriesId?seriesReply(item):'🔎 詳細はこちら\n'+item.url;
  }
  function sourceDraft(item){
