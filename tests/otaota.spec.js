@@ -755,6 +755,11 @@ test('shows early gacha arrivals separately, in order, without converting wholes
  await page.goto('/');await page.locator('#accountOta').click();
  await expect(page.locator('#otaAdvanceToggle')).toHaveText('先行発見：ガチャ（3件）');
  await page.locator('#otaAdvanceToggle').click();
+ await expect(page.locator('#otaAdvanceList strong')).toHaveText([noDate.title]);
+ const history=page.locator('#otaAdvanceHistory');
+ await expect(history).toHaveText('終了・日程経過分も表示（2件）');
+ await history.click();
+ await expect(history).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('#otaAdvanceList strong')).toHaveText([first.title,second.title,noDate.title]);
  await expect(page.locator('#otaAdvanceList')).toContainText('予約受付終了');
  await expect(page.locator('#otaTodayList')).not.toContainText(second.title);
@@ -822,6 +827,9 @@ test('a live future gacha can be recommended, but a closed or stale listing stay
  await page.locator('#otaBack').click();stale=true;await page.locator('#otaRefresh').click();
  await expect(page.locator('#otaTodayList article')).toHaveCount(0);
  await page.locator('#otaAdvanceToggle').click();
+ await expect(page.locator('#otaAdvanceList')).not.toContainText('終了したガチャ');
+ await expect(page.locator('#otaAdvanceList')).toContainText('前回取得分・受付状況は要確認');
+ await page.locator('#otaAdvanceHistory').click();
  await expect(page.locator('#otaAdvanceList')).toContainText('終了したガチャ');
 });
 
@@ -1842,4 +1850,55 @@ test('weekly sharing waits for a selected failed photo to be retried or explicit
  expect(await page.evaluate(()=>window.shares)).toEqual([]);
  await ignore.click();await expect(share).toBeEnabled();await expect(ignore).toBeHidden();
  await share.click();expect(await page.evaluate(()=>window.shares)).toEqual([1]);
+});
+
+test('short news draft uses verified opening and pickup dates without replacing or posting by default',async({page})=>{
+ const seven={url:'https://www.sej.co.jp/products/ehomaki.html',title:'セブンのちいかわ恵方巻',source:'セブン‐イレブン',manual:true,otaTopic:'chiikawa',extraSource:'seven',
+  schedule:'店頭・7NOW予約開始：2026/12/21 10:01／受取：2/1〜2/3／サラダ429.84円・海老カツ462.24円（税込）',dateFacts:{reservation:'2026-12-21'}};
+ await page.clock.setFixedTime(new Date('2026-12-20T15:00:00+09:00'));
+ await page.setViewportSize({width:320,height:650});
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');window.copyCalls=[];window.shareCalls=0;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>window.copyCalls.push(t)}});Object.defineProperty(navigator,'share',{configurable:true,value:async()=>window.shareCalls++});});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{seven:{items:[seven],failed:[]}}}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:'2026-12-20',candidates:[{item:seven,facts:seven.dateFacts,date:'2026-12-21',reason:'reservation_soon'}]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await page.locator('#otaTodayList').getByRole('button',{name:'投稿準備'}).click();
+ const body=page.locator('#otaText'),reply=page.locator('#otaReply'),short=page.locator('#otaShortDraft'),candidate=short.locator('textarea');
+ await body.fill('自分の本文');await reply.fill('自分の返信');
+ await short.locator('summary').click();
+ await expect(candidate).toHaveValue(/^📅 12\/21 10:01 店頭・7NOWで予約開始[\s\S]*429.84円・海老カツ462.24円（税込）[\s\S]*受取：2\/1〜2\/3/);
+ await expect(candidate).not.toHaveValue(/発売日|在庫あり/);
+ const value=await candidate.inputValue();expect([...value].length).toBeLessThanOrEqual(145);
+ await short.getByRole('button',{name:'速報案をコピー'}).click();
+ expect(await page.evaluate(()=>window.copyCalls.at(-1))).toBe(value);
+ await expect(body).toHaveValue('自分の本文');
+ await short.getByRole('button',{name:'投稿本文に使う'}).click();
+ await expect(body).toHaveValue(value);await expect(reply).toHaveValue('自分の返信');
+ await short.getByRole('button',{name:'元の本文に戻す'}).click();
+ await expect(body).toHaveValue('自分の本文');
+ expect(await page.evaluate(()=>window.shareCalls)).toBe(0);
+});
+
+test('gacha defaults to actionable source records and does not let ended duplicates hide a verified maker listing',async({page})=>{
+ const title='ちいかわ マカロンミラーチャーム';
+ const official={extraSource:'bandai_capsule',source:'バンダイ公式ガチャ',url:'https://www.bandai.co.jp/catalog/item.php?jan_cd=4582770055139000',title,verifiedJan:'4582770055139',dateFacts:{release:'2027-02'},schedule:'メーカー公式の発売時期：2027年2月',manual:true,otaTopic:'chiikawa'};
+ const closed={...official,extraSource:'shindaikin',source:'シンダイキン（ガチャ卸）',url:'https://shindaikin.jp/b2b-products/?product_id=22867',dateFacts:{},expectedArrival:'2027-01',preorderStatus:'closed',schedule:'卸出荷予定：2027年1月'};
+ const ended={...closed,url:'https://shindaikin.jp/b2b-products/?product_id=22868',title:'ちいかわ 終了済みの別ガチャ',verifiedJan:''};
+ await page.clock.setFixedTime(new Date('2026-12-20T15:00:00+09:00'));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{bandai_capsule:{items:[official],failed:[]},shindaikin:{items:[closed,ended],failed:[]}}}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const toggle=page.locator('#otaAdvanceToggle');
+ await expect(toggle).toContainText('2件');await toggle.click();
+ const list=page.locator('#otaAdvanceList');
+ await expect(list.locator('article')).toHaveCount(1);
+ await expect(list).toContainText('バンダイ公式ガチャ');
+ await expect(list).not.toContainText('卸出荷予定');
+ await page.locator('#otaAdvanceHistory').click();
+ await expect(list.locator('article')).toHaveCount(2);
+ await expect(list).toContainText(ended.title);
+ await expect(list.getByText(title,{exact:true})).toHaveCount(1);
 });
