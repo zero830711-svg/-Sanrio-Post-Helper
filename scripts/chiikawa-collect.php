@@ -50,4 +50,27 @@ else foreach($extra as $source){
  if(($stats[$source]['quality']??'')==='live'&&(int)($stats[$source]['items']??0)>0&&empty($view['items'])){echo $source.": collected rows are missing from the app view\n";$bad=true;}
  echo sprintf("%s view: %d, %s\n",$source,count($view['items']??[]),empty($view['failed'])?'live':(!empty($view['snapshot'])?'previous data':(!empty($view['partial'])?'partial':'unavailable')));
 }
+// This public campaign has two official product photos. Check exact app-view
+// provenance after deployment without logging response bodies or authorization.
+$campaignDay=(new DateTimeImmutable('now',new DateTimeZone('Asia/Tokyo')))->format('Y-m-d');
+if(($argv[2]??'')==='verify'&&$campaignDay>='2026-12-20'&&$campaignDay<='2027-01-30'){
+ $season=null;
+ foreach(($r['feeds']['seven']['items']??[]) as $candidate){
+  if(($candidate['url']??'')===CHII_SEJ_EHOMAKI&&($candidate['dateFacts']['reservation']??'')==='2026-12-21'){$season=$candidate;break;}
+ }
+ if(!$season)echo "Seven seasonal campaign: confirmed listing not in app view yet\n";
+ else{
+  $images=chii_extra_photo_list('seven',$season);$ok=0;
+  foreach(array_slice($images,0,2) as $image){
+   $query=http_build_query(['source'=>'photo','feed'=>'seven','url'=>CHII_SEJ_EHOMAKI,'image'=>$image],'','&',PHP_QUERY_RFC3986);
+   $c=curl_init($base.'?'.$query);
+   curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>14,
+    CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key]]);
+   $raw=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);
+   $size=is_string($raw)&&strlen($raw)<=6000000?@getimagesizefromstring($raw):false;
+   if($status===200&&($size['mime']??'')==='image/jpeg')$ok++;
+  }
+  echo sprintf("Seven seasonal campaign: reservation 2026-12-21; %d official photos registered, %d verified\n",count($images),$ok);
+ }
+}
 if($bad)exit(1);
