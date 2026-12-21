@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T23:48:37+00:00",
+    "fetchedAt": "2026-12-21T06:00:54+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -182,6 +182,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RH5791/",
+            "title": "【ハローキティ】キラふわマルシェバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/791/rh5791-01_1.jpg",
+            "price": "3,135円",
+            "preorder": false,
+            "stock": {
+                "variant-97670013": true,
+                "variant-97670014": true,
+                "variant-97670016": false,
+                "variant-97670017": true
+            },
+            "prices": {
+                "sku-01": 3135,
+                "sku-02": 3135,
+                "sku-04": 3135,
+                "sku-05": 3135
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RZ6318/",
             "title": "◆【ハローキティ】ポケッタブルアドベンチャーハット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/rz6318-01_1.jpg",
@@ -239,8 +258,8 @@
                 "variant-98418531": false,
                 "variant-98418533": false,
                 "variant-98418530": false,
-                "variant-98418532": false,
-                "variant-98418534": false
+                "variant-98418532": true,
+                "variant-98418534": true
             },
             "prices": {
                 "sku-01": 3834,
@@ -288,9 +307,9 @@
             "price": "4,185円",
             "preorder": false,
             "stock": {
-                "variant-98418307": false,
-                "variant-98418308": false,
-                "variant-98418309": false
+                "variant-98418307": true,
+                "variant-98418308": true,
+                "variant-98418309": true
             },
             "prices": {
                 "sku-01": 4185
@@ -318,7 +337,7 @@
             "price": "2,092円",
             "preorder": false,
             "stock": {
-                "variant-97670810": false,
+                "variant-97670810": true,
                 "variant-97670811": true,
                 "variant-97670812": false,
                 "variant-97670813": false,
@@ -360,7 +379,7 @@
                 "variant-97672973": true,
                 "variant-97672974": false,
                 "variant-97672975": false,
-                "variant-97672976": false
+                "variant-97672976": true
             },
             "prices": {
                 "sku-01": 3484,
@@ -377,7 +396,7 @@
             "price": "2,092円",
             "preorder": false,
             "stock": {
-                "variant-97671686": false,
+                "variant-97671686": true,
                 "variant-97671689": true
             },
             "prices": {
@@ -430,7 +449,7 @@
                 "variant-97476091": false,
                 "variant-97476092": false,
                 "variant-97476093": false,
-                "variant-97476094": false
+                "variant-97476094": true
             },
             "prices": {
                 "sku-01": 2435,
@@ -481,7 +500,7 @@
             "price": "1,734円",
             "preorder": false,
             "stock": {
-                "variant-97475294": false,
+                "variant-97475294": true,
                 "variant-97475295": false,
                 "variant-97475296": false,
                 "variant-97475297": false

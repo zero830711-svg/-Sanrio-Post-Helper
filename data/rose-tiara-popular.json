@@ -1,26 +1,7 @@
 {
-    "fetchedAt": "2026-12-20T23:55:19+00:00",
+    "fetchedAt": "2026-12-21T06:07:49+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW5615/",
-            "title": "【HELLO KITTY】 ハローキティ サガラ刺繍ロングスリーブカットソー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/615/sw5615-04_1.jpg",
-            "price": "17,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99396443": true,
-                "variant-99396445": true,
-                "variant-99396447": false,
-                "variant-99396444": false,
-                "variant-99396446": true,
-                "variant-99396448": true
-            },
-            "prices": {
-                "sku-04": 17600,
-                "sku-01": 17600
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW5609/",
             "title": "【HELLO KITTY】 ハローキティ ニットバッグ",
@@ -44,17 +25,36 @@
                 "variant-99398085": true,
                 "variant-99398088": true,
                 "variant-99398091": true,
-                "variant-99398086": true,
                 "variant-99398089": true,
                 "variant-99398092": true,
-                "variant-99398087": true,
+                "variant-99398086": true,
+                "variant-99398094": true,
                 "variant-99398090": true,
-                "variant-99398094": true
+                "variant-99398087": true
             },
             "prices": {
                 "sku-01": 24200,
-                "sku-04": 24200,
-                "sku-07": 24200
+                "sku-05": 24200,
+                "sku-09": 24200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5615/",
+            "title": "【HELLO KITTY】 ハローキティ サガラ刺繍ロングスリーブカットソー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/615/sw5615-04_1.jpg",
+            "price": "17,600円",
+            "preorder": false,
+            "stock": {
+                "variant-99396443": true,
+                "variant-99396445": true,
+                "variant-99396447": false,
+                "variant-99396444": false,
+                "variant-99396446": true,
+                "variant-99396448": true
+            },
+            "prices": {
+                "sku-04": 17600,
+                "sku-01": 17600
             }
         },
         {
@@ -71,6 +71,25 @@
             },
             "prices": {
                 "sku-01": 25300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX5726/",
+            "title": "【サンリオキャラクターズ】サンリオキャラクターズ刺繍カーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/726/sx5726-01_1.jpg",
+            "price": "22,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99409510": true,
+                "variant-99409515": true,
+                "variant-99409518": true,
+                "variant-99409513": true,
+                "variant-99409516": true,
+                "variant-99409519": true
+            },
+            "prices": {
+                "sku-01": 22000,
+                "sku-04": 22000
             }
         },
         {
@@ -91,25 +110,6 @@
                 "sku-05": 20900,
                 "sku-01": 20900,
                 "sku-03": 20900
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX5726/",
-            "title": "【サンリオキャラクターズ】サンリオキャラクターズ刺繍カーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/726/sx5726-01_1.jpg",
-            "price": "22,000円",
-            "preorder": false,
-            "stock": {
-                "variant-99409510": true,
-                "variant-99409515": true,
-                "variant-99409518": true,
-                "variant-99409513": true,
-                "variant-99409516": true,
-                "variant-99409519": true
-            },
-            "prices": {
-                "sku-01": 22000,
-                "sku-04": 22000
             }
         },
         {

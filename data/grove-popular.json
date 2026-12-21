@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-20T23:43:53+00:00",
+    "fetchedAt": "2026-12-21T05:56:15+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6950/",
-            "title": "【ハローキティ】撥水キルトPCケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/950/su6950-01_1.jpg",
-            "price": "3,979円",
-            "preorder": false,
-            "stock": {
-                "variant-99267943": false,
-                "variant-99267944": false,
-                "variant-99267945": false
-            },
-            "prices": {
-                "sku-01": 3979,
-                "sku-02": 3979,
-                "sku-03": 3979
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6915/",
             "title": "【Lee別注*ハローキティ】スクエア2wayトート",
@@ -39,6 +22,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6950/",
+            "title": "【ハローキティ】撥水キルトPCケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/950/su6950-01_1.jpg",
+            "price": "3,979円",
+            "preorder": false,
+            "stock": {
+                "variant-99267943": false,
+                "variant-99267944": false,
+                "variant-99267945": false
+            },
+            "prices": {
+                "sku-01": 3979,
+                "sku-02": 3979,
+                "sku-03": 3979
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6954/",
             "title": "【ハローキティ】リボン目隠しポーチチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/954/su6954-01_1.jpg",
@@ -51,23 +51,6 @@
             "prices": {
                 "sku-01": 2779,
                 "sku-02": 2779
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
-            "title": "【ハローキティ】フラップミニショルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
-            "price": "2,435円",
-            "preorder": false,
-            "stock": {
-                "variant-99267844": true,
-                "variant-99267845": true,
-                "variant-99267846": true
-            },
-            "prices": {
-                "sku-01": 2435,
-                "sku-02": 2435,
-                "sku-03": 2435
             }
         },
         {
@@ -88,18 +71,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6955/",
-            "title": "【ハローキティ】ミニシェルポーチチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/955/su6955-01_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
+            "title": "【ハローキティ】フラップミニショルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
             "price": "2,435円",
             "preorder": false,
             "stock": {
-                "variant-99268064": true,
-                "variant-99268065": true
+                "variant-99267844": true,
+                "variant-99267845": true,
+                "variant-99267846": true
             },
             "prices": {
                 "sku-01": 2435,
-                "sku-02": 2435
+                "sku-02": 2435,
+                "sku-03": 2435
             }
         },
         {
@@ -149,6 +134,21 @@
                 "sku-01": 5479,
                 "sku-02": 5479,
                 "sku-03": 5479
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6955/",
+            "title": "【ハローキティ】ミニシェルポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/955/su6955-01_1.jpg",
+            "price": "2,435円",
+            "preorder": false,
+            "stock": {
+                "variant-99268064": true,
+                "variant-99268065": true
+            },
+            "prices": {
+                "sku-01": 2435,
+                "sku-02": 2435
             }
         },
         {

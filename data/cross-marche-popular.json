@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T00:01:06+00:00",
+    "fetchedAt": "2026-12-21T06:13:38+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -15,6 +15,25 @@
                 "variant-99592601": false,
                 "variant-99592599": true,
                 "variant-99592597": true
+            },
+            "prices": {
+                "sku-04": 4400,
+                "sku-01": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB6803/",
+            "title": "【sanrio characters】HELLO KITTY/ハローキティもこもこルームウェア長袖トップス(上下別売り)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/803/tb6803-04_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-99592826": false,
+                "variant-99592824": false,
+                "variant-99592822": false,
+                "variant-99592827": false,
+                "variant-99592825": false,
+                "variant-99592823": false
             },
             "prices": {
                 "sku-04": 4400,
@@ -38,25 +57,6 @@
             "prices": {
                 "sku-04": 4752,
                 "sku-01": 4752
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB6803/",
-            "title": "【sanrio characters】HELLO KITTY/ハローキティもこもこルームウェア長袖トップス(上下別売り)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/803/tb6803-04_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-99592826": false,
-                "variant-99592824": false,
-                "variant-99592822": false,
-                "variant-99592827": false,
-                "variant-99592825": false,
-                "variant-99592823": false
-            },
-            "prices": {
-                "sku-04": 4400,
-                "sku-01": 4400
             }
         },
         {

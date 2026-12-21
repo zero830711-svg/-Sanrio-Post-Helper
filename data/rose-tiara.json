@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T23:55:13+00:00",
+    "fetchedAt": "2026-12-21T06:07:43+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -35,6 +35,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5609/",
+            "title": "【HELLO KITTY】 ハローキティ ニットバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/sw5609-01_1.jpg",
+            "price": "3,960円",
+            "preorder": false,
+            "stock": {
+                "variant-99397947": false
+            },
+            "prices": {
+                "sku-01": 3960
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW5615/",
             "title": "【HELLO KITTY】 ハローキティ サガラ刺繍ロングスリーブカットソー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/615/sw5615-04_1.jpg",
@@ -54,19 +67,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW5609/",
-            "title": "【HELLO KITTY】 ハローキティ ニットバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/sw5609-01_1.jpg",
-            "price": "3,960円",
-            "preorder": false,
-            "stock": {
-                "variant-99397947": false
-            },
-            "prices": {
-                "sku-01": 3960
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW5613/",
             "title": "【HELLO KITTY】 ハローキティ コラボ刺繍ブラウス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/sw5613-01_1.jpg",
@@ -76,17 +76,17 @@
                 "variant-99398085": true,
                 "variant-99398088": true,
                 "variant-99398091": true,
-                "variant-99398086": true,
                 "variant-99398089": true,
                 "variant-99398092": true,
-                "variant-99398087": true,
+                "variant-99398086": true,
+                "variant-99398094": true,
                 "variant-99398090": true,
-                "variant-99398094": true
+                "variant-99398087": true
             },
             "prices": {
                 "sku-01": 24200,
-                "sku-04": 24200,
-                "sku-07": 24200
+                "sku-05": 24200,
+                "sku-09": 24200
             }
         },
         {
