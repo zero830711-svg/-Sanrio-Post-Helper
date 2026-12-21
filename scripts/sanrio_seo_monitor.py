@@ -176,6 +176,12 @@ class Audit:
         self.records[path] = row = {'role': role, 'status': status, 'ttfb_ms': ms}
         if role == 'robots' and self.retried:
             row['transport_retries'] = 1
+            row['first_attempt_transport_error'] = True
+            if status == 200:
+                self.issues[path].add('transport_recovered')
+        row['response_bytes'] = len(data)
+        if role in ('key', 'rotating') and len(data) > 1024 * 1024:
+            self.issues[path].add('html_over_1mib')
         cache = headers.get('X-LiteSpeed-Cache', '').lower()
         if cache in ('hit', 'miss'):
             row['cache'] = cache
@@ -335,7 +341,8 @@ class Audit:
         alerts = [[p, f] for p, f in new if f.startswith(('http_4', 'http_5')) or
                   f in ('transport_error', 'noindex', 'canonical_mismatch', 'bingbot_robots_block',
                         'googlebot_robots_block', 'core_missing_in_sitemap', 'sitemap_drop_20pct',
-                        'sitemap_invalid', 'robots_invalid', 'no_sitemap_urls')]
+                        'sitemap_invalid', 'robots_invalid', 'no_sitemap_urls',
+                        'transport_recovered', 'ttfb_over_5s', 'html_over_1mib')]
         cache.update(dict.fromkeys(current, self.day))
         state = {'total': len(self.urls) if self.complete else self.previous.get('total', 0),
                  'seen': cache, 'pages': history}
