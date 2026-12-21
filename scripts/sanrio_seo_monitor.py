@@ -20,6 +20,7 @@ import xml.etree.ElementTree as ET
 SITE = 'https://sanrio-fan.site'
 UA = 'SanrioFanSiteAudit'
 CORE = ('/', '/characters/', '/articles/')
+PRIORITY = ('/goods/', '/product-details/', '/character-cinnamoroll/')
 MAP_LIMIT, PAGE_LIMIT, LINK_LIMIT = 4, 24, 3
 MAX_BYTES = 6 * 1024 * 1024
 JST = timezone(timedelta(hours=9))
@@ -143,8 +144,9 @@ def parse_xml(data):
 
 
 class Audit:
-    def __init__(self, previous, day, smoke=False, get=fetch, pause=time.sleep):
+    def __init__(self, previous, day, smoke=False, get=fetch, pause=time.sleep, priority=False):
         self.previous, self.day, self.smoke = previous, day, smoke
+        self.priority = PRIORITY if priority else ()
         self.get, self.pause = get, pause
         self.records, self.links, self.issues = {}, {}, defaultdict(set)
         self.maps, self.urls = set(), set()
@@ -180,7 +182,7 @@ class Audit:
             if status == 200:
                 self.issues[path].add('transport_recovered')
         row['response_bytes'] = len(data)
-        if role in ('key', 'rotating') and len(data) > 1024 * 1024:
+        if role in ('key', 'priority', 'rotating') and len(data) > 1024 * 1024:
             self.issues[path].add('html_over_1mib')
         cache = headers.get('X-LiteSpeed-Cache', '').lower()
         if cache in ('hit', 'miss'):
@@ -291,15 +293,15 @@ class Audit:
         self.discover()
         old_pages = self.previous.get('pages', {})
         if self.urls:
-            pool = sorted(self.urls - set(CORE), key=digest)
+            pool = sorted(self.urls - set(CORE) - set(self.priority), key=digest)
             if pool:
                 start = (self.day * PAGE_LIMIT) % len(pool)
                 pool = (pool[start:] + pool[:start])[:PAGE_LIMIT]
-            targets = CORE[:2] if self.smoke else (*CORE, *pool)
+            targets = (*CORE[:2], *self.priority) if self.smoke else (*CORE, *self.priority, *pool)
             for path in targets:
                 if self.stopped:
                     break
-                self.page(path, 'key' if path in CORE else 'rotating')
+                self.page(path, 'key' if path in CORE else ('priority' if path in self.priority else 'rotating'))
             extras = sorted(set(self.links) - self.records.keys(),
                             key=lambda p: (p in self.urls, digest(str(self.day) + p)))
             for path in extras[:0 if self.smoke else LINK_LIMIT]:
@@ -367,7 +369,7 @@ def main():
     cache = opts.dir / 'state.json'
     old = json.loads(cache.read_text()) if cache.exists() and not opts.smoke else {}
     now = datetime.now(JST)
-    report, state = Audit(old, now.date().toordinal(), opts.smoke).run()
+    report, state = Audit(old, now.date().toordinal(), opts.smoke, priority=True).run()
     report['at_jst'] = now.isoformat(timespec='seconds')
     for name, payload in [('report.json', report), ('state.json', state)]:
         if not (opts.smoke and name == 'state.json'):
