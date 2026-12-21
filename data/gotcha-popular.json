@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T06:14:23+00:00",
+    "fetchedAt": "2026-12-21T18:24:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -117,6 +117,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RX9900/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ アクリルキーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/900/rx9900-01_1.jpg",
+            "price": "1,200円",
+            "preorder": false,
+            "stock": {
+                "variant-98356856": true,
+                "variant-98356857": true
+            },
+            "prices": {
+                "sku-01": 1200,
+                "sku-02": 1200
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SE3405/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ミニタオル",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/405/se3405-01_1.jpg",
@@ -131,21 +146,6 @@
                 "sku-01": 1001,
                 "sku-02": 1001,
                 "sku-03": 1001
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RX9900/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ アクリルキーホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/900/rx9900-01_1.jpg",
-            "price": "1,200円",
-            "preorder": false,
-            "stock": {
-                "variant-98356856": true,
-                "variant-98356857": true
-            },
-            "prices": {
-                "sku-01": 1200,
-                "sku-02": 1200
             }
         },
         {

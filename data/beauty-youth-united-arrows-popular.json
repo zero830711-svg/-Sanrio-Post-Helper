@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T06:06:52+00:00",
+    "fetchedAt": "2026-12-21T18:15:02+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -78,38 +78,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3893/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>BIGBAG/バッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/893/td3893-01_1.jpg",
-            "price": "10,450円",
-            "preorder": false,
-            "stock": {
-                "variant-99686404": false,
-                "variant-99686406": false
-            },
-            "prices": {
-                "sku-01": 10450,
-                "sku-02": 10450
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3892/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>バンダナ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/892/td3892-02_1.jpg",
-            "price": "2,200円",
-            "preorder": false,
-            "stock": {
-                "variant-99685649": true,
-                "variant-99685650": false,
-                "variant-99685651": false
-            },
-            "prices": {
-                "sku-02": 2200,
-                "sku-01": 2200,
-                "sku-03": 2200
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TD3888/",
             "title": "【別注】<sanrio characters * 6 * byeA.>ミラー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/888/td3888-04_1.jpg",
@@ -130,6 +98,23 @@
                 "sku-03": 2640,
                 "sku-05": 2640,
                 "sku-06": 2640
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3892/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>バンダナ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/892/td3892-02_1.jpg",
+            "price": "2,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99685649": true,
+                "variant-99685650": false,
+                "variant-99685651": false
+            },
+            "prices": {
+                "sku-02": 2200,
+                "sku-01": 2200,
+                "sku-03": 2200
             }
         },
         {

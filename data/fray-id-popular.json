@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T05:57:08+00:00",
+    "fetchedAt": "2026-12-21T18:03:39+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -12,6 +12,23 @@
                 "variant-99981634": true,
                 "variant-99981635": true,
                 "variant-99981636": true
+            },
+            "prices": {
+                "sku-03": 7480,
+                "sku-02": 7480,
+                "sku-01": 7480
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ7345/",
+            "title": "【SANRIO CHARACTERS × FRAY I.D】チャーミーキティぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/345/tj7345-03_1.jpg",
+            "price": "7,480円",
+            "preorder": false,
+            "stock": {
+                "variant-99981537": true,
+                "variant-99981538": true,
+                "variant-99981539": true
             },
             "prices": {
                 "sku-03": 7480,
@@ -34,23 +51,6 @@
                 "sku-03": 5060,
                 "sku-02": 5060,
                 "sku-01": 5060
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ7345/",
-            "title": "【SANRIO CHARACTERS × FRAY I.D】チャーミーキティぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/345/tj7345-03_1.jpg",
-            "price": "7,480円",
-            "preorder": false,
-            "stock": {
-                "variant-99981537": true,
-                "variant-99981538": true,
-                "variant-99981539": true
-            },
-            "prices": {
-                "sku-03": 7480,
-                "sku-02": 7480,
-                "sku-01": 7480
             }
         },
         {
@@ -86,23 +86,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ7346/",
-            "title": "【SANRIO CHARACTERS × FRAY I.D】ハローキティフェイスポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/346/tj7346-03_1.jpg",
-            "price": "5,060円",
-            "preorder": false,
-            "stock": {
-                "variant-99981637": true,
-                "variant-99981638": true,
-                "variant-99981639": true
-            },
-            "prices": {
-                "sku-03": 5060,
-                "sku-02": 5060,
-                "sku-01": 5060
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TJ7341/",
             "title": "【SANRIO CHARACTERS × FRAY I.D】ツイードレースシュシュ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/341/tj7341-02_1.jpg",
@@ -130,6 +113,23 @@
             "prices": {
                 "sku-02": 24200,
                 "sku-01": 24200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ7346/",
+            "title": "【SANRIO CHARACTERS × FRAY I.D】ハローキティフェイスポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/346/tj7346-03_1.jpg",
+            "price": "5,060円",
+            "preorder": false,
+            "stock": {
+                "variant-99981637": true,
+                "variant-99981638": true,
+                "variant-99981639": true
+            },
+            "prices": {
+                "sku-03": 5060,
+                "sku-02": 5060,
+                "sku-01": 5060
             }
         }
     ]

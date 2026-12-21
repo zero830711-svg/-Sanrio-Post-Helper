@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T06:07:38+00:00",
+    "fetchedAt": "2026-12-21T18:16:02+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -51,20 +51,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/PW9318/",
-            "title": "[KIDS]【クロミ】3Pソックスセット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/pw9318-01_1.jpg",
-            "price": "1,320円",
-            "preorder": false,
-            "stock": {
-                "variant-97217813": false,
-                "variant-97217814": false
-            },
-            "prices": {
-                "sku-01": 1320
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SE8732/",
             "title": "[110-150]【サンリオ/数量限定】クロミレースアップTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/732/se8732-01_1.jpg",
@@ -98,19 +84,6 @@
             },
             "prices": {
                 "sku-01": 550
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SB9968/",
-            "title": "【数量限定】[クロミ]お顔ショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/sb9968-01_1.jpg",
-            "price": "3,457円",
-            "preorder": false,
-            "stock": {
-                "variant-98970933": true
-            },
-            "prices": {
-                "sku-01": 3457
             }
         },
         {
@@ -224,6 +197,19 @@
             },
             "prices": {
                 "sku-01": 594
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SB9968/",
+            "title": "【数量限定】[クロミ]お顔ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/sb9968-01_1.jpg",
+            "price": "3,457円",
+            "preorder": false,
+            "stock": {
+                "variant-98970933": true
+            },
+            "prices": {
+                "sku-01": 3457
             }
         },
         {

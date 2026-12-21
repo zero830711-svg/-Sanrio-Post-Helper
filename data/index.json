@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T06:14:28+00:00",
+    "fetchedAt": "2026-12-21T18:24:11+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -43,25 +43,6 @@
                 "sku-03": 3484,
                 "sku-05": 3484,
                 "sku-07": 3484
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6269/",
-            "title": "◆【ポムポムプリン】リールパスケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/269/rj6269-01_1.jpg",
-            "price": "2,092円",
-            "preorder": false,
-            "stock": {
-                "variant-97721655": false,
-                "variant-97721656": false,
-                "variant-97721657": false,
-                "variant-97721658": false
-            },
-            "prices": {
-                "sku-01": 2092,
-                "sku-02": 2092,
-                "sku-03": 2092,
-                "sku-04": 2092
             }
         },
         {
@@ -130,23 +111,6 @@
             "prices": {
                 "sku-01": 2435,
                 "sku-02": 2435
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6259/",
-            "title": "◆【ポムポムプリン】2WAY軽量合皮ミドルバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/259/rj6259-01_1.jpg",
-            "price": "3,834円",
-            "preorder": false,
-            "stock": {
-                "variant-97721822": false,
-                "variant-97721823": false,
-                "variant-97721824": false
-            },
-            "prices": {
-                "sku-01": 3834,
-                "sku-02": 3834,
-                "sku-03": 3834
             }
         },
         {

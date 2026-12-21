@@ -1,20 +1,20 @@
 {
-    "fetchedAt": "2026-12-21T05:57:55+00:00",
+    "fetchedAt": "2026-12-21T18:04:24+00:00",
     "trackingVersion": 2,
     "items": [
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW1146/",
-            "title": "「ハローキティ」コレクション 長財布(ブラック)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/146/sw1146-01_1.jpg",
-            "price": "25,300円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1136/",
+            "title": "「ハローキティ」コレクション ショルダーバッグ(ブラック)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/136/sw1136-01_1.jpg",
+            "price": "27,500円",
             "preorder": false,
             "stock": {
-                "variant-99342190": false,
-                "variant-99342191": true
+                "variant-99341280": true,
+                "variant-99341281": true
             },
             "prices": {
-                "sku-01": 25300,
-                "sku-02": 25300
+                "sku-01": 27500,
+                "sku-02": 27500
             }
         },
         {
@@ -48,21 +48,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW1136/",
-            "title": "「ハローキティ」コレクション ショルダーバッグ(ブラック)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/136/sw1136-01_1.jpg",
-            "price": "27,500円",
-            "preorder": false,
-            "stock": {
-                "variant-99341280": true,
-                "variant-99341281": true
-            },
-            "prices": {
-                "sku-01": 27500,
-                "sku-02": 27500
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QH1086/",
             "title": "「ハローキティ」コレクション ショルダーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/086/qh1086-01_1.jpg",
@@ -75,6 +60,21 @@
             "prices": {
                 "sku-01": 18150,
                 "sku-02": 18150
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1146/",
+            "title": "「ハローキティ」コレクション 長財布(ブラック)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/146/sw1146-01_1.jpg",
+            "price": "25,300円",
+            "preorder": false,
+            "stock": {
+                "variant-99342190": false,
+                "variant-99342191": true
+            },
+            "prices": {
+                "sku-01": 25300,
+                "sku-02": 25300
             }
         },
         {

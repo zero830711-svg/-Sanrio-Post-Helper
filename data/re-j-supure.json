@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T06:08:40+00:00",
+    "fetchedAt": "2026-12-21T18:17:10+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -26,7 +26,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SW7786/",
             "title": "【サンリオキャラクターズ】ダンボールワイドパンツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/786/sw7786-04_1.jpg",
-            "price": "3,289円",
+            "price": "2,189円",
             "preorder": false,
             "stock": {
                 "variant-99371487": true,
@@ -37,8 +37,8 @@
                 "variant-99371484": false
             },
             "prices": {
-                "sku-04": 3289,
-                "sku-01": 3289
+                "sku-04": 2189,
+                "sku-01": 2189
             }
         },
         {

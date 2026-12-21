@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T06:04:04+00:00",
+    "fetchedAt": "2026-12-21T18:11:33+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -46,7 +46,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RW3851/",
             "title": "サンリオキャラクターズリボンフリルトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/851/rw3851-01_1.jpg",
-            "price": "4,620円",
+            "price": "3,234円",
             "preorder": false,
             "stock": {
                 "variant-98253699": true,
@@ -54,9 +54,9 @@
                 "variant-98253701": true
             },
             "prices": {
-                "sku-01": 4620,
-                "sku-03": 4620,
-                "sku-02": 4620
+                "sku-01": 3234,
+                "sku-03": 3234,
+                "sku-02": 3234
             }
         }
     ]
