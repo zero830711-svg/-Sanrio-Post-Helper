@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T20:12:32+00:00",
+    "fetchedAt": "2026-12-20T23:43:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -88,21 +88,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8750/",
-            "title": "【ハローキティ】撥水キルトクリテトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/750/rs8750-01_1.jpg",
-            "price": "5,479円",
-            "preorder": false,
-            "stock": {
-                "variant-98071247": false,
-                "variant-98071249": false
-            },
-            "prices": {
-                "sku-01": 5479,
-                "sku-02": 5479
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6955/",
             "title": "【ハローキティ】ミニシェルポーチチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/955/su6955-01_1.jpg",
@@ -115,6 +100,21 @@
             "prices": {
                 "sku-01": 2435,
                 "sku-02": 2435
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8750/",
+            "title": "【ハローキティ】撥水キルトクリテトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/750/rs8750-01_1.jpg",
+            "price": "5,479円",
+            "preorder": false,
+            "stock": {
+                "variant-98071247": false,
+                "variant-98071249": false
+            },
+            "prices": {
+                "sku-01": 5479,
+                "sku-02": 5479
             }
         },
         {

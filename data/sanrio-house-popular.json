@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T20:10:23+00:00",
+    "fetchedAt": "2026-12-20T23:41:44+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -239,23 +239,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA7644/",
-            "title": "【gelato pique】マルチカバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/644/ta7644-03_1.jpg",
-            "price": "13,970円",
-            "preorder": false,
-            "stock": {
-                "variant-99560466": true,
-                "variant-99560469": true,
-                "variant-99560471": true
-            },
-            "prices": {
-                "sku-03": 13970,
-                "sku-02": 13970,
-                "sku-01": 13970
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RR6197/",
             "title": "クリアタンブラー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/197/rr6197-20_1.jpg",
@@ -304,6 +287,23 @@
                 "sku-03": 1980,
                 "sku-02": 1980,
                 "sku-01": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA7644/",
+            "title": "【gelato pique】マルチカバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/644/ta7644-03_1.jpg",
+            "price": "13,970円",
+            "preorder": false,
+            "stock": {
+                "variant-99560466": true,
+                "variant-99560469": true,
+                "variant-99560471": true
+            },
+            "prices": {
+                "sku-03": 13970,
+                "sku-02": 13970,
+                "sku-01": 13970
             }
         },
         {
@@ -993,7 +993,7 @@
             "price": "4,950円",
             "preorder": false,
             "stock": {
-                "variant-98275666": false,
+                "variant-98275666": true,
                 "variant-99974277": false,
                 "variant-100076328": false,
                 "variant-98275667": true
@@ -1079,6 +1079,25 @@
                 "sku-03": 2200,
                 "sku-02": 2200,
                 "sku-01": 2200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE9477/",
+            "title": "ハローキティ シルエットラメタンブラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/477/se9477-03_1.jpg",
+            "price": "4,290円",
+            "preorder": false,
+            "stock": {
+                "variant-99358999": false,
+                "variant-99833669": false,
+                "variant-98667884": false,
+                "variant-98667885": false
+            },
+            "prices": {
+                "sku-03": 4290,
+                "sku-04": 4290,
+                "sku-02": 4290,
+                "sku-01": 4290
             }
         },
         {
@@ -1230,6 +1249,19 @@
                 "sku-04": 3960,
                 "sku-02": 3960,
                 "sku-01": 3960
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SZ6627/",
+            "title": "sanrio house マルチバインダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/627/sz6627-01_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-99584106": true
+            },
+            "prices": {
+                "sku-01": 1980
             }
         },
         {
@@ -1553,19 +1585,6 @@
             "prices": {
                 "sku-02": 550,
                 "sku-01": 550
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SZ6627/",
-            "title": "sanrio house マルチバインダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/627/sz6627-01_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-99584106": true
-            },
-            "prices": {
-                "sku-01": 1980
             }
         },
         {
@@ -2135,25 +2154,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE9477/",
-            "title": "ハローキティ シルエットラメタンブラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/477/se9477-03_1.jpg",
-            "price": "4,290円",
-            "preorder": false,
-            "stock": {
-                "variant-99358999": false,
-                "variant-99833669": false,
-                "variant-98667884": false,
-                "variant-98667885": false
-            },
-            "prices": {
-                "sku-03": 4290,
-                "sku-04": 4290,
-                "sku-02": 4290,
-                "sku-01": 4290
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RR6157/",
             "title": "ハローキティ ハートキルティングPCケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/157/rr6157-03_1.jpg",
@@ -2400,7 +2400,7 @@
             "price": "12,100円",
             "preorder": false,
             "stock": {
-                "variant-99765131": false,
+                "variant-99765131": true,
                 "variant-99765132": true
             },
             "prices": {

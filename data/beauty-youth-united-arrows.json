@@ -1,7 +1,53 @@
 {
-    "fetchedAt": "2026-12-20T20:23:11+00:00",
+    "fetchedAt": "2026-12-20T23:54:17+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3894/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>Tシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/894/td3894-05_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99686885": true,
+                "variant-99686891": true,
+                "variant-99686886": true,
+                "variant-99686892": true,
+                "variant-99686887": true,
+                "variant-99686893": true,
+                "variant-99686888": true,
+                "variant-99686894": false,
+                "variant-99686889": true,
+                "variant-99686895": true,
+                "variant-99686890": true,
+                "variant-99686896": false
+            },
+            "prices": {
+                "sku-05": 11000,
+                "sku-01": 11000,
+                "sku-03": 11000,
+                "sku-07": 11000,
+                "sku-09": 11000,
+                "sku-11": 11000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3892/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>バンダナ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/892/td3892-02_1.jpg",
+            "price": "2,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99685649": true,
+                "variant-99685650": false,
+                "variant-99685651": false
+            },
+            "prices": {
+                "sku-02": 2200,
+                "sku-01": 2200,
+                "sku-03": 2200
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TD3891/",
             "title": "【別注】<sanrio characters * 6 * byeA.>ポーチ",
@@ -107,52 +153,6 @@
                 "sku-03": 2640,
                 "sku-05": 2640,
                 "sku-06": 2640
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3894/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>Tシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/894/td3894-05_1.jpg",
-            "price": "11,000円",
-            "preorder": false,
-            "stock": {
-                "variant-99686885": true,
-                "variant-99686891": true,
-                "variant-99686886": true,
-                "variant-99686892": true,
-                "variant-99686887": true,
-                "variant-99686893": true,
-                "variant-99686888": true,
-                "variant-99686894": false,
-                "variant-99686889": true,
-                "variant-99686895": true,
-                "variant-99686890": true,
-                "variant-99686896": false
-            },
-            "prices": {
-                "sku-05": 11000,
-                "sku-01": 11000,
-                "sku-03": 11000,
-                "sku-07": 11000,
-                "sku-09": 11000,
-                "sku-11": 11000
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3892/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>バンダナ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/892/td3892-02_1.jpg",
-            "price": "2,200円",
-            "preorder": false,
-            "stock": {
-                "variant-99685649": true,
-                "variant-99685650": false,
-                "variant-99685651": false
-            },
-            "prices": {
-                "sku-02": 2200,
-                "sku-01": 2200,
-                "sku-03": 2200
             }
         }
     ]

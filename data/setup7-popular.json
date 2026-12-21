@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T20:15:28+00:00",
+    "fetchedAt": "2026-12-20T23:46:51+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -244,23 +244,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QV8843/",
-            "title": "ROOTOTE/ハローキティ スカーフ トートバッグ コンパクト sanrio",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/843/qv8843-01_1.jpg",
-            "price": "3,850円",
-            "preorder": false,
-            "stock": {
-                "variant-97173671": false,
-                "variant-97173672": true,
-                "variant-97173673": false
-            },
-            "prices": {
-                "sku-01": 3850,
-                "sku-02": 3850,
-                "sku-03": 3850
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SY9844/",
             "title": "SETUP7/サンリオキャラクターズ 10気圧防水付き プラケースウォッチ SUN",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/844/sy9844-01_1.jpg",
@@ -299,6 +282,23 @@
                 "sku-01": 3300,
                 "sku-04": 3300,
                 "sku-06": 3300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV8843/",
+            "title": "ROOTOTE/ハローキティ スカーフ トートバッグ コンパクト sanrio",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/843/qv8843-01_1.jpg",
+            "price": "3,850円",
+            "preorder": false,
+            "stock": {
+                "variant-97173671": false,
+                "variant-97173672": true,
+                "variant-97173673": false
+            },
+            "prices": {
+                "sku-01": 3850,
+                "sku-02": 3850,
+                "sku-03": 3850
             }
         },
         {
@@ -445,6 +445,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SV4979/",
+            "title": "SETUP7/サンリオ キャラクターレザー KCウォッチ G FW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/979/sv4979-01_1.jpg",
+            "price": "3,929円",
+            "preorder": false,
+            "stock": {
+                "variant-99520686": false,
+                "variant-99520687": false,
+                "variant-99520688": false,
+                "variant-99520689": true
+            },
+            "prices": {
+                "sku-01": 3929,
+                "sku-02": 3929,
+                "sku-03": 3929,
+                "sku-04": 3929
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TJ9566/",
             "title": "SETUP7/サンリオ ミニマスコットホルダー(ハート)SPD",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/566/tj9566-01_1.jpg",
@@ -519,25 +538,6 @@
                 "sku-05": 4180,
                 "sku-06": 4180,
                 "sku-07": 4180
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SV4979/",
-            "title": "SETUP7/サンリオ キャラクターレザー KCウォッチ G FW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/979/sv4979-01_1.jpg",
-            "price": "3,929円",
-            "preorder": false,
-            "stock": {
-                "variant-99520686": false,
-                "variant-99520687": false,
-                "variant-99520688": false,
-                "variant-99520689": true
-            },
-            "prices": {
-                "sku-01": 3929,
-                "sku-02": 3929,
-                "sku-03": 3929,
-                "sku-04": 3929
             }
         },
         {
@@ -629,31 +629,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SV4982/",
-            "title": "SETUP7/サンリオ ビッグフェイス スタンドクロック Y 置き時計 FW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/982/sv4982-01_1.jpg",
-            "price": "3,114円",
-            "preorder": false,
-            "stock": {
-                "variant-99520692": true,
-                "variant-99520693": true,
-                "variant-99520694": true,
-                "variant-99520695": true,
-                "variant-99520696": true,
-                "variant-99520698": true,
-                "variant-99520700": true
-            },
-            "prices": {
-                "sku-01": 3114,
-                "sku-02": 3114,
-                "sku-03": 3114,
-                "sku-04": 3114,
-                "sku-05": 3114,
-                "sku-06": 3114,
-                "sku-07": 3114
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SV4983/",
             "title": "SETUP7/サンリオ キャラクター スタンドクロック 2Y 沖時計 FW",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/983/sv4983-01_1.jpg",
@@ -667,6 +642,31 @@
                 "variant-99520876": true,
                 "variant-99520877": true,
                 "variant-99520878": true
+            },
+            "prices": {
+                "sku-01": 3114,
+                "sku-02": 3114,
+                "sku-03": 3114,
+                "sku-04": 3114,
+                "sku-05": 3114,
+                "sku-06": 3114,
+                "sku-07": 3114
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SV4982/",
+            "title": "SETUP7/サンリオ ビッグフェイス スタンドクロック Y 置き時計 FW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/982/sv4982-01_1.jpg",
+            "price": "3,114円",
+            "preorder": false,
+            "stock": {
+                "variant-99520692": true,
+                "variant-99520693": true,
+                "variant-99520694": true,
+                "variant-99520695": true,
+                "variant-99520696": true,
+                "variant-99520698": true,
+                "variant-99520700": true
             },
             "prices": {
                 "sku-01": 3114,
@@ -742,6 +742,27 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TM1134/",
+            "title": "SETUP7/サンリオキャラクターズボールチェーンマスコット マイメロディ SPD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/134/tm1134-01_1.jpg",
+            "price": "3,344円",
+            "preorder": false,
+            "stock": {
+                "variant-100018565": false,
+                "variant-100018566": false,
+                "variant-100018567": false,
+                "variant-100018568": false,
+                "variant-100018569": false
+            },
+            "prices": {
+                "sku-01": 3344,
+                "sku-02": 3344,
+                "sku-03": 3344,
+                "sku-04": 3344,
+                "sku-05": 3344
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SV4970/",
             "title": "SETUP7/サンリオ シンプルラインウォッチ FW",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/970/sv4970-01_1.jpg",
@@ -764,27 +785,6 @@
                 "sku-05": 3135,
                 "sku-06": 3135,
                 "sku-07": 3135
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TM1134/",
-            "title": "SETUP7/サンリオキャラクターズボールチェーンマスコット マイメロディ SPD",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/134/tm1134-01_1.jpg",
-            "price": "3,344円",
-            "preorder": false,
-            "stock": {
-                "variant-100018565": false,
-                "variant-100018566": false,
-                "variant-100018567": false,
-                "variant-100018568": false,
-                "variant-100018569": false
-            },
-            "prices": {
-                "sku-01": 3344,
-                "sku-02": 3344,
-                "sku-03": 3344,
-                "sku-04": 3344,
-                "sku-05": 3344
             }
         },
         {

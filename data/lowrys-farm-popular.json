@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T20:11:59+00:00",
+    "fetchedAt": "2026-12-20T23:43:18+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -9,7 +9,7 @@
             "price": "1,742円",
             "preorder": false,
             "stock": {
-                "variant-97726342": true,
+                "variant-97726342": false,
                 "variant-97726344": false,
                 "variant-97726345": true,
                 "variant-97726347": true,
@@ -199,6 +199,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/NQ3391/",
+            "title": "【HELLO KITTY】モバイルトイグリップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/391/nq3391-02_1.jpg",
+            "price": "946円",
+            "preorder": false,
+            "stock": {
+                "variant-94647702": false,
+                "variant-94647704": false
+            },
+            "prices": {
+                "sku-02": 946,
+                "sku-01": 946
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RW0620/",
             "title": "【サンリオキャラクターズ】ヘアバンス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/620/rw0620-07_1.jpg",
@@ -221,21 +236,6 @@
                 "sku-03": 1992,
                 "sku-02": 1992,
                 "sku-01": 1992
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NQ3391/",
-            "title": "【HELLO KITTY】モバイルトイグリップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/391/nq3391-02_1.jpg",
-            "price": "946円",
-            "preorder": false,
-            "stock": {
-                "variant-94647702": false,
-                "variant-94647704": false
-            },
-            "prices": {
-                "sku-02": 946,
-                "sku-01": 946
             }
         },
         {

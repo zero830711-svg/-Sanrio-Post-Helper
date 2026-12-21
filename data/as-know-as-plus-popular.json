@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T20:13:57+00:00",
+    "fetchedAt": "2026-12-20T23:45:21+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -78,23 +78,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ7808/",
-            "title": "☆【サンリオキャラクターズ】フェイクファー付きパーカー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/808/tj7808-01_1.jpg",
-            "price": "5,390円",
-            "preorder": false,
-            "stock": {
-                "variant-99989851": true,
-                "variant-99989852": true,
-                "variant-99989853": true
-            },
-            "prices": {
-                "sku-01": 5390,
-                "sku-02": 5390,
-                "sku-03": 5390
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QQ9910/",
             "title": "Sanrio characters と一緒ボールチェーンマスコット付トートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/910/qq9910-06_1.jpg",
@@ -134,6 +117,23 @@
                 "sku-01": 5390,
                 "sku-02": 5390,
                 "sku-04": 5390
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ7808/",
+            "title": "☆【サンリオキャラクターズ】フェイクファー付きパーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/808/tj7808-01_1.jpg",
+            "price": "5,390円",
+            "preorder": false,
+            "stock": {
+                "variant-99989851": true,
+                "variant-99989852": true,
+                "variant-99989853": true
+            },
+            "prices": {
+                "sku-01": 5390,
+                "sku-02": 5390,
+                "sku-03": 5390
             }
         },
         {

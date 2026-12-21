@@ -1,30 +1,7 @@
 {
-    "fetchedAt": "2026-12-20T20:28:08+00:00",
+    "fetchedAt": "2026-12-20T23:59:17+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RV9744/",
-            "title": "Ocean Pacific/(W)【Ocean Pacific×ハローキティ】ラッシュTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/744/rv9744-03_1.jpg",
-            "price": "3,449円",
-            "preorder": false,
-            "stock": {
-                "variant-98364847": false,
-                "variant-98364850": false,
-                "variant-98364839": false,
-                "variant-98364848": true,
-                "variant-98364851": true,
-                "variant-98364841": true,
-                "variant-98364849": true,
-                "variant-98364852": false,
-                "variant-98364845": true
-            },
-            "prices": {
-                "sku-01": 3449,
-                "sku-04": 3449,
-                "sku-07": 3449
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RV9743/",
             "title": "Ocean Pacific/(W)【Ocean Pacific×ハローキティ】ラッシュパーカー",
@@ -46,6 +23,29 @@
                 "sku-01": 5464,
                 "sku-04": 5464,
                 "sku-07": 5464
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RV9744/",
+            "title": "Ocean Pacific/(W)【Ocean Pacific×ハローキティ】ラッシュTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/744/rv9744-03_1.jpg",
+            "price": "3,449円",
+            "preorder": false,
+            "stock": {
+                "variant-98364847": false,
+                "variant-98364850": false,
+                "variant-98364839": false,
+                "variant-98364848": true,
+                "variant-98364851": true,
+                "variant-98364841": true,
+                "variant-98364849": true,
+                "variant-98364852": false,
+                "variant-98364845": true
+            },
+            "prices": {
+                "sku-01": 3449,
+                "sku-04": 3449,
+                "sku-07": 3449
             }
         },
         {

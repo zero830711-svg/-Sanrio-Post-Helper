@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T20:24:07+00:00",
+    "fetchedAt": "2026-12-20T23:55:13+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -35,19 +35,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW5609/",
-            "title": "【HELLO KITTY】 ハローキティ ニットバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/sw5609-01_1.jpg",
-            "price": "3,960円",
-            "preorder": false,
-            "stock": {
-                "variant-99397947": false
-            },
-            "prices": {
-                "sku-01": 3960
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW5615/",
             "title": "【HELLO KITTY】 ハローキティ サガラ刺繍ロングスリーブカットソー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/615/sw5615-04_1.jpg",
@@ -64,6 +51,19 @@
             "prices": {
                 "sku-04": 17600,
                 "sku-01": 17600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5609/",
+            "title": "【HELLO KITTY】 ハローキティ ニットバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/sw5609-01_1.jpg",
+            "price": "3,960円",
+            "preorder": false,
+            "stock": {
+                "variant-99397947": false
+            },
+            "prices": {
+                "sku-01": 3960
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T20:31:08+00:00",
+    "fetchedAt": "2026-12-21T00:02:08+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -15,6 +15,23 @@
             "prices": {
                 "sku-02": 8800,
                 "sku-01": 8800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM1735/",
+            "title": "【シナモロール】半袖ポロシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/735/qm1735-01_1.jpg",
+            "price": "19,800円",
+            "preorder": false,
+            "stock": {
+                "variant-96732966": true,
+                "variant-96732968": true,
+                "variant-96732967": true,
+                "variant-96732969": true
+            },
+            "prices": {
+                "sku-01": 19800,
+                "sku-03": 19800
             }
         },
         {
@@ -60,23 +77,6 @@
             },
             "prices": {
                 "sku-01": 3080
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QM1735/",
-            "title": "【シナモロール】半袖ポロシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/735/qm1735-01_1.jpg",
-            "price": "19,800円",
-            "preorder": false,
-            "stock": {
-                "variant-96732966": true,
-                "variant-96732968": true,
-                "variant-96732967": true,
-                "variant-96732969": true
-            },
-            "prices": {
-                "sku-01": 19800,
-                "sku-03": 19800
             }
         },
         {

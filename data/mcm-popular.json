@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-20T20:27:17+00:00",
+    "fetchedAt": "2026-12-20T23:58:22+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -69,23 +69,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM6863/",
-            "title": "MCM x HELLO KITTY Aren ショルダーバッグ チャーム付き",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/863/sm6863-01_1.jpg",
-            "price": "42,900円",
-            "preorder": false,
-            "stock": {
-                "variant-98946531": false,
-                "variant-98946532": true,
-                "variant-98946533": true
-            },
-            "prices": {
-                "sku-01": 42900,
-                "sku-03": 42900,
-                "sku-04": 42900
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SM6862/",
             "title": "MCM x HELLO KITTY Toni トップジップ ショッパーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/862/sm6862-01_1.jpg",
@@ -100,6 +83,23 @@
                 "sku-01": 115500,
                 "sku-02": 115500,
                 "sku-03": 115500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM6863/",
+            "title": "MCM x HELLO KITTY Aren ショルダーバッグ チャーム付き",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/863/sm6863-01_1.jpg",
+            "price": "42,900円",
+            "preorder": false,
+            "stock": {
+                "variant-98946531": false,
+                "variant-98946532": true,
+                "variant-98946533": true
+            },
+            "prices": {
+                "sku-01": 42900,
+                "sku-03": 42900,
+                "sku-04": 42900
             }
         },
         {
