@@ -224,6 +224,9 @@ def render(x,records):
 def save_page(wp,slug_name,title,raw,excerpt):
  rows=wp.call('/wp/v2/pages?context=edit&slug='+slug_name+'&_fields=id,slug,content')
  if rows and MARK not in rows[0]['content']['raw']:raise RuntimeError('Refusing unmanaged page: '+slug_name)
+ if slug_name==HUB and rows and '<!-- sf-priority-s-pagination:v1 -->' in rows[0]['content']['raw']:
+  print('Preserving separately managed paginated product hub; update its children separately')
+  return rows[0]
  data={'slug':slug_name,'status':'publish','title':title,'content':raw,'excerpt':excerpt}
  if rows:
   before=rows[0]['content']['raw'];path='/wp/v2/pages/'+str(rows[0]['id'])
