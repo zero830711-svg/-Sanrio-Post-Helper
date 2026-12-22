@@ -734,7 +734,7 @@ test('adds accessible source groups and retains retailer timing without repostin
  await page.locator('#otaBack').click();
  await page.locator('#otaMoreSources summary').click();
  const buttons=page.locator('#otaMoreSources [data-ota-source]');
- await expect(buttons).toHaveCount(33);
+ await expect(buttons).toHaveCount(36);
  await expect(page.locator('#otaMoreSources summary')).toHaveText('追加の情報元（36）');
  await expect(buttons.filter({hasText:'東京駅一番街'})).toHaveCount(1);
  await page.locator('[data-ota-source="family"]').click();
@@ -1998,7 +1998,7 @@ test('GiGO and Mogumogu official AI previews preserve edits until applied',async
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(items.map(i=>[i.extraSource,{items:[i],failed:[]}]))}}));
  await page.route('**/otaota.php?**',async r=>{
   if(new URL(r.request().url()).searchParams.get('action')!=='draft')return r.fulfill({json:{ok:true,items:[],failed:[]}});
-  expect(r.request().postDataJSON()).toEqual({url:items[calls++].url});
+  const payload=r.request().postDataJSON();expect(payload).toMatchObject({url:items[calls++].url,rich:true});expect(JSON.stringify(payload)).not.toContain('編集中の本文');expect(JSON.stringify(payload)).not.toContain('自分の返信');
   return r.fulfill({json:{ok:true,text:preview}});
  });
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();
@@ -2017,7 +2017,7 @@ test('GiGO and Mogumogu official AI previews preserve edits until applied',async
  expect(calls).toBe(2);
 });
 
-test('listing AI appears on Shobido and Parade and sends no draft text or URL',async({page})=>{
+test('listing AI appears on Shobido and Parade and sends only official URL and listing facts',async({page})=>{
  const rows=[
   {url:'https://www.sho-bionlinestore.jp/c/character/charaChiikawa/CW03044',title:'ちいかわ トラベルシリーズ＜キャリーオンバッグ＞',source:'粧美堂',extraSource:'shobido',price:'4,400円'},
   {url:'https://www.parade-inc.net/products/p261207',title:'ちいかわ おかおBIGシリコンポーチ',source:'パレード公式プライズ',extraSource:'parade_prize',schedule:'登場時期：2026年12月下旬'}
@@ -2039,10 +2039,7 @@ test('listing AI appears on Shobido and Parade and sends no draft text or URL',a
   await page.locator('#otaOfficialAiUse').click();
   await expect(page.locator('#otaText')).toHaveValue(/お出かけ前にチェック/);await page.locator('#otaBack').click();
  }
- expect(calls).toEqual([
-  {kind:'single',title:rows[0].title,lines:['掲載価格：4,400円']},
-  {kind:'single',title:rows[1].title,lines:[rows[1].schedule]}
- ]);
+ expect(calls).toHaveLength(2);for(let i=0;i<2;i++){expect(calls[i]).toMatchObject({kind:'single',title:rows[i].title,rich:true,url:rows[i].url,source:rows[i].extraSource});expect(JSON.stringify(calls[i])).not.toContain('送信しない私の下書き');}expect(calls[0].lines).toContain('掲載価格：4,400円');expect(calls[1].lines).toContain(rows[1].schedule);
 });
 
 test('weekly listing AI keeps selected dates and does not send or overwrite the edited weekly draft',async({page})=>{
