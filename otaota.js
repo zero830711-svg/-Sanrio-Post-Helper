@@ -1831,6 +1831,7 @@
  $('otaDetailRetry').hidden=true;$('otaPhotoRetry').hidden=true;$('otaSeriesEditor').hidden=!item.seriesId;$('otaSeriesAdd').open=false;$('otaSeriesAdd').hidden=!!item.seriesMaker;$('otaSeriesQuery').value='';
  $('otaSourceIncludeLabel').textContent=item.seriesId?'本文に先頭商品のリンクを含める':'本文に元記事リンクを含める';$('otaDone').textContent=item.seriesId?'選んだ商品を投稿済みにする':'投稿済み';$('otaSkip').textContent=item.seriesId?'選んだ商品を見送る':'見送る';
  const isMarket=!!item.market;
+ resetDirect();$('otaDirectQuery').value=affPhrase(item);$('otaAffiliateBrowser').closest('details').open=false;
  prepareAffiliateCandidates(item);
  const nativeAI=!item.seriesId&&!isMarket&&!item.extraSource&&(!item.manual||item.manufacturer);
  $('otaOfficialAi').hidden=false;
@@ -2327,7 +2328,7 @@
   const timer=setTimeout(()=>controller.abort(),31000);
   $('otaAffiliateSearchStatus').textContent=affStore(k)+'で検索中…';
   try{
-   const warmJob=useWarm&&affWarm?.owner===owner?affWarm.jobs[k]:null;
+   const warmJob=useWarm&&affWarm?.owner===owner&&query===(affJan(owner)||affPhrase(owner))?affWarm.jobs[k]:null;
    if(warmJob)delete affWarm.jobs[k];
    const data=warmJob?await warmJob:null;
    if(!same())return;
@@ -2359,12 +2360,50 @@
    if(same()){aff.controller=null;affRender();}
   }
  }
+ let directJob=null;
+ function resetDirect(){
+  directJob?.abort();directJob=null;
+  $('otaDirectStatus').textContent='';
+  for(const b of $('otaDirectButtons').querySelectorAll('button'))b.disabled=false;
+ }
+ async function directLinks(choice){
+  const item=selected,seq=detailSeq,q=$('otaDirectQuery').value.trim(),status=$('otaDirectStatus');
+  if(!item||directJob)return;
+  if([...q].length<2||[...q].length>80){status.textContent='商品名を2〜80文字で入力してください。';return;}
+  const providers=choice==='both'?['rakuten','amazon']:[choice];
+  const controller=new AbortController();directJob=controller;
+  const timer=setTimeout(()=>controller.abort(),20000);
+  for(const b of $('otaDirectButtons').querySelectorAll('button'))b.disabled=true;
+  status.textContent='紹介リンクを作成中…';
+  const current=()=>directJob===controller&&selected===item&&detailSeq===seq;
+  try{
+   const results=await Promise.all(providers.map(async k=>{
+    try{
+     const rak=k==='rakuten';
+     const d=await affRequest(k,rak?'affiliate-search-link':'settings',rak?{keywords:q}:null,controller.signal);
+     const url=rak?d.searchAffiliate:affAmazonSearch(q,d.partnerTag);
+     return affTagged(k,url)?{k,url,mode:'search'}:null;
+    }catch{return null;}
+   }));
+   if(!current()||q!==$('otaDirectQuery').value.trim())return;
+   const links=results.filter(Boolean),failed=providers.filter((_,i)=>!results[i]).map(affStore);
+   const note=failed.length?failed.join('・')+'のリンク作成に失敗しました。':'';
+   if(!links.length){status.textContent=note+'接続設定をご確認ください。';return;}
+   const ok=affApply(links);
+   status.textContent=(ok?links.map(x=>affStore(x.k)).join('・')+'の検索結果リンクを返信に追加しました。':$('otaAffiliateStatus').textContent)+note;
+  }finally{
+   clearTimeout(timer);
+   if(directJob===controller){directJob=null;for(const b of $('otaDirectButtons').querySelectorAll('button'))b.disabled=false;}
+  }
+ }
+ $('otaDirectQuery').oninput=resetDirect;
+ for(const b of $('otaDirectButtons').querySelectorAll('button'))b.onclick=()=>directLinks(b.dataset.direct);
  function affOpen(k){
   if(!selected)return;
   affReset();aff.owner=selected;aff.provider=k;
   $(k==='rakuten'?'otaRakutenFind':'otaAmazonFind').setAttribute('aria-pressed','true');
   $('otaAffiliateSearch').hidden=false;$('otaAffiliateQuery').maxLength=k==='rakuten'?80:120;
-  $('otaAffiliateQuery').value=affJan(selected)||affPhrase(selected);$('otaAffiliateJan').hidden=!affJan(selected);$('otaAffiliateJan').textContent=affJan(selected)?'商品名で探す':'JANで探す';
+  $('otaAffiliateQuery').value=$('otaDirectQuery').value.trim()!==affPhrase(selected)?$('otaDirectQuery').value.trim():affJan(selected)||affPhrase(selected);$('otaAffiliateJan').hidden=!affJan(selected);$('otaAffiliateJan').textContent=affJan(selected)?'商品名で探す':'JANで探す';
   $('otaAffiliateQueryLabel').textContent=affStore(k)+'の商品名・JANで検索';affControls();affSearch(false,true);
  }
  $('otaRakutenFind').onclick=()=>affOpen('rakuten');$('otaAmazonFind').onclick=()=>affOpen('amazon');
