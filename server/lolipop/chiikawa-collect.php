@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-define('OTAOTA_TEST',true);
+if(!defined('OTAOTA_TEST'))define('OTAOTA_TEST',true);
 require_once __DIR__.'/otaota.php';
 
 require_once __DIR__.'/chiikawa-source-events.php';

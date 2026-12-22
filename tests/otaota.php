@@ -71,3 +71,26 @@ foreach(['明日から発売','限定品をチェック','発売日：１２月�
 }
 try{ota_listing_ai_input(['kind'=>'single','title'=>'ちいかわ','lines'=>["公式 https://test.invalid/"]]);$blocked=false;}catch(RuntimeException){$blocked=true;}ota_check($blocked);
 echo "Listing/series/weekly AI input and no new facts checks passed\n";
+
+// Rich copy: actual venue article evidence and server-side JST deadline, no
+// manual draft or external prompt in the model material.
+$richNow=new DateTimeImmutable('2026-12-23T07:17:00+09:00');
+$stampUrl='https://www.tokyoeki-1bangai.co.jp/event/detail/index_cd-001281.html';
+$stamp=ota_rich_ai_input(['rich'=>true,'kind'=>'single','title'=>'ちいかわスタンプラリー','lines'=>['開催期間：2026/11/27〜2026/12/24 ・ 会場：東京駅一番街'],'source'=>'tokyo_bangai','url'=>$stampUrl,'fresh'=>true,'dates'=>['event_start'=>'2026-11-27','event_end'=>'2026-12-24'],'limit'=>280]);
+$stampHtml='<main><div class="event-detail-block"><h1 class="ttl">ちいかわスタンプラリー</h1><dl><div><dt>開催日</dt><dd>2026.11.27.fri 〜 2026.12.24.thu</dd></div><div><dt>場所</dt><dd>東京駅一番街</dd></div><div><dt>支払い方法</dt><dd>無料でご参加いただけます</dd></div></dl><p class="txt-area">3つのスタンプを獲得すると、オリジナル壁紙（デジタル）をプレゼントします。<br>※最終日12月24日（木）のスタンプ獲得は20:30まで、賞品のダウンロードおよび応募は23：59までです。</p></div></main>';
+$rf=ota_rich_prepare($stamp,$richNow,static fn($u)=>$u===$stampUrl?$stampHtml:throw new RuntimeException('wrong URL'));
+$copy=ota_rich_fallback($rf);
+ota_check($rf['detailStatus']==='official'&&$rf['postKind']==='event'&&str_contains($rf['headline'],'明日 12/24(木)まで'));
+foreach(['東京駅一番街','スタンプ3個','参加無料','20:30'] as $term)ota_check(str_contains($copy,$term));
+ota_check(mb_strlen($copy)<=145&&post_ai_weight($copy)<=280&&ota_rich_validate($rf,$copy));
+ota_check(!ota_rich_validate($rf,str_replace('20:30','21:00',$copy)));
+ota_check(!ota_rich_validate($rf,$copy."\n全国で開催"));
+ota_check(!str_contains(ota_rich_headline($stamp['dates'],$richNow->modify('+2 days')),'明日'));
+$unfresh=ota_rich_ai_input(['kind'=>'single','title'=>'ちいかわ ポーチ','lines'=>['掲載価格：500円'],'source'=>'lec','url'=>'https://www.lec-online.com.evil.example/c/03babykids/1234567890123','fresh'=>false,'dates'=>['release'=>'2026-12-23'],'limit'=>230]);
+ota_check(ota_rich_ai_url($unfresh)===''&&$unfresh['dates']===[]);
+$lec=ota_rich_ai_input(['kind'=>'single','title'=>'ちいかわ ステップアップ箸','lines'=>['掲載価格：1,100円'],'source'=>'lec','url'=>'https://www.lec-online.com/c/03babykids/4903320000360','fresh'=>true,'limit'=>280]);
+$lecHtml='<main><h1>ちいかわ ステップアップ箸</h1><div class="tabbox"><p>左右どちらの手でも使える練習用のお箸です。</p></div><script type="application/ld+json">{"@type":"Product","name":"ちいかわ ステップアップ箸","description":"右利き・左利き両用。箸の長さ15cm。","offers":{"priceCurrency":"JPY","price":"1100"}}</script></main>';
+$lf=ota_rich_prepare($lec,$richNow,static fn($u)=>$lecHtml);
+ota_check($lf['detailStatus']==='official'&&$lf['postKind']==='product'&&str_contains(implode(' ',$lf['evidence']),'15cm')&&str_contains(ota_rich_fallback($lf),'1,100円'));
+ota_check(ota_rich_explicit_dates(['2026年12月23日発売予定','予約開始：2026/12/24'])===['release'=>'2026-12-23','reservation'=>'2026-12-24']);
+echo "Chiikawa rich AI official details, deadline, bounded and grounded fallback checks passed\n";

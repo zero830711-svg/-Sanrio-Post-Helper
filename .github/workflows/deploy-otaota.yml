@@ -225,3 +225,24 @@ jobs:
           if [[ "${{ contains(github.event.head_commit.message, '[audit-chiikawa-photos]') }}" == true ]]; then
             php scripts/chiikawa-image-audit.php "$ota_tmp/config.php"
           fi
+          if [[ "${{ contains(github.event.head_commit.message, '[verify-rich-ai]') }}" == true ]]; then
+            php -r '
+            $cfg=require $argv[1];
+            $checks=[
+              "stamp"=>["kind"=>"single","title"=>"ちいかわスタンプラリー","url"=>"https://www.tokyoeki-1bangai.co.jp/event/detail/index_cd-001281.html","source"=>"tokyo_bangai","lines"=>["開催期間：2026/11/27〜2026/12/24"],"dates"=>["event_start"=>"2026-11-27","event_end"=>"2026-12-24"]],
+              "LEC"=>["kind"=>"single","title"=>"ちいかわ ステップアップ箸","url"=>"https://www.lec-online.com/c/03babykids/4903320000360","source"=>"lec","lines"=>["掲載価格：1,100円"],"dates"=>[]],
+            ];
+            foreach($checks as $name=>$payload){
+              $payload+=["rich"=>true,"fresh"=>true,"limit"=>280];
+              $c=curl_init("https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/otaota.php?action=listing_draft");
+              curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($payload),CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>78,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$cfg["sync_key"],"Content-Type: application/json","Origin: https://zero830711-svg.github.io"]]);
+              $data=json_decode((string)curl_exec($c),true);$code=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);
+              $text=$data["text"]??"";
+              if($code!==200||empty($data["ok"])||($data["detailStatus"]??"")!=="official"||!str_contains($text,$payload["title"])||mb_strlen($text)>145)throw new RuntimeException($name." rich official draft verification failed (HTTP ".$code.")");
+              if($name==="stamp"&&(!str_contains($text,"20:30")||!str_contains($text,"スタンプ3個")))throw new RuntimeException("stamp missing actionable cutoff or reward");
+              if($name==="LEC"&&!preg_match("/右利き|左利き|リングバネ|補助|練習|トレーニング/u",$text))throw new RuntimeException("LEC missing official feature");
+              echo $name.": verified official detail, ".mb_strlen($text)." characters, ".(!empty($data["fallback"])?"grounded fallback":"AI copy")."\n";
+              echo $text."\n";
+            }
+            ' "$ota_tmp/config.php"
+          fi
