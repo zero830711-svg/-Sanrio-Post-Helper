@@ -31,3 +31,5 @@ jobs:
           PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
           WP_USER: ${{ secrets.SANRIO_WP_USER }}
           WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+
+# Reverify image-plugin ordering on production.
