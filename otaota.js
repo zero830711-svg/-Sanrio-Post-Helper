@@ -1578,7 +1578,8 @@
  $('otaMore').hidden=results.length<=limit;$('otaMore').textContent='もっと見る（あと'+Math.max(0,results.length-limit)+'枠）';}
 
  function save(write=true){if(!selected)return false;savedMarkIndex=null;const key=seriesKey(selected),v=saved[key]||{};saved[key]={...v,...(selected.seriesId?{seriesPhotoExcluded:[...seriesPhotoExcluded]}:{}),item:selected,touchedAt:Date.now(),text:$('otaText').value,reply:$('otaReply').value,rakuten:$('otaRakuten').value,amazon:$('otaAmazon').value,shopProduct:$('otaProductUrl').value,includeLink:$('otaIncludeLink').checked,collageMode:!!collageSize,collageSize,collageCompact,photos:photoSelectionUnresolved&&Array.isArray(v.photos)?v.photos:photoOrder.map(i=>photoUrls[i]).filter(Boolean)};return !write||persist();}
- function postText(){let t=$('otaText').value.trim();if($('otaIncludeLink').checked&&selected&&!t.includes(selected.url))t+=(t?'\n\n':'')+'出典：'+(selected.source||'PR TIMES')+'\n'+selected.url;return t;}
+ function postText(){return withSource($('otaText').value)}
+ function withSource(value){let t=value.trim();if($('otaIncludeLink').checked&&selected&&!t.includes(selected.url))t+=(t?'\n\n':'')+'出典：'+(selected.source||'PR TIMES')+'\n'+selected.url;return t;}
  function weighted(text){let n=0;const rest=String(text).replace(/https?:\/\/[^\s<>]+/gu,()=>{n+=23;return ''});for(const c of rest){const p=c.codePointAt(0);n+=(p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247))?1:2}return n;}
  function updateCounts(){const n=weighted(postText()),r=weighted($('otaReply').value);$('otaCount').classList.toggle('over',n>280);$('otaCount').textContent='本文：'+n+' / 280（X換算）'+(n>280?'　文字数を超えています':'');$('otaReplyCount').textContent='返信：'+r+' / 280'+(r>280?'　文字数を超えています':'');}
  function clearPreview(){for(const url of previewUrls)URL.revokeObjectURL(url);previewUrls=[];$('otaCollagePreview').replaceChildren();$('otaCollagePreview').hidden=true;}
@@ -2225,10 +2226,11 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
   return ['amzn.to','amzn.asia','a.co','link.amazon'].includes(u.hostname)||u.searchParams.getAll('tag').length===1&&/^[a-z0-9_-]{1,80}-22$/i.test(u.searchParams.get('tag')||'');
  }
  function affBlock(k,url,mode){return '🛍️ '+affStore(k)+(mode==='search'?'で検索':'')+'\n'+url;}
- function affApply(values){
+ function affApply(values,body=false){
+  const prop=body?'bodyAffiliateApplied':'affiliateApplied',field=$(body?'otaText':'otaReply'),target=body?'本文':'返信';
   if(!selected)return false;
-  const v=saved[seriesKey(selected)]||{}, previously={...(v.affiliateApplied||{})};
-  let reply=$('otaReply').value.trimEnd(), trailingPr='';
+  const v=saved[seriesKey(selected)]||{}, previously={...(v[prop]||{})};
+  let reply=field.value.trimEnd(), trailingPr='';
   const atEnd=/\n[\t ]*(#pr)[\t ]*$/iu.exec(reply);
   if(atEnd){trailingPr=atEnd[1];reply=reply.slice(0,atEnd.index).trimEnd();}
   const next={...previously};
@@ -2246,11 +2248,11 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
    next[k]={url,mode};
   }
   if(!/(?:^|\s)#pr(?=\s|$)/iu.test(reply))reply+=(reply?'\n\n':'')+(trailingPr||'#pr');
-  if(weighted(reply)>280){$('otaAffiliateStatus').textContent='返信が280を超えるため追加していません。返信を短くして再度お試しください。';return false;}
+  if(weighted(body?withSource(reply):reply)>280){$('otaAffiliateStatus').textContent=target+'が280を超えるため追加していません。短くして再度お試しください。';return false;}
   for(const {k,url} of values)affInput(k).value=url;shopTitle();
-  $('otaReply').value=reply;$('otaReplyDetails').open=true;
-  save(false);saved[seriesKey(selected)].affiliateApplied=next;const ok=persist();updateCounts();
-  $('otaAffiliateStatus').textContent=ok?'返信用コメントに紹介リンクと #pr を反映しました。':'返信欄に反映しました。保存状況は画面下部で確認してください。';
+  field.value=reply;if(!body)$('otaReplyDetails').open=true;
+  save(false);saved[seriesKey(selected)][prop]=next;const ok=persist();updateCounts();
+  $('otaAffiliateStatus').textContent=target+'に紹介リンクと #pr を反映しました。'+(ok?'':'保存状況は画面下部で確認してください。');
   return ok;
  }
  function affReset(){
@@ -2440,7 +2442,7 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
  };
  $('otaAffiliateJan').onclick=()=>{const jan=selected&&affJan(selected);if(!jan)return;const field=$('otaAffiliateQuery');field.value=field.value===jan?affPhrase(selected):jan;$('otaAffiliateJan').textContent=field.value===jan?'商品名で探す':'JANで探す';field.oninput();affSearch();};
  $('otaAffiliateUseSearch').onclick=()=>affUse(aff.link,'search',aff.owner,aff.provider);
- $('otaAddLinks').onclick=()=>affApply(['rakuten','amazon'].map(k=>({k,url:affInput(k).value.trim(),mode:'product'})).filter(x=>x.url));
+ for(const id of ['otaAddLinks','otaAddBody'])$(id).onclick=()=>affApply(['rakuten','amazon'].map(k=>({k,url:affInput(k).value.trim(),mode:'product'})).filter(x=>x.url),id==='otaAddBody');
 
  function batchPhotos(clear){
   if(!selected||photoWaiting||!photoUrls.length)return;

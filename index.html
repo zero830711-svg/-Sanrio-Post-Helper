@@ -350,14 +350,17 @@
 <details id="otaShopTools" open><summary id="otaAffiliateTitle">紹介リンク：未設定</summary>
 <div class="backup-note">iPhoneでChromeを使う場合は右側のボタンを押してください。</div><div class="cloud-sync-actions lovely-search-actions"><a id="otaShopAmazonSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">Amazonで探す</a><a id="otaShopAmazonBrowserSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer" title="iPhoneではChromeで開きます">Amazonブラウザで探す</a><a id="otaShopRakutenSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">楽天で探す</a><a id="otaShopRakutenBrowserSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer" title="iPhoneではChromeで開きます">楽天ブラウザで探す</a></div>
 <label>自分のAmazonアフィリエイトリンク<input id="otaAmazon" type="url" placeholder="SiteStripeの商品リンク"></label>
+<label>楽天の紹介リンク<input id="otaRakuten" type="url" placeholder="楽天アフィリエイトURL"></label>
+<button type="button" class="small-btn" id="otaShopPaste">📋 貼り付けて置き換え</button>
+<p role="status" class="backup-note" id="otaShopMsg"></p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0">
+<button id="otaAddBody" type="button" class="small-btn" style="background:#894663;color:white;margin:0;min-height:44px">本文に追加</button>
+<button id="otaAddLinks" type="button" class="small-btn" style="margin:0;min-height:44px">返信に追加</button></div>
+<p id="otaAffiliateStatus" class="backup-note" role="status"></p>
 <details id="otaAffiliateManual"><summary>楽天の短縮URLを作成・変更</summary>
 <label>楽天の商品URL（短縮URL作成用）<input type="url" id="otaProductUrl" placeholder="楽天の商品ページURL"></label>
 <div class="cloud-sync-actions lovely-search-actions"><a id="otaProductGo" target="_blank" rel="noopener noreferrer" class="small-btn link-btn">楽天市場アプリで商品を開く</a><button type="button" class="small-btn" id="otaProductCopy">商品URLをコピー</button><a class="small-btn link-btn" id="otaShopAffiliate" target="_blank" rel="noopener noreferrer">楽天アフィリエイトを開く</a></div>
-<label>楽天の紹介リンク<input id="otaRakuten" type="url" placeholder="楽天アフィリエイトURL"></label>
-<button type="button" class="small-btn" id="otaShopPaste">📋 貼り付けて置き換え</button>
-<button type="button" class="small-btn" id="otaShopGet">楽天リンクを取得</button><p role="status" class="backup-note" id="otaShopMsg"></p></details>
-<button id="otaAddLinks" class="small-btn" type="button">返信用コメントへ追加</button>
-<p id="otaAffiliateStatus" class="backup-note" role="status"></p>
+<button type="button" class="small-btn" id="otaShopGet">楽天リンクを取得</button></details>
 <details id="otaAdvanced"><summary>アプリ内検索・検索結果リンク</summary><label>検索結果の紹介リンク<input id="otaDirectQuery" type="search" maxlength="80" autocomplete="off" placeholder="商品名・シリーズ名"></label>
 <div id="otaDirectButtons"><button type="button" class="small-btn" data-direct="rakuten">楽天を返信へ</button><button type="button" class="small-btn" data-direct="amazon">Amazonを返信へ</button><button type="button" class="small-btn" data-direct="both">両方を返信へ</button></div>
 <p id="otaDirectStatus" role="status" class="backup-note"></p>
@@ -1124,14 +1127,14 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.22-3723"></script>
+<script src="./app.js?v=2026.12.23-3724"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
 <script src="./lovely-watch.js?v=2026.12.22-3722"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
-<script src="./otaota.js?v=20261222-chiikawa-rescue"></script>
+<script src="./otaota.js?v=20261223-chiikawa-body"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
 <script src="./news.js?v=2026.12.19-3663"></script>
 <script defer src="./flash.js?v=2026.12.16-3651"></script>
