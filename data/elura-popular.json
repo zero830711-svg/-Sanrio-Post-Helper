@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T02:18:56+00:00",
+    "fetchedAt": "2026-12-22T11:52:32+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -141,21 +141,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR5638/",
-            "title": "【HELLO KITTY】マスコットパールチャーム/607789",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/638/sr5638-01_1.jpg",
-            "price": "3,850円",
-            "preorder": false,
-            "stock": {
-                "variant-99112745": true,
-                "variant-99139335": true
-            },
-            "prices": {
-                "sku-01": 3850,
-                "sku-02": 3850
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN5376/",
             "title": "【HELLO KITTY】ファーポーチ/1121359",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/376/tn5376-02_1.jpg",
@@ -173,18 +158,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR7999/",
-            "title": "【HELLO KITTY】トートバック/658151",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/999/sr7999-01_1.jpg",
-            "price": "4,950円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SR5638/",
+            "title": "【HELLO KITTY】マスコットパールチャーム/607789",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/638/sr5638-01_1.jpg",
+            "price": "3,850円",
             "preorder": false,
             "stock": {
-                "variant-99129953": true,
-                "variant-99129954": false
+                "variant-99112745": true,
+                "variant-99139335": true
             },
             "prices": {
-                "sku-01": 4950,
-                "sku-02": 4950
+                "sku-01": 3850,
+                "sku-02": 3850
             }
         },
         {
@@ -202,6 +187,21 @@
                 "sku-01": 1980,
                 "sku-02": 1980,
                 "sku-03": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR7999/",
+            "title": "【HELLO KITTY】トートバック/658151",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/999/sr7999-01_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99129953": true,
+                "variant-99129954": false
+            },
+            "prices": {
+                "sku-01": 4950,
+                "sku-02": 4950
             }
         },
         {

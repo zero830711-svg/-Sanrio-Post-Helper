@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T02:33:48+00:00",
+    "fetchedAt": "2026-12-22T12:08:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -71,6 +71,27 @@
             "prices": {
                 "sku-01": 2963,
                 "sku-06": 2963
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RC2693/",
+            "title": "[110-140]【数量限定】[シナモロール&クロミ]スパンコールTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/693/rc2693-05_1.jpg",
+            "price": "3,072円",
+            "preorder": false,
+            "stock": {
+                "variant-97945426": true,
+                "variant-97945431": true,
+                "variant-97945434": true,
+                "variant-97945436": true,
+                "variant-97945429": true,
+                "variant-97945433": true,
+                "variant-97945435": false,
+                "variant-97945437": false
+            },
+            "prices": {
+                "sku-05": 3072,
+                "sku-01": 3072
             }
         },
         {
@@ -163,27 +184,6 @@
             "prices": {
                 "sku-01": 2469,
                 "sku-09": 2469
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RC2693/",
-            "title": "[110-140]【数量限定】[シナモロール&クロミ]スパンコールTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/693/rc2693-05_1.jpg",
-            "price": "3,072円",
-            "preorder": false,
-            "stock": {
-                "variant-97945426": true,
-                "variant-97945431": true,
-                "variant-97945434": true,
-                "variant-97945436": true,
-                "variant-97945429": true,
-                "variant-97945433": true,
-                "variant-97945435": false,
-                "variant-97945437": false
-            },
-            "prices": {
-                "sku-05": 3072,
-                "sku-01": 3072
             }
         },
         {

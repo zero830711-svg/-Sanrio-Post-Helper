@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T02:20:09+00:00",
+    "fetchedAt": "2026-12-22T11:53:37+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -35,6 +35,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RK4634/",
+            "title": "【ハローキティ】スクエアポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/634/rk4634-02_1.jpg",
+            "price": "2,475円",
+            "preorder": false,
+            "stock": {
+                "variant-97897963": true,
+                "variant-97897965": false
+            },
+            "prices": {
+                "sku-02": 2475,
+                "sku-01": 2475
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ1396/",
             "title": "【ハローキティ】カットカーディガンSS",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/396/sj1396-01_1.jpg",
@@ -49,21 +64,6 @@
                 "sku-01": 2475,
                 "sku-02": 2475,
                 "sku-03": 2475
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RK4634/",
-            "title": "【ハローキティ】スクエアポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/634/rk4634-02_1.jpg",
-            "price": "2,475円",
-            "preorder": false,
-            "stock": {
-                "variant-97897963": true,
-                "variant-97897965": false
-            },
-            "prices": {
-                "sku-02": 2475,
-                "sku-01": 2475
             }
         },
         {

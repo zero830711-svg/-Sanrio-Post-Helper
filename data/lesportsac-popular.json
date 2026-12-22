@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T02:16:46+00:00",
+    "fetchedAt": "2026-12-22T11:50:10+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -42,19 +42,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB5695/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック カラビナ チャーム 265010 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/695/tb5695-01_1.jpg",
-            "price": "5,500円",
-            "preorder": false,
-            "stock": {
-                "variant-99896236": true
-            },
-            "prices": {
-                "sku-01": 5500
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TF0433/",
             "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 1010HJ42 LeSportsac",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/433/tf0433-01_1.jpg",
@@ -65,6 +52,19 @@
             },
             "prices": {
                 "sku-01": 20900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB5695/",
+            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック カラビナ チャーム 265010 LeSportsac",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/695/tb5695-01_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99896236": true
+            },
+            "prices": {
+                "sku-01": 5500
             }
         },
         {
