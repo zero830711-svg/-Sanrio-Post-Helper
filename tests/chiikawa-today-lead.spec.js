@@ -1,4 +1,12 @@
 const {test,expect}=require('@playwright/test');
+// Existing interaction cases exercise the expanded sections. The compact-news
+// suite separately checks the real collapsed initial state and user clicks.
+test.beforeEach(async({page})=>{
+ await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
+  for(const id of ['otaToday','otaNewsSourcePicker'])document.getElementById(id).open=true;
+ }));
+});
+
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64');
 const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
 

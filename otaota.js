@@ -1047,7 +1047,7 @@
  function renderToday(){
   armBookingDeadline();
   const list=$('otaTodayList');list.replaceChildren();$('otaTodayRetry').hidden=!postingReady||!dailyFailed||dailyPending;
-  if(!postingReady){$('otaTodayStatus').textContent='保存した投稿状況を確認中…';renderTodayMore([]);return;}
+  if(!postingReady){$('otaTodayCount').textContent='確認中';$('otaTodayStatus').textContent='保存した投稿状況を確認中…';renderTodayMore([]);return;}
   const states=Object.entries(saved).filter(([,v])=>!v?.item?.seriesId),seen=new Set(),seenSeries=new Set(),eligible=[],available=seriesAvailable();
   const today=todayJst(),warn=dailyAsOf!==today;renderWeek(today);
   const advance=advanceSources.flatMap(key=>{
@@ -1084,6 +1084,7 @@
    const photoIndex=!hasPreview(picks[0])?picks.findIndex(p=>p.signal.tier===first.tier&&p.signal.key===first.key&&hasPreview(p)):-1;
    if(photoIndex>0)picks.unshift(picks.splice(photoIndex,1)[0]);
   }
+  $('otaTodayCount').textContent=picks.length?'（'+picks.length+'件）':dailyPending?'確認中':dailyFailed?'要再取得':dailyChecked?'（0件）':'確認中';
   $('otaTodayStatus').textContent=picks.length?'未投稿 '+picks.length+'件。確認して下書きへ'+(dailyFailed?'（一部更新できなかったため、表示できる候補のみ）':''):dailyPending?'候補を確認中…':dailyFailed?'投稿候補を取得できませんでした。':dailyChecked?'今すぐ投稿できる未投稿候補はありません。':'候補を確認中…';
   picks.forEach((pick,index)=>list.append(todayCard(pick,index===0)));
   const top=new Set(picks);renderTodayMore(eligible.filter(p=>!top.has(p)));
@@ -2032,7 +2033,7 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
  $('otaAdvanceMore').onclick=()=>{advanceLimit+=5;renderAdvance()};
  $('otaAdvanceHistory').onclick=()=>{advanceShowHistory=!advanceShowHistory;advanceLimit=3;renderAdvance();};
  $('otaRefresh').onclick=()=>{refreshToday(true);refreshSource()};$('otaTodayRetry').onclick=()=>refreshToday(true);document.addEventListener('visibilitychange',()=>maintainToday(true));
- document.querySelectorAll('[data-ota-source]').forEach(b=>b.onclick=()=>{sourceFilter=b.dataset.otaSource;limit=3;document.querySelectorAll('[data-ota-source]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.otaSource===sourceFilter)));refreshSource(false);});
+ document.querySelectorAll('[data-ota-source]').forEach(b=>b.onclick=()=>{sourceFilter=b.dataset.otaSource;limit=3;$('otaNewsSourceSummary').textContent='情報元：'+(sourceLabels[sourceFilter]||'全情報元');document.querySelectorAll('[data-ota-source]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.otaSource===sourceFilter)));refreshSource(false);});
 
  document.querySelectorAll('[data-ota-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.otaFilter;limit=3;render()});
  const productSearch=$('otaProductSearch');

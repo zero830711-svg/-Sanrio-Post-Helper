@@ -1,0 +1,40 @@
+const {test,expect}=require('@playwright/test');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64');
+for(const width of [320,390]){
+ test('news starts in view with compact posting shortcuts at '+width,async({page})=>{
+  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+  const mk=i=>({url:'https://chiikawamarket.jp/products/compact-'+i,title:'ちいかわ 新作グッズ '+i,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:day,image:'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/compact.png'});
+  const items=Array.from({length:5},(_,i)=>mk(i+1));
+  await page.setViewportSize({width,height:width===320?650:844});
+  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+  await page.route('**/compact.png',r=>r.fulfill({contentType:'image/png',body:png}));
+  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?items:[],failed:[]}}));
+  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
+  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:day,candidates:items.slice(0,3).map(item=>({item,reason:'release_today',date:day,facts:{release:day}})),weekly:[]}}));
+  await page.goto('/');await page.locator('#accountOta').click();
+  await expect(page.locator('#otaTodayCount')).toHaveText('（3件）');
+  await expect(page.locator('#otaList article').first()).toBeVisible();
+  for(const id of ['otaToday','otaWeek','otaAdvance','otaNewsSourcePicker'])await expect(page.locator('#'+id)).not.toHaveAttribute('open','');
+  const heading=await page.locator('#otaNewsTitle').boundingBox(), first=await page.locator('#otaList article').first().boundingBox();
+  console.log('compact position',width,heading.y,first.y);
+  expect(heading.y).toBeLessThan(390);
+  expect(first.y).toBeLessThan(width===320?650:780);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await page.locator('#otaTodayToggle').click();
+  await expect(page.locator('#otaTodayList article')).toHaveCount(3);
+  await page.locator('#otaTodayList article').first().getByRole('button',{name:'投稿準備'}).click();
+  await page.locator('#otaText').fill('編集済みの下書き');
+  await page.locator('#otaBack').click();
+  await expect(page.locator('#otaToday')).toHaveAttribute('open','');
+  await page.locator('#otaTodayToggle').click();
+  await page.locator('#otaNewsSourceSummary').click();
+  await page.locator('[data-ota-source="market"]').click();
+  await expect(page.locator('#otaNewsSourceSummary')).toHaveText('情報元：ちいかわマーケット');
+  await page.locator('#otaNewsSourceSummary').click();
+  await expect(page.locator('#otaList article').first()).toBeVisible();
+  await page.locator('#otaDraftShelfSummary').click();
+  await page.locator('#otaDraftShelfList button').first().click();
+  await expect(page.locator('#otaText')).toHaveValue('編集済みの下書き');
+ });
+}
