@@ -431,7 +431,7 @@ header('Content-Type: application/json; charset=utf-8');header('Cache-Control: n
 function chii_out(array $a,int $status=200):void {http_response_code($status);echo chii_json($a);exit;}
 $config=require __DIR__.'/config.php';
 $source=(string)($_GET['source']??'');$method=$_SERVER['REQUEST_METHOD']??'';$origin=(string)($_SERVER['HTTP_ORIGIN']??'');
-if(in_array($source,['today','feeds','photo'],true)&&$origin!==''){
+if(in_array($source,['today','feeds','photo','gallery'],true)&&$origin!==''){
  if(!in_array($origin,$config['allowed_origins']??[],true))chii_out(['ok'=>false],403);
  header('Access-Control-Allow-Origin: '.$origin);header('Vary: Origin');
  header('Access-Control-Allow-Headers: Authorization');header('Access-Control-Allow-Methods: GET, OPTIONS');
@@ -440,8 +440,11 @@ if(in_array($source,['today','feeds','photo'],true)&&$origin!==''){
 $token='';if(preg_match('/^Bearer\s+(.+)$/i',$_SERVER['HTTP_AUTHORIZATION']??'',$m))$token=trim($m[1]);
 $key=(string)($config['sync_key']??'');if(!$key||!hash_equals($key,$token))chii_out(['ok'=>false],401);
 // Only the read-only shortlist is available to the browser; collection and counters stay server-only.
-if($origin!==''&&(!in_array($source,['today','feeds','photo'],true)||$method!=='GET'))chii_out(['ok'=>false],403);
+if($origin!==''&&(!in_array($source,['today','feeds','photo','gallery'],true)||$method!=='GET'))chii_out(['ok'=>false],403);
 try{
+ if($method==='GET'&&$source==='gallery'){
+  chii_out(['ok'=>true,'images'=>chii_gour_gallery(chii_db($config),(string)($_GET['url']??''))]);
+ }
  if($method==='GET'&&$source==='photo'){
   $feed=(string)($_GET['feed']??'');$url=(string)($_GET['url']??'');$image=(string)($_GET['image']??'');
   if(!chii_photo_registered(chii_db($config),$feed,$url,$image))chii_out(['ok'=>false],404);

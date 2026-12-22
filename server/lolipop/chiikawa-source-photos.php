@@ -39,7 +39,7 @@ function chii_event_photos(string $source,string $html,string $url):array {
  foreach($x->query($selector) as $img){
   $u=chii_event_photo($source,$source==='info'?$img->getAttribute('content'):($img->getAttribute('data-src')?:$img->getAttribute('src')),$url);
   if($u)$out[$u]=true;
-  if(count($out)>=12)break;
+  if($feed!=='gourmandise'&&count($out)>=12)break;
  }
  return array_keys($out);
 }
@@ -72,6 +72,28 @@ function chii_with_event_photos(array $row,string $source,string $body):array {
  }
  if($images){$row['images']=$images;$row['image']=$images[0];}
  return $row;
+}
+function chii_gour_gallery(PDO $db,string $url):array {
+ if(!preg_match('~^https://www\.gourmandise\.jp/view/item/([0-9]{12})$~D',$url,$m))throw new RuntimeException('invalid item');
+ $id=$m[1];$source=chii_storage_source('gourmandise');
+ $q=$db->prepare('SELECT item_key,item_json FROM sph_chii_listings WHERE source=? AND url=? ORDER BY last_seen DESC LIMIT 1');
+ $q->execute([$source,$url]);$entry=$q->fetch(PDO::FETCH_ASSOC);
+ if(!$entry)throw new RuntimeException('unknown listing');
+ $row=json_decode($entry['item_json'],true);
+ if(($row['url']??'')!==$url)throw new RuntimeException('wrong listing');
+ $images=chii_extra_photo_list('gourmandise',$row);
+ if(($row['galleryAt']??0)>time()-1800)return $images;
+ $html=str_replace('\/','/',html_entity_decode(news_fetch($url),ENT_QUOTES|ENT_HTML5,'UTF-8'));
+ preg_match_all('~(?:https:)?//makeshop-multi-images\.akamaized\.net/gourmandise/itemimages/'.$id.'[a-zA-Z0-9_-]*\.(?:jpe?g|webp|png)~i',$html,$matches);
+ foreach(array_unique($matches[0]) as $img){
+  if(str_starts_with($img,'//'))$img='https:'.$img;
+  if(chii_extra_image('gourmandise',$img)&&!in_array($img,$images,true))$images[]=$img;
+ }
+ if(!$matches[0])throw new RuntimeException('gallery unavailable');
+ $row['images']=$images;$row['galleryAt']=time();
+ $w=$db->prepare('UPDATE sph_chii_listings SET item_json=? WHERE source=? AND item_key=? AND BINARY item_json=?');
+ $w->execute([chii_json($row),$source,$entry['item_key'],$entry['item_json']]);
+ return $images;
 }
 function chii_extra_photo_list(string $feed,array $item):array {
  $out=[];
