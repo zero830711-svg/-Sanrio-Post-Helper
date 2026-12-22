@@ -39,7 +39,7 @@ function chii_event_photos(string $source,string $html,string $url):array {
  foreach($x->query($selector) as $img){
   $u=chii_event_photo($source,$source==='info'?$img->getAttribute('content'):($img->getAttribute('data-src')?:$img->getAttribute('src')),$url);
   if($u)$out[$u]=true;
-  if($feed!=='gourmandise'&&count($out)>=12)break;
+  if(count($out)>=12)break;
  }
  return array_keys($out);
 }
@@ -103,7 +103,7 @@ function chii_extra_photo_list(string $feed,array $item):array {
  $out=[];
  foreach(array_merge(is_array($item['images']??null)?$item['images']:[],[$item['image']??'',$item['thumbnail']??'']) as $img){
   if(!is_string($img)||!chii_extra_image($feed,$img))continue;
-  $out[$img]=true;if(count($out)>=12)break;
+  $out[$img]=true;if(count($out)>=(in_array($feed,['lec','yamaka','morishita','gourmandise'],true)?24:12))break;
  }
  return array_keys($out);
 }

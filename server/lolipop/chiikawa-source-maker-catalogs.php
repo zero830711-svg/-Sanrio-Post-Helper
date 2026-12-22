@@ -137,6 +137,9 @@ function chii_catalog_detail(string $k,array $row,string $html,DateTimeImmutable
   return null;
  }
  if($k==='sunstar'){
+  $images=[];
+  foreach($x->query('//article[contains(@class,"main-wrapper-single")]//div[contains(@class,"-box-body-box-thumb")]//img/@src') as $n){$u=$n->nodeValue;if(chii_extra_image('sunstar',$u))$images[$u]=true;}
+  if($images){$row['images']=array_keys($images);$row['image']=$row['images'][0];}
   $raw=news_text($x->query('//meta[@property="article:published_time"]/@content')->item(0));
   $t=strtotime($raw);if($t!==false&&$t<=$now->getTimestamp())$row['dateFacts']['announced']=(new DateTimeImmutable('@'.$t))->setTimezone($now->getTimezone())->format('Y-m-d');
   if(preg_match('/^【((?:20\d{2}年\s*)?\d{1,2}月\s*(?:[0-9]{1,2}日|上旬|中旬|下旬)?\s*(?:順次)?発売(?:予定)?)】/u',$row['title'],$m)){
@@ -220,5 +223,119 @@ function chii_catalog_list(string $key):array {
    }
   }
  }catch(RuntimeException){$failed[]=$key.'-catalog';}
+ return ['items'=>$items,'failed'=>array_values(array_unique($failed)),'fetchedAt'=>gmdate('c')];
+}
+
+// Official manufacturer catalog feeds. Morishita does not expose its own product
+// catalog; the licensed Chiikawa Market vendor-specific collection is the source.
+function chii_household_maker_home(string $k):string {
+ return match($k){
+ 'lec'=>'https://www.lec-online.com/p/search?keyword='.rawurlencode('ちいかわ').'&sort=latest',
+ 'yamaka'=>'https://yamakashoten.official.ec/categories/6499552',
+ 'morishita'=>'https://chiikawamarket.jp/collections/vendors?q='.rawurlencode('モリシタ').'&sort_by=created-descending',
+ };
+}
+function chii_household_maker_rows(string $k,string $html):array{
+ $x=news_doc($html);$out=[];$recognized=0;$cls=static fn($name)=>chii_catalog_class($name);
+ if($k==='lec'){
+  foreach($x->query('//article['.$cls('fs-c-productListItem').']') as $n){
+   $url='https://www.lec-online.com'.news_text($x->query('.//h2/a/@href',$n)->item(0));
+   if(!chii_url($k,$url))continue;$recognized++;
+   $title=news_text($x->query('.//span['.$cls('fs-c-productName__name').']',$n)->item(0));
+   if(!chii_maker_title($title))continue;
+   $prices=news_text($x->query('.//span['.$cls('fs-c-price__value').']',$n)->item(0));
+   $row=chii_partner_row($k,$url,$title,[],'メーカー公式の商品掲載','',chii_catalog_price($prices));
+   // All images belong to the same product ID within this card: preserve the
+   // actual carousel order, not the differently resized list thumbnail.
+   $id=sprintf('%012d',(int)$n->getAttribute('data-product-id'));$images=[];
+   foreach($x->query('.//figure['.$cls('fs-c-productImageModalCarousel__figure').']/img/@data-src | .//div['.$cls('fs-c-productListItem__image').']//img/@data-layzr',$n) as $img){
+    $u=$img->nodeValue;if(!chii_extra_image($k,$u)||!str_contains($u,'/'.$id.'/'.$id.'-'))continue;
+    $images[parse_url($u,PHP_URL_PATH)]=$u;
+   }
+   // List thumbnail precedes the carousel in the DOM; reorder by carousel,
+   // omitting the same resized image. The modal order equals the product page.
+   $ordered=[];
+   foreach($x->query('.//figure['.$cls('fs-c-productImageModalCarousel__figure').']/img/@data-src',$n) as $img){
+    $u=$img->nodeValue;$p=parse_url($u,PHP_URL_PATH);if(isset($images[$p]))$ordered[$p]=$u;
+   }
+   $images=$ordered+$images;
+   if($images){$row['images']=array_values($images);$row['image']=$row['images'][0];}
+   $row['catalogRank']=count($out)+1;$out[$url]=$row;
+  }
+ }elseif($k==='yamaka'){
+  foreach($x->query('//a[contains(@class,"items-grid_anchor_") and contains(@href,"/items/")]') as $n){
+   $url=$n->getAttribute('href');if(!chii_url($k,$url))continue;$recognized++;
+   $title=news_text($x->query('.//p[contains(@class,"items-grid_itemTitleText_")]',$n)->item(0));
+   if(!chii_maker_title($title))continue;
+   $price=news_text($x->query('.//p[contains(@class,"items-grid_price_")]',$n)->item(0));
+   $desc=news_text($x->query('.//p[contains(@class,"items-grid_itemDescriptionText_")]',$n)->item(0));
+   $image=news_text($x->query('.//img[contains(@class,"items-grid_image_")]/@src',$n)->item(0));
+   $image=strtok($image,'?')?:'';
+   $row=chii_partner_row($k,$url,$title,[],'メーカー公式の商品掲載',$image,chii_catalog_price($price));
+   // Only an explicit full year of release is accepted; a store sale date
+   // without a year is not promoted to a confirmed release date.
+   if(preg_match('/(20\d{2}年\d{1,2}月\d{1,2}日)発売予定/u',$desc,$m)&&($d=chii_partner_date($m[1]))){$row['dateFacts']['release']=$d;$row['schedule']='メーカー掲載の発売予定：'.$m[1];}
+   $row['catalogOnly']=true;$row['catalogRank']=count($out)+1;$out[$url]=$row;
+  }
+ }else{
+  foreach($x->query('//a[starts-with(@id,"CardLink-") and contains(@href,"/products/")]') as $n){
+   if(!preg_match('~^/collections/vendors/products/(\d{13})$~D',$n->getAttribute('href'),$m))continue;
+   $url='https://chiikawamarket.jp/products/'.$m[1];$recognized++;
+   $title=news_text($n);if(!chii_maker_title($title))continue;
+   $out[$url]=chii_partner_row($k,$url,$title,[],'ちいかわマーケット掲載（メーカー：モリシタ）');
+  }
+ }
+ if(!$recognized)throw new RuntimeException('Manufacturer listing unrecognized');
+ return array_slice($out,0,match($k){'lec'=>24,'yamaka'=>22,default=>20},true);
+}
+function chii_household_morishita_detail(array $row,string $body):?array{
+ $p=json_decode($body,true);if(!is_array($p)||($p['vendor']??'')!=='モリシタ'||($p['handle']??'')!==basename($row['url'])||!chii_maker_title((string)($p['title']??'')))return null;
+ $row['title']=$p['title'];$now=time();$ts=strtotime((string)($p['published_at']??''));
+ if($ts&&$ts<=$now){$row['dateFacts']['listed']=(new DateTimeImmutable('@'.$ts))->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d');}
+ if(is_int($p['price']??null)&&$p['price']>0&&!($p['price']%100)&&($p['price_min']??$p['price'])===($p['price_max']??$p['price']))$row['price']=number_format($p['price']/100).'円';
+ $images=[];foreach($p['images']??[] as $u){
+  if(!is_string($u))continue;if(str_starts_with($u,'//'))$u='https:'.$u;
+  if(chii_extra_image('morishita',$u))$images[$u]=true;
+ }
+ if($images){$row['images']=array_keys($images);$row['image']=$row['images'][0];}
+ $row['catalogOnly']=true;return $row;
+}
+function chii_household_yamaka_detail(array $row,string $body):?array{
+ $x=news_doc($body);
+ $canonical=news_text($x->query('//link[@rel="canonical"]/@href')->item(0));if($canonical!==$row['url'])return null;
+ foreach($x->query('//script[@type="application/ld+json"]') as $n){
+  $j=json_decode($n->textContent,true);if(!is_array($j)||($j['@type']??'')!=='Product'||($j['name']??'')!==$row['title'])continue;
+  $images=[];foreach($j['image']??[] as $u){if(!is_string($u))continue;$u=strtok($u,'?')?:'';if(chii_extra_image('yamaka',$u))$images[$u]=true;}
+  if($images){$row['images']=array_keys($images);$row['image']=$row['images'][0];}
+  $offer=$j['offers']??[];
+  if(($offer['priceCurrency']??'')==='JPY'&&preg_match('/^[1-9][0-9]{0,6}$/D',(string)($offer['price']??'')))$row['price']=number_format((int)$offer['price']).'円';
+  return $row;
+ }
+ return null;
+}
+function chii_household_maker_list(string $k):array{
+ $items=[];$failed=[];
+ try{
+  $rows=chii_household_maker_rows($k,news_fetch(chii_household_maker_home($k),4000000));
+  if($k==='lec')$items=array_values($rows);
+  else {
+   if($k==='yamaka'){
+    // Official sample from the maker's separate reservation catalog; retained
+    // only if its current exact detail still verifies, not labelled new.
+    $rows=array_slice($rows,0,12,true);
+    $sample='https://yamakashoten.official.ec/items/142054148';
+    $rows[$sample]??=chii_partner_row($k,$sample,'【ちいかわ】寿司湯呑(日常)【CKW50】CKW51-327',[],'メーカー公式の商品掲載');
+    $rows[$sample]['catalogOnly']=true;
+   }
+   foreach(array_chunk(array_values($rows),5) as $batch){
+    $bodies=news_fetch_feeds(array_map(static fn($r)=>['url'=>$r['url'].($k==='morishita'?'.js':''),'kind'=>'html'],$batch));
+    foreach($batch as $i=>$r){
+     $b=$bodies[$i]??null;
+     $verified=is_string($b)?($k==='morishita'?chii_household_morishita_detail($r,$b):chii_household_yamaka_detail($r,$b)):null;
+     if($verified)$items[]=$verified;else{$failed[]=$k.'-detail';if($k==='yamaka'&&!empty($r['image']))$items[]=$r;}
+    }
+   }
+  }
+ }catch(RuntimeException){$failed[]=$k.'-catalog';}
  return ['items'=>$items,'failed'=>array_values(array_unique($failed)),'fetchedAt'=>gmdate('c')];
 }

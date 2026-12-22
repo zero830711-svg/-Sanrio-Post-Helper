@@ -69,3 +69,22 @@ $view=chii_row('maxfactory',$checked)['item']??[];
 if(empty($view['catalogOnly'])||($view['dateFacts']['release']??'')!=='2026-07'||!str_contains($view['schedule'],'二次再販時期'))throw new RuntimeException('Catalog is not an observed new release or stock claim');
 echo "Max Factory official historical sales dates and catalog classification verified
 ";
+
+$lec='https://lecinc.itembox.cloud/product/026/000000002663/000000002663-';
+$lecFixture='<article class="fs-c-productListItem" data-product-id="2663"><h2><a href="/c/03babykids/4903320000360"><span class="fs-c-productName__name">ちいかわ ステップアップ箸</span></a></h2><span class="fs-c-price__value">1,100</span><div class="fs-c-productListItem__image"><img data-layzr="'.$lec.'01.jpg?size=m"></div><figure class="fs-c-productImageModalCarousel__figure"><img data-src="'.$lec.'10.jpg?size=xl"></figure><figure class="fs-c-productImageModalCarousel__figure"><img data-src="'.$lec.'01.jpg?size=xl"></figure><figure class="fs-c-productImageModalCarousel__figure"><img data-src="https://lecinc.itembox.cloud/product/026/000000002662/000000002662-01.jpg"></figure></article>';
+$l=array_values(chii_household_maker_rows('lec',$lecFixture))[0];
+catalogs_ok($l['price']==='1,100円'&&$l['images']===[$lec.'10.jpg?size=xl',$lec.'01.jpg?size=xl'],'LEC carousel order, no thumbnail duplicates or foreign-product photos');
+catalogs_ok(chii_row('lec',$l)['item']['images']===$l['images'],'LEC gallery survives storage');
+$yUrl='https://yamakashoten.official.ec/items/142054148';$yTitle='【ちいかわ】寿司湯呑(日常)【CKW50】CKW51-327';$yi='https://baseec-img-mng.akamaized.net/images/item/origin/c5a78efedec01766d162129a3e67b6eb.jpg';
+$year='<a class="items-grid_anchor_x" href="'.$yUrl.'"><p class="items-grid_itemTitleText_x">'.$yTitle.'</p><p class="items-grid_price_x">¥1,650</p><img class="items-grid_image_x" src="'.$yi.'?imformat=generic"></a>';
+$y=array_values(chii_household_maker_rows('yamaka',$year))[0];
+$detail='<link rel="canonical" href="'.$yUrl.'"><script type="application/ld+json">'.json_encode(['@type'=>'Product','name'=>$yTitle,'image'=>[$yi.'?imformat=generic'],'offers'=>['price'=>'1650','priceCurrency'=>'JPY']]).'</script>';
+catalogs_ok(chii_household_yamaka_detail($y,$detail)['images']===[$yi]&&chii_row('yamaka',$y)['item']['catalogOnly'],'Yamaka verified official listing, not false new release');
+$murl='https://chiikawamarket.jp/products/4548598445675';
+$mrow=array_values(chii_household_maker_rows('morishita','<a id="CardLink-1" href="/collections/vendors/products/4548598445675">ちいかわ クッションカバー（くりまんじゅう フラワー）</a>'))[0];
+$mphoto='//cdn.shopify.com/s/files/1/0626/7142/1681/files/4548598445675_1.jpg?v=1783407813';
+$md=['vendor'=>'モリシタ','handle'=>'4548598445675','title'=>$mrow['title'],'price'=>132000,'images'=>[$mphoto]];
+$mdetail=chii_household_morishita_detail($mrow,json_encode($md));
+catalogs_ok($mdetail['url']===$murl&&$mdetail['price']==='1,320円'&&$mdetail['images']===['https:'.$mphoto],'Morishita exact licensed shop vendor and official images');
+$md['vendor']='別のメーカー';catalogs_ok(chii_household_morishita_detail($mrow,json_encode($md))===null,'Exclude other maker');
+echo "Household maker fixtures passed\n";
