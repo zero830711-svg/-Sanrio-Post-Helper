@@ -29,8 +29,8 @@ add_action('template_redirect',static function(){
  ob_start(static function($html){
   if(!is_string($html)||strpos($html,'id="post-805"')===false||strpos($html,'id="sf-home-live"')===false)return $html;
   $attrs=static function($tag){
-   preg_match_all('~([\w:-]+)="([^"]*)"~',$tag,$m,PREG_SET_ORDER);
-   $a=[];foreach($m as $v)$a[strtolower($v[1])]=html_entity_decode($v[2],ENT_QUOTES|ENT_HTML5,'UTF-8');
+   preg_match_all('~([\w:-]+)=(["\x27])(.*?)\2~s',$tag,$m,PREG_SET_ORDER);
+   $a=[];foreach($m as $v)$a[strtolower($v[1])]=html_entity_decode($v[3],ENT_QUOTES|ENT_HTML5,'UTF-8');
    ksort($a);return $a;
   };
   $out=preg_replace_callback('~(<img\b[^>]*>)\s*<noscript>\s*(<img\b[^>]*>)\s*</noscript>~si',static function($m)use($attrs){
@@ -45,6 +45,16 @@ add_action('template_redirect',static function(){
    return $img;
   },$html);
   if(!is_string($out))return $html;
+  // EWWW can run its buffer later than this one. Mark native images explicitly
+  // so it will not re-wrap them after the loader has been removed.
+  $out=preg_replace_callback('~<img\b[^>]*>~i',static function($m)use($attrs){
+   $a=$attrs($m[0]);
+   if(empty($a['src'])||!preg_match('~^https://~',$a['src'])||isset($a['data-src']))return $m[0];
+   $img=$m[0];
+   if(!isset($a['data-skip-lazy']))$img=str_replace('<img ','<img data-skip-lazy="1" ',$img);
+   if(!isset($a['loading'])&&strpos($a['src'],'/cocoon-master/screenshot.jpg')!==false)$img=str_replace('<img ','<img loading="lazy" ',$img);
+   return $img;
+  },$out)??$out;
   $markup=preg_replace('~<(script|style)\b[^>]*>.*?</\1>~si','',$out);
   if(!is_string($markup))return $html;
   $drop=[];
