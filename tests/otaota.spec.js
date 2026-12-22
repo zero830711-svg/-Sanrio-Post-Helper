@@ -1,4 +1,12 @@
 const {test,expect}=require('@playwright/test');
+// Existing interaction cases exercise the expanded sections. The compact-news
+// suite separately checks the real collapsed initial state and user clicks.
+test.beforeEach(async({page})=>{
+ await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
+  for(const id of ['otaToday','otaNewsSourcePicker'])document.getElementById(id).open=true;
+ }));
+});
+
 const otaFixturePng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64');
 test.beforeEach(async({page})=>{
  await page.route('**/*',r=>r.request().resourceType()==='image'&&/^https:\/\//.test(r.request().url())?r.fulfill({contentType:'image/png',body:otaFixturePng}):r.fallback());
@@ -802,7 +810,7 @@ test('puts tomorrow ticket and reservation openings ahead of today launches and 
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,candidates}}));
  await page.goto('/');await page.locator('#accountOta').click();
- await expect(page.locator('#otaTodayTitle')).toHaveText('今日出すならこの3件');
+ await expect(page.locator('#otaTodayTitle')).toHaveText('今日の投稿候補');
  await expect(page.locator('#otaTodayList article strong')).toHaveText([tickets.item.title,booked.item.title,released.item.title]);
  await expect(page.locator('#otaTodayList')).toContainText('明日整理券受付開始');
  await expect(page.locator('#otaTodayList')).not.toContainText('すでに投稿した予約');
