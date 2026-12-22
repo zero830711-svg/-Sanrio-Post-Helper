@@ -1,0 +1,94 @@
+name: Sanrio one-time read-only server audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-sanrio-server-readonly.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[sf-readonly-audit]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Read-only authenticated inspection (encrypted output)
+        env:
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAr4oSHZ+iDTEqvSSh4qdN\nsXOKwsrhhujOnN5L2RIzLmHshplzPgeD1tlLThVYhM5mUHOTyGjJJt/QvhkfQQoq\nMv//Kp/bzLNgBzBv2sr10LDUxeXhbvtOCq0YARnG9x9z5JYcJeQDnBp0XE524eLa\nQuevZrBkA/68AYVb/vXfTM3KSIQfltRBm4cG0fI5JIJpxvHrLxHk8sxbXo8K2Kra\n1q/RtUEtbyyNv6gHHS5nWuaLikTuyDuh7ryPjI6lT22Oa5JHOv5173QHc7/YGAvq\nsETKENQsf6swNaNIHn6ny0boMoFBWI+a3f1IlluQCnPNErBsLRqTraXaGWv/bVjF\n6dIUf/nBezTLXS69eC5nAjnvnRqy3zR6fJNUBA5gyjEKsL2m2KwQag19VCn1640k\nNG55bNfkveLhIcDZwhfOfW+YkkcFUsJfLCGPX9qTw82YOB+mQ3pTtkUuwatq+7CB\nMUrXVCNfzSpLHi2zqRTi+4GBaBtPIjtTR6iIZ0x6WkzfAgMBAAE=\n-----END PUBLIC KEY-----\n"
+          import os, json, time, requests, ftplib, ssl, urllib.parse, re, io, subprocess, base64
+          out={}
+          site='https://sanrio-fan.site'
+          s=requests.Session()
+          s.auth=(os.environ['WP_USER'],os.environ['WP_PASS'])
+          def get(key,path,transform):
+              try:
+                  start=time.monotonic()
+                  r=s.get(site+'/wp-json/'+path,timeout=35,allow_redirects=False)
+                  d={'status':r.status_code,'ms':round((time.monotonic()-start)*1000)}
+                  if r.ok and r.status_code==200: d.update(transform(r))
+                  out[key]=d
+              except Exception as e: out[key]={'error':type(e).__name__}
+          def sizes(r):
+              result={}
+              for k,v in r.json().items():
+                  if isinstance(v,dict):
+                      result[k]={a:b for a,b in v.items() if a in ('size','raw','debug') and (isinstance(b,(int,float)) or (isinstance(b,str) and re.fullmatch(r'[\d.,\s]+\s*(?:B|KB|MB|GB|TB|bytes)?',b,re.I)))}
+              return result
+          get('site_health_sizes','wp-site-health/v1/directory-sizes',sizes)
+          get('settings','wp/v2/settings',lambda r:{k:v for k,v in r.json().items() if k in ('posts_per_page','timezone','gmt_offset','show_on_front')})
+          get('active_plugins','wp/v2/plugins?context=edit&status=active&_fields=plugin,version,status',lambda r:{'items':[{k:x.get(k) for k in ('plugin','version','status')} for x in r.json() if isinstance(x,dict)]})
+          for i in (796,801,805):
+              get('revisions_'+str(i),f'wp/v2/pages/{i}/revisions?per_page=1&_fields=id',lambda r:{'total':r.headers.get('X-WP-Total')})
+              time.sleep(1)
+          try:
+              host=os.environ['HOST']
+              ep=urllib.parse.urlparse(host if '://' in host else 'ftp://'+host)
+              with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=35) as ftp:
+                  ftp.connect(ep.hostname,ep.port or 21)
+                  ftp.login(os.environ['USER_FTP'],os.environ['PASS_FTP'])
+                  ftp.prot_p()
+                  ftp.cwd('sanrio-fan')
+                  ftp.voidcmd('TYPE I')
+                  def size(path):
+                      try: return ftp.size(path)
+                      except ftplib.error_perm: return None
+                  def read(path):
+                      b=io.BytesIO()
+                      ftp.retrbinary('RETR '+path,b.write)
+                      return b.getvalue().decode('utf-8',errors='replace')
+                  cfg={}
+                  if (size('wp-config.php') or 0) < 100000:
+                      raw=read('wp-config.php')
+                      for k in ('WP_CACHE','DISABLE_WP_CRON','ALTERNATE_WP_CRON','WP_CRON_LOCK_TIMEOUT','WP_POST_REVISIONS','AUTOSAVE_INTERVAL','WP_MEMORY_LIMIT','WP_MAX_MEMORY_LIMIT','SAVEQUERIES','WP_DEBUG','WP_DEBUG_LOG','EMPTY_TRASH_DAYS'):
+                          m=re.search(r"(?m)^\s*define\s*\(\s*['\"]"+k+r"['\"]\s*,\s*(true|false|\d+|['\"]\d+[KMG]['\"])\s*\)",raw,re.I)
+                          cfg[k]=m.group(1) if m else ('nonliteral or absent' if re.search(r"['\"]"+k+r"['\"]",raw) else 'not defined here')
+                      del raw
+                  out['wp_config_flags']=cfg
+                  out['dropins']={k:size('wp-content/'+k) for k in ('object-cache.php','advanced-cache.php','db.php')}
+                  logs={}
+                  for p in ('wp-content/debug.log','error_log','wp-content/error_log'):
+                      n=size(p)
+                      logs[p]={'bytes':n}
+                      if n and n<=2000000:
+                          raw=read(p)
+                          for pat in ('PHP Fatal error','Allowed memory size','Maximum execution time','WordPress database error','Too many connections','deadlock','timed out','503'):
+                              logs[p][pat]=len(re.findall(re.escape(pat),raw,re.I))
+                          del raw
+                  out['logs']=logs
+          except Exception as e: out['ftp_error']=type(e).__name__
+          data=json.dumps(out,ensure_ascii=True,separators=(',',':')).encode()
+          open('/tmp/diag-public.pem','w').write(PUBLIC_KEY)
+          for i in range(0,len(data),250):
+              enc=subprocess.run(['openssl','pkeyutl','-encrypt','-pubin','-inkey','/tmp/diag-public.pem','-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256'],input=data[i:i+250],capture_output=True,check=True).stdout
+              print('AUDIT_ENCRYPTED '+base64.b64encode(enc).decode())
+          
+          PY
