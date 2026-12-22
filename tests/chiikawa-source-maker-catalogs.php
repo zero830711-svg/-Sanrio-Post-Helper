@@ -88,3 +88,32 @@ $mdetail=chii_household_morishita_detail($mrow,json_encode($md));
 catalogs_ok($mdetail['url']===$murl&&$mdetail['price']==='1,320円'&&$mdetail['images']===['https:'.$mphoto],'Morishita exact licensed shop vendor and official images');
 $md['vendor']='別のメーカー';catalogs_ok(chii_household_morishita_detail($mrow,json_encode($md))===null,'Exclude other maker');
 echo "Household maker fixtures passed\n";
+
+// Expanded sources: exact vendor, product identity, gallery, and store date.
+foreach(CHII_MARKET_VENDOR_MAKERS as $source=>$vendor){
+ $url='https://chiikawamarket.jp/products/4550433086844';
+ $image='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/4550433086844.jpg?v=1796812446';
+ $links=chii_expand_maker_links($source,'<a id="CardLink-1" href="/collections/vendors/products/4550433086844">ちいかわ シール収納BOX</a><a id="CardLink-2" href="/collections/vendors/products/4550433086845">他キャラ</a>');
+ catalogs_ok($links===[$url],'Exact licensed product list '.$source);
+ $sample=['vendor'=>$vendor,'handle'=>'4550433086844','title'=>'ちいかわ シール収納BOX','price'=>110000,'price_min'=>110000,'price_max'=>110000,'images'=>[$image,'https://example.org/wrong.jpg'],'published_at'=>'2025-12-11T11:00:02+09:00','variants'=>[['barcode'=>'4550433086844']]];
+ $row=chii_expand_shopify_detail($source,$url,json_encode($sample));
+ $stored=chii_row($source,$row??[]);
+ catalogs_ok($stored!==null&&$stored['item']['images']===[$image]&&$stored['item']['catalogOnly']&&$stored['item']['verifiedJan']==='4550433086844'&&$stored['item']['dateFacts']['listed']==='2025-12-11'&&empty($stored['item']['dateFacts']['release']),'Vendor gallery and date separation '.$source);
+ $sample['vendor']='別メーカー';catalogs_ok(chii_expand_shopify_detail($source,$url,json_encode($sample))===null,'Reject wrong maker '.$source);
+ catalogs_ok(!chii_extra_image($source,'https://cdn.shopify.com/s/files/1/9999/9999/9999/files/wrong.jpg'),'Reject unrelated shop photo '.$source);
+}
+$bu='https://bushiroad-store.com/products/2000274993266';
+$bi='https://cdn.shopify.com/s/files/1/0557/9761/2751/files/CHIIKAWA_02__sleeve01_sample.jpg?v=1769415951';
+$b=['vendor'=>'ブシロード','handle'=>'2000274993266','title'=>'ブシロード スリーブコレクション ちいかわ','price'=>97900,'images'=>[$bi],'description'=>'【発売日】2026年4月3日(金)','variants'=>[['barcode'=>'4573616039208']]];
+$brow=chii_expand_shopify_detail('bushiroad',$bu,json_encode($b));
+catalogs_ok($brow&&$brow['dateFacts']['release']==='2026-04-03'&&chii_row('bushiroad',$brow)['item']['verifiedJan']==='4573616039208','Bushiroad exact official item');
+$sun='https://www.sun-arrow.com/information/newcomer/4181/';
+$si='https://www.sun-arrow.com/wp_control/wp-content/uploads/2026/01/15a432b634872f9f3e60646b8c265ef4.png';
+$sr=chii_expand_sunarrow_detail($sun,'<div class="newcomer-body"><header class="news-article-header"><h2>ちいかわ新商品を発売いたしました。</h2><p>2025.12.26</p></header><ul class="newcomer-lineup-list"><li><figure><img src="'.$si.'"></figure><p class="txt mh">ぽてたまぬいぐるみ ちいかわ</p></li><li><figure><img src="'.$si.'"></figure><p class="txt mh">別キャラクター</p></li></ul></div>');
+catalogs_ok($sr&&$sr['images']===[$si]&&$sr['dateFacts']['announced']==='2025-12-26'&&!isset($sr['dateFacts']['release']),'Sun Arrow official announcement only');
+$sk='https://item.rakuten.co.jp/casmin/994205-cmcl1/';
+$ski='https://thumbnail.image.rakuten.co.jp/@0_mall/casmin/cabinet/cross14/iikawa_994205_c1.jpg';
+$prod=['@type'=>'Product','name'=>'スケーター リップクリーム ちいかわ','url'=>$sk.'?variantId=994205-cmcl1','image'=>[$ski],'offers'=>['price'=>767,'priceCurrency'=>'JPY']];
+$rows=chii_expand_skater_rows('<div data-shop-id="206803"></div><script type="application/ld+json">'.json_encode(['@type'=>'ItemList','itemListElement'=>[['item'=>$prod],['item'=>array_replace($prod,['name'=>'スケーター いしよわちゃん'])]]]).'</script>');
+catalogs_ok(count($rows)===1&&$rows[0]['url']===$sk&&$rows[0]['price']==='767円'&&chii_row('skater',$rows[0])['item']['images']===[$ski],'Skater official shop precise listing');
+echo "Ten Chiikawa manufacturer source fixtures passed\n";

@@ -103,7 +103,7 @@ function chii_extra_photo_list(string $feed,array $item):array {
  $out=[];
  foreach(array_merge(is_array($item['images']??null)?$item['images']:[],[$item['image']??'',$item['thumbnail']??'']) as $img){
   if(!is_string($img)||!chii_extra_image($feed,$img))continue;
-  $out[$img]=true;if(count($out)>=(in_array($feed,['lec','yamaka','morishita','gourmandise'],true)?24:12))break;
+  $out[$img]=true;if(count($out)>=(in_array($feed,['lec','yamaka','morishita','gourmandise','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','sunarrow','skater','bushiroad'],true)?24:12))break;
  }
  return array_keys($out);
 }

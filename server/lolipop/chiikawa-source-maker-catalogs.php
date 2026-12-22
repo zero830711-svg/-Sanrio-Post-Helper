@@ -339,3 +339,123 @@ function chii_household_maker_list(string $k):array{
  }catch(RuntimeException){$failed[]=$k.'-catalog';}
  return ['items'=>$items,'failed'=>array_values(array_unique($failed)),'fetchedAt'=>gmdate('c')];
 }
+
+// Extra manufacturers verified from the official licensed shop's vendor field,
+// or the manufacturer's own public catalogue. Store listing date is not launch.
+const CHII_MARKET_VENDOR_MAKERS=['marimo'=>'マリモクラフト','kamio'=>'カミオジャパン','smallplanet'=>'スモール・プラネット','marushin'=>'丸眞','osk'=>'オーエスケー','beverly'=>'ビバリー','tamadenco'=>'多摩電子工業'];
+function chii_expand_maker_home(string $k):string{
+ if(isset(CHII_MARKET_VENDOR_MAKERS[$k]))return 'https://chiikawamarket.jp/collections/vendors?q='.rawurlencode(CHII_MARKET_VENDOR_MAKERS[$k]).'&sort_by=created-descending';
+ return match($k){
+  'bushiroad'=>'https://bushiroad-store.com/search?q='.rawurlencode('ちいかわ').'&type=product',
+  'sunarrow'=>'https://www.sun-arrow.com/?s='.rawurlencode('ちいかわ'),
+  'skater'=>'https://search.rakuten.co.jp/search/mall/'.rawurlencode('ちいかわ').'/?sid=206803&s=4'
+ };
+}
+function chii_expand_maker_links(string $k,string $html):array{
+ $x=news_doc($html);$out=[];$recognized=false;
+ if(isset(CHII_MARKET_VENDOR_MAKERS[$k])){
+  $q='//a[starts-with(@id,"CardLink-") and contains(@href,"/products/")]';
+ }elseif($k==='bushiroad'){
+  $q='//a[contains(concat(" ",normalize-space(@class)," ")," product-item__title ")]';
+ }else{
+  $q='//article[contains(concat(" ",normalize-space(@class)," ")," type-newcomer ")]//a[@href]';
+ }
+ foreach($x->query($q) as $n){
+  $href=$n->getAttribute('href');
+  if(isset(CHII_MARKET_VENDOR_MAKERS[$k])){
+   if(!preg_match('~^/collections/vendors/products/(\d{13})$~D',$href,$m))continue;
+   $url='https://chiikawamarket.jp/products/'.$m[1];
+  }elseif($k==='bushiroad'){
+   if(!preg_match('~^/(?:collections/[^/]+/)?products/(\d{13})(?:\?[^#]*)?$~D',$href,$m))continue;
+   $url='https://bushiroad-store.com/products/'.$m[1];
+  }else $url=$href;
+  if(!chii_url($k,$url))continue;$recognized=true;
+  if($k!=='sunarrow'&&!chii_maker_title(news_text($n)))continue;
+  $out[$url]=true;
+ }
+ if(!$recognized)throw new RuntimeException('Manufacturer search unavailable or format changed');
+ return array_slice(array_keys($out),0,$k==='sunarrow'?8:($k==='bushiroad'?20:16));
+}
+function chii_expand_shopify_detail(string $k,string $url,string $body):?array{
+ $p=json_decode($body,true);
+ $vendor=CHII_MARKET_VENDOR_MAKERS[$k]??($k==='bushiroad'?'ブシロード':'');
+ if(!$vendor||!chii_url($k,$url)||!is_array($p)||($p['vendor']??'')!==$vendor||($p['handle']??'')!==basename($url)||!chii_maker_title((string)($p['title']??'')))return null;
+ $row=chii_partner_row($k,$url,$p['title'],[],($k==='bushiroad'?'メーカー公式の商品掲載':'ちいかわマーケット掲載（メーカー：'.$vendor.'）'));
+ $ts=strtotime((string)($p['published_at']??''));if($ts&&$ts<=time())$row['dateFacts']['listed']=(new DateTimeImmutable('@'.$ts))->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d');
+ if(is_int($p['price']??null)&&$p['price']>0&&!($p['price']%100)&&($p['price_min']??$p['price'])===($p['price_max']??$p['price']))$row['price']=number_format($p['price']/100).'円';
+ $variants=$p['variants']??[];
+ if(is_array($variants)&&count($variants)===1&&($jan=chii_jan((string)($variants[0]['barcode']??''))))$row['verifiedJan']=$jan;
+ $images=[];
+ foreach($p['images']??[] as $u){
+  if(!is_string($u))continue;if(str_starts_with($u,'//'))$u='https:'.$u;
+  if(chii_extra_image($k,$u))$images[$u]=true;
+ }
+ if(!$images)return null;
+ $row['images']=array_keys($images);$row['image']=$row['images'][0];$row['catalogOnly']=true;
+ if($k==='bushiroad'){
+  $desc=strip_tags((string)($p['description']??''));
+  if(preg_match('/【発売日】\s*(20\d{2}年\d{1,2}月\d{1,2}日)/u',$desc,$m)&&($date=chii_partner_date($m[1]))){$row['dateFacts']['release']=$date;$row['schedule']='メーカー掲載の発売日：'.$m[1];}
+ }
+ return $row;
+}
+function chii_expand_sunarrow_detail(string $url,string $html):?array{
+ $x=news_doc($html);$box=$x->query('//div[contains(concat(" ",normalize-space(@class)," ")," newcomer-body ")]')->item(0);
+ if(!$box||!chii_url('sunarrow',$url))return null;
+ $heading=news_text($x->query('.//header[contains(@class,"news-article-header")]/h2',$box)->item(0));
+ if(!chii_maker_title($heading))return null;
+ $raw=news_text($x->query('.//header[contains(@class,"news-article-header")]/p',$box)->item(0));
+ if(!preg_match('/^(20\d{2})\.(\d{2})\.(\d{2})$/D',$raw,$m)||!($date=chii_iso_date((int)$m[1],(int)$m[2],(int)$m[3])))return null;
+ $images=[];$names=[];
+ foreach($x->query('.//ul[contains(@class,"newcomer-lineup-list")]/li',$box) as $n){
+  $name=news_text($x->query('./p[contains(@class,"txt")]',$n)->item(0));
+  if(!$name||!preg_match('/ちいかわ|ハチワレ|うさぎ|モモンガ|くりまんじゅう|ラッコ|古本屋|シーサー/u',$name)||ota_excluded($name))continue;
+  $im=news_text($x->query('./figure/img/@src',$n)->item(0));
+  if(chii_extra_image('sunarrow',$im)){$images[$im]=true;$names[]=$name;}
+ }
+ if(!$images)return null;
+ $title='ちいかわ '.$names[0];$title=preg_replace('/^ちいかわ\s+ちいかわ/u','ちいかわ',$title);
+ if(count($names)>1)$title.=' ほか掲載ラインアップ（'.count($names).'商品）';
+ $row=chii_partner_row('sunarrow',$url,$title,['announced'=>$date],'メーカー公式の掲載日：'.$raw);
+ $row['catalogOnly']=true;$row['images']=array_keys($images);$row['image']=$row['images'][0];return $row;
+}
+function chii_expand_skater_rows(string $html):array{
+ $x=news_doc($html);
+ if(!$x->query('//*[@data-shop-id="206803"]')->length)throw new RuntimeException('Skater official shop not recognized');
+ $out=[];$listFound=false;
+ foreach($x->query('//script[@type="application/ld+json"]') as $n){
+  $j=json_decode($n->textContent,true);if(!is_array($j)||($j['@type']??'')!=='ItemList')continue;$listFound=true;
+  foreach($j['itemListElement']??[] as $entry){
+   $p=$entry['item']??[];if(($p['@type']??'')!=='Product')continue;
+   $url=explode('?',(string)($p['url']??''),2)[0];$title=(string)($p['name']??'');
+   if(!chii_url('skater',$url)||!chii_maker_title($title)||!str_contains($title,'スケーター'))continue;
+   // Use only the exact listing thumbnail. Other detail photos can depict a
+   // different variant, and the search page may mix unrelated characters.
+   $img=$p['image'][0]??'';if(!is_string($img)||!chii_extra_image('skater',$img))continue;
+   $price=$p['offers']['price']??null;
+   $amount=($p['offers']['priceCurrency']??'')==='JPY'&&is_int($price)&&$price>0?number_format($price).'円':'';
+   $row=chii_partner_row('skater',$url,$title,[],'スケーター公式楽天市場店の商品掲載',$img,$amount);
+   $row['catalogOnly']=true;$out[$url]=$row;
+  }
+ }
+ if(!$listFound)throw new RuntimeException('Official shop search changed');
+ return array_values($out);
+}
+function chii_expand_maker_list(string $k):array{
+ $items=[];$failed=[];
+ try{
+  $html=news_fetch(chii_expand_maker_home($k),4000000);
+  if($k==='skater')$items=chii_expand_skater_rows($html);
+  else{
+   $urls=chii_expand_maker_links($k,$html);
+   foreach(array_chunk($urls,5) as $batch){
+    $bodies=news_fetch_feeds(array_map(static fn($u)=>['url'=>$u.($k==='sunarrow'?'':'.js'),'kind'=>'html'],$batch));
+    foreach($batch as $i=>$u){
+     $body=$bodies[$i]??null;
+     $row=is_string($body)?($k==='sunarrow'?chii_expand_sunarrow_detail($u,$body):chii_expand_shopify_detail($k,$u,$body)):null;
+     if($row)$items[]=$row;else $failed[]=$k.'-detail';
+    }
+   }
+  }
+ }catch(Throwable){$failed[]=$k.'-catalog';}
+ return ['items'=>$items,'failed'=>array_values(array_unique($failed)),'fetchedAt'=>gmdate('c')];
+}
