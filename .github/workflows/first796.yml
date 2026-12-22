@@ -1,0 +1,26 @@
+name: Cinnamoroll first view
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/first796.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: contains(github.event.head_commit.message, '[first796]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          php -l scripts/sf796-first-view.php
+          npm install --prefix /tmp/browser796 --ignore-scripts --no-audit --no-fund playwright-core@1.51.1
+          NODE_PATH=/tmp/browser796/node_modules PREVIEW=1 python scripts/deploy796.py
+      - run: python scripts/deploy796.py
+        env:
+          NODE_PATH: /tmp/browser796/node_modules
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
