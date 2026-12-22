@@ -186,7 +186,7 @@ function chii_extra_image(string $source,string $url):bool {
  if($source==='marui_events'&&(!preg_match('~^/contents2/storenews/078/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp)$~iD',$parts['path'])||isset($parts['query'])||isset($parts['fragment'])))return false;
  if(in_array($source,['parade_caps','parade_prize'],true)&&(!preg_match('~^/wp-parade/wp-content/uploads/20[0-9]{2}/(?:0[1-9]|1[0-2])/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp)$~iD',$parts['path'])||isset($parts['query'])||isset($parts['fragment'])))return false;
  if($source==='anymy'&&($parts['host']??'')==='s3.ap-northeast-1.amazonaws.com'&&!str_starts_with($parts['path'],'/img.fancommerce.jp/prod-anymy_/'))return false;
- if($source==='gourmandise'&&($parts['host']??'')==='makeshop-multi-images.akamaized.net'&&!str_starts_with($parts['path'],'/gourmandise/itemimages/'))return false;
+ if($source==='gourmandise'&&($parts['host']??'')==='makeshop-multi-images.akamaized.net'&&!str_starts_with($parts['path'],'/gourmandise/itemimages/')&&!preg_match('~^/gourmandise/shopimages/\d{2}/\d{2}/\d+_\d{12}\.(?:jpg|jpeg|webp|png)$~iD',$parts['path']))return false;
  if($source==='sogo_omiya'&&!preg_match('~^/media/4fd7f2_[a-f0-9]{32}\~mv2\.(?:jpe?g|png|webp)$~iD',$parts['path']))return false;
  if($source==='shobido'&&!preg_match('~^/product/[0-9]{3}/[0-9]{12}/[0-9]{12}-[0-9]{2}\.(?:png|jpe?g|webp)$~iD',$parts['path']))return false;
  if($source==='sunstar'&&!preg_match('~^/_GgN4t0LN/wp-content/uploads/20[0-9]{2}/[0-9]{2}/[^/?#<>]{1,200}\.(?:jpe?g|png|webp)$~iD',$parts['path']))return false;

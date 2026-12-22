@@ -1927,8 +1927,12 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
    if(!r.ok)throw Error();
    const data=await r.json();if(!current())return;
    if(!data.ok||!Array.isArray(data.images))throw Error();
-   photoUrls=[...new Set([...photoUrls,...data.images.map(x=>extraPhotoUrl(item,x)).filter(Boolean)])];
-   if(before===photoOrder.join(',')&&Array.isArray(previous)&&previous.length)photoOrder=previous.map(x=>photoUrls.indexOf(x)).filter(i=>i>=0).slice(0,collageLimit());
+   const gallery=[...new Set(data.images.map(x=>extraPhotoUrl(item,x)).filter(Boolean))];
+   if(!gallery.length)throw Error();
+   const wanted=before===photoOrder.join(',')&&Array.isArray(previous)&&previous.length?previous:photoOrder.map(i=>photoUrls[i]);
+   const oldCover=photoUrls[0];
+   photoOrder=[...new Set(wanted.map(x=>gallery.includes(x)?gallery.indexOf(x):x===oldCover?0:-1).filter(i=>i>=0))].slice(0,collageLimit());
+   photoUrls=gallery;photoFiles={};photoErrors={};
    renderPhotos();loadPhotos();
    note.textContent='取得した商品写真 '+photoUrls.length+'枚';
   }catch{

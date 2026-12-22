@@ -73,7 +73,16 @@ function chii_with_event_photos(array $row,string $source,string $body):array {
  if($images){$row['images']=$images;$row['image']=$images[0];}
  return $row;
 }
-// Product gallery for a registered Gourmandise listing.
+function chii_gour_slides(string $html,string $id):array{
+ if(!preg_match('/^\d{12}$/D',$id))return [];
+ $slides=[];
+ preg_match_all('~(?:https:)?//makeshop-multi-images\.akamaized\.net/gourmandise/shopimages/\d{2}/\d{2}/(\d+)_'.$id.'\.(?:jpg|jpeg|webp|png)~i',str_replace('\/','/',$html),$hits,PREG_SET_ORDER);
+ foreach($hits as $hit){
+  $img=str_starts_with($hit[0],'//')?'https:'.$hit[0]:$hit[0];
+  if(chii_extra_image('gourmandise',$img))$slides[(int)$hit[1]]=$img;
+ }
+ ksort($slides,SORT_NUMERIC);return array_values($slides);
+}
 function chii_gour_gallery(PDO $db,string $url):array {
  if(!preg_match('~^https://www\.gourmandise\.jp/view/item/([0-9]{12})$~D',$url,$m))throw new RuntimeException('invalid item');
  $id=$m[1];$source=chii_storage_source('gourmandise');
@@ -82,16 +91,10 @@ function chii_gour_gallery(PDO $db,string $url):array {
  if(!$entry)throw new RuntimeException('unknown listing');
  $row=json_decode($entry['item_json'],true);
  if(($row['url']??'')!==$url)throw new RuntimeException('wrong listing');
- $images=chii_extra_photo_list('gourmandise',$row);
- if(($row['galleryAt']??0)>time()-1800)return $images;
- $html=str_replace('\/','/',html_entity_decode(news_fetch($url),ENT_QUOTES|ENT_HTML5,'UTF-8'));
- preg_match_all('~(?:https:)?//makeshop-multi-images\.akamaized\.net/gourmandise/itemimages/'.$id.'[a-zA-Z0-9_-]*\.(?:jpe?g|webp|png)~i',$html,$matches);
- foreach(array_unique($matches[0]) as $img){
-  if(str_starts_with($img,'//'))$img='https:'.$img;
-  if(chii_extra_image('gourmandise',$img)&&!in_array($img,$images,true))$images[]=$img;
- }
- if(!$matches[0])throw new RuntimeException('gallery unavailable');
- $row['images']=$images;$row['galleryAt']=time();
+ if(($row['galleryV2At']??0)>time()-1800)return $row['images'];
+ $images=chii_gour_slides(news_fetch($url),$id);
+ if(!$images)throw new RuntimeException('gallery unavailable');
+ $row['images']=$images;$row['galleryV2At']=time();
  $w=$db->prepare('UPDATE sph_chii_listings SET item_json=? WHERE source=? AND item_key=? AND BINARY item_json=?');
  $w->execute([chii_json($row),$source,$entry['item_key'],$entry['item_json']]);
  return $images;

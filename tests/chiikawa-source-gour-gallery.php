@@ -1,13 +1,7 @@
 <?php
-if(!getenv('GITHUB_ACTIONS'))return;
-define('OTAOTA_TEST',true);
-require_once __DIR__.'/../server/lolipop/otaota.php';
-try{
- $html=news_fetch('https://www.gourmandise.jp/view/item/000000011191');
- $doc=new DOMDocument();@$doc->loadHTML($html);
- foreach($doc->getElementsByTagName('img') as $i=>$n){
- $u=$n->getAttribute('data-src')?:$n->getAttribute('src');
- if(!preg_match('~(?:jpg|webp|png)~i',$u)||$i>95)continue;
- echo "GALLERYCHECK ".$i." ".substr(parse_url($u,PHP_URL_HOST).parse_url($u,PHP_URL_PATH),0,148)." ".$n->parentNode->nodeName." ".substr($n->parentNode->parentNode->getAttribute('class'),0,56)."\n";
- }
-}catch(Throwable $e){echo "GALLERYCHECK unavailable\n";}
+define('CHII_COLLECT_TEST',true);
+require_once __DIR__.'/../server/lolipop/chiikawa-collect.php';
+$urls=["https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/1_000000011191.jpg","https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/2_000000011191.jpg","https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/3_000000011191.jpg","https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/4_000000011191.jpg","https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/5_000000011191.jpg","https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/6_000000011191.jpg","https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/7_000000011191.jpg","https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/8_000000011191.jpg","https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/9_000000011191.jpg","https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/10_000000011191.jpg","https://makeshop-multi-images.akamaized.net/gourmandise/shopimages/91/11/11_000000011191.jpg"];
+$html=implode("\n",array_merge($urls,array_reverse($urls),[str_replace('11191','11192',$urls[0])]));
+if(count($urls)!==11||chii_gour_slides($html,'000000011191')!==$urls)throw new RuntimeException('Gallery order or duplicate mismatch');
+echo "Gallery fixture 11 OK\n";
