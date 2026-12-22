@@ -1,0 +1,33 @@
+name: Catalog JS lean
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/catalog-js-lean.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  rollout:
+    if: contains(github.event.head_commit.message, '[catalog-js-lean]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Preview all targeted pages
+        run: |
+          php -l scripts/sf-catalog-js-lean.php
+          npm install --prefix /tmp/browser796 --ignore-scripts --no-audit --no-fund playwright-core@1.51.1
+          NODE_PATH=/tmp/browser796/node_modules python scripts/deploy-catalog-js-lean.py preview
+      - name: Roll out and verify live pages
+        run: python scripts/deploy-catalog-js-lean.py deploy
+        env:
+          NODE_PATH: /tmp/browser796/node_modules
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
