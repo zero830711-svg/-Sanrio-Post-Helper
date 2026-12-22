@@ -41,7 +41,7 @@ test('maker search starts collapsed, preserves variant groups and filters, and c
  await expect(page.locator('#otaMakerStatus')).toContainText('一致する商品がありません');
  await page.locator('[data-ota-maker-view="all"]').click();
  await page.locator('[data-ota-maker-sort="release"]').click();
- await page.locator('[data-ota-maker="heart"]').click();
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="heart"]').click();
  await expect(query).toHaveValue('ねんどろいど　はちわれ');
  await expect(list.locator('.ota-row')).toHaveCount(0);
  await query.fill('big クッキー');
@@ -75,7 +75,7 @@ test('maker list keeps search, sorting and scroll after closing its draft',async
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{heart:{items:rows,failed:[]}}}}));
  await page.goto('/');await page.locator('#accountOta').click();
  await page.locator('#otaMakerTab').click();
- await page.locator('[data-ota-maker="heart"]').click();
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="heart"]').click();
  await page.locator('[data-ota-maker-sort="release"]').click();
  await page.locator('#otaMakerSearchToggle').click();
  await page.locator('#otaMakerSearch').fill('メーカー確認用商品');
@@ -102,7 +102,7 @@ test('maker new arrivals distinguish an official past resale from a new release'
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{maxfactory:{items:[previous,dated],failed:[]}}}}));
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
- await page.locator('[data-ota-maker="maxfactory"]').click();
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="maxfactory"]').click();
  const list=page.locator('#otaMakerList');
  await expect(list.locator('article').first()).toContainText(dated.title);
  await expect(list).toContainText('二次再販時期：2026年7月');
@@ -111,3 +111,6 @@ test('maker new arrivals distinguish an official past resale from a new release'
  await expect(list).toContainText(dated.title);
  await expect(list).not.toContainText(previous.title);
 });
+
+async function openChiikawaPicker(page){const details=page.locator('#otaMakerPicker');if(!await details.evaluate(el=>el.open))await details.locator('summary').click();}
+async function openChiikawaReply(page){const details=page.locator('#otaReplyDetails');if(!await details.evaluate(el=>el.open))await details.locator('summary').click();}

@@ -48,7 +48,7 @@ test('recent Chiikawa drafts resume across tabs and hide after marking, without 
  await expect(summary).toHaveText('下書きの続き（3件）');
  await page.locator('#otaMakerList .ota-row').filter({hasText:maker.title}).getByRole('button',{name:'投稿準備'}).click();
  await page.locator('#otaText').fill('メーカーの自分の下書き');
- await page.locator('#otaReply').fill('メーカーの自分の返信');
+ await openChiikawaReply(page);await page.locator('#otaReply').fill('メーカーの自分の返信');
  await page.locator('#otaBack').click();
  await expect(summary).toHaveText('下書きの続き（4件）');
  await expect(shelf.locator('li').first()).toContainText(maker.title);
@@ -71,3 +71,6 @@ test('recent Chiikawa drafts resume across tabs and hide after marking, without 
  await expect(page.locator('#otaReply')).toHaveValue('以前入力した返信');
  expect(await page.evaluate(()=>window.shares)).toBe(0);
 });
+
+async function openChiikawaPicker(page){const details=page.locator('#otaMakerPicker');if(!await details.evaluate(el=>el.open))await details.locator('summary').click();}
+async function openChiikawaReply(page){const details=page.locator('#otaReplyDetails');if(!await details.evaluate(el=>el.open))await details.locator('summary').click();}

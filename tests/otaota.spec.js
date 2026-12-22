@@ -21,7 +21,7 @@ test('otaota editor saves reply and shows article photos with explicit rights co
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>{const a=new URL(r.request().url()).searchParams.get('action');if(a==='draft'){aiCalls++;return r.fulfill({json:{ok:true,text:'💖 生成文'}})}return r.fulfill({json:{ok:true,items:[{url,title:'ちいかわ 新商品',date:'2026-10-30',image:photo}],failed:[],fetchedAt:'2026-10-30T00:00:00Z'}})});
  await page.route('**/news.php?**',r=>{const a=new URL(r.request().url()).searchParams.get('action');if(a==='image'){imageCalls++;return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64')})}return r.fulfill({json:{ok:true,item:{url,title:'ちいかわ 新商品',images:[photo],facts:[{text:'11月発売予定'}]}}})});
- await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaImages img')).toHaveCount(1);expect(aiCalls).toBe(0);await page.locator('#otaReply').fill('自分の返信 https://example.com/search?q=original');await page.getByLabel('写真1を選択').check();await expect.poll(()=>imageCalls).toBe(1);await expect(page.locator('#otaShare')).toBeEnabled();await page.locator('#otaBack').click();await page.reload();await page.locator('[data-ota-filter="draft"]').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaReply')).toHaveValue('自分の返信 https://example.com/search?q=original');await expect(page.getByLabel('写真1を選択')).toBeChecked();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaImages img')).toHaveCount(1);expect(aiCalls).toBe(0);await openChiikawaReply(page);await page.locator('#otaReply').fill('自分の返信 https://example.com/search?q=original');await page.getByLabel('写真1を選択').check();await expect.poll(()=>imageCalls).toBe(1);await expect(page.locator('#otaShare')).toBeEnabled();await page.locator('#otaBack').click();await page.reload();await page.locator('[data-ota-filter="draft"]').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();await expect(page.locator('#otaReply')).toHaveValue('自分の返信 https://example.com/search?q=original');await expect(page.getByLabel('写真1を選択')).toBeChecked();
 });
 test('free-account count includes source URL and blocks overlong sharing without changing drafts',async({page})=>{
  const url='https://prtimes.jp/main/html/rd/p/000000001.000000001.html';
@@ -32,7 +32,7 @@ test('free-account count includes source URL and blocks overlong sharing without
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaRefresh').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
  await page.locator('#otaText').fill('あ'.repeat(130));await expect(page.locator('#otaCount')).toContainText('260 / 280');await page.locator('#otaIncludeLink').check();await expect(page.locator('#otaCount')).toContainText('文字数を超えています');await page.locator('#otaShare').click();expect(await page.evaluate(()=>window.shareCalls)).toEqual([]);await expect(page.locator('#otaText')).toHaveValue('あ'.repeat(130));
  await page.locator('#otaText').fill('あ'.repeat(100));await page.locator('#otaShare').click();expect(await page.evaluate(()=>window.shareCalls.length)).toBe(1);expect(await page.evaluate(()=>window.shareCalls[0])).toContain(url);
- await page.locator('#otaReply').fill('あ'.repeat(141));await expect(page.locator('#otaReplyCount')).toContainText('282 / 280');
+ await openChiikawaReply(page);await page.locator('#otaReply').fill('あ'.repeat(141));await expect(page.locator('#otaReplyCount')).toContainText('282 / 280');
 });
 test('combine four or eight selected article photos and restore the selection',async({page})=>{
  const url='https://prtimes.jp/main/html/rd/p/000000001.000000001.html';const photos=Array.from({length:8},(_,i)=>`https://prcdn.freetls.fastly.net/release_image/1/1/photo${i}.png`);
@@ -857,9 +857,9 @@ test('Chiikawa manufacturer arrivals are their own view: exact maker choices, cr
  await expect(page.locator('#otaToday')).toBeHidden();
  await expect(list).toContainText(capsule.title);await expect(list).toContainText(bandaiToy.title);
  await expect(list).not.toContainText(venue.title);
- await page.locator('[data-ota-maker="bandai"]').click();
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="bandai"]').click();
  await expect(list.locator('strong')).toHaveCount(2);
- await page.locator('[data-ota-maker="ensky"]').click();
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="ensky"]').click();
  await expect(list.locator('strong')).toHaveText([older.title,ensky.title,noDate.title]);
  await expect(list).toContainText('初回取得');
  await expect(list).not.toContainText(seen.title);
@@ -892,10 +892,10 @@ test('shows an official manufacturer outage and a healthy empty source different
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{kitan:{items:[],failed:[]},sega:{items:[],failed:['sega']}}}}));
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
- await page.locator('[data-ota-maker="sega"]').click();
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="sega"]').click();
  await expect(page.locator('#otaMakerStatus')).toContainText('取得できなかった情報元：セガプラザ');
  await expect(page.locator('#otaMakerStatus')).not.toContainText('この条件に合う商品はありません');
- await page.locator('[data-ota-maker="kitan"]').click();
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="kitan"]').click();
  await expect(page.locator('#otaMakerStatus')).toContainText('この条件に合う商品はありません');
  await expect(page.locator('#otaMakerStatus')).not.toContainText('取得できなかった情報元');
 });
@@ -912,19 +912,19 @@ test('new Chiikawa makers show only their official products and distinguish cata
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{shobido:{items:[item],failed:[]},epoch:{items:[e],failed:[]},heart:{items:[h],failed:[]},marumiya:{items:[m],failed:[]},dreams:{items:[d],failed:[]}}}}));
  await page.setViewportSize({width:320,height:740});
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
- await expect(page.locator('#otaMakerView [data-ota-maker]')).toHaveCount(17);
- await page.locator('[data-ota-maker="shobido"]').click();
+ await expect(page.locator('#otaMakerView [data-ota-maker]')).toHaveCount(19);
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="shobido"]').click();
  const list=page.locator('#otaMakerList');await expect(list.locator('strong')).toHaveText([item.title]);
  await expect(list).toContainText('3,630円');
- await page.locator('[data-ota-maker="epoch"]').click();
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="epoch"]').click();
  await expect(list.locator('strong')).toHaveText([e.title]);
  await expect(list).toContainText('公式カタログ掲載');
  await expect(list).not.toContainText('発売時期：');
- await page.locator('[data-ota-maker="heart"]').click();await expect(list.locator('strong')).toHaveText([h.title]);
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="heart"]').click();await expect(list.locator('strong')).toHaveText([h.title]);
  await expect(list).toContainText('2268円');await expect(list).toContainText('発売時期：');
- await page.locator('[data-ota-maker="dreams"]').click();await expect(list.locator('strong')).toHaveText([d.title]);
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="dreams"]').click();await expect(list.locator('strong')).toHaveText([d.title]);
  await expect(list.locator('img')).toHaveAttribute('src',d.image);
- await page.locator('[data-ota-maker="marumiya"]').click();await expect(list.locator('strong')).toHaveText([m.title]);
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="marumiya"]').click();await expect(list.locator('strong')).toHaveText([m.title]);
  await expect(list).toContainText('販売期間（予定）：');await expect(list).not.toContainText('発売時期：');
  await page.locator('[data-ota-maker-view="soon"]').click();
  await expect(list.locator('strong')).toHaveCount(0);
@@ -976,15 +976,16 @@ test('compact manufacturer filters surface a complete candidate in the first pho
   await page.setViewportSize({width,height});
   await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
   const makers=page.locator('#otaMakerView [data-ota-maker]');
-  await expect(makers).toHaveCount(17);
+  await expect(makers).toHaveCount(19);
   const row=page.locator('#otaMakerList article').first();await expect(row).toContainText(item.title);
   const box=await row.boundingBox();expect(box.y+box.height).toBeLessThan(height);
+  await openChiikawaPicker(page);
   const sizes=await makers.evaluateAll(buttons=>buttons.map(b=>[b.offsetWidth,b.offsetHeight,b.offsetTop]));
   expect(sizes.every(([w,h])=>w>=34&&h>=34&&h<=38)).toBe(true);
   expect(new Set(sizes.map(v=>v[2])).size).toBeLessThanOrEqual(width===320?5:4);
   expect(await page.locator('#otaMakerView').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
-  await page.getByRole('button',{name:'ハート',exact:true}).click();await expect(row).toContainText(item.title);
-  await page.locator('[data-ota-maker="all"]').click();
+  await openChiikawaPicker(page);await page.getByRole('button',{name:'ハート',exact:true}).click();await expect(row).toContainText(item.title);
+  await openChiikawaPicker(page);await page.locator('[data-ota-maker="all"]').click();
  }
 });
 
@@ -1004,20 +1005,20 @@ test('Chiikawa looks up Rakuten and Amazon in the open draft, uses only tagged l
  });
  let amazonFailed=false;
  await page.route('**/amazon-creators.php?action=search',r=>{
-  expect(r.request().postDataJSON().keywords).toBe(name.normalize('NFKC'));
+  expect(r.request().postDataJSON().keywords).toBe('4582770055139');
   return amazonFailed?r.fulfill({status:502,json:{ok:false,error:'service issue'}}):r.fulfill({json:{ok:true,partnerTag:tag,items:[{title:name,url:amazon},{title:'別タグは使わない',url:'https://www.amazon.co.jp/dp/B087654321?tag=other-22'}]}});
  });
  await page.route('**/amazon-creators.php?action=settings',r=>r.fulfill({json:{ok:true,partnerTag:tag}}));
  await page.setViewportSize({width:320,height:650});
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();await page.locator('#otaMakerList').getByRole('button',{name:'投稿準備'}).click();
  await page.locator('#otaText').fill('自分で編集した本文');
- await page.locator('#otaReply').fill('編集した返信\n'+item.url);
+ await openChiikawaReply(page);await page.locator('#otaReply').fill('編集した返信\n'+item.url);
  await page.getByRole('button',{name:'楽天で探す',exact:true}).click();
  const results=page.locator('#otaAffiliateResults');
  await expect(results.locator('article')).toHaveCount(1);
- expect(rakQueries).toEqual([name]);
- await page.getByRole('button',{name:'JANで探す',exact:true}).click();
- await expect.poll(()=>rakQueries).toEqual([name,'4582770055139']);
+ expect(rakQueries).toEqual(['4582770055139']);
+ await page.getByRole('button',{name:'商品名で探す',exact:true}).click();
+ await expect.poll(()=>rakQueries).toEqual(['4582770055139',name]);
  await results.getByRole('button',{name:'このリンクを返信へ'}).click();
  await expect(page.locator('#otaReply')).toHaveValue('編集した返信\n'+item.url+'\n\n🛍️ 楽天\n'+rakuten+'\n\n#pr');
  await page.getByRole('button',{name:'Amazonで探す',exact:true}).click();
@@ -1048,13 +1049,13 @@ test('Chiikawa affiliate lookup keeps a failed Rakuten offer search separate fro
  await page.route('**/product-flow.php?action=affiliate-search',r=>r.fulfill({status:502,json:{ok:false,error:'test outage'}}));
  await page.route('**/product-flow.php?action=affiliate-search-link',r=>r.fulfill({json:{ok:true,searchAffiliate:search}}));
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();await page.locator('#otaMakerList').getByRole('button',{name:'投稿準備'}).click();
- await page.locator('#otaReply').fill('あ'.repeat(138));
+ await openChiikawaReply(page);await page.locator('#otaReply').fill('あ'.repeat(138));
  await page.getByRole('button',{name:'楽天で探す',exact:true}).click();
  await expect(page.locator('#otaAffiliateResults article')).toHaveCount(0);
  await page.getByRole('button',{name:'検索結果リンクを返信へ'}).click();
  await expect(page.locator('#otaAffiliateStatus')).toContainText('280を超える');
  await expect(page.locator('#otaReply')).toHaveValue('あ'.repeat(138));
- await page.locator('#otaReply').fill('短い返信');
+ await openChiikawaReply(page);await page.locator('#otaReply').fill('短い返信');
  await page.getByRole('button',{name:'検索結果リンクを返信へ'}).click();
  await expect(page.locator('#otaReply')).toHaveValue('短い返信\n\n🛍️ 楽天で検索\n'+search+'\n\n#pr');
 });
@@ -1079,7 +1080,7 @@ test('manufacturer series groups the verified characters but keeps prices, indiv
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
  await expect(page.locator('#otaMakerList > article')).toHaveCount(3);
  await expect(page.locator('#otaMakerList > .ota-maker-series')).toHaveCount(2);
- await page.locator('[data-ota-maker="maxfactory"]').click();
+ await openChiikawaPicker(page);await page.locator('[data-ota-maker="maxfactory"]').click();
  const list=page.locator('#otaMakerList'),group=list.locator('.ota-maker-series');
  await expect(list.locator(':scope > article')).toHaveCount(2);
  await expect(group.locator('.ota-row-info strong')).toHaveText('ちいかわ ねんどろいど');
@@ -1129,7 +1130,7 @@ test('Parade appears as an official capsule manufacturer, not a wholesale preord
  await expect(page.locator('#otaText')).toHaveValue(/メーカー公式の発売時期/);
  await expect(page.locator('#otaSource')).toHaveAttribute('href',item.url);
  await page.locator('#otaMakerTab').click();
- await page.getByRole('button',{name:'パレード',exact:true}).click();
+ await openChiikawaPicker(page);await page.getByRole('button',{name:'パレード',exact:true}).click();
  await expect(page.locator('#otaMakerList').getByText(item.title,{exact:true})).toBeVisible();
 });
 test('Chiikawa Land first sale does not appear as ticket application opening',async({page})=>{
@@ -1186,7 +1187,7 @@ test('verified same prize occupies one slot, keeps store dates and links, and pr
  await group.getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaRelatedSources a')).toHaveCount(3);
  for(const store of [namco,taito,gigo])await expect(page.locator('#otaReply')).toHaveValue(new RegExp(store.url.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
- await page.locator('#otaReply').fill('自分で編集した返信');
+ await openChiikawaReply(page);await page.locator('#otaReply').fill('自分で編集した返信');
  await page.locator('#otaBack').click();
  await group.getByRole('button',{name:'続きから'}).click();
  await expect(page.locator('#otaReply')).toHaveValue('自分で編集した返信');
@@ -1406,7 +1407,7 @@ test('Parade prizes keep the official rollout period separate from early gacha a
  await page.goto('/');await page.locator('#accountOta').click();
  await expect(page.locator('#otaAdvanceList')).not.toContainText(item.title);
  await page.locator('#otaMakerTab').click();
- await page.getByRole('button',{name:'パレード',exact:true}).click();
+ await openChiikawaPicker(page);await page.getByRole('button',{name:'パレード',exact:true}).click();
  const list=page.locator('#otaMakerList');
  await expect(list).toContainText(item.title);
  await expect(list).toContainText('2026年12月下旬');
@@ -1431,7 +1432,7 @@ test('undoing an accidental local posting mark retains the edited body and photo
  const news=page.locator('#otaList article');
  await news.getByRole('button',{name:'投稿準備'}).click();
  await page.locator('#otaText').fill('まだ投稿していない本文');
- await page.locator('#otaReply').fill('残しておく返信');
+ await openChiikawaReply(page);await page.locator('#otaReply').fill('残しておく返信');
  await page.getByLabel('写真1を選択').check();
  await page.locator('#otaDone').click();
  const status=page.locator('#otaPostingStatus');
@@ -2004,7 +2005,7 @@ test('GiGO and Mogumogu official AI previews preserve edits until applied',async
  for(const item of items){
   await page.locator('#otaList article').filter({hasText:item.title}).getByRole('button',{name:'投稿準備'}).click();
   await page.locator('#otaText').fill('編集中の本文');
-  await page.locator('#otaReply').fill('自分の返信');
+  await openChiikawaReply(page);await page.locator('#otaReply').fill('自分の返信');
   await page.locator('#otaOfficialAiMake').click();
   await expect(page.locator('#otaOfficialAiText')).toHaveValue(preview);
   await expect(page.locator('#otaText')).toHaveValue('編集中の本文');
@@ -2063,3 +2064,6 @@ test('weekly listing AI keeps selected dates and does not send or overwrite the 
  await page.locator('#otaWeekAiUse').click();await expect(page.locator('#otaWeekText')).toHaveValue(/12\/25/);
  await expect(page.locator('#otaWeekReply')).toHaveValue(originalReply);
 });
+
+async function openChiikawaPicker(page){const details=page.locator('#otaMakerPicker');if(!await details.evaluate(el=>el.open))await details.locator('summary').click();}
+async function openChiikawaReply(page){const details=page.locator('#otaReplyDetails');if(!await details.evaluate(el=>el.open))await details.locator('summary').click();}
