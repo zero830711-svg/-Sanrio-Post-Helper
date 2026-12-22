@@ -73,6 +73,7 @@ function chii_with_event_photos(array $row,string $source,string $body):array {
  if($images){$row['images']=$images;$row['image']=$images[0];}
  return $row;
 }
+// Product gallery for a registered Gourmandise listing.
 function chii_gour_gallery(PDO $db,string $url):array {
  if(!preg_match('~^https://www\.gourmandise\.jp/view/item/([0-9]{12})$~D',$url,$m))throw new RuntimeException('invalid item');
  $id=$m[1];$source=chii_storage_source('gourmandise');
