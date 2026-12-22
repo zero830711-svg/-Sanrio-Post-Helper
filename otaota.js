@@ -5,7 +5,52 @@
  const capsuleTiming=item=>officialCapsule(item)?(item.dateFacts?.release||item.dateFacts?.appearance):item.expectedArrival;
  const advanceSources=['bandai_capsule','parade_caps','gashaonline','stale','shindaikin'];let advanceLimit=3;
  let photoSelectionUnresolved=false,savedMarkIndex=null,journalIndex=null,seriesPhotoExcluded=new Set(),photoReviewOnly=false;
- const persist=()=>{savedMarkIndex=null;try{localStorage.setItem(storage,JSON.stringify(saved));return true}catch(_){$('otaEditorStatus').textContent='保存できませんでした。本文をコピーして残してください。';return false}};
+ const rescueKey=storage+'Rescue',initialRaw=(()=>{try{return localStorage.getItem(storage)}catch{return null}})();
+ let draftRevision=0,rescueActive=false;
+ function draftNotice(s){$('otaSaveNotice').textContent=s}
+ function recoverDrafts(record){
+ if(!record||draftRevision||record.base!==initialRaw)return;
+ try{saved=JSON.parse(record.data);rescueActive=true;savedMarkIndex=null;draftNotice('退避した下書きを復元しました。');render()}catch{}
+ }
+ const rescueDb=new Promise(resolve=>{
+ try{const req=indexedDB.open('chiikawaDraftRescue',1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('drafts');
+ req.onsuccess=()=>resolve(req.result);req.onerror=req.onblocked=()=>resolve(null)
+ }catch{resolve(null)}
+ });
+ let sessionRecord;
+ try{sessionRecord=JSON.parse(sessionStorage.getItem(rescueKey)||'null')}catch{}
+ rescueDb.then(db=>{
+ if(!db)return recoverDrafts(sessionRecord);
+ const read=db.transaction('drafts').objectStore('drafts').get(storage);
+ read.onsuccess=()=>recoverDrafts((read.result?.at||0)>(sessionRecord?.at||0)?read.result:sessionRecord);
+ read.onerror=()=>recoverDrafts(sessionRecord)
+ }).catch(()=>recoverDrafts(sessionRecord));
+ const persist=()=>{
+ savedMarkIndex=null;const rev=++draftRevision;
+ let data;try{data=JSON.stringify(saved)}catch{draftNotice('保存できません。本文と返信をコピーしてください。');return false}
+ try{
+ try{localStorage.setItem(storage,data)}catch(e){
+ if(e.name!=='QuotaExceededError')throw e;
+ localStorage.removeItem('sanrioTrendRadarCacheV4');localStorage.setItem(storage,data)}
+ if(rescueActive){rescueActive=false;try{sessionStorage.removeItem(rescueKey)}catch{}
+ rescueDb.then(db=>db?.transaction('drafts','readwrite').objectStore('drafts').delete(storage)).catch(()=>{})}
+ draftNotice('');return true
+ }catch{}
+ rescueActive=true;
+ let base=null;try{base=localStorage.getItem(storage)}catch{}
+ const record={base,data,at:Date.now()};let temporary=false;
+ try{sessionStorage.setItem(rescueKey,JSON.stringify(record));temporary=true}catch{}
+ const failed=()=>{if(rev===draftRevision)draftNotice(temporary?'このタブ内だけに一時保存しました。閉じる前に本文と返信をコピーしてください。':'保存できません。本文と返信をコピーしてください。')};
+ draftNotice('下書きを別の保存先に退避中…');
+ rescueDb.then(db=>{
+ if(!db)return failed();
+ const tx=db.transaction('drafts','readwrite');
+ tx.onabort=failed;tx.oncomplete=()=>{if(rev===draftRevision){draftNotice('本文・返信・リンクを端末の予備領域に保存しました。');try{sessionStorage.removeItem(rescueKey)}catch{}}};
+ tx.objectStore('drafts').put(record,storage)
+ }).catch(failed);
+ return false
+ };
  // Save posting status separately: a full draft, including all of its photos, is not needed.
  const postingStorage='otaotaPostingV1';
  let posting=Object.create(null),postingReady=false,postingLocked=false,postingDbPromise,postingNoticeTimer;
@@ -2205,7 +2250,7 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
   for(const {k,url} of values)affInput(k).value=url;shopTitle();
   $('otaReply').value=reply;$('otaReplyDetails').open=true;
   save(false);saved[seriesKey(selected)].affiliateApplied=next;const ok=persist();updateCounts();
-  $('otaAffiliateStatus').textContent=ok?'返信用コメントに紹介リンクと #pr を反映しました。':'返信欄には反映しましたが、端末に保存できませんでした。';
+  $('otaAffiliateStatus').textContent=ok?'返信用コメントに紹介リンクと #pr を反映しました。':'返信欄に反映しました。保存状況は画面下部で確認してください。';
   return ok;
  }
  function affReset(){
@@ -2373,7 +2418,7 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
  const url=paste?(await navigator.clipboard.readText()).trim():await window.chiRakutenLink(product);
  if(seq!==detailSeq||product!==$('otaProductUrl').value||old!==field.value)return;
  if(!affTagged('rakuten',url))throw Error('楽天の紹介リンクを確認してください。');
- field.value=url;shopTitle();msg.textContent=save()?'楽天リンクを入力しました。':'入力済みです。端末保存に失敗しました。'
+ field.value=url;shopTitle();msg.textContent=save()?'楽天リンクを入力しました。':'入力済みです。保存状況は画面下部で確認してください。'
  }catch(e){if(seq===detailSeq)msg.textContent=paste?'楽天の紹介リンクを入力欄に直接貼り付けてください。':e.message}
  finally{$('otaShopPaste').disabled=false;shopSearch()}
  };

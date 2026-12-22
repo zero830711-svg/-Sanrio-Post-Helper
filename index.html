@@ -348,7 +348,7 @@
 </section>
 <section tabindex="-1" id="otaAffiliate" aria-labelledby="otaAffiliateTitle">
 <details id="otaShopTools" open><summary id="otaAffiliateTitle">紹介リンク：未設定</summary>
-<div class="cloud-sync-actions lovely-search-actions"><a id="otaShopAmazonSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">Amazonで探す</a><a id="otaShopAmazonBrowserSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer" title="iPhoneではChromeで開きます">Amazonブラウザで探す</a><a id="otaShopRakutenSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">楽天で探す</a><a id="otaShopRakutenBrowserSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer" title="iPhoneではChromeで開きます">楽天ブラウザで探す</a></div>
+<div class="backup-note">iPhoneでChromeを使う場合は右側のボタンを押してください。</div><div class="cloud-sync-actions lovely-search-actions"><a id="otaShopAmazonSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">Amazonで探す</a><a id="otaShopAmazonBrowserSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer" title="iPhoneではChromeで開きます">Amazonブラウザで探す</a><a id="otaShopRakutenSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">楽天で探す</a><a id="otaShopRakutenBrowserSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer" title="iPhoneではChromeで開きます">楽天ブラウザで探す</a></div>
 <label>自分のAmazonアフィリエイトリンク<input id="otaAmazon" type="url" placeholder="SiteStripeの商品リンク"></label>
 <details id="otaAffiliateManual"><summary>楽天の短縮URLを作成・変更</summary>
 <label>楽天の商品URL（短縮URL作成用）<input type="url" id="otaProductUrl" placeholder="楽天の商品ページURL"></label>
@@ -374,7 +374,7 @@
 <p id="otaDraftStatus" class="backup-note" aria-live="polite"></p><button id="otaMarketDraft" class="small-btn" type="button" hidden>🎀 公式情報で投稿文を作る</button><p id="otaMarketDraftNote" class="backup-note" hidden>確認できた予約日・発売日・掲載価格だけを使います。入力済みの本文は上書きしません。</p>
 <details><summary>記事の情報を確認</summary><p id="otaFacts" class="backup-note"></p></details>
 <dialog id="otaPreviewPost" aria-label="共有前の確認"><div class="ota-review-head"><strong>ちいかわfan info</strong><button type="button" class="small-btn" id="otaReviewClose">閉じる</button></div><p id="otaReviewBody"></p><div id="otaReviewPhotos"></div><details><summary>投稿後の返信</summary><p id="otaReviewReply"></p></details><button type="button" id="otaReviewShare" class="small-btn">共有する</button></dialog>
-<div id="otaShareStart" tabindex="-1" role="group" aria-label="共有とコピー"><button id="otaShare" class="small-btn primary" type="button">本文＋写真を共有</button> <button id="otaSharePhotosOnly" class="small-btn" type="button" hidden>写真だけ共有</button> <button id="otaShareTextOnly" class="small-btn" type="button" hidden>選んだ写真を残して本文だけ共有</button><button type="button" class="small-btn" id="otaReview">確認</button><button id="otaCopy" class="small-btn" type="button">本文コピー</button><p id="otaEditorStatus" class="backup-note" aria-live="polite"></p></div>
+<div id="otaShareStart" tabindex="-1" role="group" aria-label="共有とコピー"><button id="otaShare" class="small-btn primary" type="button">本文＋写真を共有</button> <button id="otaSharePhotosOnly" class="small-btn" type="button" hidden>写真だけ共有</button> <button id="otaShareTextOnly" class="small-btn" type="button" hidden>選んだ写真を残して本文だけ共有</button><button type="button" class="small-btn" id="otaReview">確認</button><button id="otaCopy" class="small-btn" type="button">本文コピー</button><div id="otaSaveNotice" style="flex-basis:100%;font-size:12px" role="status"></div><p id="otaEditorStatus" class="backup-note" aria-live="polite"></p></div>
 <div class="cloud-sync-actions prepare-finish-actions"><button id="otaDone" class="small-btn" type="button">投稿済み</button><button id="otaSkip" class="small-btn" type="button">見送る</button><button id="otaBackBottom" class="small-btn" type="button">一覧へ戻る</button></div></section>
 </section>
 <header class="home-header">
@@ -1124,14 +1124,14 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.22-3722"></script>
+<script src="./app.js?v=2026.12.22-3723"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
 <script src="./lovely-watch.js?v=2026.12.22-3722"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
-<script src="./otaota.js?v=20261222-chiikawa-shop"></script>
+<script src="./otaota.js?v=20261222-chiikawa-rescue"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
 <script src="./news.js?v=2026.12.19-3663"></script>
 <script defer src="./flash.js?v=2026.12.16-3651"></script>
