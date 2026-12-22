@@ -154,7 +154,14 @@ const lovelyWatch = (()=>{
     return value.draft;
   }
   function endpoint(overseas=false){const u=new URL(cloudSettings().url);u.pathname=u.pathname.replace(/[^/]+$/,overseas?'overseas.php':'lovely-watch.php');u.search='';u.hash='';return u;}
-  async function request(action,url='',payload=null,page=null,source='lovely',force=false,character=''){
+  window.chiRakutenLink=async url=>{
+ const u=new URL(url);
+ if(u.origin!=='https://item.rakuten.co.jp'||!/^\/[\w-]+\/[\w.-]+\/?$/.test(u.pathname))throw Error('楽天市場の商品URLを入力してください。');
+ const data=await request('affiliate',u.origin+u.pathname);
+ if(data.affiliate?.itemCode!==u.pathname.split('/').slice(1,3).join(':'))throw Error('商品コードを確認できませんでした。短縮URLを貼り付けてください。');
+ return ownLink(data.affiliate.url,'楽天');
+};
+async function request(action,url='',payload=null,page=null,source='lovely',force=false,character=''){
     const key=cloudSettings().key;if(!key)throw new Error('管理画面で同期キーを設定してください。');
     const target=endpoint(source==='overseas'||(url&&isOverseasUrl(url)));target.searchParams.set('action',action);if(url)target.searchParams.set('url',url);if(force)target.searchParams.set('refresh','1');if(page!==null)target.searchParams.set('page',String(page));if(action==='list'&&source!=='lovely')target.searchParams.set('source',source);
     if(character)target.searchParams.set('character',character);
