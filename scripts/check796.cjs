@@ -11,5 +11,5 @@ let sum=0;for(let v of (await sel.locator('option').evaluateAll(a=>a.map(x=>x.va
 await sel.selectOption(v);while(await page.isVisible('#sf796more'))await page.locator('#sf796more').evaluate(x=>x.click());
 assert(await cards.evaluateAll((a,v)=>a.every(x=>x.dataset.category===v),v));sum+=await cards.count()}
 assert.equal(sum,400);
-let id=fs.readFileSync('/tmp/lastid','utf8');await page.evaluate(id=>location.hash=id,id);await page.waitForSelector('#'+id,{timeout:4000});assert.equal(await cards.count(),400);console.log('pass 30/60, filter',sum,'last hash',id)
+await sel.selectOption('');assert.equal(await cards.count(),30);let id=fs.readFileSync('/tmp/lastid','utf8');await page.evaluate(id=>location.hash=id,id);await page.waitForSelector('#'+id,{timeout:4000});assert.equal(await cards.count(),400);console.log('pass 30/60, filter',sum,'last hash',id)
 }finally{await b.close()}})()
