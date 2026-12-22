@@ -53,6 +53,8 @@ def normalized_imgs(s):
  all=Tags(s).tags.get('img',[])
  for a in all:
   a.pop('data-eio',None)
+  a.pop('data-skip-lazy',None)
+  a.pop('decoding',None)
   if '/cocoon-master/screenshot.jpg' in a.get('src',''):a.pop('loading',None)
  return all
 def verify(s,before,browser=False):
