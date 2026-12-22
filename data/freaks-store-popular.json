@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T18:02:34+00:00",
+    "fetchedAt": "2026-12-22T02:17:02+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -171,6 +171,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS1786/",
+            "title": "\"HELLO KITTY/ハローキティ\"  ID Photo風 バックプリントTシャツ 限定展開",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/786/rs1786-03_1.jpg",
+            "price": "3,536円",
+            "preorder": false,
+            "stock": {
+                "variant-98028300": false,
+                "variant-98028301": false,
+                "variant-98028302": false
+            },
+            "prices": {
+                "sku-03": 3536,
+                "sku-02": 3536,
+                "sku-01": 3536
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RN5103/",
             "title": "\"HELLO KITTY\"総柄 エコバック/プリントエコバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/rn5103-02_1.jpg",
@@ -184,20 +201,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK3584/",
-            "title": "\"HELLO KITTY' 目隠し コミックプリントTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/584/sk3584-03_1.jpg",
-            "price": "2,937円",
+            "url": "https://brandavenue.rakuten.co.jp/item/QW4071/",
+            "title": "\"HELLOKITTY\" もこもこポーチ 25AW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/071/qw4071-02_1.jpg",
+            "price": "2,945円",
             "preorder": false,
             "stock": {
-                "variant-98891538": false,
-                "variant-98891539": true,
-                "variant-98891540": false
+                "variant-97190120": false,
+                "variant-97190121": true
             },
             "prices": {
-                "sku-03": 2937,
-                "sku-02": 2937,
-                "sku-01": 2937
+                "sku-02": 2945,
+                "sku-01": 2945
             }
         },
         {
@@ -216,35 +231,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS1786/",
-            "title": "\"HELLO KITTY/ハローキティ\"  ID Photo風 バックプリントTシャツ 限定展開",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/786/rs1786-03_1.jpg",
-            "price": "3,536円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SK3584/",
+            "title": "\"HELLO KITTY' 目隠し コミックプリントTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/584/sk3584-03_1.jpg",
+            "price": "2,937円",
             "preorder": false,
             "stock": {
-                "variant-98028300": false,
-                "variant-98028301": false,
-                "variant-98028302": false
+                "variant-98891538": false,
+                "variant-98891539": true,
+                "variant-98891540": false
             },
             "prices": {
-                "sku-03": 3536,
-                "sku-02": 3536,
-                "sku-01": 3536
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QW4071/",
-            "title": "\"HELLOKITTY\" もこもこポーチ 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/071/qw4071-02_1.jpg",
-            "price": "2,945円",
-            "preorder": false,
-            "stock": {
-                "variant-97190120": false,
-                "variant-97190121": true
-            },
-            "prices": {
-                "sku-02": 2945,
-                "sku-01": 2945
+                "sku-03": 2937,
+                "sku-02": 2937,
+                "sku-01": 2937
             }
         },
         {
@@ -283,15 +283,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RU5194/",
             "title": "HELLO KITTY アニマル柄プリントTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/194/ru5194-02_1.jpg",
-            "price": "4,196円",
+            "price": "4,136円",
             "preorder": false,
             "stock": {
                 "variant-98158437": true,
                 "variant-98158438": false
             },
             "prices": {
-                "sku-02": 4196,
-                "sku-01": 4196
+                "sku-02": 4136,
+                "sku-01": 4136
             }
         },
         {
@@ -323,6 +323,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK3497/",
+            "title": "\"HELLO KITTY' Giddy Upコラージュ プリントTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/497/sk3497-02_1.jpg",
+            "price": "4,136円",
+            "preorder": false,
+            "stock": {
+                "variant-98891225": true,
+                "variant-98891226": false
+            },
+            "prices": {
+                "sku-02": 4136,
+                "sku-01": 4136
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RV7080/",
             "title": "限定展開 別注/うさぎ姿のHELLO KITTY/フロント プリント 半袖 Tシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/080/rv7080-03_1.jpg",
@@ -337,34 +352,6 @@
                 "sku-03": 2195,
                 "sku-02": 2195,
                 "sku-01": 2195
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG9758/",
-            "title": "ファンキー フレンズ ハローキティ チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/758/tg9758-01_1.jpg",
-            "price": "3,993円",
-            "preorder": false,
-            "stock": {
-                "variant-99869873": false
-            },
-            "prices": {
-                "sku-01": 3993
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK3497/",
-            "title": "\"HELLO KITTY' Giddy Upコラージュ プリントTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/497/sk3497-02_1.jpg",
-            "price": "4,136円",
-            "preorder": false,
-            "stock": {
-                "variant-98891225": true,
-                "variant-98891226": false
-            },
-            "prices": {
-                "sku-02": 4136,
-                "sku-01": 4136
             }
         },
         {

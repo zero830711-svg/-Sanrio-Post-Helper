@@ -1,7 +1,85 @@
 {
-    "fetchedAt": "2026-12-21T17:58:57+00:00",
+    "fetchedAt": "2026-12-22T02:13:38+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TQ3665/",
+            "title": "【マイスウィートピアノ  ホワイトコレクション】 スライドミラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/665/tq3665-01_1.jpg",
+            "price": "3,740円",
+            "preorder": false,
+            "stock": {
+                "variant-100179377": true
+            },
+            "prices": {
+                "sku-01": 3740
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TQ3664/",
+            "title": "【マイスウィートピアノ  ホワイトコレクション】 ヘアバンズクリップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/664/tq3664-01_1.jpg",
+            "price": "4,290円",
+            "preorder": true,
+            "stock": {
+                "variant-100179375": true
+            },
+            "prices": {
+                "sku-01": 4290
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TQ3663/",
+            "title": "【マイスウィートピアノ  ホワイトコレクション】ぬいぐるみ Sサイズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/663/tq3663-01_1.jpg",
+            "price": "5,280円",
+            "preorder": true,
+            "stock": {
+                "variant-100179376": true
+            },
+            "prices": {
+                "sku-01": 5280
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TQ3662/",
+            "title": "【マイスウィートピアノ  ホワイトコレクション】ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/662/tq3662-01_1.jpg",
+            "price": "4,730円",
+            "preorder": true,
+            "stock": {
+                "variant-100179378": true
+            },
+            "prices": {
+                "sku-01": 4730
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TQ3661/",
+            "title": "【マイスウィートピアノ  ホワイトコレクション】ふわふわバニティポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/661/tq3661-01_1.jpg",
+            "price": "5,720円",
+            "preorder": true,
+            "stock": {
+                "variant-100179379": true
+            },
+            "prices": {
+                "sku-01": 5720
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TQ3660/",
+            "title": "【マイスウィートピアノ  ホワイトコレクション】フェイスポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/660/tq3660-01_1.jpg",
+            "price": "4,400円",
+            "preorder": true,
+            "stock": {
+                "variant-100179374": true
+            },
+            "prices": {
+                "sku-01": 4400
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TP8015/",
             "title": "【CAT&DOG】 ハローキティ&ハローミミィ フードボウルセット",
@@ -593,7 +671,7 @@
             "preorder": false,
             "stock": {
                 "variant-99358999": false,
-                "variant-99833669": false,
+                "variant-99833669": true,
                 "variant-98667884": false,
                 "variant-98667885": false
             },

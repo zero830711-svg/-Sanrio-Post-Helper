@@ -1,7 +1,24 @@
 {
-    "fetchedAt": "2026-12-21T18:14:31+00:00",
+    "fetchedAt": "2026-12-22T02:32:02+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0578/",
+            "title": "【ポチャッコ】撥水保冷バッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/578/sj0578-03_1.jpg",
+            "price": "6,490円",
+            "preorder": false,
+            "stock": {
+                "variant-98978069": true,
+                "variant-98978070": true,
+                "variant-98978072": false
+            },
+            "prices": {
+                "sku-03": 6490,
+                "sku-02": 6490,
+                "sku-01": 6490
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0579/",
             "title": "【ポチャッコ】チャーム付きトートバッグ",
@@ -71,23 +88,6 @@
             },
             "prices": {
                 "sku-04": 6490,
-                "sku-03": 6490,
-                "sku-02": 6490,
-                "sku-01": 6490
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0578/",
-            "title": "【ポチャッコ】撥水保冷バッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/578/sj0578-03_1.jpg",
-            "price": "6,490円",
-            "preorder": false,
-            "stock": {
-                "variant-98978069": true,
-                "variant-98978070": true,
-                "variant-98978072": false
-            },
-            "prices": {
                 "sku-03": 6490,
                 "sku-02": 6490,
                 "sku-01": 6490

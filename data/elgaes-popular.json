@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-21T18:05:29+00:00",
+    "fetchedAt": "2026-12-22T02:21:09+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SS8559/",
-            "title": "HELLO KITTY(ハローキティ) ラウンドファスナー長財布 キルティング KT-W5271",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/559/ss8559-02_1.jpg",
-            "price": "7,700円",
-            "preorder": false,
-            "stock": {
-                "variant-99173821": true,
-                "variant-99173822": true
-            },
-            "prices": {
-                "sku-02": 7700,
-                "sku-01": 7700
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SR5273/",
             "title": "【WEB限定商品】sanrio(サンリオ)トートバッグ クロミ・ハローキティ SAN-0121",
@@ -30,6 +15,21 @@
             "prices": {
                 "sku-01": 4620,
                 "sku-02": 4620
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SS8559/",
+            "title": "HELLO KITTY(ハローキティ) ラウンドファスナー長財布 キルティング KT-W5271",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/559/ss8559-02_1.jpg",
+            "price": "7,700円",
+            "preorder": false,
+            "stock": {
+                "variant-99173821": true,
+                "variant-99173822": true
+            },
+            "prices": {
+                "sku-02": 7700,
+                "sku-01": 7700
             }
         },
         {
@@ -63,21 +63,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5543/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY タテ型マルチポーチ PJKT-P003",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/543/tc5543-01_1.jpg",
-            "price": "5,060円",
-            "preorder": false,
-            "stock": {
-                "variant-99643315": true,
-                "variant-99643316": true
-            },
-            "prices": {
-                "sku-01": 5060,
-                "sku-02": 5060
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TB2427/",
             "title": "Sanrio characters(サンリオキャラクターズ) プリントトートバッグ / ハローキティ KT-5301",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/427/tb2427-03_1.jpg",
@@ -107,6 +92,21 @@
             "prices": {
                 "sku-02": 4950,
                 "sku-01": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5543/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY タテ型マルチポーチ PJKT-P003",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/543/tc5543-01_1.jpg",
+            "price": "5,060円",
+            "preorder": false,
+            "stock": {
+                "variant-99643315": true,
+                "variant-99643316": true
+            },
+            "prices": {
+                "sku-01": 5060,
+                "sku-02": 5060
             }
         },
         {

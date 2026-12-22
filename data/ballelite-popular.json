@@ -1,7 +1,21 @@
 {
-    "fetchedAt": "2026-12-21T18:12:21+00:00",
+    "fetchedAt": "2026-12-22T02:29:30+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TE4331/",
+            "title": "マイメロディ&クロミもこもこ腹巻付きパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/331/te4331-01_1.jpg",
+            "price": "2,904円",
+            "preorder": false,
+            "stock": {
+                "variant-99864720": true,
+                "variant-99864719": true
+            },
+            "prices": {
+                "sku-01": 2904
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TB3374/",
             "title": "クロミもこもこ着圧ナイトオーバーニーソックス",
@@ -25,20 +39,6 @@
             "stock": {
                 "variant-99576361": true,
                 "variant-99576360": true
-            },
-            "prices": {
-                "sku-01": 2904
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TE4331/",
-            "title": "マイメロディ&クロミもこもこ腹巻付きパンツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/331/te4331-01_1.jpg",
-            "price": "2,904円",
-            "preorder": false,
-            "stock": {
-                "variant-99864720": true,
-                "variant-99864719": true
             },
             "prices": {
                 "sku-01": 2904

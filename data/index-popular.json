@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T18:24:16+00:00",
+    "fetchedAt": "2026-12-22T02:46:17+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -43,6 +43,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ6261/",
+            "title": "◆【ポムポムプリン】保冷機能付きランチトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/261/rj6261-01_1.jpg",
+            "price": "2,435円",
+            "preorder": false,
+            "stock": {
+                "variant-97720873": false,
+                "variant-97720874": false
+            },
+            "prices": {
+                "sku-01": 2435,
+                "sku-02": 2435
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RQ7005/",
             "title": "【ポムポムプリン】リンガーベロアTシャツ【洗濯機OK】",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/005/rq7005-01_1.jpg",
@@ -60,21 +75,6 @@
                 "sku-01": 2785,
                 "sku-03": 2785,
                 "sku-05": 2785
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6261/",
-            "title": "◆【ポムポムプリン】保冷機能付きランチトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/261/rj6261-01_1.jpg",
-            "price": "2,435円",
-            "preorder": false,
-            "stock": {
-                "variant-97720873": false,
-                "variant-97720874": false
-            },
-            "prices": {
-                "sku-01": 2435,
-                "sku-02": 2435
             }
         },
         {

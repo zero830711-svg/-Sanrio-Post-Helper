@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T18:03:00+00:00",
+    "fetchedAt": "2026-12-22T02:17:28+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -46,6 +46,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC9965/",
+            "title": "<HELLO KITTY * UNITED ARROWS>エコトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/965/tc9965-01_1.jpg",
+            "price": "6,600円",
+            "preorder": false,
+            "stock": {
+                "variant-99677545": false,
+                "variant-99677546": false
+            },
+            "prices": {
+                "sku-01": 6600,
+                "sku-02": 6600
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SZ2044/",
             "title": "<HELLO KITTY * UNITED ARROWS>エンブロイダリー シャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/044/sz2044-01_1.jpg",
@@ -89,21 +104,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC9965/",
-            "title": "<HELLO KITTY * UNITED ARROWS>エコトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/965/tc9965-01_1.jpg",
-            "price": "6,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99677545": false,
-                "variant-99677546": false
-            },
-            "prices": {
-                "sku-01": 6600,
-                "sku-02": 6600
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA6555/",
             "title": "<HELLO KITTY * UNITED ARROWS>ショート ソックス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/555/ta6555-01_1.jpg",
@@ -114,6 +114,19 @@
             },
             "prices": {
                 "sku-01": 3850
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6584/",
+            "title": "<HELLO KITTY * UNITED ARROWS>晴雨兼用 折り畳み傘",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/584/ta6584-01_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99585686": true
+            },
+            "prices": {
+                "sku-01": 11000
             }
         },
         {
@@ -168,19 +181,6 @@
             },
             "prices": {
                 "sku-01": 7700
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6584/",
-            "title": "<HELLO KITTY * UNITED ARROWS>晴雨兼用 折り畳み傘",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/584/ta6584-01_1.jpg",
-            "price": "11,000円",
-            "preorder": false,
-            "stock": {
-                "variant-99585686": true
-            },
-            "prices": {
-                "sku-01": 11000
             }
         }
     ]

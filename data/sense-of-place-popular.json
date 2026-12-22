@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T18:08:39+00:00",
+    "fetchedAt": "2026-12-22T02:25:12+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -151,21 +151,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX9065/",
-            "title": "別注「ハローキティ」ナカヨシリボンキャップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/065/sx9065-02_1.jpg",
-            "price": "3,490円",
-            "preorder": false,
-            "stock": {
-                "variant-99432928": true,
-                "variant-99432929": false
-            },
-            "prices": {
-                "sku-02": 3490,
-                "sku-01": 3490
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX9057/",
             "title": "別注「ハローキティ」バルーンブラウス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/sx9057-02_1.jpg",
@@ -178,6 +163,21 @@
             "prices": {
                 "sku-02": 5990,
                 "sku-01": 5990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9065/",
+            "title": "別注「ハローキティ」ナカヨシリボンキャップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/065/sx9065-02_1.jpg",
+            "price": "3,490円",
+            "preorder": false,
+            "stock": {
+                "variant-99432928": true,
+                "variant-99432929": false
+            },
+            "prices": {
+                "sku-02": 3490,
+                "sku-01": 3490
             }
         }
     ]

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-21T18:07:50+00:00",
+    "fetchedAt": "2026-12-22T02:24:42+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -126,7 +126,7 @@
             "price": "3,582円",
             "preorder": false,
             "stock": {
-                "variant-99520960": false
+                "variant-99520960": true
             },
             "prices": {
                 "sku-01": 3582
@@ -190,7 +190,7 @@
             "stock": {
                 "variant-97670013": true,
                 "variant-97670014": true,
-                "variant-97670016": false,
+                "variant-97670016": true,
                 "variant-97670017": false
             },
             "prices": {
@@ -207,8 +207,8 @@
             "price": "3,135円",
             "preorder": false,
             "stock": {
-                "variant-98418297": false,
-                "variant-98418298": false
+                "variant-98418297": true,
+                "variant-98418298": true
             },
             "prices": {
                 "sku-01": 3135,
@@ -239,7 +239,7 @@
             "price": "4,620円",
             "preorder": false,
             "stock": {
-                "variant-98418166": false,
+                "variant-98418166": true,
                 "variant-98418167": false,
                 "variant-98418168": false
             },
@@ -254,10 +254,10 @@
             "price": "3,834円",
             "preorder": false,
             "stock": {
-                "variant-98418529": false,
-                "variant-98418531": false,
-                "variant-98418533": false,
-                "variant-98418530": false,
+                "variant-98418529": true,
+                "variant-98418531": true,
+                "variant-98418533": true,
+                "variant-98418530": true,
                 "variant-98418532": true,
                 "variant-98418534": true
             },
@@ -291,7 +291,7 @@
             "preorder": false,
             "stock": {
                 "variant-98418307": false,
-                "variant-98418308": true,
+                "variant-98418308": false,
                 "variant-98418309": false
             },
             "prices": {
@@ -320,9 +320,9 @@
             "price": "3,484円",
             "preorder": false,
             "stock": {
-                "variant-97672200": false,
-                "variant-97672201": false,
-                "variant-97672202": false
+                "variant-97672200": true,
+                "variant-97672201": true,
+                "variant-97672202": true
             },
             "prices": {
                 "sku-01": 3484,
@@ -337,10 +337,10 @@
             "price": "3,484円",
             "preorder": false,
             "stock": {
-                "variant-97672972": false,
+                "variant-97672972": true,
                 "variant-97672973": true,
-                "variant-97672974": false,
-                "variant-97672975": false,
+                "variant-97672974": true,
+                "variant-97672975": true,
                 "variant-97672976": true
             },
             "prices": {
@@ -362,7 +362,7 @@
                 "variant-97670811": true,
                 "variant-97670812": false,
                 "variant-97670813": false,
-                "variant-97670814": false
+                "variant-97670814": true
             },
             "prices": {
                 "sku-01": 2092,
@@ -394,9 +394,9 @@
             "price": "2,435円",
             "preorder": false,
             "stock": {
-                "variant-97721772": false,
+                "variant-97721772": true,
                 "variant-97721773": true,
-                "variant-97721774": false
+                "variant-97721774": true
             },
             "prices": {
                 "sku-01": 2435,
@@ -422,16 +422,35 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RD8465/",
+            "title": "◆【ハローキティ】立体フェイスプリントシェルポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/rd8465-01_1.jpg",
+            "price": "2,435円",
+            "preorder": false,
+            "stock": {
+                "variant-97475559": true,
+                "variant-97475560": false,
+                "variant-97475561": false,
+                "variant-97475562": false
+            },
+            "prices": {
+                "sku-01": 2435,
+                "sku-02": 2435,
+                "sku-03": 2435,
+                "sku-04": 2435
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RD8463/",
             "title": "◆【ハローキティ】キラふわフェイス型シェルポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/463/rd8463-01_1.jpg",
             "price": "2,435円",
             "preorder": false,
             "stock": {
-                "variant-97476090": false,
-                "variant-97476091": false,
+                "variant-97476090": true,
+                "variant-97476091": true,
                 "variant-97476092": false,
-                "variant-97476093": false,
+                "variant-97476093": true,
                 "variant-97476094": false
             },
             "prices": {
@@ -483,7 +502,7 @@
             "price": "1,734円",
             "preorder": false,
             "stock": {
-                "variant-97475294": false,
+                "variant-97475294": true,
                 "variant-97475295": false,
                 "variant-97475296": false,
                 "variant-97475297": false

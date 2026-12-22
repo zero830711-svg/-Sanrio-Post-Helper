@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-21T18:02:29+00:00",
+    "fetchedAt": "2026-12-22T02:16:56+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG9758/",
-            "title": "ファンキー フレンズ ハローキティ チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/758/tg9758-01_1.jpg",
-            "price": "3,993円",
-            "preorder": false,
-            "stock": {
-                "variant-99869873": false
-            },
-            "prices": {
-                "sku-01": 3993
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG9757/",
             "title": "SANRIO CHARACTERS/サンリオキャラクターズ FUNKY FRIENDS",
@@ -281,15 +268,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RU5194/",
             "title": "HELLO KITTY アニマル柄プリントTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/194/ru5194-02_1.jpg",
-            "price": "4,196円",
+            "price": "4,136円",
             "preorder": false,
             "stock": {
                 "variant-98158437": true,
                 "variant-98158438": false
             },
             "prices": {
-                "sku-02": 4196,
-                "sku-01": 4196
+                "sku-02": 4136,
+                "sku-01": 4136
             }
         },
         {
