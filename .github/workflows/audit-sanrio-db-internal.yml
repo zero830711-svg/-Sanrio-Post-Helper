@@ -1,0 +1,62 @@
+name: Sanrio database internal diagnostics
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-sanrio-db-internal.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[sf-db-internal-audit]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Protected temporary read-only diagnostic; remove immediately
+        env:
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA2hendKyH62EwsbBOTnlx\nW/pyfI9sKJo+914AovI4XoLkOwTPRGqLnEyD+dIF3CjrqAThggRV7xB7NIeaol6d\nNH9Ca/ydFcH7S08WWkmP4L+7897g+K53Wb6SVX57N9EPOpXieqr0xMjqrW/Xgx6c\nQSatxUwyYyzqqeeOc7psykyEiVzP5oKYlmQmfC7VLoOYzWXVf6VXnwDwp+/DAHfj\n4RHWWNj/ZVpkAAHVB6XFerKRAPzdm+kLFN4Qk8Q49zKjmuewfjfZYa791b11fu34\ncqh1z1sHktCutB3mcjsVVMtDJhRW8kVXpoXl3dcfjNeKRVAsGkEtFrc4C48SzC9A\nTDaVIHNybihFwfeL5Kwwcmx+SyHKb9FjNom5zbmLjXHrnwLbM3eO6E03OlterDli\nAo5kbxgwx7dd60ILqF0XC3TFItMawHvEJhoyQo32I0vNk5X5bFVsMB5UJvkTqmvJ\neg38yFb1rL9r96wdCTiCIg6+zq0UGwHwI7/CJeK93rdzAgMBAAE=\n-----END PUBLIC KEY-----\n"
+          PHP="<?php\nini_set('display_errors','0');\nheader('Content-Type: application/json; charset=utf-8');\nheader('Cache-Control: no-store, private');\nif ($_SERVER['REQUEST_METHOD'] !== 'POST' || time() > __EXPIRES__ || !hash_equals('__HASH__',hash('sha256',$_SERVER['HTTP_X_SF_AUDIT'] ?? ''))) {http_response_code(404);exit;}\ndefine('SHORTINIT',true);\ndefine('DISABLE_WP_CRON',true);\nrequire __DIR__.'/wp-load.php';\nglobal $wpdb;\n$wpdb->suppress_errors(true);\n$o=[];\n$prefix=$wpdb->prefix;\n$tables=$wpdb->get_results($wpdb->prepare(\"SELECT TABLE_NAME, DATA_LENGTH, INDEX_LENGTH, DATA_FREE, TABLE_ROWS, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME LIKE %s ORDER BY DATA_LENGTH+INDEX_LENGTH DESC\", $wpdb->esc_like($prefix).'%'),ARRAY_A);\n$o['tables']=[];\nforeach((array)$tables as $t){$t['TABLE_NAME']=substr($t['TABLE_NAME'],strlen($prefix));$o['tables'][]=$t;}\n$o['post_types']=$wpdb->get_results(\"SELECT post_type,post_status,COUNT(*) AS n FROM {$wpdb->posts} GROUP BY post_type,post_status\",ARRAY_A);\n$o['revision_parents']=$wpdb->get_results(\"SELECT post_parent,COUNT(*) AS n FROM {$wpdb->posts} WHERE post_type='revision' GROUP BY post_parent ORDER BY n DESC LIMIT 12\",ARRAY_A);\n$o['revision_samples']=$wpdb->get_results(\"SELECT post_parent,COUNT(*) AS n, SUM(OCTET_LENGTH(post_content)) AS content_bytes FROM {$wpdb->posts} WHERE post_type='revision' AND post_parent IN (796,801,805) GROUP BY post_parent\",ARRAY_A);\n$o['autoload']=$wpdb->get_results(\"SELECT autoload, COUNT(*) AS n, SUM(OCTET_LENGTH(option_value)) AS bytes FROM {$wpdb->options} GROUP BY autoload\",ARRAY_A);\n$o['autoload_largest']=$wpdb->get_results(\"SELECT option_name, OCTET_LENGTH(option_value) AS bytes FROM {$wpdb->options} WHERE autoload IN ('yes','on','auto','auto-on') ORDER BY bytes DESC LIMIT 15\",ARRAY_A);\n$o['expired_transients']=$wpdb->get_var($wpdb->prepare(\"SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s AND CAST(option_value AS UNSIGNED)<%d\",$wpdb->esc_like('_transient_timeout_').'%',time()));\n$cron=$wpdb->get_var(\"SELECT option_value FROM {$wpdb->options} WHERE option_name='cron' LIMIT 1\");\n$c=@unserialize($cron ?? '', ['allowed_classes'=>false]);\n$o['cron']=['bytes'=>strlen($cron??''),'scheduled'=>0,'overdue'=>0,'hooks'=>[]];\nif(is_array($c)){foreach($c as $ts=>$hooks){if(!is_numeric($ts)||!is_array($hooks))continue;foreach($hooks as $hook=>$jobs){$n=count($jobs);$o['cron']['scheduled']+=$n;if($ts<time()-600)$o['cron']['overdue']+=$n;$o['cron']['hooks'][$hook]=($o['cron']['hooks'][$hook]??0)+$n;}}}\n$o['database_error']=$wpdb->last_error!=='';echo json_encode($o,JSON_INVALID_UTF8_SUBSTITUTE);\n"
+          import os,ssl,ftplib,urllib.parse,io,secrets,hashlib,time,requests,json,base64,subprocess
+          out={}
+          host=os.environ['HOST'];ep=urllib.parse.urlparse(host if '://' in host else 'ftp://'+host)
+          name='sf-audit-'+secrets.token_hex(16)+'.php'
+          token=secrets.token_hex(32)
+          probe=PHP.replace('__EXPIRES__',str(int(time.time())+900)).replace('__HASH__',hashlib.sha256(token.encode()).hexdigest())
+          def conn():
+              f=ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=45)
+              f.connect(ep.hostname,ep.port or 21);f.login(os.environ['USER_FTP'],os.environ['PASS_FTP']);f.prot_p();f.cwd('sanrio-fan')
+              return f
+          deployed=False
+          try:
+              with conn() as f:
+                  f.storbinary('STOR '+name,io.BytesIO(probe.encode()))
+                  deployed=True
+              start=time.monotonic()
+              r=requests.post('https://sanrio-fan.site/'+name,headers={'X-SF-Audit':token},timeout=75,allow_redirects=False)
+              out={'http_status':r.status_code,'elapsed_ms':round((time.monotonic()-start)*1000)}
+              if r.status_code==200:
+                  out['db']=r.json()
+          except Exception as e:out['error']=type(e).__name__
+          finally:
+              if deployed:
+                  for attempt in range(2):
+                      try:
+                          with conn() as f:
+                              f.delete(name)
+                              out['probe_removed']=True
+                          break
+                      except Exception:out['probe_removed']=False
+          data=json.dumps(out,ensure_ascii=True,separators=(',',':')).encode()
+          open('/tmp/diag-public.pem','w').write(PUBLIC_KEY)
+          for i in range(0,len(data),250):
+              enc=subprocess.run(['openssl','pkeyutl','-encrypt','-pubin','-inkey','/tmp/diag-public.pem','-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256'],input=data[i:i+250],capture_output=True,check=True).stdout
+              print('AUDIT_ENCRYPTED '+base64.b64encode(enc).decode())
+          
+          PY
