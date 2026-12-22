@@ -197,6 +197,16 @@
 #otaPanel .ota-product-search{display:flex;align-items:center;gap:7px;margin-top:8px}#otaPanel .ota-product-search input{width:100%;min-width:0;min-height:44px;margin:0;font-size:16px}#otaPanel .ota-product-search button{flex:none;min-height:44px}#otaProductSearchStatus{margin:4px 0}
 #otaPanel #otaDraftShelf{margin:0 0 12px;border-bottom:1px solid var(--line)}#otaPanel #otaDraftShelf[hidden],#otaPanel #otaDraftShelfMore[hidden]{display:none!important}#otaDraftShelf summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:700;font-size:14px}#otaDraftShelfList{list-style:none;padding:0;margin:0 0 8px}#otaDraftShelfList button{display:block;width:100%;min-height:44px;text-align:left;overflow-wrap:anywhere}#otaDraftShelfList li+li{margin-top:4px}#otaDraftShelfMore{margin-bottom:8px;min-height:44px}
 #otaMakerView .ota-maker-head-actions{display:flex;flex:none;align-items:center;gap:4px}#otaMakerSearchToggle{min-height:44px}#otaMakerSearchBox[hidden],#otaMakerSearchClear[hidden]{display:none!important}#otaMakerSearchBox{margin-bottom:6px}
+</style><style>
+#lovelyCollageControls .news-filter-buttons{display:flex;flex-wrap:wrap;gap:5px}
+#lovelyCollageControls button{min-height:44px;white-space:normal}
+#lovelyCollageControls button[aria-pressed=true]{background:#ffe2ee;border-color:#ec78a3}
+#lovelyCollagePreview:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:6px;margin-bottom:8px}
+#lovelyCollagePreview img{width:100%;object-fit:contain;max-height:320px}
+#lovelyProductInfo .bundle-selected img{outline:3px solid #ec78a3;outline-offset:-3px}
+#lovelyProductInfo .bundle-order:not([hidden]){display:flex;gap:4px}
+#lovelyProductInfo .bundle-order button{flex:1;min-width:0;padding:4px 1px;font-size:12px;min-height:40px}
+#lovelyPhotoBundleShare{width:100%;min-height:44px}
 </style></head>
 <body>
 <main class="app" id="accountApp">
@@ -663,13 +673,12 @@
 <h3 id="lovelyTitle"></h3><div id="lovelyEvidenceEditor"></div>
 <div class="lovely-source-links"><a id="lovelySource" target="_blank" rel="noopener noreferrer">元記事を確認</a><div id="lovelyProducts" class="cloud-sync-actions"></div></div>
 <div class="lovely-retailer-row"><p id="lovelyReview" class="backup-note"></p><button id="lovelyRetailerRetry" type="button" class="small-btn" hidden>楽天の商品を再照合</button></div><div id="lovelyRelatedArticles"></div>
-<div id="lovelyProductInfo" aria-live="polite"></div>
+<div id="lovelyCollageControls" hidden><div class="news-filter-buttons" role="group" aria-label="写真のまとめ方"><button type="button" class="news-filter-button" data-lovely-size="0" aria-pressed="true">個別写真（最大20枚）</button><button type="button" class="news-filter-button" data-lovely-size="2" aria-pressed="false">2枚を上下</button><button type="button" class="news-filter-button" data-lovely-size="4" aria-pressed="false">4枚ずつ</button><button type="button" class="news-filter-button" data-lovely-size="6" aria-pressed="false">6枚ずつ</button><button id="lovelyCollageCompact" type="button" class="news-filter-button" aria-pressed="false">余白を詰める</button><button type="button" class="news-filter-button" id="lovelyPickAll">全選択</button><button type="button" class="news-filter-button" id="lovelyPickNone">全解除</button></div><p class="backup-note">写真をタップして選択・前へ／後へで並べ替え</p></div><div id="lovelyProductInfo" aria-live="polite"></div>
 <button id="lovelyImageRetry" type="button" class="small-btn" hidden>取得できなかった写真を再試行</button>
 <p id="lovelyPhotoCount" class="backup-note" aria-live="polite" hidden></p>
 <section id="lovelyPhotoBundle" class="lovely-photo-bundle" aria-label="写真まとめ" hidden>
-<p class="backup-note">選んだ写真だけを掲載順に、合成せず個別のファイルで共有します。最大20枚・合計20MBまで。</p>
-<label class="lovely-confirmation"><input id="lovelyPhotoBundleConfirmed" type="checkbox"> 写真と商品が一致し、利用できる画像であることを確認しました</label>
-<button id="lovelyPhotoBundleShare" type="button" class="small-btn" disabled>写真まとめ</button>
+<div id="lovelyCollagePreview" hidden></div><button id="lovelyCollageRetry" type="button" class="small-btn" hidden>まとめ画像を再作成</button>
+<button id="lovelyPhotoBundleShare" type="button" class="small-btn" disabled>写真を共有</button>
 <p id="lovelyPhotoBundleCount" class="backup-note" aria-live="polite"></p>
 <p id="lovelyPhotoBundleStatus" class="backup-note" role="status"></p>
 </section>
@@ -1020,14 +1029,14 @@
 
 <script async src="https://cdn.jsdelivr.net/npm/flexsearch@0.8.215/dist/flexsearch.bundle.min.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
-<script src="./domestic-candidates.js?v=2026.12.22-3711"></script>
+<script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.22-3711"></script>
+<script src="./app.js?v=2026.12.22-3712"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
-<script src="./lovely-watch.js?v=2026.12.22-3711"></script>
+<script src="./lovely-watch.js?v=2026.12.22-3712"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
 <script src="./otaota.js?v=20261221-chiikawa-all-ai"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>

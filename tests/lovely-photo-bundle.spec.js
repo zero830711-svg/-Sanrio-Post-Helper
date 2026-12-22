@@ -46,18 +46,18 @@ async function openProduct(page,item){
 }
 const checkbox=(p,i)=>p.locator('#lovelyProductInfo [data-lovely-image="'+i+'"]');
 
-test('新着の写真まとめはリンクなしでも写真だけを元形式・掲載順で、タップ時に共有する',async({page})=>{
+test('新着の写真まとめはリンクなしでも写真だけを元形式・選択順で、タップ時に共有する',async({page})=>{
  const {calls,jpeg}=await setup(page);
- const panel=page.locator('#lovelyPhotoBundle'),share=panel.getByRole('button',{name:'写真まとめ'}),confirm=page.locator('#lovelyPhotoBundleConfirmed');
+ const panel=page.locator('#lovelyPhotoBundle'),share=panel.getByRole('button',{name:'写真を共有'});
  await expect(page.locator('#lovelyLinkSummary')).toContainText('紹介リンク：未設定');
  await expect(share).toBeDisabled();
  await checkbox(page,1).check();
  await checkbox(page,0).check();
  await expect(page.locator('#lovelyPhotoBundleCount')).toContainText('2枚準備済み');
- await expect(share).toBeDisabled();
+ await expect(share).toBeEnabled();
  await expect(checkbox(page,2)).not.toBeChecked();
  expect(await page.evaluate(()=>window.photoShares)).toEqual([]);
- await confirm.check();
+
  await expect(share).toBeEnabled();
  expect(await share.evaluate(button=>button.closest('section').previousElementSibling.id)).toBe('lovelyPhotoCount');
  for(const width of [320,375,390]){
@@ -69,26 +69,26 @@ test('新着の写真まとめはリンクなしでも写真だけを元形式�
  await share.tap();
  await expect(page.locator('#lovelyPhotoBundleStatus')).toHaveText('共有をキャンセルしました。');
  expect((await page.evaluate(()=>window.photoShares))[0]).toEqual({keys:['files'],files:[
-  {name:'product-1.png',type:'image/png',bytes:[...png]},
-  {name:'product-2.jpg',type:'image/jpeg',bytes:[...jpeg]}
+  {name:'product-2.jpg',type:'image/jpeg',bytes:[...jpeg]},
+  {name:'product-1.png',type:'image/png',bytes:[...png]}
  ]});
  expect(calls.map(x=>x.i).sort()).toEqual([0,1]);
  expect(await page.evaluate(url=>JSON.parse(localStorage.getItem('sphLovelyDiscoveryV1')).hidden?.[url],one.url)).toBeUndefined();
  await checkbox(page,1).uncheck();
- await expect(confirm).not.toBeChecked();
- await expect(share).toBeDisabled();
- await confirm.check();
+
+ await expect(share).toBeEnabled();
+
  await page.evaluate(()=>window.simulatePhotoCancel=false);
  await share.tap();
  await expect(page.locator('#lovelyPhotoBundleStatus')).toHaveText('共有画面を閉じました。');
  expect((await page.evaluate(()=>window.photoShares))[1].files.map(f=>f.name)).toEqual(['product-1.png']);
  await page.locator('#lovelyBack').click();await openProduct(page,two);
- await expect(confirm).not.toBeChecked();
+
  await expect(share).toBeDisabled();
  await page.locator('#lovelyBack').click();await openProduct(page,one);
  await expect(checkbox(page,0)).toBeChecked();
  await expect(page.locator('#lovelyPhotoBundleCount')).toContainText('1枚準備済み');
- await expect(confirm).not.toBeChecked();
+
  expect(calls.map(x=>x.i).sort()).toEqual([0,1]);
 });
 
@@ -97,11 +97,30 @@ test('写真は最大20枚で、21枚目は取得も共有もしない',async({p
  await page.locator('#lovelyProductInfo [data-lovely-image]').evaluateAll(inputs=>inputs.forEach(input=>input.click()));
  await expect(checkbox(page,20)).not.toBeChecked();
  await expect(page.locator('#lovelyPhotoBundleCount')).toContainText('20枚準備済み');
- await expect(page.locator('#lovelyPhotoBundleShare')).toBeDisabled();
- await page.locator('#lovelyPhotoBundleConfirmed').check();
+ await expect(page.locator('#lovelyPhotoBundleShare')).toBeEnabled();
+
  await page.locator('#lovelyPhotoBundleShare').tap();
  await expect(page.locator('#lovelyPhotoBundleStatus')).toHaveText('共有画面を閉じました。');
  expect(calls).toHaveLength(20);
  expect(calls.some(x=>x.i===20)).toBe(false);
  expect((await page.evaluate(()=>window.photoShares))[0].files).toHaveLength(20);
+});
+
+test('新着でニュースと同じまとめ方を選び、完成画像だけを共有',async({page})=>{
+ await setup(page,6);
+ await page.locator('#lovelyPickAll').click();
+ const preview=page.locator('#lovelyCollagePreview img');
+ for(const [size,count] of [[2,3],[4,2],[6,1]]){
+  await page.locator('[data-lovely-size="'+size+'"]').click();
+  await expect(preview).toHaveCount(count);
+ }
+ await page.locator('#lovelyCollageCompact').click();
+ await expect(preview).toHaveCount(1);
+ await page.locator('#lovelyPhotoBundleShare').tap();
+ await expect.poll(()=>page.evaluate(()=>window.photoShares[0]?.files.map(f=>f.name))).toEqual(['news-collage-1.png']);
+ await page.locator('#lovelyPickNone').click();
+ await expect(preview).toHaveCount(0);
+ await expect(page.locator('#lovelyPhotoBundleShare')).toBeDisabled();
+ await page.locator('#lovelyProductInfo .lovely-product-images img').first().tap();
+ await expect(checkbox(page,0)).toBeChecked();
 });
