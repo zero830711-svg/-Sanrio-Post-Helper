@@ -440,12 +440,49 @@ function chii_expand_skater_rows(string $html):array{
  if(!$listFound)throw new RuntimeException('Official shop search changed');
  return array_values($out);
 }
+
+// The official vendor collection publishes a per-product brand, price, and
+// first image as JSON-LD. Keep this verified list even when individual detail
+// requests are temporarily unavailable; do not infer publication or launch.
+function chii_expand_vendor_cards(string $k,string $html):array{
+ $vendor=CHII_MARKET_VENDOR_MAKERS[$k]??'';if(!$vendor)return [];
+ $x=news_doc($html);$out=[];
+ foreach($x->query('//script[@type="application/ld+json"]') as $n){
+  $j=json_decode($n->textContent,true);
+  if(!is_array($j)||($j['@type']??'')!=='ItemList'||($j['name']??'')!==$vendor)continue;
+  foreach($j['itemListElement']??[] as $entry){
+   $p=$entry['item']??[];$url=(string)($p['url']??'');$title=(string)($p['name']??'');
+   if(($p['@type']??'')!=='Product'||($p['brand']['name']??'')!==$vendor||!chii_url($k,$url)||!chii_maker_title($title))continue;
+   $images=[];foreach($p['image']??[] as $im)if(is_string($im)&&chii_extra_image($k,$im))$images[$im]=true;
+   if(!$images)continue;
+   $offer=$p['offers']??[];$price=(string)($offer['price']??'');
+   $price=($offer['priceCurrency']??'')==='JPY'&&preg_match('/^[1-9][0-9]{0,6}(?:\.0+)?$/D',$price)?number_format((int)$price).'円':'';
+   $row=chii_partner_row($k,$url,$title,[],'ちいかわマーケット掲載（メーカー：'.$vendor.'）','',$price);
+   $row['images']=array_keys($images);$row['image']=$row['images'][0];$row['catalogRank']=count($out)+1;$row['catalogOnly']=true;
+   $out[$url]=$row;
+  }
+ }
+ return array_slice($out,0,30,true);
+}
+
 function chii_expand_maker_list(string $k):array{
  $items=[];$failed=[];
  try{
   $html=news_fetch(chii_expand_maker_home($k),4000000);
   if($k==='skater')$items=chii_expand_skater_rows($html);
-  else{
+  elseif(isset(CHII_MARKET_VENDOR_MAKERS[$k])&&($cards=chii_expand_vendor_cards($k,$html))){
+   // Limit simultaneous requests to the same store. The remaining rows are
+   // still verified official catalog items; reserve the full gallery for the
+   // first few listings or on later collection, not a fabricated new date.
+   $urls=array_slice(array_keys($cards),0,3);
+   foreach($urls as $u){
+    try{$full=chii_expand_shopify_detail($k,$u,news_fetch($u.'.js'));}catch(Throwable){$full=null;}
+    if($full){$full['catalogRank']=$cards[$u]['catalogRank'];$cards[$u]=$full;}
+    else{$failed[]=$k.'-detail';break;}
+    usleep(250000);
+   }
+   $items=array_values($cards);
+  }else{
    $urls=chii_expand_maker_links($k,$html);
    foreach(array_chunk($urls,5) as $batch){
     $bodies=news_fetch_feeds(array_map(static fn($u)=>['url'=>$u.($k==='sunarrow'?'':'.js'),'kind'=>'html'],$batch));

@@ -30,7 +30,8 @@ function call_extra_chii(string $base,string $key,array $sources):array{
 $bad=false;$extra=array_keys(CHII_EXTRA_FEEDS);$stats=[];
 foreach(['market','list','bandai','takara'] as $source)$stats[$source]=call_chii($base,$key,$source,true);
 // A blocked optional feed must not stop the other feeds from being stored and shown.
-foreach(array_chunk($extra,4) as $batch)$stats+=call_extra_chii($base,$key,$batch);
+foreach(array_chunk(array_values(array_diff($extra,array_keys(CHII_MARKET_VENDOR_MAKERS))),4) as $batch)$stats+=call_extra_chii($base,$key,$batch);
+foreach(array_keys(CHII_MARKET_VENDOR_MAKERS) as $source)$stats[$source]=call_chii($base,$key,$source,true);
 foreach($stats as $source=>$r){
  if(isset($r['error'])||($r['quality']??'')==='failed'){if(!in_array($source,$extra,true))$bad=true;echo $source.": unavailable\n";continue;}
  echo sprintf("%s: %s; stored %d, new %d, changed %d\n",$source,$r['quality'],(int)$r['items'],(int)$r['new'],(int)$r['changed']);
