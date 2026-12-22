@@ -50,6 +50,27 @@ else foreach($extra as $source){
  if(($stats[$source]['quality']??'')==='live'&&(int)($stats[$source]['items']??0)>0&&empty($view['items'])){echo $source.": collected rows are missing from the app view\n";$bad=true;}
  echo sprintf("%s view: %d, %s\n",$source,count($view['items']??[]),empty($view['failed'])?'live':(!empty($view['snapshot'])?'previous data':(!empty($view['partial'])?'partial':'unavailable')));
 }
+// Verify each new maker's actual stored gallery and one registered photo.
+if(($argv[2]??'')==='verify'){
+ foreach(['marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','sunarrow','skater','bushiroad'] as $source){
+  $items=$r['feeds'][$source]['items']??[];$candidate=null;$photoCount=0;$priceCount=0;
+  foreach($items as $item){
+   if(!empty($item['price']))$priceCount++;
+   $photos=chii_extra_photo_list($source,$item);
+   if($photos){$photoCount++;$candidate??=[$item['url'],$photos[0]];}
+  }
+  $verified=false;
+  if($candidate){
+   $query=http_build_query(['source'=>'photo','feed'=>$source,'url'=>$candidate[0],'image'=>$candidate[1]],'','&',PHP_QUERY_RFC3986);
+   $c=curl_init($base.'?'.$query);
+   curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_TIMEOUT=>8,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key]]);
+   $raw=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);
+   $size=is_string($raw)&&strlen($raw)<=6000000?@getimagesizefromstring($raw):false;
+   $verified=$status===200&&str_starts_with((string)($size['mime']??''),'image/');
+  }
+  echo sprintf("Expanded maker %s: %d items, %d with photos, %d with prices, sample photo %s\n",$source,count($items),$photoCount,$priceCount,$verified?'verified':'unverified');
+ }
+}
 // This public campaign has two official product photos. Check exact app-view
 // provenance after deployment without logging response bodies or authorization.
 $campaignDay=(new DateTimeImmutable('now',new DateTimeZone('Asia/Tokyo')))->format('Y-m-d');

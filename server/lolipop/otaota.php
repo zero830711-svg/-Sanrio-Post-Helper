@@ -360,9 +360,9 @@ function ota_rich_extract(array $facts,string $body,DateTimeImmutable $now):arra
   foreach(array_merge($d['paragraphs']??[],array_column($d['facts']??[],'text')) as $v)if(is_string($v)&&($v=ota_rich_clean_line($v)))$lines[]=$v;
   return ['lines'=>array_values(array_unique($lines)),'priority'=>$priority,'dates'=>$dates];
  }
- if(in_array($s,['market','morishita'],true)){
+ if(in_array($s,['market','morishita','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','bushiroad'],true)){
   $j=json_decode($body,true);
-  if(!is_array($j)||($j['handle']??'')!==basename($facts['url'])||($s==='morishita'&&($j['vendor']??'')!=='モリシタ')||!ota_rich_title_match($title,(string)($j['title']??'')))throw new RuntimeException('different market item');
+  if(!is_array($j)||($j['handle']??'')!==basename($facts['url'])||($s!=='market'&&($j['vendor']??'')!==CHII_EXTRA_FEEDS[$s])||!ota_rich_title_match($title,(string)($j['title']??'')))throw new RuntimeException('different market item');
   $desc=strip_tags(str_replace(['<br>','<br/>','<br />','</p>'],"\n",(string)($j['description']??'')));
   foreach(preg_split('/[\r\n]+|(?<=。)/u',$desc) as $v)if($v=ota_rich_clean_line($v))$lines[]=$v;
   if(is_int($j['price']??null)&&$j['price']>0&&$j['price']%100===0&&($j['price_min']??$j['price'])===($j['price_max']??$j['price']))$priority[]='🛍️ 掲載価格：'.number_format($j['price']/100).'円';
@@ -410,7 +410,7 @@ function ota_rich_explicit_dates(array $lines):array{
 function ota_rich_prepare(array $facts,DateTimeImmutable $now,?callable $fetch=null):array {
  $detail=['lines'=>[],'priority'=>[],'dates'=>[]];$status='listing';
  if($url=ota_rich_ai_url($facts)){
-  try{$detail=ota_rich_extract($facts,($fetch??'ota_rich_ai_fetch')($url.(in_array($facts['source'],['market','morishita'],true)?'.js':'')),$now);$status='official';}catch(Throwable){$status='listing';}
+  try{$detail=ota_rich_extract($facts,($fetch??'ota_rich_ai_fetch')($url.(in_array($facts['source'],['market','morishita','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','bushiroad'],true)?'.js':'')),$now);$status='official';}catch(Throwable){$status='listing';}
  }
  $dates=array_replace($facts['dates'],ota_rich_explicit_dates(array_merge($detail['priority'],$detail['lines'])),$detail['dates']);
  // Explicit live event dates replace cached range; a failed detail read does not fabricate facts.
