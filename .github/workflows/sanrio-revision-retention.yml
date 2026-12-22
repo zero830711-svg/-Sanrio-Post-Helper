@@ -1,0 +1,82 @@
+name: Sanrio revision retention cap
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-revision-retention.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: contains(github.event.head_commit.message, '[sf-revision-retention]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Install and verify targeted retention; roll back on failure
+        env:
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtx6qG1O0dLcIPkNzNqPZ\nTZCV36jUOFsX7j5E4GiJ3yCYujN2J8NjA6aDavA6O7oN+JU9EhBJrIECPPPn0kZZ\n9a8L+cclIi0+sad367Fzh5Rp6h/f0X1gEQYF/dhe/0fcE+UBesQSYFHQAUH9eRWY\nxQt2erWdh0WWIsI+YzDg23ojlJ7QjrMJWcFtkuPXWRvyhHGhxmMuFrU/PuhzlFo3\nHDaXkEhF3x6GS7PQBYWK8qVCwszK4iAFmi8kQQgDq8ruH3ASPjPwImeySgAn9eNx\n/v0hhTqHYJe9muTtfJUsr29UKMaJbxVvZXbuQEyogbJ4lifCQHA932cBXPOho4em\n4VSTQZqqULaSfqqjIMmrmC/jyWp3lQHU4+kRIamlwO1G9eDjqb51uqKiuLlBgt2v\nvE/mkHSSNYzJlPweAyUIaTqteCV2eiBuFC56JoyTDqMWeXPUaBnHFLxnSJqFrw/V\ntIh+LtcUgyFV/Ln1GCDVqjV5i0iWFZGMsEFGiyndZ4DVAgMBAAE=\n-----END PUBLIC KEY-----\n"
+          PLUGIN="<?php\n/**\n * Plugin Name: Sanrio published content revision retention\n * Description: Keep up to five non-autosave revisions for published posts and pages.\n */\nif (!defined('ABSPATH')) { exit; }\nadd_filter('wp_revisions_to_keep', static function ($num, $post) {\n    if ($post instanceof WP_Post && $post->post_status === 'publish' && in_array($post->post_type, ['post', 'page'], true)) {\n        return $num < 0 ? 5 : min(5, $num);\n    }\n    return $num;\n}, PHP_INT_MAX, 2);\n"
+          PHP="<?php\nheader('Content-Type: application/json');header('Cache-Control: no-store, private');\nif($_SERVER['REQUEST_METHOD']!=='POST'||time()>__EXPIRES__||!hash_equals('__HASH__',hash('sha256',$_SERVER['HTTP_X_SF_AUDIT']??''))){http_response_code(404);exit;}\ndefine('DISABLE_WP_CRON',true);require __DIR__.'/wp-load.php';\nglobal $wpdb;\n$o=['cap'=>[]];foreach([801,796,804,805] as $id){$p=get_post($id);$o['cap'][$id]=$p?wp_revisions_to_keep($p):null;}\n$o['published_count']=(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_status='publish' AND post_type IN ('post','page')\");\n$o['all_revisions']=(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type='revision' AND post_status='inherit'\");\n$o['posts_table']=$wpdb->get_row($wpdb->prepare(\"SELECT DATA_LENGTH,INDEX_LENGTH,DATA_FREE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s\",$wpdb->posts),ARRAY_A);\necho json_encode($o);\n"
+          import os,ftplib,ssl,urllib.parse,io,hashlib,secrets,time,requests,json,base64,subprocess
+          out={}
+          host=os.environ['HOST'];ep=urllib.parse.urlparse(host if '://' in host else 'ftp://'+host)
+          def conn():
+           f=ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=40)
+           f.connect(ep.hostname,ep.port or 21);f.login(os.environ['USER_FTP'],os.environ['PASS_FTP']);f.prot_p();f.cwd('sanrio-fan');return f
+          name='sf-audit-'+secrets.token_hex(16)+'.php';token=secrets.token_hex(32)
+          plugin='wp-content/mu-plugins/sf-revision-retention.php'
+          tmp=plugin+'.'+secrets.token_hex(8)+'.tmp'
+          created=False;probe=False
+          try:
+           open('/tmp/sf-revision-retention.php','w').write(PLUGIN)
+           subprocess.run(['php','-l','/tmp/sf-revision-retention.php'],check=True,capture_output=True)
+           with conn() as f:
+            f.voidcmd('TYPE I')
+            try:existing=f.size(plugin)
+            except ftplib.error_perm:existing=None
+            if existing is not None:raise RuntimeError('file already exists')
+            f.storbinary('STOR '+tmp,io.BytesIO(PLUGIN.encode()))
+            b=io.BytesIO();f.retrbinary('RETR '+tmp,b.write)
+            if b.getvalue()!=PLUGIN.encode():raise RuntimeError('upload mismatch')
+            f.rename(tmp,plugin);created=True
+            p=PHP.replace('__EXPIRES__',str(int(time.time())+300)).replace('__HASH__',hashlib.sha256(token.encode()).hexdigest())
+            f.storbinary('STOR '+name,io.BytesIO(p.encode()));probe=True
+           r=requests.post('https://sanrio-fan.site/'+name,headers={'X-SF-Audit':token},timeout=40,allow_redirects=False)
+           if r.status_code!=200:raise RuntimeError('probe failed')
+           d=r.json()
+           if set(d['cap'].values())!={5}:raise RuntimeError('cap verification failed')
+           out['verify']=d
+           out['public_checks']={}
+           for path in ('/','/goods/','/character-hellokitty/','/sitemap.xml'):
+            x=requests.get('https://sanrio-fan.site'+path,timeout=20,allow_redirects=False)
+            out['public_checks'][path]={'status':x.status_code,'cache':x.headers.get('X-LiteSpeed-Cache'),'bytes':len(x.content)}
+            if x.status_code!=200:raise RuntimeError('public check failed')
+           out['retention_enabled']=True
+          except Exception as e:
+           out['error']=type(e).__name__
+           if created:
+            try:
+             with conn() as f:f.delete(plugin)
+             out['rolled_back']=True
+            except Exception:out['rolled_back']=False
+          finally:
+           try:
+            with conn() as f:
+             if probe:f.delete(name);out['probe_removed']=True
+             try:f.delete(tmp)
+             except ftplib.error_perm:pass
+           except Exception:out['probe_removed']=False
+          raw=json.dumps(out,separators=(',',':')).encode()
+          open('/tmp/diag-public.pem','w').write(PUBLIC_KEY)
+          for i in range(0,len(raw),250):
+           enc=subprocess.run(['openssl','pkeyutl','-encrypt','-pubin','-inkey','/tmp/diag-public.pem','-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256'],input=raw[i:i+250],capture_output=True,check=True).stdout
+           print('AUDIT_ENCRYPTED '+base64.b64encode(enc).decode())
+          
+          PY
