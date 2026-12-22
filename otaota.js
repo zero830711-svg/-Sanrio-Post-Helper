@@ -341,10 +341,17 @@
   }
   return item.seriesId?seriesReply(item):'🔎 詳細はこちら\n'+item.url;
  }
+ function cleanChiikawaTitle(value,item={}){
+  let t=String(value||'').replace(/https?:\/\/\S+/gu,'').replace(/[♡♥☆★✦]/gu,'').replace(/\s+/gu,' ').trim();
+  // Preserve the actual status, variant, model and character names; remove shop decoration only.
+  t=t.replace(/^[\\＼]\s*(再入荷|再販|予約受付中)\s*[/／]\s*/u,'【$1】');
+  if(item.extraSource==='shobido'||/粧美堂\s*$/u.test(t))t=t.replace(/\s+chiikawa\s+shobido\s+粧美堂\s*$/iu,'').trim();
+  return t;
+ }
  function sourceDraft(item){
   const schedule=typeof item.schedule==='string'&&item.schedule.length<=90?item.schedule.trim():'';
   const price=/^[0-9,]+円$/.test(item.price||'')?'🛍️ 掲載価格：'+item.price:'';
-  const title=String(item.title||'').replace(/[♡♥☆★✦]/gu,'').trim();
+  const title=cleanChiikawaTitle(item.title,item);
   const body=['🎀【'+title+'】🎀',schedule?'🗓️ '+schedule:'',price,'#ちいかわ'].filter(Boolean).join('\n');
   return weighted(body)<=280?body:'';
  }
@@ -1799,7 +1806,9 @@
  $('otaOfficialAiText').value='';
  $('otaOfficialAiStatus').textContent='';
 
- $('otaAi').hidden=!nativeAI;$('otaAiNote').hidden=true;$('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
+ $('otaAi').hidden=!nativeAI;$('otaAi').disabled=false;$('otaAiNote').hidden=true;
+ // Only new single-item drafts: avoid duplicate requests and preserve edits or restored drafts.
+ if(!item.seriesId&&typeof v.text!=='string'&&(item.extraSource||isMarket||nativeAI))queueMicrotask(()=>{if(selected===item&&seq===detailSeq)makeEditorAi(nativeAI,true);});$('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
  $('otaMarketRightsNote').hidden=false;$('otaPhotosTitle').textContent=isMarket||item.seriesMaker?'公式商品の写真':'記事の写真';
  if(item.seriesId){
   $('otaSource').textContent='先頭商品の公式ページを確認';$('otaMeta').textContent=(item.seriesMaker?item.source:'ちいかわマーケット')+' ・ '+item.seriesMembers.length+'点を選択中';
@@ -1935,7 +1944,7 @@
  };
  function listingAiPayload(item){
   const clean=(value,max)=>[...String(value||'').replace(/https?:\/\/\S+/gu,'').replace(/[<>♡♥☆★✦]/gu,'').replace(/\s+/gu,' ').trim()].slice(0,max).join('');
-  const title=clean(item.market&&!item.seriesId?marketFacts(item).name:item.title,89);
+  const title=clean(cleanChiikawaTitle(item.market&&!item.seriesId?marketFacts(item).name:item.title,item),89);
   let lines=[];
   if(item.seriesId)lines=seriesText(item).split('\n').slice(1,-1);
   else if(item.market){const f=marketFacts(item);lines=[f.reservation,f.release,f.price];}
@@ -1956,8 +1965,8 @@
   return weighted(text+($('otaIncludeLink').checked&&!text.includes(item.url)?'\n\n出典：'+(item.source||'PR TIMES')+'\n'+item.url:''))<=280;
  }
  let currentAiSelection='';
- async function makeEditorAi(native){
-  const item=selected,seq=detailSeq,b=$(native?'otaAi':'otaOfficialAiMake'),status=$('otaOfficialAiStatus');
+ async function makeEditorAi(native,automatic=false){
+  const item=selected,seq=detailSeq,b=$(native?'otaAi':'otaOfficialAiMake'),status=$('otaOfficialAiStatus'),initialText=$('otaText').value;
   if(!item||$('otaOfficialAi').hidden||b.disabled)return;
   const live=!item.seriesId&&['gigo','mogumogu'].includes(item.extraSource);
   const payload=listingAiPayload(item),signature=JSON.stringify(payload);
@@ -1974,6 +1983,9 @@
    if(typeof d.text!=='string'||!d.text.trim())throw Error('投稿案を取得できませんでした。');
    if(!officialAiFits(d.text,item))throw Error('生成文が長すぎます。本文は変更していません。');
    currentAiSelection=signature;
+   if(automatic&&$('otaText').value===initialText&&!$('otaText').matches(':focus')&&!(saved[seriesKey(item)]?.text!==undefined&&saved[seriesKey(item)]?.text!==initialText)){
+    $('otaText').value=d.text;save();updateCounts();status.textContent='AI投稿文を準備しました。公開情報と内容を確認してください。';return;
+   }
    $('otaOfficialAiText').value=d.text;$('otaOfficialAiPreview').hidden=false;status.textContent='本文・写真は変更していません。内容を確認してから使えます。';
   }catch(e){if(seq===detailSeq){status.textContent=e.message;$('otaEditorStatus').textContent=e.message;}}
   finally{if(seq===detailSeq)b.disabled=false;}
