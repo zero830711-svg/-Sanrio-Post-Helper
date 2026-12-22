@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T11:48:28+00:00",
+    "fetchedAt": "2026-12-22T19:30:14+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -447,6 +447,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7232/",
+            "title": "【wiggle wiggle|サンリオ】ともだち手袋",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/232/tp7232-01_1.jpg",
+            "price": "2,090円",
+            "preorder": false,
+            "stock": {
+                "variant-100128403": true,
+                "variant-100128404": true
+            },
+            "prices": {
+                "sku-01": 2090,
+                "sku-02": 2090
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/NF4025/",
             "title": "【サンリオ】ジャンパースカート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/025/nf4025-04_1.jpg",
@@ -486,21 +501,6 @@
                 "sku-03": 550,
                 "sku-02": 550,
                 "sku-01": 550
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TP7232/",
-            "title": "【wiggle wiggle|サンリオ】ともだち手袋",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/232/tp7232-01_1.jpg",
-            "price": "2,090円",
-            "preorder": false,
-            "stock": {
-                "variant-100128403": true,
-                "variant-100128404": true
-            },
-            "prices": {
-                "sku-01": 2090,
-                "sku-02": 2090
             }
         },
         {

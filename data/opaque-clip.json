@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T11:57:33+00:00",
+    "fetchedAt": "2026-12-22T19:38:26+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -314,27 +314,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RH5789/",
-            "title": "◆【ハローキティ】キラふわフェイス巾着ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/789/rh5789-01_1.jpg",
-            "price": "2,092円",
-            "preorder": false,
-            "stock": {
-                "variant-97670810": true,
-                "variant-97670811": true,
-                "variant-97670812": false,
-                "variant-97670813": false,
-                "variant-97670814": true
-            },
-            "prices": {
-                "sku-01": 2092,
-                "sku-02": 2092,
-                "sku-03": 2092,
-                "sku-04": 2092,
-                "sku-05": 2092
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RH5792/",
             "title": "◆【ハローキティ】フェイス型2WAYキラキラフラットポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/792/rh5792-01_1.jpg",
@@ -370,6 +349,27 @@
                 "sku-03": 3484,
                 "sku-04": 3484,
                 "sku-05": 3484
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RH5789/",
+            "title": "◆【ハローキティ】キラふわフェイス巾着ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/789/rh5789-01_1.jpg",
+            "price": "2,092円",
+            "preorder": false,
+            "stock": {
+                "variant-97670810": true,
+                "variant-97670811": true,
+                "variant-97670812": false,
+                "variant-97670813": false,
+                "variant-97670814": true
+            },
+            "prices": {
+                "sku-01": 2092,
+                "sku-02": 2092,
+                "sku-03": 2092,
+                "sku-04": 2092,
+                "sku-05": 2092
             }
         },
         {
@@ -422,6 +422,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RD8465/",
+            "title": "◆【ハローキティ】立体フェイスプリントシェルポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/rd8465-01_1.jpg",
+            "price": "2,435円",
+            "preorder": false,
+            "stock": {
+                "variant-97475559": true,
+                "variant-97475560": false,
+                "variant-97475561": false,
+                "variant-97475562": false
+            },
+            "prices": {
+                "sku-01": 2435,
+                "sku-02": 2435,
+                "sku-03": 2435,
+                "sku-04": 2435
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RD8463/",
             "title": "◆【ハローキティ】キラふわフェイス型シェルポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/463/rd8463-01_1.jpg",
@@ -457,25 +476,6 @@
                 "sku-02": 4979,
                 "sku-01": 4979,
                 "sku-03": 4979
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RD8465/",
-            "title": "◆【ハローキティ】立体フェイスプリントシェルポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/rd8465-01_1.jpg",
-            "price": "2,435円",
-            "preorder": false,
-            "stock": {
-                "variant-97475559": true,
-                "variant-97475560": false,
-                "variant-97475561": false,
-                "variant-97475562": false
-            },
-            "prices": {
-                "sku-01": 2435,
-                "sku-02": 2435,
-                "sku-03": 2435,
-                "sku-04": 2435
             }
         },
         {

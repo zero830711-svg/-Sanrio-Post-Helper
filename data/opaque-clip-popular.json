@@ -1,7 +1,26 @@
 {
-    "fetchedAt": "2026-12-22T11:57:43+00:00",
+    "fetchedAt": "2026-12-22T19:38:37+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SZ8062/",
+            "title": "◆【HELLO KITTY&TINY CHUM】ボアスクエアポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/062/sz8062-01_1.jpg",
+            "price": "2,783円",
+            "preorder": false,
+            "stock": {
+                "variant-99520716": true,
+                "variant-99520717": true,
+                "variant-99520718": true,
+                "variant-99520719": false
+            },
+            "prices": {
+                "sku-01": 2783,
+                "sku-02": 2783,
+                "sku-03": 2783,
+                "sku-04": 2783
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SZ8064/",
             "title": "◆【HELLO KITTY&TINY CHUM】シェル調フェイスモチーフミラー",
@@ -37,6 +56,27 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RH5790/",
+            "title": "◆【ハローキティ】フェイス型2WAYキラふわミニショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/790/rh5790-01_1.jpg",
+            "price": "3,484円",
+            "preorder": false,
+            "stock": {
+                "variant-97672972": true,
+                "variant-97672973": true,
+                "variant-97672974": true,
+                "variant-97672975": true,
+                "variant-97672976": false
+            },
+            "prices": {
+                "sku-01": 3484,
+                "sku-02": 3484,
+                "sku-03": 3484,
+                "sku-04": 3484,
+                "sku-05": 3484
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SZ8056/",
             "title": "◆【HELLO KITTY&TINY CHUM】ロープ調ハンドルボアミニトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/056/sz8056-01_1.jpg",
@@ -53,25 +93,6 @@
                 "sku-02": 3983,
                 "sku-03": 3983,
                 "sku-04": 3983
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SZ8062/",
-            "title": "◆【HELLO KITTY&TINY CHUM】ボアスクエアポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/062/sz8062-01_1.jpg",
-            "price": "2,783円",
-            "preorder": false,
-            "stock": {
-                "variant-99520716": true,
-                "variant-99520717": true,
-                "variant-99520718": true,
-                "variant-99520719": false
-            },
-            "prices": {
-                "sku-01": 2783,
-                "sku-02": 2783,
-                "sku-03": 2783,
-                "sku-04": 2783
             }
         },
         {
@@ -92,6 +113,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RZ6318/",
+            "title": "◆【ハローキティ】ポケッタブルアドベンチャーハット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/rz6318-01_1.jpg",
+            "price": "3,135円",
+            "preorder": false,
+            "stock": {
+                "variant-98418297": true,
+                "variant-98418298": true
+            },
+            "prices": {
+                "sku-01": 3135,
+                "sku-02": 3135
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RD8462/",
             "title": "◆【ハローキティ】晴雨兼用裏側プリント折りたたみ傘",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/462/rd8462-01_1.jpg",
@@ -106,27 +142,6 @@
                 "sku-01": 4479,
                 "sku-02": 4479,
                 "sku-03": 4479
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RH5790/",
-            "title": "◆【ハローキティ】フェイス型2WAYキラふわミニショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/790/rh5790-01_1.jpg",
-            "price": "3,484円",
-            "preorder": false,
-            "stock": {
-                "variant-97672972": true,
-                "variant-97672973": true,
-                "variant-97672974": true,
-                "variant-97672975": true,
-                "variant-97672976": false
-            },
-            "prices": {
-                "sku-01": 3484,
-                "sku-02": 3484,
-                "sku-03": 3484,
-                "sku-04": 3484,
-                "sku-05": 3484
             }
         },
         {
@@ -185,6 +200,27 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RD8463/",
+            "title": "◆【ハローキティ】キラふわフェイス型シェルポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/463/rd8463-01_1.jpg",
+            "price": "2,435円",
+            "preorder": false,
+            "stock": {
+                "variant-97476090": true,
+                "variant-97476091": true,
+                "variant-97476092": false,
+                "variant-97476093": true,
+                "variant-97476094": false
+            },
+            "prices": {
+                "sku-01": 2435,
+                "sku-02": 2435,
+                "sku-03": 2435,
+                "sku-04": 2435,
+                "sku-05": 2435
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RD8464/",
             "title": "◆【ハローキティ】ワンポイント刺しゅう入り裏毛プルオーバー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/464/rd8464-01_1.jpg",
@@ -219,6 +255,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB7341/",
+            "title": "◆【HELLO KITTY&TINY CHUM】ジャガードニットプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/341/tb7341-01_1.jpg",
+            "price": "5,591円",
+            "preorder": false,
+            "stock": {
+                "variant-99604133": true,
+                "variant-99604135": true
+            },
+            "prices": {
+                "sku-01": 5591,
+                "sku-02": 5591
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RD8465/",
             "title": "◆【ハローキティ】立体フェイスプリントシェルポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/rd8465-01_1.jpg",
@@ -235,21 +286,6 @@
                 "sku-02": 2435,
                 "sku-03": 2435,
                 "sku-04": 2435
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB7341/",
-            "title": "◆【HELLO KITTY&TINY CHUM】ジャガードニットプルオーバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/341/tb7341-01_1.jpg",
-            "price": "5,591円",
-            "preorder": false,
-            "stock": {
-                "variant-99604133": true,
-                "variant-99604135": true
-            },
-            "prices": {
-                "sku-01": 5591,
-                "sku-02": 5591
             }
         },
         {
@@ -359,38 +395,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RD8461/",
-            "title": "◆【ハローキティ】晴雨兼用折りたたみ傘",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/461/rd8461-02_1.jpg",
-            "price": "4,979円",
-            "preorder": false,
-            "stock": {
-                "variant-97474621": true,
-                "variant-97474622": true,
-                "variant-97474623": true
-            },
-            "prices": {
-                "sku-02": 4979,
-                "sku-01": 4979,
-                "sku-03": 4979
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RZ6318/",
-            "title": "◆【ハローキティ】ポケッタブルアドベンチャーハット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/rz6318-01_1.jpg",
-            "price": "3,135円",
-            "preorder": false,
-            "stock": {
-                "variant-98418297": true,
-                "variant-98418298": true
-            },
-            "prices": {
-                "sku-01": 3135,
-                "sku-02": 3135
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RZ6317/",
             "title": "◆【ハローキティ】立体フェイスプリントセパレート保冷トート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/317/rz6317-01_1.jpg",
@@ -405,27 +409,6 @@
                 "sku-01": 4782,
                 "sku-02": 4782,
                 "sku-03": 4782
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RD8463/",
-            "title": "◆【ハローキティ】キラふわフェイス型シェルポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/463/rd8463-01_1.jpg",
-            "price": "2,435円",
-            "preorder": false,
-            "stock": {
-                "variant-97476090": true,
-                "variant-97476091": true,
-                "variant-97476092": false,
-                "variant-97476093": true,
-                "variant-97476094": false
-            },
-            "prices": {
-                "sku-01": 2435,
-                "sku-02": 2435,
-                "sku-03": 2435,
-                "sku-04": 2435,
-                "sku-05": 2435
             }
         },
         {
@@ -524,6 +507,23 @@
                 "sku-02": 1734,
                 "sku-03": 1734,
                 "sku-04": 1734
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RD8461/",
+            "title": "◆【ハローキティ】晴雨兼用折りたたみ傘",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/461/rd8461-02_1.jpg",
+            "price": "4,979円",
+            "preorder": false,
+            "stock": {
+                "variant-97474621": true,
+                "variant-97474622": true,
+                "variant-97474623": true
+            },
+            "prices": {
+                "sku-02": 4979,
+                "sku-01": 4979,
+                "sku-03": 4979
             }
         },
         {

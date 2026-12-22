@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T12:08:05+00:00",
+    "fetchedAt": "2026-12-22T19:47:58+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -19,6 +19,29 @@
                 "variant-98970997": true,
                 "variant-98970999": true,
                 "variant-98971003": true
+            },
+            "prices": {
+                "sku-01": 2963,
+                "sku-06": 2963
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE8732/",
+            "title": "[110-150]【サンリオ/数量限定】クロミレースアップTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/732/se8732-01_1.jpg",
+            "price": "2,963円",
+            "preorder": false,
+            "stock": {
+                "variant-98971099": true,
+                "variant-98971101": true,
+                "variant-98971103": true,
+                "variant-98971105": true,
+                "variant-98971107": true,
+                "variant-98971100": true,
+                "variant-98971102": true,
+                "variant-98971104": true,
+                "variant-98971106": true,
+                "variant-98971108": true
             },
             "prices": {
                 "sku-01": 2963,
@@ -48,29 +71,6 @@
             "prices": {
                 "sku-07": 3953,
                 "sku-01": 3953
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE8732/",
-            "title": "[110-150]【サンリオ/数量限定】クロミレースアップTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/732/se8732-01_1.jpg",
-            "price": "2,963円",
-            "preorder": false,
-            "stock": {
-                "variant-98971099": true,
-                "variant-98971101": true,
-                "variant-98971103": true,
-                "variant-98971105": true,
-                "variant-98971107": true,
-                "variant-98971100": true,
-                "variant-98971102": true,
-                "variant-98971104": true,
-                "variant-98971106": true,
-                "variant-98971108": true
-            },
-            "prices": {
-                "sku-01": 2963,
-                "sku-06": 2963
             }
         },
         {

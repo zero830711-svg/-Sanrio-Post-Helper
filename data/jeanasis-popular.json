@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T11:53:37+00:00",
+    "fetchedAt": "2026-12-22T19:34:40+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,21 +17,6 @@
                 "sku-01": 1650,
                 "sku-02": 1650,
                 "sku-03": 1650
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ4469/",
-            "title": "【ハローキティ】シールツキカンケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/469/sj4469-01_1.jpg",
-            "price": "1,494円",
-            "preorder": false,
-            "stock": {
-                "variant-98819089": false,
-                "variant-98819090": false
-            },
-            "prices": {
-                "sku-01": 1494,
-                "sku-02": 1494
             }
         },
         {

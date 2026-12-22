@@ -1,26 +1,7 @@
 {
-    "fetchedAt": "2026-12-22T12:17:34+00:00",
+    "fetchedAt": "2026-12-22T19:56:02+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB6583/",
-            "title": "【sanrio characters】ハローキティ/ましゅまろニットラグランプルオーバー(上下別売り)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/583/tb6583-04_1.jpg",
-            "price": "3,599円",
-            "preorder": false,
-            "stock": {
-                "variant-99587910": false,
-                "variant-99587908": false,
-                "variant-99587906": false,
-                "variant-99587911": false,
-                "variant-99587909": true,
-                "variant-99587907": true
-            },
-            "prices": {
-                "sku-04": 3599,
-                "sku-01": 3599
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TB6802/",
             "title": "【sanrio characters】HELLO KITTY/ハローキティもこもこルームウェアロングパンツ(上下別売り)",
@@ -38,6 +19,44 @@
             "prices": {
                 "sku-04": 4400,
                 "sku-01": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB7645/",
+            "title": "【sanrio characters】パティ&ジミージャガードニットプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/645/tb7645-04_1.jpg",
+            "price": "4,752円",
+            "preorder": false,
+            "stock": {
+                "variant-99604541": true,
+                "variant-99604539": true,
+                "variant-99604537": true,
+                "variant-99604542": true,
+                "variant-99604540": false,
+                "variant-99604538": true
+            },
+            "prices": {
+                "sku-04": 4752,
+                "sku-01": 4752
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB6583/",
+            "title": "【sanrio characters】ハローキティ/ましゅまろニットラグランプルオーバー(上下別売り)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/583/tb6583-04_1.jpg",
+            "price": "3,599円",
+            "preorder": false,
+            "stock": {
+                "variant-99587910": false,
+                "variant-99587908": false,
+                "variant-99587906": false,
+                "variant-99587911": false,
+                "variant-99587909": true,
+                "variant-99587907": true
+            },
+            "prices": {
+                "sku-04": 3599,
+                "sku-01": 3599
             }
         },
         {
@@ -76,25 +95,6 @@
             "prices": {
                 "sku-04": 4400,
                 "sku-01": 4400
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB7645/",
-            "title": "【sanrio characters】パティ&ジミージャガードニットプルオーバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/645/tb7645-04_1.jpg",
-            "price": "4,752円",
-            "preorder": false,
-            "stock": {
-                "variant-99604541": true,
-                "variant-99604539": true,
-                "variant-99604537": true,
-                "variant-99604542": true,
-                "variant-99604540": false,
-                "variant-99604538": true
-            },
-            "prices": {
-                "sku-04": 4752,
-                "sku-01": 4752
             }
         },
         {

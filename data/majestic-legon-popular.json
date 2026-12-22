@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T11:57:59+00:00",
+    "fetchedAt": "2026-12-22T19:38:48+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -50,21 +50,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/MD6592/",
-            "title": "ハローキティ プチリボンニットCAP",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/592/md6592-01_1.jpg",
-            "price": "3,465円",
-            "preorder": false,
-            "stock": {
-                "variant-93381156": true,
-                "variant-93381157": true
-            },
-            "prices": {
-                "sku-01": 3465,
-                "sku-02": 3465
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SE1968/",
             "title": "ハローキティ バニティバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/se1968-01_1.jpg",
@@ -77,6 +62,21 @@
             "prices": {
                 "sku-01": 4950,
                 "sku-02": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/MD6592/",
+            "title": "ハローキティ プチリボンニットCAP",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/592/md6592-01_1.jpg",
+            "price": "3,465円",
+            "preorder": false,
+            "stock": {
+                "variant-93381156": true,
+                "variant-93381157": true
+            },
+            "prices": {
+                "sku-01": 3465,
+                "sku-02": 3465
             }
         },
         {
