@@ -1,0 +1,37 @@
+name: Refresh first view cache
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refresh-796.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  optimize:
+    if: contains(github.event.head_commit.message, '[refresh796]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Refresh only 796 without changing content
+        env:
+          WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          exec(open('scripts/native796.py').read().split('if sys.argv')[0])
+          if 'id="sf796pack"' not in get():
+              raw=get(True)
+              assert len(card.findall(raw))==400
+              assert get(True)==raw
+              assert get(True,raw)==raw
+              assert get(True)==raw
+          time.sleep(4)
+          s=get()
+          print('default bytes',len(s.encode()),len(card.findall(s)))
+          assert len(card.findall(s))==30 and 'id="sf796pack"' in s
+          PY
