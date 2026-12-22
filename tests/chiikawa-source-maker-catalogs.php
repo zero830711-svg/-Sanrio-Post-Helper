@@ -117,3 +117,8 @@ $prod=['@type'=>'Product','name'=>'スケーター リップクリーム ちい�
 $rows=chii_expand_skater_rows('<div data-shop-id="206803"></div><script type="application/ld+json">'.json_encode(['@type'=>'ItemList','itemListElement'=>[['item'=>$prod],['item'=>array_replace($prod,['name'=>'スケーター いしよわちゃん'])]]]).'</script>');
 catalogs_ok(count($rows)===1&&$rows[0]['url']===$sk&&$rows[0]['price']==='767円'&&chii_row('skater',$rows[0])['item']['images']===[$ski],'Skater official shop precise listing');
 echo "Ten Chiikawa manufacturer source fixtures passed\n";
+$vendorCard=['@type'=>'Product','name'=>'ちいかわ ぷっくりごほうびシール','url'=>'https://chiikawamarket.jp/products/4977524163947','brand'=>['name'=>'ビバリー'],'image'=>['https://chiikawamarket.jp/cdn/shop/files/4977524163947_example.jpg?v=1&width=1200'],'offers'=>['priceCurrency'=>'JPY','price'=>'495.0']];
+$cardList=['@type'=>'ItemList','name'=>'ビバリー','itemListElement'=>[['item'=>$vendorCard],['item'=>array_replace($vendorCard,['brand'=>['name'=>'他メーカー']])]]];
+$cards=chii_expand_vendor_cards('beverly','<script type="application/ld+json">'.json_encode($cardList).'</script>');
+catalogs_ok(count($cards)===1&&current($cards)['price']==='495円'&&current($cards)['catalogRank']===1&&empty(current($cards)['dateFacts'])&&chii_row('beverly',current($cards))['item']['images']===$vendorCard['image'],'Vendor schema fallback exact brand, price and image without invented date');
+echo "Verified vendor catalogue fallback fixtures passed\n";
