@@ -234,6 +234,7 @@ const lovelyWatch = (()=>{
   }
   function visibleItems(items,ids,hidden){return groupedItems(items,ids,hidden).filter(x=>x.status!=='used').map(x=>x.item);}
   function thumbnailUrl(value){
+    if(/^https:\/\/lecinc\.itembox\.cloud\/product\/\d{3}\/(\d{12})\/\1-\d{2,3}\.(?:jpe?g|png|webp)(?:\?size=[a-z]{1,2}&w=[a-z0-9_=-]+&t=\d{14})?$/i.test(value||''))return value;
     if(/^https:\/\/marushinbtoc\.itembox\.cloud\/product\/\d{3}\/(\d{12})\/\1-\d{2,3}\.(?:jpe?g|png|webp)(?:\?size=[a-z]{1,2}&w=[a-z0-9_=-]+&t=\d{14})?$/i.test(value||''))return value;
     if(/^https:\/\/(?:www\.enskyshop\.com\/html\/upload\/save_image\/[a-z0-9_-]+|makeshop-multi-images\.akamaized\.net\/kamiojapan\/itemimages\/\d{12,14}_[a-z0-9_-]+)\.(?:jpe?g|png|webp)$/i.test(value||''))return value;
     if(/^https:\/\/(?:img07\.shop-pro\.jp\/PA01418\/427\/product\/(?:192745892|186059149)\.jpg\?cmsp_timestamp=[0-9]{14}|item-shopping\.c\.yimg\.jp\/i\/n\/(?:hobby-road_san4835|annindo03_4942423287063))$/.test(value||''))return value;
@@ -1025,7 +1026,7 @@ yoshikitty|ヨシキティ
     el('lovelyRefresh').disabled=activeBusy;el('lovelyRefresh').textContent=sectionMode==='overseas'?'海外商品を確認':'新着商品を確認';
     const button=el('lovelyMore');if(button){const hasMore=Object.keys(selectedPages()).length>0;button.hidden=!loaded;button.disabled=activeBusy||!hasMore;button.textContent=activeBusy?'読み込み中…':!hasMore?'すべて表示しました':autoLoadFailed?'もう一度読み込む':'もっと見る';}
   }
-  const manufacturerSources={takara:'タカラトミー',smallplanet:'スモール・プラネット',rement:'リーメント',shobido:'粧美堂',epoch:'エポック社',sunstar:'サンスター文具',kawada:'カワダ',beverly:'ビバリー',tsfa:'ティーズファクトリー',hashy:'ハシートップイン',gakken:'学研ステイフル',bandai_toys:'バンダイ（玩具・コスメ）',kcompany:'ケイカンパニー',ftoys:'エフトイズ',aiplanning:'アイプランニング',eyeup:'アイアップ（パルデパ）',sunart:'サンアート',marushin:'丸眞',ensky:'エンスカイ',kamiojapan:'カミオジャパン'};
+  const manufacturerSources={takara:'タカラトミー',smallplanet:'スモール・プラネット',rement:'リーメント',shobido:'粧美堂',epoch:'エポック社',sunstar:'サンスター文具',kawada:'カワダ',beverly:'ビバリー',tsfa:'ティーズファクトリー',hashy:'ハシートップイン',gakken:'学研ステイフル',bandai_toys:'バンダイ（玩具・コスメ）',kcompany:'ケイカンパニー',ftoys:'エフトイズ',aiplanning:'アイプランニング',eyeup:'アイアップ（パルデパ）',sunart:'サンアート',marushin:'丸眞',ensky:'エンスカイ',kamiojapan:'カミオジャパン',lec:'レック（LEC）'};
   const sourceNames={lovely:'ブログ',hatakeyama:'畑山商事',gourmandise:'グルマンディーズ',skater:'スケーター',nakajima:'ナカジママーケット',takarajima:'宝島チャンネル',...manufacturerSources,sanrio:'サンリオ公式 楽天市場店','thankyou-shop':'サンキューマート公式 楽天市場店',fashion:'楽天ファッション',news:'公式ニュース',overseas:'海外公式'};
   const marketSources=['sanrio','thankyou-shop'];
   const retiredSources=['smallplanet','kawada'];

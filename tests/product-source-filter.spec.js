@@ -87,7 +87,8 @@ test('丸眞・エンスカイ・カミオジャパンはボタンから選べ�
  const makers={
   marushin:{source:'丸眞',url:'https://sunheart-shop.com/c/gr1/sanrio/jewelpet/3725023200',thumbnail:'https://marushinbtoc.itembox.cloud/product/253/000000025381/000000025381-01.jpg?size=m&w=Mzg1&t=20261125102802'},
   ensky:{source:'エンスカイ',url:'https://www.enskyshop.com/products/detail/32959',thumbnail:'https://www.enskyshop.com/html/upload/save_image/1007150254_6ac5e08e40f20.jpg',schedule:'初回出荷予定：2027年1月14日'},
-  kamiojapan:{source:'カミオジャパン',url:'https://www.kamiojapan.shop/view/item/000000002282',thumbnail:'https://makeshop-multi-images.akamaized.net/kamiojapan/itemimages/0000000022822_jFIowfR.webp'}
+  kamiojapan:{source:'カミオジャパン',url:'https://www.kamiojapan.shop/view/item/000000002282',thumbnail:'https://makeshop-multi-images.akamaized.net/kamiojapan/itemimages/0000000022822_jFIowfR.webp'},
+  lec:{source:'レック（LEC）',url:'https://www.lec-online.com/c/sanrio/4903320000445',thumbnail:'https://lecinc.itembox.cloud/product/025/000000002568/000000002568-01.jpg?size=m&w=NDAw&t=20260730171410'}
  };
  for(const row of Object.values(makers))Object.assign(row,{date:'',title:row.source+' サンリオ'});
  await page.route(/\.(?:jpg|webp)(?:\?|$)/,route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'}));

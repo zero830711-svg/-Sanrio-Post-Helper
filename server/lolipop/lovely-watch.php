@@ -880,6 +880,7 @@ function lw_epoch_list(string $url): array {
 }
 function lw_retailer_sources(): array {
     return [
+        'lec'=>['name'=>'レック（LEC）','list'=>'https://www.lec-online.com/c/sanrio?sort=latest','detail'=>'~^https://www\.lec-online\.com/c/sanrio/[0-9]{13}$~D'],
         'marushin'=>['name'=>'丸眞','list'=>'https://sunheart-shop.com/c/gr1/sanrio?sort=latest','detail'=>'~^https://sunheart-shop\.com/c/gr1/sanrio/(?:[a-z0-9_-]{1,48}/)?[0-9]{8,12}$~D'],
         'ensky'=>['name'=>'エンスカイ','list'=>'https://www.enskyshop.com/api/products?character_id=323&req_quantity=20&page=1','detail'=>'~^https://www\.enskyshop\.com/products/detail/[1-9][0-9]{0,7}$~D'],
         'kamiojapan'=>['name'=>'カミオジャパン','list'=>'https://www.kamiojapan.shop/view/category/kjcm3?sort=order','detail'=>'~^https://www\.kamiojapan\.shop/view/item/[0-9]{12}$~D'],
@@ -912,7 +913,7 @@ function lw_maker_shop_list(string $body,string $source): array {
         }
     }else{
         $x=lw_doc($body);
-        $marushin=$source==='marushin';
+        $marushin=in_array($source,['marushin','lec'],true);
         $path=$marushin?'//article[@data-product-id]//h2[contains(@class,"fs-c-productListItem__productName")]/a[@href]'
             :'//div[contains(@class,"item-list") and contains(@class,"--list-page")]//a[div[@class="__name"]]';
         foreach($x->query($path) as $link){
@@ -925,6 +926,7 @@ function lw_maker_shop_list(string $body,string $source): array {
                 $image=$x->query('.//img[contains(@class,"fs-c-productListItem__image__image")]',$card)->item(0);
                 $photo=$image?lw_official_image($image->getAttribute('data-layzr')?:$image->getAttribute('src')):'';
                 if(!str_contains($photo,'/'.str_pad($card->getAttribute('data-product-id'),12,'0',STR_PAD_LEFT).'/'))continue;
+                if($source==='lec'&&(!str_starts_with($photo,'https://lecinc.itembox.cloud/')||!lw_kcompany_sanrio($title)))continue;
             }else{
                 $title=lw_text($x->query('./div[@class="__name"]',$link)->item(0));
                 $photo=lw_official_image($x->query('.//img[@class="__photo-img"]/@src',$link)->item(0)?->nodeValue??'');
@@ -957,20 +959,25 @@ function lw_maker_shop_detail(string $body,string $url,string $source): array {
         $x=lw_doc($body);
         if(lw_meta($x,'property','og:url')!==$url)throw new RuntimeException('公式ショップの商品URLが一致しません。');
         $photo=lw_official_image(lw_meta($x,'property','og:image'));
-        if($source==='marushin'){
+        if(in_array($source,['marushin','lec'],true)){
             $title=lw_text($x->query('//h1/span[@class="fs-c-productNameHeading__name"]/text()[normalize-space(.)!=""]')->item(0));
             $number=lw_text($x->query('//span[@class="fs-c-productNumber__number"]')->item(0));
-            if($number!==basename($url)||!str_starts_with($photo,'https://marushinbtoc.itembox.cloud/'))throw new RuntimeException('丸眞の商品番号または画像を確認できませんでした。');
+            $host=$source==='lec'?'https://lecinc.itembox.cloud/':'https://marushinbtoc.itembox.cloud/';
+            if($number!==basename($url)||!str_starts_with($photo,$host)||($source==='lec'&&!lw_kcompany_sanrio($title)))throw new RuntimeException('メーカーの商品番号または画像を確認できませんでした。');
             $facts['商品番号']=$number;
             if(lw_meta($x,'property','product:price:currency')==='JPY')$price=lw_meta($x,'property','product:price:amount');
             foreach($x->query('//script[@type="application/ld+json"]') as $script){
                 $p=json_decode($script->textContent,true);
                 if(($p['@type']??'')==='Product'&&($p['url']??'')===$url)$jan=(string)($p['gtin13']??'');
             }
+            if($source==='lec'&&$jan!==$number)$jan='';
             $images[]=$photo;
-            foreach($x->query('//img/@data-main-image-url') as $node){
+            foreach($x->query($source==='lec'?'//figure[contains(@class,"fs-c-productCarouselMainImage__image")]/@data-enlarged-image-url':'//img/@data-main-image-url') as $node){
                 $image=lw_official_image($node->nodeValue);
-                if($image&&dirname($image)===dirname($photo))$images[]=$image;
+                if($image&&dirname($image)===dirname($photo)){
+                    if($source==='lec'&&parse_url($image,PHP_URL_PATH)===parse_url($photo,PHP_URL_PATH)){$images[0]=$image;continue;}
+                    $images[]=$image;
+                }
             }
         }else{
             $title=lw_text($x->query('//h1[@class="item-name"]')->item(0));
@@ -1017,7 +1024,7 @@ function lw_retailer_doc(string $html,string $source): DOMXPath {
     return lw_doc($html);
 }
 function lw_retailer_list(string $html,string $source,bool $mallFallback=false,int $page=1): array {
-    if(in_array($source,['marushin','ensky','kamiojapan'],true))return lw_maker_shop_list($html,$source);
+    if(in_array($source,['marushin','ensky','kamiojapan','lec'],true))return lw_maker_shop_list($html,$source);
     $x=lw_retailer_doc($html,$source);$base=lw_retailer_sources()[$source]['list'];$items=[];
     if($source==='gakken'){
         $first=lw_retailer_detail($html,$base,$source);
@@ -1112,7 +1119,7 @@ function lw_retailer_list(string $html,string $source,bool $mallFallback=false,i
     return ['items'=>array_values($items),'nextPage'=>null];
 }
 function lw_retailer_detail(string $html,string $url,string $source): array {
-    if(in_array($source,['marushin','ensky','kamiojapan'],true))return lw_maker_shop_detail($html,$url,$source);
+    if(in_array($source,['marushin','ensky','kamiojapan','lec'],true))return lw_maker_shop_detail($html,$url,$source);
     $x=lw_retailer_doc($html,$source);
     $title=lw_meta($x,'property','og:title');
     if($source==='takara'&&str_starts_with($url,'https://store.shopping.yahoo.co.jp/')){
@@ -1293,7 +1300,7 @@ function lw_retailer_enriched(string $html,string $url,string $source): array {
     $item=lw_retailer_detail($html,$url,$source);$jan=$item['jan'];
     if(!$jan)return $item;
     $settings=lw_settings();
-    $shop=['takara'=>'','smallplanet'=>'sp-rendez-vous','rement'=>'','shobido'=>'cocobeaumo','epoch'=>'','sunstar'=>'','kawada'=>'','beverly'=>'','gakken'=>'','bandai_toys'=>'','hashy'=>'','tsfa'=>'','marushin'=>'','ensky'=>'','kamiojapan'=>''][$source];
+    $shop=['takara'=>'','smallplanet'=>'sp-rendez-vous','rement'=>'','shobido'=>'cocobeaumo','epoch'=>'','sunstar'=>'','kawada'=>'','beverly'=>'','gakken'=>'','bandai_toys'=>'','hashy'=>'','tsfa'=>'','marushin'=>'','ensky'=>'','kamiojapan'=>'','lec'=>''][$source];
     $item['retailerStatus']='同じJANの商品リンクを確認できませんでした。検索から確認できます。';
     if($settings){
         try{
@@ -1335,6 +1342,7 @@ function lw_official_source(string $url): string {
     return '';
 }
 function lw_official_image(string $url): string {
+    if(preg_match('~^https://lecinc\.itembox\.cloud/product/[0-9]{3}/([0-9]{12})/\1-[0-9]{2,3}\.(?:jpe?g|png|webp)(?:\?size=[a-z]{1,2}&w=[a-z0-9_=-]+&t=[0-9]{14})?$~Di',$url))return $url;
     if(preg_match('~^https://marushinbtoc\.itembox\.cloud/product/[0-9]{3}/([0-9]{12})/\1-[0-9]{2,3}\.(?:jpe?g|png|webp)(?:\?size=[a-z]{1,2}&w=[a-z0-9_=-]+&t=[0-9]{14})?$~Di',$url))return $url;
     if(preg_match('~^https://www\.enskyshop\.com/html/upload/save_image/[a-z0-9_-]+\.(?:jpe?g|png|webp)$~Di',$url))return $url;
     if(preg_match('~^https://makeshop-multi-images\.akamaized\.net/kamiojapan/(?:itemimages/[0-9]{12,14}_[a-z0-9_-]+\.(?:jpe?g|png|webp)|shopimages/[0-9]{2}/[0-9]{2}/[0-9]{1,2}_[0-9]{12}\.(?:jpe?g|png|webp)(?:\?[0-9]{10})?)$~Di',$url))return $url;

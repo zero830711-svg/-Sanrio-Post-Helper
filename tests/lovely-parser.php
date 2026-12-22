@@ -181,3 +181,16 @@ foreach(['marushin'=>[$marushinUrl,str_replace('3725023200</span>','3725023201</
 }
 lw_check(lw_official_image(str_replace('/kamiojapan/','/other/',$kamioPhoto))===''&&lw_official_image($marushinPhoto.'&next=1')===''&&lw_article_url('https://www.enskyshop.com/api/products/32959')==='');
 echo "Marushin, Ensky and Kamio Japan first-party lists, product identities, images and shipping semantics passed\n";
+
+$lecUrl='https://www.lec-online.com/c/sanrio/4903320000445';
+$lecPhoto='https://lecinc.itembox.cloud/product/025/000000002568/000000002568-01.jpg?size=m&w=NDAw&t=20260730171410';
+$lecPhoto2=str_replace('-01.jpg','-02.jpg',$lecPhoto);
+$lecTitle='ポムポムプリン ウエッティシュケース & 水99% ウェットティッシュ1個入';
+$lecCard='<article data-product-id="2568"><img class="fs-c-productListItem__image__image" data-layzr="'.htmlspecialchars($lecPhoto).'"><h2 class="fs-c-productListItem__productName"><a href="/c/sanrio/4903320000445"><span class="fs-c-productName__name">'.htmlspecialchars($lecTitle).'</span></a></h2></article>';
+$lecList=lw_official_list($lecCard.$lecCard.str_replace(htmlspecialchars($lecTitle),'Femia デリケート ウェットシート',$lecCard),'lec');
+lw_check(count($lecList['items'])===1&&$lecList['items'][0]['source']==='レック（LEC）'&&$lecList['items'][0]['title']===$lecTitle&&$lecList['items'][0]['thumbnail']===$lecPhoto&&$lecList['items'][0]['date']==='');
+$lecPage='<meta property="og:url" content="'.$lecUrl.'"><meta property="og:image" content="'.htmlspecialchars($lecPhoto).'"><meta property="product:price:currency" content="JPY"><meta property="product:price:amount" content="988"><h1><span class="fs-c-productNameHeading__name">'.htmlspecialchars($lecTitle).'</span></h1><span class="fs-c-productNumber__number">4903320000445</span><figure class="fs-c-productCarouselMainImage__image" data-enlarged-image-url="'.htmlspecialchars($lecPhoto2).'"></figure><script type="application/ld+json">'.json_encode(['@type'=>'Product','url'=>$lecUrl,'gtin13'=>'4903320000445']).'</script>';
+$lecDetail=lw_retailer_detail($lecPage,$lecUrl,'lec');
+lw_check($lecDetail['jan']==='4903320000445'&&$lecDetail['productInfo']['images']===[$lecPhoto,$lecPhoto2]&&$lecDetail['manufacturerInfo']['facts']['公式表示価格']==='988円（税込）'&&$lecDetail['date']==='');
+lw_check(lw_article_url($lecUrl)===$lecUrl&&lw_article_url($lecUrl.'?external=1')===''&&lw_official_image(str_replace('lecinc.itembox.cloud','example.com',$lecPhoto))==='');
+echo "LEC Sanrio listing, identity, photos, JAN and release semantics passed\n";
