@@ -401,7 +401,7 @@ function ota_rich_explicit_dates(array $lines):array{
  foreach($lines as $line)foreach($labels as $k=>$label){
   $line=mb_convert_kana($line,'as','UTF-8');
   $ymd='(20[0-9]{2})[年/-]([0-9]{1,2})[月/-]([0-9]{1,2})日?(?:[（(][月火水木金土日][)）])?';
-  if(!preg_match('/(?:'.$label.')\s*[:：]?\s*'.$ymd.'/u',$line,$m)&&!preg_match('/'.$ymd.'\s*(?:より|から)?\s*(?:'.$label.')/u',$line,$m))continue;
+  if(!preg_match('~(?:'.$label.')\s*[:：]?\s*'.$ymd.'~u',$line,$m)&&!preg_match('~'.$ymd.'\s*(?:より|から)?\s*(?:'.$label.')~u',$line,$m))continue;
   $d=sprintf('%04d-%02d-%02d',(int)$m[1],(int)$m[2],(int)$m[3]);if(ota_rich_day($d))$found[$k][$d]=true;
  }
  $dates=[];foreach($found as $k=>$choices)if(count($choices)===1)$dates[$k]=array_key_first($choices);
