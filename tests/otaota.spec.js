@@ -2127,6 +2127,7 @@ test('Chiikawa share controls stay in document flow and never cover the photo se
  await page.route('https://prcdn.freetls.fastly.net/**',r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
  await page.setViewportSize({width:390,height:750});
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#otaText').fill('写真4枚の投稿文');
  const nav=page.locator('#otaEditorJump'),share=page.locator('#otaShareStart');
  await expect(share).toHaveCSS('position','static');
  await nav.getByRole('button',{name:'写真へ'}).click();
@@ -2148,8 +2149,9 @@ test('Chiikawa share controls stay in document flow and never cover the photo se
  await nav.getByRole('button',{name:'共有へ'}).click();
  await expect(share).toBeFocused();
  await expect(page.locator('#otaShare')).toBeInViewport();
+ await expect(page.locator('#otaShare')).toBeEnabled();
  await page.locator('#otaShare').click();
- expect((await page.evaluate(()=>window.sent))[0].files).toBe(1);
+ await expect.poll(()=>page.evaluate(()=>window.sent)).toEqual([{text:'写真4枚の投稿文',files:1}]);
  // Narrower phones still use a normal, tappable share group.
  await page.setViewportSize({width:320,height:650});
  await nav.getByRole('button',{name:/写真へ/}).click();
