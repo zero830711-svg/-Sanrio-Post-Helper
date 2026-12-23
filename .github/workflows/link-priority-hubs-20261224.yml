@@ -1,0 +1,80 @@
+name: Sanrio priority hub links 20261224
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/link-priority-hubs-20261224.yml
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-wordpress-rest
+  cancel-in-progress: false
+jobs:
+  update:
+    if: contains(github.event.head_commit.message, '[priority-hubs-20261224]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - name: Add only reviewed relevant links via WordPress REST
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, time, html
+          from urllib.request import Request, urlopen
+          base = "https://sanrio-fan.site"
+          auth = base64.b64encode((os.environ["SANRIO_WP_USER"] + ":" + os.environ["SANRIO_WP_APP_PASSWORD"]).encode()).decode()
+          def post(pid, content=None):
+              data = json.dumps({"content":content}).encode() if content is not None else None
+              headers = {"Authorization":"Basic "+auth, "Content-Type":"application/json"}
+              with urlopen(Request(f"{base}/wp-json/wp/v2/posts/{pid}?context=edit",data=data,headers=headers),timeout=45) as res:
+                  return json.load(res)
+          def public(url):
+              with urlopen(Request(url,headers={"User-Agent":"Mozilla/5.0"}),timeout=45) as res:
+                  assert res.status == 200
+                  return res.read().decode("utf-8","replace")
+          pairs = [
+              (8743,"hello-kitty-new-goods",9296,"toptoy-hello-kitty-little-family","手のひらサイズのフィギュアが好きな方は、1箱に2体入った","TOP TOY ハローキティ「ちいさなファミリー」の全9種と購入先","も参考にしてください。ブラインドボックスなので、欲しい組み合わせを選べるとは限りません。"),
+              (9296,"toptoy-hello-kitty-little-family",8743,"hello-kitty-new-goods","フィギュア以外のキティグッズも探す方へ：","ハローキティの新作グッズ・発売日・予約先一覧","では、今月と来月以降の発売情報を比較できます。"),
+              (8858,"bad-badtz-maru-new-goods",9174,"thankyoumart-sanrio-eye-mask-09-10152","旅行やお昼寝用に探すなら、バッドばつ丸柄の","サンキューマートのアイマスク（429円）","もチェック。公式掲載サイズは約18.7×13.8cmで、4柄の中では縦が一番大きいデザインです。"),
+              (8849,"keroppi-new-goods",9174,"thankyoumart-sanrio-eye-mask-09-10152","旅行用の小物を探している方には、けろけろけろっぴ柄の","サンキューマートのアイマスク（429円）","もあります。公式掲載サイズは約18.7×9.5cm。ほかの柄との比較や購入先も確認できます。"),
+              (8813,"pochacco-new-goods",9174,"thankyoumart-sanrio-eye-mask-09-10152","ポチャッコの顔型デザインが好きな方には、","サンキューマートのアイマスク（429円）","もおすすめです。約18.7×9.5cmで、耳のデザインや4柄のサイズを比較できます。"),
+              (9174,"thankyoumart-sanrio-eye-mask-09-10152",8858,"bad-badtz-maru-new-goods","ばつ丸柄のアイマスクと一緒にほかの雑貨も探すなら、","バッドばつ丸の新作グッズ・発売予定一覧","をご覧ください。"),
+          ]
+          updates=[]
+          for sid,sslug,tid,tslug,prefix,label,suffix in pairs:
+              source,target=post(sid),post(tid)
+              for obj,slug in [(source,sslug),(target,tslug)]:
+                  assert obj["status"]=="publish" and obj["link"]==base+"/"+slug+"/",slug
+              href=target["link"]
+              raw=source["content"]["raw"]
+              if href in raw or ('href="/'+tslug+'/"') in raw:
+                  print("ALREADY",sslug,tslug)
+                  continue
+              link=f'<a href="{href}">{label}</a>'
+              paragraph=f'<p>{prefix}{link}{suffix}</p>'
+              if re.search(r"<!-- wp:",raw):
+                  paragraph="<!-- wp:paragraph -->\n"+paragraph+"\n<!-- /wp:paragraph -->"
+              intended=raw+"\n\n"+paragraph
+              assert intended.startswith(raw)
+              updates.append((sid,source,raw,intended,href))
+          for sid,source,raw,intended,href in updates:
+              fresh=post(sid)
+              assert fresh["content"]["raw"]==raw and fresh["modified"]==source["modified"], "Concurrent edit"
+              saved=post(sid,intended)
+              assert saved["content"]["raw"]==intended and href in saved["content"]["rendered"]
+              for field in ("slug","status","featured_media","title"):
+                  assert saved[field]==source[field],field
+              print("SAVED",source["link"],"->",href)
+          for sid,source,raw,intended,href in updates:
+              for attempt in range(3):
+                  page=public(source["link"]+f"?verify_hub=20261224-{attempt}")
+                  if href in page:
+                      print("PUBLIC VERIFIED",source["link"],"->",href)
+                      break
+                  time.sleep(4)
+              else:
+                  raise RuntimeError("Link not visible publicly: "+source["link"])
+          print("Verified additions:",len(updates))
+          PY
