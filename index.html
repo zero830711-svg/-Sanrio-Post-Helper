@@ -146,7 +146,6 @@
 #otaImages .ota-photo-zoom{display:block;box-sizing:border-box;width:100%;border:0;background:transparent;margin:0;padding:0;line-height:0;cursor:zoom-in}#otaImages .ota-photo-zoom:focus-visible{outline:2px solid #9a4569;outline-offset:2px}#otaPhotoPreview{box-sizing:border-box;width:min(calc(100% - 22px),640px);max-width:none;max-height:calc(100dvh - 24px);border:1px solid #e9cadb;border-radius:14px;padding:10px;background:#fff9fc;color:#321c27;overflow:auto}#otaPhotoPreview::backdrop{background:#291421bd}#otaPhotoPreview .ota-preview-head,#otaPhotoPreview .ota-preview-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}#otaPhotoPreview h3{margin:0;font-size:16px}#otaPhotoPreview button{min-height:44px}#otaPreviewImage img{display:block;width:100%;max-height:calc(100dvh - 155px);object-fit:contain;min-height:44px}#otaPreviewImage{margin-top:8px;text-align:center}
 #otaBodyStart,#otaPhotosTitle,#otaShareStart{scroll-margin-top:64px}
 #otaBodyStart:focus-visible,#otaPhotosTitle:focus-visible,#otaShareStart:focus-visible{outline:2px solid #9a4569;outline-offset:2px}
-#otaShareStart{padding-bottom:4px}
 #otaEditorStatus{margin:4px 0}
 #otaPostingStatus .ota-posting-undo{min-height:44px;margin:3px 0;padding:5px 10px;vertical-align:middle}
 #otaPostingStatus.ota-posting-toast{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom,0px));inset-inline:12px;z-index:8;max-width:520px;margin:0 auto;border:1px solid #e7c4d6;border-radius:12px;background:#fff8fb;padding:6px 9px;box-shadow:0 4px 16px #53243e29;color:#63314d}#otaPostingStatus .ota-posting-dismiss{min-height:44px;margin:3px 0;padding:5px 10px;vertical-align:middle}
@@ -241,7 +240,7 @@
 #otaMakerList .ota-thumb-slot,#otaMakerList .ota-thumb{width:60px;height:60px}
 #otaMakerList .ota-row-info strong{-webkit-line-clamp:2;line-height:1.35}
 #otaMakerList .ota-row>.small-btn{margin:0;min-height:44px;font-size:12px;padding:6px 9px}
-#otaEditor:not([hidden]){padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+#otaEditor:not([hidden]){padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 #otaEditor h3{font-size:16px;margin:8px 0 4px;line-height:1.4;overflow-wrap:anywhere}
 #otaEditor h4{font-size:14px;margin:8px 0 4px}
 #otaEditor .backup-note{font-size:12px;line-height:1.4;margin:3px 0;overflow-wrap:anywhere}
@@ -259,14 +258,12 @@
 #otaImages .news-photo-controls{display:flex;gap:2px}
 #otaImages .news-photo-controls .small-btn{flex:1;font-size:11px;min-height:36px;padding:2px}
 #otaImages .news-photo-controls:has(button:disabled):not(:has(button:not(:disabled))){display:none}
-#otaShareStart{position:fixed;z-index:9;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px;box-sizing:border-box;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#fff7fb;border-top:1px solid var(--line);box-shadow:0 -2px 10px #35202d12}
+#otaShareStart{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:5px;box-sizing:border-box;margin:10px 0 6px;padding:8px;background:#fff7fb;border:1px solid var(--line);border-radius:10px}
 #otaShareStart button{margin:0}
 #otaShareStart #otaShare{flex:1;min-width:120px;background:#8c4964;color:white;border-color:#8c4964;font-weight:700}
 #otaShareStart #otaShare:disabled{opacity:.55}
-#otaShareStart #otaEditorStatus{flex-basis:100%;max-height:50px;overflow:auto;margin:0}
+#otaShareStart #otaEditorStatus{flex-basis:100%;margin:0;overflow-wrap:anywhere}
 #otaShareStart [hidden]{display:none!important}
-#otaEditor:has(textarea:focus,input:not([type=checkbox]):focus) #otaShareStart{position:static;box-shadow:none;border-radius:8px}
-@media(min-width:650px){#otaShareStart{left:50%;right:auto;width:min(640px,100%);transform:translateX(-50%)}#otaEditor:has(textarea:focus,input:not([type=checkbox]):focus) #otaShareStart{transform:none;width:auto}}
 </style>
 <style>
 #otaHeading{margin:6px 0;overflow-wrap:anywhere}
@@ -295,7 +292,6 @@
 #otaQuick:not([hidden]),.ota-review-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #otaEditor #otaClear{background:white}
 #otaEditor #otaShareStart .small-btn{padding:6px 8px}
-#otaEditor #otaShareStart{max-height:35dvh;overflow:auto}
 #otaEditor #otaShareStart #otaShare{min-width:110px}
 #otaEditor #otaPreviewPost{width:min(94vw,480px);max-height:83dvh;box-sizing:border-box;border:0;border-radius:16px;padding:16px;overflow:auto;color:#372631;background:white}
 #otaPreviewPost::backdrop{background:#24101c99}
@@ -1163,14 +1159,14 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.24-3732"></script>
+<script src="./app.js?v=2026.12.24-3733"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
 <script src="./lovely-watch.js?v=2026.12.22-3722"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
-<script src="./otaota.js?v=20261224-3732"></script>
+<script src="./otaota.js?v=20261224-3733"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
 <script src="./news.js?v=2026.12.19-3663"></script>
 <script defer src="./flash.js?v=2026.12.16-3651"></script>

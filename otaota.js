@@ -2519,7 +2519,7 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
  };
  function jumpChiikawaEditor(id){
   const target=$(id);if(!target||$('otaEditor').hidden)return;
-  target.focus({preventScroll:true});if(id!=='otaShareStart')target.scrollIntoView({block:'start'});
+  target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
  }
  for(const jump of document.querySelectorAll('[data-ota-editor-jump]'))jump.onclick=()=>jumpChiikawaEditor(jump.dataset.otaEditorJump);
  async function shareChiikawaDraft(textOnly=false){

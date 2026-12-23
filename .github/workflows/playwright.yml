@@ -167,3 +167,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  chiikawa-share-layout:
+    if: contains(github.event.head_commit.message, '[verify-chiikawa-share]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test tests/otaota.spec.js -g 'Chiikawa share controls stay in document flow'
+        env:
+          CI: true
+          BASE_URL: http://127.0.0.1:4173

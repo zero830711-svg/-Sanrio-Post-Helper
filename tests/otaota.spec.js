@@ -2109,3 +2109,51 @@ test('Parade prize opens all five original gallery photos from the maker draft a
  await expect(page.locator('#otaImages input:checked')).toHaveCount(5);
  await expect(page.locator('#otaText')).toHaveValue('編集済みの本文');
 });
+
+test('Chiikawa share controls stay in document flow and never cover the photo selection or links',async({page})=>{
+ const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+ const url='https://prtimes.jp/main/html/rd/p/000000001.000000001.html';
+ const images=Array.from({length:4},(_,i)=>'https://prcdn.freetls.fastly.net/release_image/1/1/photo'+i+'.png');
+ await page.addInitScript(()=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');window.sent=[];
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+  Object.defineProperty(navigator,'share',{configurable:true,value:async d=>window.sent.push({text:d.text,files:d.files?.length||0})});
+ });
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/chiikawa-collect.php?**',r=>r.fulfill({json:{ok:true,feeds:{},asOf:date,candidates:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[{url,title:'ちいかわ 写真4枚の新商品',source:'PR TIMES',date}],failed:[]}}));
+ await page.route('**/news.php?**',r=>new URL(r.request().url()).searchParams.get('action')==='image'?
+  r.fulfill({contentType:'image/png',body:otaFixturePng}):r.fulfill({json:{ok:true,item:{url,images,facts:[]}}}));
+ await page.route('https://prcdn.freetls.fastly.net/**',r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.setViewportSize({width:390,height:750});
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaList').getByRole('button',{name:'投稿準備'}).click();
+ const nav=page.locator('#otaEditorJump'),share=page.locator('#otaShareStart');
+ await expect(share).toHaveCSS('position','static');
+ await nav.getByRole('button',{name:'写真へ'}).click();
+ await expect(page.locator('#otaImages img')).toHaveCount(4);
+ await page.locator('[data-ota-collage-size="4"]').click();
+ await page.locator('#otaBatch').click();
+ await expect(page.locator('#otaPhotoStatus')).toContainText('共有用 1枚を準備',{timeout:20000});
+ // This fourth photo was covered by the former fixed share block.
+ const fourth=page.getByRole('checkbox',{name:'写真4を選択'});
+ await fourth.scrollIntoViewIfNeeded();
+ await fourth.uncheck();
+ await fourth.check();
+ await expect(fourth).toBeChecked();
+ const relative=await page.evaluate(()=>{const share=document.getElementById('otaShareStart').getBoundingClientRect(),gallery=document.getElementById('otaImages').getBoundingClientRect(),affiliate=document.getElementById('otaAffiliate').getBoundingClientRect();return {share:share.top,gallery:gallery.bottom,affiliate:affiliate.bottom}});
+ expect(relative.share).toBeGreaterThan(relative.gallery);
+ expect(relative.share).toBeGreaterThan(relative.affiliate);
+ await nav.getByRole('button',{name:'リンク',exact:true}).click();
+ await expect(page.locator('#otaAffiliate')).toBeInViewport();
+ await nav.getByRole('button',{name:'共有へ'}).click();
+ await expect(share).toBeFocused();
+ await expect(page.locator('#otaShare')).toBeInViewport();
+ await page.locator('#otaShare').click();
+ expect((await page.evaluate(()=>window.sent))[0].files).toBe(1);
+ // Narrower phones still use a normal, tappable share group.
+ await page.setViewportSize({width:320,height:650});
+ await nav.getByRole('button',{name:/写真へ/}).click();
+ await expect(share).toHaveCSS('position','static');
+ await page.getByRole('checkbox',{name:'写真4を選択'}).uncheck();
+ await expect(page.getByRole('checkbox',{name:'写真4を選択'})).not.toBeChecked();
+});
