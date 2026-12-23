@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T19:43:27+00:00",
+    "fetchedAt": "2026-12-23T00:48:58+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,20 +17,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TE4331/",
-            "title": "マイメロディ&クロミもこもこ腹巻付きパンツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/331/te4331-01_1.jpg",
-            "price": "2,904円",
-            "preorder": false,
-            "stock": {
-                "variant-99864720": true,
-                "variant-99864719": true
-            },
-            "prices": {
-                "sku-01": 2904
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TB3376/",
             "title": "クロミもこもこ腹巻付きパンツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/376/tb3376-01_1.jpg",
@@ -39,6 +25,20 @@
             "stock": {
                 "variant-99576361": true,
                 "variant-99576360": true
+            },
+            "prices": {
+                "sku-01": 2904
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TE4331/",
+            "title": "マイメロディ&クロミもこもこ腹巻付きパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/331/te4331-01_1.jpg",
+            "price": "2,904円",
+            "preorder": false,
+            "stock": {
+                "variant-99864720": true,
+                "variant-99864719": true
             },
             "prices": {
                 "sku-01": 2904

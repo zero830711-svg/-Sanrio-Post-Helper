@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T19:56:39+00:00",
+    "fetchedAt": "2026-12-23T01:03:24+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -14,13 +14,13 @@
                 "variant-93121194": true,
                 "variant-93121195": false,
                 "variant-96282114": true,
-                "variant-93121196": false,
+                "variant-93121196": true,
                 "variant-93121197": false,
                 "variant-96282115": true,
                 "variant-93121198": true,
                 "variant-96282116": true,
                 "variant-93121199": false,
-                "variant-96282117": false
+                "variant-96282117": true
             },
             "prices": {
                 "sku-04": 3960,

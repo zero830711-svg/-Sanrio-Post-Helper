@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T19:38:37+00:00",
+    "fetchedAt": "2026-12-23T00:43:43+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -395,6 +395,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RH5793/",
+            "title": "◆【ハローキティ】きらふわフェイス型ミラーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/793/rh5793-01_1.jpg",
+            "price": "2,092円",
+            "preorder": false,
+            "stock": {
+                "variant-97671686": true,
+                "variant-97671689": true
+            },
+            "prices": {
+                "sku-01": 2092,
+                "sku-02": 2092
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RZ6317/",
             "title": "◆【ハローキティ】立体フェイスプリントセパレート保冷トート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/317/rz6317-01_1.jpg",
@@ -473,21 +488,6 @@
                 "sku-01": 3183,
                 "sku-02": 3183,
                 "sku-03": 3183
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RH5793/",
-            "title": "◆【ハローキティ】きらふわフェイス型ミラーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/793/rh5793-01_1.jpg",
-            "price": "2,092円",
-            "preorder": false,
-            "stock": {
-                "variant-97671686": true,
-                "variant-97671689": true
-            },
-            "prices": {
-                "sku-01": 2092,
-                "sku-02": 2092
             }
         },
         {
