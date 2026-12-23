@@ -1,0 +1,109 @@
+name: Sanrio indexed entry links 20261224
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/link-indexed-entry-20261224.yml
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-wordpress-rest
+  cancel-in-progress: false
+jobs:
+  update:
+    if: contains(github.event.head_commit.message, '[indexed-entry-20261224]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - name: Link verified indexed pages to five useful Japanese guides
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, time
+          from urllib.parse import unquote
+          from urllib.request import Request, urlopen
+          base="https://sanrio-fan.site"
+          auth=base64.b64encode((os.environ["SANRIO_WP_USER"]+":"+os.environ["SANRIO_WP_APP_PASSWORD"]).encode()).decode()
+          def wp(kind,pid,content=None):
+              data=json.dumps({"content":content}).encode() if content is not None else None
+              headers={"Authorization":"Basic "+auth,"Content-Type":"application/json"}
+              with urlopen(Request(f"{base}/wp-json/wp/v2/{kind}/{pid}?context=edit",data=data,headers=headers),timeout=45) as response:
+                  return json.load(response)
+          def anonymous(url):
+              with urlopen(Request(url,headers={"User-Agent":"Mozilla/5.0"}),timeout=45) as response:
+                  assert response.status==200
+                  return response.read().decode("utf-8","replace")
+          targets=[
+              ("pages",1829,"sanrio-nui-bags","🧸 ぬい活バッグ・ポーチ"),
+              ("pages",1831,"sanrio-stationery","✏️ 文具・シール"),
+              ("pages",1830,"sanrio-towels","🧺 タオル・ハンカチ"),
+              ("pages",7847,"sanrio-gacha-not-found-guide","🔎 ガチャが見つからないとき"),
+              ("posts",7634,"sanrio-gacha-character-lineup-guide-b04","🎀 キャラクター別ガチャ"),
+          ]
+          urls=[]
+          for kind,pid,slug,label in targets:
+              x=wp(kind,pid)
+              assert x["status"]=="publish" and x["link"]==base+"/"+slug+"/",slug
+              urls.append(x["link"])
+          sources=[
+              ("pages",805,"shopping-home"),
+              ("posts",374,"sanrio-gift-selection-guide"),
+              ("posts",91,"【9月新作ガチャ】ベネリックよりサンリオのミニ"),
+              ("posts",254,"サンリオキャラクターズコインケース第2弾の発売"),
+          ]
+          updates=[]
+          for kind,pid,slug in sources:
+              obj=wp(kind,pid)
+              assert obj["status"]=="publish" and unquote(obj["slug"])==slug,slug
+              raw=obj["content"]["raw"]
+              if pid==805:
+                  assert obj["link"]==base+"/"
+                  m=list(re.finditer(r'(<section id="features"><h2>推し活をもっと楽しく</h2><div class="sf-links">)(.*?)(</div></section>)',raw,re.S))
+                  assert len(m)==1, "Expected existing features section"
+                  m=m[0]
+                  missing=[(urls[i],targets[i][3]) for i in range(5) if urls[i] not in raw and ('href="/'+targets[i][2]+'/"') not in raw]
+                  add="".join(f'<a href="{u}">{label}</a>' for u,label in missing)
+                  updated=raw[:m.start(3)]+add+raw[m.start(3):]
+                  assert updated.replace(add,"",1)==raw if add else updated==raw
+                  expected=[u for u,label in missing]
+              else:
+                  def a(i,label):
+                      return f'<a href="{urls[i]}">{label}</a>'
+                  if pid==374:
+                      expected=urls[:3]
+                      body="写真から贈り物を選ぶなら、"+a(0,"ぬい活バッグ・ポーチ")+"、"+a(1,"文具・シール")+"、"+a(2,"タオル・ハンカチ")+"の特集も参考にしてください。相手が普段使う小物のサイズやデザインを比べられます。"
+                  elif pid==91:
+                      expected=[urls[3]]
+                      body="発売から時間が経ったガチャを探すときは、"+a(3,"サンリオのガチャが見つからないときの確認方法")+"で、メーカー別の公式検索先や再入荷・通販の違いを確認できます。"
+                  else:
+                      expected=[urls[4]]
+                      body="コインケース以外のキティなどのカプセルトイを探したい方は、"+a(4,"サンリオガチャをキャラ別に探すラインナップ比較ガイド")+"も参考にしてください。発売時期と価格の比較で、現在の在庫を保証するものではありません。"
+                  for u in expected:
+                      assert u not in raw and ('href="'+u.removeprefix(base)+'"') not in raw,"Unexpected concurrent existing link"
+                  para="<p>"+body+"</p>"
+                  if re.search(r"<!-- wp:",raw):
+                      para="<!-- wp:paragraph -->\n"+para+"\n<!-- /wp:paragraph -->"
+                  updated=raw+"\n\n"+para
+              if expected:
+                  updates.append((kind,pid,obj,raw,updated,expected))
+          for kind,pid,obj,raw,updated,expected in updates:
+              fresh=wp(kind,pid)
+              assert fresh["content"]["raw"]==raw and fresh["modified"]==obj["modified"],"Concurrent edit"
+              saved=wp(kind,pid,updated)
+              assert saved["content"]["raw"]==updated
+              for x in ("status","slug","featured_media","title"):
+                  assert saved[x]==obj[x],x
+              assert all(u in saved["content"]["rendered"] for u in expected)
+              print("SAVED",pid,len(expected))
+          for kind,pid,obj,raw,updated,expected in updates:
+              for attempt in range(3):
+                  page=anonymous(obj["link"]+f"?guide-links-check=20261224-{attempt}")
+                  if all(f'href="{u}"' in page for u in expected):
+                      print("PUBLIC VERIFIED",pid,len(expected));break
+                  time.sleep(4)
+              else:
+                  raise RuntimeError("Public links absent for "+str(pid))
+          print("Verified total",sum(len(i[-1]) for i in updates))
+          PY
