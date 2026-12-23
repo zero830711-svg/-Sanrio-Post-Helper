@@ -1,0 +1,84 @@
+name: Sanrio targeted IndexNow maintenance 20261223
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-indexnow-targeted-20261223.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-indexnow-targeted
+  cancel-in-progress: false
+jobs:
+  submit:
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[indexnow-20261223]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - name: Verify and submit one missing article and two confirmed obsolete URLs
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from urllib import request,error
+          BASE='https://sanrio-fan.site/'
+          MISSING=BASE+'aeon-pompompurin-3l-plush-2026/'
+          REMOVED=[BASE+'en-yumeya-sanrio-gacha-202504-batch04-004/', BASE+'en-sanrio-gashapon-202606-4582769829611000/']
+          class NoRedirect(request.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          opener=request.build_opener(NoRedirect())
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.canon=[]; self.noindex=False
+              def handle_starttag(self,t,a):
+                  a=dict(a)
+                  if t=='link' and a.get('rel')=='canonical': self.canon.append(a.get('href'))
+                  if t=='meta' and a.get('name','').lower() in ('robots','bingbot','googlebot'):
+                      self.noindex |= 'noindex' in a.get('content','').lower()
+          def fetch(url, method='GET', data=None, auth=False):
+              h={'User-Agent':'SanrioIndexNowMaintenance/1.0'}
+              if data is not None: h['Content-Type']='application/json'
+              if auth:
+                  assert url.startswith(BASE+'wp-json/')
+                  h['Authorization']='Basic '+base64.b64encode((os.environ['SANRIO_WP_USER']+':'+os.environ['SANRIO_WP_APP_PASSWORD']).encode()).decode()
+              return opener.open(request.Request(url,headers=h,method=method,data=data),timeout=45)
+          ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          with fetch(BASE+'sitemap.xml') as r:
+              root=ET.fromstring(r.read())
+          pages={x.text for x in root.findall('s:url/s:loc',ns)}
+          assert MISSING in pages and not set(REMOVED)&pages, 'Sitemap scope changed'
+          with fetch(MISSING) as r:
+              p=Page(); p.feed(r.read().decode('utf-8','replace'))
+              assert r.status==200 and p.canon==[MISSING] and not p.noindex and 'noindex' not in r.headers.get('X-Robots-Tag','').lower(), 'Missing article no longer indexable'
+          for url in REMOVED:
+              try:
+                  with fetch(url) as r: raise RuntimeError('Obsolete URL is live; stop')
+              except error.HTTPError as e:
+                  if e.code not in (404,410): raise RuntimeError('Obsolete URL is not 404/410') from None
+              print('Confirmed removed URL HTTP 404/410:',url)
+          # SEOPress key diagnostics return a key-file location. Keep it and key bytes
+          # in memory; never emit credentials or key URLs to logs.
+          try:
+              with fetch(BASE+'wp-json/seopress/v1/diagnostics/indexnow-key',method='POST',data=b'{}',auth=True) as r:
+                  d=json.load(r)
+              if d.get('status')!='success' or int(d.get('http_code',0))!=200: raise RuntimeError('IndexNow key diagnostic did not pass')
+              loc=d.get('url','')
+              if not re.fullmatch(r'https://sanrio-fan\.site/[A-Za-z0-9-]{8,128}\.txt',loc): raise RuntimeError('Unexpected key file location')
+              key=loc[len(BASE):-4]
+              with fetch(loc) as r:
+                  if r.read(1024).strip()!=key.encode(): raise RuntimeError('IndexNow key file does not match')
+              for label, urls in [('missing article',[MISSING]),('confirmed removed URLs',REMOVED)]:
+                  try:
+                      body=json.dumps({'host':'sanrio-fan.site','key':key,'keyLocation':loc,'urlList':urls}).encode()
+                      with fetch('https://api.indexnow.org/indexnow',method='POST',data=body) as r:
+                          if r.status not in (200,202): raise RuntimeError('Unexpected IndexNow response')
+                          print(f'IndexNow {label}: {len(urls)} URL(s), HTTP {r.status}',flush=True)
+                  except error.HTTPError as e:
+                      print(f'IndexNow {label} failed: HTTP {e.code}',flush=True)
+                      raise SystemExit(1) from None
+          except Exception as e:
+              print('IndexNow operation stopped:',type(e).__name__)
+              raise SystemExit(1) from None
+          PY
