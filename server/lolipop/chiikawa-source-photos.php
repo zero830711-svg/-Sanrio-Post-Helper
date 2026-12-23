@@ -99,11 +99,49 @@ function chii_gour_gallery(PDO $db,string $url):array {
  $w->execute([chii_json($row),$source,$entry['item_key'],$entry['item_json']]);
  return $images;
 }
+// Parade detail pages have two carousels: the original product photos and
+// resized navigation thumbnails. Never scrape the rest of the page or guess URLs.
+function chii_parade_slides(string $source,string $html,string $url,string $title):array {
+ if(!in_array($source,['parade_prize','parade_caps'],true)||!chii_url($source,$url)||!$html||!$title)return [];
+ $x=news_doc($html);
+ $canonical=$x->query('//head/link[@rel="canonical"]/@href')->item(0);
+ $heading=$x->query('//h1[contains(concat(" ",normalize-space(@class)," ")," product-title ")]')->item(0);
+ if(!$canonical||$canonical->nodeValue!==$url||news_text($heading)!==trim(preg_replace('/\s+/u',' ',$title)??''))return [];
+ $images=[];
+ $selector='//div[contains(concat(" ",normalize-space(@class)," ")," product-image ")]//div[contains(concat(" ",normalize-space(@class)," ")," itemSwiper ")]/div[contains(concat(" ",normalize-space(@class)," ")," swiper-wrapper ")]/div[contains(concat(" ",normalize-space(@class)," ")," swiper-slide ")]/img';
+ foreach($x->query($selector) as $node){
+  $raw=trim($node->getAttribute('data-src')?:$node->getAttribute('src'));
+  if(chii_extra_image($source,$raw))$images[$raw]=true;
+  if(count($images)>=24)break;
+ }
+ return array_keys($images);
+}
+function chii_parade_gallery(PDO $db,string $source,string $url):array {
+ if(!in_array($source,['parade_prize','parade_caps'],true)||!chii_url($source,$url))throw new RuntimeException('invalid item');
+ $storage=chii_storage_source($source);
+ $q=$db->prepare('SELECT item_key,item_json FROM sph_chii_listings WHERE source=? AND url=? ORDER BY last_seen DESC LIMIT 1');
+ $q->execute([$storage,$url]);$entry=$q->fetch(PDO::FETCH_ASSOC);
+ if(!$entry)throw new RuntimeException('unknown listing');
+ $row=json_decode($entry['item_json'],true);
+ if(($row['url']??'')!==$url||empty($row['title']))throw new RuntimeException('wrong listing');
+ if(($row['paradeGalleryAt']??0)>time()-1800&&is_array($row['images']??null)&&$row['images'])return $row['images'];
+ $images=chii_parade_slides($source,news_fetch($url),$url,$row['title']);
+ if(!$images)throw new RuntimeException('gallery unavailable');
+ $row['images']=$images;$row['image']=$images[0];$row['paradeGalleryAt']=time();
+ $w=$db->prepare('UPDATE sph_chii_listings SET item_json=? WHERE source=? AND item_key=? AND BINARY item_json=?');
+ $w->execute([chii_json($row),$storage,$entry['item_key'],$entry['item_json']]);
+ // The photo endpoint only serves images registered to a collected listing.
+ // Do not return unregistered images if a concurrent collection won the race.
+ if(!$w->rowCount()){
+  foreach($images as $image)if(!chii_photo_registered($db,$source,$url,$image))throw new RuntimeException('listing refreshed');
+ }
+ return $images;
+}
 function chii_extra_photo_list(string $feed,array $item):array {
  $out=[];
  foreach(array_merge(is_array($item['images']??null)?$item['images']:[],[$item['image']??'',$item['thumbnail']??'']) as $img){
   if(!is_string($img)||!chii_extra_image($feed,$img))continue;
-  $out[$img]=true;if(count($out)>=(in_array($feed,['lec','yamaka','morishita','gourmandise','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','sunarrow','skater','bushiroad'],true)?24:12))break;
+  $out[$img]=true;if(count($out)>=(in_array($feed,['parade_prize','parade_caps','lec','yamaka','morishita','gourmandise','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','sunarrow','skater','bushiroad'],true)?24:12))break;
  }
  return array_keys($out);
 }

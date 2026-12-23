@@ -246,3 +246,42 @@ jobs:
             }
             ' "$ota_tmp/config.php"
           fi
+          if [[ "${{ contains(github.event.head_commit.message, '[verify-parade-gallery]') }}" == true ]]; then
+            php -r '
+            $cfg=require $argv[1];
+            $base="https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/chiikawa-collect.php";
+            $url="https://www.parade-inc.net/products/p261206";
+            $request=function($query)use($base,$cfg){
+              $c=curl_init($base."?".http_build_query($query));
+              curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>40,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$cfg["sync_key"],"Origin: https://zero830711-svg.github.io"]]);
+              $body=curl_exec($c);$status=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);
+              if($status!==200)throw new RuntimeException("Parade endpoint HTTP ".$status);
+              return $body;
+            };
+            $query=["source"=>"gallery","feed"=>"parade_prize","url"=>$url];
+            $data=json_decode($request($query),true);
+            $expected=array_map(fn($n)=>"https://www.parade-inc.net/wp-parade/wp-content/uploads/2026/12/chiikawa_yakiniku_sushi_and_crab_mascot_".sprintf("%02d",$n)."-1.jpg",range(1,5));
+            if(empty($data["ok"])||($data["images"]??[])!==$expected)throw new RuntimeException("Parade originals differ");
+            foreach($expected as $image){
+              $bytes=$request(["source"=>"photo","feed"=>"parade_prize","url"=>$url,"image"=>$image]);
+              if(!getimagesizefromstring($bytes))throw new RuntimeException("Invalid Parade photo");
+            }
+            echo "Parade live gallery and photo proxy: 5 distinct originals verified\n";
+            ' "$ota_tmp/config.php"
+          fi
+  parade-mobile:
+    if: contains(github.event.head_commit.message, '[verify-parade-gallery]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test tests/otaota.spec.js -g 'Parade prize opens'
+        env:
+          CI: true
+          BASE_URL: http://127.0.0.1:4173

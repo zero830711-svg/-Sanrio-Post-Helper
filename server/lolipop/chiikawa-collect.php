@@ -483,7 +483,9 @@ $key=(string)($config['sync_key']??'');if(!$key||!hash_equals($key,$token))chii_
 if($origin!==''&&(!in_array($source,['today','feeds','photo','gallery'],true)||$method!=='GET'))chii_out(['ok'=>false],403);
 try{
  if($method==='GET'&&$source==='gallery'){
-  chii_out(['ok'=>true,'images'=>chii_gour_gallery(chii_db($config),(string)($_GET['url']??''))]);
+  $feed=(string)($_GET['feed']??'gourmandise');$url=(string)($_GET['url']??'');
+  $images=$feed==='gourmandise'?chii_gour_gallery(chii_db($config),$url):chii_parade_gallery(chii_db($config),$feed,$url);
+  chii_out(['ok'=>true,'images'=>$images]);
  }
  if($method==='GET'&&$source==='photo'){
   $feed=(string)($_GET['feed']??'');$url=(string)($_GET['url']??'');$image=(string)($_GET['image']??'');

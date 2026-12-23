@@ -2072,3 +2072,40 @@ test('weekly listing AI keeps selected dates and does not send or overwrite the 
 
 async function openChiikawaPicker(page){const details=page.locator('#otaMakerPicker');if(!await details.evaluate(el=>el.open))await details.locator('summary').click();}
 async function openChiikawaReply(page){const details=page.locator('#otaReplyDetails');if(!await details.evaluate(el=>el.open))await details.locator('summary').click();}
+
+test('Parade prize opens all five original gallery photos from the maker draft and restores selection',async({page})=>{
+ const url='https://www.parade-inc.net/products/p261206';
+ const prefix='https://www.parade-inc.net/wp-parade/wp-content/uploads/2026/12/chiikawa_yakiniku_sushi_and_crab_mascot_';
+ const gallery=Array.from({length:5},(_,i)=>prefix+String(i+1).padStart(2,'0')+'-1.jpg');
+ const item={url,title:'ちいかわ 焼肉・お寿司・カニ マスコット',source:'パレード公式プライズ',extraSource:'parade_prize',manual:true,otaTopic:'chiikawa',image:gallery[0].replace('.jpg','-900x900.jpg'),dateFacts:{appearance:'2026-12/下旬'}};
+ await page.setViewportSize({width:390,height:750});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','fixture'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{parade_prize:{items:[item],failed:[]}}}}));
+ let galleryRequests=0;
+ await page.route('**/chiikawa-collect.php?source=gallery&**',async r=>{
+  const u=new URL(r.request().url());
+  expect(u.searchParams.get('url')).toBe(url);expect(u.searchParams.get('feed')).toBe('parade_prize');
+  if(++galleryRequests===1)return r.fulfill({status:502,json:{ok:false}});
+  return r.fulfill({json:{ok:true,images:[...gallery,gallery[0]]}});
+ });
+ await page.route('**/chiikawa-collect.php?source=photo&**',r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
+ const row=page.locator('#otaMakerList article').filter({hasText:item.title});
+ await row.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaImages img')).toHaveCount(1);
+ await expect(page.locator('#otaGalleryNote')).toContainText('追加写真を取得できませんでした');
+ await page.locator('#otaText').fill('編集済みの本文');
+ await page.locator('#otaGalleryNote').getByRole('button',{name:'再取得'}).click();
+ await expect(page.locator('#otaGalleryNote')).toContainText('取得した商品写真 5枚');
+ await expect(page.locator('#otaImages img')).toHaveCount(5);
+ expect(await page.locator('#otaImages img').evaluateAll(els=>els.map(i=>i.src))).toEqual(gallery);
+ await page.locator('#otaBatch').click();
+ await expect(page.locator('#otaPhotoStatus')).toContainText('選んだ写真 5枚を準備しました');
+ await page.locator('#otaBack').click();
+ await row.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaGalleryNote')).toContainText('取得した商品写真 5枚');
+ await expect(page.locator('#otaImages input:checked')).toHaveCount(5);
+ await expect(page.locator('#otaText')).toHaveValue('編集済みの本文');
+});
