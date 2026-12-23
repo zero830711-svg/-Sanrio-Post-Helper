@@ -1,7 +1,26 @@
 {
-    "fetchedAt": "2026-12-23T00:48:19+00:00",
+    "fetchedAt": "2026-12-23T11:53:59+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN3394/",
+            "title": "クロミ フリース 長袖 上下セット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/394/tn3394-01_1.jpg",
+            "price": "6,864円",
+            "preorder": false,
+            "stock": {
+                "variant-100112151": false,
+                "variant-100112153": false,
+                "variant-100112155": false,
+                "variant-100112152": true,
+                "variant-100112154": true,
+                "variant-100112156": true
+            },
+            "prices": {
+                "sku-01": 6864,
+                "sku-04": 6864
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TN3395/",
             "title": "クロミ 総柄 ストレッチ ソフトボア 長袖 キッズ 上下セット",
@@ -55,25 +74,6 @@
             "prices": {
                 "sku-01": 5544,
                 "sku-03": 5544
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN3394/",
-            "title": "クロミ フリース 長袖 上下セット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/394/tn3394-01_1.jpg",
-            "price": "6,864円",
-            "preorder": false,
-            "stock": {
-                "variant-100112151": true,
-                "variant-100112153": false,
-                "variant-100112155": false,
-                "variant-100112152": true,
-                "variant-100112154": true,
-                "variant-100112156": true
-            },
-            "prices": {
-                "sku-01": 6864,
-                "sku-04": 6864
             }
         }
     ]

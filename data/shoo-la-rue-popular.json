@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-22T19:36:20+00:00",
+    "fetchedAt": "2026-12-23T11:47:37+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -14,8 +14,8 @@
                 "variant-99379890": true,
                 "variant-99379894": true,
                 "variant-99379883": false,
-                "variant-99379891": false,
                 "variant-99379887": false,
+                "variant-99379891": false,
                 "variant-99379895": false,
                 "variant-99379884": false,
                 "variant-99379888": true,
@@ -49,21 +49,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR1110/",
-            "title": "【HELLO KITTYコラボ】キラキラチャーム付きミニショルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/110/tr1110-01_1.jpg",
-            "price": "3,498円",
-            "preorder": true,
-            "stock": {
-                "variant-100187103": true,
-                "variant-100187104": true
-            },
-            "prices": {
-                "sku-01": 3498,
-                "sku-02": 3498
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW9130/",
             "title": "【HELLO KITTY コラボ】バイカラーニットトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/130/sw9130-01_1.jpg",
@@ -94,48 +79,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR1105/",
-            "title": "【HELLO KITTYコラボ】カラビナ付きポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/105/tr1105-01_1.jpg",
-            "price": "2,798円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TR1110/",
+            "title": "【HELLO KITTYコラボ】キラキラチャーム付きミニショルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/110/tr1110-01_1.jpg",
+            "price": "3,498円",
             "preorder": true,
             "stock": {
-                "variant-100187516": true,
-                "variant-100187517": true
+                "variant-100187103": true,
+                "variant-100187104": true
             },
             "prices": {
-                "sku-01": 2798,
-                "sku-02": 2798
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR1107/",
-            "title": "【HELLO KITTYコラボ】カラビナ付きミニウォレット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/107/tr1107-01_1.jpg",
-            "price": "2,998円",
-            "preorder": true,
-            "stock": {
-                "variant-100187510": true,
-                "variant-100187511": true
-            },
-            "prices": {
-                "sku-01": 2998,
-                "sku-02": 2998
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR1103/",
-            "title": "【HELLO KITTYコラボ】タオルハンカチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/tr1103-01_1.jpg",
-            "price": "1,320円",
-            "preorder": true,
-            "stock": {
-                "variant-100186627": true,
-                "variant-100186628": true
-            },
-            "prices": {
-                "sku-01": 1320,
-                "sku-02": 1320
+                "sku-01": 3498,
+                "sku-02": 3498
             }
         },
         {
@@ -155,6 +110,51 @@
                 "sku-02": 770,
                 "sku-03": 770,
                 "sku-04": 770
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR1107/",
+            "title": "【HELLO KITTYコラボ】カラビナ付きミニウォレット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/107/tr1107-01_1.jpg",
+            "price": "2,998円",
+            "preorder": true,
+            "stock": {
+                "variant-100187510": true,
+                "variant-100187511": true
+            },
+            "prices": {
+                "sku-01": 2998,
+                "sku-02": 2998
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR1105/",
+            "title": "【HELLO KITTYコラボ】カラビナ付きポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/105/tr1105-01_1.jpg",
+            "price": "2,798円",
+            "preorder": true,
+            "stock": {
+                "variant-100187516": true,
+                "variant-100187517": true
+            },
+            "prices": {
+                "sku-01": 2798,
+                "sku-02": 2798
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR1103/",
+            "title": "【HELLO KITTYコラボ】タオルハンカチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/tr1103-01_1.jpg",
+            "price": "1,320円",
+            "preorder": true,
+            "stock": {
+                "variant-100186627": true,
+                "variant-100186628": true
+            },
+            "prices": {
+                "sku-01": 1320,
+                "sku-02": 1320
             }
         },
         {

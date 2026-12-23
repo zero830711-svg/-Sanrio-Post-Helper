@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-23T00:47:45+00:00",
+    "fetchedAt": "2026-12-23T11:53:28+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1340/",
-            "title": "<HELLO KITTY*ATTISESSION>チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tn1340-01_1.jpg",
-            "price": "2,376円",
-            "preorder": false,
-            "stock": {
-                "variant-100052948": true
-            },
-            "prices": {
-                "sku-01": 2376
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TA1545/",
             "title": "<HELLO KITTY * UNITED ARROWS>トートバッグ",
@@ -30,6 +17,19 @@
                 "sku-01": 4400,
                 "sku-02": 4400,
                 "sku-03": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1340/",
+            "title": "<HELLO KITTY*ATTISESSION>チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tn1340-01_1.jpg",
+            "price": "2,376円",
+            "preorder": false,
+            "stock": {
+                "variant-100052948": true
+            },
+            "prices": {
+                "sku-01": 2376
             }
         },
         {
@@ -60,6 +60,32 @@
             "prices": {
                 "sku-01": 10472,
                 "sku-02": 10472
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN0428/",
+            "title": "【別注】<URBAMENT>SANRIO Tシャツ / 100cm-130cm",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/428/tn0428-02_1.jpg",
+            "price": "2,002円",
+            "preorder": false,
+            "stock": {
+                "variant-100063949": true,
+                "variant-100063955": true,
+                "variant-100063961": true,
+                "variant-100063966": true,
+                "variant-100063951": true,
+                "variant-100063956": false,
+                "variant-100063963": false,
+                "variant-100063968": false,
+                "variant-100063953": true,
+                "variant-100063958": false,
+                "variant-100063964": false,
+                "variant-100063970": true
+            },
+            "prices": {
+                "sku-02": 2002,
+                "sku-06": 2002,
+                "sku-01": 2002
             }
         },
         {
@@ -107,32 +133,6 @@
             "prices": {
                 "sku-02": 17358,
                 "sku-01": 17358
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN0428/",
-            "title": "【別注】<URBAMENT>SANRIO Tシャツ / 100cm-130cm",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/428/tn0428-02_1.jpg",
-            "price": "2,002円",
-            "preorder": false,
-            "stock": {
-                "variant-100063949": true,
-                "variant-100063955": true,
-                "variant-100063961": true,
-                "variant-100063966": true,
-                "variant-100063951": true,
-                "variant-100063956": false,
-                "variant-100063963": false,
-                "variant-100063968": false,
-                "variant-100063953": true,
-                "variant-100063958": false,
-                "variant-100063964": false,
-                "variant-100063970": true
-            },
-            "prices": {
-                "sku-02": 2002,
-                "sku-06": 2002,
-                "sku-01": 2002
             }
         },
         {

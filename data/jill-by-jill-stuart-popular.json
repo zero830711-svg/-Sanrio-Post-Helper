@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-23T00:52:57+00:00",
+    "fetchedAt": "2026-12-23T11:59:23+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW7443/",
-            "title": "<ハローキティコラボ>チェックマフラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/443/sw7443-02_1.jpg",
-            "price": "7,997円",
-            "preorder": false,
-            "stock": {
-                "variant-99370595": true,
-                "variant-99370597": true
-            },
-            "prices": {
-                "sku-02": 7997,
-                "sku-01": 7997
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TE8448/",
             "title": "<ハローキティコラボ>フラッフィートートバッグ",
@@ -30,6 +15,21 @@
             "prices": {
                 "sku-01": 11990,
                 "sku-02": 11990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW7443/",
+            "title": "<ハローキティコラボ>チェックマフラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/443/sw7443-02_1.jpg",
+            "price": "7,997円",
+            "preorder": false,
+            "stock": {
+                "variant-99370595": true,
+                "variant-99370597": true
+            },
+            "prices": {
+                "sku-02": 7997,
+                "sku-01": 7997
             }
         },
         {
@@ -91,21 +91,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TE8447/",
-            "title": "<ハローキティコラボ>フェイクファー付きフーデイー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/447/te8447-01_1.jpg",
-            "price": "14,960円",
-            "preorder": false,
-            "stock": {
-                "variant-99794041": false,
-                "variant-99794042": false
-            },
-            "prices": {
-                "sku-01": 14960,
-                "sku-02": 14960
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW7441/",
             "title": "<ハローキティコラボ>チェックニットカーディガン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/441/sw7441-01_1.jpg",
@@ -118,6 +103,21 @@
             "prices": {
                 "sku-01": 13420,
                 "sku-02": 13420
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TE8447/",
+            "title": "<ハローキティコラボ>フェイクファー付きフーデイー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/447/te8447-01_1.jpg",
+            "price": "14,960円",
+            "preorder": false,
+            "stock": {
+                "variant-99794041": false,
+                "variant-99794042": false
+            },
+            "prices": {
+                "sku-01": 14960,
+                "sku-02": 14960
             }
         }
     ]

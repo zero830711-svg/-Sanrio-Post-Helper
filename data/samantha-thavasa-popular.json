@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T00:39:15+00:00",
+    "fetchedAt": "2026-12-23T11:45:15+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -18,21 +18,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW1143/",
-            "title": "「ハローキティ」コレクション ぬいぐるみチャーム(ブラック)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/143/sw1143-01_1.jpg",
-            "price": "7,150円",
-            "preorder": false,
-            "stock": {
-                "variant-99341110": true,
-                "variant-99341111": true
-            },
-            "prices": {
-                "sku-01": 7150,
-                "sku-02": 7150
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW1136/",
             "title": "「ハローキティ」コレクション ショルダーバッグ(ブラック)",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/136/sw1136-01_1.jpg",
@@ -45,6 +30,21 @@
             "prices": {
                 "sku-01": 27500,
                 "sku-02": 27500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1143/",
+            "title": "「ハローキティ」コレクション ぬいぐるみチャーム(ブラック)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/143/sw1143-01_1.jpg",
+            "price": "7,150円",
+            "preorder": false,
+            "stock": {
+                "variant-99341110": true,
+                "variant-99341111": true
+            },
+            "prices": {
+                "sku-01": 7150,
+                "sku-02": 7150
             }
         },
         {

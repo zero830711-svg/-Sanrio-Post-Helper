@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T00:53:03+00:00",
+    "fetchedAt": "2026-12-23T11:59:42+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -100,7 +100,7 @@
                 "variant-98971101": true,
                 "variant-98971103": true,
                 "variant-98971105": true,
-                "variant-98971107": true,
+                "variant-98971107": false,
                 "variant-98971100": true,
                 "variant-98971102": true,
                 "variant-98971104": true,
@@ -157,12 +157,12 @@
             "stock": {
                 "variant-97945393": true,
                 "variant-97945395": true,
-                "variant-97945397": true,
                 "variant-97945399": true,
+                "variant-97945397": true,
                 "variant-97945394": true,
                 "variant-97945396": false,
-                "variant-97945398": false,
-                "variant-97945400": false
+                "variant-97945400": false,
+                "variant-97945398": false
             },
             "prices": {
                 "sku-05": 3293,
@@ -178,12 +178,12 @@
             "stock": {
                 "variant-97944953": false,
                 "variant-97944955": false,
-                "variant-97944957": false,
                 "variant-97944959": false,
+                "variant-97944957": false,
                 "variant-97944954": true,
                 "variant-97944956": true,
-                "variant-97944958": true,
-                "variant-97944960": true
+                "variant-97944960": true,
+                "variant-97944958": true
             },
             "prices": {
                 "sku-01": 4445,
@@ -240,8 +240,8 @@
             "stock": {
                 "variant-95990460": true,
                 "variant-95990461": false,
-                "variant-95990464": false,
                 "variant-95990462": false,
+                "variant-95990464": false,
                 "variant-95990463": false
             },
             "prices": {

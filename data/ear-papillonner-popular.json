@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T00:37:53+00:00",
+    "fetchedAt": "2026-12-23T11:43:04+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -10,7 +10,7 @@
             "preorder": false,
             "stock": {
                 "variant-99911739": true,
-                "variant-98148136": true,
+                "variant-98148136": false,
                 "variant-99911738": true,
                 "variant-98148138": true
             },
@@ -32,6 +32,19 @@
             },
             "prices": {
                 "sku-01": 17600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8124/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグLサイズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/124/rr8124-01_1.jpg",
+            "price": "18,700円",
+            "preorder": false,
+            "stock": {
+                "variant-98143581": true
+            },
+            "prices": {
+                "sku-01": 18700
             }
         },
         {
@@ -61,19 +74,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8124/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグLサイズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/124/rr8124-01_1.jpg",
-            "price": "18,700円",
-            "preorder": false,
-            "stock": {
-                "variant-98143581": true
-            },
-            "prices": {
-                "sku-01": 18700
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RR8044/",
             "title": "【HELLO KITTY(ハローキティ)×ear】フラグメントケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/044/rr8044-02_1.jpg",
@@ -90,6 +90,34 @@
                 "sku-03": 16500,
                 "sku-04": 16500,
                 "sku-01": 16500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8123/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】コラボ晴雨兼用折りたたみ傘",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/123/rr8123-01_1.jpg",
+            "price": "8,250円",
+            "preorder": false,
+            "stock": {
+                "variant-98148400": false
+            },
+            "prices": {
+                "sku-01": 8250
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8046/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】コラボレザーケース《本革》",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/046/rr8046-01_1.jpg",
+            "price": "8,800円",
+            "preorder": false,
+            "stock": {
+                "variant-98148210": false,
+                "variant-98148208": false
+            },
+            "prices": {
+                "sku-01": 8800,
+                "sku-02": 8800
             }
         },
         {
@@ -110,21 +138,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8046/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】コラボレザーケース《本革》",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/046/rr8046-01_1.jpg",
-            "price": "8,800円",
-            "preorder": false,
-            "stock": {
-                "variant-98148210": false,
-                "variant-98148208": false
-            },
-            "prices": {
-                "sku-01": 8800,
-                "sku-02": 8800
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TB1941/",
             "title": "ミニ財布 サンリオキャラクターズ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/941/tb1941-01_1.jpg",
@@ -139,19 +152,6 @@
                 "sku-01": 14300,
                 "sku-02": 14300,
                 "sku-03": 14300
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8123/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】コラボ晴雨兼用折りたたみ傘",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/123/rr8123-01_1.jpg",
-            "price": "8,250円",
-            "preorder": false,
-            "stock": {
-                "variant-98148400": false
-            },
-            "prices": {
-                "sku-01": 8250
             }
         },
         {

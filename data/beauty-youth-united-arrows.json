@@ -1,7 +1,104 @@
 {
-    "fetchedAt": "2026-12-23T00:51:50+00:00",
+    "fetchedAt": "2026-12-23T11:58:24+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4512/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>シナモロール ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/512/tr4512-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-100200899": true
+            },
+            "prices": {
+                "sku-01": 2750
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4511/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>リップストップポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/511/tr4511-01_1.jpg",
+            "price": "2,530円",
+            "preorder": false,
+            "stock": {
+                "variant-100201155": true
+            },
+            "prices": {
+                "sku-01": 2530
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4510/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポムポムプリン ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/510/tr4510-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-100201646": true
+            },
+            "prices": {
+                "sku-01": 2750
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4508/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポチャッコ ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/508/tr4508-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-100202333": true
+            },
+            "prices": {
+                "sku-01": 2750
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4513/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>クリアポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/513/tr4513-01_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-100201418": true
+            },
+            "prices": {
+                "sku-01": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4509/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>スローケット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/509/tr4509-01_1.jpg",
+            "price": "8,800円",
+            "preorder": false,
+            "stock": {
+                "variant-100200880": true
+            },
+            "prices": {
+                "sku-01": 8800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4311/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>アクリルキーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/311/tr4311-04_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-100201146": true,
+                "variant-100201147": true,
+                "variant-100201148": true,
+                "variant-100201149": true
+            },
+            "prices": {
+                "sku-04": 1320,
+                "sku-01": 1320,
+                "sku-02": 1320,
+                "sku-03": 1320
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TD3891/",
             "title": "【別注】<sanrio characters * 6 * byeA.>ポーチ",
@@ -49,52 +146,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3894/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>Tシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/894/td3894-05_1.jpg",
-            "price": "11,000円",
-            "preorder": false,
-            "stock": {
-                "variant-99686885": true,
-                "variant-99686891": true,
-                "variant-99686886": true,
-                "variant-99686892": true,
-                "variant-99686887": true,
-                "variant-99686893": true,
-                "variant-99686888": true,
-                "variant-99686894": false,
-                "variant-99686889": true,
-                "variant-99686895": true,
-                "variant-99686890": true,
-                "variant-99686896": false
-            },
-            "prices": {
-                "sku-05": 11000,
-                "sku-01": 11000,
-                "sku-03": 11000,
-                "sku-07": 11000,
-                "sku-09": 11000,
-                "sku-11": 11000
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3892/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>バンダナ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/892/td3892-02_1.jpg",
-            "price": "2,200円",
-            "preorder": false,
-            "stock": {
-                "variant-99685649": true,
-                "variant-99685650": false,
-                "variant-99685651": false
-            },
-            "prices": {
-                "sku-02": 2200,
-                "sku-01": 2200,
-                "sku-03": 2200
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TD3889/",
             "title": "【別注】<sanrio characters * 6 * byeA.>キーホルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/889/td3889-05_1.jpg",
@@ -138,6 +189,52 @@
                 "sku-03": 2640,
                 "sku-05": 2640,
                 "sku-06": 2640
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3894/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>Tシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/894/td3894-05_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99686885": true,
+                "variant-99686891": true,
+                "variant-99686886": true,
+                "variant-99686892": true,
+                "variant-99686887": true,
+                "variant-99686893": true,
+                "variant-99686888": true,
+                "variant-99686894": false,
+                "variant-99686889": true,
+                "variant-99686895": true,
+                "variant-99686890": true,
+                "variant-99686896": false
+            },
+            "prices": {
+                "sku-05": 11000,
+                "sku-01": 11000,
+                "sku-03": 11000,
+                "sku-07": 11000,
+                "sku-09": 11000,
+                "sku-11": 11000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3892/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>バンダナ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/892/td3892-02_1.jpg",
+            "price": "2,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99685649": true,
+                "variant-99685650": false,
+                "variant-99685651": false
+            },
+            "prices": {
+                "sku-02": 2200,
+                "sku-01": 2200,
+                "sku-03": 2200
             }
         }
     ]
