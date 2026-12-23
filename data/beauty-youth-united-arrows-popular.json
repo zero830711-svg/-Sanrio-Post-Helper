@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T11:58:30+00:00",
+    "fetchedAt": "2026-12-23T19:26:14+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -26,6 +26,19 @@
             },
             "prices": {
                 "sku-01": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4510/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポムポムプリン ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/510/tr4510-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-100201646": true
+            },
+            "prices": {
+                "sku-01": 2750
             }
         },
         {
@@ -58,19 +71,6 @@
                 "sku-01": 1320,
                 "sku-02": 1320,
                 "sku-03": 1320
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4510/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポムポムプリン ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/510/tr4510-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-100201646": true
-            },
-            "prices": {
-                "sku-01": 2750
             }
         },
         {

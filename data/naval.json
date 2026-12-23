@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T11:56:40+00:00",
+    "fetchedAt": "2026-12-23T19:24:52+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -14,7 +14,7 @@
                 "variant-100096585": true,
                 "variant-100096581": true,
                 "variant-100096583": true,
-                "variant-100096587": false
+                "variant-100096587": true
             },
             "prices": {
                 "sku-01": 8800,

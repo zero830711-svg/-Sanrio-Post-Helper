@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T12:10:00+00:00",
+    "fetchedAt": "2026-12-23T19:36:55+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -153,6 +153,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE9428/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ リネンライク 半袖シャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/428/se9428-01_1.jpg",
+            "price": "8,990円",
+            "preorder": false,
+            "stock": {
+                "variant-98645295": true,
+                "variant-98645297": true,
+                "variant-98645303": true,
+                "variant-98645296": true,
+                "variant-98645299": true,
+                "variant-98645304": true
+            },
+            "prices": {
+                "sku-01": 8990,
+                "sku-04": 8990
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RX9896/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ビッグロゴ T",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/896/rx9896-01_1.jpg",
@@ -171,25 +190,6 @@
             "prices": {
                 "sku-01": 5990,
                 "sku-05": 5990
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE9428/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ リネンライク 半袖シャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/428/se9428-01_1.jpg",
-            "price": "8,990円",
-            "preorder": false,
-            "stock": {
-                "variant-98645295": true,
-                "variant-98645297": true,
-                "variant-98645303": true,
-                "variant-98645296": true,
-                "variant-98645299": true,
-                "variant-98645304": true
-            },
-            "prices": {
-                "sku-01": 8990,
-                "sku-04": 8990
             }
         },
         {
@@ -272,6 +272,20 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE3408/",
+            "title": "【GOTCHA ガッチャ】 ウィメンズ 日焼け ハローキティ デニムショーツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/408/se3408-01_1.jpg",
+            "price": "6,990円",
+            "preorder": false,
+            "stock": {
+                "variant-98622303": true,
+                "variant-98622304": true
+            },
+            "prices": {
+                "sku-01": 6990
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RX9898/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ステッカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/898/rx9898-01_1.jpg",
@@ -288,20 +302,6 @@
                 "sku-02": 500,
                 "sku-03": 500,
                 "sku-04": 500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE3408/",
-            "title": "【GOTCHA ガッチャ】 ウィメンズ 日焼け ハローキティ デニムショーツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/408/se3408-01_1.jpg",
-            "price": "6,990円",
-            "preorder": false,
-            "stock": {
-                "variant-98622303": true,
-                "variant-98622304": true
-            },
-            "prices": {
-                "sku-01": 6990
             }
         },
         {

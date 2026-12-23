@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T12:02:10+00:00",
+    "fetchedAt": "2026-12-23T19:29:20+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -16,19 +16,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP3435/",
-            "title": "牛乳ポーチ HELLO KITTY <Sanrio サンリオ>",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/435/sp3435-01_1.jpg",
-            "price": "1,650円",
-            "preorder": false,
-            "stock": {
-                "variant-99014738": false
-            },
-            "prices": {
-                "sku-01": 1650
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SK8479/",
             "title": "レジかご用バッグ ソフトタイプ HAPIDANBUI <Sanrio サンリオ>",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/479/sk8479-01_1.jpg",
@@ -39,6 +26,19 @@
             },
             "prices": {
                 "sku-01": 2112
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP3435/",
+            "title": "牛乳ポーチ HELLO KITTY <Sanrio サンリオ>",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/435/sp3435-01_1.jpg",
+            "price": "1,650円",
+            "preorder": false,
+            "stock": {
+                "variant-99014738": false
+            },
+            "prices": {
+                "sku-01": 1650
             }
         },
         {
@@ -172,19 +172,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK8470/",
-            "title": "シークレットぬいぐるみマスコット  <Sanrio サンリオ>",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/470/sk8470-01_1.jpg",
-            "price": "1,452円",
-            "preorder": false,
-            "stock": {
-                "variant-98898291": false
-            },
-            "prices": {
-                "sku-01": 1452
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SP3467/",
             "title": "巾着3P SANRIO CHARACTERS <Sanrio サンリオ>",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/467/sp3467-01_1.jpg",
@@ -195,6 +182,19 @@
             },
             "prices": {
                 "sku-01": 1089
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK8470/",
+            "title": "シークレットぬいぐるみマスコット  <Sanrio サンリオ>",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/470/sk8470-01_1.jpg",
+            "price": "1,452円",
+            "preorder": false,
+            "stock": {
+                "variant-98898291": false
+            },
+            "prices": {
+                "sku-01": 1452
             }
         },
         {
@@ -302,6 +302,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP3450/",
+            "title": "保冷剤 SANRIO CHARACTERS <Sanrio サンリオ>",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/450/sp3450-01_1.jpg",
+            "price": "561円",
+            "preorder": false,
+            "stock": {
+                "variant-99013882": false
+            },
+            "prices": {
+                "sku-01": 561
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SP3437/",
             "title": "ソフトクリームポーチ HAPIDANBUI <Sanrio サンリオ>",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/437/sp3437-01_1.jpg",
@@ -325,19 +338,6 @@
             },
             "prices": {
                 "sku-01": 1518
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP3450/",
-            "title": "保冷剤 SANRIO CHARACTERS <Sanrio サンリオ>",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/450/sp3450-01_1.jpg",
-            "price": "561円",
-            "preorder": false,
-            "stock": {
-                "variant-99013882": false
-            },
-            "prices": {
-                "sku-01": 561
             }
         },
         {

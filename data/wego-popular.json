@@ -1,26 +1,7 @@
 {
-    "fetchedAt": "2026-12-23T11:48:44+00:00",
+    "fetchedAt": "2026-12-23T19:18:01+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/PQ4005/",
-            "title": "サンリオキャラクターズクリアマットポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/005/pq4005-01_1.jpg",
-            "price": "1,518円",
-            "preorder": false,
-            "stock": {
-                "variant-95730269": false,
-                "variant-95730270": false,
-                "variant-95730271": false,
-                "variant-95730272": false
-            },
-            "prices": {
-                "sku-01": 1518,
-                "sku-02": 1518,
-                "sku-03": 1518,
-                "sku-04": 1518
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/PM0365/",
             "title": "VISION サンリオキャラクターズT",

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T11:39:54+00:00",
+    "fetchedAt": "2026-12-23T19:10:07+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -342,9 +342,9 @@
                 "variant-98727124": false,
                 "variant-98727120": false,
                 "variant-98727116": false,
-                "variant-98727112": true,
                 "variant-98727108": true,
                 "variant-98727104": true,
+                "variant-98727112": true,
                 "variant-98727125": false,
                 "variant-98727121": false,
                 "variant-98727117": false,
@@ -474,8 +474,8 @@
                 "variant-96329184": false,
                 "variant-96329180": false,
                 "variant-96329176": false,
-                "variant-96329167": false,
                 "variant-96329172": false,
+                "variant-96329167": false,
                 "variant-96329182": false,
                 "variant-96329178": false,
                 "variant-96329174": false,
@@ -489,8 +489,8 @@
                 "variant-96329181": false,
                 "variant-96329177": false,
                 "variant-96329173": false,
-                "variant-96329168": false,
-                "variant-96329164": false
+                "variant-96329164": false,
+                "variant-96329168": false
             },
             "prices": {
                 "sku-01": 2035,

@@ -1,34 +1,7 @@
 {
-    "fetchedAt": "2026-12-23T11:40:12+00:00",
+    "fetchedAt": "2026-12-23T19:10:13+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TP7231/",
-            "title": "【wiggle wiggle|サンリオ】アップリケトレーナー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/231/tp7231-04_1.jpg",
-            "price": "3,190円",
-            "preorder": false,
-            "stock": {
-                "variant-100128981": true,
-                "variant-100128975": true,
-                "variant-100128970": true,
-                "variant-100128982": true,
-                "variant-100128976": true,
-                "variant-100128972": true,
-                "variant-100128983": true,
-                "variant-100128978": true,
-                "variant-100128973": true,
-                "variant-100128984": true,
-                "variant-100128980": true,
-                "variant-100128974": true
-            },
-            "prices": {
-                "sku-04": 3190,
-                "sku-10": 3190,
-                "sku-07": 3190,
-                "sku-01": 3190
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TE9681/",
             "title": "【サンリオキャラクターズ】【ムテキスウェット】ワンポイント刺しゅうスウェット",
@@ -59,6 +32,33 @@
                 "sku-13": 2524,
                 "sku-07": 2524,
                 "sku-01": 2524
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7231/",
+            "title": "【wiggle wiggle|サンリオ】アップリケトレーナー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/231/tp7231-04_1.jpg",
+            "price": "3,190円",
+            "preorder": false,
+            "stock": {
+                "variant-100128981": true,
+                "variant-100128975": true,
+                "variant-100128970": true,
+                "variant-100128982": true,
+                "variant-100128976": true,
+                "variant-100128972": true,
+                "variant-100128983": true,
+                "variant-100128978": true,
+                "variant-100128973": true,
+                "variant-100128984": true,
+                "variant-100128980": true,
+                "variant-100128974": true
+            },
+            "prices": {
+                "sku-04": 3190,
+                "sku-10": 3190,
+                "sku-07": 3190,
+                "sku-01": 3190
             }
         },
         {
@@ -231,8 +231,8 @@
                 "variant-96329184": false,
                 "variant-96329180": false,
                 "variant-96329176": false,
-                "variant-96329167": false,
                 "variant-96329172": false,
+                "variant-96329167": false,
                 "variant-96329182": false,
                 "variant-96329178": false,
                 "variant-96329174": false,
@@ -246,8 +246,8 @@
                 "variant-96329181": false,
                 "variant-96329177": false,
                 "variant-96329173": false,
-                "variant-96329168": false,
-                "variant-96329164": false
+                "variant-96329164": false,
+                "variant-96329168": false
             },
             "prices": {
                 "sku-01": 2035,
@@ -425,9 +425,9 @@
                 "variant-98727124": false,
                 "variant-98727120": false,
                 "variant-98727116": false,
-                "variant-98727112": true,
                 "variant-98727108": true,
                 "variant-98727104": true,
+                "variant-98727112": true,
                 "variant-98727125": false,
                 "variant-98727121": false,
                 "variant-98727117": false,

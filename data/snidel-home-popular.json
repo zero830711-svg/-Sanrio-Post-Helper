@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T11:38:59+00:00",
+    "fetchedAt": "2026-12-23T19:09:12+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -188,23 +188,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU0972/",
-            "title": "【Cinnamoroll】ベロアバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/972/su0972-03_1.jpg",
-            "price": "7,150円",
-            "preorder": false,
-            "stock": {
-                "variant-99297780": false,
-                "variant-99297781": false,
-                "variant-99297782": false
-            },
-            "prices": {
-                "sku-03": 7150,
-                "sku-02": 7150,
-                "sku-01": 7150
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/ST7565/",
             "title": "【Cinnamoroll】ラメスウェットプルオーバー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/565/st7565-03_1.jpg",
@@ -270,21 +253,6 @@
                 "sku-03": 10780,
                 "sku-02": 10780,
                 "sku-01": 10780
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU0979/",
-            "title": "【Cinnamoroll】タンブラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/979/su0979-02_1.jpg",
-            "price": "9,680円",
-            "preorder": false,
-            "stock": {
-                "variant-99297772": false,
-                "variant-99297774": false
-            },
-            "prices": {
-                "sku-02": 9680,
-                "sku-01": 9680
             }
         },
         {
@@ -383,23 +351,6 @@
                 "sku-03": 6380,
                 "sku-02": 6380,
                 "sku-01": 6380
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU0978/",
-            "title": "【Cinnamoroll】ベロアシュシュ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/978/su0978-03_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-99297760": false,
-                "variant-99297761": false,
-                "variant-99297762": false
-            },
-            "prices": {
-                "sku-03": 4950,
-                "sku-02": 4950,
-                "sku-01": 4950
             }
         },
         {

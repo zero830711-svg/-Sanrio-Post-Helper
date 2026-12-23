@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T11:44:35+00:00",
+    "fetchedAt": "2026-12-23T19:13:38+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -173,21 +173,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR7999/",
-            "title": "【HELLO KITTY】トートバック/658151",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/999/sr7999-01_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-99129953": true,
-                "variant-99129954": false
-            },
-            "prices": {
-                "sku-01": 4950,
-                "sku-02": 4950
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SR7998/",
             "title": "【HELLO KITTY】クリアマルチケース/658150",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/998/sr7998-01_1.jpg",
@@ -202,6 +187,21 @@
                 "sku-01": 1980,
                 "sku-02": 1980,
                 "sku-03": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR7999/",
+            "title": "【HELLO KITTY】トートバック/658151",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/999/sr7999-01_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99129953": true,
+                "variant-99129954": false
+            },
+            "prices": {
+                "sku-01": 4950,
+                "sku-02": 4950
             }
         },
         {

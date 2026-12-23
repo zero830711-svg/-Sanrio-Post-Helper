@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T11:46:46+00:00",
+    "fetchedAt": "2026-12-23T19:15:57+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -95,6 +95,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5544/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY リールコード付きパスコインケース PJKT-W001",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/544/tc5544-02_1.jpg",
+            "price": "4,070円",
+            "preorder": false,
+            "stock": {
+                "variant-99643428": true,
+                "variant-99643429": true
+            },
+            "prices": {
+                "sku-02": 4070,
+                "sku-01": 4070
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC5543/",
             "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY タテ型マルチポーチ PJKT-P003",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/543/tc5543-01_1.jpg",
@@ -167,18 +182,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5542/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY スクエアマルチポーチ PJKT-P002",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/542/tc5542-02_1.jpg",
-            "price": "4,180円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SV8205/",
+            "title": "HELLO KITTY(ハローキティ) カラビナ付きコインケース バッグチャーム / ハローキティ フェアリー KT-5131",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/205/sv8205-02_1.jpg",
+            "price": "748円",
             "preorder": false,
             "stock": {
-                "variant-99643474": true,
-                "variant-99643475": true
+                "variant-99320977": true,
+                "variant-99320978": true
             },
             "prices": {
-                "sku-02": 4180,
-                "sku-01": 4180
+                "sku-02": 748,
+                "sku-01": 748
             }
         },
         {
@@ -197,18 +212,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5544/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY リールコード付きパスコインケース PJKT-W001",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/544/tc5544-02_1.jpg",
-            "price": "4,070円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5542/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY スクエアマルチポーチ PJKT-P002",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/542/tc5542-02_1.jpg",
+            "price": "4,180円",
             "preorder": false,
             "stock": {
-                "variant-99643428": true,
-                "variant-99643429": true
+                "variant-99643474": true,
+                "variant-99643475": true
             },
             "prices": {
-                "sku-02": 4070,
-                "sku-01": 4070
+                "sku-02": 4180,
+                "sku-01": 4180
             }
         },
         {
@@ -224,21 +239,6 @@
             "prices": {
                 "sku-02": 15730,
                 "sku-01": 15730
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SV8205/",
-            "title": "HELLO KITTY(ハローキティ) カラビナ付きコインケース バッグチャーム / ハローキティ フェアリー KT-5131",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/205/sv8205-02_1.jpg",
-            "price": "748円",
-            "preorder": false,
-            "stock": {
-                "variant-99320977": true,
-                "variant-99320978": true
-            },
-            "prices": {
-                "sku-02": 748,
-                "sku-01": 748
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T11:58:24+00:00",
+    "fetchedAt": "2026-12-23T19:26:03+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -29,32 +29,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4510/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポムポムプリン ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/510/tr4510-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-100201646": true
-            },
-            "prices": {
-                "sku-01": 2750
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4508/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポチャッコ ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/508/tr4508-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-100202333": true
-            },
-            "prices": {
-                "sku-01": 2750
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TR4513/",
             "title": "<SANRIO CHARACTERS * NICE WEATHER>クリアポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/513/tr4513-01_1.jpg",
@@ -78,6 +52,32 @@
             },
             "prices": {
                 "sku-01": 8800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4510/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポムポムプリン ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/510/tr4510-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-100201646": true
+            },
+            "prices": {
+                "sku-01": 2750
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4508/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポチャッコ ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/508/tr4508-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-100202333": true
+            },
+            "prices": {
+                "sku-01": 2750
             }
         },
         {
@@ -146,52 +146,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3889/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>キーホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/889/td3889-05_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-99686847": true,
-                "variant-99686848": false,
-                "variant-99686849": true,
-                "variant-99686850": false,
-                "variant-99686851": false,
-                "variant-99686852": false
-            },
-            "prices": {
-                "sku-05": 1980,
-                "sku-01": 1980,
-                "sku-02": 1980,
-                "sku-03": 1980,
-                "sku-04": 1980,
-                "sku-06": 1980
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3888/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>ミラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/888/td3888-04_1.jpg",
-            "price": "2,640円",
-            "preorder": false,
-            "stock": {
-                "variant-99684779": false,
-                "variant-99684780": false,
-                "variant-99684781": false,
-                "variant-99684782": false,
-                "variant-99684783": false,
-                "variant-99684784": true
-            },
-            "prices": {
-                "sku-04": 2640,
-                "sku-01": 2640,
-                "sku-02": 2640,
-                "sku-03": 2640,
-                "sku-05": 2640,
-                "sku-06": 2640
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TD3894/",
             "title": "【別注】<sanrio characters * 6 * byeA.>Tシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/894/td3894-05_1.jpg",
@@ -235,6 +189,52 @@
                 "sku-02": 2200,
                 "sku-01": 2200,
                 "sku-03": 2200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3889/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>キーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/889/td3889-05_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-99686847": true,
+                "variant-99686848": false,
+                "variant-99686849": true,
+                "variant-99686850": false,
+                "variant-99686851": false,
+                "variant-99686852": false
+            },
+            "prices": {
+                "sku-05": 1980,
+                "sku-01": 1980,
+                "sku-02": 1980,
+                "sku-03": 1980,
+                "sku-04": 1980,
+                "sku-06": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3888/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>ミラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/888/td3888-04_1.jpg",
+            "price": "2,640円",
+            "preorder": false,
+            "stock": {
+                "variant-99684779": false,
+                "variant-99684780": false,
+                "variant-99684781": false,
+                "variant-99684782": false,
+                "variant-99684783": false,
+                "variant-99684784": true
+            },
+            "prices": {
+                "sku-04": 2640,
+                "sku-01": 2640,
+                "sku-02": 2640,
+                "sku-03": 2640,
+                "sku-05": 2640,
+                "sku-06": 2640
             }
         }
     ]

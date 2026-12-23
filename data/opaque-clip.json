@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T11:49:33+00:00",
+    "fetchedAt": "2026-12-23T19:19:11+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -502,7 +502,7 @@
             "price": "1,734円",
             "preorder": false,
             "stock": {
-                "variant-97475294": true,
+                "variant-97475294": false,
                 "variant-97475295": false,
                 "variant-97475296": false,
                 "variant-97475297": false
@@ -526,27 +526,6 @@
                 "variant-96775128": false,
                 "variant-96775129": false,
                 "variant-96775130": false
-            },
-            "prices": {
-                "sku-01": 3135,
-                "sku-02": 3135,
-                "sku-03": 3135,
-                "sku-04": 3135,
-                "sku-05": 3135
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QM9472/",
-            "title": "【ハローキティ】ふわふわマルシェバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/472/qm9472-01_1.jpg",
-            "price": "3,135円",
-            "preorder": false,
-            "stock": {
-                "variant-96775752": false,
-                "variant-96775753": false,
-                "variant-96775754": false,
-                "variant-96775755": false,
-                "variant-96775756": false
             },
             "prices": {
                 "sku-01": 3135,
