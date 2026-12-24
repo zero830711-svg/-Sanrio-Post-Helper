@@ -208,9 +208,40 @@ def build():
     for url in english_product_urls:
         root.remove(entries.pop(url))
     print(f"Excluded {len(english_product_urls)} English product section URLs")
+    # Reviewed landing page and home-linked detail cohort, 2026-12-24.
+    # Keep the remaining product exclusions, and never force missing URLs.
+    reviewed_products = {
+        BASE + "product-details/",
+        BASE + "product-0fcfda439629e53e/",
+        BASE + "product-249b0acc6e22806b/",
+        BASE + "product-2956997fff8b8e65/",
+        BASE + "product-42134403290ccdc1/",
+        BASE + "product-52854fcf6e597d4d/",
+        BASE + "product-728c220d69ca0093/",
+        BASE + "product-72df7c79e35369f9/",
+        BASE + "product-7c70d0b63e119069/",
+        BASE + "product-9730b22fde09b213/",
+        BASE + "product-9a6fc7cee941175a/",
+        BASE + "product-a1242b575afd0168/",
+        BASE + "product-a16ed4bfd8566a84/",
+        BASE + "product-a1f9825c701f8bea/",
+        BASE + "product-ab6f77b07b787c7b/",
+        BASE + "product-b84231a34001146b/",
+        BASE + "product-b89d43d05b2b2041/",
+        BASE + "product-c19884772389db0a/",
+        BASE + "product-c9b7d2568467e5c6/",
+        BASE + "product-cb7a11c5c4de259a/",
+        BASE + "product-d2e8ebab1773f9d4/",
+        BASE + "product-dfb3ea3180cfe263/",
+        BASE + "product-f4390fd4b1697226/",
+        BASE + "product-f6e52a0d132c6777/",
+        BASE + "product-f7a6a807007fb74d/",
+    }
+    print(f"Reviewed Japanese product URLs in source: {len(reviewed_products.intersection(entries))}")
     japanese_product_urls = [
         url for url in entries
         if re.fullmatch(r"/product-(?:details|[0-9a-f]{16})/?", urlsplit(url).path)
+        and url not in reviewed_products
     ]
     for url in japanese_product_urls:
         root.remove(entries.pop(url))
