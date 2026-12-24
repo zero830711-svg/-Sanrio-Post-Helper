@@ -8,7 +8,7 @@ test('再告知は日程別・既存の投稿済み状態とは独立し、X API
  const tomorrow=listing('tomorrow','クロミ バッグ','2026年12月26日発売');
  const future=listing('future','シナモロール マスコット','2026年12月28日発売');
  const unclear=listing('unclear','ポチャッコ カプセル','2027年1月発売予定');
- const unrelated=listing('unrelated','しろたん ハッピーバッグ','2026年12月25日発売');
+ const unrelated={...listing('unrelated','しろたん ハッピーバッグ','2026年12月25日発売'),url:'https://prtimes.jp/main/html/rd/p/000000001.000001234.html',source:'PR TIMES'};
  const skipped=listing('skipped','キティ 見送り商品','2026年12月25日発売');
  const marks={[today.url]:{kind:'done'},[skipped.url]:{kind:'skip'}};
  await page.addInitScript(({items,marks,now})=>{
