@@ -1,0 +1,100 @@
+name: Sanrio SEOPress page-only source sitemaps
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-seopress-sitemap-images-off.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-site-config
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - name: Read, preserve, and update only XML image setting
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, pathlib, time, xml.etree.ElementTree as ET
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlsplit
+          from urllib.error import HTTPError
+          BASE='https://sanrio-fan.site/'
+          API=BASE+'wp-json/seopress/v1/options/sitemaps-settings'
+          KEY='seopress_xml_sitemap_img_enable'
+          ns='{http://www.sitemaps.org/schemas/sitemap/0.9}'
+          img='{http://www.google.com/schemas/sitemap-image/1.1}image'
+          def get(u, auth=False, payload=None):
+              assert u.startswith(BASE) and (not auth or u==API)
+              headers={'User-Agent':'SiteOwner-SEO-Health/1.0','Cache-Control':'no-cache'}
+              if auth:
+                  credential=(os.environ['SANRIO_WP_USER']+':'+os.environ['SANRIO_WP_APP_PASSWORD']).encode()
+                  headers['Authorization']='Basic '+base64.b64encode(credential).decode()
+              if payload is not None: headers['Content-Type']='application/json'
+              try:
+                  with urlopen(Request(u,headers=headers,data=json.dumps(payload).encode() if payload is not None else None),timeout=55) as r:
+                      if r.url!=u or r.status!=200: raise RuntimeError('Unexpected response')
+                      return r.read()
+              except HTTPError as e:
+                  raise RuntimeError('HTTP '+str(e.code)) from None
+          def setting(): return json.loads(get(API,True))
+          def urls(raw):
+              root=ET.fromstring(raw)
+              assert root.tag==ns+'urlset'
+              return {x.findtext(ns+'loc') for x in root.findall(ns+'url')},len(list(root.iter(img)))
+          def inventory():
+              root=ET.fromstring(get(BASE+'sitemaps.xml'))
+              assert root.tag==ns+'sitemapindex'
+              paths=[x.findtext(ns+'loc') for x in root.findall(ns+'sitemap')]
+              assert all(u.startswith(BASE) for u in paths)
+              assert any('/post-sitemap' in u for u in paths) and any('/page-sitemap' in u for u in paths)
+              with ThreadPoolExecutor(max_workers=3) as pool:
+                  return dict(zip(paths,pool.map(lambda u: urls(get(u)),paths)))
+          before=setting()
+          assert isinstance(before,dict) and before.get('seopress_xml_sitemap_general_enable')=='1'
+          assert before.get(KEY) in ('1','',None,False,'0')
+          main_before,main_images=urls(get(BASE+'sitemap.xml'))
+          assert main_images==0 and len(main_before)>=924
+          source_before=inventory()
+          print('BEFORE main',len(main_before),'source maps',len(source_before),'source images',sum(v[1] for v in source_before.values()))
+          pathlib.Path('sitemap-settings-backup.json').write_text(json.dumps(before,ensure_ascii=False))
+          after=dict(before); after.pop(KEY,None)
+          other=lambda x:{k:v for k,v in x.items() if k!=KEY}
+          if before.get(KEY)=='1':
+              assert setting()==before
+              response=json.loads(get(API,True,after))
+              assert response.get('success') is True
+          saved=setting()
+          if saved.get(KEY) not in ('',None,False,'0') or other(saved)!=other(before):
+              if saved==response.get('data',{}) and saved!=before:
+                  get(API,True,before)
+                  assert other(setting())==other(before) and setting().get(KEY)==before.get(KEY)
+              raise RuntimeError('Unexpected settings change; stopped')
+          print('SETTING_VERIFIED image OFF; other settings unchanged')
+          for attempt in range(3):
+              source_after=inventory()
+              before_urls=set().union(*(v[0] for v in source_before.values()))
+              after_urls=set().union(*(v[0] for v in source_after.values()))
+              main_after,main_images=urls(get(BASE+'sitemap.xml'))
+              total_images=sum(v[1] for v in source_after.values())
+              print('PUBLIC_VERIFY',attempt+1,'main',len(main_after),'source urls',len(after_urls),'source images',total_images,'missing main',len(main_before-main_after),'missing source',len(before_urls-after_urls))
+              if set(source_after)==set(source_before) and not before_urls-after_urls and not main_before-main_after and main_images==0 and total_images==0:
+                  print('PUBLIC_VERIFIED: no URL loss; source and main image references zero')
+                  break
+              time.sleep(8)
+          else:
+              raise RuntimeError('Public verification incomplete; saved option independently verified; inspect before any further changes')
+          PY
+      - name: Preserve previous settings for rollback
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seopress-sitemap-settings-before
+          path: sitemap-settings-backup.json
+          retention-days: 7
