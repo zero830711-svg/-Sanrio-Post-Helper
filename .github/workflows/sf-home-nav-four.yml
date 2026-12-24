@@ -1,0 +1,120 @@
+name: Home navigation phase four
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sf-home-nav-four.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  home:
+    if: contains(github.event.head_commit.message, '[sf-nav-four]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: python -m pip install -q requests playwright
+      - name: Preview and verify product directory on mobile
+        env:
+          WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os,re,requests,time
+          base='https://sanrio-fan.site/'
+          api=base+'wp-json/wp/v2/pages/804'
+          auth=(os.environ['WP_USER'],os.environ['WP_PASS'])
+          def read():
+              r=requests.get(api,params={'context':'edit','_fields':'id,link,status,content'},auth=auth,timeout=35)
+              r.raise_for_status()
+              d=r.json()
+              assert d['link']==base+'goods/' and d['status']=='publish'
+              return d['content']['raw']
+          def public(path):
+              r=requests.get(base+path,timeout=35)
+              r.raise_for_status()
+              return r.content.decode()
+          old=read()
+          def patch(s):
+              def sub(a,b):
+                  nonlocal s
+                  assert s.count(a)==1,a[:35]
+                  s=s.replace(a,b)
+              css="""<style id="sf-grid-four">
+          .sf-unified-directory .sf-directory-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.6vw,14px)}
+          .sf-unified-directory .sf-directory-card{padding:clamp(4px,1vw,10px);gap:6px;border-radius:13px;overflow-wrap:anywhere;margin:0}
+          .sf-unified-directory article img{height:auto;aspect-ratio:1;display:block;margin:0}
+          .sf-unified-directory .sf-search-buy{grid-template-columns:1fr}
+          .sf-unified-directory .sf-directory-card strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;line-height:1.45}
+          .sf-unified-directory .sf-directory-card a{font-size:12px;line-height:1.4;padding:3px 0}
+          .sf-unified-directory .sf-directory-card a.sf-search-button{padding:2px;box-sizing:border-box}
+          .sf-unified-directory .sf-directory-card small{font-size:11px;line-height:1.4}
+          .sf-unified-directory .sf-directory-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;margin:10px 0}
+          .sf-unified-directory .sf-directory-filters label:first-child,.sf-unified-directory [data-sf-reset]{grid-column:1/-1}
+          .sf-unified-directory .sf-directory-filters select{width:100%;padding:5px}
+          .sf-unified-directory [data-sf-load-more]{background:#69496b;color:white;font-weight:bold}
+          .sf-unified-directory .sf-index-links{display:flex;flex-wrap:wrap;gap:8px}
+          .sf-unified-directory .sf-index-links a{background:#fff1f6;color:#634360;border-radius:12px;padding:10px;font-size:14px}
+          </style>"""
+              sub('<section class="sf-directory sf-unified-directory"',css+'<section class="sf-directory sf-unified-directory"')
+              sub('<div class="sf-directory-filters">','<nav class="sf-index-links" aria-label="商品一覧"><a href="/characters/">キャラ別一覧</a><a href="/product-details/">サイズ・素材</a><a href="/gacha-photo-catalog/">ガチャ</a><a href="/recent-goods-picks/">写真で24選</a></nav><div class="sf-directory-filters">')
+              sub("var limit=48,matches=[];","var limit=24,matches=[];")
+              sub("function show(){","function show(append){if(!append){")
+              sub("var fragment=document.createDocumentFragment();matches.slice(0,limit)","}var fragment=document.createDocumentFragment();matches.slice(append?results.childElementCount:0,limit)")
+              sub("results.replaceChildren(fragment);","if(append)results.appendChild(fragment);else results.replaceChildren(fragment);")
+              sub("limit=48;show();","limit=24;show();")
+              sub("limit+=48;show();","limit+=24;show(true);")
+              sub("次の48件","次の'+Math.min(24,Math.max(0,matches.length-limit))+'件")
+              sub("el.appendChild(img);","if(item.url){var photo=node('a');photo.href=item.url;photo.appendChild(img);el.appendChild(photo);}else el.appendChild(img);")
+              sub("el.appendChild(node('span',item.type","if(!item.image||item.type!=='product')el.appendChild(node('span',item.type")
+              sub("if(item.shop)","if(item.shop && item.type!=='product')")
+              sub("if(item.addedAt){","if(item.addedAt && sort.value==='recent'){")
+              sub("サイズ・素材など詳しく見る →","サイズ・素材")
+              sub("この商品の掲載位置へ →","掲載元を見る")
+              return s
+          from playwright.sync_api import sync_playwright
+          new=patch(old)
+          before=public('goods/')
+          def test(html):
+              with sync_playwright() as p:
+                  b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
+                  t=b.new_page()
+                  t.set_default_timeout(15000)
+                  def intercept(r):
+                      if r.request.resource_type=='document':r.fulfill(body=html,content_type='text/html; charset=utf-8')
+                      elif r.request.url.startswith(base) and r.request.resource_type in ('fetch','stylesheet'):r.continue_()
+                      else:r.abort()
+                  t.route('**/*',intercept)
+                  t.goto(base+'goods/')
+                  cards=t.locator('.sf-directory-card')
+                  cards.first.wait_for()
+                  assert cards.count()==24
+                  for width in [320,375,430]:
+                      t.set_viewport_size({'width':width,'height':800})
+                      assert t.locator('[data-sf-results]').evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length===3 && e.scrollWidth<=e.clientWidth+1")
+                  t.evaluate('window.firstCard=document.querySelector(".sf-directory-card")')
+                  t.locator('[data-sf-load-more]').click()
+                  assert cards.count()==48 and t.evaluate('window.firstCard===document.querySelector(".sf-directory-card")')
+                  for k in ['character','kind','sort']:
+                      t.locator('[data-sf-'+k+']').select_option(index=1)
+                      assert cards.count()<=24
+                  t.locator('[data-sf-search]').fill('xxxxxxxzzzz')
+                  assert cards.count()==0
+                  t.locator('[data-sf-reset]').click()
+                  assert cards.count()==24
+                  b.close()
+          test(patch(before))
+          assert old==read()
+          def write(body):
+              r=requests.post(api,auth=auth,json={'content':body},timeout=45)
+              r.raise_for_status()
+          write(new)
+          try:
+              live=public('goods/?check='+str(time.time_ns()))
+              assert 'sf-grid-four' in live and set(re.findall('/product-[a-f0-9]{16}/',before))<=set(re.findall('/product-[a-f0-9]{16}/',live))
+              test(live)
+          except Exception:
+              if read()==new:write(old)
+              raise
+          PY
