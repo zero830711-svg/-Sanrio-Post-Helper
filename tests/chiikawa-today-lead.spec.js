@@ -128,5 +128,6 @@ test('recent official announcement is not buried by duplicate routine store visi
  await expect(page.locator('#otaList .ota-row').first()).toContainText(official.title);
  await page.locator('#otaTodayList .ota-today-lead').getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaTitle')).toHaveText(official.title);
- await expect(page.locator('#otaAi')).toBeEnabled();
+ await expect(page.locator('#otaOfficialAiMake')).toBeVisible();
+ await expect(page.locator('#otaOfficialAiMake')).toBeEnabled();
 });
