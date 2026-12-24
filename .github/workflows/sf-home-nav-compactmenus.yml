@@ -1,0 +1,136 @@
+name: Home navigation phase compact
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sf-home-nav-compactmenus.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  home:
+    if: contains(github.event.head_commit.message, '[sf-nav-compact]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: python -m pip install -q requests playwright
+      - name: Validate mobile homepage and preserve detail links
+        env:
+          WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os,re,requests,time
+          base='https://sanrio-fan.site/'
+          api=base+'wp-json/wp/v2/pages/805'
+          auth=(os.environ['WP_USER'],os.environ['WP_PASS'])
+          def read():
+              r=requests.get(api,params={'context':'edit','_fields':'id,link,status,content'},auth=auth,timeout=35)
+              r.raise_for_status()
+              d=r.json()
+              assert d['link']==base and d['status']=='publish'
+              return d['content']['raw']
+          def public(path):
+              r=requests.get(base+path,timeout=35)
+              r.raise_for_status()
+              return r.content.decode()
+          old=read()
+          def patch(s):
+              import json
+              def get(pattern):return re.search(pattern,s,re.S)[0]
+              chars=get('<section id="characters">.*?</section>')
+              actions=re.search('<div class="sf-directory-actions">.*?</div>',chars,re.S)[0]
+              links=re.findall('<a .*?</a>',actions)
+              assert len(links)==2
+              extra=links[0].replace('36キャラクターの一覧を見る','全キャラ一覧').replace('sf-pill','sf-extra')+links[1].replace('保存した商品・記事を見る','保存一覧').replace('sf-pill','sf-extra saved')
+              s=s.replace(chars,chars.replace(actions,'').replace('</div></section>',extra+'</div></section>'))
+              cats=get('<section><h2>[^<]*(?:<span[^>]+>)?カテゴリーから探す.*?</section>')
+              s=s.replace(cats,cats.replace('<section>','<section id="sf-kind">').replace('</div></section>','<a class="sf-pill" href="/goods/">すべて</a></div></section>'))
+              features=get('<section id="features">.*?</section>')
+              news=get('<section><h2>(?:<span[^>]+>)?キャラクター別・新作グッズ一覧.*?</section>')
+              s=s.replace(news,'').replace(features,news.replace('<section>','<section id="sf-release">').replace('キャラクター別・新作グッズ一覧','キャラクター別 新作・発売予定').replace('の新作グッズ・発売予定一覧','').replace('新商品・コラボ記事','新商品・コラボ').replace('ガチャ・カプセルトイ','ガチャ').replace('当りくじ・くじ','当りくじ')+features)
+              for a,b in [('推し活をもっと楽しく','推し活ガイド'),('ぬい服のサイズ選び','ぬい服サイズ'),('欲しいものを整理','欲しいもの整理'),('ぬい活バッグ・ポーチ','ぬい活バッグ'),('ガチャが見つからないとき','ガチャの探し方'),('キャラクター別ガチャ','キャラ別ガチャ'),('タオル・ハンカチ','タオル類'),('写真と訪問記を見る →','訪問記を見る →')]:
+                  s=s.replace(a,b)
+              def dateblock(m):
+                  obj=json.loads(m[1]);obj['displayPostDate']=True
+                  return '<!-- wp:latest-posts '+json.dumps(obj,ensure_ascii=False,separators=(',',':'))+' /-->'
+              s=re.sub(r'<!-- wp:latest-posts (\{.*?\}) /-->',dateblock,s,count=1)
+              css="""<style id="sf-mobile-menu">
+          #main #sf-home-recent .wp-block-latest-posts li{display:grid!important;grid-template-columns:54px minmax(0,1fr);gap:2px 9px!important;align-content:center}
+          #main #sf-home-recent .wp-block-latest-posts__post-date{display:block;font-size:12px;color:#77586d;line-height:1.3;margin:0;grid-column:2}
+          #main #sf-home-recent .wp-block-latest-posts__post-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+          #main #sf-home-recent .wp-block-latest-posts__featured-image{grid-row:1/3}
+          #main #characters .sf-chars{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+          #main #characters .sf-extra{display:grid;place-items:center;background:#f7eaf2;color:#623451;border-radius:12px;text-decoration:none;font-size:12px;font-weight:bold}
+          #main #characters .saved{grid-column:span 2}
+          #main #characters .sf-char{min-height:48px!important;height:auto!important;padding:4px 1px!important;gap:3px!important}
+          #main #characters .sf-char-name{white-space:normal;overflow-wrap:anywhere}
+          #main #characters .sf-dot{width:9px!important;height:9px!important;box-shadow:none!important}
+          #main #sf-kind .sf-cats,#main #sf-release .sf-cats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+          #main #sf-release .sf-cats a:first-child{grid-column:1/-1}
+          #main #sf-kind .sf-cats a.sf-pill,#main #sf-release .sf-cats a.sf-pill{padding:5px 1px!important;font-size:clamp(11px,3.1vw,14px)!important;min-height:44px}
+          #main #sf-kind .sf-cats a:last-child,#main #sf-release .sf-cats a:last-child{grid-column:auto!important}
+          #main #features .sf-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+          #main #features .sf-links a{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:clamp(12px,3.3vw,14px);padding:5px 2px;box-sizing:border-box}
+          #main #features a:last-child{grid-column:1/-1}
+          @media(max-width:767px){
+          #main .sf-guide .sf-grid:has(.sf-travel){display:block}
+          #main .sf-guide article.sf-travel{display:grid!important;grid-template-columns:26% 1fr!important;margin:6px 0!important;min-height:0!important}
+          #main .sf-guide .sf-travel img{height:100%!important;width:100%!important;object-fit:cover}
+          #main .sf-travel .sf-card-body{min-width:0;padding:7px!important;gap:3px!important}
+          #main .sf-travel .sf-label{display:none}
+          #main .sf-travel h3{font-size:14px!important;margin:0!important;min-height:0!important}
+          #main .sf-travel a.sf-detail{padding:6px!important;min-height:36px!important;margin:0!important}
+          #main .sf-guide .sf-hero .sf-title br{display:none}
+          #main .sf-guide .sf-hero .sf-title{font-size:18px!important}
+          #main .sf-guide>section{margin-bottom:14px!important}
+          }
+          </style>"""
+              return s.replace('<div class="sf-guide">',css+'<div class="sf-guide">',1)
+          from playwright.sync_api import sync_playwright
+          before=public('')
+          new=patch(old)
+          def check(s,stage):
+              assert s.count('<img ')==7 and 'sf-front-five' in s,(s.count('<img '),s.count('sf-home-live'),s.count('sf-detail-discovery-grid'),re.findall('<section[^>]*>',s)[:14])
+              assert set(re.findall('/product-[a-f0-9]{16}/',before))==set(re.findall('/product-[a-f0-9]{16}/',s))
+              assert 'sf-compact-products' in s and 'gacha-photo-catalog/' in s
+              with sync_playwright() as p:
+                  b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
+                  t=b.new_page()
+                  t.set_default_timeout(10000)
+                  def intercept(r):
+                      if r.request.resource_type=='document':r.fulfill(body=s,content_type='text/html; charset=utf-8')
+                      elif r.request.url.startswith(base) and r.request.resource_type=='stylesheet':r.continue_()
+                      else:r.abort()
+                  t.route('**/*',intercept)
+                  t.goto(base)
+                  for w in [320,375,430]:
+                      t.set_viewport_size({'width':w,'height':812})
+                      print('HEIGHT',stage,w,t.evaluate('document.documentElement.scrollHeight'),t.locator('.sf-guide').bounding_box()['height'],t.locator('#sf-home-recent time').count())
+                      if stage!='before':
+                          assert t.locator('#sf-kind .sf-pill').count()==9
+                          assert t.locator('#characters .sf-char').count()==13
+                          assert t.locator('#sf-release a').count()==13
+                          assert t.locator('#features a').count()==9
+                      assert t.locator('#sf-home-q').is_visible() and not t.locator('#main #toc').first.is_visible()
+                      assert t.locator('.sf-hero + #sf-home-recent .wp-block-latest-posts__list > li').count()==3
+                      assert t.locator('#sf-home-recent + #sf-nav-one').count()==1
+                      assert t.locator('#sf-home-recent .wp-block-latest-posts__list > li').first.bounding_box()['y']<650
+                      assert t.locator('#sf-nav-one a').count()==5
+                      assert t.locator('#sf-nav-one,.sf-hero form,#sf-compact-products').evaluate_all("els=>els.every(e=>e.scrollWidth<=e.clientWidth+2)")
+                  for summary in t.locator('#sf-compact-products summary').all():summary.click()
+                  assert t.locator('#sf-compact-products details li a:visible').count()==24
+                  b.close()
+          check(before,'before')
+          check(patch(before),'preview')
+          assert old==read()
+          def write(body):
+              r=requests.post(api,auth=auth,json={'content':body},timeout=45)
+              r.raise_for_status()
+          write(new)
+          try:check(public('?check='+str(time.time_ns())),'after')
+          except Exception:
+              if read()==new:write(old)
+              raise
+          PY
