@@ -1,0 +1,81 @@
+name: Home navigation phase compact
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sf-home-nav-compactrecent2.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  home:
+    if: contains(github.event.head_commit.message, '[sf-nav-compact]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: python -m pip install -q requests playwright
+      - name: Validate mobile homepage and preserve detail links
+        env:
+          WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os,re,requests,time
+          base='https://sanrio-fan.site/'
+          api=base+'wp-json/wp/v2/pages/805'
+          auth=(os.environ['WP_USER'],os.environ['WP_PASS'])
+          def read():
+              r=requests.get(api,params={'context':'edit','_fields':'id,link,status,content'},auth=auth,timeout=35)
+              r.raise_for_status()
+              d=r.json()
+              assert d['link']==base and d['status']=='publish'
+              return d['content']['raw']
+          def public(path):
+              r=requests.get(base+path,timeout=35)
+              r.raise_for_status()
+              return r.content.decode()
+          old=read()
+          def patch(s):
+              recent=re.findall('<section id="sf-home-recent".*?</section>',s,re.S)
+              assert len(recent)==1 and s.count('</header><nav id="sf-nav-one"')==1
+              return s.replace(recent[0],'').replace('</header><nav id="sf-nav-one"','</header>'+recent[0]+'<nav id="sf-nav-one"')
+          from playwright.sync_api import sync_playwright
+          before=public('')
+          new=patch(old)
+          def check(s):
+              assert s.count('<img ')==7 and 'sf-front-five' in s,(s.count('<img '),s.count('sf-home-live'),s.count('sf-detail-discovery-grid'),re.findall('<section[^>]*>',s)[:14])
+              assert set(re.findall('/product-[a-f0-9]{16}/',before))==set(re.findall('/product-[a-f0-9]{16}/',s))
+              assert 'sf-compact-products' in s and 'gacha-photo-catalog/' in s
+              with sync_playwright() as p:
+                  b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
+                  t=b.new_page()
+                  t.set_default_timeout(10000)
+                  def intercept(r):
+                      if r.request.resource_type=='document':r.fulfill(body=s,content_type='text/html; charset=utf-8')
+                      elif r.request.url.startswith(base) and r.request.resource_type=='stylesheet':r.continue_()
+                      else:r.abort()
+                  t.route('**/*',intercept)
+                  t.goto(base)
+                  for w in [320,375,430]:
+                      t.set_viewport_size({'width':w,'height':812})
+                      assert t.locator('#sf-home-q').is_visible() and not t.locator('#main #toc').first.is_visible()
+                      assert t.locator('.sf-hero + #sf-home-recent .wp-block-latest-posts__list > li').count()==3
+                      assert t.locator('#sf-home-recent + #sf-nav-one').count()==1
+                      assert t.locator('#sf-home-recent .wp-block-latest-posts__list > li').first.bounding_box()['y']<650
+                      assert t.locator('#sf-nav-one a').count()==5
+                      assert t.locator('#sf-nav-one,.sf-hero form,#sf-compact-products').evaluate_all("els=>els.every(e=>e.scrollWidth<=e.clientWidth+2)")
+                  for summary in t.locator('#sf-compact-products summary').all():summary.click()
+                  assert t.locator('#sf-compact-products details li a:visible').count()==24
+                  b.close()
+          check(patch(before))
+          assert old==read()
+          def write(body):
+              r=requests.post(api,auth=auth,json={'content':body},timeout=45)
+              r.raise_for_status()
+          write(new)
+          try:check(public('?check='+str(time.time_ns())))
+          except Exception:
+              if read()==new:write(old)
+              raise
+          PY
