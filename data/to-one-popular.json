@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T00:49:51+00:00",
+    "fetchedAt": "2026-12-24T11:59:50+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -16,6 +16,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW3286/",
+            "title": "＜Hello Kitty＞ペタル ブルーミング グロス[EX16]",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/286/sw3286-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-99811267": true
+            },
+            "prices": {
+                "sku-01": 2750
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW3287/",
             "title": "＜Hello Kitty＞トーン スウィート ブーケ ハンドクリーム a",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/287/sw3287-01_1.jpg",
@@ -26,32 +39,6 @@
             },
             "prices": {
                 "sku-01": 3850
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW3285/",
-            "title": "＜Hello Kitty＞ペタル ブルーミング グロス[EX15]",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/285/sw3285-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-99811266": false
-            },
-            "prices": {
-                "sku-01": 2750
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW3294/",
-            "title": "＜Hello Kitty＞ペタル フロート アイパレット[EX13]",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/294/sw3294-01_1.jpg",
-            "price": "4,180円",
-            "preorder": false,
-            "stock": {
-                "variant-99676040": false
-            },
-            "prices": {
-                "sku-01": 4180
             }
         },
         {
@@ -68,13 +55,26 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW3286/",
-            "title": "＜Hello Kitty＞ペタル ブルーミング グロス[EX16]",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/286/sw3286-01_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/SW3294/",
+            "title": "＜Hello Kitty＞ペタル フロート アイパレット[EX13]",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/294/sw3294-01_1.jpg",
+            "price": "4,180円",
+            "preorder": false,
+            "stock": {
+                "variant-99676040": false
+            },
+            "prices": {
+                "sku-01": 4180
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW3285/",
+            "title": "＜Hello Kitty＞ペタル ブルーミング グロス[EX15]",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/285/sw3285-01_1.jpg",
             "price": "2,750円",
             "preorder": false,
             "stock": {
-                "variant-99811267": true
+                "variant-99811266": true
             },
             "prices": {
                 "sku-01": 2750
@@ -87,23 +87,10 @@
             "price": "4,180円",
             "preorder": false,
             "stock": {
-                "variant-99676043": false
+                "variant-99676043": true
             },
             "prices": {
                 "sku-01": 4180
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW3288/",
-            "title": "＜Hello Kitty＞レイヤード ペタル パレット[EX05]",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/288/sw3288-01_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-99676041": true
-            },
-            "prices": {
-                "sku-01": 4400
             }
         },
         {
@@ -114,6 +101,19 @@
             "preorder": false,
             "stock": {
                 "variant-99676042": false
+            },
+            "prices": {
+                "sku-01": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW3288/",
+            "title": "＜Hello Kitty＞レイヤード ペタル パレット[EX05]",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/288/sw3288-01_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-99676041": true
             },
             "prices": {
                 "sku-01": 4400

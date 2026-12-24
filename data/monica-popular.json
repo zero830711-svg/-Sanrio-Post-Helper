@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-24T00:58:38+00:00",
+    "fetchedAt": "2026-12-24T12:09:17+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW3034/",
-            "title": "【MONICA*HELLO KITTY】パラコード巾着トート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/034/sw3034-01_1.jpg",
-            "price": "4,290円",
-            "preorder": false,
-            "stock": {
-                "variant-99348212": true,
-                "variant-99348213": true,
-                "variant-99348214": true
-            },
-            "prices": {
-                "sku-01": 4290,
-                "sku-02": 4290,
-                "sku-03": 4290
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW3032/",
             "title": "【MONICA*HELLO KITTY】パラコードハンドルトート",
@@ -29,6 +12,23 @@
                 "variant-99348092": true,
                 "variant-99348093": true,
                 "variant-99348094": true
+            },
+            "prices": {
+                "sku-01": 4290,
+                "sku-02": 4290,
+                "sku-03": 4290
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW3034/",
+            "title": "【MONICA*HELLO KITTY】パラコード巾着トート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/034/sw3034-01_1.jpg",
+            "price": "4,290円",
+            "preorder": false,
+            "stock": {
+                "variant-99348212": true,
+                "variant-99348213": true,
+                "variant-99348214": true
             },
             "prices": {
                 "sku-01": 4290,

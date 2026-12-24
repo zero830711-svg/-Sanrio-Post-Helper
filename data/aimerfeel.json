@@ -1,24 +1,22 @@
 {
-    "fetchedAt": "2026-12-24T00:45:23+00:00",
+    "fetchedAt": "2026-12-24T11:56:30+00:00",
     "trackingVersion": 2,
     "items": [
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN3394/",
-            "title": "クロミ フリース 長袖 上下セット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/394/tn3394-01_1.jpg",
-            "price": "6,864円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TN3393/",
+            "title": "クロミ 総柄 ストレッチ ソフトボア 長袖 上下セット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/393/tn3393-01_1.jpg",
+            "price": "5,544円",
             "preorder": false,
             "stock": {
-                "variant-100112151": false,
-                "variant-100112153": false,
-                "variant-100112155": false,
-                "variant-100112152": true,
-                "variant-100112154": true,
-                "variant-100112156": true
+                "variant-100112069": true,
+                "variant-100112071": true,
+                "variant-100112070": true,
+                "variant-100112072": true
             },
             "prices": {
-                "sku-01": 6864,
-                "sku-04": 6864
+                "sku-01": 5544,
+                "sku-03": 5544
             }
         },
         {
@@ -60,20 +58,22 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN3393/",
-            "title": "クロミ 総柄 ストレッチ ソフトボア 長袖 上下セット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/393/tn3393-01_1.jpg",
-            "price": "5,544円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TN3394/",
+            "title": "クロミ フリース 長袖 上下セット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/394/tn3394-01_1.jpg",
+            "price": "6,864円",
             "preorder": false,
             "stock": {
-                "variant-100112069": true,
-                "variant-100112071": true,
-                "variant-100112070": true,
-                "variant-100112072": true
+                "variant-100112151": false,
+                "variant-100112153": false,
+                "variant-100112155": false,
+                "variant-100112152": true,
+                "variant-100112154": true,
+                "variant-100112156": true
             },
             "prices": {
-                "sku-01": 5544,
-                "sku-03": 5544
+                "sku-01": 6864,
+                "sku-04": 6864
             }
         }
     ]

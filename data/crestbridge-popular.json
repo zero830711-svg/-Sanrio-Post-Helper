@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-24T00:54:22+00:00",
+    "fetchedAt": "2026-12-24T12:04:34+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM1216/",
+            "title": "【ハローキティコラボ】クレストブリッジチェックキティドライバーズトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/216/sm1216-01_1.jpg",
+            "price": "13,200円",
+            "preorder": false,
+            "stock": {
+                "variant-98908809": false,
+                "variant-98908810": true
+            },
+            "prices": {
+                "sku-01": 13200,
+                "sku-02": 13200
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RF1029/",
             "title": "【ハローキティコラボ】バイカラートート",
@@ -29,18 +44,24 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM1216/",
-            "title": "【ハローキティコラボ】クレストブリッジチェックキティドライバーズトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/216/sm1216-01_1.jpg",
-            "price": "13,200円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SY4670/",
+            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックシルエットキティスウェットシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/670/sy4670-01_1.jpg",
+            "price": "27,500円",
             "preorder": false,
             "stock": {
-                "variant-98908809": false,
-                "variant-98908810": true
+                "variant-99460648": true,
+                "variant-99460650": true,
+                "variant-99460646": true,
+                "variant-99460644": true,
+                "variant-99460649": true,
+                "variant-99460651": true,
+                "variant-99460647": true,
+                "variant-99460645": true
             },
             "prices": {
-                "sku-01": 13200,
-                "sku-02": 13200
+                "sku-01": 27500,
+                "sku-05": 27500
             }
         },
         {
@@ -92,44 +113,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY4670/",
-            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックシルエットキティスウェットシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/670/sy4670-01_1.jpg",
-            "price": "27,500円",
-            "preorder": false,
-            "stock": {
-                "variant-99460648": true,
-                "variant-99460650": true,
-                "variant-99460646": true,
-                "variant-99460644": true,
-                "variant-99460649": true,
-                "variant-99460651": true,
-                "variant-99460647": true,
-                "variant-99460645": true
-            },
-            "prices": {
-                "sku-01": 27500,
-                "sku-05": 27500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RF0934/",
-            "title": "【ハローキティコラボ】パーカー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/934/rf0934-01_1.jpg",
-            "price": "26,400円",
-            "preorder": false,
-            "stock": {
-                "variant-97542491": true,
-                "variant-97542493": false,
-                "variant-97542492": false,
-                "variant-97542494": false
-            },
-            "prices": {
-                "sku-01": 26400,
-                "sku-03": 26400
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN8166/",
             "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックキティワッペンスタジャン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/166/tn8166-01_1.jpg",
@@ -167,6 +150,54 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RF0934/",
+            "title": "【ハローキティコラボ】パーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/934/rf0934-01_1.jpg",
+            "price": "26,400円",
+            "preorder": false,
+            "stock": {
+                "variant-97542491": true,
+                "variant-97542493": false,
+                "variant-97542492": false,
+                "variant-97542494": false
+            },
+            "prices": {
+                "sku-01": 26400,
+                "sku-03": 26400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5900/",
+            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックブルゾンキティTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/900/sw5900-01_1.jpg",
+            "price": "16,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99361114": true,
+                "variant-99361118": true,
+                "variant-99361110": true,
+                "variant-99361106": true,
+                "variant-99361115": true,
+                "variant-99361119": true,
+                "variant-99361111": true,
+                "variant-99361107": true,
+                "variant-99361116": true,
+                "variant-99361120": false,
+                "variant-99361112": true,
+                "variant-99361108": true,
+                "variant-99361117": true,
+                "variant-99361121": true,
+                "variant-99361113": true,
+                "variant-99361109": true
+            },
+            "prices": {
+                "sku-01": 16500,
+                "sku-05": 16500,
+                "sku-09": 16500,
+                "sku-13": 16500
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SD4874/",
             "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジデニムキティTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/874/sd4874-01_1.jpg",
@@ -178,7 +209,7 @@
                 "variant-98577614": true,
                 "variant-98577612": false,
                 "variant-98577617": false,
-                "variant-98577619": false,
+                "variant-98577619": true,
                 "variant-98577615": false,
                 "variant-98577613": false
             },
@@ -243,37 +274,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW5900/",
-            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックブルゾンキティTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/900/sw5900-01_1.jpg",
-            "price": "16,500円",
-            "preorder": false,
-            "stock": {
-                "variant-99361114": true,
-                "variant-99361118": true,
-                "variant-99361110": true,
-                "variant-99361106": true,
-                "variant-99361115": true,
-                "variant-99361119": true,
-                "variant-99361111": true,
-                "variant-99361107": true,
-                "variant-99361116": true,
-                "variant-99361120": false,
-                "variant-99361112": true,
-                "variant-99361108": true,
-                "variant-99361117": true,
-                "variant-99361121": true,
-                "variant-99361113": true,
-                "variant-99361109": true
-            },
-            "prices": {
-                "sku-01": 16500,
-                "sku-05": 16500,
-                "sku-09": 16500,
-                "sku-13": 16500
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RW7113/",
             "title": "【ハローキティコラボ】ロゴグラフィックTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/113/rw7113-01_1.jpg",
@@ -306,6 +306,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RW7108/",
+            "title": "【ハローキティコラボ】ポケットTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/108/rw7108-01_1.jpg",
+            "price": "16,500円",
+            "preorder": false,
+            "stock": {
+                "variant-98270188": true,
+                "variant-98270189": false
+            },
+            "prices": {
+                "sku-01": 16500,
+                "sku-02": 16500
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SP5513/",
             "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジガーズマンキティワッペンポロシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/513/sp5513-01_1.jpg",
@@ -329,21 +344,6 @@
                 "sku-04": 19800,
                 "sku-06": 19800,
                 "sku-09": 19800
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW7108/",
-            "title": "【ハローキティコラボ】ポケットTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/108/rw7108-01_1.jpg",
-            "price": "16,500円",
-            "preorder": false,
-            "stock": {
-                "variant-98270188": false,
-                "variant-98270189": false
-            },
-            "prices": {
-                "sku-01": 16500,
-                "sku-02": 16500
             }
         },
         {
@@ -379,9 +379,9 @@
                 "variant-99361566": true,
                 "variant-99361564": true,
                 "variant-99361570": true,
+                "variant-99361565": true,
                 "variant-99361573": false,
-                "variant-99361567": true,
-                "variant-99361565": true
+                "variant-99361567": true
             },
             "prices": {
                 "sku-01": 33000,

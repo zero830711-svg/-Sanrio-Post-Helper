@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T00:37:59+00:00",
+    "fetchedAt": "2026-12-24T11:50:01+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -7,7 +7,7 @@
             "title": "【HELLO KITTYコラボ】キラキラチャーム付きトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/111/tr1111-01_1.jpg",
             "price": "3,998円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100187526": true,
                 "variant-100187527": true
@@ -22,7 +22,7 @@
             "title": "【HELLO KITTYコラボ】キラキラチャーム付きミニショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/110/tr1110-01_1.jpg",
             "price": "3,498円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100187103": true,
                 "variant-100187104": true
@@ -37,7 +37,7 @@
             "title": "【HELLO KITTYコラボ】カラビナ付きミニウォレット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/107/tr1107-01_1.jpg",
             "price": "2,998円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100187510": true,
                 "variant-100187511": true
@@ -52,7 +52,7 @@
             "title": "【HELLO KITTYコラボ】カラビナ付きポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/105/tr1105-01_1.jpg",
             "price": "2,798円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100187516": true,
                 "variant-100187517": true
@@ -67,7 +67,7 @@
             "title": "【HELLO KITTYコラボ】タオルハンカチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/tr1103-01_1.jpg",
             "price": "1,320円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100186627": true,
                 "variant-100186628": true
@@ -173,15 +173,6 @@
                 "sku-02": 2690,
                 "sku-03": 2690
             }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR1104/",
-            "title": "【HELLO KITTYコラボ】ビーズシリコンチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/104/tr1104-01_1.jpg",
-            "price": "1,998円",
-            "preorder": true,
-            "stock": [],
-            "prices": []
         }
     ]
 }

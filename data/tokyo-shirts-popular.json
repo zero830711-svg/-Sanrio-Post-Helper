@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T00:51:02+00:00",
+    "fetchedAt": "2026-12-24T12:01:27+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -10,6 +10,45 @@
             "preorder": false,
             "stock": {
                 "variant-97196645": true
+            },
+            "prices": {
+                "sku-01": 3289
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QX6160/",
+            "title": "【ポムポムプリン×TOKYO SHIRTS】 サンリオキャラクター ネクタイ チェンジタイ ビジネス ギフト BM15J500GHAM2PK-59-974",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/160/qx6160-01_1.jpg",
+            "price": "3,289円",
+            "preorder": false,
+            "stock": {
+                "variant-97197280": true
+            },
+            "prices": {
+                "sku-01": 3289
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QX6163/",
+            "title": "【けろけろけろっぴ×TOKYO SHIRTS】 サンリオキャラクター ネクタイ チェンジタイ ビジネス ギフト BM15J500GHAM2PK-70-961",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/163/qx6163-01_1.jpg",
+            "price": "3,289円",
+            "preorder": false,
+            "stock": {
+                "variant-97198329": true
+            },
+            "prices": {
+                "sku-01": 3289
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QX6149/",
+            "title": "【シナモロール×TOKYO SHIRTS】 サンリオキャラクター ネクタイ チェンジタイ ビジネス ギフト BM15J500GHAM2PK-19-962",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/149/qx6149-01_1.jpg",
+            "price": "3,289円",
+            "preorder": false,
+            "stock": {
+                "variant-97198099": true
             },
             "prices": {
                 "sku-01": 3289
@@ -36,45 +75,6 @@
             "preorder": false,
             "stock": {
                 "variant-97197318": true
-            },
-            "prices": {
-                "sku-01": 3289
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QX6163/",
-            "title": "【けろけろけろっぴ×TOKYO SHIRTS】 サンリオキャラクター ネクタイ チェンジタイ ビジネス ギフト BM15J500GHAM2PK-70-961",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/163/qx6163-01_1.jpg",
-            "price": "3,289円",
-            "preorder": false,
-            "stock": {
-                "variant-97198329": true
-            },
-            "prices": {
-                "sku-01": 3289
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QX6160/",
-            "title": "【ポムポムプリン×TOKYO SHIRTS】 サンリオキャラクター ネクタイ チェンジタイ ビジネス ギフト BM15J500GHAM2PK-59-974",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/160/qx6160-01_1.jpg",
-            "price": "3,289円",
-            "preorder": false,
-            "stock": {
-                "variant-97197280": true
-            },
-            "prices": {
-                "sku-01": 3289
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QX6149/",
-            "title": "【シナモロール×TOKYO SHIRTS】 サンリオキャラクター ネクタイ チェンジタイ ビジネス ギフト BM15J500GHAM2PK-19-962",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/149/qx6149-01_1.jpg",
-            "price": "3,289円",
-            "preorder": false,
-            "stock": {
-                "variant-97198099": true
             },
             "prices": {
                 "sku-01": 3289

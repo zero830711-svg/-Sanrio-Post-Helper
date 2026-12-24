@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T00:44:48+00:00",
+    "fetchedAt": "2026-12-24T11:55:49+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -63,6 +63,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC9117/",
+            "title": "<HELLO KITTY*ATTISESSION>ボクサー ショーツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/117/tc9117-02_1.jpg",
+            "price": "4,455円",
+            "preorder": false,
+            "stock": {
+                "variant-99661626": true,
+                "variant-99661627": true
+            },
+            "prices": {
+                "sku-02": 4455,
+                "sku-01": 4455
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN0428/",
             "title": "【別注】<URBAMENT>SANRIO Tシャツ / 100cm-130cm",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/428/tn0428-02_1.jpg",
@@ -103,21 +118,6 @@
             "prices": {
                 "sku-03": 4158,
                 "sku-01": 4158
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC9117/",
-            "title": "<HELLO KITTY*ATTISESSION>ボクサー ショーツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/117/tc9117-02_1.jpg",
-            "price": "4,455円",
-            "preorder": false,
-            "stock": {
-                "variant-99661626": true,
-                "variant-99661627": true
-            },
-            "prices": {
-                "sku-02": 4455,
-                "sku-01": 4455
             }
         },
         {

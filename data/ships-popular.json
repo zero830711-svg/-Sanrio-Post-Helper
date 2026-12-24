@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T00:42:46+00:00",
+    "fetchedAt": "2026-12-24T11:53:45+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -10,24 +10,11 @@
             "preorder": false,
             "stock": {
                 "variant-98469107": false,
-                "variant-98469108": true
+                "variant-98469108": false
             },
             "prices": {
                 "sku-02": 3300,
                 "sku-01": 3300
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SA9182/",
-            "title": "Hello Kitty * SHIPS any: ハローキティ ラバー キー チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/182/sa9182-01_1.jpg",
-            "price": "1,320円",
-            "preorder": false,
-            "stock": {
-                "variant-98469068": true
-            },
-            "prices": {
-                "sku-01": 1320
             }
         },
         {
@@ -48,16 +35,29 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SA9182/",
+            "title": "Hello Kitty * SHIPS any: ハローキティ ラバー キー チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/182/sa9182-01_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-98469068": true
+            },
+            "prices": {
+                "sku-01": 1320
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SA9181/",
             "title": "Hello Kitty * SHIPS any: ハローキティ プリント TEE",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/181/sa9181-09_1.jpg",
             "price": "5,500円",
             "preorder": false,
             "stock": {
+                "variant-98468650": true,
                 "variant-98468653": true,
                 "variant-98468656": true,
                 "variant-98468659": true,
-                "variant-98468650": true,
                 "variant-98468651": true,
                 "variant-98468654": true,
                 "variant-98468657": true,
@@ -68,7 +68,7 @@
                 "variant-98468661": true
             },
             "prices": {
-                "sku-10": 5500,
+                "sku-09": 5500,
                 "sku-01": 5500,
                 "sku-05": 5500
             }

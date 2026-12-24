@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T00:46:42+00:00",
+    "fetchedAt": "2026-12-24T11:57:31+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -33,6 +33,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/NG2083/",
+            "title": "ハローキティ / ポムポムプリン ダイカットチャーム付き ビーズ チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/083/ng2083-01_1.jpg",
+            "price": "3,300円",
+            "preorder": false,
+            "stock": {
+                "variant-94325554": false,
+                "variant-94325555": true
+            },
+            "prices": {
+                "sku-01": 3300,
+                "sku-02": 3300
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/HY1861/",
             "title": "サンリオキャラクターズ  * EFOLE ウォレット チェーン ショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/861/hy1861-04_1.jpg",
@@ -49,21 +64,6 @@
                 "sku-01": 7722,
                 "sku-02": 7722,
                 "sku-03": 7722
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NG2083/",
-            "title": "ハローキティ / ポムポムプリン ダイカットチャーム付き ビーズ チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/083/ng2083-01_1.jpg",
-            "price": "3,300円",
-            "preorder": false,
-            "stock": {
-                "variant-94325554": false,
-                "variant-94325555": true
-            },
-            "prices": {
-                "sku-01": 3300,
-                "sku-02": 3300
             }
         }
     ]

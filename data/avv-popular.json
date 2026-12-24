@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T00:50:32+00:00",
+    "fetchedAt": "2026-12-24T12:00:58+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -23,6 +23,35 @@
             "prices": {
                 "sku-01": 2963,
                 "sku-06": 2963
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PR6834/",
+            "title": "【数量限定】[KIDS][マイメロディ/クロミ]お顔ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/834/pr6834-01_1.jpg",
+            "price": "3,457円",
+            "preorder": false,
+            "stock": {
+                "variant-95990453": false,
+                "variant-95990455": false
+            },
+            "prices": {
+                "sku-01": 3457,
+                "sku-02": 3457
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PW9318/",
+            "title": "[KIDS]【クロミ】3Pソックスセット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/pw9318-01_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-97217813": false,
+                "variant-97217814": false
+            },
+            "prices": {
+                "sku-01": 1320
             }
         },
         {
@@ -92,6 +121,21 @@
             "prices": {
                 "sku-05": 3072,
                 "sku-01": 3072
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RQ4264/",
+            "title": "【数量限定】[シナモロール&クロミ]お顔ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/264/rq4264-02_1.jpg",
+            "price": "3,951円",
+            "preorder": false,
+            "stock": {
+                "variant-98225098": false,
+                "variant-98225097": false
+            },
+            "prices": {
+                "sku-02": 3951,
+                "sku-01": 3951
             }
         },
         {
@@ -187,34 +231,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX1096/",
-            "title": "クロミリボンステッチハンカチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/096/sx1096-01_1.jpg",
-            "price": "594円",
-            "preorder": false,
-            "stock": {
-                "variant-99820214": true
-            },
-            "prices": {
-                "sku-01": 594
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RQ4264/",
-            "title": "【数量限定】[シナモロール&クロミ]お顔ショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/264/rq4264-02_1.jpg",
-            "price": "3,951円",
-            "preorder": false,
-            "stock": {
-                "variant-98225098": false,
-                "variant-98225097": false
-            },
-            "prices": {
-                "sku-02": 3951,
-                "sku-01": 3951
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SB9968/",
             "title": "【数量限定】[クロミ]お顔ショルダーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/968/sb9968-01_1.jpg",
@@ -228,6 +244,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX1096/",
+            "title": "クロミリボンステッチハンカチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/096/sx1096-01_1.jpg",
+            "price": "594円",
+            "preorder": false,
+            "stock": {
+                "variant-99820214": true
+            },
+            "prices": {
+                "sku-01": 594
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RC2697/",
             "title": "[120-150]【数量限定】[シナモロール&クロミ]オーバーチュールTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/697/rc2697-01_1.jpg",
@@ -236,16 +265,16 @@
             "stock": {
                 "variant-97944953": false,
                 "variant-97944955": false,
-                "variant-97944959": false,
                 "variant-97944957": false,
-                "variant-97944956": true,
-                "variant-97944960": true,
+                "variant-97944959": false,
                 "variant-97944954": true,
-                "variant-97944958": true
+                "variant-97944956": true,
+                "variant-97944958": true,
+                "variant-97944960": true
             },
             "prices": {
                 "sku-01": 4445,
-                "sku-06": 4445
+                "sku-05": 4445
             }
         }
     ]

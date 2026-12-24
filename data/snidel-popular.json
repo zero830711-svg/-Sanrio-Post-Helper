@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T00:37:53+00:00",
+    "fetchedAt": "2026-12-24T11:49:46+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -39,6 +39,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2818/",
+            "title": "【クロミ】ビッグTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/818/sw2818-03_1.jpg",
+            "price": "9,900円",
+            "preorder": false,
+            "stock": {
+                "variant-99347818": true,
+                "variant-99347819": false,
+                "variant-99347820": true
+            },
+            "prices": {
+                "sku-03": 9900,
+                "sku-02": 9900,
+                "sku-01": 9900
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW2819/",
             "title": "【クロミ】ぬいぐるみチャーム付きバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/819/sw2819-05_1.jpg",
@@ -57,23 +74,6 @@
                 "sku-03": 15950,
                 "sku-02": 15950,
                 "sku-01": 15950
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW2818/",
-            "title": "【クロミ】ビッグTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/818/sw2818-03_1.jpg",
-            "price": "9,900円",
-            "preorder": false,
-            "stock": {
-                "variant-99347818": true,
-                "variant-99347819": false,
-                "variant-99347820": true
-            },
-            "prices": {
-                "sku-03": 9900,
-                "sku-02": 9900,
-                "sku-01": 9900
             }
         },
         {

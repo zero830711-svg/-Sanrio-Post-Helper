@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T00:49:19+00:00",
+    "fetchedAt": "2026-12-24T11:59:15+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -105,6 +105,23 @@
                 "sku-04": 8789,
                 "sku-05": 8789,
                 "sku-03": 8789
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6367/",
+            "title": "CONVERSE/(W)サンリオキャラクターズ コンバース コラボ 5分袖 Tシャツ レディース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/367/su6367-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-99369774": false,
+                "variant-99369772": false,
+                "variant-99369773": false
+            },
+            "prices": {
+                "sku-01": 2750,
+                "sku-02": 2750,
+                "sku-03": 2750
             }
         },
         {
