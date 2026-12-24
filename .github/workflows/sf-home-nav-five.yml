@@ -1,0 +1,107 @@
+name: Home navigation phase five
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sf-home-nav-five.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  home:
+    if: contains(github.event.head_commit.message, '[sf-nav-five]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: python -m pip install -q requests playwright
+      - name: Validate mobile homepage and preserve detail links
+        env:
+          WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os,re,requests,time
+          base='https://sanrio-fan.site/'
+          api=base+'wp-json/wp/v2/pages/805'
+          auth=(os.environ['WP_USER'],os.environ['WP_PASS'])
+          def read():
+              r=requests.get(api,params={'context':'edit','_fields':'id,link,status,content'},auth=auth,timeout=35)
+              r.raise_for_status()
+              d=r.json()
+              assert d['link']==base and d['status']=='publish'
+              return d['content']['raw']
+          def public(path):
+              r=requests.get(base+path,timeout=35)
+              r.raise_for_status()
+              return r.content.decode()
+          old=read()
+          def patch(s):
+              assert 'sf-front-five' not in s
+              css="""<style id="sf-front-five">
+          body.page-id-805 #main #toc{display:none!important}
+          .page-id-805 #main .sf-guide .sf-search{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px!important}
+          .page-id-805 #main #sf-home-q{min-width:0;width:100%;box-sizing:border-box;background:white;border:1px solid #bc8da9;border-radius:12px}
+          .page-id-805 #main .sf-search button{background:#793c62!important;color:white!important;border-radius:12px;white-space:nowrap}
+          .page-id-805 #main #sf-nav-one,.page-id-805 #main .sf-guide .sf-cats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin:0 0 16px!important}
+          .page-id-805 #main #sf-nav-one a,.page-id-805 #main .sf-cats a.sf-pill{display:flex!important;align-items:center;justify-content:center;text-align:center;color:#613755!important;border:1px solid #ead4e0!important;background:#fff6fa!important;font-weight:600!important;font-size:14px!important;line-height:1.4!important;padding:8px 4px!important;min-height:44px;max-width:none!important;box-sizing:border-box;border-radius:13px!important;text-decoration:none}
+          .page-id-805 #main #sf-nav-one a[href="/goods/"]{grid-row:1;grid-column:1/-1;background:#f8deeb!important;font-size:16px!important}
+          .page-id-805 #main .sf-cats a:last-child:nth-child(odd){grid-column:1/-1}
+          .page-id-805 #main .sf-detail-discovery h2,.page-id-805 #main .sf-guide>section>h2{background:none!important;border:0!important;padding:0!important;line-height:1.45!important;font-size:clamp(17px,4vw,21px)!important;color:#493749!important;margin:0 0 10px!important}
+          .page-id-805 #main .sf-detail-discovery{margin:18px 0}
+          .page-id-805 #main .sf-detail-discovery-grid a,.page-id-805 #main .sf-live-card,.page-id-805 #main .sf-live-themes a{border:1px solid #ebdce5!important;border-radius:14px!important;background:#fff!important;color:#443745!important;overflow:hidden;text-decoration:none}
+          .page-id-805 #main .sf-detail-discovery-grid a{padding:5px;font-size:13px}
+          .page-id-805 #main .sf-detail-discovery summary,.page-id-805 #main #sf-home-live summary{cursor:pointer;padding:12px;background:#fff5fa;border-radius:12px;color:#613755;font-size:14px}
+          .page-id-805 #main .sf-detail-discovery details a{display:block;padding:8px 0;font-size:14px}
+          .page-id-805 #main .sf-detail-discovery p{margin:10px 0}
+          </style>"""
+              section=re.search(r'<section class="sf-detail-discovery">.*?</section>',s,re.S)[0]
+              cards=re.findall(r'<a href="https://sanrio-fan.site/product-[a-f0-9]{16}/">.*?</a>',section,re.S)
+              assert len(cards)==12
+              links=''.join('<li>'+re.sub('<img[^>]*>','',c)+'</li>' for c in cards[3:])
+              sec=section.replace(''.join(cards[3:]),'').replace('</div><p>','</div><details><summary>ほかの9商品のサイズ・素材を見る</summary><ul>'+links+'</ul></details><p>')
+              assert sec.count('<img ')==3 and links in sec
+              s=s.replace(section,sec)
+              recent=re.search('<section id="sf-home-recent".*?</section>',s,re.S)[0]
+              s=s.replace(recent,'').replace('<section id="features">',recent+'<section id="features">')
+              nav=re.search('<nav id="sf-nav-one".*?</nav>',s,re.S)[0]
+              photo=re.search('<a href="/goods/".*?</a>',nav,re.S)[0]
+              updated=nav.replace(photo,'').replace('><a ', '>'+photo.replace('写真で探す','写真で商品カタログを見る')+'<a ',1)
+              s=s.replace(nav,updated).replace('何を探していますか？','カテゴリーから探す').replace('写真から見つける、お気に入り','写真から探す')
+              return s.replace('<div class="sf-guide">',css+'<div class="sf-guide">',1)
+          from playwright.sync_api import sync_playwright
+          before=public('')
+          new=patch(old)
+          def check(s):
+              assert s.count('<img ')==19 and 'sf-front-five' in s
+              assert set(re.findall('/product-[a-f0-9]{16}/',before))==set(re.findall('/product-[a-f0-9]{16}/',s))
+              assert s.count('data-save-url=')==6 and 'gacha-photo-catalog/' in s
+              with sync_playwright() as p:
+                  b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
+                  t=b.new_page()
+                  t.set_default_timeout(10000)
+                  def intercept(r):
+                      if r.request.resource_type=='document':r.fulfill(body=s,content_type='text/html; charset=utf-8')
+                      elif r.request.url.startswith(base) and r.request.resource_type=='stylesheet':r.continue_()
+                      else:r.abort()
+                  t.route('**/*',intercept)
+                  t.goto(base)
+                  for w in [320,375,430]:
+                      t.set_viewport_size({'width':w,'height':812})
+                      assert t.locator('#sf-home-q').is_visible() and not t.locator('#main #toc').first.is_visible()
+                      assert t.locator('#sf-nav-one a').count()==5
+                      assert t.locator('#sf-nav-one,.sf-hero form,.sf-detail-discovery-grid').evaluate_all("els=>els.every(e=>e.scrollWidth<=e.clientWidth+2)")
+                  t.locator('.sf-detail-discovery summary').click()
+                  assert t.locator('.sf-detail-discovery details li a:visible').count()==9
+                  b.close()
+          check(patch(before))
+          assert old==read()
+          def write(body):
+              r=requests.post(api,auth=auth,json={'content':body},timeout=45)
+              r.raise_for_status()
+          write(new)
+          try:check(public('?check='+str(time.time_ns())))
+          except Exception:
+              if read()==new:write(old)
+              raise
+          PY
