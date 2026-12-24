@@ -11,13 +11,13 @@
 <title>Sanrio Post Helper</title>
 <link rel="stylesheet" href="./styles.css?v=2026.12.19-3664">
 <style>
-.home-tabs.candidate-tabs{
+#accountApp .home-tabs.candidate-tabs{
   grid-template-columns:repeat(8,minmax(0,1fr));
   gap:2px;
 }
-.home-tabs.candidate-tabs > button{
+#accountApp .home-tabs.candidate-tabs > button{
   min-width:0;min-height:44px;padding:3px 0;border-radius:8px;
-  font-size:clamp(9px,2.6vw,12px);line-height:1.2;white-space:normal;overflow-wrap:anywhere;
+  font-size:clamp(9px,2.5vw,12px);line-height:1.2;white-space:normal;overflow-wrap:anywhere;
 }
 #characterBrowse button.small-btn,#characterBrowse select{
   min-height:44px;margin:0;padding:4px 8px;border-radius:8px;
@@ -895,6 +895,7 @@
 <p id="recallEvidence" class="backup-note"></p>
 <p><a id="recallSource" target="_blank" rel="noopener noreferrer">元情報を開く</a></p>
 <div id="recallPreview"></div>
+<button id="recallAttachPreview" class="small-btn" type="button" hidden>掲載元の写真を添付（利用可能な場合）</button>
 <label>紹介リンク（任意）<input id="recallAffiliate" type="url" placeholder="Amazon・楽天の自分の紹介リンク"></label>
 <button id="recallAddLink" class="small-btn" type="button">紹介リンクを本文に追加</button>
 <label>投稿文<textarea id="recallText" rows="6"></textarea></label>
@@ -905,7 +906,7 @@
 <div class="mini-controls"><button id="recallDone" class="small-btn" type="button">投稿済み</button><button id="recallSkip" class="small-btn" type="button">見送り</button><button id="recallBack" class="small-btn" type="button">一覧へ戻る</button></div>
 </section>
 </section>
-<style>#recallPanel label{display:block;margin:9px 0}#recallPanel input,#recallPanel textarea,#recallPanel select{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px}#recallPanel a,#recallPanel h3{overflow-wrap:anywhere}#recallPanel .recall-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}#recallPanel .recall-row h3{font-size:14px;margin:0}#recallPanel .recall-row p{margin:4px 0}#recallPanel button{min-height:44px}#recallPanel #recallPreview img{display:block;max-width:100%;max-height:180px;object-fit:contain;margin:6px auto}#recallPanel #recallEditor[hidden]{display:none}</style>
+<style>#recallPanel label{display:block;margin:9px 0}#recallPanel input,#recallPanel textarea,#recallPanel select{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px}#recallPanel a,#recallPanel h3{overflow-wrap:anywhere}#recallPanel .recall-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}#recallPanel .recall-row h3{font-size:14px;margin:0}#recallPanel .recall-row p{margin:4px 0}#recallPanel button{min-height:44px}#recallPanel #recallPreview img{display:block;max-width:100%;max-height:180px;object-fit:contain;margin:6px auto}#recallPanel #recallEditor[hidden]{display:none}#recallEditor{scroll-margin-top:65px}#recallPanel .recall-thumb{width:58px;height:58px;object-fit:contain;float:left;margin-right:8px;border-radius:6px}#recallPanel .recall-row>div{min-width:0}#recallPanel .recall-row>button{padding:5px 8px;font-size:13px}</style>
 
 <section id="recentUsedCard" class="card recent-used-card hidden">
 <div class="today-head">
@@ -1194,7 +1195,7 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.25-3735"></script>
+<script src="./app.js?v=2026.12.25-3736"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
@@ -1225,8 +1226,8 @@ window.addEventListener("load",()=>{
 <script src="./product-flow.js?v=2026.12.15-3647"></script>
 <script src="./amazon-product-search.js?v=2026.12.15-3647"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.25-3735"></script>
-<script src="./recall.js?v=2026.12.25-3735"></script>
+<script src="./post-queue.js?v=2026.12.25-3736"></script>
+<script src="./recall.js?v=2026.12.25-3736"></script>
 </body>
 </html>
 
