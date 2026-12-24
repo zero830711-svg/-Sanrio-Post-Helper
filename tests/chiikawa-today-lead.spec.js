@@ -109,3 +109,24 @@ test('additional today candidates keep the top three intact and filter by verifi
  await expect(more.getByRole('button',{name:'イベント',exact:true})).toHaveAttribute('aria-pressed','true');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('recent official announcement is not buried by duplicate routine store visits',async({page})=>{
+ const today='2026-12-24',tomorrow='2026-12-25';
+ const official={url:'https://odm-shop.talking.design/blogs/news/ck-usagi-hbd-2026',title:'ちいかわ HAPPY BIRTHDAYうさぎ 新商品',source:'Talking ODM',extraSource:'talking_odm',otaTopic:'chiikawa',manual:true,dateFacts:{announced:'2026-12-22',release:'2026-12-23'},schedule:'発売日：2026-12-23 / 受注生産',image:'https://cdn.shopify.com/s/files/1/0786/0538/6009/files/usagi.png'};
+ const visits=[1,2,3].map(i=>({item:{url:`https://www.chiikawamogumogu.jp/2026/12/15/post-${i}/`,title:`ちいかわ 入店予約 店舗${i}`,source:'ちいかわもぐもぐ本舗',extraSource:'mogumogu',manual:true,otaTopic:'chiikawa',schedule:'入店予約対象日：12/25〜1/11'},date:tomorrow,reason:'event_start_soon',facts:{event_start:tomorrow,event_end:'2027-01-11'}}));
+ await page.clock.setFixedTime(new Date(today+'T23:00:00+09:00'));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route(official.image,r=>r.fulfill({contentType:'image/png',body:png}));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{talking_odm:{items:[official],failed:[]}}}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,candidates:visits}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ await expect(page.locator('#otaTodayList .ota-today-lead')).toContainText(official.title);
+ await expect(page.locator('#otaTodayList .ota-row')).toHaveCount(2);
+ await expect(page.locator('#otaTodayList')).toContainText('新発表');
+ await expect(page.locator('#otaList .ota-row').first()).toContainText(official.title);
+ await page.locator('#otaTodayList .ota-today-lead').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaTitle')).toHaveText(official.title);
+ await expect(page.locator('#otaAi')).toBeEnabled();
+});
