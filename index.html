@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="./styles.css?v=2026.12.19-3664">
 <style>
 .home-tabs.candidate-tabs{
-  grid-template-columns:minmax(0,4.8fr) minmax(0,4.4fr) minmax(0,4.3fr) minmax(0,4.4fr) minmax(0,4.4fr) minmax(0,5.2fr) minmax(0,4.5fr);
+  grid-template-columns:repeat(8,minmax(0,1fr));
   gap:2px;
 }
 .home-tabs.candidate-tabs > button{
@@ -431,6 +431,7 @@
 <button id="homeNewTab" type="button" role="tab" aria-controls="lovelyPanel" aria-selected="false" tabindex="-1" aria-label="新着商品">新着</button>
 <button id="homeFashionTab" type="button" role="tab" aria-controls="fashionPanel" aria-selected="false" tabindex="-1" aria-label="楽天ファッション">楽天服</button>
 <button id="homeCharacterTab" type="button" role="tab" aria-controls="characterPanel" aria-selected="false" tabindex="-1" aria-label="キャラ別新着">キャラ</button>
+<button id="homeRecallTab" type="button" role="tab" aria-controls="recallPanel" aria-selected="false" tabindex="-1" aria-label="再告知">再告知</button>
 
 </div>
 
@@ -872,6 +873,40 @@
 </div>
 </section>
 
+<section id="recallPanel" class="card" role="tabpanel" aria-labelledby="homeRecallTab" hidden>
+<h2 class="section-title">発売・再告知</h2>
+<p class="backup-note">X API・AI不使用。取得済みの公式日程から候補を作ります。投稿済みの状態はこのタブ内だけに保存します。</p>
+<div class="mini-controls" id="recallFilters"></div>
+<button id="recallReload" class="small-btn" type="button">候補を再表示</button>
+<p id="recallStatus" class="backup-note" role="status"></p>
+<div id="recallList"></div>
+<details id="recallManual"><summary>セール終了・予約締切などを登録</summary>
+<p class="backup-note">公式ページで確認できた日程だけを登録してください。</p>
+<form id="recallManualForm">
+<label>商品名<input id="recallManualTitle" required maxlength="160"></label>
+<label>種類<select id="recallManualKind"><option>セール終了</option><option>予約締切</option><option>再入荷</option></select></label>
+<label>日付（日本時間）<input id="recallManualDay" required type="date"></label>
+<label>情報元URL<input id="recallManualUrl" type="url" required placeholder="https://"></label>
+<button class="small-btn" type="submit">予定を保存</button>
+</form>
+</details>
+<section id="recallEditor" hidden aria-label="再告知の投稿準備">
+<h3 id="recallTitle"></h3>
+<p id="recallEvidence" class="backup-note"></p>
+<p><a id="recallSource" target="_blank" rel="noopener noreferrer">元情報を開く</a></p>
+<div id="recallPreview"></div>
+<label>紹介リンク（任意）<input id="recallAffiliate" type="url" placeholder="Amazon・楽天の自分の紹介リンク"></label>
+<button id="recallAddLink" class="small-btn" type="button">紹介リンクを本文に追加</button>
+<label>投稿文<textarea id="recallText" rows="6"></textarea></label>
+<label>利用できる写真を添付<input id="recallPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<p id="recallPhotoStatus" class="backup-note"></p>
+<div class="mini-controls"><button id="recallShare" class="small-btn primary" type="button">本文＋写真を共有</button><button id="recallCopy" class="small-btn" type="button">本文コピー</button></div>
+<p id="recallEditorStatus" class="backup-note" role="status"></p>
+<div class="mini-controls"><button id="recallDone" class="small-btn" type="button">投稿済み</button><button id="recallSkip" class="small-btn" type="button">見送り</button><button id="recallBack" class="small-btn" type="button">一覧へ戻る</button></div>
+</section>
+</section>
+<style>#recallPanel label{display:block;margin:9px 0}#recallPanel input,#recallPanel textarea,#recallPanel select{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px}#recallPanel a,#recallPanel h3{overflow-wrap:anywhere}#recallPanel .recall-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}#recallPanel .recall-row h3{font-size:14px;margin:0}#recallPanel .recall-row p{margin:4px 0}#recallPanel button{min-height:44px}#recallPanel #recallPreview img{display:block;max-width:100%;max-height:180px;object-fit:contain;margin:6px auto}#recallPanel #recallEditor[hidden]{display:none}</style>
+
 <section id="recentUsedCard" class="card recent-used-card hidden">
 <div class="today-head">
 <div>
@@ -1159,7 +1194,7 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.24-3734"></script>
+<script src="./app.js?v=2026.12.25-3735"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
@@ -1190,7 +1225,8 @@ window.addEventListener("load",()=>{
 <script src="./product-flow.js?v=2026.12.15-3647"></script>
 <script src="./amazon-product-search.js?v=2026.12.15-3647"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.16-3651"></script>
+<script src="./post-queue.js?v=2026.12.25-3735"></script>
+<script src="./recall.js?v=2026.12.25-3735"></script>
 </body>
 </html>
 

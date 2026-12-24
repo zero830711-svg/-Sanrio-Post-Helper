@@ -1,0 +1,26 @@
+name: Verify re-announcement tab
+on:
+  pull_request:
+    paths:
+      - recall.js
+      - tests/recall.spec.js
+      - .github/workflows/recall-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test tests/recall.spec.js tests/surprise-today.spec.js
+        env:
+          CI: true
+          BASE_URL: http://127.0.0.1:4173

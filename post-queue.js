@@ -314,6 +314,16 @@
   }
   return [...events.values()].sort((a,b)=>a.offset-b.offset||a.kind.localeCompare(b.kind,'ja')||a.item.title.localeCompare(b.item.title,'ja'));
  }
+
+ // Read-only adapter for the independent re-announcement tab.
+ window.sphRecallSource=async now=>{
+  await newsRestoreMarks();
+  const rejected=item=>newsState.marks[item.url]?.kind==='skip';
+  const dates=scheduleRows(now).filter(e=>!rejected(e.item)&&e.day&&e.offset>=0&&e.offset<=7&&
+   (e.fromNews?domesticCandidates.trusted(e.item.url)||newsHasSource(e.item,'PR TIMES'):true));
+  const news=calendarNews().filter(item=>!rejected(item)&&domesticCandidates.trusted(item.url)&&/再入荷|再販|販売再開/.test(item.title));
+  return {dates,news};
+ };
  function renderDates(now=Date.now()){
   const host=el('postQueueDatesList');host.replaceChildren();
   const entries=scheduleRows(now);
