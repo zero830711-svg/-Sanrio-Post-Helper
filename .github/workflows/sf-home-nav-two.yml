@@ -1,0 +1,80 @@
+name: Home navigation phase two
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sf-home-nav-two.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  home:
+    if: contains(github.event.head_commit.message, '[sf-nav-two]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: python -m pip install -q requests
+      - name: Check destinations and publish photo index before changing 805
+        env:
+          WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os,re,requests,time
+          base='https://sanrio-fan.site/'
+          api=base+'wp-json/wp/v2/pages/805'
+          auth=(os.environ['WP_USER'],os.environ['WP_PASS'])
+          def read():
+              r=requests.get(api,params={'context':'edit','_fields':'id,link,status,content'},auth=auth,timeout=35)
+              r.raise_for_status()
+              d=r.json()
+              assert d['link']==base and d['status']=='publish'
+              return d['content']['raw']
+          def public(path):
+              r=requests.get(base+path,timeout=35)
+              r.raise_for_status()
+              return r.content.decode()
+          old=read()
+          slug='gacha-photo-catalog'
+          path=slug+'/'
+          pages=api.rsplit('/',1)[0]
+          def post(url,**data):
+              r=requests.post(url,auth=auth,json=data,timeout=45)
+              r.raise_for_status()
+              return r.json()
+          assert old.count('sf-home-gacha-shelf:start')==1
+          shelf=re.search(r'<!-- sf-home-gacha-shelf:start -->.*?<!-- sf-home-gacha-shelf:end -->',old,re.S)[0]
+          cards=re.findall(r'<article class="sf-home-gacha-card">.*?</article>',shelf,re.S)
+          urls=set()
+          grid='<p>気になる写真をタップすると、商品の紹介記事を読めます。発売時期やラインナップは各記事でご確認ください。</p><p><a href="/category/gacha/">ガチャの記事を新着順で見る</a>　<a href="/characters/">キャラクターから探す</a></p><div id="sf-photo30" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">'
+          for c in cards:
+              url,title=re.search(r'class="sf-home-gacha-title" href="([^"]+)">([^<]+)</a>',c).groups()
+              src=re.search(r'<img [^>]*src="([^"]+)"',c)[1]
+              assert url.startswith(base) and src.startswith('https://')
+              urls.add(url)
+              grid+=f'<a href="{url}" style="background:white;border:1px solid #eadde7;border-radius:14px;overflow:hidden;color:#493b4b;text-decoration:none"><img src="{src}" alt="" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:1;object-fit:contain"><span style="display:block;padding:8px;font-size:14px;line-height:1.5;overflow-wrap:anywhere">{title}</span></a>'
+          assert len(cards)==len(urls)==30
+          grid+='</div><p><a href="/category/gacha/">ガチャ・カプセルトイの記事をもっと見る</a>　<a href="/">ホームに戻る</a></p>'
+          nav=re.search(r'<nav id="sf-nav-one".*?</nav>',old,re.S)[0]
+          assert nav.count('/category/gacha/')==1
+          new=old.replace(nav,nav.replace('/category/gacha/','/'+path).replace('>ガチャ<','>ガチャを写真で探す<')).replace(shelf,'')
+          r=requests.get(pages,params={'slug':slug,'status':'publish,draft,pending,private,future'},auth=auth,timeout=25)
+          r.raise_for_status()
+          assert r.json()==[]
+          d=post(pages,slug=slug,status='draft',title='サンリオのガチャガチャ・カプセルトイ30選｜写真から探す',content=grid)
+          assert d['slug']==slug and all(u in d['content']['rendered'] for u in urls)
+          p=post(pages+'/'+str(d['id']),status='publish')
+          assert p['link']==base+path
+          listing=public(path)
+          assert all('href="'+u+'"' in listing for u in urls) and listing.count('<img ')>=30
+          before=public('?navcheck='+str(time.time_ns()))
+          assert read()==old
+          post(api,content=new)
+          live=public('?navcheck='+str(time.time_ns()))
+          def products(s): return set(re.findall(r'/product-[a-f0-9]{16}/',s))
+          if path not in live or not products(before)<=products(live) or before.count('<img ')-live.count('<img ')!=30:
+              if read()==new: post(api,content=old)
+              raise SystemExit('Homepage verification failed')
+          print('Verified',len(urls),live.count('<img '))
+          PY
