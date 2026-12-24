@@ -1,0 +1,91 @@
+name: Home navigation phase compact
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sf-home-nav-compact3.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  home:
+    if: contains(github.event.head_commit.message, '[sf-nav-compact]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: python -m pip install -q requests playwright
+      - name: Validate mobile homepage and preserve detail links
+        env:
+          WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os,re,requests,time
+          base='https://sanrio-fan.site/'
+          api=base+'wp-json/wp/v2/pages/805'
+          auth=(os.environ['WP_USER'],os.environ['WP_PASS'])
+          def read():
+              r=requests.get(api,params={'context':'edit','_fields':'id,link,status,content'},auth=auth,timeout=35)
+              r.raise_for_status()
+              d=r.json()
+              assert d['link']==base and d['status']=='publish'
+              return d['content']['raw']
+          def public(path):
+              r=requests.get(base+path,timeout=35)
+              r.raise_for_status()
+              return r.content.decode()
+          old=read()
+          def patch(s):
+              live=re.search('<!-- sf-home-live-catalog:start -->.*?<!-- sf-home-live-catalog:end -->',s,re.S)[0]
+              detail=re.search('<!-- sf-detail-discovery:start -->.*?<!-- sf-detail-discovery:end -->',s,re.S)[0]
+              def group(block,label):
+                  pairs=dict(re.findall('<a href="(https://sanrio-fan.site/product-[a-f0-9]{16}/)"[^>]*>(?:<span>)?([^<]+)',re.sub('<img[^>]+>','',block)))
+                  assert len(pairs)==12
+                  return '<details><summary>'+label+'</summary><ul>'+''.join('<li><a href="'+url+'">'+title+'</a></li>' for url,title in pairs.items())+'</ul></details>'
+              compact='<div id="sf-home-live"><div id="sf-compact-products"><a class="sf-picks" href="/recent-goods-picks/">最近追加したグッズを写真で見る →</a>'+group(live,'掲載グッズの商品名から探す')+group(detail,'サイズ・素材を商品名から確認する')+'</div></div>'
+              css="""<style id="sf-compact-style">
+          #sf-compact-products{margin:12px 0 20px;font-size:14px;line-height:1.5}
+          #sf-compact-products .sf-picks,#sf-compact-products summary{padding:12px;border-radius:12px;margin:6px 0;cursor:pointer;background:white;color:#56394c;border:1px solid #ead8e3}
+          #sf-compact-products .sf-picks{display:block;text-align:center;text-decoration:none;background:#694967;color:white;font-weight:bold}
+          #sf-compact-products li a{display:block;padding:8px 0;overflow-wrap:anywhere}
+          </style>"""
+              s=s.replace(live,'<!-- sf-home-live-catalog:start -->'+css+compact+'<!-- sf-home-live-catalog:end -->').replace(detail,'<!-- sf-detail-discovery:start --><!-- sf-detail-discovery:end -->')
+              s=re.sub('<p id="sf-product-detail-pilot-link">.*?</p>','',s,flags=re.S)
+              return s
+          from playwright.sync_api import sync_playwright
+          before=public('')
+          new=patch(old)
+          def check(s):
+              assert s.count('<img ')==7 and 'sf-front-five' in s,(s.count('<img '),s.count('sf-home-live'),s.count('sf-detail-discovery-grid'),re.findall('<section[^>]*>',s)[:14])
+              assert set(re.findall('/product-[a-f0-9]{16}/',before))==set(re.findall('/product-[a-f0-9]{16}/',s))
+              assert 'sf-compact-products' in s and 'gacha-photo-catalog/' in s
+              with sync_playwright() as p:
+                  b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
+                  t=b.new_page()
+                  t.set_default_timeout(10000)
+                  def intercept(r):
+                      if r.request.resource_type=='document':r.fulfill(body=s,content_type='text/html; charset=utf-8')
+                      elif r.request.url.startswith(base) and r.request.resource_type=='stylesheet':r.continue_()
+                      else:r.abort()
+                  t.route('**/*',intercept)
+                  t.goto(base)
+                  for w in [320,375,430]:
+                      t.set_viewport_size({'width':w,'height':812})
+                      assert t.locator('#sf-home-q').is_visible() and not t.locator('#main #toc').first.is_visible()
+                      assert t.locator('#sf-nav-one a').count()==5
+                      assert t.locator('#sf-nav-one,.sf-hero form,#sf-compact-products').evaluate_all("els=>els.every(e=>e.scrollWidth<=e.clientWidth+2)")
+                  for summary in t.locator('#sf-compact-products summary').all():summary.click()
+                  assert t.locator('#sf-compact-products details li a:visible').count()==24
+                  b.close()
+          check(patch(before))
+          assert old==read()
+          def write(body):
+              r=requests.post(api,auth=auth,json={'content':body},timeout=45)
+              r.raise_for_status()
+          write(new)
+          try:check(public('?check='+str(time.time_ns())))
+          except Exception:
+              if read()==new:write(old)
+              raise
+          PY
