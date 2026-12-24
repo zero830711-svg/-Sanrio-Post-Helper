@@ -318,7 +318,12 @@
  // Read-only adapter for the independent re-announcement tab.
  window.sphRecallSource=async now=>{
   await newsRestoreMarks();
-  const rejected=item=>newsState.marks[item.url]?.kind==='skip';
+  const relevant=item=>{
+   const title=String(item.title||'');
+   const official=/^https:\/\/(?:[a-z0-9-]+\.)?(?:sanrio\.co\.jp|puroland\.jp)\//i.test(item.url);
+   return official||/サンリオ|sanrio|マイスウィートピアノ|ウサハナ|コロコロクリリン|ディアダニエル|はなまるおばけ|シナモエンジェルス|はぴだんぶい|パティ[＆&]ジミー|チアリーチャム|ふわふわにゃんこ|がおぱわるぅ|かぶきにゃんたろう|ボタンノーズ|たらいぐま|タイニーチャム|マシュマロみたいな|Hapidanbui|usahana|my sweet piano/i.test(title)||!!characterNameForText(title);
+  };
+  const rejected=item=>newsState.marks[item.url]?.kind==='skip'||!relevant(item);
   const dates=scheduleRows(now).filter(e=>!rejected(e.item)&&e.day&&e.offset>=0&&e.offset<=7&&
    (e.fromNews?domesticCandidates.trusted(e.item.url)||newsHasSource(e.item,'PR TIMES'):true));
   const news=calendarNews().filter(item=>!rejected(item)&&domesticCandidates.trusted(item.url)&&/再入荷|再販|販売再開/.test(item.title));

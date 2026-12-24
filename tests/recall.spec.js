@@ -8,15 +8,17 @@ test('再告知は日程別・既存の投稿済み状態とは独立し、X API
  const tomorrow=listing('tomorrow','クロミ バッグ','2026年12月26日発売');
  const future=listing('future','シナモロール マスコット','2026年12月28日発売');
  const unclear=listing('unclear','ポチャッコ カプセル','2027年1月発売予定');
+ const unrelated={...listing('unrelated','しろたん ハッピーバッグ','2026年12月25日発売'),url:'https://prtimes.jp/main/html/rd/p/000000001.000001234.html',source:'PR TIMES'};
  const skipped=listing('skipped','キティ 見送り商品','2026年12月25日発売');
  const marks={[today.url]:{kind:'done'},[skipped.url]:{kind:'skip'}};
  await page.addInitScript(({items,marks,now})=>{
+  const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='sphRecallV1')throw new DOMException('Quota full','QuotaExceededError');return original.call(this,k,v);};
   if(!localStorage.getItem('sanrioNewsListCacheV3:https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/api2580.php')){
    localStorage.setItem('sanrioCloudSyncKey','test-key');
    localStorage.setItem('sanrioNewsListCacheV3:https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/api2580.php',JSON.stringify({version:1,savedAt:now,items}));
    localStorage.setItem('sanrioNewsMarks',JSON.stringify(marks));
   }
- },{items:[today,tomorrow,future,unclear,skipped],marks,now});
+ },{items:[today,tomorrow,future,unclear,skipped,unrelated],marks,now});
  const root=path.resolve(__dirname,'..'),mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8'};
  let xApi=0,ai=0;
  await page.route('**/*',r=>{
@@ -36,6 +38,7 @@ test('再告知は日程別・既存の投稿済み状態とは独立し、X API
  await expect(list.locator('h3')).toHaveText([today.title,tomorrow.title,future.title]);
  for(const width of [320,390]){
    await page.setViewportSize({width,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+   expect(await page.locator('.candidate-tabs > button').evaluateAll(nodes=>new Set(nodes.map(node=>Math.round(node.getBoundingClientRect().top))).size)).toBe(1);
  }
  await list.locator('article').filter({hasText:tomorrow.title}).getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#recallText')).toHaveValue(/明日 発売情報/);
@@ -44,6 +47,8 @@ test('再告知は日程別・既存の投稿済み状態とは独立し、X API
  await expect(page.locator('#recallText')).toHaveValue(/#pr/);
  await page.locator('#recallDone').click();
  await expect(list.locator('h3')).toHaveText([today.title,future.title]);
+ await page.reload({waitUntil:'load'});await page.getByRole('tab',{name:'再告知'}).click();await expect(list.locator('h3')).toHaveText([today.title,future.title]);
+ await expect(page.locator('#recallStatus')).not.toContainText('保存できない');
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('sanrioNewsMarks')))).toEqual(marks);
  await page.clock.setFixedTime(new Date(now+86400000));
  await page.locator('#recallReload').click();
