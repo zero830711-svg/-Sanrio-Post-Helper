@@ -18,7 +18,6 @@ NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 TAG = "{" + NS + "}"
 IMAGE_NS = "http://www.google.com/schemas/sitemap-image/1.1"
 IMAGE = "{" + IMAGE_NS + "}image"
-IMAGE_LOC = "{" + IMAGE_NS + "}loc"
 ET.register_namespace("", NS)
 ET.register_namespace("image", IMAGE_NS)
 
@@ -152,37 +151,12 @@ def encode_page_locations(root):
             changed += 1
     return changed
 
-def image_limit(url):
-    path = unquote(urlsplit(url).path).strip("/")
-    if path in ("", "es", "ko", "zh-hant", "zh-hans", "en"):
-        return 3
-    if re.fullmatch(r"product-[0-9a-f]{16}|goods-jan-[0-9]+", path):
-        return 3
-    if path.startswith(("category/", "product-details/", "tag/")) or path in {
-        "product-details", "goods", "characters", "articles", "recent-goods-picks",
-        "gacha-photo-catalog", "sanrio-books", "sanrio-stationery", "sanrio-towels",
-        "sanrio-nui-bags", "en/characters",
-    }:
-        return 6
-    if (path.startswith(("character-", "en/characters/")) or path.endswith("-goods")
-            or re.fullmatch(r"(?:es|ko|zh-hant|zh-hans)/[^/]+", path)):
-        return 12
-    if path.endswith("-visit") or "cafe-visit" in path or "海雲台" in path:
-        return 10
-    return 5
-
-
-def trim_images(root):
+def remove_images(root):
+    """Keep the unified sitemap page-only without changing source sitemaps."""
     removed = 0
     for item in root.findall(TAG + "url"):
-        limit = image_limit(item.findtext(TAG + "loc"))
-        images = item.findall(IMAGE)
-        if len(images) <= limit:
-            continue
-        # Prefer local photos, keeping the source order for equal priority.
-        images.sort(key=lambda img: not (img.findtext(IMAGE_LOC) or "").startswith(BASE))
-        for img in images[limit:]:
-            item.remove(img)
+        for image in item.findall(IMAGE):
+            item.remove(image)
             removed += 1
     return removed
 
@@ -281,20 +255,7 @@ def build():
     for url in japanese_product_urls:
         root.remove(entries.pop(url))
     print(f"Excluded {len(japanese_product_urls)} Japanese product section URLs")
-    duplicate_images = 0
-    for item in root:
-        images = set()
-        for image in item.findall(IMAGE):
-            location = image.findtext(IMAGE_LOC)
-            if not location or len(image) != 1 or image.attrib or image[0].attrib:
-                continue
-            if location in images:
-                item.remove(image)
-                duplicate_images += 1
-            else:
-                images.add(location)
-    print(f"Excluded {duplicate_images} duplicate image entries")
-    print(f"Trimmed {trim_images(root)} image references")
+    print(f"Removed {remove_images(root)} image references")
     encoded_locations = encode_page_locations(root)
     print(f"Percent-encoded {encoded_locations} Unicode page paths")
     data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
