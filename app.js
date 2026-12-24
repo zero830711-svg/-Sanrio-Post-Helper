@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.24-3734";
+const APP_VERSION="2026.12.25-3735";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -4176,7 +4176,7 @@ $("closeModal").addEventListener("click",closeImages);
 $("imageModal").addEventListener("click",e=>{if(e.target===$("imageModal"))closeImages()});
 
 
-const homeTabViews=[["today","homeTodayTab","todayHomePanel"],["queue","homePostQueueTab","postQueuePanel"],["news","homeNewsTab","newsPanel"],["flow","homeProductFlowTab","productFlowPanel"],["new","homeNewTab","lovelyPanel"],["fashion","homeFashionTab","fashionPanel"],["character","homeCharacterTab","characterPanel"]];
+const homeTabViews=[["today","homeTodayTab","todayHomePanel"],["queue","homePostQueueTab","postQueuePanel"],["news","homeNewsTab","newsPanel"],["flow","homeProductFlowTab","productFlowPanel"],["new","homeNewTab","lovelyPanel"],["fashion","homeFashionTab","fashionPanel"],["character","homeCharacterTab","characterPanel"],["recall","homeRecallTab","recallPanel"]];
 function setHomeView(view){
  const active=homeTabViews.find(tab=>tab[0]===view)||homeTabViews[0];
  if(view!=="character"&&typeof newsBatch!=="undefined"&&newsBatch.draft?.product)newsBatchBack(false);
@@ -4187,6 +4187,7 @@ function setHomeView(view){
  for(const panel of new Set(homeTabViews.map(tab=>tab[2]))){const p=$(panel);if(!p)continue;const on=panel===active[2];p.hidden=!on;if(on)p.setAttribute("aria-labelledby",active[1]);if(panel==="lovelyPanel"){p.open=on;if(on)p.setAttribute("aria-labelledby",active[1]);}}
  if(active[0]==="today")document.dispatchEvent(new Event("sph-today"));
  if(active[0]==="queue")document.dispatchEvent(new Event("sph-post-queue-tab"));
+ if(active[0]==="recall")document.dispatchEvent(new Event("sph-recall-tab"));
  const recent=$("recentUsedCard");if(recent)recent.hidden=active[0]!=="today";
  if(active[0]==="fashion")document.dispatchEvent(new Event("sph-fashion-tab"));
  if(active[0]==="character")document.dispatchEvent(new CustomEvent("sph-product-tab",{detail:active[0]}));
