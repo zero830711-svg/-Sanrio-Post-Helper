@@ -152,6 +152,41 @@ def encode_page_locations(root):
             changed += 1
     return changed
 
+def image_limit(url):
+    path = unquote(urlsplit(url).path).strip("/")
+    if path in ("", "es", "ko", "zh-hant", "zh-hans", "en"):
+        return 3
+    if re.fullmatch(r"product-[0-9a-f]{16}|goods-jan-[0-9]+", path):
+        return 3
+    if path.startswith(("category/", "product-details/", "tag/")) or path in {
+        "product-details", "goods", "characters", "articles", "recent-goods-picks",
+        "gacha-photo-catalog", "sanrio-books", "sanrio-stationery", "sanrio-towels",
+        "sanrio-nui-bags", "en/characters",
+    }:
+        return 6
+    if (path.startswith(("character-", "en/characters/")) or path.endswith("-goods")
+            or re.fullmatch(r"(?:es|ko|zh-hant|zh-hans)/[^/]+", path)):
+        return 12
+    if path.endswith("-visit") or "cafe-visit" in path or "海雲台" in path:
+        return 10
+    return 5
+
+
+def trim_images(root):
+    removed = 0
+    for item in root.findall(TAG + "url"):
+        limit = image_limit(item.findtext(TAG + "loc"))
+        images = item.findall(IMAGE)
+        if len(images) <= limit:
+            continue
+        # Prefer local photos, keeping the source order for equal priority.
+        images.sort(key=lambda img: not (img.findtext(IMAGE_LOC) or "").startswith(BASE))
+        for img in images[limit:]:
+            item.remove(img)
+            removed += 1
+    return removed
+
+
 def build():
     excluded_tags = set(json.loads(
         Path(__file__).with_name("sitemap-excluded-tags.json").read_text(encoding="utf-8")
@@ -259,6 +294,7 @@ def build():
             else:
                 images.add(location)
     print(f"Excluded {duplicate_images} duplicate image entries")
+    print(f"Trimmed {trim_images(root)} image references")
     encoded_locations = encode_page_locations(root)
     print(f"Percent-encoded {encoded_locations} Unicode page paths")
     data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
