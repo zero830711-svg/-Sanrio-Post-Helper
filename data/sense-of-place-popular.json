@@ -1,22 +1,22 @@
 {
-    "fetchedAt": "2026-12-24T11:52:44+00:00",
+    "fetchedAt": "2026-12-24T19:06:28+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SX9080/",
             "title": "別注「ハローキティ」ヨリミチフリースパンツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/080/sx9080-01_1.jpg",
-            "price": "5,990円",
+            "price": "3,850円",
             "preorder": false,
             "stock": {
-                "variant-99433121": true,
+                "variant-99433121": false,
                 "variant-99433119": true,
                 "variant-99433122": true,
                 "variant-99433120": true
             },
             "prices": {
-                "sku-01": 5990,
-                "sku-03": 5990
+                "sku-01": 3850,
+                "sku-03": 3850
             }
         },
         {
@@ -95,6 +95,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9077/",
+            "title": "別注「ハローキティ」ヨリミチフリーストップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/077/sx9077-01_1.jpg",
+            "price": "4,990円",
+            "preorder": false,
+            "stock": {
+                "variant-99432895": false,
+                "variant-99432896": false
+            },
+            "prices": {
+                "sku-01": 4990,
+                "sku-02": 4990
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX9066/",
             "title": "別注「ハローキティ」トキメキヘアピンセット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/066/sx9066-01_1.jpg",
@@ -123,33 +138,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX9077/",
-            "title": "別注「ハローキティ」ヨリミチフリーストップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/077/sx9077-01_1.jpg",
-            "price": "4,990円",
-            "preorder": false,
-            "stock": {
-                "variant-99432895": false,
-                "variant-99432896": true
-            },
-            "prices": {
-                "sku-01": 4990,
-                "sku-02": 4990
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX9056/",
             "title": "別注「ハローキティ」オスワリセーター",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/056/sx9056-01_1.jpg",
-            "price": "7,150円",
+            "price": "5,990円",
             "preorder": false,
             "stock": {
                 "variant-99432846": true,
                 "variant-99432847": true
             },
             "prices": {
-                "sku-01": 7150,
-                "sku-02": 7150
+                "sku-01": 5990,
+                "sku-02": 5990
             }
         },
         {

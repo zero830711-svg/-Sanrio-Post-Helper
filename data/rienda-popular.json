@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-23T19:36:06+00:00",
+    "fetchedAt": "2026-12-24T19:22:01+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NF0785/",
-            "title": "HELLO KITTY トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/nf0785-01_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-94264611": false
-            },
-            "prices": {
-                "sku-01": 4950
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SE6637/",
             "title": "【HELLO KITTY】ミラー付きポーチ",

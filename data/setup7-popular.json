@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T11:49:30+00:00",
+    "fetchedAt": "2026-12-24T19:03:23+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -30,6 +30,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/QR9847/",
+            "title": "ROOTOTE/サンリオキャラクターズ ファー トートバッグ sanrio 2WAY",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/847/qr9847-01_1.jpg",
+            "price": "10,780円",
+            "preorder": false,
+            "stock": {
+                "variant-97075660": false,
+                "variant-97075661": false,
+                "variant-97075662": true,
+                "variant-97075663": true
+            },
+            "prices": {
+                "sku-01": 10780,
+                "sku-02": 10780,
+                "sku-03": 10780,
+                "sku-04": 10780
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TM1142/",
             "title": "SETUP7/サンリオキャラクターズ  マスコットホルダー SPD シナモンロール",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/142/tm1142-01_1.jpg",
@@ -50,25 +69,6 @@
                 "sku-04": 3168,
                 "sku-05": 3168,
                 "sku-06": 3168
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QR9847/",
-            "title": "ROOTOTE/サンリオキャラクターズ ファー トートバッグ sanrio 2WAY",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/847/qr9847-01_1.jpg",
-            "price": "10,780円",
-            "preorder": false,
-            "stock": {
-                "variant-97075660": false,
-                "variant-97075661": false,
-                "variant-97075662": true,
-                "variant-97075663": true
-            },
-            "prices": {
-                "sku-01": 10780,
-                "sku-02": 10780,
-                "sku-03": 10780,
-                "sku-04": 10780
             }
         },
         {
@@ -97,25 +97,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY9844/",
-            "title": "SETUP7/サンリオキャラクターズ 10気圧防水付き プラケースウォッチ SUN",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/844/sy9844-01_1.jpg",
-            "price": "3,080円",
-            "preorder": false,
-            "stock": {
-                "variant-99709749": true,
-                "variant-99709750": false,
-                "variant-99709752": true,
-                "variant-99709753": true
-            },
-            "prices": {
-                "sku-01": 3080,
-                "sku-02": 3080,
-                "sku-03": 3080,
-                "sku-04": 3080
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TM1144/",
             "title": "SETUP7/サンリオキャラクターズ ぬいぐるみ マスコットホルダー SPD クロミ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/144/tm1144-01_1.jpg",
@@ -139,25 +120,22 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD0546/",
-            "title": "SETUP7/ハローキティ裏起毛スウェット SPD",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/546/td0546-01_1.jpg",
-            "price": "3,300円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SY9844/",
+            "title": "SETUP7/サンリオキャラクターズ 10気圧防水付き プラケースウォッチ SUN",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/844/sy9844-01_1.jpg",
+            "price": "3,080円",
             "preorder": false,
             "stock": {
-                "variant-99681293": false,
-                "variant-99681298": false,
-                "variant-99681289": false,
-                "variant-99681296": false,
-                "variant-99681290": true,
-                "variant-99681297": true,
-                "variant-99681299": true,
-                "variant-99681292": true
+                "variant-99709749": true,
+                "variant-99709750": false,
+                "variant-99709752": true,
+                "variant-99709753": true
             },
             "prices": {
-                "sku-01": 3300,
-                "sku-04": 3300,
-                "sku-06": 3300
+                "sku-01": 3080,
+                "sku-02": 3080,
+                "sku-03": 3080,
+                "sku-04": 3080
             }
         },
         {
@@ -177,6 +155,28 @@
                 "sku-02": 4400,
                 "sku-03": 4400,
                 "sku-04": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD0546/",
+            "title": "SETUP7/ハローキティ裏起毛スウェット SPD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/546/td0546-01_1.jpg",
+            "price": "3,300円",
+            "preorder": false,
+            "stock": {
+                "variant-99681293": false,
+                "variant-99681298": false,
+                "variant-99681289": false,
+                "variant-99681296": false,
+                "variant-99681290": true,
+                "variant-99681297": true,
+                "variant-99681299": true,
+                "variant-99681292": true
+            },
+            "prices": {
+                "sku-01": 3300,
+                "sku-04": 3300,
+                "sku-06": 3300
             }
         },
         {
@@ -220,25 +220,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SZ0404/",
-            "title": "SETUP7/パンシェル*サンリオトートバッグ SPD",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/404/sz0404-01_1.jpg",
-            "price": "1,815円",
-            "preorder": false,
-            "stock": {
-                "variant-99485028": false,
-                "variant-99485029": false,
-                "variant-99485030": false,
-                "variant-99485032": false
-            },
-            "prices": {
-                "sku-01": 1815,
-                "sku-02": 1815,
-                "sku-03": 1815,
-                "sku-04": 1815
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SV4970/",
             "title": "SETUP7/サンリオ シンプルラインウォッチ FW",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/970/sv4970-01_1.jpg",
@@ -261,6 +242,25 @@
                 "sku-05": 3135,
                 "sku-06": 3135,
                 "sku-07": 3135
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SZ0404/",
+            "title": "SETUP7/パンシェル*サンリオトートバッグ SPD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/404/sz0404-01_1.jpg",
+            "price": "1,815円",
+            "preorder": false,
+            "stock": {
+                "variant-99485028": false,
+                "variant-99485029": false,
+                "variant-99485030": false,
+                "variant-99485032": false
+            },
+            "prices": {
+                "sku-01": 1815,
+                "sku-02": 1815,
+                "sku-03": 1815,
+                "sku-04": 1815
             }
         },
         {
@@ -507,25 +507,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SV4979/",
-            "title": "SETUP7/サンリオ キャラクターレザー KCウォッチ G FW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/979/sv4979-01_1.jpg",
-            "price": "3,929円",
-            "preorder": false,
-            "stock": {
-                "variant-99520686": false,
-                "variant-99520687": false,
-                "variant-99520688": false,
-                "variant-99520689": true
-            },
-            "prices": {
-                "sku-01": 3929,
-                "sku-02": 3929,
-                "sku-03": 3929,
-                "sku-04": 3929
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TJ9566/",
             "title": "SETUP7/サンリオ ミニマスコットホルダー(ハート)SPD",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/566/tj9566-01_1.jpg",
@@ -579,6 +560,25 @@
                 "sku-05": 4180,
                 "sku-06": 4180,
                 "sku-07": 4180
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SV4979/",
+            "title": "SETUP7/サンリオ キャラクターレザー KCウォッチ G FW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/979/sv4979-01_1.jpg",
+            "price": "3,929円",
+            "preorder": false,
+            "stock": {
+                "variant-99520686": false,
+                "variant-99520687": false,
+                "variant-99520688": false,
+                "variant-99520689": true
+            },
+            "prices": {
+                "sku-01": 3929,
+                "sku-02": 3929,
+                "sku-03": 3929,
+                "sku-04": 3929
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T11:44:16+00:00",
+    "fetchedAt": "2026-12-24T18:58:16+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -97,23 +97,6 @@
                 "sku-03": 1490,
                 "sku-02": 1490,
                 "sku-01": 1490
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0623/",
-            "title": "【サンリオキャラクターズ】ビーズポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/623/rw0623-01_1.jpg",
-            "price": "2,200円",
-            "preorder": false,
-            "stock": {
-                "variant-98314995": false,
-                "variant-98314999": false,
-                "variant-98315004": false
-            },
-            "prices": {
-                "sku-01": 2200,
-                "sku-03": 2200,
-                "sku-02": 2200
             }
         },
         {

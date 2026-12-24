@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T11:48:26+00:00",
+    "fetchedAt": "2026-12-24T19:02:13+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -78,6 +78,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ2736/",
+            "title": "【ハローキティ】シアーソックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/736/sj2736-01_1.jpg",
+            "price": "1,045円",
+            "preorder": false,
+            "stock": {
+                "variant-98819171": true,
+                "variant-98819172": true
+            },
+            "prices": {
+                "sku-01": 1045,
+                "sku-02": 1045
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ1396/",
             "title": "【ハローキティ】カットカーディガンSS",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/396/sj1396-01_1.jpg",
@@ -92,21 +107,6 @@
                 "sku-01": 2090,
                 "sku-02": 2090,
                 "sku-03": 2090
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ2736/",
-            "title": "【ハローキティ】シアーソックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/736/sj2736-01_1.jpg",
-            "price": "1,045円",
-            "preorder": false,
-            "stock": {
-                "variant-98819171": true,
-                "variant-98819172": true
-            },
-            "prices": {
-                "sku-01": 1045,
-                "sku-02": 1045
             }
         }
     ]

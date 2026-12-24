@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T11:44:22+00:00",
+    "fetchedAt": "2026-12-24T18:58:21+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -184,23 +184,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG6701/",
-            "title": "【HELLO KITTY】付箋SET",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/701/rg6701-02_1.jpg",
-            "price": "690円",
-            "preorder": false,
-            "stock": {
-                "variant-97727088": false,
-                "variant-97727089": true,
-                "variant-97727090": false
-            },
-            "prices": {
-                "sku-02": 690,
-                "sku-01": 690,
-                "sku-03": 690
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RW0619/",
             "title": "【サンリオキャラクターズ】シャカシャカキーチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/619/rw0619-07_1.jpg",
@@ -238,6 +221,23 @@
             "prices": {
                 "sku-02": 946,
                 "sku-01": 946
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG6701/",
+            "title": "【HELLO KITTY】付箋SET",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/701/rg6701-02_1.jpg",
+            "price": "690円",
+            "preorder": false,
+            "stock": {
+                "variant-97727088": false,
+                "variant-97727089": true,
+                "variant-97727090": false
+            },
+            "prices": {
+                "sku-02": 690,
+                "sku-01": 690,
+                "sku-03": 690
             }
         },
         {
@@ -299,23 +299,6 @@
             "prices": {
                 "sku-02": 1490,
                 "sku-01": 1490
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0623/",
-            "title": "【サンリオキャラクターズ】ビーズポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/623/rw0623-01_1.jpg",
-            "price": "2,200円",
-            "preorder": false,
-            "stock": {
-                "variant-98314995": false,
-                "variant-98314999": false,
-                "variant-98315004": false
-            },
-            "prices": {
-                "sku-01": 2200,
-                "sku-03": 2200,
-                "sku-02": 2200
             }
         }
     ]

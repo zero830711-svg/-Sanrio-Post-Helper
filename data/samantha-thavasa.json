@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T11:47:38+00:00",
+    "fetchedAt": "2026-12-24T19:01:35+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -33,34 +33,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW1136/",
-            "title": "「ハローキティ」コレクション ショルダーバッグ(ブラック)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/136/sw1136-01_1.jpg",
-            "price": "27,500円",
-            "preorder": false,
-            "stock": {
-                "variant-99341280": true,
-                "variant-99341281": true
-            },
-            "prices": {
-                "sku-01": 27500,
-                "sku-02": 27500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW1135/",
-            "title": "「ハローキティ」コレクション ナイロンリュック",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/135/sw1135-01_1.jpg",
-            "price": "36,300円",
-            "preorder": false,
-            "stock": {
-                "variant-99341883": false
-            },
-            "prices": {
-                "sku-01": 36300
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW1151/",
             "title": "「ハローキティ」コレクション ミニミニバッグチャーム(タイニーチャム)",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/151/sw1151-01_1.jpg",
@@ -86,6 +58,34 @@
             "prices": {
                 "sku-01": 22000,
                 "sku-02": 22000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1136/",
+            "title": "「ハローキティ」コレクション ショルダーバッグ(ブラック)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/136/sw1136-01_1.jpg",
+            "price": "27,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99341280": true,
+                "variant-99341281": true
+            },
+            "prices": {
+                "sku-01": 27500,
+                "sku-02": 27500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1135/",
+            "title": "「ハローキティ」コレクション ナイロンリュック",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/135/sw1135-01_1.jpg",
+            "price": "36,300円",
+            "preorder": false,
+            "stock": {
+                "variant-99341883": false
+            },
+            "prices": {
+                "sku-01": 36300
             }
         },
         {

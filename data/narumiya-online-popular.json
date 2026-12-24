@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T11:43:30+00:00",
+    "fetchedAt": "2026-12-24T18:57:32+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -91,23 +91,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TP7233/",
-            "title": "【wiggle wiggle|サンリオ】ともだちマフラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/233/tp7233-03_1.jpg",
-            "price": "2,970円",
-            "preorder": false,
-            "stock": {
-                "variant-100128304": false,
-                "variant-100128305": false,
-                "variant-100128306": true
-            },
-            "prices": {
-                "sku-03": 2970,
-                "sku-02": 2970,
-                "sku-01": 2970
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SG0003/",
             "title": "【サンリオキャラクターズ】キラキラテレコTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/003/sg0003-01_1.jpg",
@@ -131,6 +114,23 @@
                 "sku-01": 2112,
                 "sku-09": 2112,
                 "sku-05": 2112
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7233/",
+            "title": "【wiggle wiggle|サンリオ】ともだちマフラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/233/tp7233-03_1.jpg",
+            "price": "2,970円",
+            "preorder": false,
+            "stock": {
+                "variant-100128304": false,
+                "variant-100128305": false,
+                "variant-100128306": true
+            },
+            "prices": {
+                "sku-03": 2970,
+                "sku-02": 2970,
+                "sku-01": 2970
             }
         },
         {
@@ -246,21 +246,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TP7232/",
-            "title": "【wiggle wiggle|サンリオ】ともだち手袋",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/232/tp7232-01_1.jpg",
-            "price": "2,090円",
-            "preorder": false,
-            "stock": {
-                "variant-100128403": true,
-                "variant-100128404": true
-            },
-            "prices": {
-                "sku-01": 2090,
-                "sku-02": 2090
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RK3594/",
             "title": "【人気商品再入荷】【サンリオキャラクターズ】デニムショートパンツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/594/rk3594-13_1.jpg",
@@ -289,6 +274,21 @@
                 "sku-09": 3432,
                 "sku-05": 3432,
                 "sku-01": 3432
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7232/",
+            "title": "【wiggle wiggle|サンリオ】ともだち手袋",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/232/tp7232-01_1.jpg",
+            "price": "2,090円",
+            "preorder": false,
+            "stock": {
+                "variant-100128403": true,
+                "variant-100128404": true
+            },
+            "prices": {
+                "sku-01": 2090,
+                "sku-02": 2090
             }
         },
         {
