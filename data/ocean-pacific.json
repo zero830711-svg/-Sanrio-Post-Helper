@@ -1,12 +1,12 @@
 {
-    "fetchedAt": "2026-12-23T12:05:57+00:00",
+    "fetchedAt": "2026-12-24T00:56:45+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RV9744/",
             "title": "Ocean Pacific/(W)【Ocean Pacific×ハローキティ】ラッシュTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/744/rv9744-03_1.jpg",
-            "price": "3,449円",
+            "price": "4,312円",
             "preorder": false,
             "stock": {
                 "variant-98364847": false,
@@ -20,16 +20,16 @@
                 "variant-98364845": true
             },
             "prices": {
-                "sku-01": 3449,
-                "sku-04": 3449,
-                "sku-07": 3449
+                "sku-01": 4312,
+                "sku-04": 4312,
+                "sku-07": 4312
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RV9743/",
             "title": "Ocean Pacific/(W)【Ocean Pacific×ハローキティ】ラッシュパーカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/743/rv9743-03_1.jpg",
-            "price": "5,464円",
+            "price": "6,831円",
             "preorder": false,
             "stock": {
                 "variant-98364838": false,
@@ -43,16 +43,16 @@
                 "variant-98364837": false
             },
             "prices": {
-                "sku-01": 5464,
-                "sku-04": 5464,
-                "sku-07": 5464
+                "sku-01": 6831,
+                "sku-04": 6831,
+                "sku-07": 6831
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RV9747/",
             "title": "Ocean Pacific/(W)ハローキティ ワッペンバッグチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/747/rv9747-01_1.jpg",
-            "price": "1,425円",
+            "price": "1,782円",
             "preorder": false,
             "stock": {
                 "variant-98331156": false,
@@ -60,16 +60,16 @@
                 "variant-98331158": false
             },
             "prices": {
-                "sku-01": 1425,
-                "sku-02": 1425,
-                "sku-03": 1425
+                "sku-01": 1782,
+                "sku-02": 1782,
+                "sku-03": 1782
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RQ5621/",
             "title": "Ocean Pacific/(W)【Ocean Pacific】ハローキティ/ワッペンリンガー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/621/rq5621-03_1.jpg",
-            "price": "3,449円",
+            "price": "4,312円",
             "preorder": false,
             "stock": {
                 "variant-98074792": false,
@@ -83,9 +83,9 @@
                 "variant-98074791": false
             },
             "prices": {
-                "sku-01": 3449,
-                "sku-04": 3449,
-                "sku-07": 3449
+                "sku-01": 4312,
+                "sku-04": 4312,
+                "sku-07": 4312
             }
         }
     ]

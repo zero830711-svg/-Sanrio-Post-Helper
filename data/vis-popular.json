@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T19:21:03+00:00",
+    "fetchedAt": "2026-12-24T00:42:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -153,7 +153,7 @@
             "title": "【HELLO KITTY*VIS】リボンブローチ付きツイードニットカーディガン/WEB限定カラー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/782/tr3782-02_1.jpg",
             "price": "7,909円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100198638": true,
                 "variant-100198639": false,
@@ -172,7 +172,7 @@
             "title": "【HELLO KITTY*VIS】ツイードボリュームシュシュ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/780/tr3780-02_1.jpg",
             "price": "2,959円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100198693": true,
                 "variant-100198695": true

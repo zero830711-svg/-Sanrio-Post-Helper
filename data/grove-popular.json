@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T19:11:53+00:00",
+    "fetchedAt": "2026-12-24T00:34:18+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -101,25 +101,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QE4678/",
-            "title": "【ハローキティ】Lee別注ポケット刺繍スクエアトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/678/qe4678-01_1.jpg",
-            "price": "3,848円",
-            "preorder": false,
-            "stock": {
-                "variant-96453776": false,
-                "variant-96453777": false,
-                "variant-96453778": false,
-                "variant-96453779": false
-            },
-            "prices": {
-                "sku-01": 3848,
-                "sku-02": 3848,
-                "sku-03": 3848,
-                "sku-04": 3848
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RS8662/",
             "title": "【ハローキティ】フラップチャームポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/662/rs8662-01_1.jpg",
@@ -149,6 +130,25 @@
             "prices": {
                 "sku-01": 1384,
                 "sku-02": 1384
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QE4678/",
+            "title": "【ハローキティ】Lee別注ポケット刺繍スクエアトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/678/qe4678-01_1.jpg",
+            "price": "3,848円",
+            "preorder": false,
+            "stock": {
+                "variant-96453776": false,
+                "variant-96453777": false,
+                "variant-96453778": false,
+                "variant-96453779": false
+            },
+            "prices": {
+                "sku-01": 3848,
+                "sku-02": 3848,
+                "sku-03": 3848,
+                "sku-04": 3848
             }
         },
         {
@@ -220,21 +220,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8665/",
-            "title": "【ハローキティ】シェル型フェイスポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/665/rs8665-01_1.jpg",
-            "price": "3,131円",
-            "preorder": false,
-            "stock": {
-                "variant-98070451": false,
-                "variant-98070452": false
-            },
-            "prices": {
-                "sku-01": 3131,
-                "sku-02": 3131
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6955/",
             "title": "【ハローキティ】ミニシェルポーチチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/955/su6955-01_1.jpg",
@@ -247,6 +232,21 @@
             "prices": {
                 "sku-01": 2435,
                 "sku-02": 2435
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8665/",
+            "title": "【ハローキティ】シェル型フェイスポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/665/rs8665-01_1.jpg",
+            "price": "3,131円",
+            "preorder": false,
+            "stock": {
+                "variant-98070451": false,
+                "variant-98070452": false
+            },
+            "prices": {
+                "sku-01": 3131,
+                "sku-02": 3131
             }
         },
         {

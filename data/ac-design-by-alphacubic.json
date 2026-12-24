@@ -1,26 +1,7 @@
 {
-    "fetchedAt": "2026-12-23T19:39:48+00:00",
+    "fetchedAt": "2026-12-24T01:05:32+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RU1568/",
-            "title": "【Wpc.】サンリオキャラクターズ × Wpc. 遮光キャラフレンズ mini",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/568/ru1568-04_1.jpg",
-            "price": "4,312円",
-            "preorder": false,
-            "stock": {
-                "variant-98140324": false,
-                "variant-98140325": true,
-                "variant-98140326": true,
-                "variant-98140327": true
-            },
-            "prices": {
-                "sku-04": 4312,
-                "sku-03": 4312,
-                "sku-02": 4312,
-                "sku-01": 4312
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/PS1635/",
             "title": "【Wpc.】サンリオキャラクターズ 遮光 水彩モチーフ ミニ 日傘 折りたたみ【完全遮光100%・完全UVカット率100%・軽量】",
@@ -53,6 +34,25 @@
                 "sku-03": 4400,
                 "sku-02": 4400,
                 "sku-01": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RU1568/",
+            "title": "【Wpc.】サンリオキャラクターズ × Wpc. 遮光キャラフレンズ mini",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/568/ru1568-04_1.jpg",
+            "price": "4,312円",
+            "preorder": false,
+            "stock": {
+                "variant-98140324": false,
+                "variant-98140325": true,
+                "variant-98140326": true,
+                "variant-98140327": true
+            },
+            "prices": {
+                "sku-04": 4312,
+                "sku-03": 4312,
+                "sku-02": 4312,
+                "sku-01": 4312
             }
         }
     ]

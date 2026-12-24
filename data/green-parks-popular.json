@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T19:10:02+00:00",
+    "fetchedAt": "2026-12-24T00:32:27+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,15 +20,15 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG5439/",
-            "title": "Hello Kitty スパンコールポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/439/tg5439-03_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5435/",
+            "title": "Hello Kitty Ribbon リップチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/435/tg5435-03_1.jpg",
             "price": "2,990円",
             "preorder": false,
             "stock": {
-                "variant-100029384": true,
-                "variant-100029385": true,
-                "variant-100029386": true
+                "variant-100029298": true,
+                "variant-100029299": true,
+                "variant-100029300": true
             },
             "prices": {
                 "sku-03": 2990,
@@ -71,15 +71,15 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG5435/",
-            "title": "Hello Kitty Ribbon リップチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/435/tg5435-03_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5439/",
+            "title": "Hello Kitty スパンコールポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/439/tg5439-03_1.jpg",
             "price": "2,990円",
             "preorder": false,
             "stock": {
-                "variant-100029298": true,
-                "variant-100029299": true,
-                "variant-100029300": true
+                "variant-100029384": true,
+                "variant-100029385": true,
+                "variant-100029386": true
             },
             "prices": {
                 "sku-03": 2990,

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T19:27:27+00:00",
+    "fetchedAt": "2026-12-24T00:50:26+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -157,12 +157,12 @@
             "stock": {
                 "variant-97945393": true,
                 "variant-97945395": true,
-                "variant-97945399": true,
                 "variant-97945397": true,
+                "variant-97945399": true,
                 "variant-97945394": true,
                 "variant-97945396": false,
-                "variant-97945400": false,
-                "variant-97945398": false
+                "variant-97945398": false,
+                "variant-97945400": false
             },
             "prices": {
                 "sku-05": 3293,
@@ -180,14 +180,14 @@
                 "variant-97944955": false,
                 "variant-97944959": false,
                 "variant-97944957": false,
-                "variant-97944954": true,
                 "variant-97944956": true,
                 "variant-97944960": true,
+                "variant-97944954": true,
                 "variant-97944958": true
             },
             "prices": {
                 "sku-01": 4445,
-                "sku-05": 4445
+                "sku-06": 4445
             }
         },
         {
@@ -240,8 +240,8 @@
             "stock": {
                 "variant-95990460": true,
                 "variant-95990461": false,
-                "variant-95990462": false,
                 "variant-95990464": false,
+                "variant-95990462": false,
                 "variant-95990463": false
             },
             "prices": {

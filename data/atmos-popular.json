@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T19:21:25+00:00",
+    "fetchedAt": "2026-12-24T00:42:57+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -16,19 +16,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SA6784/",
-            "title": "HELLO KITTY x atmos pink Box Logo Sweatshirt WHITE",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/784/sa6784-01_1.jpg",
-            "price": "7,865円",
-            "preorder": false,
-            "stock": {
-                "variant-98562512": false
-            },
-            "prices": {
-                "sku-01": 7865
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SA6773/",
             "title": "HELLO KITTY * atmos pink Ringer Camisole WHITE",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/773/sa6773-01_1.jpg",
@@ -40,6 +27,19 @@
             },
             "prices": {
                 "sku-01": 3932
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SA6784/",
+            "title": "HELLO KITTY x atmos pink Box Logo Sweatshirt WHITE",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/784/sa6784-01_1.jpg",
+            "price": "7,865円",
+            "preorder": false,
+            "stock": {
+                "variant-98562512": false
+            },
+            "prices": {
+                "sku-01": 7865
             }
         }
     ]

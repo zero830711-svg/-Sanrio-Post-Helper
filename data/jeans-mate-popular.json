@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-23T19:25:53+00:00",
+    "fetchedAt": "2026-12-24T00:49:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -21,6 +21,116 @@
                 "sku-05": 4389,
                 "sku-02": 4389,
                 "sku-03": 4389
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/JT5874/",
+            "title": "SANRIO CHARACTERS/(W)ファー 指切り ミトン 手袋 サンリオ クロミ シナモロール",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/874/jt5874-01_1.jpg",
+            "price": "3,289円",
+            "preorder": false,
+            "stock": {
+                "variant-87122156": false,
+                "variant-87122158": false
+            },
+            "prices": {
+                "sku-01": 3289,
+                "sku-02": 3289
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/JT5873/",
+            "title": "SANRIO CHARACTERS/(W)ファー ミトン 手袋 サンリオ クロミ シナモロール",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/873/jt5873-02_1.jpg",
+            "price": "3,289円",
+            "preorder": false,
+            "stock": {
+                "variant-87122153": false,
+                "variant-87122154": false
+            },
+            "prices": {
+                "sku-02": 3289,
+                "sku-01": 3289
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/DC5441/",
+            "title": "サンリオ/(U)サンリオキャラクター ワンポイントプリントマスク",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/441/dc5441-01_1.jpg",
+            "price": "880円",
+            "preorder": false,
+            "stock": {
+                "variant-89971773": false,
+                "variant-89971774": false,
+                "variant-89971775": false,
+                "variant-89971776": false,
+                "variant-89971777": false,
+                "variant-89971778": false
+            },
+            "prices": {
+                "sku-01": 880,
+                "sku-02": 880,
+                "sku-03": 880,
+                "sku-04": 880,
+                "sku-05": 880,
+                "sku-06": 880
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/DC5442/",
+            "title": "サンリオ/(U)サンリオキャラクター 総柄プリントマスク",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/442/dc5442-01_1.jpg",
+            "price": "880円",
+            "preorder": false,
+            "stock": {
+                "variant-89974325": false,
+                "variant-89974327": false,
+                "variant-89974329": false,
+                "variant-89974330": false,
+                "variant-89974331": false,
+                "variant-89974332": false
+            },
+            "prices": {
+                "sku-01": 880,
+                "sku-02": 880,
+                "sku-03": 880,
+                "sku-04": 880,
+                "sku-05": 880,
+                "sku-06": 880
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/DA7248/",
+            "title": "サンリオ/(W)パーカー×ショートパンツ SANRIOキャラクター上下",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/248/da7248-04_1.jpg",
+            "price": "4,400円",
+            "preorder": false,
+            "stock": {
+                "variant-89934345": false,
+                "variant-89934347": false,
+                "variant-89934348": false,
+                "variant-89934349": false
+            },
+            "prices": {
+                "sku-04": 4400,
+                "sku-03": 4400,
+                "sku-02": 4400,
+                "sku-01": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/JT5872/",
+            "title": "SANRIO CHARACTERS/(W)ボア バケット ハット サンリオ クロミ シナモロール",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/872/jt5872-02_1.jpg",
+            "price": "3,289円",
+            "preorder": false,
+            "stock": {
+                "variant-87122155": false,
+                "variant-87122157": false
+            },
+            "prices": {
+                "sku-02": 3289,
+                "sku-01": 3289
             }
         },
         {
