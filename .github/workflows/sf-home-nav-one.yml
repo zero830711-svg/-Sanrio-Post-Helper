@@ -1,0 +1,65 @@
+name: Home navigation phase one
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sf-home-nav-one.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-other-character-rakuten-catalog
+  cancel-in-progress: false
+jobs:
+  home:
+    if: contains(github.event.head_commit.message, '[sf-nav-one]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: python -m pip install -q requests
+      - name: Check destinations and revise only front page 805
+        env:
+          WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os,re,requests,time
+          base='https://sanrio-fan.site/'
+          api=base+'wp-json/wp/v2/pages/805'
+          auth=(os.environ['WP_USER'],os.environ['WP_PASS'])
+          def read():
+              r=requests.get(api,params={'context':'edit','_fields':'id,link,status,content'},auth=auth,timeout=35)
+              r.raise_for_status()
+              d=r.json()
+              assert d['link']==base and d['status']=='publish'
+              return d['content']['raw']
+          def public(path):
+              r=requests.get(base+path,timeout=35)
+              r.raise_for_status()
+              return r.content.decode()
+          old=read()
+          marker='sf-nav-one'
+          if marker in old: raise SystemExit('Already present')
+          links=[('characters/','キャラから探す'),('goods/','写真で探す'),('category/gacha/','ガチャ'),('sanrio-books/','本・雑誌・付録'),('product-details/','サイズ・素材')]
+          for path,label in links: assert '<h1' in public(path)
+          nav='<nav id="sf-nav-one" aria-label="グッズの探し方" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px auto 22px">'+''.join(f'<a href="/{p}" style="box-sizing:border-box;flex:1 1 42%;max-width:360px;background:#fff4fa;border:1px solid #e9d3e1;border-radius:15px;color:#613755;font-size:15px;font-weight:600;text-align:center;text-decoration:none;padding:12px 3px">{label}</a>' for p,label in links)+'</nav>'
+          anchor='</header>'
+          print('headers, shelves, images',old.count(anchor),old.count('sf-books-shelf:start'),old.count('<img'))
+          assert old.count(anchor)==1 and 'sf-home-q' in old.split(anchor)[0]
+          new=old.replace(anchor,anchor+nav)
+          pat=r'<!-- sf-books-shelf:start -->.*?<!-- sf-books-shelf:end -->'
+          shelves=re.findall(pat,old,re.S)
+          if len(shelves)==1 and not re.search(r'href="/(?!sanrio-books/)|sanrio-fan.site/',shelves[0]):
+              new=new.replace(shelves[0],'')
+          before=public('?sfcheck='+str(time.time_ns()))
+          def products(s):return set(re.findall(r'/product-[a-f0-9]{16}/',s))
+          assert products(new)==products(old) and len(products(before))>=12
+          assert read()==old
+          def write(body):
+              r=requests.post(api,auth=auth,json={'content':body},timeout=45)
+              r.raise_for_status()
+          write(new)
+          live=public('?sfcheck='+str(time.time_ns()))
+          print('images before/after',before.count('<img '),live.count('<img '),'product links',len(products(live)), 'nav',marker in live)
+          if marker not in live or not products(before)<=products(live) or 'sf-home-q' not in live or live.count('<img ')<50:
+              if read()==new: write(old)
+              raise SystemExit('Verification failed')
+          PY
