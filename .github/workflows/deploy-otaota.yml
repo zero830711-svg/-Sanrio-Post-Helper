@@ -10,7 +10,7 @@ on:
       - scripts/chiikawa-public-backup.php
       - .github/workflows/deploy-otaota.yml
   schedule:
-    - cron: '23 22,2 * * *'
+    - cron: '23 2,8,12,22 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -173,6 +173,8 @@ jobs:
           mv chiikawa-source-yz-goods.php.tmp chiikawa-source-yz-goods.php
           put server/lolipop/chiikawa-source-abema.php -o chiikawa-source-abema.php.tmp
           mv chiikawa-source-abema.php.tmp chiikawa-source-abema.php
+          put server/lolipop/chiikawa-source-spotlight.php -o chiikawa-source-spotlight.php.tmp
+          mv chiikawa-source-spotlight.php.tmp chiikawa-source-spotlight.php
           put server/lolipop/chiikawa-collect.php -o chiikawa-collect.php.tmp
           mv chiikawa-collect.php.tmp chiikawa-collect.php
           bye
