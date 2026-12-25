@@ -31,6 +31,7 @@
   const {checked,active,rows,sourceCount=8}=snapshot;
   const items=rows.filter(x=>Date.now()-x.at<86400000&&!newsState.marks[x.url]&&/^https:\/\//.test(x.url));
   const stale=Date.now()-checked>1200000||failed||!active.length;
+  if(typeof todayOps!=='undefined')todayOps.setCount('flash',stale?0:items.length,stale?'更新待ち':'');
   status.textContent=(stale?(failed?'取得失敗':'更新遅れ')+'・前回 '+items.length+'件':items.length+'件')+'・最終取得 '+stamp(checked);
   if(stale)button.title='公開済みの速報データを再読み込みします';
   else button.removeAttribute('title');
@@ -75,7 +76,7 @@
    if(!Number.isFinite(next.checked)||!Array.isArray(next.active)||!Array.isArray(next.rows))throw Error();
    if(!snapshot||next.checked>=snapshot.checked)snapshot=next;failed=false;render();
    document.dispatchEvent(new CustomEvent('sph-flash-updated',{detail:Date.now()-snapshot.checked<=1200000&&snapshot.active.length?snapshot.rows:[]}));
-  }catch{failed=true;if(snapshot)render();else{status.textContent='速報を取得できませんでした・自動再確認中';officialBackup();}document.dispatchEvent(new CustomEvent('sph-flash-updated',{detail:[]}));}
+  }catch{failed=true;if(snapshot)render();else{if(typeof todayOps!=='undefined')todayOps.setCount('flash',0,'取得待ち');status.textContent='速報を取得できませんでした・自動再確認中';officialBackup();}document.dispatchEvent(new CustomEvent('sph-flash-updated',{detail:[]}));}
   finally{button.disabled=false}
  }
  button.onclick=()=>refresh(true);

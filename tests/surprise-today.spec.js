@@ -36,7 +36,7 @@ test('意外な新作 uses today’s existing sources, stays in Sanrio, and open
  });
  await page.goto('http://sph.test/',{waitUntil:'load'});
  const mode=page.getByRole('button',{name:'意外な新作',exact:true});
- await expect(page.locator('#todayModes').getByRole('button',{name:'注目10件'})).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#todayModes').getByRole('button',{name:'今日のおすすめ'})).toHaveAttribute('aria-pressed','true');
  await mode.click();
  const cards=page.locator('#todayFeed .surprise-pick');
  await expect(cards).toHaveCount(3);
