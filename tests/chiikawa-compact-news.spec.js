@@ -3,7 +3,7 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
 for(const width of [320,390]){
  test('independent today tab keeps news compact and restores drafts at '+width,async({page})=>{
   const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
-  const mk=i=>({url:'https://chiikawamarket.jp/products/compact-'+i,title:'ちいかわ 新作グッズ '+i,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:day,image:'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/compact.png'});
+  const mk=i=>({url:'https://chiikawamarket.jp/products/compact-'+i,title:'ちいかわ 新作グッズ '+i,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',date:i<=3?day:new Date(Date.parse(day+'T00:00:00Z')-86400000).toISOString().slice(0,10),image:'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/compact.png'});
   const items=Array.from({length:5},(_,i)=>mk(i+1));
   await page.setViewportSize({width,height:width===320?650:844});
   await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
