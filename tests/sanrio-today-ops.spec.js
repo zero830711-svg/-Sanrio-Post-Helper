@@ -20,7 +20,7 @@ async function setup(page,items=[],snapshot=null){
     const item=items.find(x=>x.url===u.searchParams.get('url'))||items[0];
     return r.fulfill({json:{ok:true,item:{...item,paragraphs:[],facts:item?.facts||[],images:item?.images||[]}}});
    }
-   return r.fulfill({json:{ok:true,items}});
+   return r.fulfill({json:{ok:true,items,sourceStatuses:{'サンリオ公式':{state:'ok'}}}});
   }
   if(u.pathname.endsWith('/api2580.php'))return r.fulfill({json:{ok:true,items:[]}});
   return r.fulfill({status:404,body:''});
@@ -30,7 +30,8 @@ async function setup(page,items=[],snapshot=null){
 test('Sanrio today puts dated release with photo and price first, opens same recall draft and keeps stale flash collapsed',async({page})=>{
  const item={url:'https://toy.bandai.co.jp/ja/item/01_21091/',title:'ぷちとも Sanrio characters みんなでにっぽん',source:'バンダイ おもちゃ',date:'2026/12/22',schedule:'2026年12月26日発売',facts:[{kind:'price',text:'770円（税込）'}],images:['https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_1.jpg']};
  const stale={checked:now-40*60000,active:['サンリオ公式'],rows:[{title:'以前の速報',source:'サンリオ公式',url:'https://www.sanrio.co.jp/news/goods/previous/',date:'2026/12/25',at:now-3600000}],sourceCount:9};
- await setup(page,[item],stale);
+ const backup={url:'https://www.sanrio.co.jp/news/goods/confirmed-today/',title:'本日の公式掲載 テスト商品',source:'サンリオ公式',date:'2026/12/26',facts:[]};
+ await setup(page,[item,backup],stale);
  const top=page.locator('#todayActionTop');
  await expect(top).toContainText('ぷちとも');
  await expect(top).toContainText('770円');
@@ -40,6 +41,8 @@ test('Sanrio today puts dated release with photo and price first, opens same rec
  await expect(flash).toContainText('最終取得');
  await expect(flash.getByText('以前の速報',{exact:false})).toBeHidden();
  await expect(flash.locator('summary',{hasText:'前回の速報'})).toBeVisible();
+ await expect(flash).toContainText('代替確認：本日の公式掲載');
+ await expect(flash).toContainText(backup.title);
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -69,7 +72,7 @@ test('Sanrio today keeps review separate, filters completed sale, preserves arch
  await expect(cards.first().getByRole('link',{name:'ブログ記事'})).toHaveAttribute('href','https://sanrio-fan.site/sugarbunnies-mini-sticker-book-keychain/');
  await expect(page.locator('#todayList')).toContainText('販売状況の確認候補');
  await expect(page.locator('#todayList')).not.toContainText('古いセール');
- await expect(page.locator('#todayList')).not.toContainText('終了商品');
+ await expect(cards.locator('h3').filter({hasText:'終了商品'})).toHaveCount(0);
  expect(await page.evaluate(async()=> (await dbGetAll()).some(x=>x.id==='manual-ended'))).toBe(true);
  await page.locator('#todayMore').click();
  await expect(page.locator('#todayReuseSearch')).toBeVisible();
