@@ -15,7 +15,7 @@ for(const width of [320,390]){
   await page.goto('/');await page.locator('#accountOta').click();
   await expect(page.locator('#otaTodayCount')).toHaveText('（3件）');
   await expect(page.locator('#otaList article').first()).toBeVisible();
-  await expect(page.locator('#otaTabs button')).toHaveText(['今日の投稿','新作ニュース','メーカー別新着','海外情報']);
+  await expect(page.locator('#otaTabs button')).toHaveText(['今日の投稿','海外情報','新作ニュース','メーカー別新着']);
   await expect(page.locator('#otaToday')).toBeHidden();
   for(const id of ['otaWeek','otaAdvance','otaNewsSourcePicker'])await expect(page.locator('#'+id)).not.toHaveAttribute('open','');
   const heading=await page.locator('#otaNewsTitle').boundingBox(), first=await page.locator('#otaList article').first().boundingBox();
