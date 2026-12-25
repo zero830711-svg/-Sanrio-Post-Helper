@@ -125,6 +125,8 @@ const todayOps=(()=>{
   if(product){const maker=source.match(/(グルマンディーズ|バンダイ|タカラトミー|リーメント|粧美堂|サンスター文具|ティーズファクトリー|ナカジマコーポレーション|スケーター|サンアート|エンスカイ|HORI)(?:より|から|の|が|公式|×|\s)/i)?.[1];
    return {name:maker&&!product.includes(maker)?maker+' '+product:product,precise:true};
   }
+  const collab=source.match(/【([^】\n]{3,90}×[^】\n]{1,90})】/u)?.[1];
+  if(collab){const label=cleanName(collab).replace(/(?:新作登場|新発売|発売決定|新作|予約開始|販売開始|発売中|再入荷)[！!。\s]*$/u,'').trim();if(label.length>=4&&label.length<=70)return {name:label,precise:false};}
   let raw=cleanName(item.title||String(item.text||'').split('\n')[0]);
   raw=raw.replace(/^\s*(?:\d{1,2}月(?:\d{1,2}日|上旬|中旬|下旬)?|\d{1,2}\/\d{1,2})\s*(?:発売|予約|予定|登場|より|から)?\s*/u,'')
    .replace(/【\s*(?:発売中|新発売|再入荷|再販|新作|セール情報|商品紹介|人気商品ピックアップ|国内人気商品|速報)[^】]{0,11}】/gu,'')
@@ -157,13 +159,15 @@ const todayOps=(()=>{
   const body=['🎀💖【サンリオグッズ紹介】💖🎀',safeName,dateLine,hook,...linkLines(item)].filter(Boolean).join('\n\n');
   return tagLast(body+'\n#サンリオ',draftLinks(item).length>0);
  }
- function reapplyLinks(text,item){
-  // Only replace complete saved marketplace URL lines and adjacent service labels; preserve custom prose.
+ function reapplyLinks(text,item,previous=[]){
+  // Replace only the previously saved or current candidate URLs, never unrelated user-entered URLs.
+  const replace=new Set([...previous,...draftLinks(item).map(l=>l.url)]);
   const rows=String(text||'').split(/\r?\n/),out=[];
   for(const line of rows){
-   if(/^(?:🛍️\s*)?(?:Amazon|楽天)(?:\s*[:：])?\s*$/i.test(line.trim()))continue;
-   const clean=line.replace(/https?:\/\/[^\s<>"']+/gu,url=>candidateLinkKind(url)?'':url).trimEnd();
-   if(clean.trim())out.push(clean);
+   const label=/^(?:🛍️\s*)?(?:Amazon|楽天)(?:\s*[:：])?\s*$/i;
+   if(label.test(line.trim()))continue;
+   const clean=line.replace(/https?:\/\/[^\s<>"']+/gu,url=>replace.has(url)?'':url).trimEnd();
+   if(clean.trim()&&!label.test(clean.trim()))out.push(clean);
   }
   return tagLast([...out,...linkLines(item)].join('\n\n'),draftLinks(item).length>0);
  }

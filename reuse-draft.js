@@ -50,7 +50,8 @@
  };
  el('detailReuseApplyLinks').onclick=()=>{
   if(!current())return;
-  text.value=todayOps.reapplyLinks(text.value,active.item);
+  let previous=[];try{previous=JSON.parse(active.signature)||[];}catch{}
+  text.value=todayOps.reapplyLinks(text.value,active.item,Array.isArray(previous)?previous:[]);
   active.signature=fingerprint(active.item);active.edited=true;note.textContent='現在の紹介リンクを末尾のハッシュタグの前に反映しました。';count();save();
  };
  el('detailReuseCopy').onclick=()=>{
