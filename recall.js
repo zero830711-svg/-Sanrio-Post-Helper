@@ -354,7 +354,7 @@
   $('recallEditorStatus').textContent=Object.values(fields).some(Boolean)?(placement==='body'?'紹介リンクを本文に反映しました。':'紹介リンクを返信用に反映しました。'):'入力済みの紹介リンクを解除しました。';
  }
  let marking=false;
- async function setRowMark(r,kind){const previous=rowKeys(r).map(k=>[k,state.marks[k]]);for(const [k] of previous){if(kind)state.marks[k]=kind;else delete state.marks[k];}if(await persist())return true;for(const [k,v] of previous){if(v)state.marks[k]=v;else delete state.marks[k];}return false;}
+ async function setRowMark(r,kind){const previous=rowKeys(r).map(k=>[k,state.marks[k]]);for(const [k] of previous){if(kind)state.marks[k]=kind;else delete state.marks[k];}if(await persist()){document.dispatchEvent(new Event('sph-recall-mark'));return true;}for(const [k,v] of previous){if(v)state.marks[k]=v;else delete state.marks[k];}return false;}
  async function changeMark(kind){if(!active||marking)return;marking=true;const r=active;try{if(!await setRowMark(r,kind))return;if(active?.id===r.id)back();render();}finally{marking=false;}}
  function releaseUrls(){for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];}
  function objectUrl(f){const u=URL.createObjectURL(f);objectUrls.push(u);return u;}
@@ -495,7 +495,7 @@
    const action=rowMark(r)?button('未投稿に戻す',async()=>{await setRowMark(r,'');render();}):button('投稿準備',()=>open(r));card.append(content,action);host.append(card);}
   if(!visible.length){const p=document.createElement('p');p.className='backup-note';p.textContent='該当する確定日程がありません。ニュース・新着タブの情報を更新すると候補が増えます。';host.append(p);}
  }
- async function load(refresh=false){const run=++loadRun;if(active)return;try{await ready;if(refresh)$('recallStatus').textContent='情報を更新中…';const now=Date.now(),data=await window.sphRecallSource(now,refresh);if(run!==loadRun)return;refreshFailed=!!data.refreshFailed;rows=candidates(data,state.manual,now);render();const pending=rows.filter(r=>!rowMark(r)&&!verifiedDetails(r)).slice(0,20);for(let i=0;i<pending.length;i+=3){await Promise.all(pending.slice(i,i+3).map(r=>obtain(r)));if(run!==loadRun||active)return;render();}}catch{$('recallStatus').textContent='日程の読み込みができませんでした。再表示してください。';}}
+ async function load(refresh=false){const run=++loadRun;if(active)return;try{await ready;if(refresh)$('recallStatus').textContent='情報を更新中…';const now=Date.now(),data=await window.sphRecallSource(now,refresh);if(run!==loadRun||active)return;refreshFailed=!!data.refreshFailed;rows=candidates(data,state.manual,now);render();const pending=rows.filter(r=>!rowMark(r)&&!verifiedDetails(r)).slice(0,20);for(let i=0;i<pending.length;i+=3){await Promise.all(pending.slice(i,i+3).map(r=>obtain(r)));if(run!==loadRun||active)return;render();}}catch{$('recallStatus').textContent='日程の読み込みができませんでした。再表示してください。';}}
  function copy(){const input=$('recallText');if(navigator.clipboard?.writeText)return navigator.clipboard.writeText(input.value);input.focus();input.select();if(!document.execCommand('copy'))throw Error('copy');return Promise.resolve();}
  $('recallCopy').onclick=async()=>{try{await copy();$('recallEditorStatus').textContent='本文をコピーしました。';}catch{$('recallEditorStatus').textContent='コピーできません。本文を長押ししてコピーしてください。';}};
  async function share(withPhotos){
@@ -528,6 +528,29 @@
  $('recallReload').onclick=()=>{if(active)saveDraft();back();detailCache.clear();load(true);};
  for(const el of $('recallJump').querySelectorAll('button[data-target]'))el.onclick=()=>$(el.dataset.target).scrollIntoView({block:'start',behavior:'auto'});
  $('recallManualForm').onsubmit=async e=>{e.preventDefault();const entry={title:$('recallManualTitle').value.trim(),kind:$('recallManualKind').value,date:day($('recallManualDay').value),url:url($('recallManualUrl').value)};if(!entry.title||!entry.date||!entry.url){$('recallStatus').textContent='商品名・日付・HTTPSの情報元URLを確認してください。';return;}const before=state.manual;state.manual=[...before.filter(m=>!(m.url===entry.url&&m.date===entry.date&&m.kind===entry.kind)),entry];if(!await persist()){state.manual=before;return;}e.target.reset();$('recallManual').open=false;load();};
+ // Today's compact list uses precisely the same identities, marks and editor as 再告知.
+ async function todayRows(now=Date.now()){
+  await ready;
+  const data=await window.sphRecallSource(now,false);
+  const pool=candidates(data,state.manual,now).filter(r=>!rowMark(r)&&
+   (r.offset>=0&&r.offset<=1||r.phase==='掲載情報'&&r.offset>=-3));
+  const picks=[],seen=new Set();
+  for(const r of pool){
+   const k=keyUrl(r.link);if(seen.has(k))continue;seen.add(k);picks.push(r);if(picks.length===3)break;
+  }
+  return picks;
+ }
+ function todayView(r){
+  const d=verifiedDetails(r)||reviewedFor(r)||r.item;
+  return {title:titleFor(r,d),image:detailImages(d)[0]||r.image,price:factsFor(r,d).price,
+   date:dateLabel(r),label:relativeDate(r)+' '+r.kind,source:r.source,
+   url:r.link,open:()=>{setHomeView('recall');open(r);}};
+ }
+ window.sphRecallToday=async(now,render)=>{
+  const picks=await todayRows(now);render(picks.map(todayView));
+  await Promise.allSettled(picks.filter(r=>!verifiedDetails(r)&&(!detailImages(reviewedFor(r)||r.item).length||!factsFor(r,reviewedFor(r)||r.item).price)).map(r=>obtain(r)));
+  render(picks.filter(r=>!rowMark(r)).map(todayView));
+ };
  document.addEventListener('sph-recall-tab',()=>load());
  document.addEventListener('sph-domestic-evidence',()=>{if(!panel.hidden&&!active)load();});
 })();

@@ -11,7 +11,7 @@ async function seed(page){
  });
 }
 test('候補を小さく表示し、補助操作を必要な時だけ開ける',async({page})=>{
- await seed(page);const cards=page.locator('.today-news-row');await expect(cards).toHaveCount(2);
+ await seed(page);await page.locator('#todayModes').getByRole('button',{name:'再投稿',exact:true}).click();const cards=page.locator('.today-news-row');await expect(cards).toHaveCount(2);
  for(const c of await cards.all()){expect((await c.boundingBox()).height).toBeLessThan(150);}
  await expect(cards.nth(1).getByRole('button',{name:'投稿準備'})).toBeInViewport();
  await expect(cards.first().getByRole('button')).toHaveCount(1);
@@ -77,6 +77,7 @@ test('ホーム見出しを1行にまとめ、候補を上からすぐ確認で�
   const header=page.locator('.home-header:visible');expect((await header.boundingBox()).height).toBeLessThan(70);
   await expect(header.locator('.badge')).toBeHidden();
   await expect(page.locator('#todayModes')).toBeInViewport();
+  await page.locator('#todayModes').getByRole('button',{name:'再投稿',exact:true}).click();
   await expect(page.locator('.today-news-row').nth(1).getByRole('button',{name:'投稿準備'})).toBeInViewport();
   await expect(page.locator('#forceLatest')).toBeVisible();
   await header.locator('.home-info>summary').click();await expect(header.locator('#appVersionStatus')).toBeVisible();
@@ -92,7 +93,7 @@ test('今日の候補を5件ずつ追加し、重複なく追加候補の詳細�
   todayAdditionalLimit=0;await renderToday();
  });
  await expect(page.locator('.today-news-row')).toHaveCount(5);
- await expect(page.locator('#todayMore')).toHaveText('もっと見る（あと6件）');
+ await expect(page.locator('#todayMore')).toHaveText('再投稿候補を探す（あと6件）');
  await page.locator('#todayMore').click();await expect(page.locator('.today-news-row')).toHaveCount(10);
  await expect(page.locator('#todayMore')).toHaveText('もっと見る（あと1件）');
  const title=await page.locator('.today-news-row').nth(5).locator('h3').textContent();
@@ -100,7 +101,7 @@ test('今日の候補を5件ずつ追加し、重複なく追加候補の詳細�
  await page.locator('#closeDetailModal').click();await expect(page.locator('.today-news-row')).toHaveCount(10);
  await page.locator('#todayMore').click();await expect(page.locator('.today-news-row')).toHaveCount(11);
  await expect(page.locator('#todayMore')).not.toBeVisible();
- const ids=await page.locator('.today-news-row button').evaluateAll(buttons=>buttons.map(b=>b.dataset.id));
+ const ids=await page.locator('.today-news-row > button[data-today-action=detail]').evaluateAll(buttons=>buttons.map(b=>b.dataset.id));
  expect(new Set(ids).size).toBe(11);
 });
 
@@ -135,10 +136,10 @@ test('写真がない候補は写真付き候補の後に表示する',async({pa
  await seed(page);
  await page.evaluate(async()=>{
   const empty={...compactFixture,id:'no-photo',images:[],impressions:999999};
-  getRoleBasedPicks=async()=>[empty,{...compactFixture,id:'with-photo'}];getReadyItems=async()=>[];
+  getRoleBasedPicks=async()=>[empty,{...compactFixture,id:'with-photo'}];getReadyItems=async()=>[empty,{...compactFixture,id:'with-photo'}];
   await renderToday();
  });
- expect(await page.locator('.today-news-row button').evaluateAll(nodes=>nodes.map(n=>n.dataset.id))).toEqual(['with-photo','no-photo']);
+ expect(await page.locator('.today-news-row > button[data-today-action=detail]').evaluateAll(nodes=>nodes.map(n=>n.dataset.id))).toEqual(['with-photo','no-photo']);
 });
 
 test('保存とリンクの操作を折りたたまず上部にまとめ、数値を重複させない',async({page})=>{

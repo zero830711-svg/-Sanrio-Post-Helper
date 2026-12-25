@@ -38,7 +38,7 @@ test('もっと見るでも先頭枠とリンク優先を保持し件数を表�
  });
  await expect(page.locator('#todayMore')).toContainText('あと8件');
  await page.locator('#todayMore').click();await expect(page.locator('.today-news-row')).toHaveCount(6);
- expect(await page.locator('.today-news-row').evaluateAll(rows=>rows.map(r=>r.querySelector('[data-id]').dataset.id))).toEqual(['base','linked-6','linked-5','linked-4','linked-3','linked-2']);
+ expect(await page.locator('.today-news-row').evaluateAll(rows=>rows.map(r=>r.querySelector(':scope > button[data-today-action=detail]').dataset.id))).toEqual(['base','linked-6','linked-5','linked-4','linked-3','linked-2']);
  await expect(page.locator('#todayCountsSummary')).toContainText('保存 9件 ／ 候補 9件');
  await page.locator('#todayCountsSummary').click();await expect(page.locator('#todayCounts')).toContainText('リンクあり：8件');
  await page.locator('#todayMore').click();await expect(page.locator('.today-news-row')).toHaveCount(9);await expect(page.locator('#todayMore')).toBeHidden();
