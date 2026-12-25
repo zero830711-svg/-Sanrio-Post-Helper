@@ -1,0 +1,70 @@
+name: Check Sanrio entry pages
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sf-entry-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-wordpress-rest
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public referral and discovery paths
+        run: |
+          python3 -u - <<'PY'
+          from html.parser import HTMLParser
+          import re, urllib.request as http, urllib.parse as url, xml.etree.ElementTree as ET
+          from collections import Counter
+          base='https://sanrio-fan.site/'
+          paths=['','articles/','toptoy-hello-kitty-little-family/','sugarbunnies-mini-sticker-book-keychain/',
+                 'cardcaptor-sakura-my-sweet-piano-bag-charm/','hello-kitty-new-goods/','goods/',
+                 'character-hellokitty/','gacha-photo-catalog/','sanrio-gift-selection-guide/',
+                 'sanrio-stationery/','sanrio-nui-bags/']
+          class Head(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.meta={}
+                  self.canon=[]
+                  self.links=[]
+                  self.title=''
+                  self.in_title=False
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag=='meta':
+                      k=(a.get('name') or a.get('property') or '').lower()
+                      self.meta.setdefault(k,[]).append(a.get('content',''))
+                  if tag=='link' and a.get('rel')=='canonical': self.canon.append(a.get('href'))
+                  if tag=='a' and a.get('href') and not a['href'].startswith('#'):
+                      u=url.urlparse(url.urljoin(self.page,a['href']))
+                      if u.netloc=='sanrio-fan.site': self.links.append(u.path.lstrip('/')+('?' if u.query else ''))
+                  if tag=='title': self.in_title=True
+              def handle_data(self,text):
+                  if self.in_title: self.title+=text
+              def handle_endtag(self,tag):
+                  if tag=='title': self.in_title=False
+          def read(path):
+              with http.urlopen(http.Request(base+path,headers={'User-Agent':'SanrioFanInfo-SiteCheck/1.0'}),timeout=30) as r:
+                  if r.geturl()!=base+path: print('REDIRECT',path,r.geturl())
+                  return r.read().decode(),r.headers.get('X-Robots-Tag','')
+          print('ROBOTS',read('robots.txt')[0][:700])
+          root=ET.fromstring(read('sitemap.xml')[0])
+          items={row.findtext('{*}loc'):row.findtext('{*}lastmod') for row in root.findall('{*}url')}
+          print('SITEMAP',len(items),Counter('en' if p.startswith(base+'en/') else 'tag' if '/tag/' in p else 'other' for p in items))
+          for i,path in enumerate(paths):
+              h=Head()
+              h.page=base+path
+              try: html,header=read(path)
+              except Exception as exc:
+                  print('FETCH ERROR',path,str(exc));continue
+              h.feed(html)
+              m=h.meta
+              print('CHECK',i,h.page,'map',items.get(h.page,'absent'),'canonical',h.canon,'robots',header,m.get('robots'),m.get('googlebot'),'title',h.title[:80],'descriptions',list(map(len,m.get('description',[]))),'X',m.get('twitter:card'),len(m.get('og:image',[])),'size',len(html.encode()),'links',[j for j,p in enumerate(paths) if p in h.links],'query links',sum('?' in p for p in h.links),'buttons',html.count('class="sf-marketplace-button"'),'events',html.count('affiliate_click'),'analytics',bool(re.search('googletagmanager.com/gtag|gtag\\(.*?config',html)))
+              if i in (2,3,4):print('ARTICLE',re.findall(r'postid-\d+',html)[:1],m.get('og:image'),m.get('description'),[html.find(x) for x in ['id="toc"','sf-marketplace-buttons','entry-content','eye-catch-wrap']])
+              if i==0:print('HOME',re.findall(r'<section[^>]{0,100}>',html)[:14],list(dict.fromkeys(p for p in h.links if '?' not in p and not p.startswith('product-')))[:85])
+          PY
