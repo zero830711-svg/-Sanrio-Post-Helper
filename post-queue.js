@@ -319,15 +319,19 @@
  window.sphRecallSource=async now=>{
   await newsRestoreMarks();
   const relevant=item=>{
-   const title=String(item.title||'');
-   const official=/^https:\/\/(?:[a-z0-9-]+\.)?(?:sanrio\.co\.jp|puroland\.jp)\//i.test(item.url);
-   return official||/サンリオ|sanrio|マイスウィートピアノ|ウサハナ|コロコロクリリン|ディアダニエル|はなまるおばけ|シナモエンジェルス|はぴだんぶい|パティ[＆&]ジミー|チアリーチャム|ふわふわにゃんこ|がおぱわるぅ|かぶきにゃんたろう|ボタンノーズ|たらいぐま|タイニーチャム|マシュマロみたいな|Hapidanbui|usahana|my sweet piano/i.test(title)||!!characterNameForText(title);
+   const title=String(item.title||'').normalize('NFKC');
+   // A retailer or a keyword-feed result alone never proves a Sanrio product.
+   const named=/サンリオ|sanrio|マイスウィートピアノ|ウサハナ|コロコロクリリン|ディアダニエル|はなまるおばけ|シナモエンジェルス|はぴだんぶい|パティ[＆&]ジミー|チアリーチャム|ふわふわにゃんこ|がおぱわるぅ|かぶきにゃんたろう|ボタンノーズ|たらいぐま|タイニーチャム|マシュマロみたいな|Hapidanbui|usahana|my sweet piano|キキ[＆&・]ララ|ジュエルペット/i.test(title)||!!characterNameForText(title);
+   if(!named&&/しろたん|ちいかわ|すみっコぐらし|ミッフィー|スヌーピー|リラックマ|ポケモン|ディズニー/i.test(title))return false;
+   return named||/^https:\/\/(?:www\.)?(?:sanrio\.co\.jp|puroland\.jp)\//i.test(item.url);
   };
+  window.sphRecallRelevant=relevant;
   const rejected=item=>newsState.marks[item.url]?.kind==='skip'||!relevant(item);
   const dates=scheduleRows(now).filter(e=>!rejected(e.item)&&e.day&&e.offset>=0&&e.offset<=7&&
    (e.fromNews?domesticCandidates.trusted(e.item.url)||newsHasSource(e.item,'PR TIMES'):true));
   const news=calendarNews().filter(item=>!rejected(item)&&domesticCandidates.trusted(item.url)&&/再入荷|再販|販売再開/.test(item.title));
-  return {dates,news};
+  const listed=calendarNews();
+  return {dates:dates.map(e=>{const fresh=listed.find(i=>newsArticleKey(i.url)===newsArticleKey(e.item.url));return fresh?{...e,item:{...e.item,...fresh,image:fresh.image||fresh.thumbnail||e.item.image}}:e;}),news};
  };
  function renderDates(now=Date.now()){
   const host=el('postQueueDatesList');host.replaceChildren();
