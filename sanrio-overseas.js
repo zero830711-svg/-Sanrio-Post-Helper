@@ -95,7 +95,7 @@ function row(i){
 function render(){
  if(!ready||!panel||selected)return;
  let items=data?.items||[],sources=data?.sources||[];
- const eligible=items.filter(i=>(kind==='all'||kind===i.kind||kind==='revenue'&&revenue(i))&&(stateFilter==='all'||!status(i)&&(!i.dateFacts.event_end||i.dateFacts.event_end>=today())));
+ const eligible=items.filter(i=>(kind==='all'||kind===i.kind||kind==='booking'&&(!!i.dateFacts.reservation||!!i.dateFacts.booking_deadline||/予約|再入荷|预售|預售|补货|補貨|예약|재입고/u.test(i.title+' '+i.details.join(' ')))||kind==='revenue'&&revenue(i))&&(stateFilter==='all'||!status(i)&&(!i.dateFacts.event_end||i.dateFacts.event_end>=today())));
  const filtered=eligible.filter(i=>region==='all'||i.region===region).sort((a,b)=>sort==='schedule'||sort==='new'?ranking(a)-ranking(b):ranking(b)-ranking(a)||String(b.date).localeCompare(a.date));
  for(const b of panel.querySelectorAll('[data-so-region]')){const k=b.dataset.soRegion;b.setAttribute('aria-pressed',String(k===region));b.textContent=(REGION[k]||'すべて')+(data?' ('+(k==='all'?eligible.length:eligible.filter(i=>i.region===k).length)+')':'');}
  for(const [key,val] of [['kind',kind],['state',stateFilter],['sort',sort]])for(const b of panel.querySelectorAll('[data-so-'+key+']'))b.setAttribute('aria-pressed',String(b.getAttribute('data-so-'+key)===val));

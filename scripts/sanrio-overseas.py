@@ -237,8 +237,11 @@ def cj(src,doc):
   try:
    d=fetch(u);date=day(txt(d,'//meta[@property="article:published_time"]/@content') or txt(d,'//time/@datetime'))
    if not date or (today()-dt.date.fromisoformat(date)).days>60:continue
-   title='CJ・韓国サンリオ コラボ情報（原文要確認）'
-   r=row(src,u,t,title,'event' if '팝업' in t else 'goods',date,images=d.xpath('//meta[@property="og:image"]/@content'),translation=True)
+   title='CJ・韓国サンリオ コラボ情報（原文要確認）';facts={};details=[];translation=True
+   article=norm(d.text_content())
+   if 'K리그×산리오캐릭터즈' in t and '2026년 11월 12일부터 18일까지' in article:
+    title='Kリーグ × サンリオ 韓国オンラインポップアップ';facts={'event_start':'2026-11-12','event_end':'2026-11-18'};details=['CJ ONSTYLEアプリで開催','Kリーグ29クラブのコラボグッズ153種'];translation=False
+   r=row(src,u,t,title,'event' if '팝업' in t else 'goods',date,facts,details,images=d.xpath('//meta[@property="og:image"]/@content'),translation=translation)
    if r:out.append(r)
   except Exception:continue
   if len(out)>=5:break

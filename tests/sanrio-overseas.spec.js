@@ -3,7 +3,7 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEUlEQVR4n
 const pic='https://www.easycard.com.tw/_upload/images/test.jpg';
 const fixture=(id,source,region,url,title,more={})=>({identity:source+':'+id.repeat(24),sourceId:source,region,url,title,originalTitle:title+' Sanrio',source:'公式 '+source,kind:'goods',date:'2026-12-25',dateFacts:{},firstSeen:'2026-12-25',details:[],images:[],verification:'official',...more});
 const tw=fixture('a','easycard','TW','https://www.easycard.com.tw/museum','台湾 クロミカード',{images:[pic],dateFacts:{release:'2026-12-26'},details:['掲載価格：NT$498']});
-const kr=fixture('b','tmoney','KR','https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsView.dev?bdSeqNo=4510','韓国 T-money',{dateFacts:{pickup:'2026-12-31'}});
+const kr=fixture('b','tmoney','KR','https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsView.dev?bdSeqNo=4510','韓国 T-money',{dateFacts:{booking_deadline:'2026-12-16',pickup:'2026-12-31'}});
 const cn=fixture('c','cn_weibo','CN','https://www.sina.cn/news/detail/123.html','中国 ハローキティ');
 const hk=fixture('d','hk711','HK','https://www.7-eleven.com.hk/zh/Promotions/collectible-programme','香港 サンリオイベント',{kind:'event',dateFacts:{event_start:'2026-12-01',event_end:'2027-01-01'}});
 const stale=fixture('e','huashan','TW','https://www.huashan1914.com/exhibition/old','終了済みイベント',{kind:'event',dateFacts:{event_end:'2026-12-20'}});
@@ -35,6 +35,7 @@ test('海外タブは2番目、地域・終了前・公式のみ、既存タブ�
  await expect(page.locator('#soList')).not.toContainText('偽物');
  await page.locator('[data-so-region=KR]').click();await expect(page.locator('#soList .so-row')).toHaveCount(1);
  await expect(page.locator('#soSourceSummary')).toContainText('要確認 1');
+ await page.locator('[data-so-kind=booking]').click();await expect(page.locator('#soList .so-row')).toHaveCount(1);await page.locator('[data-so-kind=all]').click();
  await page.locator('[data-so-region=TW]').click();await page.locator('[data-so-state=all]').click();await expect(page.locator('#soList .so-row')).toHaveCount(2);
  for(const width of [320,390]){await page.setViewportSize({width,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.locator('#accountOta').click();await expect(page.locator('#sanrioOverseasPanel')).toBeHidden();
