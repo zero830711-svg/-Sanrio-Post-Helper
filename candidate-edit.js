@@ -45,8 +45,8 @@ function candidateReplaceLinks(item,updates){
   affiliateUrl:replaceUrls(item.affiliateUrl,false)
  };
 }
-function candidateApplyEdit(item,edit){if(!edit)return item;const additions=Array.isArray(edit.photos)?edit.photos:[];const base=mediaArray(item._candidateBaseImages||item.images||(item.image?[item.image]:[]));
- return {...item,...(edit.links||{}),image:'',images:[...base,...additions],_candidateBaseImages:base,_candidateAddedPhotos:additions};}
+function candidateApplyEdit(item,edit){const original=item._candidateOriginalText??item.text??'';if(!edit)return {...item,_candidateOriginalText:original};const additions=Array.isArray(edit.photos)?edit.photos:[];const base=mediaArray(item._candidateBaseImages||item.images||(item.image?[item.image]:[]));
+ return {...item,...(edit.links||{}),_candidateOriginalText:original,image:'',images:[...base,...additions],_candidateBaseImages:base,_candidateAddedPhotos:additions};}
 async function candidateLoadItem(item){try{return candidateApplyEdit(item,await candidateReadEdit(canonicalPostKey(item)));}catch{candidateEditCache.delete(canonicalPostKey(item));return item;}}
 function candidateEditRender(){
  $('candidateLinkEditor').open=false;

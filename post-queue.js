@@ -117,10 +117,10 @@
   todayActionAt=Date.now();const run=++todayActionRun;
   const draw=rows=>{
    if(run!==todayActionRun||feed!=='focus'||el('todayHomePanel').hidden)return;
-   top.replaceChildren();
+   top.replaceChildren();todayOps.setCount('dates',rows.length);
    if(!rows.length){top.hidden=true;return;}
    top.hidden=false;
-   const title=document.createElement('h3');title.className='today-group-title';title.textContent='今日・明日｜発売・予約・再入荷';
+   const title=document.createElement('h3');title.className='today-group-title';title.textContent='今日・明日｜発売・予約・再入荷（'+rows.length+'件）';
    const actions=button('再告知一覧',()=>setHomeView('recall'));actions.className='today-section-link';
    const header=document.createElement('div');header.className='today-group-head';header.append(title,actions);top.append(header);
    for(const r of rows){
@@ -137,7 +137,7 @@
  function showFeed(next){
   if(next==='ready'){filter='ready';picking=false;selected.clear();mode='drafts';setHomeView('queue');return;}
   feed=next;
-  controls('todayModes',{focus:'注目10件',surprise:'意外な新作',fresh:'本日発見',release:'発売間近',reserve:'予約開始',stock:'再入荷情報',reuse:'再投稿',ready:'準備OK'},feed,showFeed);
+  controls('todayModes',{focus:'今日のおすすめ',surprise:'意外な新作',fresh:'本日発見',release:'発売間近',reserve:'予約開始',stock:'再入荷情報',reuse:'再投稿',ready:'準備OK'},feed,showFeed);
   const host=el('todayFeed');host.replaceChildren();
   el('todayHomePanel').dataset.feed=feed;
   renderTodayAction();

@@ -36,14 +36,38 @@ const todayOps=(()=>{
  }
  function oldPromo(item){return Date.now()-postedTime(item)>30*DAY&&/セール|特価|割引|値下げ|クーポン/.test(String(item.title||'')+' '+String(item.text||''));}
  function checkStatus(item){
-  read();const stamp=Math.floor(Date.now()/60000),cached=statusCache.get(item);if(cached?.stamp===stamp)return cached.value;
-  const memo=value=>{statusCache.set(item,{stamp,value});return value;};
+  read();const stamp=Math.floor(Date.now()/60000),cached=statusCache.get(item);
+  if(cached?.stamp===stamp&&cached.amazon===item.amazon&&cached.rakuten===item.rakuten&&cached.text===item.text&&cached.affiliateUrl===item.affiliateUrl)return cached.value;
+  const memo=value=>{statusCache.set(item,{stamp,value,amazon:item.amazon,rakuten:item.rakuten,text:item.text,affiliateUrl:item.affiliateUrl});return value;};
   const record=observation(item);
   if(record?.state==='ended'||expiredSale(item))return memo({kind:'ended',label:'終了確認済み・期限経過'});
+  if(record?.state==='listed')return memo({kind:'review',label:'Amazon掲載確認・在庫要確認'});
   if(record?.state==='available')return memo({kind:'available',label:(record.source==='楽天API'?'楽天購入可能商品掲載':'販売確認済み')+'（'+new Date(record.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'})+'）'});
   return memo({kind:'review',label:oldPromo(item)?'過去のセール・条件を要確認':'販売状況を要確認'});
  }
+ function restore(item,record=null){
+  try{const data={...read()};if(record)data[key(item)]=record;else delete data[key(item)];localStorage.setItem(KEY,JSON.stringify(data));rawCache=null;statusCache=new WeakMap();return true;}catch{return false;}
+ }
+ function exactProducts(item,kind){return [...new Set(ids(item).filter(id=>id.startsWith(kind==='amazon'?'asin:':'rakuten:')))];}
+ async function checkAmazon(item){
+  const products=exactProducts(item,'amazon');if(products.length!==1||!links(item).some(l=>l.kind==='amazon')||!cloudSettings().key||typeof window.sphAmazonCreatorRequest!=='function')return false;
+  const asin=products[0].slice(5),data=await window.sphAmazonCreatorRequest('search',{keywords:asin,page:1});
+  if(data.ok!==true||!Array.isArray(data.items)||!data.items.some(row=>ids({amazon:row.url}).includes('asin:'+asin)))return false;
+  // Existing Creators search returns product listings, not inventory. Never call this available.
+  if(['ended','available'].includes(observation(item)?.state))return false;
+  return save(item,'listed','Amazon API');
+ }
  let checking=false,lastAuto=0,attempted=new Set();
+ async function checkBoth(item){
+  if(checking)return {changed:false,busy:true};
+  checking=true;let changed=false;
+  try{
+   if(exactProducts(item,'rakuten').length===1){try{changed=await checkRakuten(item)||changed;}catch{}}
+   if(checkStatus(item).kind!=='available'&&exactProducts(item,'amazon').length===1){try{changed=await checkAmazon(item)||changed;}catch{}}
+  }finally{checking=false;if(changed)document.dispatchEvent(new Event('sph-today-availability'));}
+  return {changed,busy:false};
+ }
+
  async function checkRakuten(item){
   const products=ids(item).filter(id=>id.startsWith('rakuten:'));
   if(products.length!==1||!cloudSettings().key||!links(item).some(l=>l.kind==='rakuten'))return false;
@@ -62,9 +86,10 @@ const todayOps=(()=>{
   if(checking||Date.now()-lastAuto<120000||document.hidden||!cloudSettings().key)return;
   checking=true;lastAuto=Date.now();let changed=false;
   try{
-   for(const item of items.filter(x=>checkStatus(x).kind==='review'&&ids(x).filter(id=>id.startsWith('rakuten:')).length===1&&!attempted.has(identity(x))).slice(0,3)){
-    attempted.add(identity(item));try{if(await checkRakuten(item))changed=true;}catch{}
-   }
+   const rk=items.filter(x=>checkStatus(x).kind==='review'&&exactProducts(x,'rakuten').length===1&&!attempted.has('rk:'+identity(x))).slice(0,2);
+   for(const item of rk){attempted.add('rk:'+identity(item));try{if(await checkRakuten(item))changed=true;}catch{}}
+   const am=items.find(x=>checkStatus(x).kind==='review'&&observation(x)?.state!=='listed'&&exactProducts(x,'amazon').length===1&&!attempted.has('am:'+identity(x)));
+   if(am){attempted.add('am:'+identity(am));try{if(await checkAmazon(am))changed=true;}catch{}}
   }finally{checking=false;if(changed)document.dispatchEvent(new Event('sph-today-availability'));}
  }
  function urlKey(raw){
@@ -91,9 +116,74 @@ const todayOps=(()=>{
   const matches=articles.filter(a=>sourceKeys.has(urlKey(a.url))||a.sources.some(u=>sourceKeys.has(urlKey(u)))||a.codes.some(c=>tokens.has((/^\d{13}$/.test(c)?'jan:':'asin:')+c)));
   return matches.length===1?matches[0]:null;
  }
+ const cleanName=value=>String(value||'').replace(/https?:\/\/[^\s<>]+/gu,'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D♡♥☆★✦]/gu,'').replace(/\s+/gu,' ').trim();
+ function productName(item){
+  const structured=[item.productName,item.productInfo?.name,item.productInfo?.title,item.manufacturerInfo?.productName].map(cleanName).find(v=>v.length>=4&&v.length<=120);if(structured)return {name:structured,precise:true};
+  const source=[item.title,item.text].filter(Boolean).join('\n');
+  const quoted=[...source.matchAll(/[「『]([^」』\n]{4,95})[」』]/gu)].map(m=>cleanName(m[1])).filter(v=>v.length>=4&&!/^(?:詳細|新作|発売|人気|予約|セール|商品情報|サンリオ|はぴだんぶい|PEZ|ペッツ)$/i.test(v)&&!/https?:|クリック|こちら|税込|[0-9,]+円/.test(v));
+  const product=quoted.find(v=>/マスコット|ぬいぐるみ|スタンド|チャーム|フィギュア|ポーチ|バッグ|ケース|キーホルダー|セット|ドール|グッズ|ステッカー|シール|ゲーム|キット|シリーズ|コレクション|マグ|リュック|タオル|モバイル|ペン|クリップ|Hug|イヤホン|キーボード|コントローラー/i.test(v));
+  if(product){const maker=source.match(/(グルマンディーズ|バンダイ|タカラトミー|リーメント|粧美堂|サンスター文具|ティーズファクトリー|ナカジマコーポレーション|スケーター|サンアート|エンスカイ|HORI)(?:より|から|の|が|公式|×|\s)/i)?.[1];
+   return {name:maker&&!product.includes(maker)?maker+' '+product:product,precise:true};
+  }
+  const collab=source.match(/【([^】\n]{3,90}×[^】\n]{1,90})】/u)?.[1];
+  if(collab){const label=cleanName(collab).replace(/(?:新作登場|新発売|発売決定|新作|予約開始|販売開始|発売中|再入荷)[！!。\s]*$/u,'').trim();if(label.length>=4&&label.length<=70)return {name:label,precise:false};}
+  let raw=cleanName(item.title||String(item.text||'').split('\n')[0]);
+  raw=raw.replace(/^\s*(?:\d{1,2}月(?:\d{1,2}日|上旬|中旬|下旬)?|\d{1,2}\/\d{1,2})\s*(?:発売|予約|予定|登場|より|から)?\s*/u,'')
+   .replace(/【\s*(?:発売中|新発売|再入荷|再販|新作|セール情報|商品紹介|人気商品ピックアップ|国内人気商品|速報)[^】]{0,11}】/gu,'')
+   .replace(/^[\s＼\/／]+|[\s＼\/／]+$/gu,'')
+   .replace(/(?:より|から)?(?:好評発売中|新作登場|新発売|予約受付中|販売中|再入荷しました|発売決定|発売予定)[のがを！!。]*$/gu,'')
+   .replace(/【\s*([^】]+?)\s*】/gu,'$1').replace(/\s+/g,' ').trim();
+  return {name:raw||'サンリオグッズ',precise:false};
+ }
+ function title(item){return productName(item).name;}
+ function weighted(text){let n=0;const rest=String(text).replace(/https?:\/\/[^\s<>]+/gu,()=>{n+=23;return ''});for(const c of rest){const p=c.codePointAt(0);n+=(p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247))?1:2}return n;}
+ function tagLast(text,affiliate=false){
+  const tags=[],body=String(text||'').replace(/https?:\/\/[^\s<>]+|[#＃][\p{L}\p{N}_]+/gu,token=>{
+   if(/^https?:/i.test(token))return token;
+   const tag='#'+token.slice(1);if(!tags.some(t=>t.toLowerCase()===tag.toLowerCase()))tags.push(tag);return '';
+  }).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  const pr=affiliate||tags.some(t=>t.toLowerCase()==='#pr');const ordinary=tags.filter(t=>t.toLowerCase()!=='#pr');
+  if(!ordinary.length)ordinary.push('#サンリオ');
+  if(pr)ordinary.push('#pr');
+  return body+'\n\n'+ordinary.join(' ');
+ }
+ const draftLinks=item=>links(item).filter(l=>candidateLinkKind(l.url)===l.kind);
+ function linkLines(item){return [...new Map(draftLinks(item).map(l=>[l.url,l])).values()].map(l=>'🛍️ '+(l.kind==='amazon'?'Amazon':'楽天')+'\n'+l.url);}
+ function draft(item){
+  const p=productName(item),name=p.name.replace(/(?:好評発売中|新作登場|新発売|予約受付中|販売中|再入荷しました|発売決定|発売予定|本日発売)[のがを！!。]*/gu,'').trim()||'サンリオグッズ';
+  // Archived product name is a reference; never reuse historic prices, promotion or availability text.
+  const stripped=name.replace(/(?:価格|税込|税抜|[0-9,]+円|セール|特価|割引|値下げ|クーポン|本日|明日|今日|\d{1,2}月\d{1,2}日)[^\n]*$/gu,'').trim();
+  const safeName=(!p.precise&&/好評|話題|人気|限定|売り切れ|売切れ|完売|予約|再販|再入荷|発売|開催|販売|登場|終了|受付|大注目|最安/.test(stripped)?'':stripped)||'サンリオグッズ';
+  let dateLine='';try{const match=domesticCandidates.reuse([item])[0];if(match?.evidence?.verified){const dates=domesticCandidates.upcomingDates(match.evidence);const date=dates.reservation||dates.release;if(date)dateLine='🗓️ 公式案内：'+date.slice(5).replace('-','/')+' '+(dates.reservation?'予約開始予定':'発売予定');}}catch{}
+  const hook=linkLines(item).length?'気になる方はリンク先で商品情報をご確認ください🛍️':'お気に入りのアイテムをチェック💕';
+  const body=['🎀💖【サンリオグッズ紹介】💖🎀',safeName,dateLine,hook,...linkLines(item)].filter(Boolean).join('\n\n');
+  return tagLast(body+'\n#サンリオ',draftLinks(item).length>0);
+ }
+ function reapplyLinks(text,item,previous=[]){
+  // Replace only the previously saved or current candidate URLs, never unrelated user-entered URLs.
+  const replace=new Set([...previous,...draftLinks(item).map(l=>l.url)]);
+  const rows=String(text||'').split(/\r?\n/),out=[];
+  for(const line of rows){
+   const label=/^(?:🛍️\s*)?(?:Amazon|楽天)(?:\s*[:：])?\s*$/i;
+   if(label.test(line.trim()))continue;
+   const clean=line.replace(/https?:\/\/[^\s<>"']+/gu,url=>replace.has(url)?'':url).trimEnd();
+   if(clean.trim()&&!label.test(clean.trim()))out.push(clean);
+  }
+  return tagLast([...out,...linkLines(item)].join('\n\n'),draftLinks(item).length>0);
+ }
+ const counts={dates:null,flash:null,reuse:null};
+ function setCount(kind,n,label=''){counts[kind]=Number.isInteger(n)?{n,label}:null;const box=document.getElementById('todayTaskCounts');if(!box)return;
+  box.textContent=[['dates','発売等'],['flash','速報'],['reuse','再投稿']].map(([k,t])=>counts[k]?t+' '+counts[k].n+'件'+(counts[k].label?'（'+counts[k].label+'）':''):t+' 確認中').join(' ／ ');
+ }
+ function revenueScore(item,index){
+  const clicks=metricNumber(item.urlClicks??item.clicks),imps=metricNumber(item.impressions);
+  const rate=imps>=1000?Math.min(clicks/imps,.2):0;
+  const reward=index?matchedProductRevenue(item,index):0;
+  return Math.log1p(clicks)*6+rate*140+Math.log1p(reward)*12;
+ }
  function blogCopy(article){
   const title=article.title.split('｜')[0].slice(0,65);
   return '🎀💖【サンリオグッズ情報】💖🎀\n'+title+'をご紹介✨\n\n商品情報・購入先はブログでまとめました🛍️\n'+article.url+'\n\n#サンリオ #pr';
  }
- return {observation,save,expiredSale,oldPromo,checkStatus,autoCheck,checkRakuten,blog,loadBlog,blogCopy};
+ return {observation,save,restore,expiredSale,oldPromo,checkStatus,autoCheck,checkRakuten,checkAmazon,checkBoth,productName,title,weighted,tagLast,draft,reapplyLinks,draftLinks,identity,setCount,revenueScore,blog,loadBlog,blogCopy};
 })();
