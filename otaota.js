@@ -1953,6 +1953,7 @@
  const related=$('otaRelatedSources');related.replaceChildren();const refs=altSources(item,item.seriesMembers?.flatMap(m=>m.relatedSources||[])||[]),stores=prizeStoreLinks(item);related.hidden=!refs.length;
  if(stores){stores.open=true;related.append(stores);}
  else for(const ref of refs){const a=element('a',ref.source+'の掲載情報');a.href=ref.url;a.rel='noopener noreferrer';a.target='_blank';related.append(a);if(ref.schedule){const t=element('div',ref.schedule);t.className='backup-note';related.append(t);}}
+ const dateSource=marketCollectionDay(item)?item:item.seriesMembers?.find(m=>marketCollectionDay(m));if(dateSource){const a=element('a','発売日一覧を確認');a.href=dateSource.releaseCollection;a.target='_blank';a.rel='noopener noreferrer';related.hidden=false;related.append(a);}
  $('otaDetailRetry').hidden=true;$('otaPhotoRetry').hidden=true;$('otaSeriesEditor').hidden=!item.seriesId;$('otaSeriesAdd').open=false;$('otaSeriesAdd').hidden=!!item.seriesMaker;$('otaSeriesQuery').value='';
  $('otaSourceIncludeLabel').textContent=item.seriesId?'本文に先頭商品のリンクを含める':'本文に元記事リンクを含める';$('otaDone').textContent=item.seriesId?'選んだ商品を投稿済みにする':'投稿済み';$('otaSkip').textContent=item.seriesId?'選んだ商品を見送る':'見送る';
  const isMarket=!!item.market;
@@ -1980,7 +1981,6 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
   $('otaSource').textContent='ちいかわマーケットの商品ページを確認';
   const fact=marketFacts(item);
   $('otaFacts').textContent=[fact.reservation,fact.release,fact.price,'最新の受付・在庫・発送予定は公式ページで確認してください。'].filter(Boolean).join(' / ');
-  if(marketCollectionDay(item)){const a=element('a','発売日一覧を確認');a.href=item.releaseCollection;a.target='_blank';a.rel='noopener noreferrer';$('otaFacts').append(' / ',a);}
   photoUrls=[...new Set([...(Array.isArray(item.images)?item.images:[]),item.image].map(marketImage).filter(Boolean))].slice(0,24);
   photoOrder=(Array.isArray(v.photos)?v.photos:[]).map(u=>photoUrls.indexOf(u)).filter(i=>i>=0).slice(0,collageLimit());
   renderPhotos();loadPhotos();$('otaEditorStatus').textContent='公式情報から投稿文を下書きできます。';return;

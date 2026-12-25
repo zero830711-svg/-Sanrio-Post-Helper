@@ -159,7 +159,7 @@ test('daily growth slots include a future official dated collection, today launc
  await expect(page.locator('#otaTodayList')).not.toContainText('誤った発売予定');
  await cards.nth(1).getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaText')).toHaveValue(/2027年1月8日/);
- await expect(page.locator('#otaFacts').getByRole('link',{name:'発売日一覧を確認'})).toHaveAttribute('href',preview.releaseCollection);
+ await expect(page.locator('#otaRelatedSources').getByRole('link',{name:'発売日一覧を確認'})).toHaveAttribute('href',preview.releaseCollection);
  await expect(page.locator('#otaText')).not.toHaveValue(/販売中|在庫あり/);
  expect(await page.evaluate(()=>window.posts)).toBe(0);
 });
