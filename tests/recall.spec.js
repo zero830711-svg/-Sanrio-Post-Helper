@@ -124,9 +124,13 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
   return file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?r.fulfill({path:file,contentType:mime[path.extname(file)]||undefined}):r.fulfill({status:404,body:''});
  });
  await page.goto('/',{waitUntil:'load'});
+ await page.evaluate(async ({bandai,now})=>{
+  await dbPut({id:'recall-exact-match',title:'ぷちとも',text:'過去投稿テスト',postedAt:'2026-12-21T00:00:00Z',impressions:3456,productIds:[]});
+  localStorage.setItem('sphDomesticEvidenceV1',JSON.stringify({[bandai.url]:{url:bandai.url,title:bandai.title,source:bandai.source,verified:true,manual:true,observedAt:new Date(now-3600000).toISOString(),publishedAt:bandai.date,release:{value:'2026-12-26',precision:'day',text:'2026-12-26'},reservation:null,postIds:['recall-exact-match'],ids:[],event:'new',evidence:[]}}));
+ },{bandai,now});
  await page.getByRole('tab',{name:'再告知'}).click();
  const list=page.locator('#recallList');
- await expect(list.locator('h3')).toHaveCount(5);
+ await expect(list.locator('h3')).toHaveCount(5);await expect(list.locator('article').filter({hasText:'ぷちとも'})).toContainText('過去投稿一致');
  await expect(list).toContainText('クロミ ぬいぐるみ');await expect(list).not.toContainText('シナモロール 予約締切');
  await page.locator('#recallCategories').getByRole('button',{name:'締切',exact:true}).click();await expect(list.locator('h3')).toHaveCount(1);await expect(list).toContainText('ハローキティ 予約セット');
  await page.locator('#recallCategories').getByRole('button',{name:'再入荷・再販',exact:true}).click();await expect(list.locator('h3')).toHaveCount(1);await expect(list).toContainText('マイメロディ');

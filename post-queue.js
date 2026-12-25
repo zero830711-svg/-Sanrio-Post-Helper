@@ -338,6 +338,7 @@
   }
   return result;
  }
+ let recallFreshNews=[],recallFreshReadAt=0;
  window.sphRecallSource=async (now,refresh=false)=>{
   await newsRestoreMarks();
   const relevant=item=>{
@@ -351,11 +352,11 @@
   const rejected=item=>newsState.marks[item.url]?.kind==='skip'||!relevant(item);
   const cache=newsReadListCache(newsStorageKey('ListCacheV3'));
   const local=newsState.items.length?newsState.items:cache?.items||[];
-  let fetched=[],refreshFailed=false;
-  if(refresh){try{const d=await newsRequest('list');if(Array.isArray(d.items))fetched=d.items;else refreshFailed=true;}catch{refreshFailed=true;}}
+  let refreshFailed=false;
+  if(refresh||(!local.length&&!recallFreshNews.length&&now-recallFreshReadAt>15*60*1000)){recallFreshReadAt=now;try{const d=await newsRequest('list');if(Array.isArray(d.items))recallFreshNews=d.items;else refreshFailed=true;}catch{refreshFailed=true;}}
   const combined=new Map();
   // Read only: don't change shared news marks, drafts, archive or cached list.
-  for(const item of [...local,...fetched]){
+  for(const item of [...local,...recallFreshNews]){
    if(!item?.url||!item.title||item.instagram||item.overseas||item.timingKind==='shipping'||item.timingKind==='event')continue;
    if(!domesticCandidates.trusted(item.url)&&!newsHasSource(item,'PR TIMES'))continue;
    if(rejected(item))continue;
