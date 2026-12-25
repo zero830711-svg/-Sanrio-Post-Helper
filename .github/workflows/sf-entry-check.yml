@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[sf-entry-apply]')
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[sf-entry-land]')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: /scripts/sf_entry_pages.py
-      - name: Apply the reviewed entry changes with rollback checks
+      - name: Add X deep-link targets before the affiliate notices
         env:
           WP_USER: ${{ secrets.SANRIO_WP_USER }}
           WP_PASS: ${{ secrets.SANRIO_WP_APP_PASSWORD }}

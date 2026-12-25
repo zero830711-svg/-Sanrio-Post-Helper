@@ -1,7 +1,6 @@
 """Narrow WordPress REST migration for the December 2026 X entry pages."""
 import base64
 from collections import Counter
-import html
 from html.parser import HTMLParser
 import json
 import os
@@ -66,9 +65,25 @@ def once(s, old, new):
         raise ValueError('Unexpected number of matches for ' + old[:38])
     return s.replace(old, new, 1)
 
+def x_entry(pid, s):
+    """Keep the disclosure in the viewport for deep links from social posts."""
+    if 'id="sf-x-entry"' in s:
+        return s
+    name = {
+        9280: 'シュガーバニーズ ミニシール帳キーホルダー',
+        9287: 'カードキャプターさくら×マイスウィートピアノ バッグチャーム',
+        9296: 'TOP TOY ハローキティ「ちいさなファミリー」',
+    }[pid]
+    assert s.startswith('<p><strong>広告</strong>') and 'id="sf-buy"' in s
+    s = once(s, '<p><strong>広告</strong>',
+             '<p id="sf-x-entry" style="scroll-margin-top:72px;font-size:.88em;line-height:1.6"><strong>広告</strong>')
+    return once(s, '<strong style="color:#643851;font-size:1.08em">',
+                f'<strong style="display:block;color:#643851;font-size:1.08em">{name}</strong><strong>')
+
+
 def patch(pid, s):
     if f'id="{MARK[pid]}"' in s:
-        return s
+        return x_entry(pid, s) if pid in CTA else s
     if pid == 805:
         sec, = re.findall(r'<section id="sf-home-recent".*?</section>', s, re.S)
         assert 'id="sf-release"' in s and 'wp:latest-posts' in sec
@@ -116,7 +131,8 @@ def patch(pid, s):
     related = re.search(r'<h2>関連記事</h2>\s*<ul>',s)[0]
     if len(groups)==1:
         s = once(s, related, buy+'\n'+related)
-    return once(s, related, related+f'<li><a href="{URLS[374]}#sf-gift-examples">プレゼント選びに迷ったら。シール帳・バッグチャーム・フィギュアを比較</a></li>')
+    s = once(s, related, related+f'<li><a href="{URLS[374]}#sf-gift-examples">プレゼント選びに迷ったら。シール帳・バッグチャーム・フィギュアを比較</a></li>')
+    return x_entry(pid,s)
 
 class Page(HTMLParser):
     def __init__(self,s):
@@ -177,6 +193,7 @@ def check_live(pid, before, suffix):
     assert f'id="{MARK[pid]}"' in s, ('missing update',pid)
     assert len(page.descriptions)==1, ('descriptions',pid)
     if pid in CTA:
+        assert s.count('id="sf-x-entry"') == 1
         assert page.og==before.og and 'summary_large_image' in page.cards
         assert s.index('id="sf-buy"') < s.index('id="toc"')
         assert s.count('affiliate_click')>=len(CTA[pid])*2

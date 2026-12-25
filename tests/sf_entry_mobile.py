@@ -21,7 +21,8 @@ with sync_playwright() as p:
         t=browser.new_page(is_mobile=True,has_touch=True,viewport={'width':390,'height':844})
         t.set_default_timeout(10000)
         t.route('**/*',lambda route:serve(route,body))
-        t.goto(URLS[pid]+suffix,wait_until='load')
+        fragment = '#sf-x-entry' if pid in CTA else ('' if pid==805 else '#sf-gift-examples')
+        t.goto(URLS[pid]+suffix+fragment,wait_until='load')
         root=t.locator('#'+MARK[pid])
         assert root.count()==1 and root.is_visible(),pid
         for width in [320,390,430]:
@@ -35,8 +36,18 @@ with sync_playwright() as p:
                 assert buttons.evaluate_all('(els)=>els.every(e=>e.getBoundingClientRect().height>=44 && e.relList.contains("sponsored"))')
                 assert buttons.first.bounding_box()['y'] < t.locator('#toc').first.bounding_box()['y']
                 assert t.locator('#sf-compare').count()==1
+                notice=t.locator('#sf-x-entry')
+                assert 'アフィリエイト広告' in notice.inner_text()
+                # Simulate the native fragment position after the viewport resize.
+                notice.evaluate('e=>e.scrollIntoView({behavior:"instant",block:"start"})')
+                end=buttons.last.evaluate('e=>e.getBoundingClientRect().bottom')
+                start=notice.bounding_box()['y']
+                print('LANDING',pid,width,'ad',round(start),'last button',round(end))
+                assert 0 <= start < 200 and end < 780
             if pid==805:
-                assert t.locator('#sf-home-recent li').count()==3
+                cards=t.locator('#sf-home-recent .wp-block-latest-posts__list > li')
+                print('LATEST',cards.count(),'TOC',t.locator('#sf-home-recent #toc li').count())
+                assert cards.count()==3 and all(card.is_visible() for card in cards.all())
                 assert t.locator('#sf-release').count()==1
                 assert items.count()==3 and items.evaluate_all('(els)=>els.every(e=>e.getBoundingClientRect().height>=44)')
             if pid==374:
