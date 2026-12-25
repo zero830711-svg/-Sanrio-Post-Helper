@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.25-3746";
+const APP_VERSION="2026.12.25-3747";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -3833,7 +3833,9 @@ $("detailThreadsPrompt")?.addEventListener("click",e=>{
 $("detailRepostNext")?.addEventListener("click",repostDetailAndAdvance);
 $("closeDetailModal")?.addEventListener("click",closeTodayDetail);
 $("todayDetailModal")?.addEventListener("click",e=>{if(e.target===$("todayDetailModal"))closeTodayDetail()});
-$("forceLatest")?.addEventListener("click",()=>{
+$("forceLatest")?.addEventListener("click",async()=>{
+  const button=$("forceLatest");if(button?.disabled)return;
+  if(window.chiikawaBeforeUpdate){button.disabled=true;try{if(!await window.chiikawaBeforeUpdate())return;}finally{button.disabled=false;}}
   const url=new URL(location.href);
   url.searchParams.set("v",APP_VERSION.replaceAll(".",""));
   url.searchParams.set("refresh",Date.now().toString());
