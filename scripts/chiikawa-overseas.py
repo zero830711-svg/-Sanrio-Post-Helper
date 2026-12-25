@@ -79,7 +79,10 @@ def jp_title(text):
     if '松弛蓝调' in text:return 'MINISO × ちいかわ「松弛ブルー」シリーズ'
     if '礼物奇遇' in text and '蓝白物语' in text:return 'MINISO × ちいかわ 冬のギフト＆ブルーホワイトシリーズ'
     if '白鹅潭旗舰店' in text:return 'ちいかわ 広州白鵝潭公式ショップ'
-    if '吉伊卡哇诊所' in text:return 'ちいかわ診所 ポップアップ'
+    if '吉伊卡哇诊所' in text:
+        areas=('上海・深圳' if '上海' in text and '深圳' in text else '上海' if '上海' in text else '深圳' if '深圳' in text else '')
+        suffix=' 第2弾予約案内' if '第二弹' in text and '预约' in text else ' 入場予約案内' if '预约' in text else ' ポップアップ'
+        return 'ちいかわ診所'+(' '+areas if areas else '')+suffix
     if '吉伊卡哇拉面店' in text:return 'ちいかわラーメン店'
     if '포토그레이' in text and '프레임' in text:return 'ちいかわ × PHOTO GRAY 限定フォトフレーム'
     if '팝콘통' in text and '상영회' in text:return '映画ちいかわ 上映会の特典案内'
@@ -115,7 +118,7 @@ def parse_sina(src,root):
             key='CN:shanghai-bakery-opening';title='上海ちいかわベーカリーの開店案内';kind='event'
         if '卡乐比' in t and '第三弹' in t and '礼盒' in t:key='CN:calbee-third-gift';title='Calbee × ちいかわ 第3弾 ギフトセット'
         if '卡乐比' in t and '周边' in t and not key:key='CN:calbee-third-goods';title='Calbee × ちいかわ 第3弾 グッズ'
-        if '白鹅潭旗舰店' in t and ('开业' in t or '无需预约' in t):key='CN:guangzhou-baie-shop';title='ちいかわ 広州白鵝潭公式ショップ'
+        if '白鹅潭旗舰店' in t and ('开业' in t or '无需预约' in t or '店内抢先看' in t):key='CN:guangzhou-baie-shop';title='ちいかわ 広州白鵝潭公式ショップ'
         if '羊年限定' in t and '星梦咩咩' in t:key='CN:sheep-series'
         if '吉伊卡哇拉面店' in t and ('正式营业' in t or '菜品' in t):key='CN:shanghai-ramen-open'
         if re.search(r'12月19日[-–至~～]20日',t) and date.startswith('2026-12') and today().isoformat()>'2026-12-20':continue
