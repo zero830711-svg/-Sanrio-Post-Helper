@@ -338,7 +338,71 @@
   }
   return result;
  }
- let recallFreshNews=[],recallFreshReadAt=0;
+ let recallFreshNews=[],recallFreshReadAt=0,recallArchiveSnapshot=null,recallArchiveReadAt=0,recallArchivePending=null;
+ async function recallArchiveRead(force=false){
+  if(!force&&recallArchiveSnapshot&&Date.now()-recallArchiveReadAt<3*60*1000)return recallArchiveSnapshot;
+  if(recallArchivePending)return recallArchivePending;
+  recallArchivePending=(async()=>{try{const posts=await dbGetAll();recallArchiveSnapshot=posts;recallArchiveReadAt=Date.now();return posts;}finally{recallArchivePending=null;}})();
+  return recallArchivePending;
+ }
+ function recallNameKey(value){
+  return String(value||'').normalize('NFKC').replace(/[\p{Extended_Pictographic}\uFE0E\uFE0F\u200D]/gu,'')
+   .replace(/^\s*【(?:本日|明日|予約|発売|再販|再入荷|新作|新商品|速報|予告)[^】]{0,30}】\s*/,'')
+   .replace(/^\s*(?:[「『"])+|(?:[」』"])+\s*$/g,'')
+   .replace(/[!！。]+\s*$/,'').replace(/\s+/g,'').toLowerCase();
+ }
+ function recallSpecificName(key){
+  return Array.from(key).length>=12&&Array.from(key).length<=120&&!/新作グッズ|新商品情報|コラボアイテム|イベント情報|発売情報|サンリオキャラクターズグッズ|入店予約|セール情報/.test(key);
+ }
+ function recallExactUrl(raw){
+  try{const u=new URL(String(raw||'').replace(/[。、）】」』]+$/g,''));if(u.protocol!=='https:'||u.username||u.password||u.port)return '';u.hash='';u.pathname=u.pathname.replace(/\/$/,'')||'/';for(const k of [...u.searchParams.keys()])if(/^utm_/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return u.href;}catch{return '';}
+ }
+ function recallPostId(raw){
+  try{const u=new URL(String(raw||''));if(u.protocol!=='https:'||u.username||u.password||u.port||!['x.com','www.x.com','twitter.com','www.twitter.com'].includes(u.hostname))return '';return u.pathname.match(/\/status\/(\d+)(?:\/|$)/)?.[1]||'';}catch{return '';}
+ }
+ function recallPostLinks(post){
+  if(typeof todayAffiliateLinks!=='function')return [];
+  const text=[post.text,typeof post.replyText==='string'?post.replyText:''].filter(Boolean).join('\n');
+  return todayAffiliateLinks({...post,text}).filter(l=>['amazon','rakuten'].includes(l.kind)&&newsValidAffiliate(l.url,l.kind));
+ }
+ // Read only: title equality is a suggestion, never a verified identity or ranking signal.
+ window.sphRecallPastLinks=async ({url,title,jan},force=false)=>{
+  const [posts]=await Promise.all([recallArchiveRead(force),newsRestoreDrafts()]);
+  const name=recallNameKey(title),specific=recallSpecificName(name),sourceKey=recallExactUrl(url),out=[];
+  const marks=Object.entries(newsState.marks||{}).filter(([u,m])=>recallExactUrl(u)===sourceKey&&m?.kind==='done').map(([,m])=>recallPostId(m.xUrl)).filter(Boolean);
+  for(const p of posts){
+   if(p.deletedAt||p.candidateExcluded||p.overseas)continue;
+   const postUrl=[p.xUrl,p.tweetUrl,p.url].find(v=>recallPostId(v));
+   const xId=recallPostId(postUrl),text=[p.text,typeof p.replyText==='string'?p.replyText:''].filter(Boolean).join('\n');
+   const srcs=[p.sourceUrl,p.manufacturerInfo?.url,p.productUrl,p.url,...(text.match(/https?:\/\/[^\s<>"']+/g)||[])].filter(Boolean);
+   const jans=jan?[...new Set([...(Array.isArray(p.productIds)?p.productIds.filter(v=>/^jan:(?:\d{8}|\d{13})$/.test(v)):[]),...[p.jan,p.productInfo?.jan].filter(v=>/^(?:\d{8}|\d{13})$/.test(String(v||''))).map(v=>'jan:'+v)])]:[];
+   const exactJan=!!jan&&jans.length===1&&jans[0]==='jan:'+jan;
+   let match=marks.includes(xId)&&xId?'過去投稿URL一致':exactJan?'JAN一致':sourceKey&&srcs.some(u=>recallExactUrl(u)===sourceKey)?'掲載元URL一致':'';
+   if(!match&&specific){
+    const lines=String(p.text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,30);
+    const names=[recallNameKey(p.title)];
+    for(let i=0;i<lines.length;i++)for(let count=1;count<=3&&i+count<=lines.length;count++){
+     const pieces=lines.slice(i,i+count);if(pieces.some(l=>/https?:\/\/|^#|^@/.test(l)))break;names.push(recallNameKey(pieces.join(' ')));
+    }
+    if(names.includes(name))match='商品名一致・要確認';
+   }
+   if(!match)continue;
+   // Different explicit JANs make a title-level or URL-level match ambiguous: do not suggest.
+   if(jan&&jans.length&&(!exactJan))continue;
+   const links=recallPostLinks(p);if(!links.length)continue;
+   const date=String(p.lastRepostedAt||p.postedAt||p.date||'').slice(0,10);
+   for(const l of links)out.push({...l,date,label:match,group:p.id||xId?'post:'+String(p.id||xId):'',postUrl:postUrl?new URL(postUrl).href:''});
+  }
+  for(const [draftUrl,entry] of newsState.drafts){
+   if(!sourceKey||recallExactUrl(draftUrl)!==sourceKey||entry?.item?.url&&recallExactUrl(entry.item.url)!==sourceKey)continue;
+   for(const kind of ['amazon','rakuten']){
+    const link=entry?.affiliateLinks?.[kind];if(link&&newsValidAffiliate(link,kind))out.push({kind,url:link,date:Number.isFinite(entry.savedAt)?new Date(entry.savedAt).toISOString().slice(0,10):'',label:'ニュース下書き・掲載元一致',group:'draft:'+sourceKey});
+   }
+  }
+  const weight=x=>x.label==='JAN一致'?0:x.label==='過去投稿URL一致'?1:x.label==='掲載元URL一致'?2:x.label==='ニュース下書き・掲載元一致'?3:4;
+  out.sort((a,b)=>weight(a)-weight(b)||String(b.date).localeCompare(String(a.date)));
+  return [...new Map(out.reverse().map(x=>[x.kind+'|'+x.url,x])).values()].reverse().slice(0,12);
+ };
  window.sphRecallSource=async (now,refresh=false)=>{
   await newsRestoreMarks();
   const relevant=item=>{
@@ -381,7 +445,7 @@
   const news=listed.filter(item=>/再入荷|再販|販売再開|予約再開/.test(item.title));
   let archive=new Map();
   try{
-   const matches=domesticCandidates.reuse(await dbGetAll(),undefined,now);
+   const matches=domesticCandidates.reuse(await recallArchiveRead(true),undefined,now);
    for(const {post,evidence} of matches){
     const k=newsArticleKey(evidence.url);if(!k)continue;
     const date=String(post.lastRepostedAt||post.postedAt||post.date||'').slice(0,10);

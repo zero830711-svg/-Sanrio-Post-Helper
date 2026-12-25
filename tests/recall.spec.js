@@ -140,6 +140,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  await list.locator('article').filter({hasText:'ぷちとも'}).getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#recallText')).toHaveValue(/全19種/);await expect(page.locator('#recallText')).toHaveValue(/770円/);await expect(page.locator('#recallSearchQuery')).toHaveValue(/バンダイ/);
  await expect(page.locator('#recallPreview input:checked')).toHaveCount(2);
+ await expect(page.locator('#recallPreview .recall-photo')).toHaveCount(2);expect(await page.locator('#recallPreview').evaluate(el=>[...el.children].every(c=>c.getBoundingClientRect().width>=el.clientWidth*.45))).toBe(true);
  await expect(page.locator('#recallShare')).toBeEnabled();
  expect([...new Set(bandaiImageRequests)].sort()).toEqual([0,1]);
  await expect(page.locator('#recallSavedLinks')).toContainText('過去投稿一致');await expect(page.locator('#recallAffiliateAmazon')).toHaveValue('');
@@ -241,4 +242,39 @@ test('recall cleans official-style wording, keeps verified retailer timing, and 
  await page.locator('#recallQueryReset').click();await expect(page.locator('#recallSearchQuery')).toHaveValue('4901234567894');
  await page.locator('#recallBackTop').click();await list.locator('article').filter({hasText:'ポチャッコ'}).getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#recallLinkType')).toContainText('イベント');await expect(page.locator('#recallAffiliateDetails')).not.toHaveAttribute('open','');
+});
+
+test('recall finds saved links by exact split product name, avoids lookalikes, and expands readable body',async({page})=>{
+ const now=Date.parse('2026-12-25T01:00:00Z');await page.clock.setFixedTime(new Date(now));
+ const item={url:'https://toy.bandai.co.jp/ja/item/01_21091/',title:'ぷちとも Sanrio characters みんなでにっぽん',source:'バンダイ おもちゃ',date:'2026/12/22',schedule:'2026年12月26日発売',facts:[]};
+ const other={url:'https://www.sanrio.co.jp/news/goods/past-test/',title:'サンリオキャラクターズ 防水ペンケース 特別デザイン',source:'サンリオ公式',date:'2026/12/22',schedule:'2026年12月26日発売',facts:[]};
+ await page.addInitScript(({items,now})=>{localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('sanrioNewsListCacheV3:https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/api2580.php',JSON.stringify({version:1,savedAt:now,items}));},{items:[item,other],now});
+ const byUrl=Object.fromEntries([item,other].map(v=>[v.url,v]));
+ await page.route(/^https:\/\//,r=>{const u=new URL(r.request().url());if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='detail')return r.fulfill({json:{ok:true,item:byUrl[u.searchParams.get('url')]}});if(u.pathname.endsWith('/api2580.php'))return r.fulfill({json:{ok:true,items:[]}});return r.fulfill({status:404,body:''});});
+ await page.goto('/',{waitUntil:'load'});
+ await page.evaluate(async ({other,now})=>{
+  await dbPut({id:'exact-title-only',title:'旧投稿',text:'🎀【新作情報】🎀\nぷちとも Sanrio characters\nみんなでにっぽん🌸\n詳細はこちら\nhttps://link.amazon/test-exact-archive\nhttps://a.r10.to/test-exact-archive',postedAt:'2026-12-21T00:00:00Z',productIds:[],xUrl:'https://x.com/example/status/123456789'});
+  await dbPut({id:'lookalike-title',title:'ぷちとも Sanrio characters みんなでにっぽん BOXセット',text:'ぷちとも Sanrio characters みんなでにっぽん BOXセット\nhttps://link.amazon/test-incorrect-box',postedAt:'2026-12-22T00:00:00Z',productIds:[]});
+  await newsRestoreDrafts();newsState.drafts.set(other.url,{item:{...other,images:[]},text:'既存の下書き',affiliateLinks:{amazon:'https://link.amazon/test-news-draft'},savedAt:now});
+ },{other,now});
+ await page.getByRole('tab',{name:'再告知'}).click();const list=page.locator('#recallList');
+ await expect(list.locator('article').filter({hasText:'ぷちとも'})).toHaveCount(1);
+ await expect(list.locator('article').filter({hasText:'ぷちとも'})).not.toContainText('過去投稿一致');
+ await list.locator('article').filter({hasText:'ぷちとも'}).getByRole('button',{name:'投稿準備'}).click();
+ const host=page.locator('#recallSavedLinks');
+ await expect(host).toContainText('商品名一致・要確認');await expect(host.locator('a[href="https://link.amazon/test-exact-archive"]')).toHaveCount(1);await expect(host.locator('a[href="https://a.r10.to/test-exact-archive"]')).toHaveCount(1);
+ await expect(host.locator('a[href="https://link.amazon/test-incorrect-box"]')).toHaveCount(0);
+ await expect(page.locator('#recallAffiliateAmazon')).toHaveValue('');await expect(page.locator('#recallAffiliateRakuten')).toHaveValue('');
+ await host.getByRole('button',{name:'同じ記録のAmazon・楽天を入力'}).click();
+ await expect(page.locator('#recallAffiliateAmazon')).toHaveValue('https://link.amazon/test-exact-archive');await expect(page.locator('#recallAffiliateRakuten')).toHaveValue('https://a.r10.to/test-exact-archive');
+ await expect(page.locator('#recallText')).not.toHaveValue(/test-exact-archive/);await expect(page.locator('#recallReply')).not.toHaveValue(/test-exact-archive/);
+ await page.locator('#recallAddReply').click();await expect(page.locator('#recallReply')).toHaveValue(/test-exact-archive/);
+ const body=page.locator('#recallText');
+ for(const width of [320,390]){await page.setViewportSize({width,height:844});await expect.poll(()=>body.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(2);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ await body.fill(Array.from({length:24},(_,i)=>'投稿文の確認 '+i+'：長文を表示するテスト').join('\n'));
+ await expect(page.locator('#recallTextExpand')).toBeVisible();await page.locator('#recallTextExpand').click();
+ await expect.poll(()=>body.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(2);
+ await page.locator('#recallTextExpand').click();await expect(page.locator('#recallTextExpand')).toHaveText('全文表示');
+ await page.locator('#recallBackTop').click();await list.locator('article').filter({hasText:'防水ペンケース'}).getByRole('button',{name:'投稿準備'}).click();
+ await expect(host).toContainText('ニュース下書き・掲載元一致');await expect(host.locator('a[href="https://link.amazon/test-news-draft"]')).toHaveCount(1);await expect(page.locator('#recallAffiliateAmazon')).toHaveValue('');
 });

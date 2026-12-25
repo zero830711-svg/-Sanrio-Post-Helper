@@ -22,7 +22,7 @@
  let writes=Promise.resolve(true);
 
  let rows=[],filter='pending',category='all',active=null,files=[],loadRun=0,editorRun=0,photoRun=0,refreshFailed=false,affiliate={fields:{amazon:'',rakuten:''},applied:{amazon:'',rakuten:''},placement:'',block:''};
- let gallery=[],selected=[],photoMode=0,generated=[],objectUrls=[],detailCache=new Map(),detailPending=new Map(),draftStyle='simple',previewStyle='simple',aiPreview='',previewRun=0,searchEdited=false,photoZoom=null,zoomObjectUrl='';
+ let gallery=[],selected=[],photoMode=0,generated=[],objectUrls=[],detailCache=new Map(),detailPending=new Map(),draftStyle='simple',previewStyle='simple',aiPreview='',previewRun=0,searchEdited=false,photoZoom=null,zoomObjectUrl='',fullText=false,pastLookupRun=0,pastLookupKey='',pastLookupStatus='',pastLookupLinks=[];
  function persist(){const snapshot=JSON.parse(JSON.stringify(state));writes=writes.then(async()=>{try{await idb(snapshot);}catch{try{localStorage.setItem(key,JSON.stringify(snapshot));}catch{storageError=true;$('recallStatus').textContent='端末に保存できません。ブラウザの保存設定を確認してください。';$('recallEditorStatus').textContent='端末に保存できません。';return false;}}storageError=false;return true;});return writes;}
  function add(map,item,date,kind,phase,label,now){
   const link=url(item.url),dateKey=day(date),title=String(item.title||'').trim();
@@ -166,7 +166,7 @@
   $('recallDraftPreview').value=body+(block?'\n\n'+block:'');
   $('recallDraftPreviewCount').textContent=visibleLength($('recallDraftPreview').value)+'文字'+(style==='simple'&&visibleLength($('recallDraftPreview').value)>200?'（紹介リンクを返信にすると短くできます）':'')+'（URLは23文字換算）';
   for(const b of $('recallDraftModes').querySelectorAll('button[data-style]'))b.setAttribute('aria-pressed',String(b.dataset.style===style));
-  $('recallDraftOptions').hidden=false;
+  $('recallDraftOptions').hidden=false;fitArea($('recallDraftPreview'),320,105);
  }
  function applyPreview(){
   if(!active||$('recallDraftOptions').hidden)return;
@@ -197,10 +197,22 @@
   finally{if(run===previewRun&&seq===editorRun)$('recallAiGenerate').disabled=false;}
  }
  function preserveLegacy(r,stored){if(!stored?.text||stored.edited!==undefined)return;const date=r.date.slice(5).replace('-','/'),timing=r.phase==='掲載情報'?'再入荷・再販情報':r.phase+' '+r.kind+'情報';const old=['🎀【'+timing+'】🎀',r.title,'',r.phase==='掲載情報'?'🗓️ '+date+' 公式掲載':'🗓️ '+date+' '+r.kind+'予定','詳細・販売状況は掲載元をご確認ください。',r.link,'#サンリオ'].join('\n');stored.edited=stored.text!==old;}
- function count(){const t=$('recallText').value;$('recallCount').textContent='本文：'+Array.from(t.replace(/https?:\/\/[^\s]+/g,'x'.repeat(23))).length+'文字（URLは23文字換算）';}
+ function fitArea(el,limit,min=56){
+  if(!el||!el.clientWidth)return false;
+  el.style.overflowY='hidden';el.style.height='0px';
+  const needed=Math.max(min,el.scrollHeight+4),clipped=needed>limit;
+  el.style.height=Math.min(needed,limit)+'px';
+  if(!clipped&&el.scrollHeight>el.clientHeight+1)el.style.height=Math.min(limit,Math.max(needed,el.scrollHeight+4))+'px';
+  el.style.overflowY=clipped?'auto':'hidden';return clipped;
+ }
+ function fitBody(){
+  const field=$('recallText'),clipped=fitArea(field,fullText||visibleLength(field.value)<=200?20000:320,105);
+  const toggle=$('recallTextExpand');toggle.hidden=!clipped&&!fullText;toggle.textContent=fullText?'短く表示':'全文表示';
+ }
+ function count(){const t=$('recallText').value;$('recallCount').textContent='本文：'+Array.from(t.replace(/https?:\/\/[^\s]+/g,'x'.repeat(23))).length+'文字（URLは23文字換算）';fitBody();}
  function fieldValues(){return {amazon:$('recallAffiliateAmazon').value.trim(),rakuten:$('recallAffiliateRakuten').value.trim()};}
  function affiliateLines(links){return [links.amazon?'🛍️ Amazon\n'+links.amazon:'',links.rakuten?'🛍️ 楽天\n'+links.rakuten:''].filter(Boolean);}
- function renderReply(){if(!active)return;const lines=['🔎 詳細はこちら\n'+active.link];if(affiliate.placement==='reply'){const links=affiliateLines(affiliate.applied);if(links.length)lines.push(...links,'#pr');}$('recallReply').value=lines.join('\n\n');}
+ function renderReply(){if(!active)return;const lines=['🔎 詳細はこちら\n'+active.link];if(affiliate.placement==='reply'){const links=affiliateLines(affiliate.applied);if(links.length)lines.push(...links,'#pr');}$('recallReply').value=lines.join('\n\n');fitArea($('recallReply'),160,55);}
  function restoreAffiliate(stored){
   affiliate={fields:{amazon:'',rakuten:'',...(stored?.affiliateLinks||{})},applied:{amazon:'',rakuten:'',...(stored?.appliedLinks||{})},placement:stored?.affiliatePlacement||'',block:stored?.affiliateBlock||''};
   if(stored?.affiliate&&!stored.affiliateLinks){const legacy=String(stored.affiliate).trim();for(const kind of ['amazon','rakuten'])if(legacy&&newsValidAffiliate(legacy,kind)){
@@ -246,27 +258,59 @@
   if(initial||!hasFields&&!details.dataset.userOpened)details.open=type==='product'||hasFields;
   renderSavedLinks(r);
  }
+ function applySavedLinkFields(links){
+  const fields=links.map(link=>({field:$(link.kind==='amazon'?'recallAffiliateAmazon':'recallAffiliateRakuten'),value:link.url}));
+  if(fields.some(f=>f.field.value.trim()&&f.field.value.trim()!==f.value)&&!confirm('入力済みのリンクを置き換えますか？'))return;
+  for(const f of fields)f.field.value=f.value;
+  saveDraft();$('recallEditorStatus').textContent='保存済みリンクを入力しました。商品を確認し、本文または返信に追加してください。';
+ }
  function renderSavedLinks(r){
   const host=$('recallSavedLinks');host.replaceChildren();
-  const prior=(r.item.recallArchive?.links||[]).map(l=>({...l,label:'過去投稿一致'}));
+  const prior=[...(r.item.recallArchive?.links||[]).map(l=>({...l,label:'過去投稿一致'})),...pastLookupLinks];
   for(const [id,entry] of Object.entries(state.drafts)){
    if(rowKeys(r).includes(id))continue;
    let parsed;try{parsed=JSON.parse(id);}catch{continue;}
    if(!Array.isArray(parsed)||keyUrl(parsed[0])!==keyUrl(r.link))continue;
    for(const kind of ['amazon','rakuten']){
-    const old=entry?.appliedLinks?.[kind];if(old)prior.push({kind,url:old,date:parsed[2],label:'同じ掲載元の以前の下書き'});
+    const old=entry?.appliedLinks?.[kind];if(old)prior.push({kind,url:old,date:parsed[2],label:'同じ掲載元の以前の下書き',group:'recall:'+id});
    }
   }
-  const links=[...new Map(prior.filter(l=>['amazon','rakuten'].includes(l.kind)&&l.url&&newsValidAffiliate(l.url,l.kind)).map(l=>[l.kind+'|'+l.url,l])).values()].slice(0,8);
-  if(!links.length){host.hidden=true;return;}
-  host.hidden=false;const title=document.createElement('p');title.className='backup-note';title.textContent='保存済みリンク候補：同じ商品・種類・販売状況を確認して選択（自動追加なし）';host.append(title);
-  for(const link of links){
+  const keyed=new Map();for(const l of prior){
+   if(!['amazon','rakuten'].includes(l.kind)||!l.url||!newsValidAffiliate(l.url,l.kind))continue;
+   const k=l.kind+'|'+l.url,old=keyed.get(k);keyed.set(k,old?{...l,...old,group:old.group||l.group,postUrl:old.postUrl||l.postUrl}:l);
+  }
+  const links=[...keyed.values()].slice(0,12);
+  host.hidden=false;
+  const header=document.createElement('div');header.className='recall-lookup-header';
+  const title=document.createElement('p');title.className='backup-note';title.textContent=links.length?'過去リンク候補 '+links.length+'件（商品・販売状況を確認）':pastLookupStatus==='loading'?'過去投稿・下書きを照合中…':pastLookupStatus==='error'?'過去リンクを読み込めませんでした':pastLookupStatus==='done'?'一致する保存済みリンクなし':'過去の紹介リンクを確認中…';
+  const refresh=button('再照合',()=>refreshPastLinks(r,verifiedDetails(r)||reviewedFor(r)||r.item,true));refresh.disabled=pastLookupStatus==='loading';
+  header.append(title,refresh);host.append(header);
+  if(!links.length)return;
+  const groups=new Map();for(const l of links)if(l.group){if(!groups.has(l.group))groups.set(l.group,[]);groups.get(l.group).push(l);}
+  const pair=[...groups.values()].find(g=>g.length===2&&new Set(g.map(l=>l.kind)).size===2);
+  if(pair){const both=button('同じ記録のAmazon・楽天を入力',()=>applySavedLinkFields(pair));both.classList.add('recall-both-links');host.append(both);}
+  let more=null;
+  for(const [i,link] of links.entries()){
    const row=document.createElement('div');row.className='recall-saved-link';
    const label=document.createElement('span');label.textContent=(link.kind==='amazon'?'Amazon':'楽天')+' ／ '+link.label+(link.date?' ／ '+link.date:'');
-   const view=document.createElement('a');view.href=link.url;view.target='_blank';view.rel='sponsored nofollow noopener noreferrer';view.textContent='確認';
-   const use=button('入力欄へ',()=>{const field=$(link.kind==='amazon'?'recallAffiliateAmazon':'recallAffiliateRakuten');if(field.value.trim()&&field.value.trim()!==link.url&&!confirm('入力済みのリンクを置き換えますか？'))return;field.value=link.url;saveDraft();$('recallEditorStatus').textContent='保存済みリンクを入力しました。商品を確認して本文または返信に追加してください。';});
-   row.append(label,view,use);host.append(row);
+   const view=document.createElement('a');view.href=link.url;view.target='_blank';view.rel='sponsored nofollow noopener noreferrer';view.textContent='商品確認';
+   const use=button('入力欄へ',()=>applySavedLinkFields([link]));
+   row.append(label,view,use);
+   if(link.postUrl){const a=document.createElement('a');a.href=link.postUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='元投稿';row.append(a);}
+   if(i<4)host.append(row);else{if(!more){more=document.createElement('details');const summary=document.createElement('summary');summary.textContent='ほかのリンク候補（'+(links.length-4)+'件）';more.append(summary);host.append(more);}more.append(row);}
   }
+ }
+ async function refreshPastLinks(r,d,force=false){
+  if(!active||active.id!==r.id)return;
+  const jans=janValues(d),query={url:r.link,title:titleFor(r,d),jan:jans.length===1?jans[0]:''};
+  const key=JSON.stringify(query);
+  if(!force&&pastLookupKey===key)return;
+  const run=++pastLookupRun;pastLookupKey=key;pastLookupStatus='loading';pastLookupLinks=[];renderSavedLinks(r);
+  try{
+   const found=await window.sphRecallPastLinks(query,force);
+   if(run!==pastLookupRun||active?.id!==r.id)return;
+   pastLookupLinks=Array.isArray(found)?found:[];pastLookupStatus='done';renderSavedLinks(r);
+  }catch{if(run===pastLookupRun&&active?.id===r.id){pastLookupStatus='error';renderSavedLinks(r);}}
  }
  function updateRecallSearch(){
   if(!active)return;const value=$('recallSearchQuery').value.trim()||defaultQuery(active,verifiedDetails(active)||active.item);
@@ -297,7 +341,7 @@
  async function changeMark(kind){if(!active||marking)return;marking=true;const r=active;try{if(!await setRowMark(r,kind))return;if(active?.id===r.id)back();render();}finally{marking=false;}}
  function releaseUrls(){for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];}
  function objectUrl(f){const u=URL.createObjectURL(f);objectUrls.push(u);return u;}
- function back(){closeZoom();active=null;editorRun++;photoRun++;previewRun++;files=[];gallery=[];selected=[];generated=[];releaseUrls();$('recallEditor').hidden=true;$('recallList').hidden=false;$('recallManual').hidden=false;}
+ function back(){closeZoom();active=null;editorRun++;photoRun++;previewRun++;pastLookupRun++;files=[];gallery=[];selected=[];generated=[];releaseUrls();$('recallEditor').hidden=true;$('recallList').hidden=false;$('recallManual').hidden=false;}
  async function photoFile(entry,r){
   if(entry.file)return entry.file;
   // Exact source gallery index via the same image endpoint as the News tab.
@@ -333,7 +377,7 @@
   if(from===to)return;const copy=[...selected];copy.splice(from,1);copy.splice(to,0,index);selected=copy;saveDraft();drawGallery();preparePhotos();updateZoomControls();
  }
  function drawGallery(){
-  releaseUrls();const host=$('recallPreview');host.replaceChildren();
+  releaseUrls();const host=$('recallPreview');host.replaceChildren();host.dataset.count=String(gallery.length);
   for(let i=0;i<gallery.length;i++){
    const g=gallery[i],card=document.createElement('div');card.className='recall-photo';card.dataset.selected=String(selected.includes(i));
    const zoom=button('',()=>openZoom(g));zoom.className='recall-photo-zoom';zoom.setAttribute('aria-label','写真 '+(i+1)+' を拡大');
@@ -343,7 +387,7 @@
    ch.onchange=()=>{if(ch.checked){if(selected.length>=20){ch.checked=false;return;}selected.push(i);}else selected=selected.filter(n=>n!==i);saveDraft();drawGallery();preparePhotos();};
    const caption=document.createElement('span');caption.textContent=(selected.includes(i)?selected.indexOf(i)+1+'枚目':'選択')+(g.error?'・取得不可':'');label.append(ch,caption);
    card.append(zoom,label);
-   if(selected.includes(i)){
+   if(selected.includes(i)&&selected.length>1){
     const controls=document.createElement('div');controls.className='recall-photo-order';
     const first=button('先頭',()=>reorderPhoto(i,'first')),prev=button('前へ',()=>reorderPhoto(i,-1)),next=button('後へ',()=>reorderPhoto(i,1));
     first.setAttribute('aria-label','写真 '+(i+1)+' を1枚目にする');prev.setAttribute('aria-label','写真 '+(i+1)+' を前へ');next.setAttribute('aria-label','写真 '+(i+1)+' を後へ');
@@ -384,7 +428,7 @@
    let out=originals;if(photoMode){try{out=await newsCollageFiles(originals,photoMode,true);}catch{out=await recallCollageFallback(originals,photoMode);}}
    if(seq!==photoRun||active?.id!==r?.id)return;generated=out;drawGallery();
    if(photoMode){const heading=document.createElement('p');heading.className='backup-note';heading.textContent='共有する合成画像（タップで拡大）';$('recallCollagePreview').append(heading);for(const [i,file] of generated.entries()){const b=button('',()=>openZoom(null,file));b.className='recall-collage-zoom';b.setAttribute('aria-label','共有用まとめ画像 '+(i+1)+' を拡大');const im=new Image();im.src=objectUrl(file);im.alt='共有用まとめ画像 '+(i+1);b.append(im);$('recallCollagePreview').append(b);}}
-   $('recallPhotoStatus').textContent=originals.length+'枚から共有用 '+out.length+'枚を準備しました。掲載元の利用条件をご確認ください。';$('recallShare').disabled=false;
+   $('recallPhotoStatus').textContent='共有用 '+out.length+'枚を準備（選択 '+originals.length+'枚）。利用条件は掲載元で確認。';$('recallShare').disabled=false;
   }catch(error){if(seq===photoRun){console.warn('Recall collage:',error?.message||'unknown');$('recallPhotoStatus').textContent='写真をまとめられませんでした。個別写真でお試しください。';}}
  }
  function applyDetail(r,d,seq){
@@ -397,10 +441,10 @@
   if(!stored?.edited&&affiliate.placement!=='body'){$('recallText').value=defaultText(r,d,draftStyle);count();}
   if(!$('recallDraftOptions').hidden&&previewStyle!=='ai')composePreview(previewStyle);
   $('recallTitle').textContent=titleFor(r,d);
-  $('recallDetailStatus').textContent=d.loading?'公式情報・写真を表示中。最新の掲載元を確認しています。':d.verified?'公式ページの商品情報を取得しました。':d.reviewed?'12/25確認済みの公式情報・写真を表示中（再取得はできませんでした）。':'詳細を取得できませんでした。取得済みの日程と写真のみ表示しています。';
-  $('recallDetailRetry').disabled=!!d.loading;updateQueryFromDetails(r,d);renderLinkType(r,d);drawGallery();preparePhotos();
+  $('recallDetailStatus').textContent=d.loading?'公式情報・写真を表示中。最新の掲載元を確認しています。':d.verified?'公式情報を取得しました。':d.reviewed?'12/25確認済みの公式情報・写真を表示中（再取得はできませんでした）。':'詳細を取得できませんでした。取得済みの日程と写真のみ表示しています。';
+  $('recallDetailRetry').disabled=!!d.loading;updateQueryFromDetails(r,d);renderLinkType(r,d);refreshPastLinks(r,d);drawGallery();preparePhotos();
  }
- async function open(r){active=r;files=[];gallery=[];selected=[];generated=[];releaseUrls();const seq=++editorRun;
+ async function open(r){active=r;fullText=false;pastLookupRun++;pastLookupKey='';pastLookupStatus='';pastLookupLinks=[];files=[];gallery=[];selected=[];generated=[];releaseUrls();const seq=++editorRun;
   $('recallList').hidden=true;$('recallManual').hidden=true;$('recallEditor').hidden=false;
   $('recallTitle').textContent=titleFor(r,r.item);$('recallEvidence').textContent=[r.phase==='掲載情報'?'掲載 '+r.date:r.date+' '+r.kind,r.source].filter(Boolean).join(' ／ ');
   $('recallSource').href=r.link;$('recallPreview').replaceChildren();$('recallCollagePreview').replaceChildren();$('recallShare').disabled=true;
@@ -451,7 +495,7 @@
  $('recallDraftUse').onclick=applyPreview;$('recallDraftCancel').onclick=()=>{$('recallDraftOptions').hidden=true;};$('recallAiGenerate').onclick=manualAi;
  $('recallAddLink').onclick=()=>applyAffiliate('body');
  $('recallAddReply').onclick=()=>applyAffiliate('reply');
- $('recallText').oninput=()=>saveDraft(true);$('recallSearchQuery').oninput=()=>{searchEdited=true;updateRecallSearch();saveDraft();};$('recallQueryReset').onclick=()=>{if(!active)return;searchEdited=false;updateQueryFromDetails(active,verifiedDetails(active)||reviewedFor(active)||active.item);saveDraft();};$('recallAffiliateDetails').querySelector('summary').onclick=()=>{$('recallAffiliateDetails').dataset.userOpened='1';};
+ $('recallText').oninput=()=>saveDraft(true);$('recallTextExpand').onclick=()=>{fullText=!fullText;fitBody();};window.addEventListener('resize',()=>{if(active){fitBody();fitArea($('recallReply'),160,55);requestAnimationFrame(()=>{if(active){fitBody();fitArea($('recallReply'),160,55);}});}});if(typeof ResizeObserver==='function'){let previousWidth=0;new ResizeObserver(entries=>{const width=entries[0]?.contentRect?.width||0;if(width>0&&width!==previousWidth){previousWidth=width;if(active){fitBody();fitArea($('recallReply'),160,55);}}}).observe($('recallEditor'));}$('recallSearchQuery').oninput=()=>{searchEdited=true;updateRecallSearch();saveDraft();};$('recallQueryReset').onclick=()=>{if(!active)return;searchEdited=false;updateQueryFromDetails(active,verifiedDetails(active)||reviewedFor(active)||active.item);saveDraft();};$('recallAffiliateDetails').querySelector('summary').onclick=()=>{$('recallAffiliateDetails').dataset.userOpened='1';};
  for(const id of ['recallAmazonSearch','recallRakutenSearch'])$(id).addEventListener('click',()=>saveDraft());
  $('recallCopyReplyBottom').onclick=$('recallCopyReply').onclick;
  for(const kind of ['Amazon','Rakuten'])$('recallAffiliate'+kind).oninput=()=>saveDraft(false);
