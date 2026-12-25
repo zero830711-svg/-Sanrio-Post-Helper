@@ -138,7 +138,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  await expect(list).not.toContainText('しろたん');
  await expect(list.locator('article').filter({hasText:'マイスウィートピアノ'}).locator('img')).toBeVisible();
  await list.locator('article').filter({hasText:'ぷちとも'}).getByRole('button',{name:'投稿準備'}).click();
- await expect(page.locator('#recallText')).toHaveValue(/全19種/);await expect(page.locator('#recallText')).toHaveValue(/770円/);
+ await expect(page.locator('#recallText')).toHaveValue(/全19種/);await expect(page.locator('#recallText')).toHaveValue(/770円/);await expect(page.locator('#recallSearchQuery')).toHaveValue(/バンダイ/);
  await expect(page.locator('#recallPreview input:checked')).toHaveCount(2);
  await expect(page.locator('#recallShare')).toBeEnabled();
  expect([...new Set(bandaiImageRequests)].sort()).toEqual([0,1]);

@@ -226,7 +226,9 @@
   let t=titleFor(r,d);
   t=t.normalize('NFKC').replace(/^(?:\d{1,2}\/\d{1,2}(?:\([^)]*\))?\s*[~〜～]?\s*)/,'');
   const query=newsSearchPhrase(t).replace(/(?:新作|新商品|発売情報|登場情報|発売予定|お知らせ|登場|発売)(?:グッズ)?\s*$/,'').replace(/[のがにを]\s*$/,'').trim();
-  const rawBrand=d?.manufacturerName||d?.manufacturer;const brand=typeof rawBrand==='string'?plain(rawBrand):'';
+  const rawBrand=d?.manufacturerName||d?.manufacturer;
+  const maker=String(d?.source||r.source||'').match(/^(バンダイ|タカラトミーアーツ|タカラトミー|リーメント|エポック社|サンスター文具|グルマンディーズ|ティーズファクトリー|ナカジマ|粧美堂|スケーター|ハシートップイン|エンスカイ|マリモクラフト|フリュー)(?:\s|$)/)?.[1]||'';
+  const brand=typeof rawBrand==='string'?plain(rawBrand):maker;
   return compact((brand&&brand.length<35&&!query.includes(brand)?brand+' ':'')+query).slice(0,100)||titleFor(r,d);
  }
  function postType(r,d=r.item){
