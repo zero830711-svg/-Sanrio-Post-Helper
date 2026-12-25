@@ -68,3 +68,62 @@ test('再告知は日程別・既存の投稿済み状態とは独立し、X API
  await expect(page.locator('#recallPanel')).toBeHidden();
  expect([xApi,ai]).toEqual([0,0]);
 });
+
+test('re-announcement resolves exact official gallery, selects originals, makes useful text and excludes unrelated retail',async({page})=>{
+ const now=Date.parse('2026-12-25T00:30:00Z');
+ await page.clock.setFixedTime(new Date(now));
+ const bandai={url:'https://toy.bandai.co.jp/ja/item/01_21091/',title:'ぷちとも Sanrio characters みんなでにっぽん',source:'バンダイ おもちゃ',date:'2026/12/22',schedule:'2026年12月26日発売',facts:[]};
+ const piano={url:'https://prtimes.jp/main/html/rd/p/000001423.000036659.html',title:'【Maison de FLEUR】「マイスウィートピアノ」と新年をお祝い！2027年1月1日より発売',source:'PR TIMES',date:'2026/12/23',schedule:'2027年1月1日発売',facts:[]};
+ const unrelated={url:'https://prtimes.jp/main/html/rd/p/000000002.000001234.html',title:'ドン・キホーテ系列店舗限定☆しろたんとコラボした「ハッピーバッグ」が登場！',source:'ドン・キホーテ',publisher:'PR TIMES',date:'2026/12/23',schedule:'2027年1月1日発売',facts:[]};
+ const imgs=['https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_1.jpg','https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_2.jpg'];
+ const pianoImgs=['https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-7946f9b6a5aec958bd9967ae97b3cc77-1100x550.jpg?format=jpeg&width=1600&fit=bounds','https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-fc00d92123c04d915a25c2f421133205-1500x1800.jpg?format=jpeg&width=1600&fit=bounds'];
+ const footer='https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-affc58ff2eaa5d1800a00d75482f610c-2835x1890.jpg?format=jpeg&width=1600&fit=bounds';
+ const details={[bandai.url]:{...bandai,images:imgs,facts:[{kind:'price',text:'価格：770円（税込）'}],paragraphs:['全19種のフロッキードール。']},[piano.url]:{...piano,images:[...pianoImgs,footer],paragraphs:['バッグ、ポーチ、チャームなど全6型。']}};
+ await page.addInitScript(({items,now})=>{
+  localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('sanrioNewsListCacheV3:https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/api2580.php',JSON.stringify({version:1,savedAt:now,items}));
+  Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__recallShare={text:data.text,files:data.files?.map(f=>({name:f.name,size:f.size}))};}});
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+ },{items:[bandai,piano,unrelated],now});
+ const root=path.resolve(__dirname,'..'),mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8'};
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAAn0lEQVR42u3RAQ0AAAjDsEu/c/ABTaZgzbQ6XCwALMACLMACLMACDFiABViABViABRiwAAuwAAuwAAuwAAMWYAEWYAEWYAEGLMACLMACLMACDFiABViABViABViAAQuwAAuwAAuwAAMWYAEWYAEWYAEG7AJgARZgARZgARZgwAIswAIswAIswIAFWIAFWIAFWIAFGLAAC7AAC7AAC/CvFnifTlHLkxKbAAAAAElFTkSuQmCC','base64');
+ let xApi=0,ai=0,bandaiImageRequests=[],pianoImageRequests=[];
+ page.on('console',msg=>{if(msg.text().includes('Recall collage:'))console.log(msg.text());});
+ await page.route(/^https:\/\//,r=>{
+  const u=new URL(r.request().url());
+  if(u.hostname!=='sph.test'){
+   if(/(^|\.)api\.(x|twitter)\.com$/.test(u.hostname))xApi++;
+   if(/action=ai|openai|groq/.test(u.href))ai++;
+   if(imgs.includes(u.href))return r.fulfill({status:200,contentType:'image/png',body:png});
+   if(pianoImgs.includes(u.href))return r.fulfill({status:200,contentType:'image/png',body:png,headers:{'Access-Control-Allow-Origin':'*'}});
+   if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='image'&&u.searchParams.get('url')===bandai.url){bandaiImageRequests.push(Number(u.searchParams.get('index')));return r.fulfill({status:200,contentType:'image/png',body:png,headers:{'Access-Control-Allow-Origin':'*'}});}
+   if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='image'&&u.searchParams.get('url')===piano.url){pianoImageRequests.push(Number(u.searchParams.get('index')));return r.fulfill({status:200,contentType:'image/png',body:png,headers:{'Access-Control-Allow-Origin':'*'}});}
+   if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='detail')return r.fulfill({json:{ok:true,item:details[u.searchParams.get('url')]}});
+   if(u.pathname.endsWith('/api2580.php'))return r.fulfill({json:{ok:true,items:[]}});
+   return r.fulfill({status:404,body:''});
+  }
+  const file=path.join(root,u.pathname==='/'?'index.html':u.pathname);
+  return file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?r.fulfill({path:file,contentType:mime[path.extname(file)]||undefined}):r.fulfill({status:404,body:''});
+ });
+ await page.goto('/',{waitUntil:'load'});
+ await page.getByRole('tab',{name:'再告知'}).click();
+ const list=page.locator('#recallList');
+ await expect(list.locator('h3')).toHaveCount(2);
+ await expect(list).not.toContainText('しろたん');
+ await expect(list.locator('article').filter({hasText:'マイスウィートピアノ'}).locator('img')).toBeVisible();
+ await list.locator('article').filter({hasText:'ぷちとも'}).getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#recallText')).toHaveValue(/全19種/);await expect(page.locator('#recallText')).toHaveValue(/770円/);
+ await expect(page.locator('#recallPreview input:checked')).toHaveCount(2);
+ await expect(page.locator('#recallShare')).toBeEnabled();
+ expect([...new Set(bandaiImageRequests)].sort()).toEqual([0,1]);
+ await page.locator('#recallShare').click();expect((await page.evaluate(()=>window.__recallShare)).files.length).toBe(2);
+ await page.locator('#recallPreview input').nth(1).uncheck();await expect(page.locator('#recallShare')).toBeEnabled();
+ await page.locator('#recallShare').click();expect((await page.evaluate(()=>window.__recallShare)).files.length).toBe(1);
+ await page.locator('#recallBackTop').click();
+ await list.locator('article').filter({hasText:'マイスウィートピアノ'}).getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#recallText')).toHaveValue(/全6型/);await expect(page.locator('#recallText')).toHaveValue(/1\/1 12時/);
+ await expect(page.locator('#recallPreview img')).toHaveCount(2);await expect(page.locator('#recallPhotoStatus')).toContainText('共有用 2枚',{timeout:20000});await expect(page.locator('#recallShare')).toBeEnabled();expect([...new Set(pianoImageRequests)].sort()).toEqual([0,1]);
+ await page.locator('#recallPhotoModes button[data-size="2"]').click();await expect(page.locator('#recallPhotoStatus')).toContainText('共有用 1枚');
+ await expect(page.locator('#recallShare')).toBeEnabled();await page.locator('#recallShare').click();
+ expect((await page.evaluate(()=>window.__recallShare)).files.length).toBe(1);
+ expect([xApi,ai]).toEqual([0,0]);
+});
