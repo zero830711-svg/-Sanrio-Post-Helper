@@ -3,7 +3,7 @@ const {test,expect}=require('@playwright/test');
 // suite separately checks the real collapsed initial state and user clicks.
 test.beforeEach(async({page})=>{
  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
-  for(const id of ['otaToday','otaNewsSourcePicker'])document.getElementById(id).open=true;
+  for(const id of ['otaNewsSourcePicker'])document.getElementById(id).open=true;
  }));
 });
 
@@ -21,7 +21,7 @@ test('today lead has a source preview and opens the existing draft without selec
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:day(),candidates:picks.map((item,index)=>({item,date:day(),reason:index?'appearance_today':'reservation_today',facts:index?{appearance:day()}:{reservation:day()}}))}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const deck=page.locator('#otaTodayList'),cards=deck.locator('.ota-row'),lead=deck.locator('.ota-today-lead');
  await expect(cards.locator('strong')).toHaveText(picks.map(x=>x.title));
  await expect(lead).toHaveCount(1);
@@ -51,7 +51,7 @@ test('a broken source photo does not turn into a ready or approved label',async(
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:day(),candidates:[{item:{url:'https://chiikawamarket.jp/products/broken-lead',dailyKey:'broken-lead',title:'ちいかわ 画像がない予約',source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',image:photo},reason:'reservation_today',facts:{reservation:day()}}]}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const lead=page.locator('.ota-today-lead');
  await expect(lead).toContainText('写真を取得できませんでした');
  await expect(lead).not.toContainText('掲載元の写真あり');
@@ -71,10 +71,10 @@ test('an equal-date candidate can supply a photo preview, but never jumps a book
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates,weekly:[]}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const lead=page.locator('.ota-today-lead');
  await expect(lead).toContainText(photographed.title);
- candidates.push(cutoff);await page.locator('#otaRefresh').click();
+ candidates.push(cutoff);await page.locator('#otaTodayRefresh').click();
  await expect(lead).toContainText('今日18:00 抽選締切');
 });
 
@@ -88,7 +88,7 @@ test('additional today candidates keep the top three intact and filter by verifi
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:localDay(0),candidates,weekly:[]}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const top=page.locator('#otaTodayList article'),more=page.locator('#otaTodayMore'),rows=page.locator('#otaTodayMoreList article');
  await expect(top).toHaveCount(3);
  await expect(top.first()).toContainText('追加候補商品1');
@@ -121,7 +121,7 @@ test('recent official announcement is not buried by duplicate routine store visi
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{talking_odm:{items:[official],failed:[]}}}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,candidates:visits}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  await expect(page.locator('#otaTodayList .ota-today-lead')).toContainText(official.title);
  await expect(page.locator('#otaTodayList .ota-row')).toHaveCount(2);
  await expect(page.locator('#otaTodayList')).toContainText('新発表');
@@ -148,7 +148,7 @@ test('daily growth slots include a future official dated collection, today launc
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[preview,falsePreview]:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,candidates:[{item:nowItem,date:today,reason:'release_today',facts:{release:today}},{item:later,date:tomorrow,reason:'release_soon',facts:{release:tomorrow}},{item:preview,date:'2026-12-24',reason:'listed',facts:{release:future,offerAvailable:false}}],weekly:[]}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const cards=page.locator('#otaTodayList article');
  await expect(cards).toHaveCount(3);
  await expect(cards.nth(0)).toContainText('朝：今日の注目情報');

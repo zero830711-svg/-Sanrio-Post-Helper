@@ -3,7 +3,7 @@ const {test,expect}=require('@playwright/test');
 // suite separately checks the real collapsed initial state and user clicks.
 test.beforeEach(async({page})=>{
  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
-  for(const id of ['otaToday','otaNewsSourcePicker'])document.getElementById(id).open=true;
+  for(const id of ['otaNewsSourcePicker'])document.getElementById(id).open=true;
  }));
 });
 

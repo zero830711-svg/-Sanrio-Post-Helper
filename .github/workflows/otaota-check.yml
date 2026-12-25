@@ -13,6 +13,7 @@ on:
       - tests/otaota.php
       - tests/otaota.spec.js
       - tests/chiikawa-today-lead.spec.js
+      - tests/chiikawa-compact-news.spec.js
       - tests/otaota-product-search.spec.js
       - tests/otaota-draft-shelf.spec.js
       - tests/otaota-maker-search.spec.js
@@ -119,7 +120,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test tests/chiikawa-today-lead.spec.js tests/otaota.spec.js --grep 'today lead|source photo|booking cutoff|additional today candidates|recent official announcement|daily growth slots|accessible source groups|source health is compact'
+      - run: npx playwright test tests/chiikawa-compact-news.spec.js tests/chiikawa-today-lead.spec.js tests/otaota.spec.js --grep 'today lead|source photo|booking cutoff|additional today candidates|recent official announcement|daily growth slots|independent today tab|accessible source groups|source health is compact'
         env:
           CI: true
           BASE_URL: http://127.0.0.1:4173
