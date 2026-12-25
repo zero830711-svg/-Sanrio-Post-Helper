@@ -875,9 +875,10 @@
 
 <section id="recallPanel" class="card" role="tabpanel" aria-labelledby="homeRecallTab" hidden>
 <h2 class="section-title">発売・再告知</h2>
-<p class="backup-note">公式の日程・商品情報・写真から投稿を準備します。X API・有料AIなし。投稿済み状態はこのタブ内で独立して保存します。</p>
+<details class="backup-note"><summary>使い方・判定条件</summary>公式の確定日程から14日以内の候補を表示します。再入荷は掲載日であり在庫確約ではありません。X API・有料AIを使わず、投稿済み状態は独立して保存します。</details>
 <div class="mini-controls" id="recallFilters"></div>
-<button id="recallReload" class="small-btn" type="button">候補を再表示</button>
+<div class="mini-controls" id="recallCategories"></div>
+<button id="recallReload" class="small-btn" type="button">公式情報を更新</button>
 <p id="recallStatus" class="backup-note" role="status"></p>
 <div id="recallList"></div>
 <details id="recallManual"><summary>セール終了・予約締切などを登録</summary>
@@ -896,24 +897,24 @@
 <p><a id="recallSource" target="_blank" rel="noopener noreferrer">元情報を開く</a></p>
 <div class="mini-controls"><button id="recallBackTop" class="small-btn" type="button">一覧へ戻る</button><button id="recallDetailRetry" class="small-btn" type="button">商品情報・写真を再取得</button></div>
 <p id="recallDetailStatus" class="backup-note" role="status"></p>
-<label>投稿文<textarea id="recallText" rows="10"></textarea></label>
-<div class="mini-controls"><button id="recallCopy" class="small-btn" type="button">本文コピー</button><button id="recallCopyReply" class="small-btn" type="button">公式リンクをコピー</button></div>
+<div id="recallJump" class="mini-controls"><button class="small-btn" type="button" data-target="recallBodySection">本文</button><button class="small-btn" type="button" data-target="recallPhotoSection">写真</button><button class="small-btn" type="button" data-target="recallLinksSection">リンク</button><button class="small-btn" type="button" data-target="recallShareSection">共有</button></div>
+<label id="recallBodySection">投稿文<textarea id="recallText" rows="8"></textarea></label>
+<div class="mini-controls"><button id="recallCopy" class="small-btn" type="button">本文コピー</button><button id="recallCopyReply" class="small-btn" type="button">返信用コピー</button></div>
 <p id="recallCount" class="backup-note"></p>
-<h3>掲載元の写真</h3><p class="backup-note">掲載元で利用が許可されている写真を確認・選択してください。</p>
+<h3 id="recallPhotoSection">掲載元の写真</h3><p class="backup-note">利用許可を確認して写真を選択</p>
 <div class="mini-controls" id="recallPhotoModes"><button type="button" class="small-btn" data-size="0">個別写真</button><button type="button" class="small-btn" data-size="2">2枚を上下</button><button type="button" class="small-btn" data-size="4">4枚ずつ</button><button type="button" class="small-btn" data-size="6">6枚ずつ</button></div>
 <p id="recallPhotoStatus" class="backup-note" role="status"></p>
 <div id="recallPreview"></div>
 <div id="recallCollagePreview"></div>
 <div class="mini-controls"><button id="recallSelectAll" class="small-btn" type="button">全選択</button><button id="recallClearPhotos" class="small-btn" type="button">選択解除</button></div>
-<label>手元の写真を追加<input id="recallPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-<label>Amazon・楽天の紹介リンク（任意）<input id="recallAffiliate" type="url" placeholder="自分の紹介リンク"></label>
-<div class="mini-controls"><a id="recallAmazonSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">Amazonで探す</a><a id="recallRakutenSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">楽天で探す</a><button id="recallAddLink" class="small-btn" type="button">紹介リンクを本文に追加</button></div>
-<div class="mini-controls"><button id="recallShare" class="small-btn primary" type="button" disabled>本文＋写真を共有</button><button id="recallShareText" class="small-btn" type="button">本文だけ共有</button></div>
+<details><summary>手元の写真を追加</summary><label>写真ファイル<input id="recallPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label></details>
+<section id="recallLinksSection"><h3>紹介リンク（任意）</h3><label>検索キーワード<input id="recallSearchQuery" type="search" autocomplete="off"></label><div class="recall-provider"><label>Amazon<input id="recallAffiliateAmazon" type="url" placeholder="自分のAmazon紹介リンク" autocomplete="off"></label><a id="recallAmazonSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">Amazonで探す</a></div><div class="recall-provider"><label>楽天<input id="recallAffiliateRakuten" type="url" placeholder="自分の楽天紹介リンク" autocomplete="off"></label><a id="recallRakutenSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">楽天で探す</a></div><div class="mini-controls"><button id="recallAddLink" class="small-btn" type="button">本文に追加</button><button id="recallAddReply" class="small-btn" type="button">返信用に追加</button></div><label>返信用（公式リンク・紹介リンク）<textarea id="recallReply" rows="4" readonly></textarea></label><button id="recallCopyReplyBottom" class="small-btn" type="button">返信用コピー</button></section>
+<div id="recallShareSection" class="mini-controls"><button id="recallShare" class="small-btn primary" type="button" disabled>本文＋写真を共有</button><button id="recallShareText" class="small-btn" type="button">本文だけ共有</button></div>
 <p id="recallEditorStatus" class="backup-note" role="status"></p>
 <div class="mini-controls"><button id="recallDone" class="small-btn" type="button">投稿済み</button><button id="recallSkip" class="small-btn" type="button">見送り</button><button id="recallBack" class="small-btn" type="button">一覧へ戻る</button></div>
 </section>
 </section>
-<style>#recallPanel label{display:block;margin:9px 0}#recallPanel input,#recallPanel textarea,#recallPanel select{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px}#recallPanel a,#recallPanel h3{overflow-wrap:anywhere}#recallPanel .recall-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}#recallPanel .recall-row h3{font-size:14px;margin:0}#recallPanel .recall-row p{margin:4px 0}#recallPanel button{min-height:44px}#recallPanel #recallPreview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#recallPanel .recall-photo{padding:5px;border:1px solid var(--line);border-radius:8px;margin:0;text-align:center;font-size:12px;overflow:hidden}#recallPanel .recall-photo img{width:100%;aspect-ratio:1;object-fit:contain;display:block}#recallPanel .recall-photo input{display:inline-block;width:auto}#recallPanel .recall-photo[data-selected="true"]{border:2px solid #d86595;background:#fff1f6}#recallPanel #recallCollagePreview img{max-width:100%;max-height:220px;object-fit:contain}#recallPanel [aria-pressed="true"]{background:#f6d7e5}#recallText{font-weight:400;min-height:230px}#recallPanel a.link-btn{display:inline-flex;align-items:center;justify-content:center}#recallPanel #recallEditor[hidden]{display:none}#recallEditor{scroll-margin-top:65px}#recallPanel .recall-thumb{width:58px;height:58px;object-fit:contain;float:left;margin-right:8px;border-radius:6px}#recallPanel .recall-row>div{min-width:0}#recallPanel .recall-row>button{padding:5px 8px;font-size:13px}</style>
+<style>#recallPanel label{display:block;margin:6px 0}#recallPanel .mini-controls{gap:5px;margin:5px 0;flex-wrap:wrap}#recallPanel .small-btn{padding:6px 9px;font-size:13px}#recallPanel .backup-note{margin:4px 0;font-size:12px}#recallPanel h3{margin:9px 0 4px}#recallPanel #recallEditor [id$="Section"]{scroll-margin-top:70px}#recallPanel .recall-provider{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,108px);gap:6px;align-items:end;margin:5px 0}#recallPanel .recall-provider label{min-width:0;margin:0}#recallPanel .recall-provider a{word-break:break-word;text-align:center;white-space:normal}#recallPanel #recallReply{min-height:90px;font-size:13px}#recallJump button{flex:1}#recallPanel #recallCategories button{min-height:40px}#recallPanel #recallFilters button{min-height:40px}#recallPanel #recallStatus{margin:4px 0}#recallPanel #recallEditorStatus{min-height:1em}#recallPanel input,#recallPanel textarea,#recallPanel select{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px}#recallPanel a,#recallPanel h3{overflow-wrap:anywhere}#recallPanel .recall-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}#recallPanel .recall-row h3{font-size:14px;margin:0}#recallPanel .recall-row p{margin:4px 0}#recallPanel button{min-height:44px}#recallPanel #recallPreview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#recallPanel .recall-photo{padding:5px;border:1px solid var(--line);border-radius:8px;margin:0;text-align:center;font-size:12px;overflow:hidden}#recallPanel .recall-photo img{width:100%;aspect-ratio:1;object-fit:contain;display:block}#recallPanel .recall-photo input{display:inline-block;width:auto}#recallPanel .recall-photo[data-selected="true"]{border:2px solid #d86595;background:#fff1f6}#recallPanel #recallCollagePreview img{max-width:100%;max-height:220px;object-fit:contain}#recallPanel [aria-pressed="true"]{background:#f6d7e5}#recallText{font-weight:400;min-height:175px}#recallPanel a.link-btn{display:inline-flex;align-items:center;justify-content:center}#recallPanel #recallEditor[hidden]{display:none}#recallEditor{scroll-margin-top:65px}#recallPanel .recall-thumb{width:58px;height:58px;object-fit:contain;float:left;margin-right:8px;border-radius:6px}#recallPanel .recall-row>div{min-width:0}#recallPanel .recall-row>button{padding:5px 8px;font-size:13px}</style>
 
 <section id="recentUsedCard" class="card recent-used-card hidden">
 <div class="today-head">
@@ -1202,7 +1203,7 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.25-3737"></script>
+<script src="./app.js?v=2026.12.25-3738"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
@@ -1233,8 +1234,8 @@ window.addEventListener("load",()=>{
 <script src="./product-flow.js?v=2026.12.15-3647"></script>
 <script src="./amazon-product-search.js?v=2026.12.15-3647"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.25-3737"></script>
-<script src="./recall.js?v=2026.12.25-3737"></script>
+<script src="./post-queue.js?v=2026.12.25-3738"></script>
+<script src="./recall.js?v=2026.12.25-3738"></script>
 </body>
 </html>
 

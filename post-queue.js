@@ -316,7 +316,29 @@
  }
 
  // Read-only adapter for the independent re-announcement tab.
- window.sphRecallSource=async now=>{
+ // Exact dated purchase deadlines only. No guesses from publication date or ambiguous ranges.
+ function recallDeadlineDates(item,now){
+  const result=[],lines=[item.schedule,item.retailerSchedule,...(item.facts||[]).filter(f=>f.kind==='schedule').map(f=>f.text),item.title,...(Array.isArray(item.paragraphs)?item.paragraphs.slice(0,20):[])].filter(Boolean);
+  const published=item.date||item.publishedAt||'';
+  for(const raw of lines)for(const line of String(raw).normalize('NFKC').split(/[。！？\n]/)){
+   if(/終了しました|締め切りました|受付終了済|中止|延期|変更前/.test(line))continue;
+   const reservation=/予約(?:受付)?(?:期間|締切|締め切り|終了)|受注(?:受付)?(?:期間|締切|終了)|予約受付.*まで/.test(line);
+   const sale=/セール(?:販売)?(?:期間|終了|締切)|セール.*まで/.test(line);
+   if(reservation===sale)continue;
+   const dates=domesticCandidates.dates(line,published).filter(x=>x.precision==='day');
+   const range=dates.length===2&&/[〜～~－–]|から/.test(line.slice(dates[0].index+dates[0].length,dates[1].index));
+   const ending=reservation?'予約締切':'セール終了';
+   if(range&&/期間|受付/.test(line)){
+    if(dates[0].value>dates[1].value)continue;
+    if(reservation)result.push({kind:'予約開始',day:dates[0].value,label:line});
+    result.push({kind:ending,day:dates[1].value,label:line});
+   }else if(dates.length===1&&/締切|締め切り|終了|まで/.test(line)){
+    result.push({kind:ending,day:dates[0].value,label:line});
+   }
+  }
+  return result;
+ }
+ window.sphRecallSource=async (now,refresh=false)=>{
   await newsRestoreMarks();
   const relevant=item=>{
    const title=String(item.title||'').normalize('NFKC');
@@ -327,11 +349,46 @@
   };
   window.sphRecallRelevant=relevant;
   const rejected=item=>newsState.marks[item.url]?.kind==='skip'||!relevant(item);
-  const dates=scheduleRows(now).filter(e=>!rejected(e.item)&&e.day&&e.offset>=0&&e.offset<=7&&
+  const cache=newsReadListCache(newsStorageKey('ListCacheV3'));
+  const local=newsState.items.length?newsState.items:cache?.items||[];
+  let fetched=[],refreshFailed=false;
+  if(refresh){try{const d=await newsRequest('list');if(Array.isArray(d.items))fetched=d.items;else refreshFailed=true;}catch{refreshFailed=true;}}
+  const combined=new Map();
+  // Read only: don't change shared news marks, drafts, archive or cached list.
+  for(const item of [...local,...fetched]){
+   if(!item?.url||!item.title||item.instagram||item.overseas||item.timingKind==='shipping'||item.timingKind==='event')continue;
+   if(!domesticCandidates.trusted(item.url)&&!newsHasSource(item,'PR TIMES'))continue;
+   if(rejected(item))continue;
+   const k=newsArticleKey(item.url);if(!k)continue;
+   const full=newsState.drafts.get(item.url)?.item;
+   combined.set(k,{...item,...(full?.url===item.url?full:{}),image:full?.images?.[0]||item.image||item.thumbnail||''});
+  }
+  const listed=[...combined.values()],day0=Date.parse(domesticCandidates.today(now));
+  const dated=scheduleRows(now).filter(e=>!rejected(e.item)&&e.day&&e.offset>=0&&e.offset<=14&&
    (e.fromNews?domesticCandidates.trusted(e.item.url)||newsHasSource(e.item,'PR TIMES'):true));
-  const news=calendarNews().filter(item=>!rejected(item)&&domesticCandidates.trusted(item.url)&&/再入荷|再販|販売再開/.test(item.title));
-  const listed=calendarNews();
-  return {dates:dates.map(e=>{const fresh=listed.find(i=>newsArticleKey(i.url)===newsArticleKey(e.item.url));return fresh?{...e,item:{...e.item,...fresh,image:fresh.image||fresh.thumbnail||e.item.image}}:e;}),news};
+  for(const item of listed){
+   for(const d of newsReleaseDates(item,day0,true)){
+    if(d.start!==d.end||!['発売','登場','展開開始','予約開始'].includes(d.kind))continue;
+    const day=new Date(d.start).toISOString().slice(0,10),offset=(d.start-day0)/dayMs;
+    if(offset>=0&&offset<=14)dated.push({item,kind:d.kind,day,label:d.label,offset,fromNews:true});
+   }
+   for(const d of recallDeadlineDates(item,now)){
+    const offset=(Date.parse(d.day)-day0)/dayMs;
+    if(offset>=0&&offset<=14)dated.push({...d,item,offset,fromNews:true});
+   }
+  }
+  const news=listed.filter(item=>/再入荷|再販|販売再開|予約再開/.test(item.title));
+  let archive=new Map();
+  try{
+   const matches=domesticCandidates.reuse(await dbGetAll(),undefined,now);
+   for(const {post,evidence} of matches){
+    const k=newsArticleKey(evidence.url);if(!k)continue;
+    const v={date:String(post.lastRepostedAt||post.postedAt||post.date||'').slice(0,10),impressions:Math.max(0,Number(post.impressions)||0)};
+    if(!archive.has(k)||archive.get(k).impressions<v.impressions)archive.set(k,v);
+   }
+  }catch{}
+  const decorate=item=>{const k=newsArticleKey(item.url);return {...item,...(combined.get(k)||{}),recallArchive:archive.get(k)||null};};
+  return {dates:dated.map(e=>({...e,item:decorate(e.item)})),news:news.map(decorate),refreshFailed};
  };
  function renderDates(now=Date.now()){
   const host=el('postQueueDatesList');host.replaceChildren();

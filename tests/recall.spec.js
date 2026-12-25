@@ -42,8 +42,22 @@ test('再告知は日程別・既存の投稿済み状態とは独立し、X API
  }
  await list.locator('article').filter({hasText:tomorrow.title}).getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#recallText')).toHaveValue(/明日 発売情報/);
- await page.locator('#recallAffiliate').fill('https://a.r10.to/example');
+ const amazon='https://link.amazon/B0-example',rakuten='https://a.r10.to/example';
+ await page.locator('#recallAffiliateAmazon').fill(amazon);
+ await page.locator('#recallAffiliateRakuten').fill(rakuten);
  await page.locator('#recallAddLink').click();
+ let body=await page.locator('#recallText').inputValue();
+ expect(body).toContain(amazon);expect(body).toContain(rakuten);expect((body.match(/#pr\b/g)||[]).length).toBe(1);
+ await page.locator('#recallAddLink').click();
+ body=await page.locator('#recallText').inputValue();expect(body.split(amazon).length).toBe(2);expect(body.split(rakuten).length).toBe(2);
+ await page.locator('#recallAddReply').click();
+ body=await page.locator('#recallText').inputValue();expect(body).not.toContain(amazon);expect(body).not.toContain(rakuten);
+ let reply=await page.locator('#recallReply').inputValue();expect(reply).toContain(amazon);expect(reply).toContain(rakuten);expect(reply).toContain(tomorrow.url);expect((reply.match(/#pr\b/g)||[]).length).toBe(1);
+ await page.locator('#recallBack').click();await page.reload({waitUntil:'load'});await page.getByRole('tab',{name:'再告知'}).click();
+ await list.locator('article').filter({hasText:tomorrow.title}).getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#recallAffiliateAmazon')).toHaveValue(amazon);await expect(page.locator('#recallAffiliateRakuten')).toHaveValue(rakuten);await expect(page.locator('#recallReply')).toHaveValue(reply);
+ await page.locator('#recallAffiliateAmazon').fill(rakuten);await page.locator('#recallAddLink').click();await expect(page.locator('#recallEditorStatus')).toContainText('Amazonの紹介リンクを確認');
+ await page.locator('#recallAffiliateAmazon').fill(amazon);await page.locator('#recallAddLink').click();
  await expect(page.locator('#recallText')).toHaveValue(/#pr/);
  await page.locator('#recallDone').click();
  await expect(list.locator('h3')).toHaveText([today.title,future.title]);
@@ -77,13 +91,18 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  const unrelated={url:'https://prtimes.jp/main/html/rd/p/000000002.000001234.html',title:'ドン・キホーテ系列店舗限定☆しろたんとコラボした「ハッピーバッグ」が登場！',source:'ドン・キホーテ',publisher:'PR TIMES',date:'2026/12/23',schedule:'2027年1月1日発売',facts:[]};
  const imgs=['https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_1.jpg','https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_2.jpg'];
  const pianoImgs=['https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-7946f9b6a5aec958bd9967ae97b3cc77-1100x550.jpg?format=jpeg&width=1600&fit=bounds','https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-fc00d92123c04d915a25c2f421133205-1500x1800.jpg?format=jpeg&width=1600&fit=bounds'];
+ const delayed={url:'https://www.sanrio.co.jp/news/goods/recall-delayed/',title:'クロミ ぬいぐるみ',source:'サンリオ公式',date:'2026/12/23',schedule:'2027年1月6日発売',facts:[]};
+ const cutoff={url:'https://www.sanrio.co.jp/news/goods/recall-cutoff/',title:'ハローキティ 予約セット',source:'サンリオ公式',date:'2026/12/23',schedule:'予約受付期間：2026年12月20日〜2027年1月2日',facts:[]};
+ const restock={url:'https://www.sanrio.co.jp/news/goods/recall-restock/',title:'マイメロディ 再入荷のお知らせ',source:'サンリオ公式',date:'2026/12/24',facts:[]};
+ const unclear={url:'https://www.sanrio.co.jp/news/goods/recall-unclear/',title:'シナモロール 予約締切',source:'サンリオ公式',date:'2026/12/23',schedule:'2027年1月予定',facts:[]};
+ 
  const footer='https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-affc58ff2eaa5d1800a00d75482f610c-2835x1890.jpg?format=jpeg&width=1600&fit=bounds';
  const details={[bandai.url]:{...bandai,images:imgs,facts:[{kind:'price',text:'価格：770円（税込）'}],paragraphs:['全19種のフロッキードール。']},[piano.url]:{...piano,images:[...pianoImgs,footer],paragraphs:['バッグ、ポーチ、チャームなど全6型。']}};
  await page.addInitScript(({items,now})=>{
   localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('sanrioNewsListCacheV3:https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/api2580.php',JSON.stringify({version:1,savedAt:now,items}));
   Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__recallShare={text:data.text,files:data.files?.map(f=>({name:f.name,size:f.size}))};}});
   Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
- },{items:[bandai,piano,unrelated],now});
+ },{items:[bandai,piano,unrelated,delayed,cutoff,restock,unclear],now});
  const root=path.resolve(__dirname,'..'),mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8'};
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAAn0lEQVR42u3RAQ0AAAjDsEu/c/ABTaZgzbQ6XCwALMACLMACLMACDFiABViABViABRiwAAuwAAuwAAuwAAMWYAEWYAEWYAEGLMACLMACLMACDFiABViABViABViAAQuwAAuwAAuwAAMWYAEWYAEWYAEG7AJgARZgARZgARZgwAIswAIswAIswIAFWIAFWIAFWIAFGLAAC7AAC7AAC/CvFnifTlHLkxKbAAAAAElFTkSuQmCC','base64');
  let xApi=0,ai=0,bandaiImageRequests=[],pianoImageRequests=[];
@@ -107,7 +126,11 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  await page.goto('/',{waitUntil:'load'});
  await page.getByRole('tab',{name:'再告知'}).click();
  const list=page.locator('#recallList');
- await expect(list.locator('h3')).toHaveCount(2);
+ await expect(list.locator('h3')).toHaveCount(5);
+ await expect(list).toContainText('クロミ ぬいぐるみ');await expect(list).not.toContainText('シナモロール 予約締切');
+ await page.locator('#recallCategories').getByRole('button',{name:'締切',exact:true}).click();await expect(list.locator('h3')).toHaveCount(1);await expect(list).toContainText('ハローキティ 予約セット');
+ await page.locator('#recallCategories').getByRole('button',{name:'再入荷・再販',exact:true}).click();await expect(list.locator('h3')).toHaveCount(1);await expect(list).toContainText('マイメロディ');
+ await page.locator('#recallCategories').getByRole('button',{name:'全日程',exact:true}).click();
  await expect(list).not.toContainText('しろたん');
  await expect(list.locator('article').filter({hasText:'マイスウィートピアノ'}).locator('img')).toBeVisible();
  await list.locator('article').filter({hasText:'ぷちとも'}).getByRole('button',{name:'投稿準備'}).click();
