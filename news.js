@@ -342,7 +342,7 @@ function newsRefreshSourceButtons(){
  for(const button of $('newsSourceButtons').querySelectorAll('button'))newsSourceButtonInfo(button,button.dataset.value,labels.get(button.dataset.value),counts);
  return counts;
 }
-function newsGroupMark(item){return item.members.map(m=>newsState.marks[m.url]).find(Boolean);}
+function newsGroupMark(item){return item.members.map(m=>newsState.marks[m.url]||window.sanrioOverseas?.statusForUrl(m.url)).find(Boolean);}
 function newsSourceLinks(url){
  const box=$('newsRelatedSources');box.replaceChildren();
  const group=newsGroups().find(g=>g.members.some(m=>m.url===url));
@@ -1372,7 +1372,7 @@ $('newsBatchToggle').addEventListener('click',()=>{
  newsRender();
 });
 $('newsBatchOpen').addEventListener('click',()=>{
- const groups=Array.from(newsBatch.selected.values()).filter(group=>!group.urls.some(url=>newsState.marks[url]));
+ const groups=Array.from(newsBatch.selected.values()).filter(group=>!group.urls.some(url=>newsState.marks[url]||window.sanrioOverseas?.statusForUrl(url)));
  if(groups.length<2){newsShowMarkNotice('未投稿の記事を2件以上選んでください。',true);return;}
  openNewsBatchEditor({items:groups.map(group=>group.item),urls:[...new Set(groups.flatMap(group=>group.urls))],photos:new Map(),files:[]});
 });

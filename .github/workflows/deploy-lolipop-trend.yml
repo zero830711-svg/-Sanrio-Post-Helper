@@ -34,6 +34,7 @@ on:
       - "server/lolipop/archive-media-batch.php"
       - "server/lolipop/share.php"
       - "server/lolipop/lovely-watch.php"
+      - "server/lolipop/sanrio-overseas-photo.php"
       - "tests/lovely-parser.php"
       - "tests/hatakeyama-*"
       - "tests/gourmandise-*"
@@ -84,6 +85,8 @@ jobs:
           php -l server/lolipop/archive-media-batch.php
           php -l server/lolipop/share.php
           php -l server/lolipop/lovely-watch.php
+          php -l server/lolipop/sanrio-overseas-photo.php
+          php tests/sanrio-overseas-photo.php
           php tests/lovely-parser.php
           php tests/hatakeyama-parser.php
           php tests/gourmandise-parser.php
@@ -137,6 +140,7 @@ jobs:
           put server/lolipop/share.php
           put server/lolipop/product-flow.php
           put server/lolipop/lovely-watch.php
+          put server/lolipop/sanrio-overseas-photo.php
           put server/lolipop/overseas.php
           bye
           LFTP
@@ -232,6 +236,25 @@ jobs:
           bye
           LFTP
           php scripts/verify-shobido-gallery.php "$verify_tmp/config.php"
+
+      - name: Verify Sanrio overseas photo endpoint
+        if: contains(github.event.head_commit.message, '[verify-sanrio-overseas]')
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          verify_tmp=$(mktemp -d)
+          trap 'rm -rf "$verify_tmp"' EXIT
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          get config.php -o "$verify_tmp/config.php"
+          bye
+          LFTP
+          php scripts/verify-sanrio-overseas-photo.php "$verify_tmp/config.php"
 
       - name: Verify seven new news sources
         if: contains(github.event.head_commit.message, '[verify-seven]')

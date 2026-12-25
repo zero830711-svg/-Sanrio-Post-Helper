@@ -1,0 +1,1215 @@
+{
+  "schema": 1,
+  "fetchedAt": "2026-12-25T23:09:31.167680+00:00",
+  "sources": [
+    {
+      "id": "tw_sanrio",
+      "name": "台湾サンリオ公式Instagram",
+      "region": "TW",
+      "url": "https://www.instagram.com/sanrio_tw/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "tw711",
+      "name": "台湾7-ELEVEN",
+      "region": "TW",
+      "url": "https://www.7-11.com.tw/special/article_new.aspx?item=Event_E034",
+      "mode": "auto",
+      "state": "failed",
+      "count": 0,
+      "note": "商品表は公式ページで手動確認"
+    },
+    {
+      "id": "family",
+      "name": "台湾FamilyMart",
+      "region": "TW",
+      "url": "https://www.family.com.tw/Marketing/zh/FreshFood/Product",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "easycard",
+      "name": "悠遊カード",
+      "region": "TW",
+      "url": "https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1",
+      "mode": "auto",
+      "state": "ok",
+      "count": 9
+    },
+    {
+      "id": "huashan",
+      "name": "華山1914",
+      "region": "TW",
+      "url": "https://www.huashan1914.com/exhibition",
+      "mode": "auto",
+      "state": "ok",
+      "count": 1
+    },
+    {
+      "id": "vision",
+      "name": "VISION TOY",
+      "region": "TW",
+      "url": "https://vision-toy.com/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "shiern",
+      "name": "廣億實業",
+      "region": "TW",
+      "url": "https://www.shiern-chiu.com/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "kr_sanrio",
+      "name": "Sanrio Korea公式Instagram",
+      "region": "KR",
+      "url": "https://www.instagram.com/sanrio_kr/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "cj",
+      "name": "OLIVE YOUNG／CJニュース",
+      "region": "KR",
+      "url": "https://cjnews.cj.net/?s=%EC%82%B0%EB%A6%AC%EC%98%A4",
+      "mode": "auto",
+      "state": "ok",
+      "count": 1
+    },
+    {
+      "id": "tmoney",
+      "name": "T-money",
+      "region": "KR",
+      "url": "https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsList.dev",
+      "mode": "auto",
+      "state": "failed",
+      "count": 0,
+      "note": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "id": "daiso",
+      "name": "DAISO韓国",
+      "region": "KR",
+      "url": "https://www.daisomall.co.kr/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "daewon",
+      "name": "大元ショップ",
+      "region": "KR",
+      "url": "https://www.daewonshop.com/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "gs25",
+      "name": "GS25",
+      "region": "KR",
+      "url": "https://gs25.gsretail.com/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "cu",
+      "name": "CU",
+      "region": "KR",
+      "url": "https://cu.bgfretail.com/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "cn_sanrio",
+      "name": "サンリオ中国公式",
+      "region": "CN",
+      "url": "https://www.sanrio.com.cn/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "cn_weibo",
+      "name": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/media/1797901553",
+      "mode": "auto",
+      "state": "ok",
+      "count": 10
+    },
+    {
+      "id": "miniso",
+      "name": "MINISO 名創優品",
+      "region": "CN",
+      "url": "https://www.sina.cn/media/2205447082",
+      "mode": "auto",
+      "state": "ok",
+      "count": 0
+    },
+    {
+      "id": "toptoy",
+      "name": "TOP TOYグローバル公式",
+      "region": "CN",
+      "url": "https://gotoptoy.com/collections/sanrio?sort_by=created-descending",
+      "mode": "auto",
+      "state": "ok",
+      "count": 8
+    },
+    {
+      "id": "popmart",
+      "name": "POP MART",
+      "region": "CN",
+      "url": "https://www.popmart.com/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "hk_sanrio",
+      "name": "Sanrio Hong Kong",
+      "region": "HK",
+      "url": "https://www.sanrio.com.hk/tc/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "giftgate",
+      "name": "Sanrio Gift Gate",
+      "region": "HK",
+      "url": "https://www.sanriogiftgate.com.hk/en/",
+      "mode": "auto",
+      "state": "ok",
+      "count": 4
+    },
+    {
+      "id": "hk711",
+      "name": "香港7-ELEVEN",
+      "region": "HK",
+      "url": "https://www.7-eleven.com.hk/zh/Promotions/collectible-programme",
+      "mode": "auto",
+      "state": "ok",
+      "count": 1
+    },
+    {
+      "id": "octopus",
+      "name": "八達通（Octopus）",
+      "region": "HK",
+      "url": "https://www.octopus.com.hk/tc/corporate/media/press-releases/index.html",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "kmb",
+      "name": "九龍バス（KMB）",
+      "region": "HK",
+      "url": "https://www.kmb.hk/news.html",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    }
+  ],
+  "items": [
+    {
+      "identity": "huashan:832b979eadd97d10cb3ca482",
+      "sourceId": "huashan",
+      "source": "華山1914",
+      "region": "TW",
+      "url": "https://www.huashan1914.com/exhibition/%E4%B8%89%E9%BA%97%E9%B7%97%E9%96%A8%E8%9C%9C%E5%A5%BD%E6%99%82%E5%85%89%E5%BF%AB%E9%96%83%E5%BA%97",
+      "originalTitle": "三麗鷗閨蜜好時光快閃店",
+      "title": "マイメロ・クロミ・ピアノ レトロポップアップ（台北）",
+      "kind": "event",
+      "date": "",
+      "dateFacts": {
+        "event_start": "2026-12-17",
+        "event_end": "2027-03-01"
+      },
+      "details": [
+        "会場：台北 華山1914",
+        "ピアノのフライドチキン風ぬいぐるみチャーム、マイメロのハンバーガーなど"
+      ],
+      "images": [
+        "https://files.huashan1914.com/%E4%B8%BB%E8%A6%96%E8%A6%BA2-01.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "hk711:803183c6d3f5c635009f13b3",
+      "sourceId": "hk711",
+      "source": "香港7-ELEVEN",
+      "region": "HK",
+      "url": "https://www.7-eleven.com.hk/zh/Promotions/collectible-programme",
+      "originalTitle": "Sanrio characters 《Re-Play 經典回憶》 印花推廣活動",
+      "title": "香港7-ELEVEN × サンリオ レトロコレクション",
+      "kind": "event",
+      "date": "",
+      "dateFacts": {
+        "event_end": "2027-01-01"
+      },
+      "details": [
+        "香港7-ELEVENの印花交換企画",
+        "第2弾電子印花：12/18〜1/1（店舗・会員条件は公式案内）"
+      ],
+      "images": [
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/Q4_2026_Phase-1_Website-Banner_bilingual_cutfit.jpg",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-02.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-04.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-06.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-03.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-01.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-05.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-09.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-10.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-11.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-12.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-16.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-17.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-18.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-12_0.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-13.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-14.png",
+        "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/PRPhoto-15.png"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "giftgate:f7ea7c5d7e1831b2634083e4",
+      "sourceId": "giftgate",
+      "source": "Sanrio Gift Gate",
+      "region": "HK",
+      "url": "https://www.sanriogiftgate.com.hk/en/products/sanrio-characters-tile-stickers",
+      "originalTitle": "SANRIO CHARACTERS TILE STICKERS",
+      "title": "サンリオキャラクターズ タイルステッカー",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "香港公式ショップ掲載",
+        "掲載価格：HK$19.00"
+      ],
+      "images": [
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b2d57fb0ba72c6f9613322d/400x.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "giftgate:cf50c3ba966706da796a6219",
+      "sourceId": "giftgate",
+      "source": "Sanrio Gift Gate",
+      "region": "HK",
+      "url": "https://www.sanriogiftgate.com.hk/en/products/kuromi-tile-stickers",
+      "originalTitle": "KUROMI TILE STICKERS",
+      "title": "クロミ タイルステッカー",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "香港公式ショップ掲載",
+        "掲載価格：HK$19.00"
+      ],
+      "images": [
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b2d57f386d810a2351e7a72/400x.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "giftgate:908c8eab6b345cb9600fa1b9",
+      "sourceId": "giftgate",
+      "source": "Sanrio Gift Gate",
+      "region": "HK",
+      "url": "https://www.sanriogiftgate.com.hk/en/products/pochacco-bb-recipe-distributed-randomly",
+      "originalTitle": "POCHACCO (BB) RECIPE (DISTRIBUTED RANDOMLY)",
+      "title": "ポチャッコ (BB) RECIPE （ランダム）",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "香港公式ショップ掲載",
+        "掲載価格：HK$86.90"
+      ],
+      "images": [
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b2d5824f2dccc4c4b72d701/400x.jpg",
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b2d58231ae99190f8e4a84e/750x.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "giftgate:5c3a5432f155ff0c75949582",
+      "sourceId": "giftgate",
+      "source": "Sanrio Gift Gate",
+      "region": "HK",
+      "url": "https://www.sanriogiftgate.com.hk/en/products/usahana-tile-stickers",
+      "originalTitle": "USAHANA TILE STICKERS",
+      "title": "ウサハナ タイルステッカー",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "香港公式ショップ掲載",
+        "掲載価格：HK$19.00"
+      ],
+      "images": [
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b2d57f7e9611308153dea94/400x.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "cn_weibo:c2a09dc756beb337a2b47918",
+      "sourceId": "cn_weibo",
+      "source": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/news/detail/5380103103842732.html",
+      "originalTitle": "#三丽鸥NEWS# 点击收看高能量Hello Kitty元气满满的一天🎾 好心情一触即发~ 就要快乐动不停🏃 【Hello Kitty运动系列可动人偶盲盒】 @TOPTOY 12月18日起全渠道发售 #TOPTOY# #hellokitty# #hellokitty新品#",
+      "title": "TOP TOY × ハローキティ スポーツシリーズ 可動フィギュア",
+      "kind": "goods",
+      "date": "2026-12-25",
+      "dateFacts": {
+        "release": "2026-12-18"
+      },
+      "details": [
+        "中国公式発表：スポーツテーマのブラインドボックス"
+      ],
+      "images": [
+        "https://wx2.sinaimg.cn/middle/6b29ccf1gy1ikarms59n6j20u0140npd.jpg",
+        "https://wx4.sinaimg.cn/middle/6b29ccf1gy1ikarms4tx0j20u0140e81.jpg",
+        "https://wx2.sinaimg.cn/middle/6b29ccf1gy1ikarmrwl2qj20u01401kx.jpg",
+        "https://wx1.sinaimg.cn/middle/6b29ccf1gy1ikarms5spbj20u0140kjl.jpg",
+        "https://wx4.sinaimg.cn/middle/6b29ccf1gy1ikarms24vaj20u01407wh.jpg",
+        "https://wx3.sinaimg.cn/middle/6b29ccf1gy1ikarms66f9j20u0140npd.jpg",
+        "https://wx2.sinaimg.cn/middle/6b29ccf1gy1ikarms55quj20u0140b29.jpg",
+        "https://wx1.sinaimg.cn/middle/6b29ccf1gy1ikarms8x1cj21hc1407wi.jpg",
+        "https://wx2.sinaimg.cn/middle/6b29ccf1gy1ikarms5t7sj20u0140hdt.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "tw711:54d754678ce4e5a54185a594",
+      "sourceId": "tw711",
+      "source": "台湾7-ELEVEN",
+      "region": "TW",
+      "url": "https://www.7-11.com.tw/special/article_new.aspx?item=Event_E034",
+      "originalTitle": "雙子偶像系列玩偶吊飾-美樂蒂/酷洛米",
+      "title": "マイメロ・クロミ ドールチャーム",
+      "kind": "goods",
+      "date": "2026-12-23",
+      "dateFacts": {},
+      "details": [
+        "台湾7-ELEVEN公式商品一覧に掲載"
+      ],
+      "images": [],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": true,
+      "firstSeen": "2026-12-26",
+      "photoState": "none"
+    },
+    {
+      "identity": "cn_weibo:20fd2b46636544f2a6a6f0b4",
+      "sourceId": "cn_weibo",
+      "source": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/news/detail/5379261005565356.html",
+      "originalTitle": "#三丽鸥NEWS# 怦怦怦💓是心动的讯号呀~ Hello Kitty✖芙丽芳丝🎀联名好物超萌报道！ 用N种可爱，演绎满分源生力~ 让 Hello Kitty 陪伴你的“氨”心净卸时刻~ #三丽鸥##联名##hellokitty#",
+      "title": "ハローキティ × freeplus（フリープラス）コラボ",
+      "kind": "goods",
+      "date": "2026-12-23",
+      "dateFacts": {},
+      "details": [],
+      "images": [
+        "https://wx4.sinaimg.cn/middle/6b29ccf1gy1ikaolq0janj21jk223tsh.jpg",
+        "https://wx4.sinaimg.cn/middle/6b29ccf1gy1ikaolblte7j20zk1bfgsn.jpg",
+        "https://wx4.sinaimg.cn/middle/6b29ccf1gy1ikaol9zby1j21jk223qum.jpg",
+        "https://wx3.sinaimg.cn/middle/6b29ccf1gy1ikaolb6fpoj21jk223h43.jpg",
+        "https://wx4.sinaimg.cn/middle/6b29ccf1gy1ikaolamr2mj21jk2237wh.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "cn_weibo:c2d86a4f59810134ab395322",
+      "sourceId": "cn_weibo",
+      "source": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/news/detail/5378623411847196.html",
+      "originalTitle": "#三丽鸥NEWS# 【新品上市｜樱桃巧克力系列】如果心动有配方，那一定是樱桃加巧克力，快和大明星们一起解锁这份甜蜜限定吧！🍒🍫",
+      "title": "サンリオ チェリーチョコレートシリーズ",
+      "kind": "goods",
+      "date": "2026-12-21",
+      "dateFacts": {},
+      "details": [],
+      "images": [],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "none"
+    },
+    {
+      "identity": "cn_weibo:c04a95651f6654987b907902",
+      "sourceId": "cn_weibo",
+      "source": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/news/detail/5377497915200330.html",
+      "originalTitle": "#三丽鸥NEWS# 【新品上市 | 绵绵洋装系列】把柔软与浪漫织进裙摆，跟着大明星们一起走进甜美又精致的洋装世界吧!",
+      "title": "サンリオ「ふんわり洋装」シリーズ",
+      "kind": "goods",
+      "date": "2026-12-18",
+      "dateFacts": {},
+      "details": [],
+      "images": [],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "none"
+    },
+    {
+      "identity": "cn_weibo:ed938066c6f5903fcefe347f",
+      "sourceId": "cn_weibo",
+      "source": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/news/detail/5377158793134978.html",
+      "originalTitle": "#三丽鸥NEWS#【新品上市 | 小爱神系列】初雪信使已经出发啦！快和大明星一起接住这份从冬天寄来的心动惊喜吧～❄️",
+      "title": "サンリオ「小さなキューピッド」シリーズ",
+      "kind": "goods",
+      "date": "2026-12-17",
+      "dateFacts": {},
+      "details": [],
+      "images": [],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "none"
+    },
+    {
+      "identity": "cn_weibo:02f68485e3d65651ac8e8a14",
+      "sourceId": "cn_weibo",
+      "source": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/news/detail/5377113403163571.html",
+      "originalTitle": "#三丽鸥NEWS# 新品预售 | 三丽鸥咪咪沐沐系列已上线！ @HelloKitty_Sanrio官方 授权，@塔皮奥卡TAPIOCA 出品 三丽鸥咪咪沐沐系列的新品周边已登场！ 预售产品： 三丽鸥咪咪沐沐 玩偶零钱包 三丽鸥咪咪沐沐 毛绒卡套 三丽鸥咪咪沐沐 亚克力发夹 三丽鸥咪咪沐沐 玩偶痛包 发售时间： 预计3月下旬发",
+      "title": "サンリオ 咪咪沐沐シリーズ 予約案内",
+      "kind": "goods",
+      "date": "2026-12-17",
+      "dateFacts": {},
+      "details": [
+        "ぬいぐるみ小銭入れ・カードケース・アクリルヘアクリップ・痛バッグ"
+      ],
+      "images": [],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "photoState": "failed",
+      "firstSeen": "2026-12-26"
+    },
+    {
+      "identity": "tw711:21020c707b7cd4517f405e8c",
+      "sourceId": "tw711",
+      "source": "台湾7-ELEVEN",
+      "region": "TW",
+      "url": "https://www.7-11.com.tw/special/article_new.aspx?item=Event_E034",
+      "originalTitle": "盲盒造型吊飾三麗鷗家族XMAS26",
+      "title": "サンリオ クリスマス2026 ブラインドチャーム",
+      "kind": "goods",
+      "date": "2026-12-16",
+      "dateFacts": {},
+      "details": [
+        "台湾7-ELEVEN公式商品一覧に掲載"
+      ],
+      "images": [],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": true,
+      "firstSeen": "2026-12-26",
+      "photoState": "none"
+    },
+    {
+      "identity": "toptoy:b9cfca56fa52f5f8c8fa898b",
+      "sourceId": "toptoy",
+      "source": "TOP TOYグローバル公式",
+      "region": "CN",
+      "url": "https://gotoptoy.com/products/hello-kitty-couple-series-mini-figures-blind-box",
+      "originalTitle": "Hello Kitty Couple Series Mini Figures Blind Box",
+      "title": "TOP TOY｜Hello Kitty Couple Series Mini Figures Blind Box",
+      "kind": "goods",
+      "date": "2026-12-08",
+      "dateFacts": {},
+      "details": [
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+      ],
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/1_e20654df-dcb4-425d-8051-42d26f4b42a2.jpg?v=1796811276",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/5_e7242094-8ee2-4d7e-a1f4-227820a16bef.jpg?v=1796811271",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_ed3feadc-b4f2-443f-aaac-89cbbc2a82a8.jpg?v=1796811270",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/3_04215297-64e8-4c91-9c10-12647a2fbb5b.jpg?v=1796811270",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/4_b7e8bb10-390a-4ce6-b182-95d248a7159b.jpg?v=1796811270",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/7_6eb24ced-35d4-4304-ad67-6e5ccc2f23cd.jpg?v=1796811271",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/fb0731cb1e598c293c4546736de8e1c7_641d0687-fd6c-4c30-8136-bcf95b138442.jpg?v=1796811276",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/8_2d4a85b8-f0c5-42e5-922d-796253d09d89.jpg?v=1796811273",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/9_094f5f97-a1b5-4bb8-9ae9-33aed9e8cb69.jpg?v=1796811276",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/10_42238291-09a6-4c01-93e7-a303e5e72ae8.jpg?v=1796811276",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/11_55589fad-0c61-4fca-93a8-65069e96ca8c.jpg?v=1796811275",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/f1d9b18edb21a96bbadbc74c592f0fa7_3cdf0127-ae20-49f0-8b4a-6a19d179a96d.png?v=1796811276",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/f08e3ebfbd6ccbba544340e2d987d721_6b1c6f15-4fbf-4835-b82a-f912a5b2fb17.png?v=1796811276"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "toptoy:35dd77cba35ef896190f85c1",
+      "sourceId": "toptoy",
+      "source": "TOP TOYグローバル公式",
+      "region": "CN",
+      "url": "https://gotoptoy.com/products/hello-kitty-dear-daniel-couple-pajama-series-action-figures",
+      "originalTitle": "Hello Kitty & Dear Daniel Couple Pajama Series Action Figures",
+      "title": "TOP TOY｜Hello Kitty & Dear Daniel Couple Pajama Series Action Figures",
+      "kind": "goods",
+      "date": "2026-12-08",
+      "dateFacts": {},
+      "details": [
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+      ],
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_112094c8-89c3-47bb-a0c1-93d4c6279f07.jpg?v=1796718326",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/dcde33aa-276a-4caa-84c4-2c90b9517d4d.png?v=1796718876",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/3c9aa330-03c2-42f1-b069-6ba62af469eb.png?v=1796718877",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/77fba4adda83f03feaf78b58e61a495f.png?v=1796718326"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "tmoney:90150659dd8a21988040e91a",
+      "sourceId": "tmoney",
+      "source": "T-money",
+      "region": "KR",
+      "url": "https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsView.dev?bdSeqNo=4510",
+      "originalTitle": "산리오캐릭터즈 쉐이커키링 티머니",
+      "title": "ハローキティ・ハンギョドン シェイカーキーホルダーT-money",
+      "kind": "goods",
+      "date": "2026-12-07",
+      "dateFacts": {
+        "booking_deadline": "2026-12-16",
+        "pickup": "2026-12-31"
+      },
+      "details": [
+        "韓国セブンイレブンの予約商品（予約期間12/7〜12/16）",
+        "予約商品の受取開始予定：12/31",
+        "希望小売価格：16,000ウォン・全2種"
+      ],
+      "images": [],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": true,
+      "firstSeen": "2026-12-26",
+      "photoState": "none"
+    },
+    {
+      "identity": "cn_weibo:4b642611944959a73aeca875",
+      "sourceId": "cn_weibo",
+      "source": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/news/detail/5372764749041494.html",
+      "originalTitle": "#三丽鸥NEWS# 新品预告丨三丽鸥家族“咕咕布”徽章即将上线！ 三丽鸥家族大明星们的气球派对即将开场~ 可以“咕”的不织布，徽章or挂件随意切换 感受不织布独特的肌理与厚度，给你不一样的DIY体验！ 三丽鸥家族-咕咕布系列-气球派对-不织布徽章 即将上线 更多新品信息，敬请期待~ #三丽鸥#",
+      "title": "サンリオ「咕咕布」バルーンパーティー フェルトバッジ",
+      "kind": "goods",
+      "date": "2026-12-05",
+      "dateFacts": {},
+      "details": [],
+      "images": [
+        "https://wx1.sinaimg.cn/middle/6b29ccf1gy1ijnhsw1umtj23zr5c5u11.jpg",
+        "https://wx4.sinaimg.cn/middle/6b29ccf1gy1ijnhst9hwyj23zr5c5hdw.jpg",
+        "https://wx3.sinaimg.cn/middle/6b29ccf1gy1ijnhsur40wj23zr5c51l1.jpg",
+        "https://wx3.sinaimg.cn/middle/6b29ccf1gy1ijnhsw9u39j23zr5c5e86.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "cn_weibo:93d53811acb18e33a95500b0",
+      "sourceId": "cn_weibo",
+      "source": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/news/detail/5371677799094840.html",
+      "originalTitle": "#三丽鸥NEWS# 【新品上市｜小熊曲奇系列】跟着大明星们一起走进烘焙厨房，把刚出炉的香甜与可爱统统打包带回家吧～🍪",
+      "title": "サンリオ くまクッキーシリーズ",
+      "kind": "goods",
+      "date": "2026-12-02",
+      "dateFacts": {},
+      "details": [],
+      "images": [],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "none"
+    },
+    {
+      "identity": "cn_weibo:8a9610ed29c0c8f84f444b33",
+      "sourceId": "cn_weibo",
+      "source": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/news/detail/5371315197837975.html",
+      "originalTitle": "#三丽鸥NEWS# 新品菜单限时上线｜冬日约会来啦！❄️ 雪花飘落，圣诞如约而至🎄 🍗圣诞土豆泥配烤鸡腿 🍵圣诞抹茶绵绵冰 🍓圣诞花环草莓拿铁 活动时间：2026年12月2日-2027年1月3日 地址：上海市黄浦区第一百货商业中心C馆4楼 Sanrio characters Cafe ✨打卡冬日限定美味，捕捉圣诞浪漫?",
+      "title": "上海 Sanrio characters Cafe 冬季限定メニュー",
+      "kind": "event",
+      "date": "2026-12-01",
+      "dateFacts": {
+        "event_start": "2026-12-02",
+        "event_end": "2027-01-03"
+      },
+      "details": [
+        "会場：上海 第一百貨商業中心 C館4階",
+        "ローストチキン・抹茶かき氷・いちごラテ"
+      ],
+      "images": [
+        "https://wx3.sinaimg.cn/middle/6b29ccf1gy1ijl66k2uxyj20yq1abh6h.jpg",
+        "https://wx3.sinaimg.cn/middle/6b29ccf1gy1ijl66k85j4j20yq1abtur.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "cn_weibo:26b922eec863b4eda2acce15",
+      "sourceId": "cn_weibo",
+      "source": "サンリオ中国公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/news/detail/5369865819129498.html",
+      "originalTitle": "#三丽鸥NEWS# 【新品上市｜滑雪系列第二弹】风吹起雪花，滑雪板也准备就绪，快和大明星们一起奔赴雪地里的欢乐派对吧！❄️",
+      "title": "サンリオ スキーシリーズ第2弾",
+      "kind": "goods",
+      "date": "2026-11-27",
+      "dateFacts": {},
+      "details": [],
+      "images": [],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "none"
+    },
+    {
+      "identity": "easycard:e27554a58e807540b4baf304",
+      "sourceId": "easycard",
+      "source": "悠遊カード",
+      "region": "TW",
+      "url": "https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1",
+      "originalTitle": "三麗鷗小童台北捷運路網圖Supercard悠遊卡",
+      "title": "サンリオ子ども用 台北MRT路線図SuperCard悠遊カード",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {
+        "release": "2026-11-25"
+      },
+      "details": [
+        "台湾掲載価格：NT$150",
+        "販売先：公式ページに記載"
+      ],
+      "images": [
+        "https://www.easycard.com.tw/_upload/images/2611031749570.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "easycard:be2b4abf0461b802575e473b",
+      "sourceId": "easycard",
+      "source": "悠遊カード",
+      "region": "TW",
+      "url": "https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1",
+      "originalTitle": "三麗鷗玩伴變裝SuperCard造型悠遊卡-大耳狗",
+      "title": "サンリオお友だち変装SuperCardデザイン悠遊カード-シナモロール",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {
+        "release": "2026-11-25"
+      },
+      "details": [
+        "台湾掲載価格：NT$498",
+        "販売先：公式ページに記載"
+      ],
+      "images": [
+        "https://www.easycard.com.tw/_upload/images/2610251659220.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "easycard:6522050441c20c7a85527a4b",
+      "sourceId": "easycard",
+      "source": "悠遊カード",
+      "region": "TW",
+      "url": "https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1",
+      "originalTitle": "三麗鷗玩伴變裝SuperCard造型悠遊卡-Hello Kitty",
+      "title": "サンリオお友だち変装SuperCardデザイン悠遊カード-ハローキティ",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {
+        "release": "2026-11-25"
+      },
+      "details": [
+        "台湾掲載価格：NT$498",
+        "販売先：公式ページに記載"
+      ],
+      "images": [
+        "https://www.easycard.com.tw/_upload/images/2610251656210.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "easycard:397027352be83e5a0239d1d5",
+      "sourceId": "easycard",
+      "source": "悠遊カード",
+      "region": "TW",
+      "url": "https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1",
+      "originalTitle": "三麗鷗玩伴變裝SuperCard造型悠遊卡-酷洛米",
+      "title": "サンリオお友だち変装SuperCardデザイン悠遊カード-クロミ",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {
+        "release": "2026-11-25"
+      },
+      "details": [
+        "台湾掲載価格：NT$498",
+        "販売先：公式ページに記載"
+      ],
+      "images": [
+        "https://www.easycard.com.tw/_upload/images/2610251658150.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "tmoney:5fb4735199294f5e6fa03f2e",
+      "sourceId": "tmoney",
+      "source": "T-money",
+      "region": "KR",
+      "url": "https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsView.dev?bdSeqNo=4451",
+      "originalTitle": "산리오캐릭터즈 스테인드글라스 티머니카드",
+      "title": "サンリオ ステンドグラスT-moneyカード",
+      "kind": "goods",
+      "date": "2026-11-18",
+      "dateFacts": {
+        "release": "2026-11-30"
+      },
+      "details": [
+        "全5種・韓国GS25",
+        "希望小売価格：5,000ウォン"
+      ],
+      "images": [],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": true,
+      "firstSeen": "2026-12-26",
+      "photoState": "none"
+    },
+    {
+      "identity": "toptoy:3c51f6736e1930ddef0a83bd",
+      "sourceId": "toptoy",
+      "source": "TOP TOYグローバル公式",
+      "region": "CN",
+      "url": "https://gotoptoy.com/products/hello-kitty-good-fortune-knock-knock-plush-doll",
+      "originalTitle": "Hello Kitty Good Fortune & Lucky Knock-Knock 400% Plush Doll",
+      "title": "TOP TOY｜Hello Kitty Good Fortune & Lucky Knock-Knock 400% Plush Doll",
+      "kind": "goods",
+      "date": "2026-11-15",
+      "dateFacts": {},
+      "details": [
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+      ],
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/1_71d294e0-c67e-40bd-a896-651c003f5af5.jpg?v=1795746206",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_489595e9-4fa2-4645-bc91-8c9112e53fe5.jpg?v=1795746206",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/3_0bf2db29-0269-4f70-ad36-c80956785249.jpg?v=1795746206",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/4_c3d6df1c-0ff9-489d-9685-17006d50d3ee.jpg?v=1795746206",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/5_0ccaeaf4-fa39-4371-a535-f4ab036c1c71.jpg?v=1795746206"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "cj:aa935fc2a8f732fc693aa8db",
+      "sourceId": "cj",
+      "source": "OLIVE YOUNG／CJニュース",
+      "region": "KR",
+      "url": "https://cjnews.cj.net/cj%ec%98%a8%ec%8a%a4%ed%83%80%ec%9d%bc-k%eb%a6%ac%ea%b7%b8x%ec%82%b0%eb%a6%ac%ec%98%a4%ec%ba%90%eb%a6%ad%ed%84%b0%ec%a6%88-%ec%98%a8%eb%9d%bc%ec%9d%b8-%ed%8c%9d%ec%97%85/",
+      "originalTitle": "CJ온스타일, ‘K리그×산리오캐릭터즈’ 온라인 팝업…29개 구단 굿즈 153종 한정 판매",
+      "title": "CJ・韓国サンリオ コラボ情報（原文要確認）",
+      "kind": "event",
+      "date": "2026-11-12",
+      "dateFacts": {},
+      "details": [],
+      "images": [
+        "https://img.cjnews.cj.net/wp-content/uploads/2026/11/6c6967ce-9fc4-4454-aff8-da7be7cc3281.png"
+      ],
+      "verification": "official",
+      "needsTranslation": true,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "easycard:bd5fc086183366684c51931a",
+      "sourceId": "easycard",
+      "source": "悠遊カード",
+      "region": "TW",
+      "url": "https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1",
+      "originalTitle": "三麗鷗花卉手機掛繩SuperCard造型悠遊卡-帕恰狗",
+      "title": "サンリオ花柄スマホストラップSuperCardデザイン悠遊カード-ポチャッコ",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {
+        "release": "2026-11-11"
+      },
+      "details": [
+        "台湾掲載価格：NT$379",
+        "販売先：公式ページに記載"
+      ],
+      "images": [
+        "https://www.easycard.com.tw/_upload/images/2611111001240.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "easycard:a5b993c4cc3ef1e7c6e1ae2d",
+      "sourceId": "easycard",
+      "source": "悠遊カード",
+      "region": "TW",
+      "url": "https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1",
+      "originalTitle": "三麗鷗花卉手機掛繩SuperCard造型悠遊卡-酷洛米",
+      "title": "サンリオ花柄スマホストラップSuperCardデザイン悠遊カード-クロミ",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {
+        "release": "2026-11-11"
+      },
+      "details": [
+        "台湾掲載価格：NT$379",
+        "販売先：公式ページに記載"
+      ],
+      "images": [
+        "https://www.easycard.com.tw/_upload/images/2611110947410.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "easycard:94a8b7b5944fa413c0b14443",
+      "sourceId": "easycard",
+      "source": "悠遊カード",
+      "region": "TW",
+      "url": "https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1",
+      "originalTitle": "三麗鷗花卉手機掛繩SuperCard造型悠遊卡-HELLO KITTY",
+      "title": "サンリオ花柄スマホストラップSuperCardデザイン悠遊カード-ハローキティ",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {
+        "release": "2026-11-11"
+      },
+      "details": [
+        "台湾掲載価格：NT$379",
+        "販売先：公式ページに記載"
+      ],
+      "images": [
+        "https://www.easycard.com.tw/_upload/images/2611110942410.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "easycard:262d3a8208b7a138d40937bb",
+      "sourceId": "easycard",
+      "source": "悠遊カード",
+      "region": "TW",
+      "url": "https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1",
+      "originalTitle": "三麗鷗花卉手機掛繩SuperCard造型悠遊卡-大耳狗",
+      "title": "サンリオ花柄スマホストラップSuperCardデザイン悠遊カード-シナモロール",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {
+        "release": "2026-11-11"
+      },
+      "details": [
+        "台湾掲載価格：NT$379",
+        "販売先：公式ページに記載"
+      ],
+      "images": [
+        "https://www.easycard.com.tw/_upload/images/2611110949150.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "easycard:0b84b152bcb786e32ddd5a2c",
+      "sourceId": "easycard",
+      "source": "悠遊カード",
+      "region": "TW",
+      "url": "https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1",
+      "originalTitle": "三麗鷗花卉手機掛繩SuperCard造型悠遊卡-布丁狗",
+      "title": "サンリオ花柄スマホストラップSuperCardデザイン悠遊カード-ポムポムプリン",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {
+        "release": "2026-11-11"
+      },
+      "details": [
+        "台湾掲載価格：NT$379",
+        "販売先：公式ページに記載"
+      ],
+      "images": [
+        "https://www.easycard.com.tw/_upload/images/2611111005160.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": false,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "toptoy:f5dc1749840c968918505d5f",
+      "sourceId": "toptoy",
+      "source": "TOP TOYグローバル公式",
+      "region": "CN",
+      "url": "https://gotoptoy.com/products/hello-kitty-and-friends-picnic-babies-series-figures-blind-box",
+      "originalTitle": "Hello Kitty and Friends Picnic Babies Series Figures Blind Box",
+      "title": "TOP TOY｜Hello Kitty and Friends Picnic Babies Series Figures Blind Box",
+      "kind": "goods",
+      "date": "2026-11-08",
+      "dateFacts": {},
+      "details": [
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+      ],
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_5.jpg?v=1794474580",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_39d3a554-5e27-4c3b-a919-6011601d9dd8.jpg?v=1794474579",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_47f8830c-7c47-4ce0-a663-8c27b568809a.jpg?v=1794474580",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_2.jpg?v=1794474580",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_3_3eaee39f-4b3c-4508-8078-6aaf0c0a615a.jpg?v=1794474580",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_4.jpg?v=1794474580",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2bc227c7ffad0b681a38dda08c90e4ca.jpg?v=1794204783"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "toptoy:43eef8d4cc79758f36a4c928",
+      "sourceId": "toptoy",
+      "source": "TOP TOYグローバル公式",
+      "region": "CN",
+      "url": "https://gotoptoy.com/products/sanrio-characters-picnic-babies-series-plush-pendant-blind-box",
+      "originalTitle": "Sanrio characters Picnic Babies Series Plush Pendant Blind Box",
+      "title": "TOP TOY｜Sanrio characters Picnic Babies Series Plush Pendant Blind Box",
+      "kind": "goods",
+      "date": "2026-11-08",
+      "dateFacts": {},
+      "details": [
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+      ],
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/8_1fa0afcb-9151-4ae2-bffd-3517f3452336.jpg?v=1794536345",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/3_6e70ddb6-f2bd-4540-90fe-902bc50a794b.jpg?v=1794536345",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/7_e1eaa25b-bf80-487f-a74a-62b42c1a4816.jpg?v=1794536345",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/1_3855990b-61dd-4e19-8b0d-4dec570f0628.jpg?v=1794536345",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_4222ec50-ac68-48ed-9e6e-58f99b88af45.jpg?v=1794536345",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/4_9648cbfe-3af9-4a3a-b1d9-f8866056da14.jpg?v=1794536345",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/5_a52aa708-960a-424f-a0ba-a93e28d9743c.jpg?v=1794536345",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/6_73baa05a-694f-4695-bae2-380e40f888bd.jpg?v=1794536346"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "toptoy:4f1802f0d8d1ab8eaa2ce399",
+      "sourceId": "toptoy",
+      "source": "TOP TOYグローバル公式",
+      "region": "CN",
+      "url": "https://gotoptoy.com/products/hello-kitty-classic-clock-series-clock-figurine-blind-box",
+      "originalTitle": "Hello Kitty Classic Clock Series Clock Figurine Blind Box",
+      "title": "TOP TOY｜Hello Kitty Classic Clock Series Clock Figurine Blind Box",
+      "kind": "goods",
+      "date": "2026-11-03",
+      "dateFacts": {},
+      "details": [
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+      ],
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/3_646c8010-bbbb-4360-9fc7-b7c17d186b5f.jpg?v=1793764733",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/fb0731cb1e598c293c4546736de8e1c7_df65dbf7-8358-4af8-ac7d-03e1394c55ed.jpg?v=1793764734",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_74616577-9f1b-4ef3-99dd-49a0baabb7c0.jpg?v=1793764734",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/4_d55613a2-2868-4cc1-8fc2-9969f2adcabe.jpg?v=1793764734",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/5_d37a94f6-95a5-4589-b20f-a262ccc67243.jpg?v=1793764734",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/6_1403c74a-f123-451d-81b4-05a5e71b0d49.jpg?v=1793764734",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/7_3d27f5a0-fe40-4ec6-a0f3-577f1a1dcd0a.jpg?v=1793764732",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/8_fff4e71b-7f03-4ace-82ab-7b7afccc6b0d.jpg?v=1793764732",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/9_1941608c-2dc6-4cfa-988b-6a37dae78ed9.jpg?v=1793764734",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/10_e7e5e011-47f8-4860-8643-2b99b00e8084.jpg?v=1793764734",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/f1d9b18edb21a96bbadbc74c592f0fa7_e05ed353-ec9f-44d8-8ebb-189c5421635a.png?v=1793764733",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/f08e3ebfbd6ccbba544340e2d987d721_5a981636-2810-4358-b437-ad57a6e7fd3e.png?v=1793764735"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "toptoy:d18fc6561189057304cf81be",
+      "sourceId": "toptoy",
+      "source": "TOP TOYグローバル公式",
+      "region": "CN",
+      "url": "https://gotoptoy.com/products/hello-kitty-little-ranch-series-plush-pendant-blind-box",
+      "originalTitle": "Hello Kitty Little Ranch Series Plush Pendant Blind Box",
+      "title": "TOP TOY｜Hello Kitty Little Ranch Series Plush Pendant Blind Box",
+      "kind": "goods",
+      "date": "2026-10-27",
+      "dateFacts": {},
+      "details": [
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+      ],
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/fb0731cb1e598c293c4546736de8e1c7_6981e2a1-25fa-4f0c-89a9-09dc194f4a0b.jpg?v=1793347505",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/4_dede0488-b0be-48be-bfbc-c6c760cc8fd2.jpg?v=1793347506",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/3_f3cf7fe4-abce-440e-9c93-e70e74d1b4d0.jpg?v=1793347505",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/5_f781464b-008c-4139-ae11-8379536ee7fb.jpg?v=1793347506",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_256249f5-5bcf-4926-b474-4794f41ba02e.jpg?v=1793347505",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/6_f58ff103-00ce-449c-a4ba-d128eb52fec2.jpg?v=1793347505",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/7_1db6f496-f53f-46fe-aa59-ad51aebce92c.jpg?v=1793347505",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/f1d9b18edb21a96bbadbc74c592f0fa7_54a6908f-7867-4b9c-8b68-8ebca1041189.png?v=1793328419",
+        "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/f08e3ebfbd6ccbba544340e2d987d721_83b79e14-7f07-452b-9420-42ebb4f01378.png?v=1793347506"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    }
+  ]
+}

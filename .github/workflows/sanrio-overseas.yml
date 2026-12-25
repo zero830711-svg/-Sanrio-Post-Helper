@@ -1,0 +1,45 @@
+name: Collect Sanrio overseas official news
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/sanrio-overseas.py
+      - data/sanrio-overseas.json
+      - .github/workflows/sanrio-overseas.yml
+  schedule:
+    - cron: '19 0,4,8,12,16,20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sanrio-overseas-feed
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lxml==5.4.0
+      - run: python tests/sanrio-overseas-collector.py
+      - name: Refresh public-source snapshot only
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code origin refs/heads/sanrio-overseas; then
+            git fetch --depth=1 origin sanrio-overseas
+            git worktree add --detach ../sanrio-overseas-snapshot FETCH_HEAD
+          else
+            git worktree add --detach ../sanrio-overseas-snapshot HEAD
+            git -C ../sanrio-overseas-snapshot switch --orphan sanrio-overseas
+            cp data/sanrio-overseas.json ../sanrio-overseas-snapshot/overseas.json
+          fi
+          python scripts/sanrio-overseas.py ../sanrio-overseas-snapshot/overseas.json
+          cd ../sanrio-overseas-snapshot
+          git add overseas.json
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m 'Refresh public Sanrio overseas news'
+            git push origin HEAD:refs/heads/sanrio-overseas
+          fi

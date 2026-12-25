@@ -1,0 +1,39 @@
+name: Verify Sanrio overseas tab
+on:
+  pull_request:
+    paths:
+      - scripts/sanrio-overseas.py
+      - sanrio-overseas.js
+      - sanrio-overseas.css
+      - tests/sanrio-overseas*
+      - server/lolipop/sanrio-overseas-photo.php
+      - .github/workflows/sanrio-overseas-check.yml
+permissions:
+  contents: read
+jobs:
+  collector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lxml==5.4.0
+      - run: python tests/sanrio-overseas-collector.py
+      - run: php -l server/lolipop/sanrio-overseas-photo.php && php tests/sanrio-overseas-photo.php
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test tests/sanrio-overseas.spec.js tests/lovely-photo-bundle.spec.js
+        env:
+          CI: true
+          BASE_URL: http://127.0.0.1:4173
