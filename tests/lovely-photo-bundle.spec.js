@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEUlEQVR4nGP43zHzPwgzwBgAcEwMfWyXKDkAAAAASUVORK5CYII=','base64');
 const one={source:'ティーズファクトリー',url:'https://store.shopping.yahoo.co.jp/tsfa-shop/sr-123.html',title:'サンリオキャラクターズ テスト商品'};
 const two={...one,url:'https://store.shopping.yahoo.co.jp/tsfa-shop/sr-456.html',title:'二つ目の商品'};
 const media=count=>Array.from({length:count},(_,i)=>'https://item-shopping.c.yimg.jp/i/n/tsfa-shop_sr-123_'+i);
@@ -123,4 +123,16 @@ test('新着でニュースと同じまとめ方を選び、完成画像だけ�
  await expect(page.locator('#lovelyPhotoBundleShare')).toBeDisabled();
  await page.locator('#lovelyProductInfo .lovely-product-images img').first().tap();
  await expect(checkbox(page,0)).toBeChecked();
+});
+
+test('31枚の公式写真は全件表示し、最後の写真も選べる',async({page})=>{
+ const {calls}=await setup(page,31);
+ await expect(page.locator('#lovelyGalleryCount')).toContainText('掲載写真 31枚 ／ 選択は最大20枚');
+ await expect(page.locator('#lovelyPickAll')).toHaveText('最大20枚を選択');
+ await expect(page.locator('#lovelyProductInfo [data-lovely-image]')).toHaveCount(31);
+ await checkbox(page,30).check();
+ await expect(page.locator('#lovelyPhotoBundleCount')).toContainText('1枚準備済み');
+ expect(calls.map(x=>x.i)).toEqual([30]);
+ await page.locator('#lovelyPhotoBundleShare').tap();
+ await expect(page.locator('#lovelyPhotoBundleStatus')).toHaveText('共有画面を閉じました。');
 });

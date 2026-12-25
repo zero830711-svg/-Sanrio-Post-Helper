@@ -63,6 +63,22 @@ $sunImg='https://sunstarst.itembox.cloud/product/001/000000000133/000000000133-0
 $sunDetail=lw_retailer_detail('<meta property="og:title" content="サンリオ シール | サンスター文具公式オンラインストア"><meta property="og:image" content="'.$sunImg.'"><script type="application/ld+json">{"gtin13":"4901770758381"}</script>',$sunUrl,'sunstar');
 lw_check(lw_article_url($sunUrl)===$sunUrl&&$sunDetail['productInfo']['images']===[$sunImg]&&$sunDetail['jan']==='4901770758381');
 echo "Epoch manufacturer links and Sun-Star product identifiers passed\n";
+// SHOBIDO: exact gallery only, including all 31 published slides; never include related products.
+$shoUrl='https://www.sho-bionlinestore.jp/c/character/sanrio/SA03220';
+$shoPrefix='https://cocobeaumo.itembox.cloud/product/069/000000006912/000000006912-';
+$shoOther='https://cocobeaumo.itembox.cloud/product/069/000000006909/000000006909-01.jpg';
+$shoQuery='?size=xl&w=MTIwMA&t=20261203191525';
+$shoPhotos=[];$shoHtml='<meta property="og:url" content="'.$shoUrl.'"><meta property="og:description" content="サンリオキャラクターズ ＜ トリックライトミラー ＞。説明"><meta property="og:image" content="'.htmlspecialchars($shoPrefix.'01.jpg'.$shoQuery).'"><div class="fs-c-productCarouselMainImage">';
+for($i=1;$i<=31;$i++){
+    $src=$shoPrefix.sprintf('%02d',$i).'.jpg'.$shoQuery;$shoPhotos[]=$src;
+    $shoHtml.='<img '.($i===2?'data-lazy':'src').'="'.htmlspecialchars($src).'">';
+}
+$shoHtml.='<img src="'.htmlspecialchars($shoPrefix.'02.jpg?size=m&w=NDAw&t=20261203191525').'"><img src="'.$shoOther.'"><img src="https://evil.example/product/069/000000006912/000000006912-32.jpg"></div><div class="fs-c-productListItem"><img src="'.$shoOther.'"></div>';
+$shoItem=lw_retailer_detail($shoHtml,$shoUrl,'shobido');
+lw_check($shoItem['productInfo']['images']===$shoPhotos&&$shoItem['thumbnail']===$shoPhotos[0]);
+$rejected=false;try{lw_retailer_detail($shoHtml,$shoUrl.'X','shobido');}catch(RuntimeException $e){$rejected=true;}lw_check($rejected);
+echo "SHOBIDO 31 same-product carousel images, order, deduplication and unrelated-photo rejection passed\n";
+
 
 $beverlyUrl='https://be-en.co.jp/products/sp-002';
 $beverlyImage='http://be-en.co.jp/cdn/shop/files/product-photo.jpg?v=1716951496';
