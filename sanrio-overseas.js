@@ -6,12 +6,12 @@ if(!panel)return;
 const REGION={TW:'台湾',KR:'韓国',CN:'中国',HK:'香港'};
 const HOME={
  tw_sanrio:['TW','www.instagram.com'],tw711:['TW','www.7-11.com.tw'],family:['TW','www.family.com.tw'],easycard:['TW','www.easycard.com.tw'],huashan:['TW','www.huashan1914.com'],vision:['TW','vision-toy.com'],shiern:['TW','www.shiern-chiu.com'],
- kr_sanrio:['KR','www.instagram.com'],cj:['KR','cjnews.cj.net'],tmoney:['KR','www.tmoney.co.kr'],daiso:['KR','www.daisomall.co.kr'],daewon:['KR','www.daewonshop.com'],gs25:['KR','gs25.gsretail.com'],cu:['KR','cu.bgfretail.com'],
+ kr_sanrio:['KR','www.instagram.com'],niceghost:['KR','niceghostclub.com'],toytron:['KR','www.toytronmall.co.kr'],cj:['KR','cjnews.cj.net'],tmoney:['KR','www.tmoney.co.kr'],daiso:['KR','www.daisomall.co.kr'],daewon:['KR','www.daewonshop.com'],gs25:['KR','gs25.gsretail.com'],cu:['KR','cu.bgfretail.com'],
  cn_sanrio:['CN','www.sanrio.com.cn'],cn_weibo:['CN','www.sina.cn'],miniso:['CN','www.sina.cn'],toptoy:['CN','gotoptoy.com'],popmart:['CN','www.popmart.com'],
  hk_sanrio:['HK','www.sanrio.com.hk'],giftgate:['HK','www.sanriogiftgate.com.hk'],hk711:['HK','www.7-eleven.com.hk'],octopus:['HK','www.octopus.com.hk'],kmb:['HK','www.kmb.hk']
 };
-const PHOTO_HOSTS=new Set(['www.easycard.com.tw','files.huashan1914.com','www.huashan1914.com','www.7-11.com.tw','www.7-eleven.com.hk','shoplineimg.com','gotoptoy.com','cdn.shopify.com','img.cjnews.cj.net','www.tmoney.co.kr','tmoney.co.kr']);
-const MATCH=/三麗鷗|三丽鸥|sanrio|hello\s*kitty|美樂蒂|美乐蒂|酷洛米|庫洛米|大耳狗|布丁狗|帕恰狗|彼安諾|人魚漢頓|산리오|헬로키티|쿠로미|시나모롤|폼폼푸린|포차코|한교동|pochacco|kuromi|cinnamoroll|pompompurin|my melody|usahana|hangyodon|tuxedosam|keroppi|little twin stars/i;
+const PHOTO_HOSTS=new Set(['www.easycard.com.tw','files.huashan1914.com','www.huashan1914.com','www.7-11.com.tw','www.7-eleven.com.hk','shoplineimg.com','gotoptoy.com','cdn.shopify.com','img.cjnews.cj.net','www.tmoney.co.kr','tmoney.co.kr','niceghostclub.cafe24.com','niceghostclub.com','godomall.speedycdn.net','vision-toy.com','www.vision-toy.com','www.shiern-chiu.com']);
+const MATCH=/三麗鷗|三丽鸥|sanrio|hello\s*kitty|美樂蒂|美乐蒂|酷洛米|庫洛米|大耳狗|布丁狗|帕恰狗|彼安諾|人魚漢頓|산리오|헬로키티|마이멜로디|리틀트윈스타|쿠로미|시나모롤|폼폼푸린|포차코|한교동|pochacco|kuromi|cinnamoroll|pompompurin|my melody|usahana|hangyodon|tuxedosam|keroppi|little twin stars/i;
 const FEED='https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/sanrio-overseas/overseas.json';
 const STATE='sphSanrioOverseasV1',MAX=20,MAX_BYTES=20*1024*1024;
 const isDay=v=>typeof v==='string'&&/^20\d\d-\d\d-\d\d$/.test(v)&&!isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
@@ -24,6 +24,8 @@ function photo(value){
  if(!(PHOTO_HOSTS.has(u.hostname)||/^wx[1-4]\.sinaimg\.cn$/.test(u.hostname))||! /\.(?:jpe?g|png|webp)$/i.test(u.pathname))return '';
  if(u.hostname==='cdn.shopify.com'&&!u.pathname.startsWith('/s/files/1/0657/8064/6038/'))return '';
  if(u.hostname==='shoplineimg.com'&&!u.pathname.startsWith('/5cc813ba527c4b0001a31e32/'))return '';
+ const scope={'niceghostclub.cafe24.com':/^\/product\//,'niceghostclub.com':/^\/web\/product\/(?:big|extra)\//,'godomall.speedycdn.net':/^\/3389a8ce9a60e19be9e9c1359129582d\/goods\/[0-9]+\/image\//,'vision-toy.com':/^\/Upload\//,'www.vision-toy.com':/^\/Upload\//,'www.shiern-chiu.com':/^\/upload\/images\//};
+ if(scope[u.hostname]&&!scope[u.hostname].test(u.pathname))return '';
  return safe;
 }
 function candidate(r){
@@ -81,11 +83,11 @@ function schedule(i){
 }
 function metadata(i){return [REGION[i.region],i.kind==='event'?'イベント':'グッズ',i.source,i.manualVerified?'公式確認済（手動）':'公式情報',i.previous||data?.sources.find(s=>s.id===i.sourceId)?.state==='stale'?'前回分':'',i.needsTranslation?'原文・翻訳要確認':''].filter(Boolean).join(' ・ ');}
 function activeTiming(i){return Object.entries(i.dateFacts).filter(([,v])=>v>=today()).sort((a,b)=>a[1].localeCompare(b[1]))[0];}
-function flags(i){let out=[];if(i.date===today()&&!i.listing)out.push('本日発表');if(i.dateFacts.event_start&&i.dateFacts.event_end&&i.dateFacts.event_start<=today()&&i.dateFacts.event_end>=today())out.push('開催期間中');const t=activeTiming(i);if(t&&dayDiff(t[1])<=7)out.push(factLabel(t[0],t[1])+' '+t[1].slice(5).replace('-','/'));if(closedBooking(i))out.push('予約受付終了');if(i.listing)out.push('公式掲載（発売日未確認）');if(revenue(i))out.push('収益化候補');if(status(i))out.push(status(i)==='done'?'投稿済み':'見送り');return out;}
+function flags(i){let out=[];if(i.date===today()&&!i.listing)out.push('本日発表');if(i.dateFacts.event_start&&i.dateFacts.event_end&&i.dateFacts.event_start<=today()&&i.dateFacts.event_end>=today())out.push('開催期間中');const t=activeTiming(i);if(t&&dayDiff(t[1])<=7)out.push(factLabel(t[0],t[1])+' '+t[1].slice(5).replace('-','/'));if(closedBooking(i))out.push('予約受付終了');if(i.listing)out.push(i.firstSeen===today()?'新規発見（発売日未確認）':'公式掲載（発売日未確認）');if(revenue(i))out.push('収益化候補');if(status(i))out.push(status(i)==='done'?'投稿済み':'見送り');return out;}
 function ranking(i){const t=activeTiming(i),d=t?dayDiff(t[1]):999,fresh=dayDiff(i.date);
  if(sort==='new')return -(Date.parse(i.date||i.dateFacts.release||i.firstSeen||'2000-01-01')||0);
  if(sort==='schedule')return d;
- return (d<=1?115:d<=7?(t?.[0]==='event_end'?52:85):d<999?20:0)+(fresh<=0&&fresh>=-2&&!i.listing?95:fresh>=-7&&fresh<=0&&!i.listing?48:0)+(i.images.length?36:-45)+(i.needsTranslation?-15:0)+(i.listing?-35:0)+(i.previous?-30:0)+(closedBooking(i)?-180:0);
+ return (d<=1?115:d<=7?(t?.[0]==='event_end'?52:85):d<999?20:0)+(fresh<=0&&fresh>=-2&&!i.listing?95:fresh>=-7&&fresh<=0&&!i.listing?48:0)+(i.images.length?36:-45)+(i.needsTranslation?-15:0)+(i.listing?(i.firstSeen===today()?-5:-35):0)+(i.previous?-30:0)+(closedBooking(i)?-180:0);
 }
 // Only explicitly recognized EasyCard variants with identical release/price.
 function seriesKey(i){const m=i.sourceId==='easycard'&&i.dateFacts.release&&i.title.match(/^(サンリオ(?:お友だち変装|花柄スマホストラップ)SuperCardデザイン悠遊カード)[-－](.+)$/u);return m&&i.details.find(x=>/NT\$/.test(x))?m[1]+'|'+i.dateFacts.release+'|'+i.details.find(x=>/NT\$/.test(x)):'';}
@@ -147,13 +149,15 @@ function draftText(i,variant='detail'){
 let choices=[],files=new Map(),pending=new Set(),errors=new Set(),prepared=[],prepareSeq=0,editorSeq=0,manualFiles=[],layout=0,compact=false,preparedUrls=[];
 function ownerOf(owner,u){return owner.groupMembers?.find(x=>x.images.includes(u))||owner;}
 const previews=new Map(), previewQueue=[];let runningPreview=0;
-function drainPreview(){while(runningPreview<3&&previewQueue.length){const task=previewQueue.shift();runningPreview++;task().finally(()=>{runningPreview--;drainPreview();});}}
+function drainPreview(){while(runningPreview<2&&previewQueue.length){const task=previewQueue.shift();runningPreview++;task().finally(()=>{runningPreview--;drainPreview();});}}
 function previewFor(owner,u){const item=ownerOf(owner,u),key=item.identity+'|'+u;let record=previews.get(key);if(record)return record;
  record={state:'loading',url:'',promise:null,owner:item,u};previews.set(key,record);
  record.promise=new Promise(resolve=>{previewQueue.push(async()=>{try{const f=await imageFile(item,u,true),url=URL.createObjectURL(f);const im=new Image();im.src=url;try{await im.decode();if(!im.naturalWidth)throw Error('画像なし');record.url=url;record.state='ok';}catch(e){URL.revokeObjectURL(url);throw e;}}catch{record.state='error';}finally{resolve(record);}});drainPreview();});return record;
 }
 function trimPreviews(){if(previews.size<=140)return;for(const [k,r] of previews){if(previews.size<=100)break;if(r.state==='loading'||selected?.images.includes(r.u)||document.querySelector('img[src="'+r.url+'"]'))continue;if(r.url)URL.revokeObjectURL(r.url);previews.delete(k);}}
-function showThumb(box,owner,u){const rec=previewFor(owner,u);rec.promise.then(r=>{if(!box.isConnected)return;box.replaceChildren();if(r.state==='ok'){const im=el('img');im.src=r.url;im.alt='';box.append(im);}else box.append(el('span','写真取得失敗'));});trimPreviews();}
+async function showThumb(box,owner,u){for(const photo of [...new Set([u,...owner.images])].slice(0,3)){const r=await previewFor(owner,photo).promise;if(!box.isConnected)return;if(r.state==='ok'){const im=el('img');im.src=r.url;im.alt='';box.replaceChildren(im);trimPreviews();return;}}
+ if(!box.isConnected)return;const im=el('img');im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>{if(box.isConnected)box.replaceChildren(el('span','写真取得失敗'));};im.src=u;box.replaceChildren(im);trimPreviews();
+}
 function currentDraft(){return selected&&dbState.drafts[selected.identity];}
 function persist(){
  if(!selected)return Promise.resolve(true);
@@ -180,7 +184,7 @@ function open(i){
 }
 function back(){if(selected)persist();clearPrepared();selected=null;editorSeq++;prepareSeq++;$('soEditor').hidden=true;$('soBrowse').hidden=false;render();window.scrollTo({top:renderedY,behavior:'instant'});}
 let previewPaint=0;
-function paintLater(edit){if(previewPaint)return;previewPaint=setTimeout(()=>{previewPaint=0;if(selected&&editorSeq===edit)renderPhotos();},60);}
+function paintLater(edit){if(editorSeq!==edit)return;clearTimeout(previewPaint);previewPaint=setTimeout(()=>{previewPaint=0;if(selected&&editorSeq===edit)renderPhotos();},60);}
 function renderPhotos(){
  if(!selected)return;
  const area=$('soPhotos'),edit=editorSeq;area.replaceChildren();
@@ -218,7 +222,7 @@ async function prepare(){
  prepared=[];clearPrepared();$('soShare').disabled=true;$('soSavePhotos').disabled=true;
  const missing=choices.filter(u=>!files.has(u));pending=new Set(missing);errors.clear();
  $('soPhotoStatus').textContent=choices.length+manualFiles.length?'写真を準備中…':'写真を選ぶか手動追加してください。本文コピーはすぐ使えます。';
- const queue=missing.slice();const workers=Array.from({length:Math.min(3,queue.length)},async()=>{while(queue.length){const u=queue.shift();try{const f=await imageFile(ownerOf(owner,u),u);if(editorSeq!==edit||seq!==prepareSeq)return;files.set(u,f);}catch{if(editorSeq===edit&&seq===prepareSeq)errors.add(u);}finally{if(editorSeq===edit&&seq===prepareSeq)pending.delete(u);}}});
+ const queue=missing.slice();const workers=Array.from({length:Math.min(2,queue.length)},async()=>{while(queue.length){const u=queue.shift();try{const f=await imageFile(ownerOf(owner,u),u);if(editorSeq!==edit||seq!==prepareSeq)return;files.set(u,f);}catch{if(editorSeq===edit&&seq===prepareSeq)errors.add(u);}finally{if(editorSeq===edit&&seq===prepareSeq)pending.delete(u);}}});
  await Promise.all(workers);if(editorSeq!==edit||seq!==prepareSeq)return;
  const raw=[...choices.map(u=>files.get(u)).filter(Boolean),...manualFiles];
  if(errors.size){$('soPhotoStatus').textContent='取得できない写真があります。選択解除・再取得・手動追加ができます。';renderPhotos();return;}

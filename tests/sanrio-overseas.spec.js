@@ -10,8 +10,9 @@ const hk=fixture('d','hk711','HK','https://www.7-eleven.com.hk/zh/Promotions/col
 const stale=fixture('e','huashan','TW','https://www.huashan1914.com/exhibition/old','終了済みイベント',{kind:'event',dateFacts:{event_end:'2026-12-20'}});
 const series1=fixture('1','easycard','TW',tw.url,'サンリオお友だち変装SuperCardデザイン悠遊カード-シナモロール',{images:[pic],dateFacts:{release:'2026-11-25'},details:['台湾掲載価格：NT$498']});
 const series2=fixture('2','easycard','TW',tw.url,'サンリオお友だち変装SuperCardデザイン悠遊カード-ハローキティ',{images:[pic+'?v=2'],dateFacts:{release:'2026-11-25'},details:['台湾掲載価格：NT$498']});
+const koreanListing=fixture('3','toytron','KR','https://www.toytronmall.co.kr/goods/goods_view.php?goodsNo=123','韓国 公式商品',{originalTitle:'마이멜로디',listing:true,date:'',images:['https://godomall.speedycdn.net/3389a8ce9a60e19be9e9c1359129582d/goods/123/image/a.jpg']});
 const bad={...cn,identity:'cn_weibo:'+('f'.repeat(24)),url:'https://evil.example/product',title:'偽物'};
-const data={schema:1,fetchedAt:'2026-12-25T23:00:00Z',items:[tw,kr,cn,hk,stale,bad,series1,series2],sources:[{id:'easycard',name:'悠遊カード',region:'TW',url:tw.url,state:'ok',count:1},{id:'tmoney',name:'T-money',region:'KR',url:kr.url,state:'failed',count:0},{id:'cn_weibo',name:'公式Weibo',region:'CN',url:'https://www.sina.cn/media/1797901553',state:'ok',count:1},{id:'hk711',name:'香港7-ELEVEN',region:'HK',url:hk.url,state:'manual',count:1}]};
+const data={schema:1,fetchedAt:'2026-12-25T23:00:00Z',items:[tw,kr,cn,hk,stale,bad,series1,series2,koreanListing],sources:[{id:'easycard',name:'悠遊カード',region:'TW',url:tw.url,state:'ok',count:1},{id:'tmoney',name:'T-money',region:'KR',url:kr.url,state:'failed',count:0},{id:'cn_weibo',name:'公式Weibo',region:'CN',url:'https://www.sina.cn/media/1797901553',state:'ok',count:1},{id:'hk711',name:'香港7-ELEVEN',region:'HK',url:hk.url,state:'manual',count:1}]};
 async function setup(page,fallback=false){
  let post=0,ai=0,proxy=0;
  await page.clock.setFixedTime(new Date('2026-12-25T23:20:00Z'));
@@ -24,7 +25,7 @@ async function setup(page,fallback=false){
  for(const key of ['api2580','archive-media-batch','news'])await page.route('**/'+key+'.php?**',r=>r.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
  await page.route('**/data/sanrio-overseas.json',r=>r.fulfill({json:data}));
  await page.route('**/sanrio-overseas/overseas.json',r=>r.fulfill({json:data}));
- await page.route('https://www.easycard.com.tw/_upload/images/test.jpg*',r=>r.fulfill({status:403,body:''}));await page.route(hkBad,r=>r.fulfill({status:404,body:''}));
+ await page.route('https://www.easycard.com.tw/_upload/images/test.jpg*',r=>r.fulfill({status:403,body:''}));await page.route(hkBad,r=>r.fulfill({status:404,body:''}));await page.route(koreanListing.images[0],r=>r.fulfill({status:403,body:''}));
  await page.route('**/sanrio-overseas-photo.php?**',r=>{proxy++;if(new URL(r.request().url()).searchParams.get('image')===hkBad)return r.fulfill({status:502,body:''});return r.fulfill({contentType:'image/png',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization'},body:png});});
  page.on('request',r=>{if(/api\.(x|twitter)\.com/.test(r.url()))post++;if(/openai|action=ai/.test(r.url()))ai++;});
  await page.goto('/');await page.getByRole('tab',{name:'海外情報',exact:true}).click();
@@ -34,9 +35,9 @@ async function setup(page,fallback=false){
 test('海外タブは2番目、地域・終了前・公式のみ、既存タブと独立',async({page})=>{
  const calls=await setup(page);
  await expect(page.locator('.candidate-tabs [role=tab]').nth(1)).toHaveAttribute('id','homeSanrioOverseasTab');
- await expect(page.locator('#soList > .so-row')).toHaveCount(4);await expect(page.locator('#soList')).toContainText('終了予定 01/01');
+ await expect(page.locator('#soList > .so-row')).toHaveCount(5);await expect(page.locator('#soList')).toContainText('終了予定 01/01');
  await expect(page.locator('#soList')).not.toContainText('偽物');
- await page.locator('[data-so-region=KR]').click();await expect(page.locator('#soList > .so-row')).toHaveCount(0);
+ await page.locator('[data-so-region=KR]').click();await expect(page.locator('#soList > .so-row')).toHaveCount(1);await expect(page.locator('#soList')).toContainText(koreanListing.title);await expect(page.locator('#soList')).not.toContainText(kr.title);
  await expect(page.locator('#soSourceSummary')).toContainText('要確認 1');
  await page.locator('#soFilters summary').click();await page.locator('[data-so-state=all]').click();await page.locator('[data-so-kind=booking]').click();await expect(page.locator('#soList > .so-row')).toHaveCount(1);await expect(page.locator('#soList')).toContainText('予約受付終了');await page.locator('[data-so-kind=all]').click();
  await page.locator('[data-so-region=TW]').click();await page.locator('[data-so-state=all]').click();await expect(page.locator('#soList > .so-row')).toHaveCount(3);
@@ -73,7 +74,7 @@ test('香港公式画像の部分取得では白紙を選択せず、失敗を�
 test('同日同価格の公式シリーズのみ集約、個別の下書きと投稿記録を保持',async({page})=>{
  await setup(page);await page.locator('[data-so-region=TW]').click();const group=page.locator('#soList > .so-row').filter({hasText:'個別商品を見る（2件）'});
  await expect(group).toHaveCount(1);await group.locator('summary').click();await expect(group.locator('.so-series article')).toHaveCount(2);
- await group.getByRole('button',{name:'まとめて投稿準備'}).click();await expect(page.locator('#soText')).toHaveValue(/シナモロール・ハローキティ/);await expect(page.locator('#soPhotoTotal')).toContainText('取得済み 2 / 掲載 2枚');
+ await group.getByRole('button',{name:'まとめて投稿準備'}).click();await expect(page.locator('#soText')).toHaveValue(/シナモロール・ハローキティ/);await expect(page.locator('#soPhotoTotal')).toContainText('取得済み 2 / 掲載 2枚');await page.locator('#soChooseAll').click();await page.locator('[data-so-layout=2]').click();await expect(page.locator('#soPrepared img')).toHaveCount(1);
  await page.locator('#soText').fill('グループ下書き');await page.locator('#soBack').click();await page.reload();await page.getByRole('tab',{name:'海外情報',exact:true}).click();
  await page.locator('#soList > .so-row').filter({hasText:'個別商品を見る（2件）'}).getByRole('button',{name:'続きから'}).click();await expect(page.locator('#soText')).toHaveValue('グループ下書き');await page.locator('#soMarkDone').click();
  await expect(page.locator('#soList > .so-row').filter({hasText:series1.title})).toBeVisible();await expect(page.locator('#soList > .so-row').filter({hasText:series2.title})).toBeVisible();

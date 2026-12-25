@@ -28,6 +28,12 @@ foreach(['hk711','cn_weibo'] as $source){
 ";}
 }
 
+foreach(['niceghost','toytron'] as $source){
+ $rows=array_values(array_filter($feed['items'],static fn($r)=>$r['sourceId']===$source&&!empty($r['images'])));
+ if(!$rows)throw new RuntimeException('Missing source fixture: '.$source);
+ $ok=false;foreach(array_slice($rows,0,2)as $r){foreach(array_slice($r['images'],0,2)as $u){[$status,$b]=$request($r['identity'],$u,true,'preview');$size=is_string($b)?@getimagesizefromstring($b):false;if($status===200&&$size&&max($size[0],$size[1])<=720){echo "$source photo preview verified ".$size[0].'x'.$size[1]."\n";$ok=true;break 2;}}}
+ if(!$ok)throw new RuntimeException('New official photo source verification failed: '.$source);
+}
 [$status]=$request('giftgate:'.str_repeat('0',24),'https://evil.example/p.jpg');if($status!==404)throw new RuntimeException('Unregistered image was not rejected');
 [$status]=$request('test:'.str_repeat('0',24),'https://evil.example/p.jpg',false);if($status!==401)throw new RuntimeException('Unauthenticated request was not rejected');
 echo "Sanrio overseas photo API authorization and identity verified\n";

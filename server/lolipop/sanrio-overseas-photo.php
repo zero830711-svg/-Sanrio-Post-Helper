@@ -5,11 +5,13 @@ function so_photo_ok(string $url):bool{
  if(strlen($url)>1800)return false;
  $p=parse_url($url);if(!is_array($p)||($p['scheme']??'')!=='https'||isset($p['user'])||isset($p['pass'])||isset($p['port'])||isset($p['fragment']))return false;
  $host=$p['host']??'';$path=$p['path']??'';
- $hosts=['www.easycard.com.tw','files.huashan1914.com','www.huashan1914.com','www.7-11.com.tw','www.7-eleven.com.hk','shoplineimg.com','gotoptoy.com','cdn.shopify.com','img.cjnews.cj.net','www.tmoney.co.kr','tmoney.co.kr'];
+ $hosts=['www.easycard.com.tw','files.huashan1914.com','www.huashan1914.com','www.7-11.com.tw','www.7-eleven.com.hk','shoplineimg.com','gotoptoy.com','cdn.shopify.com','img.cjnews.cj.net','www.tmoney.co.kr','tmoney.co.kr','niceghostclub.cafe24.com','niceghostclub.com','godomall.speedycdn.net','vision-toy.com','www.vision-toy.com','www.shiern-chiu.com'];
  if(!in_array($host,$hosts,true)&&!preg_match('~^wx[1-4]\.sinaimg\.cn$~D',$host))return false;
  if(!preg_match('~\.(?:jpg|jpeg|png|webp)$~iD',$path)||preg_match('~(?:\.\.|%2e|%2f|%5c)~i',$path)||str_contains($path,chr(92)))return false;
  if($host==='cdn.shopify.com'&&!str_starts_with($path,'/s/files/1/0657/8064/6038/'))return false;
  if($host==='shoplineimg.com'&&!str_starts_with($path,'/5cc813ba527c4b0001a31e32/'))return false;
+ $scopes=['niceghostclub.cafe24.com'=>'~^/product/~','niceghostclub.com'=>'~^/web/product/(?:big|extra)/~','godomall.speedycdn.net'=>'~^/3389a8ce9a60e19be9e9c1359129582d/goods/[0-9]+/image/~','vision-toy.com'=>'~^/Upload/~','www.vision-toy.com'=>'~^/Upload/~','www.shiern-chiu.com'=>'~^/upload/images/~'];
+ if(isset($scopes[$host])&&!preg_match($scopes[$host],$path))return false;
  return true;
 }
 function so_registered(array $snapshot,string $id,string $url):bool{
@@ -55,12 +57,12 @@ function so_cached_copy(string $id,string $url,string $mode):string{
  $dir=sys_get_temp_dir().'/sph-sanrio-overseas-previews-v2';$path=$dir.'/'.hash('sha256',$id.'|'.$url.'|'.$mode).'.img';
  if(is_file($path)&&time()-filemtime($path)<86400&&filesize($path)<=6000000){$b=@file_get_contents($path);if(is_string($b)){so_valid_image($b);return $b;}}
  $body=so_fetch($url,20000000,26);$size=so_valid_image($body);
- $out=$mode==='preview'?so_resize($body,$size,720):(strlen($body)>6000000?so_resize($body,$size,1600):$body);
+ $out=$mode==='preview'?so_resize($body,$size,720):((strlen($body)>6000000||max($size[0],$size[1])>2800)?so_resize($body,$size,1600):$body);
  so_valid_image($out);
  if((is_dir($dir)||@mkdir($dir,0700,true))&&is_dir($dir)){
   $tmp=@tempnam($dir,'new-');if($tmp!==false){if(@file_put_contents($tmp,$out,LOCK_EX)!==false){@chmod($tmp,0600);@rename($tmp,$path);}if(is_file($tmp))@unlink($tmp);}
   // Bounded cache. Keep only newest 140 entries.
-  $paths=glob($dir.'/*.img')?:[];if(count($paths)>140){usort($paths,static fn($a,$b)=>filemtime($b)<=>filemtime($a));foreach(array_slice($paths,140)as $old)@unlink($old);}
+  $paths=glob($dir.'/*.img')?:[];usort($paths,static fn($a,$b)=>(@filemtime($b)?:0)<=>(@filemtime($a)?:0));$sum=0;foreach($paths as $i=>$old){$sum+=(int)@filesize($old);if($i>=140||$sum>150000000)@unlink($old);}
  }
  return $out;
 }

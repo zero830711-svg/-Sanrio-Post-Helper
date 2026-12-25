@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2026-12-25T23:09:31.167680+00:00",
+  "fetchedAt": "2026-12-25T23:57:34.054553+00:00",
   "sources": [
     {
       "id": "tw_sanrio",
@@ -52,18 +52,18 @@
       "id": "vision",
       "name": "VISION TOY",
       "region": "TW",
-      "url": "https://vision-toy.com/",
-      "mode": "manual",
-      "state": "manual",
+      "url": "https://vision-toy.com/licensed-products.htm",
+      "mode": "auto",
+      "state": "ok",
       "count": 0
     },
     {
       "id": "shiern",
       "name": "廣億實業",
       "region": "TW",
-      "url": "https://www.shiern-chiu.com/",
-      "mode": "manual",
-      "state": "manual",
+      "url": "https://www.shiern-chiu.com/news/all/1",
+      "mode": "auto",
+      "state": "ok",
       "count": 0
     },
     {
@@ -219,9 +219,290 @@
       "mode": "manual",
       "state": "manual",
       "count": 0
+    },
+    {
+      "id": "niceghost",
+      "name": "NICEGHOSTCLUB公式",
+      "region": "KR",
+      "url": "https://niceghostclub.com/product/search.html?keyword=sanrio",
+      "mode": "auto",
+      "state": "ok",
+      "count": 5
+    },
+    {
+      "id": "toytron",
+      "name": "TOYTRON公式",
+      "region": "KR",
+      "url": "https://www.toytronmall.co.kr/goods/goods_list.?cateCd=018010",
+      "mode": "auto",
+      "state": "ok",
+      "count": 3
     }
   ],
   "items": [
+    {
+      "identity": "toytron:76bfb81eda970ac514221091",
+      "sourceId": "toytron",
+      "source": "TOYTRON公式",
+      "region": "KR",
+      "url": "https://www.toytronmall.co.kr/goods/goods_view.php?goodsNo=1000003939",
+      "originalTitle": "위드림 마이멜로디&쿠로미 봉제스퀴시 만들기",
+      "title": "TOYTRON マイメロディ＆クロミ ぬいぐるみスクイーズメーカー",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "韓国メーカー公式商品掲載（発売日・在庫は未確認）",
+        "韓国掲載価格：41,900ウォン"
+      ],
+      "images": [
+        "https://godomall.speedycdn.net/3389a8ce9a60e19be9e9c1359129582d/goods/1000003939/image/detail/1000003939_detail_016.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "toytron:3292a5d15b213bfd1e94ee61",
+      "sourceId": "toytron",
+      "source": "TOYTRON公式",
+      "region": "KR",
+      "url": "https://www.toytronmall.co.kr/goods/goods_view.php?goodsNo=1000003305",
+      "originalTitle": "위드림 산리오캐릭터즈 크리스탈 키링메이커 DX",
+      "title": "TOYTRON サンリオ クリスタルキーホルダーメーカーDX",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "韓国メーカー公式商品掲載（発売日・在庫は未確認）",
+        "韓国掲載価格：59,900ウォン"
+      ],
+      "images": [
+        "https://godomall.speedycdn.net/3389a8ce9a60e19be9e9c1359129582d/goods/1000003305/image/detail/register_detail_04.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "toytron:29bf1ca1c6b4529d32e2a43a",
+      "sourceId": "toytron",
+      "source": "TOYTRON公式",
+      "region": "KR",
+      "url": "https://www.toytronmall.co.kr/goods/goods_view.php?goodsNo=1000003358",
+      "originalTitle": "위드림 산리오캐릭터즈 보석뽑기 스티커 메이커",
+      "title": "TOYTRON サンリオ 宝石取りステッカーメーカー",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "韓国メーカー公式商品掲載（発売日・在庫は未確認）",
+        "韓国掲載価格：49,900ウォン"
+      ],
+      "images": [
+        "https://godomall.speedycdn.net/3389a8ce9a60e19be9e9c1359129582d/goods/1000003358/image/detail/register_detail_073.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "niceghost:5d47195b4774cb5a84959580",
+      "sourceId": "niceghost",
+      "source": "NICEGHOSTCLUB公式",
+      "region": "KR",
+      "url": "https://niceghostclub.com/product/detail.html?product_no=4910",
+      "originalTitle": "js tomie sanrio characters postcard set[mix]",
+      "title": "伊藤潤二 × サンリオ × NICEGHOSTCLUB ポストカードセット",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "韓国ブランド公式掲載（発売日・日本販売・在庫は未確認）",
+        "韓国掲載定価：12,000ウォン"
+      ],
+      "images": [
+        "https://niceghostclub.com/web/product/big/202612/a8b472a7ec8acf72593f8225f2626a27.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/66b273f28e0997aea6295ee5cb83a10c.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/94ddbe79a0b4bfb4fa15518d126966f0.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/01b683b2fe53c5afa4f6918ad5c4714e.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/025d461427e9b891dadb83c9274fe7fc.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/3c0796c08328862521f935b2a5f20d09.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/a1d167814a168f22324f57e737932ac9.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/ea65d69e000eef428b33fe04c51bfb15.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/eba571de8042b02c71e25064c99d57d2.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/66fec1619070cd24b0d5cce69849e16a.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/f3031b5aa84b0aa86071db0b1f5a5e2e.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/c4084a5e5d769c6dc7913bcfcb5f207c.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "niceghost:5c859e56c5ba88c5d9ec69d3",
+      "sourceId": "niceghost",
+      "source": "NICEGHOSTCLUB公式",
+      "region": "KR",
+      "url": "https://niceghostclub.com/product/detail.html?product_no=4906",
+      "originalTitle": "js tomie sanrio characters passport case[mix]",
+      "title": "伊藤潤二 × サンリオ × NICEGHOSTCLUB パスポートケース",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "韓国ブランド公式掲載（発売日・日本販売・在庫は未確認）",
+        "韓国掲載定価：45,000ウォン"
+      ],
+      "images": [
+        "https://niceghostclub.cafe24.com/product/2026/fw/acc/NG2GFUAB71CMX_01.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/2c2bcfdced310b52f0ff128bc042ddae.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/5676bdff6fa1e0ee74c2b3a2ee10c2a8.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/a0ca3419dc15a18d8b18f7a6fe241d4e.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/dbc8ef208e91e30b3be576fc734fdbb0.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/6bf0be8c70a5bdf589f67d59d14615a0.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/929217adf05acb1b7108a17115f38cce.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/89e2d2eb60b7fe8b2d01ee69b45020fb.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/ed873167ba93dcd1a1a1db421388f6c1.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "niceghost:5c795d5073ede9ae4ee38949",
+      "sourceId": "niceghost",
+      "source": "NICEGHOSTCLUB公式",
+      "region": "KR",
+      "url": "https://niceghostclub.com/product/detail.html?product_no=4903",
+      "originalTitle": "js tomie sanrio characters hoodie[black]",
+      "title": "伊藤潤二 × サンリオ × NICEGHOSTCLUB フーディー（ブラック）",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "韓国ブランド公式掲載（発売日・日本販売・在庫は未確認）",
+        "韓国掲載定価：99,000ウォン"
+      ],
+      "images": [
+        "https://niceghostclub.cafe24.com/product/2026/fw/top/NG2GFUM420CBK_01.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/acf56490eb947035c6f3ed20f763f781.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/967b2c4eec632ba15d8c4a94b47e902c.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/79c3fa95b77038b660736bf709b57497.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/eac9ae020b4935fcff9df1292cde75eb.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/0c0f6f352509b0836c23384b26f1d23c.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/f9d9a18cb8707bb288dffacc9b63ed5e.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/5b4886744672081b9af22b3f1d804e12.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/0e024fda5524cc29b311214a4b5cc034.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/2f32659b6372fcdde7ddbe21226efae3.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/1661b9d6746cf98d906e465a876539f8.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/f364555284517c7a2ccc2da58423ef56.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/765452465b10def84f5053ad625e573f.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/7831f44d40ae0eb971d4a30ab0211a28.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/4bed41e48f7417e251c06e9f0597263e.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "niceghost:59858b067c213e319d21ab46",
+      "sourceId": "niceghost",
+      "source": "NICEGHOSTCLUB公式",
+      "region": "KR",
+      "url": "https://niceghostclub.com/product/detail.html?product_no=4902",
+      "originalTitle": "js tomie sanrio characters hoodie zip up[oatmeal]",
+      "title": "伊藤潤二 × サンリオ × NICEGHOSTCLUB ジップフーディー（オートミール）",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "韓国ブランド公式掲載（発売日・日本販売・在庫は未確認）",
+        "韓国掲載定価：89,000ウォン"
+      ],
+      "images": [
+        "https://niceghostclub.cafe24.com/product/2026/fw/top/NG2GFUM495COM_01.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/e7903b44f3f7938b3a98cd7d0843e1ad.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/96c471d3eee116920a49c71d36de1319.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/dd6c6156886868eae3c0042fe2afed7c.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/b65940c7c896a0cb24033ae33907611f.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/14fd1289d21780cc5861200977311a27.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/fb3b722a9076a4827765a97ee2793882.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/f115b7ee5dfe452dbe23fc95eb7ebd0c.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/df21b48871a92958aacaf49d6c669ef7.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/6b830f284c3840d88296246004863ea1.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/6d33a78f826743720bfa03a7619bba8a.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/6aef27170064eb47c102d18ff6a7aaa5.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/8241d2e83a10f64ea0b2fdd2a44b9335.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/e67b9f6346bb3271cd7f310576e27104.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/9ec9e785558a882c8af0b0ab413b66fa.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/4a1f0ed741d0d5630c7f36af218e567a.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/77ac8bc97663afb3c0605b58f86034c5.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/e9ac4b430d2cf58ffeb55fdc0f54d29e.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/20dbcfd6898f549e827b9da8c8c406d9.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
+    {
+      "identity": "niceghost:46d10b9c6973c97f0ad36e59",
+      "sourceId": "niceghost",
+      "source": "NICEGHOSTCLUB公式",
+      "region": "KR",
+      "url": "https://niceghostclub.com/product/detail.html?product_no=4905",
+      "originalTitle": "js tomie sanrio characters tote bag[purple]",
+      "title": "伊藤潤二 × サンリオ × NICEGHOSTCLUB トートバッグ（パープル）",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "韓国ブランド公式掲載（発売日・日本販売・在庫は未確認）",
+        "韓国掲載定価：69,000ウォン"
+      ],
+      "images": [
+        "https://niceghostclub.com/web/product/big/202612/17b317c4c12e342d2918732a1712e8ff.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/9dfcec277f6c93fbf48937e066ca5dac.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/890feedadd50634bc1c3b8c1de942c94.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/f5cf4e4b23217bdf1a83bb6a2e5e487a.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/bdfac8e031ae8fcdb2c845d5ea9ed32b.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/58971e1dd47b8bf82e45f2448840bc43.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/a4943774fa24ff0e7b3cfdf544c21f91.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/75d6683433c7dc4f34c74484b51d77dc.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/b2f950b8ae0cc5fcd3f513e9095754ff.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/539e0517061147338c90b5dcd500ef11.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/210693a1fdfc9035fe0a9094f4428249.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/c4a3bdbc886add42c83d713410342967.jpg",
+        "https://niceghostclub.com/web/product/extra/small/202612/48653f1001063ba8e0f7366be0fa2df3.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-26",
+      "photoState": "listed"
+    },
     {
       "identity": "huashan:832b979eadd97d10cb3ca482",
       "sourceId": "huashan",
