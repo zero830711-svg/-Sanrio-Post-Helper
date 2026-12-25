@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2026-12-25T23:57:34.054553+00:00",
+  "fetchedAt": "2026-12-25T23:58:28.798896+00:00",
   "sources": [
     {
       "id": "tw_sanrio",
@@ -17,8 +17,8 @@
       "region": "TW",
       "url": "https://www.7-11.com.tw/special/article_new.aspx?item=Event_E034",
       "mode": "auto",
-      "state": "failed",
-      "count": 0,
+      "state": "stale",
+      "count": 2,
       "note": "商品表は公式ページで手動確認"
     },
     {
@@ -90,8 +90,8 @@
       "region": "KR",
       "url": "https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsList.dev",
       "mode": "auto",
-      "state": "failed",
-      "count": 0,
+      "state": "stale",
+      "count": 2,
       "note": "HTTP Error 503: Service Unavailable"
     },
     {
@@ -111,6 +111,24 @@
       "mode": "manual",
       "state": "manual",
       "count": 0
+    },
+    {
+      "id": "niceghost",
+      "name": "NICEGHOSTCLUB公式",
+      "region": "KR",
+      "url": "https://niceghostclub.com/product/search.html?keyword=sanrio",
+      "mode": "auto",
+      "state": "ok",
+      "count": 5
+    },
+    {
+      "id": "toytron",
+      "name": "TOYTRON公式",
+      "region": "KR",
+      "url": "https://www.toytronmall.co.kr/goods/goods_list.?cateCd=018010",
+      "mode": "auto",
+      "state": "ok",
+      "count": 3
     },
     {
       "id": "gs25",
@@ -219,24 +237,6 @@
       "mode": "manual",
       "state": "manual",
       "count": 0
-    },
-    {
-      "id": "niceghost",
-      "name": "NICEGHOSTCLUB公式",
-      "region": "KR",
-      "url": "https://niceghostclub.com/product/search.html?keyword=sanrio",
-      "mode": "auto",
-      "state": "ok",
-      "count": 5
-    },
-    {
-      "id": "toytron",
-      "name": "TOYTRON公式",
-      "region": "KR",
-      "url": "https://www.toytronmall.co.kr/goods/goods_list.?cateCd=018010",
-      "mode": "auto",
-      "state": "ok",
-      "count": 3
     }
   ],
   "items": [
@@ -580,7 +580,7 @@
       "sourceId": "giftgate",
       "source": "Sanrio Gift Gate",
       "region": "HK",
-      "url": "https://www.sanriogiftgate.com.hk/en/products/sanrio-characters-tile-stickers",
+      "url": "https://www.sanriogiftgate.com.hk/products/sanrio-characters-tile-stickers",
       "originalTitle": "SANRIO CHARACTERS TILE STICKERS",
       "title": "サンリオキャラクターズ タイルステッカー",
       "kind": "goods",
@@ -605,7 +605,7 @@
       "sourceId": "giftgate",
       "source": "Sanrio Gift Gate",
       "region": "HK",
-      "url": "https://www.sanriogiftgate.com.hk/en/products/kuromi-tile-stickers",
+      "url": "https://www.sanriogiftgate.com.hk/products/kuromi-tile-stickers",
       "originalTitle": "KUROMI TILE STICKERS",
       "title": "クロミ タイルステッカー",
       "kind": "goods",
@@ -630,7 +630,7 @@
       "sourceId": "giftgate",
       "source": "Sanrio Gift Gate",
       "region": "HK",
-      "url": "https://www.sanriogiftgate.com.hk/en/products/pochacco-bb-recipe-distributed-randomly",
+      "url": "https://www.sanriogiftgate.com.hk/products/pochacco-bb-recipe-distributed-randomly",
       "originalTitle": "POCHACCO (BB) RECIPE (DISTRIBUTED RANDOMLY)",
       "title": "ポチャッコ (BB) RECIPE （ランダム）",
       "kind": "goods",
@@ -656,7 +656,7 @@
       "sourceId": "giftgate",
       "source": "Sanrio Gift Gate",
       "region": "HK",
-      "url": "https://www.sanriogiftgate.com.hk/en/products/usahana-tile-stickers",
+      "url": "https://www.sanriogiftgate.com.hk/products/usahana-tile-stickers",
       "originalTitle": "USAHANA TILE STICKERS",
       "title": "ウサハナ タイルステッカー",
       "kind": "goods",

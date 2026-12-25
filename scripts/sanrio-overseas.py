@@ -213,17 +213,23 @@ def toptoy(src,doc):
   if len(out)>=12:break
  if not doc.xpath('//*['+cl('product-card__wrapper')+']'):raise ValueError('catalog layout unavailable')
  return out
+def giftgate_identity_url(url):
+ u=safe_url('https://www.sanriogiftgate.com.hk/en/',url,{'www.sanriogiftgate.com.hk'})
+ if not u:return ''
+ m=re.fullmatch(r'/(?:en/)?products/([^/]+)/?',urlsplit(u).path)
+ return 'https://www.sanriogiftgate.com.hk/en/products/'+m[1] if m else ''
 def giftgate(src,doc):
  out=[]
  for a in doc.xpath('//a['+cl('Product-item')+' and contains(@href,"/products/")]'):
   name=txt(a,'.//*['+cl('title')+']/text()')
   if not MATCH.search(name):continue
-  u=a.get('href');price=txt(a,'.//*['+cl('price')+']/text()')
+  u=a.get('href');identity=giftgate_identity_url(u);price=txt(a,'.//*['+cl('price')+']/text()')
+  if not identity:continue
   styles=a.xpath('.//*['+cl('boxify-image')+']/@style')
   images=[m[1] for s in styles if (m:=re.search(r'url\((https://[^)]+)\)',s))]
   title=japanese(name)
   for x,y in [('POCHACCO','ポチャッコ'),('USAHANA','ウサハナ'),('KUROMI','クロミ'),('SANRIO CHARACTERS','サンリオキャラクターズ'),('TILE STICKERS','タイルステッカー'),('(DISTRIBUTED RANDOMLY)','（ランダム）')]:title=title.replace(x,y)
-  r=row(src,u,name,title,'goods',details=['香港公式ショップ掲載','掲載価格：'+price if re.fullmatch(r'HK\$[\d,.]+',price) else ''],images=images,listing=True)
+  r=row(src,u,name,title,'goods',details=['香港公式ショップ掲載','掲載価格：'+price if re.fullmatch(r'HK\$[\d,.]+',price) else ''],images=images,listing=True,identity=identity)
   if r and not any(x['identity']==r['identity'] for x in out):out.append(r)
   if len(out)>=12:break
  if not doc.xpath('//a['+cl('Product-item')+']'):raise ValueError('catalog layout unavailable')
@@ -420,6 +426,9 @@ def main():
  # Keep recently seen listings for a limited window, and active confirmed events.
  for old in before.values():
   if old['identity'] in items:continue
+  if old.get('sourceId')=='giftgate':
+   key=giftgate_identity_url(old.get('url',''))
+   if key and any(x.get('sourceId')=='giftgate' and giftgate_identity_url(x.get('url',''))==key and x.get('originalTitle')==old.get('originalTitle') for x in items.values()):continue
   fs=day(old.get('firstSeen'));end=day(old.get('dateFacts',{}).get('event_end'))
   if end and end>=now or fs and (today()-dt.date.fromisoformat(fs)).days<=30:
    items[old['identity']]=old|{'previous':True}
