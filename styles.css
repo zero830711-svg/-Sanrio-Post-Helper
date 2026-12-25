@@ -681,7 +681,7 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 #postQueueDraftList p,#todayFeed p{font-size:11px;margin:1px 0}
 #queueNote:empty{display:none}
 #todayHomePanel:is([data-feed=fresh],[data-feed=stock],[data-feed=release],[data-feed=reserve]) :is(#todayList,#todayMore,#todayMoreStatus,.today-selection-help),
-#todayHomePanel[data-feed=focus] :is(#todayList article:nth-child(n+6),#todayMoreStatus,#domesticReusePanel){display:none}
+#todayHomePanel[data-feed=focus] :is(#todayMoreStatus,#domesticReusePanel){display:none}
 #amazonSearchArea .flow-source-card.has-image>small{grid-column:2;font-size:11px;overflow-wrap:anywhere}
 
 /* Preserve the existing product share controls; this is the separate photo-only handoff. */
@@ -703,3 +703,31 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 
 #newsPanel .nakajima-preview{display:grid;place-items:center;background:#fff3f7;color:#934866;text-align:center;font-size:12px;line-height:1.4;overflow:hidden;line-break:strict}
 #newsPanel .nakajima-preview img{-webkit-touch-callout:none;pointer-events:none}
+
+/* 3752 Sanrio Today: compact actionable date rows; archive results stay separate. */
+#todayActionTop[hidden],#todayReuseSearchBox[hidden]{display:none!important}
+.today-group-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0 2px}
+.today-group-title{font-size:15px;margin:0;line-height:1.35;color:var(--text)}
+.today-section-link{font-size:11px;min-height:44px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:4px 8px;white-space:nowrap}
+.today-action-row{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);padding:6px 0;min-height:58px}
+.today-action-row>div{flex:1;min-width:0}.today-action-row img{object-fit:contain;border-radius:6px;flex:none}
+.today-action-row h3{margin:0;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.today-action-row p{margin:2px 0 0;font-size:11px;line-height:1.45}
+.today-action-row button{min-height:44px;flex:none;font-size:12px;padding:7px 9px}
+#flashBox{margin:8px 0}#flashBox .backup-note{font-size:11px;line-height:1.4}
+#flashBox #flashRefresh{min-height:44px;font-size:12px;padding:4px 9px}
+.flash-row-copy{flex:1;min-width:0}.flash-row-copy a{font-weight:600;text-decoration:none;display:block;line-height:1.4}
+.flash-row-meta{display:block;font-size:10px;color:#796773;line-height:1.35;margin-top:2px}
+#flashBox .small-btn{flex-shrink:0}
+#todayReuseSearch{width:100%;font-size:16px;min-height:44px}
+#todayHomePanel:not([data-feed=focus]) #flashBox,#todayHomePanel:not([data-feed=focus]) #pushSettings{display:none}
+#todayHomePanel:not([data-feed=focus]):not([data-feed=reuse]) #todayReuseHeading{display:none}
+.today-item.today-news-row{padding:8px 0;gap:7px}
+.today-item.today-news-row .today-meta{line-height:1.3;margin:2px 0}
+.today-item.today-news-row .today-rank-label{margin:0 0 2px}
+.today-state{display:inline-block;font-weight:600;font-size:11px;color:#7b5b32;background:#fff5dc;border-radius:6px;padding:2px 5px}
+.today-state.available{color:#23643e;background:#e2f3e9}
+.today-reuse-review-title{font-size:12px;color:#815b38;margin:6px 0 1px;grid-column:1/-1}
+.today-check-tools{margin:3px 0;font-size:11px}.today-check-tools summary{font-size:11px;color:#815b38}
+.today-check-tools .small-btn,.today-blog-tools .small-btn{font-size:11px;min-height:44px;padding:4px 8px;margin:3px 3px 0 0;white-space:normal}
+.today-blog-tools{font-size:11px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:#276441}

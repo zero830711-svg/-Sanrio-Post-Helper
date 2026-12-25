@@ -5,7 +5,7 @@
  const labels={ready:'準備OK',photo:'写真待ち',link:'リンク待ち',body:'本文待ち'};
  const dayMs=86400000;
  let mode='drafts',drafts=[],draftRun=0,refreshingDates=false;
- let todayRefresh=null,todayRefreshStatus='',flashCandidates=[];
+ let todayRefresh=null,todayRefreshStatus='',flashCandidates=[],todayActionRun=0,todayActionAt=0;
  const button=(label,action)=>{
   const control=document.createElement('button');
   control.className='small-btn';control.type='button';control.textContent=label;control.onclick=action;
@@ -109,13 +109,41 @@
   showFeed(feed);
   return todayRefresh;
  }
+ function renderTodayAction(force=false){
+  const top=el('todayActionTop');
+  if(feed!=='focus'||el('todayHomePanel').hidden){top.hidden=true;return;}
+  top.hidden=false;
+  if(!force&&Date.now()-todayActionAt<60000){top.hidden=!top.childElementCount;return;}
+  todayActionAt=Date.now();const run=++todayActionRun;
+  const draw=rows=>{
+   if(run!==todayActionRun||feed!=='focus'||el('todayHomePanel').hidden)return;
+   top.replaceChildren();
+   if(!rows.length){top.hidden=true;return;}
+   top.hidden=false;
+   const title=document.createElement('h3');title.className='today-group-title';title.textContent='今日・明日｜発売・予約・再入荷';
+   const actions=button('再告知一覧',()=>setHomeView('recall'));actions.className='today-section-link';
+   const header=document.createElement('div');header.className='today-group-head';header.append(title,actions);top.append(header);
+   for(const r of rows){
+    const card=row(r.title,[r.label,r.date,r.source,r.price].filter(Boolean).join(' ／ '),button('投稿準備',r.open));
+    card.classList.add('today-action-row');
+    if(/^https:\/\//.test(r.image||'')){const image=new Image(54,54);image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';image.onerror=()=>image.remove();image.src=r.image;card.prepend(image);}
+    top.append(card);
+   }
+
+  };
+  if(!top.childElementCount)empty(top,'今日・明日の公式日程を確認中…');
+  Promise.resolve().then(()=>window.sphRecallToday?.(Date.now(),draw)).catch(()=>{if(run===todayActionRun){top.replaceChildren();empty(top,'日程を読み込めませんでした。再告知タブで確認できます。');}});
+ }
  function showFeed(next){
   if(next==='ready'){filter='ready';picking=false;selected.clear();mode='drafts';setHomeView('queue');return;}
   feed=next;
   controls('todayModes',{focus:'注目10件',surprise:'意外な新作',fresh:'本日発見',release:'発売間近',reserve:'予約開始',stock:'再入荷情報',reuse:'再投稿',ready:'準備OK'},feed,showFeed);
   const host=el('todayFeed');host.replaceChildren();
   el('todayHomePanel').dataset.feed=feed;
-  if(feed==='reuse')return;
+  renderTodayAction();
+  el('todayReuseSearchBox').hidden=feed!=='reuse';
+  if(feed==='reuse'){if(typeof renderToday==='function')renderToday();return;}
+  if(feed==='focus'){if(typeof renderToday==='function')renderToday();return;}
   if(feed==='surprise'){showSurprise(host);return;}
   const now=Date.now(),today=domesticCandidates.today(now);
   const pool=new Map();
@@ -214,9 +242,12 @@
   if(feed==='surprise'&&!el('todayHomePanel').hidden)showFeed(feed);
  });
  el('todayMore').addEventListener('click',()=>{if(feed==='focus')showFeed('reuse');},true);
+ el('todayReuseSearch').addEventListener('input',()=>{todayAdditionalLimit=0;renderToday();});
+ document.addEventListener('sph-recall-mark',()=>{todayActionAt=0;if(feed==='focus'&&!el('todayHomePanel').hidden)renderTodayAction(true);});
  document.addEventListener('sph-today',()=>showFeed(feed));
- document.addEventListener('sph-domestic-evidence',()=>{if(!el('todayHomePanel').hidden)showFeed(feed);});
+ document.addEventListener('sph-domestic-evidence',()=>{todayActionAt=0;if(!el('todayHomePanel').hidden)showFeed(feed);});
  window.addEventListener("load",()=>showFeed(feed));
+ setInterval(()=>{if(!document.hidden&&feed==='focus'&&!el('todayHomePanel').hidden&&el('accountSanrio').getAttribute('aria-pressed')==='true')renderTodayAction(true);},300000);
  async function newsDrafts(){
   await Promise.all([newsRestoreDrafts(),newsRestoreMarks()]);
   return [...new Set(newsState.drafts.values())].filter(entry=>entry.item?.title&&!newsState.marks[entry.item.url]).map(entry=>({
