@@ -384,8 +384,10 @@
    const matches=domesticCandidates.reuse(await dbGetAll(),undefined,now);
    for(const {post,evidence} of matches){
     const k=newsArticleKey(evidence.url);if(!k)continue;
-    const v={date:String(post.lastRepostedAt||post.postedAt||post.date||'').slice(0,10),impressions:Math.max(0,Number(post.impressions)||0)};
-    if(!archive.has(k)||archive.get(k).impressions<v.impressions)archive.set(k,v);
+    const date=String(post.lastRepostedAt||post.postedAt||post.date||'').slice(0,10);
+    const found=typeof todayAffiliateLinks==='function'?todayAffiliateLinks(post).filter(l=>['amazon','rakuten'].includes(l.kind)&&newsValidAffiliate(l.url,l.kind)).map(l=>({kind:l.kind,url:l.url,date})):[];
+    const v={date,impressions:Math.max(0,Number(post.impressions)||0),links:found};
+    const prior=archive.get(k);if(prior){const links=[...new Map([...prior.links,...found].map(l=>[l.kind+'|'+l.url,l])).values()].slice(0,8);archive.set(k,{...(prior.impressions>=v.impressions?prior:v),links});}else archive.set(k,v);
    }
   }catch{}
   const decorate=item=>{const k=newsArticleKey(item.url);return {...item,...(combined.get(k)||{}),recallArchive:archive.get(k)||null};};

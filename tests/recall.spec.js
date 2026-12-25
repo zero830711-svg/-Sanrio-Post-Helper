@@ -97,7 +97,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  const unclear={url:'https://www.sanrio.co.jp/news/goods/recall-unclear/',title:'シナモロール 予約締切',source:'サンリオ公式',date:'2026/12/23',schedule:'2027年1月予定',facts:[]};
  
  const footer='https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-affc58ff2eaa5d1800a00d75482f610c-2835x1890.jpg?format=jpeg&width=1600&fit=bounds';
- const details={[bandai.url]:{...bandai,images:imgs,facts:[{kind:'price',text:'価格：770円（税込）'}],paragraphs:['全19種のフロッキードール。']},[piano.url]:{...piano,images:[...pianoImgs,footer],paragraphs:['バッグ、ポーチ、チャームなど全6型。']}};
+ const details={[bandai.url]:{...bandai,images:imgs,facts:[{kind:'price',text:'価格：770円（税込）'}],paragraphs:['全19種のフロッキードール。']},[piano.url]:{...piano,images:[...pianoImgs,footer],image:footer,paragraphs:['バッグ、ポーチ、チャームなど全6型。']}};
  await page.addInitScript(({items,now})=>{
   localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('sanrioNewsListCacheV3:https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/api2580.php',JSON.stringify({version:1,savedAt:now,items}));
   Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__recallShare={text:data.text,files:data.files?.map(f=>({name:f.name,size:f.size}))};}});
@@ -125,7 +125,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  });
  await page.goto('/',{waitUntil:'load'});
  await page.evaluate(async ({bandai,now})=>{
-  await dbPut({id:'recall-exact-match',title:'ぷちとも',text:'過去投稿テスト',postedAt:'2026-12-21T00:00:00Z',impressions:3456,productIds:[]});
+  await dbPut({id:'recall-exact-match',title:'ぷちとも',text:'過去投稿テスト\nhttps://link.amazon/test-old-amazon\nhttps://a.r10.to/test-old-rakuten',postedAt:'2026-12-21T00:00:00Z',impressions:3456,productIds:[]});
   localStorage.setItem('sphDomesticEvidenceV1',JSON.stringify({[bandai.url]:{url:bandai.url,title:bandai.title,source:bandai.source,verified:true,manual:true,observedAt:new Date(now-3600000).toISOString(),publishedAt:bandai.date,release:{value:'2026-12-26',precision:'day',text:'2026-12-26'},reservation:null,postIds:['recall-exact-match'],ids:[],event:'new',evidence:[]}}));
  },{bandai,now});
  await page.getByRole('tab',{name:'再告知'}).click();
@@ -138,11 +138,18 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  await expect(list).not.toContainText('しろたん');
  await expect(list.locator('article').filter({hasText:'マイスウィートピアノ'}).locator('img')).toBeVisible();
  await list.locator('article').filter({hasText:'ぷちとも'}).getByRole('button',{name:'投稿準備'}).click();
- await expect(page.locator('#recallText')).toHaveValue(/全19種/);await expect(page.locator('#recallText')).toHaveValue(/770円/);
+ await expect(page.locator('#recallText')).toHaveValue(/全19種/);await expect(page.locator('#recallText')).toHaveValue(/770円/);await expect(page.locator('#recallSearchQuery')).toHaveValue(/バンダイ/);
  await expect(page.locator('#recallPreview input:checked')).toHaveCount(2);
  await expect(page.locator('#recallShare')).toBeEnabled();
  expect([...new Set(bandaiImageRequests)].sort()).toEqual([0,1]);
- await page.locator('#recallShare').click();expect((await page.evaluate(()=>window.__recallShare)).files.length).toBe(2);
+ await expect(page.locator('#recallSavedLinks')).toContainText('過去投稿一致');await expect(page.locator('#recallAffiliateAmazon')).toHaveValue('');
+ await page.locator('#recallSavedLinks .recall-saved-link').filter({hasText:'Amazon'}).getByRole('button',{name:'入力欄へ'}).click();
+ await expect(page.locator('#recallAffiliateAmazon')).toHaveValue('https://link.amazon/test-old-amazon');await expect(page.locator('#recallText')).not.toHaveValue(/test-old-amazon/);
+ await page.getByRole('button',{name:'写真 2 を拡大'}).click();await expect(page.locator('#recallPhotoDialog')).toBeVisible();
+ await page.locator('#recallZoomIn').click();expect(await page.locator('#recallZoomImage').evaluate(img=>img.style.width)).toBe('150%');
+ await page.locator('#recallZoomFirst').click();await expect(page.locator('#recallZoomCurrent')).toContainText('1枚目');
+ await page.locator('#recallZoomClose').click();await expect(page.locator('#recallPhotoDialog')).toBeHidden();await expect(page.locator('#recallShare')).toBeEnabled();
+ await page.locator('#recallShare').click();expect((await page.evaluate(()=>window.__recallShare)).files.map(f=>f.name)).toEqual(['news-2.png','news-1.png']);
  await page.locator('#recallPreview input').nth(1).uncheck();await expect(page.locator('#recallShare')).toBeEnabled();
  await page.locator('#recallShare').click();expect((await page.evaluate(()=>window.__recallShare)).files.length).toBe(1);
  await page.locator('#recallBackTop').click();
@@ -150,7 +157,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  await expect(page.locator('#recallText')).toHaveValue(/全6型/);await expect(page.locator('#recallText')).toHaveValue(/1\/1 12時/);
  await expect(page.locator('#recallPreview img')).toHaveCount(2);await expect(page.locator('#recallPhotoStatus')).toContainText('共有用 2枚',{timeout:20000});await expect(page.locator('#recallShare')).toBeEnabled();expect([...new Set(pianoImageRequests)].sort()).toEqual([0,1]);
  await page.locator('#recallPhotoModes button[data-size="2"]').click();await expect(page.locator('#recallPhotoStatus')).toContainText('共有用 1枚');
- await expect(page.locator('#recallShare')).toBeEnabled();await page.locator('#recallShare').click();
+ await expect(page.locator('#recallShare')).toBeEnabled();await page.getByRole('button',{name:'共有用まとめ画像 1 を拡大'}).click();await expect(page.locator('#recallPhotoDialog')).toBeVisible();await expect(page.locator('#recallZoomOrder')).toBeHidden();await page.locator('#recallZoomClose').click();await page.locator('#recallShare').click();
  expect((await page.evaluate(()=>window.__recallShare)).files.length).toBe(1);
  expect([xApi,ai]).toEqual([0,0]);
 });
@@ -204,4 +211,34 @@ test('recall consolidates launch synonyms, prioritizes deadlines and exact archi
  await page.locator('#recallDone').click();await expect(list.locator('article').filter({hasText:'ぷちリカちゃん'})).toHaveCount(1);
  await page.locator('#recallFilters').getByRole('button',{name:'投稿済み'}).click();
  await expect(list.locator('article').filter({hasText:'ぷちリカちゃん'})).toHaveCount(1);
+});
+
+test('recall cleans official-style wording, keeps verified retailer timing, and uses JAN for normal goods',async({page})=>{
+ const now=Date.parse('2026-12-25T01:00:00Z');await page.clock.setFixedTime(new Date(now));const base='https://www.sanrio.co.jp/news/goods/';
+ const avail={url:base+'mx-avail-20261218/',title:'12/26（土）～アベイルにサンリオキャラクターの新作グッズが登場！',source:'アベイル',date:'2026/12/18',paragraphs:['ブラック系とピンク系のグッズがいろいろ並ぶよ♪ お出かけ先で楽しんでね☆','同日12：00から、オンラインストアで販売開始！'],facts:[]};
+ const item={url:base+'demo-jan/',title:'12/26（土）～クロミ リボンポーチが発売！',source:'サンリオ公式',date:'2026/12/24',facts:[{kind:'jan',text:'JANコード：4901234567894'},{kind:'price',text:'価格：1,100円（税込）'}],paragraphs:['リボンをあしらったデザインのポーチです♪ お気に入りを見つけてね☆']};
+ const event={url:base+'demo-event/',title:'12/26（土） ポチャッコがアリーナに登場！',source:'サンリオ公式',date:'2026/12/24',facts:[],paragraphs:[]};
+ const events=[avail,item,event].map((item,i)=>({item,kind:i===2?'登場':'発売',day:'2026-12-26',offset:1,label:'12/26'}));
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ const byUrl=Object.fromEntries([avail,item,event].map(v=>[v.url,v]));
+ await page.route(/^https:\/\//,r=>{const u=new URL(r.request().url());if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='detail')return r.fulfill({json:{ok:true,item:byUrl[u.searchParams.get('url')]}});if(u.pathname.endsWith('/api2580.php'))return r.fulfill({json:{ok:true,items:[]}});return r.fulfill({status:404,body:''});});
+ await page.goto('/',{waitUntil:'load'});
+ await page.evaluate(events=>{window.sphRecallRelevant=()=>true;window.sphRecallSource=async()=>({dates:events,news:[],refreshFailed:false});},events);
+ await page.getByRole('tab',{name:'再告知'}).click();const list=page.locator('#recallList');
+ await expect(list.locator('h3')).toHaveCount(3);
+ await list.locator('article').filter({hasText:'アベイル'}).getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#recallTitle')).toHaveText('アベイル サンリオキャラクターの新作グッズ');
+ await expect(page.locator('#recallText')).toHaveValue(/しまむらパークは同日12:00/);
+ const copy=await page.locator('#recallText').inputValue();expect(copy.match(/12\/26/g)).toHaveLength(1);expect(copy).not.toMatch(/[☆★♪♡♥]/u);expect(copy).not.toContain('楽しんで');
+ await expect(page.locator('#recallAffiliateDetails')).not.toHaveAttribute('open','');await expect(page.locator('#recallLinkType')).toContainText('公式リンクを優先');await expect(page.locator('#recallOfficialLink')).toHaveAttribute('href',avail.url);await expect(page.locator('#recallReply')).toHaveValue(new RegExp('mx-avail-20261218'));
+ await page.locator('#recallAffiliateDetails summary').click();await expect(page.locator('#recallSearchQuery')).not.toHaveValue(/12\/26/);
+ await page.locator('#recallBackTop').click();
+ await list.locator('article').filter({hasText:'クロミ'}).getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#recallAffiliateDetails')).toHaveAttribute('open','');await expect(page.locator('#recallSearchQuery')).toHaveValue('4901234567894');
+ await expect(page.locator('#recallQueryHint')).toContainText('JANで検索');await expect(page.locator('#recallText')).not.toHaveValue(/[☆★♪♡♥]/u);
+ await page.locator('#recallSearchQuery').fill('クロミ リボンポーチ 手動検索');await page.locator('#recallDetailRetry').click();
+ await expect(page.locator('#recallDetailStatus')).toContainText('取得しました');await expect(page.locator('#recallSearchQuery')).toHaveValue('クロミ リボンポーチ 手動検索');
+ await page.locator('#recallQueryReset').click();await expect(page.locator('#recallSearchQuery')).toHaveValue('4901234567894');
+ await page.locator('#recallBackTop').click();await list.locator('article').filter({hasText:'ポチャッコ'}).getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#recallLinkType')).toContainText('イベント');await expect(page.locator('#recallAffiliateDetails')).not.toHaveAttribute('open','');
 });
