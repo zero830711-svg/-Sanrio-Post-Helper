@@ -218,6 +218,12 @@ def giftgate_identity_url(url):
  if not u:return ''
  m=re.fullmatch(r'/(?:en/)?products/([^/]+)/?',urlsplit(u).path)
  return 'https://www.sanriogiftgate.com.hk/en/products/'+m[1] if m else ''
+def preserve_giftgate_url(r,old):
+ # Keep an already published exact product link for existing drafts/marks only.
+ # Different slugs, variants, titles or hosts never share an alias.
+ if r.get('sourceId')=='giftgate' and old.get('sourceId')=='giftgate' and r.get('originalTitle')==old.get('originalTitle'):
+  key=giftgate_identity_url(r.get('url',''))
+  if key and giftgate_identity_url(old.get('url',''))==key:r['url']=old['url']
 def giftgate(src,doc):
  out=[]
  for a in doc.xpath('//a['+cl('Product-item')+' and contains(@href,"/products/")]'):
@@ -417,6 +423,7 @@ def main():
  for r in seed_rows()+[r for _,rows in batches for r in rows]:
   if not r:continue
   old=before.get(r['identity'],{})
+  preserve_giftgate_url(r,old)
   # Preserve only prior photos from the identical item if its detail fetch failed.
   if r.get('photoState')=='failed' and old.get('images'):
    r['images']=image_urls(r['url'],old['images']);r['photoState']='stale'

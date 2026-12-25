@@ -27,7 +27,10 @@ class TestOfficial(unittest.TestCase):
   d=html.fromstring('<a class="Product-item" href="https://www.sanriogiftgate.com.hk/en/products/test"><div class="boxify-image" style="background-image:url(https://shoplineimg.com/5cc813ba527c4b0001a31e32/abc/400x.jpg?)"></div><div class="title">KUROMI TILE STICKERS</div><span class="price">HK$19.00</span></a>')
   r=so.giftgate(so.SRC['giftgate'],d)[0]
   self.assertTrue(r['listing']);self.assertEqual(r['dateFacts'],{});self.assertIn('HK$19.00',r['details'][1]);self.assertEqual(len(r['images']),1)
-  d.set('href','https://www.sanriogiftgate.com.hk/products/test');self.assertEqual(so.giftgate(so.SRC['giftgate'],d)[0]['identity'],r['identity'])
+  d.set('href','https://www.sanriogiftgate.com.hk/products/test');n=so.giftgate(so.SRC['giftgate'],d)[0]
+  self.assertEqual(n['identity'],r['identity']);so.preserve_giftgate_url(n,r);self.assertEqual(n['url'],r['url'])
+  d.set('href','https://www.sanriogiftgate.com.hk/products/test-other-variant');v=so.giftgate(so.SRC['giftgate'],d)[0]
+  self.assertNotEqual(v['identity'],r['identity']);so.preserve_giftgate_url(v,r);self.assertNotEqual(v['url'],r['url'])
  def test_korean_product_scope(self):
   name='js tomie sanrio characters hoodie[black]'
   listing=html.fromstring(f'<div class="name_wrap"><a class="name" href="/product/detail.html?product_no=4903"><span>상품명</span><span>{name}</span></a><a class="name" href="/product/detail.html?product_no=999"><span>상품명</span><span>not sanrio unrelated</span></a></div>')
