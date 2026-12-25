@@ -124,3 +124,15 @@ test('新着でニュースと同じまとめ方を選び、完成画像だけ�
  await page.locator('#lovelyProductInfo .lovely-product-images img').first().tap();
  await expect(checkbox(page,0)).toBeChecked();
 });
+
+test('31枚の公式写真は全件表示し、最後の写真も選べる',async({page})=>{
+ const {calls}=await setup(page,31);
+ await expect(page.locator('#lovelyGalleryCount')).toContainText('掲載写真 31枚 ／ 選択は最大20枚');
+ await expect(page.locator('#lovelyPickAll')).toHaveText('最大20枚を選択');
+ await expect(page.locator('#lovelyProductInfo [data-lovely-image]')).toHaveCount(31);
+ await checkbox(page,30).check();
+ await expect(page.locator('#lovelyPhotoBundleCount')).toContainText('1枚準備済み');
+ expect(calls.map(x=>x.i)).toEqual([30]);
+ await page.locator('#lovelyPhotoBundleShare').tap();
+ await expect(page.locator('#lovelyPhotoBundleStatus')).toHaveText('共有画面を閉じました。');
+});

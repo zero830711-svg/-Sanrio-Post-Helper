@@ -1430,6 +1430,9 @@ yoshikitty|ヨシキティ
     share.disabled=true;
     if(panel.hidden)return;
     syncCards();
+    const available=selected.productInfo.images.length,maximum=limitPhotos();
+    el('lovelyGalleryCount').textContent='掲載写真 '+available+'枚 ／ 選択は最大'+maximum+'枚。写真をタップして選択・前へ／後へで並べ替え';
+    el('lovelyPickAll').textContent=available>maximum?'最大'+maximum+'枚を選択':'全'+available+'枚を選択';
     for(const b of el('lovelyCollageControls').querySelectorAll('[data-lovely-size]'))b.setAttribute('aria-pressed',String(Number(b.dataset.lovelySize)===layout));
     el('lovelyCollageCompact').setAttribute('aria-pressed',String(tight));
     const raw=bundleFiles(),total=imageChoices.size;

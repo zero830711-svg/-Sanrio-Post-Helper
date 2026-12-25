@@ -1118,6 +1118,26 @@ function lw_retailer_list(string $html,string $source,bool $mallFallback=false,i
     if(!$items)throw new RuntimeException('公式の商品一覧から写真付きの候補を取得できませんでした。');
     return ['items'=>array_values($items),'nextPage'=>null];
 }
+// FutureShop shows its product carousel separately from related items and variant thumbnails.
+function lw_shobido_gallery(DOMXPath $x,string $thumbnail): array {
+    $pattern='~^https://cocobeaumo\.itembox\.cloud(/product/[0-9]{3}/([0-9]{12})/\2-[0-9]{2,3}\.(?:jpe?g|png|webp))(?:\?size=[a-z]{1,2}&w=[a-z0-9_=-]+&t=[0-9]{14})?$~Di';
+    $productDirectory='';$images=[];
+    if(preg_match($pattern,$thumbnail,$m))$productDirectory=dirname($m[1]);
+    $scope='//*[contains(concat(" ",normalize-space(@class)," ")," fs-c-productCarouselMainImage ")]';
+    foreach($x->query($scope.'//img') as $node){
+        foreach(['data-src','data-lazy','data-layzr','src'] as $attribute){
+            $image=$node->getAttribute($attribute);
+            if(!preg_match($pattern,$image,$m)||!lw_official_image($image))continue;
+            $directory=dirname($m[1]);
+            if($productDirectory&&$directory!==$productDirectory)continue;
+            $productDirectory=$directory;
+            // Same photo can appear as a thumbnail, a lazy-load image and a full-size slide.
+            if(!isset($images[$m[1]]))$images[$m[1]]=$image;
+            break;
+        }
+    }
+    return $images?array_values($images):($thumbnail?[$thumbnail]:[]);
+}
 function lw_retailer_detail(string $html,string $url,string $source): array {
     if(in_array($source,['marushin','ensky','kamiojapan','lec'],true))return lw_maker_shop_detail($html,$url,$source);
     $x=lw_retailer_doc($html,$source);
@@ -1148,6 +1168,12 @@ function lw_retailer_detail(string $html,string $url,string $source): array {
         }
     }
     $images=$thumbnail?[$thumbnail]:[];
+    if($source==='shobido'){
+        $publishedUrl=lw_meta($x,'property','og:url');
+        if($publishedUrl&&$publishedUrl!==$url)throw new RuntimeException('公式ショップの商品URLが一致しません。');
+        $images=lw_shobido_gallery($x,$thumbnail);
+        $thumbnail=$images[0]??'';
+    }
     if($source==='epoch'){
         $model=basename($url,'.php');
         foreach(['img-','box-'] as $prefix){
@@ -1681,6 +1707,7 @@ try {
     if(lw_official_source($url)==='takara')$cacheRevision='retailer-takara-photo-2';
     if(lw_official_source($url)==='gakken')$cacheRevision=$action==='list'?'gakken-list-1':'gakken-detail-1';
     if(lw_official_source($url)==='epoch')$cacheRevision='retailer-epoch-sanrio-1';
+    if(lw_official_source($url)==='shobido')$cacheRevision='3754-shobido-gallery';
     if($url===LW_SANRIO_HOUSE_LIST)$cacheRevision='sanrio-house-photo-host';
     if(lw_official_source($url)==='sunart')$cacheRevision='sunart-public-photos-1';
     $cache=sys_get_temp_dir().'/sph-lw-'.hash('sha256',__DIR__.'|'.$cacheRevision.'|'.$url.'|'.$rakutenCode.'|'.($useRakutenApi?hash('sha256',json_encode($rakutenSettings)):'').'|'.(lw_gour_article_url($url)||lw_skater_article_url($url)?hash('sha256',json_encode(lw_settings())):'')).'.json';
