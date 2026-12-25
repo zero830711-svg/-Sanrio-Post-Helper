@@ -56,7 +56,7 @@ def fetch(url):
         if len(raw)>3_000_000:raise ValueError('page too large')
         if not ('html' in r.headers.get('Content-Type','').lower()):raise ValueError('not HTML')
         return html.fromstring(raw.decode('utf-8','replace'))
-def photos(base,urls):
+def photos(base,urls,limit=12):
     out=[]
     for raw in urls:
         if re.match(r'^http://wx[1-4]\.sinaimg\.cn/',raw):raw='https://'+raw[7:]
@@ -66,7 +66,7 @@ def photos(base,urls):
         if not (p.hostname in PHOTO_HOSTS or re.fullmatch(r'wx[1-4]\.sinaimg\.cn',p.hostname or '')):continue
         if not re.search(r'\.(?:jpg|jpeg|png|webp)$',p.path,re.I):continue
         if u not in out:out.append(u)
-    return out[:12]
+    return out[:limit]
 
 # Conservative exact-phrase Japanese headings; no inferred release date or stock.
 def jp_title(text):
@@ -99,6 +99,156 @@ def short_original(t):
     t=t.split('#')[0].strip()
     if '｜' in t:return t.split('  ')[0].split('\n')[0][:75]
     return t.split('  ')[0].split('\n')[0][:75]
+# Facts are short translations of explicit source statements, never guessed from photos.
+DETAIL_KINDS={'contents','price','store','availability','entry','limit','hours','date','location','notice'}
+def fact(row,kind,text):
+    text=norm(text)
+    if kind not in DETAIL_KINDS or not text or len(text)>100:return
+    facts=row.setdefault('details',[])
+    for prefix in ('新春ポテチBOX：','えんどう豆スナック：'):
+        if text.startswith(prefix):
+            old=next((v for v in facts if v['kind']==kind and v['text'].startswith(prefix)),None)
+            if old:
+                if len(old['text'])>=len(text):return
+                old['text']=text;return
+    v={'kind':kind,'text':text}
+    if v not in facts and len(facts)<10:facts.append(v)
+
+def clean_source_text(raw):
+    # Hashtags may be interspersed with the actual release details.
+    return norm(re.sub(r'https?://\S+',' ',re.sub(r'#[^#\n]{1,80}#',' ',raw or '')))
+
+def source_time(row,text):
+    match=re.search(r'(?:营业时间|營業時間)\s*[:：]?\s*((?:[01]?\d|2[0-3]):[0-5]\d)\s*[-–—～~至到]\s*((?:[01]?\d|2[0-3]):[0-5]\d)',text)
+    if match:fact(row,'hours','営業時間：'+match[1]+'〜'+match[2]+'（現地時間）')
+
+def enrich_sina(row,raw):
+    t=clean_source_text(raw)
+    if not MATCH.search(t):return
+    key=row.get('identity','')
+    # Match exact product phrases and associated quantities, not isolated numbers.
+    if key=='CN:calbee-third-gift':
+        chip='贺春薯片礼盒' in t and re.search(r'7\s*口味\s*10\s*件零食',t)
+        chip_gift='贺春薯片礼盒' in t and re.search(r'赠\s*CHIIKAWA\s*零食收纳袋\s*[*×x]\s*1',t,re.I)
+        if chip or chip_gift:
+            fact(row,'contents','新春ポテチBOX：'+('7味・10点' if chip else '')+('＋収納バッグ1点付き' if chip_gift and chip else '収納バッグ1点付き' if chip_gift else ''))
+        pea='混合口味豌豆脆礼包' in t and '2种口味' in t
+        pea_gift='混合口味豌豆脆礼包' in t and re.search(r'赠\s*CHIIKAWA\s*贴纸\s*[*×x]\s*1',t,re.I)
+        if pea or pea_gift:
+            fact(row,'contents','えんどう豆スナック：'+('2種の味' if pea else '')+('＋ステッカー1点付き' if pea_gift and pea else 'ステッカー1点付き' if pea_gift else ''))
+        if '天猫超市' in t and '首发上线' in t:fact(row,'store','販売先：天猫超市（Tmallスーパー）先行販売案内')
+        # The official post has no price. Never infer from the gift contents.
+    elif key=='CN:calbee-third-goods':
+        names=[('薯片贴纸','ポテトチップスステッカー'),('零食餐盘','お菓子用プレート'),('亚克力摇摇乐挂件','シャカシャカアクリルチャーム'),('可折叠零食收纳袋','折りたたみ収納バッグ')]
+        found=[jp for cn,jp in names if cn in t]
+        if found:fact(row,'contents','ラインナップ：'+'・'.join(found))
+        if '官方商城陆续上线' in t:fact(row,'store','Calbee公式ショップで順次掲載')
+    elif key=='CN:sheep-series':
+        if '毛绒挂件（吉伊卡哇、哈奇喵、乌萨奇）' in t:fact(row,'contents','ぬいぐるみマスコット：ちいかわ・ハチワレ・うさぎ')
+        names=[('毛绒托特包','ぬいぐるみ風トートバッグ'),('星型靠枕','星形クッション'),('系列水杯','カップ')]
+        found=[jp for cn,jp in names if cn in t]
+        if found:fact(row,'contents','ほか：'+'・'.join(found))
+    elif key=='CN:shanghai-bakery-opening':
+        if '上海新天地' in t:fact(row,'location','上海・新天地')
+        if '马当路159号' in t:fact(row,'location','所在地：上海新天地 馬当路159号')
+        if re.search(r'面包产品[、，]\s*毛绒产品[，,]\s*每人每款限购2个',t):fact(row,'limit','パン・ぬいぐるみは1人各種2個まで')
+        if '库存以店内实际为准' in t:fact(row,'notice','在庫は店頭の状況による')
+        source_time(row,t)
+    elif key=='CN:shanghai-ramen-open':
+        x=re.search(r'正式营业时间\s*[:：]\s*(20\d{2}年\d{1,2}月\d{1,2}日)起',t)
+        if x and as_day(x[1]):row['dateFacts']['event_start']=as_day(x[1]);fact(row,'date','正式営業開始：'+as_day(x[1]).replace('-','/'))
+        x=re.search(r'正式营业预约开放时间\s*[:：]\s*(20\d{2}年\d{1,2}月\d{1,2}日)\s*((?:[01]\d|2[0-3]):[0-5]\d)',t)
+        if x and as_day(x[1]):row['dateFacts']['reservation']=as_day(x[1]);fact(row,'entry','予約受付開始：'+as_day(x[1]).replace('-','/')+' '+x[2]+'（中国時間）')
+        if '色拉酱的时光门' in t:fact(row,'entry','予約窓口：「色拉酱的时光门」')
+        if '菜品&周边已上新' in t:fact(row,'contents','新メニュー・グッズの案内あり')
+    elif key=='CN:guangzhou-baie-shop':
+        if '广东限定' in t and '掂掂醒狮' in t and '毛绒' in t:fact(row,'contents','広東限定・獅子舞モチーフのぬいぐるみシリーズ')
+        if '12月21日起无需预约' in t:fact(row,'entry','12/21から予約不要との公式案内')
+        if '白鹅潭万象城鹅潭坊阅文斋' in t:fact(row,'location','広州 白鵝潭万象城・鵝潭坊 閲文斎')
+        source_time(row,t)
+    if '爱玛元宇宙Oi' in t and '淡奶黄油黄' in t:
+        fact(row,'contents','新色：淡いバターイエロー')
+        if all(x in t for x in ('吉伊卡哇','哈奇喵','乌萨奇')):fact(row,'contents','ちいかわ・ハチワレ・うさぎのデザイン')
+    if row['sourceId']=='miniso':
+        if '松弛蓝调' in t and '11月20日' in t and 'MINISO SPACE' in t and '发售' in t:fact(row,'date','11/20：MINISO SPACE・LAND等で発売の案内')
+        if '11月23日' in t and '全渠道开售' in t:fact(row,'date','11/23：全チャネル販売開始の案内')
+        if '礼物奇遇' in t and '11月13日' in t and '线下门店' in t:fact(row,'date','11/13：実店舗で順次展開の案内')
+        if '11月20日' in t and '线上渠道开售' in t:fact(row,'date','11/20：オンライン販売開始の案内')
+        if '到货情况以门店公示为准' in t:fact(row,'notice','入荷状況は各店舗の案内を確認')
+    if '吉伊卡哇诊所' in t and ('阿里鱼IP俱乐部' in t and '预约' in t):fact(row,'entry','予約：阿里魚IPクラブの公式案内を確認')
+    # Prices only when an explicit price label and single currency amount appear.
+    # Never treat spending thresholds, gifts, store minimums, or unlabeled numbers as product prices.
+    prices=re.findall(r'(?:售价|零售价|商品价格|售價|商品價格)\s*[:：]\s*(\d+(?:\.\d{1,2})?)\s*(?:元|人民币|人民幣)(?![起及以上])',t)
+    if len(prices)==1 and not re.search(r'满\s*\d|消費滿|消费满|起售|起价|起價',t):fact(row,'price','公式記載価格：'+prices[0]+'元（CNY）')
+
+def yz_gallery(row,root):
+    if not row:return
+    nodes=root.xpath('//img[contains(@src,"Chiikawa_Item_List2") and string-length(@alt)>0]|//img[contains(@alt,"第二彈")]')
+    images=photos(row['url'],[i.get('src','') for i in nodes],limit=20)
+    row['images']=images
+    roles={}
+    for i in nodes:
+        u=photos(row['url'],[i.get('src','')])
+        if not u or u[0] not in images:continue
+        alt=norm(i.get('alt',''))
+        if 'Chiikawa_Item_List2' in i.get('src','') and alt:
+            roles[u[0]]='character' if re.search(r'mascot|character|charm|stickers|badge|cushion',alt,re.I) else 'product'
+        elif '第二彈' in alt:roles[u[0]]='hero'
+    row['photoRoles']=roles
+
+def yz_details(row,root,fields=None):
+    if not row:return
+    yz_gallery(row,root)
+    if row['sourceId']=='yz_tw':
+        doc=norm(root.text_content())
+        fields=fields or {}
+        if '全日程事前報名制' in fields.get('入場方式','') and 'LINE事前報名制' in doc:
+            fact(row,'entry','入場：全日程LINE事前申込制（抽選・先着）')
+        if '第2階段（先到先得）' in doc and '12/17' in doc and '額滿即止' in doc:
+            fact(row,'entry','先着受付は12/17から、定員に達し次第終了との案内')
+        opening=fields.get('開賣時間','')
+        if as_day(opening):
+            fact(row,'date','公式オンライン販売開始：'+as_day(opening).replace('-','/')+'（台湾時間）')
+            row['dateFacts']['release']=as_day(opening)
+        if '全品項接單預購' in fields.get('販售方式',''):fact(row,'availability','公式オンライン：グッズは受注予約')
+        if 'YZ STORE' in fields.get('販售網站',''):fact(row,'store','公式オンライン：YZ STORE')
+        if '每人合計限購4個' in doc and '同款限購1個' in doc:fact(row,'limit','マスコット2シリーズ計8種から1人合計4点・同種1点まで')
+        # Price only from the exact Taiwan product card in TWD, never copy Japan pricing to HK.
+        matched=[]
+        for i in root.xpath('//img[contains(@src,"Chiikawa_Item_List2") and contains(@alt,"Mascot Keychain")]'):
+            alt=norm(i.get('alt',''))
+            card=norm(i.getparent().getparent().text_content())
+            price=re.search(r'NT\$([\d,]+)（含稅）',card)
+            if price and alt in ('Gal Roomwear NINETY Mascot Keychain','Gal NINETY Mascot Keychain'):matched.append((alt,price[1]))
+        if len(set(matched))==2 and len({p for _,p in matched})==1:fact(row,'price','マスコットキーチェーン2シリーズ：各NT$'+matched[0][1]+'（税込・台湾掲載価格）')
+    elif row['sourceId']=='yz_hk':
+        fact(row,'notice','香港会場の価格・取扱品は現地公式案内を確認')
+    product_alts=' '.join(root.xpath('//img[contains(@src,"Chiikawa_Item_List2")]/@alt'))
+    if 'Mascot Keychain' in product_alts and 'Mascot Backpack' in product_alts:
+        fact(row,'contents','公式コラボ商品：マスコットキーチェーン・バッグなど')
+    if 'Zip Hoodie' in product_alts and 'Sweater' in product_alts:fact(row,'contents','公式コラボ商品：パーカー・セーターなど')
+    if row['sourceId']=='yz_hk':fact(row,'entry','香港会場の取扱商品・入場方法は現地公式案内を確認')
+
+def enrich_popcon(row,doc):
+    cards=doc.xpath('//*[contains(@class,"ip-container__detail__contents")]')
+    if not cards:return
+    t=norm(cards[0].text_content())
+    if not MATCH.search(t):return
+    # Publication date in the article header, distinct from event timing.
+    header=re.search(r'치이카와\(먼작귀\)\s*(20\d{2}\.\d{1,2}\.\d{1,2})',t)
+    if header and as_day(header[1]):row['date']=as_day(header[1]);row['schedule']='公式発表：'+row['date'].replace('-','/')
+    if '포토그레이' in t and '프레임' in t:
+        if '에버랜드' in t and '캐리비안 베이' in t:fact(row,'contents','エバーランド＆カリビアンベイ限定フォトフレーム')
+        m=re.search(r'운영일정\s*(\d{2})\.(\d{2})\.(\d{2})\s*[~〜～]\s*(\d{2})\.(\d{2})\.(\d{2})',t)
+        if m:
+            try:
+                a=dt.date(2000+int(m[1]),int(m[2]),int(m[3])).isoformat();b=dt.date(2000+int(m[4]),int(m[5]),int(m[6])).isoformat()
+                if a<=b:fact(row,'date','カリビアンベイ実施期間：'+a.replace('-','/')+'〜'+b.replace('-','/'))
+            except ValueError:pass
+        if '파크 운영시간 내 상시 운영' in t:fact(row,'hours','パーク営業時間内に実施')
+    if '팝콘통' in t and '컵홀더' in t and '증정' in t:fact(row,'contents','上映会特典：ポップコーン容器・カップホルダー（条件は公式案内）')
+
+
 def parse_sina(src,root):
     rows=[]; feed=root.xpath('//a[contains(concat(" ",normalize-space(@class)," ")," post-link ")]')
     if not feed:raise ValueError('official feed layout unavailable')
@@ -129,7 +279,9 @@ def parse_sina(src,root):
         if key=='CN:shanghai-bakery-opening' and date=='2026-12-24':
             schedule='12/24 開店の公式告知（上海新天地）';facts={'event_start':date}
         row=item(src,url,original,kind,title=title,date=date,schedule=schedule,facts=facts,key=key)
-        if row:rows.append(row)
+        if row:
+            enrich_sina(row,raw)
+            rows.append(row)
         if len(rows)>=10:break
     return rows
 def parse_popcon(src,root):
@@ -163,7 +315,9 @@ def parse_huashan(src,root):
         url=resolve(src[3],a.get('href'));title='ちいかわ診所 台湾・華山ポップアップ' if 'clinic' in original.lower() else ''
         key='TW:clinic-huashan:'+start
         row=item(src,url,original,'event',title=title,schedule=start.replace('-','/')+'〜'+end.replace('-','/'),facts={'event_start':start,'event_end':end},images=photos(src[3],img),key=key)
-        if row:out.append(row)
+        if row:
+            if '華山' in original and '中2館' in norm(a.text_content()):fact(row,'location','会場：華山1914 中2館（台湾・台北）')
+            out.append(row)
     return out
 def parse_linktree(src,root):
     out=[]
@@ -187,6 +341,7 @@ def parse_yz(src,root):
     except ValueError:return []
     if end<today().isoformat():return []
     event=item(src,src[3],'9090 × 吉伊卡哇 第二彈聯名系列','event',title='9090 × ちいかわ 第2弾 台湾ポップアップ',schedule=day.replace('-','/')+'〜'+end.replace('-','/')+'（台北 LaLaport 南港）',facts={'event_start':day,'event_end':end},images=photos(src[3],root.xpath('//img[contains(@alt,"第二彈") or contains(@src,"Chiikawa_Item_List2")]/@src')))
+    yz_details(event,root,fields)
     return [event] if event else []
 def parse_everland(src,root):
     alt=norm(root.xpath('string(//img[contains(@alt,"먼작귀")]/@alt)'))
@@ -195,6 +350,7 @@ def parse_everland(src,root):
     start,end=map(as_day,dates)
     if not start or not end or end<today().isoformat():return []
     row=item(src,src[3],'에버랜드 X 먼작귀 홀리데이 위시','event',title='エバーランド × ちいかわ 冬のコラボイベント',schedule=start.replace('-','/')+'〜'+end.replace('-','/'),date=as_day(root.xpath('string(//meta[@property="article:published_time"]/@content)')),facts={'event_start':start,'event_end':end},images=photos(src[3],root.xpath('//meta[@property="og:image"]/@content')))
+    if row and '에버랜드' in alt:fact(row,'location','韓国・エバーランド')
     return [row] if row else []
 def parse_yz_hk(src,root):
     matches=root.xpath('//div[contains(@class,"cc9090-venue")][./p[contains(@class,"cc9090-venue__name") and contains(text(),"MOKO")]]')
@@ -206,6 +362,7 @@ def parse_yz_hk(src,root):
     start,end=(dt.date(int(year[1]),*map(int,v)).isoformat() for v in dates)
     if end<today().isoformat():return []
     row=item(src,src[3],'9090 × ちいかわ POPUP TOUR 香港','event',title='9090 × ちいかわ 第2弾 香港ポップアップ',schedule=start.replace('-','/')+'〜'+end.replace('-','/')+'（MOKO 1F）',facts={'event_start':start,'event_end':end},images=photos(src[3],root.xpath('//img[contains(@src,"Chiikawa_Item_List2")]/@src')))
+    yz_details(row,root)
     return [row] if row else []
 def parse_moko(src,root):
     # A listing without a verified relevant detail link is not an event.
@@ -227,7 +384,11 @@ def detail_photo(row):
         doc=fetch(row['url'])
         if row['sourceId'] in SINA_AUTHORS:
             urls=doc.xpath('//article[contains(@class,"article-content")]//div[contains(@class,"image-grid")]//img/@src')
-        else:urls=doc.xpath('//img[contains(@src,"cdn.popcondplay.com/ip_news/")]/@src')
+            text=' '.join(doc.xpath('//article[contains(@class,"article-content")]/p//text()'))
+            enrich_sina(row,text)
+        else:
+            urls=doc.xpath('//img[contains(@src,"cdn.popcondplay.com/ip_news/")]/@src')
+            enrich_popcon(row,doc)
         row['images']=photos(row['url'],urls)
     except Exception: pass
     return row
