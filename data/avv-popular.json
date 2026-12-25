@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T12:00:49+00:00",
+    "fetchedAt": "2026-12-25T19:09:55+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -23,6 +23,29 @@
             "prices": {
                 "sku-01": 2666,
                 "sku-06": 2666
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PR6997/",
+            "title": "【数量限定】[100-140][マイメロディ/クロミ]スパンコールロンT",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/997/pr6997-01_1.jpg",
+            "price": "1,919円",
+            "preorder": false,
+            "stock": {
+                "variant-95990413": false,
+                "variant-95990416": false,
+                "variant-95990420": false,
+                "variant-95990422": false,
+                "variant-95990424": false,
+                "variant-95990415": false,
+                "variant-95990425": false,
+                "variant-95990418": false,
+                "variant-95990421": false,
+                "variant-95990423": false
+            },
+            "prices": {
+                "sku-01": 1919,
+                "sku-06": 1919
             }
         },
         {
@@ -88,21 +111,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/PR6834/",
-            "title": "【数量限定】[KIDS][マイメロディ/クロミ]お顔ショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/834/pr6834-01_1.jpg",
-            "price": "3,110円",
-            "preorder": false,
-            "stock": {
-                "variant-95990453": false,
-                "variant-95990455": false
-            },
-            "prices": {
-                "sku-01": 3110,
-                "sku-02": 3110
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RC2693/",
             "title": "[110-140]【数量限定】[シナモロール&クロミ]スパンコールTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/693/rc2693-05_1.jpg",
@@ -145,9 +153,9 @@
             "stock": {
                 "variant-95990460": true,
                 "variant-95990461": false,
-                "variant-95990464": false,
                 "variant-95990462": false,
-                "variant-95990463": false
+                "variant-95990463": false,
+                "variant-95990464": false
             },
             "prices": {
                 "sku-01": 1919
@@ -214,20 +222,20 @@
             "stock": {
                 "variant-95990504": false,
                 "variant-95990506": false,
-                "variant-95990510": false,
                 "variant-95990508": false,
+                "variant-95990510": false,
                 "variant-95990512": false,
                 "variant-95990514": false,
-                "variant-95990509": false,
-                "variant-95990511": false,
                 "variant-95990505": false,
                 "variant-95990507": false,
+                "variant-95990509": false,
+                "variant-95990511": false,
                 "variant-95990513": false,
                 "variant-95990515": false
             },
             "prices": {
                 "sku-01": 2469,
-                "sku-09": 2469
+                "sku-07": 2469
             }
         },
         {

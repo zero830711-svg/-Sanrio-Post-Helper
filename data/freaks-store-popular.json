@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T11:43:24+00:00",
+    "fetchedAt": "2026-12-25T18:53:31+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,21 +37,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
-            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
-            "price": "3,960円",
-            "preorder": false,
-            "stock": {
-                "variant-98917256": true,
-                "variant-98917257": true
-            },
-            "prices": {
-                "sku-02": 3960,
-                "sku-01": 3960
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SY0308/",
             "title": "\"HELLO KITTY/ハローキティ\" フロッキー  PC スウェット 限定展開",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/sy0308-03_1.jpg",
@@ -66,6 +51,36 @@
                 "sku-03": 4127,
                 "sku-02": 4127,
                 "sku-01": 4127
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK3532/",
+            "title": "'HELLO KITTY' コラージュ プリントTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/532/sk3532-02_1.jpg",
+            "price": "2,937円",
+            "preorder": false,
+            "stock": {
+                "variant-98891345": true,
+                "variant-98891346": true
+            },
+            "prices": {
+                "sku-02": 2937,
+                "sku-01": 2937
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
+            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
+            "price": "3,960円",
+            "preorder": false,
+            "stock": {
+                "variant-98917256": true,
+                "variant-98917257": true
+            },
+            "prices": {
+                "sku-02": 3960,
+                "sku-01": 3960
             }
         },
         {
@@ -141,21 +156,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK3532/",
-            "title": "'HELLO KITTY' コラージュ プリントTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/532/sk3532-02_1.jpg",
-            "price": "2,937円",
-            "preorder": false,
-            "stock": {
-                "variant-98891345": true,
-                "variant-98891346": true
-            },
-            "prices": {
-                "sku-02": 2937,
-                "sku-01": 2937
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QR7849/",
             "title": "「HELLO KITTY」 サガラ刺繍 イニシャル ニット 25AW",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/qr7849-03_1.jpg",
@@ -170,6 +170,19 @@
                 "sku-03": 4717,
                 "sku-02": 4717,
                 "sku-01": 4717
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RN5103/",
+            "title": "\"HELLO KITTY\"総柄 エコバック/プリントエコバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/rn5103-02_1.jpg",
+            "price": "1,716円",
+            "preorder": false,
+            "stock": {
+                "variant-97957384": true
+            },
+            "prices": {
+                "sku-02": 1716
             }
         },
         {
@@ -202,19 +215,6 @@
                 "sku-03": 2937,
                 "sku-02": 2937,
                 "sku-01": 2937
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RN5103/",
-            "title": "\"HELLO KITTY\"総柄 エコバック/プリントエコバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/rn5103-02_1.jpg",
-            "price": "1,716円",
-            "preorder": false,
-            "stock": {
-                "variant-97957384": true
-            },
-            "prices": {
-                "sku-02": 1716
             }
         },
         {
@@ -258,21 +258,6 @@
             },
             "prices": {
                 "sku-01": 2156
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QD9210/",
-            "title": "'HELLO KITTY' ニュースペーパー プリントロンT 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/210/qd9210-02_1.jpg",
-            "price": "3,536円",
-            "preorder": false,
-            "stock": {
-                "variant-96427001": false,
-                "variant-96427003": false
-            },
-            "prices": {
-                "sku-02": 3536,
-                "sku-01": 3536
             }
         },
         {

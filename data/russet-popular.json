@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T11:44:29+00:00",
+    "fetchedAt": "2026-12-25T18:54:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -28,7 +28,7 @@
             "title": "《 Hello Kitty × russet 》レザーバッグチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/258/tk4258-02_1.jpg",
             "price": "9,900円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100037213": true,
                 "variant-100037214": true,

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T12:04:08+00:00",
+    "fetchedAt": "2026-12-25T19:14:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -53,6 +53,21 @@
             "prices": {
                 "sku-02": 3795,
                 "sku-01": 3795
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QK1012/",
+            "title": "【HELLO KITTY × MICO COULIER】配色差し込みマフラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/012/qk1012-02_1.jpg",
+            "price": "2,772円",
+            "preorder": false,
+            "stock": {
+                "variant-96683943": false,
+                "variant-96683944": false
+            },
+            "prices": {
+                "sku-02": 2772,
+                "sku-01": 2772
             }
         }
     ]

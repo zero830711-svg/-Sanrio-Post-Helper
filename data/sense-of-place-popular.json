@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T11:51:53+00:00",
+    "fetchedAt": "2026-12-25T19:01:51+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,21 +17,6 @@
             "prices": {
                 "sku-01": 3850,
                 "sku-03": 3850
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX9077/",
-            "title": "別注「ハローキティ」ヨリミチフリーストップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/077/sx9077-01_1.jpg",
-            "price": "4,990円",
-            "preorder": false,
-            "stock": {
-                "variant-99432895": false,
-                "variant-99432896": false
-            },
-            "prices": {
-                "sku-01": 4990,
-                "sku-02": 4990
             }
         },
         {
@@ -80,21 +65,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX9054/",
-            "title": "別注「ハローキティ」オリコウカーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/054/sx9054-01_1.jpg",
-            "price": "4,990円",
-            "preorder": false,
-            "stock": {
-                "variant-99432906": true,
-                "variant-99432907": true
-            },
-            "prices": {
-                "sku-01": 4990,
-                "sku-02": 4990
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX9064/",
             "title": "別注「ハローキティ」ヨリミチトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/064/sx9064-01_1.jpg",
@@ -107,6 +77,36 @@
             "prices": {
                 "sku-01": 2475,
                 "sku-02": 2475
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9077/",
+            "title": "別注「ハローキティ」ヨリミチフリーストップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/077/sx9077-01_1.jpg",
+            "price": "4,990円",
+            "preorder": false,
+            "stock": {
+                "variant-99432895": false,
+                "variant-99432896": false
+            },
+            "prices": {
+                "sku-01": 4990,
+                "sku-02": 4990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9054/",
+            "title": "別注「ハローキティ」オリコウカーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/054/sx9054-01_1.jpg",
+            "price": "4,990円",
+            "preorder": false,
+            "stock": {
+                "variant-99432906": true,
+                "variant-99432907": true
+            },
+            "prices": {
+                "sku-01": 4990,
+                "sku-02": 4990
             }
         },
         {

@@ -1,35 +1,7 @@
 {
-    "fetchedAt": "2026-12-25T11:45:43+00:00",
+    "fetchedAt": "2026-12-25T18:55:56+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW1151/",
-            "title": "「ハローキティ」コレクション ミニミニバッグチャーム(タイニーチャム)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/151/sw1151-01_1.jpg",
-            "price": "9,680円",
-            "preorder": false,
-            "stock": {
-                "variant-99342153": false
-            },
-            "prices": {
-                "sku-01": 9680
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW1145/",
-            "title": "「ハローキティ」コレクション 口金折財布(ブラック)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/145/sw1145-01_1.jpg",
-            "price": "22,000円",
-            "preorder": false,
-            "stock": {
-                "variant-99341469": true,
-                "variant-99341470": true
-            },
-            "prices": {
-                "sku-01": 22000,
-                "sku-02": 22000
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW1146/",
             "title": "「ハローキティ」コレクション 長財布(ブラック)",
@@ -61,6 +33,34 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1151/",
+            "title": "「ハローキティ」コレクション ミニミニバッグチャーム(タイニーチャム)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/151/sw1151-01_1.jpg",
+            "price": "9,680円",
+            "preorder": false,
+            "stock": {
+                "variant-99342153": false
+            },
+            "prices": {
+                "sku-01": 9680
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW1145/",
+            "title": "「ハローキティ」コレクション 口金折財布(ブラック)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/145/sw1145-01_1.jpg",
+            "price": "22,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99341469": true,
+                "variant-99341470": true
+            },
+            "prices": {
+                "sku-01": 22000,
+                "sku-02": 22000
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW1136/",
             "title": "「ハローキティ」コレクション ショルダーバッグ(ブラック)",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/136/sw1136-01_1.jpg",
@@ -86,6 +86,51 @@
             },
             "prices": {
                 "sku-01": 36300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QH1083/",
+            "title": "「ハローキティ」コレクション 長財布",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/083/qh1083-01_1.jpg",
+            "price": "12,650円",
+            "preorder": false,
+            "stock": {
+                "variant-96584278": false,
+                "variant-96584279": false
+            },
+            "prices": {
+                "sku-01": 12650,
+                "sku-02": 12650
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QH1079/",
+            "title": "「ハローキティ」コレクション ハンドバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/079/qh1079-01_1.jpg",
+            "price": "18,700円",
+            "preorder": false,
+            "stock": {
+                "variant-96585760": false,
+                "variant-96585761": false
+            },
+            "prices": {
+                "sku-01": 18700,
+                "sku-02": 18700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QH1076/",
+            "title": "「ハローキティ」コレクション 口金折財布",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/076/qh1076-01_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-96585405": false,
+                "variant-96585406": false
+            },
+            "prices": {
+                "sku-01": 11000,
+                "sku-02": 11000
             }
         },
         {

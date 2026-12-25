@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-25T11:52:55+00:00",
+    "fetchedAt": "2026-12-25T19:02:50+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TP4201/",
-            "title": "【HELLO KITTY*VIS】フェイスポーチチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/201/tp4201-02_1.jpg",
-            "price": "3,949円",
-            "preorder": false,
-            "stock": {
-                "variant-100118133": true,
-                "variant-100118134": true
-            },
-            "prices": {
-                "sku-02": 3949,
-                "sku-01": 3949
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SH5976/",
             "title": "【HELLO KITTY*VIS】日焼けデザイン  ハローキティ雑材トートバッグ",
@@ -32,6 +17,21 @@
                 "sku-03": 4745,
                 "sku-01": 4745,
                 "sku-02": 4745
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP4201/",
+            "title": "【HELLO KITTY*VIS】フェイスポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/201/tp4201-02_1.jpg",
+            "price": "3,949円",
+            "preorder": false,
+            "stock": {
+                "variant-100118133": true,
+                "variant-100118134": true
+            },
+            "prices": {
+                "sku-02": 3949,
+                "sku-01": 3949
             }
         },
         {
@@ -76,6 +76,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR3786/",
+            "title": "【HELLO KITTY*VIS】アソートエポチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/786/tr3786-02_1.jpg",
+            "price": "1,969円",
+            "preorder": true,
+            "stock": {
+                "variant-100198388": true,
+                "variant-100198389": true
+            },
+            "prices": {
+                "sku-02": 1969,
+                "sku-01": 1969
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SK7939/",
             "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティぬいぐるみチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/939/sk7939-01_1.jpg",
@@ -86,21 +101,6 @@
             },
             "prices": {
                 "sku-01": 2171
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR3786/",
-            "title": "【HELLO KITTY*VIS】アソートエポチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/786/tr3786-02_1.jpg",
-            "price": "1,969円",
-            "preorder": false,
-            "stock": {
-                "variant-100198388": true,
-                "variant-100198389": true
-            },
-            "prices": {
-                "sku-02": 1969,
-                "sku-01": 1969
             }
         },
         {

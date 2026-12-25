@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T12:13:38+00:00",
+    "fetchedAt": "2026-12-25T19:23:06+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -10,6 +10,45 @@
             "preorder": false,
             "stock": {
                 "variant-96495634": true
+            },
+            "prices": {
+                "sku-01": 11000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QF4774/",
+            "title": "* MY MELODY & KUROMI トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/774/qf4774-01_1.jpg",
+            "price": "18,700円",
+            "preorder": false,
+            "stock": {
+                "variant-96494719": false
+            },
+            "prices": {
+                "sku-01": 18700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QF4783/",
+            "title": "* MY MELODY & KUROMI チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/783/qf4783-01_1.jpg",
+            "price": "13,200円",
+            "preorder": false,
+            "stock": {
+                "variant-96493933": false
+            },
+            "prices": {
+                "sku-01": 13200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QF4778/",
+            "title": "アナスイ ANNA SUI ANNA SUI * MY MELODY & KUROMI スマホストラップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/778/qf4778-01_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-96494845": false
             },
             "prices": {
                 "sku-01": 11000

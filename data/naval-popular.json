@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T11:58:25+00:00",
+    "fetchedAt": "2026-12-25T19:07:42+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -23,38 +23,6 @@
                 "sku-01": 7700,
                 "sku-04": 7700,
                 "sku-07": 7700
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF8127/",
-            "title": "ハローキティ*ラインストーンキャップ / sqnz HK RHINESTONE CAP / ハローキティ 刺繍 ユニセックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/127/tf8127-01_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-100092986": true,
-                "variant-100092987": true
-            },
-            "prices": {
-                "sku-01": 4950,
-                "sku-02": 4950
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF8050/",
-            "title": "ハローキティ*マフラー / sqnzU HK DOT MUFFLER / ハローキティ マフラー ジャガード ドット ユニセックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/050/tf8050-01_1.jpg",
-            "price": "6,600円",
-            "preorder": false,
-            "stock": {
-                "variant-100093015": true,
-                "variant-100093018": true,
-                "variant-100093020": true
-            },
-            "prices": {
-                "sku-01": 6600,
-                "sku-02": 6600,
-                "sku-03": 6600
             }
         },
         {
@@ -93,6 +61,38 @@
             "prices": {
                 "sku-01": 7700,
                 "sku-04": 7700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF8127/",
+            "title": "ハローキティ*ラインストーンキャップ / sqnz HK RHINESTONE CAP / ハローキティ 刺繍 ユニセックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/127/tf8127-01_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-100092986": true,
+                "variant-100092987": true
+            },
+            "prices": {
+                "sku-01": 4950,
+                "sku-02": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF8050/",
+            "title": "ハローキティ*マフラー / sqnzU HK DOT MUFFLER / ハローキティ マフラー ジャガード ドット ユニセックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/050/tf8050-01_1.jpg",
+            "price": "6,600円",
+            "preorder": false,
+            "stock": {
+                "variant-100093015": true,
+                "variant-100093018": true,
+                "variant-100093020": true
+            },
+            "prices": {
+                "sku-01": 6600,
+                "sku-02": 6600,
+                "sku-03": 6600
             }
         },
         {

@@ -1,12 +1,12 @@
 {
-    "fetchedAt": "2026-12-25T12:09:06+00:00",
+    "fetchedAt": "2026-12-25T19:18:57+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/MU3817/",
             "title": "【LA BAGAGERIE*HELLO KITTY】リボンチャーム付き スクエアポシェット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/817/mu3817-01_1.jpg",
-            "price": "13,200円",
+            "price": "9,240円",
             "preorder": false,
             "stock": {
                 "variant-93708864": false,
@@ -15,36 +15,17 @@
                 "variant-93708870": false
             },
             "prices": {
-                "sku-01": 13200,
-                "sku-02": 13200,
-                "sku-03": 13200,
-                "sku-04": 13200
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/MU3816/",
-            "title": "【LA BAGAGERIE*HELLO KITTY】リボンチャーム付き デイリートート Sサイズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/816/mu3816-01_1.jpg",
-            "price": "17,600円",
-            "preorder": false,
-            "stock": {
-                "variant-93708796": false,
-                "variant-93708797": false,
-                "variant-93708798": false,
-                "variant-93708799": false
-            },
-            "prices": {
-                "sku-01": 17600,
-                "sku-02": 17600,
-                "sku-03": 17600,
-                "sku-04": 17600
+                "sku-01": 9240,
+                "sku-02": 9240,
+                "sku-03": 9240,
+                "sku-04": 9240
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/MU3812/",
             "title": "【LA BAGAGERIE*HELLO KITTY】リボンチャーム付き キルティングトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/812/mu3812-01_1.jpg",
-            "price": "5,500円",
+            "price": "3,850円",
             "preorder": false,
             "stock": {
                 "variant-93708817": false,
@@ -53,17 +34,17 @@
                 "variant-93708820": false
             },
             "prices": {
-                "sku-01": 5500,
-                "sku-02": 5500,
-                "sku-03": 5500,
-                "sku-04": 5500
+                "sku-01": 3850,
+                "sku-02": 3850,
+                "sku-03": 3850,
+                "sku-04": 3850
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/MU3813/",
             "title": "【LA BAGAGERIE*HELLO KITTY】リボンチャーム付き デイリートート Mサイズ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/813/mu3813-01_1.jpg",
-            "price": "19,800円",
+            "price": "13,860円",
             "preorder": false,
             "stock": {
                 "variant-93708791": false,
@@ -72,10 +53,10 @@
                 "variant-93708794": false
             },
             "prices": {
-                "sku-01": 19800,
-                "sku-02": 19800,
-                "sku-03": 19800,
-                "sku-04": 19800
+                "sku-01": 13860,
+                "sku-02": 13860,
+                "sku-03": 13860,
+                "sku-04": 13860
             }
         }
     ]

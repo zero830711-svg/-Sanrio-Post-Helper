@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-25T12:07:39+00:00",
+    "fetchedAt": "2026-12-25T19:17:23+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QV6166/",
-            "title": "【HELLO KITTY】キャンバスミニトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/166/qv6166-01_1.jpg",
-            "price": "2,695円",
-            "preorder": false,
-            "stock": {
-                "variant-97133490": false,
-                "variant-97133492": false
-            },
-            "prices": {
-                "sku-01": 2695,
-                "sku-02": 2695
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QV6164/",
             "title": "【HELLO KITTY】ジャラジャラチャーム",

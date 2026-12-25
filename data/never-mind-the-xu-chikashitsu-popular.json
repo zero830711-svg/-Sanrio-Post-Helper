@@ -1,7 +1,54 @@
 {
-    "fetchedAt": "2026-12-25T12:13:56+00:00",
+    "fetchedAt": "2026-12-25T19:23:32+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PR5238/",
+            "title": "【GALFY*KUROMI】クロミちゃんとGALFYの半袖TEE",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/238/pr5238-03_1.jpg",
+            "price": "14,080円",
+            "preorder": false,
+            "stock": {
+                "variant-95861207": false,
+                "variant-95861209": false,
+                "variant-95861208": false,
+                "variant-95861210": false
+            },
+            "prices": {
+                "sku-03": 14080,
+                "sku-01": 14080
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NR9955/",
+            "title": "【GALFY*KUROMI】イルガルフィームラ染めロンTee",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/955/nr9955-01_1.jpg",
+            "price": "10,780円",
+            "preorder": false,
+            "stock": {
+                "variant-94760063": false,
+                "variant-94760065": false,
+                "variant-94760064": false,
+                "variant-94760066": false
+            },
+            "prices": {
+                "sku-01": 10780,
+                "sku-03": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QX5340/",
+            "title": "【GALFY*KUROMI】ドクロだらけ夏セットアップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/qx5340-01_1.jpg",
+            "price": "27,280円",
+            "preorder": false,
+            "stock": {
+                "variant-97217796": false
+            },
+            "prices": {
+                "sku-01": 27280
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/NR9954/",
             "title": "【GALFY*KUROMI】イルガルフィームラ染めZIPパーカー",

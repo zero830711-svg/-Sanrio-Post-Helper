@@ -1,42 +1,42 @@
 {
-    "fetchedAt": "2026-12-25T00:24:51+00:00",
+    "fetchedAt": "2026-12-25T18:53:26+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG9757/",
             "title": "SANRIO CHARACTERS/サンリオキャラクターズ FUNKY FRIENDS",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/757/tg9757-02_1.jpg",
-            "price": "7,480円",
+            "price": "6,732円",
             "preorder": false,
             "stock": {
                 "variant-99869088": false,
                 "variant-99869089": false
             },
             "prices": {
-                "sku-02": 7480,
-                "sku-01": 7480
+                "sku-02": 6732,
+                "sku-01": 6732
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG9756/",
             "title": "SANRIO CHARACTERS/サンリオキャラクターズ HAPIDANBUI",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/756/tg9756-02_1.jpg",
-            "price": "7,480円",
+            "price": "5,984円",
             "preorder": false,
             "stock": {
                 "variant-99870091": true,
                 "variant-99870092": true
             },
             "prices": {
-                "sku-02": 7480,
-                "sku-01": 7480
+                "sku-02": 5984,
+                "sku-01": 5984
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TF8010/",
             "title": "\"HELLO KITTY / ハローキティ\" CAP 刺繍 ニット 限定展開",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/010/tf8010-03_1.jpg",
-            "price": "4,897円",
+            "price": "4,127円",
             "preorder": false,
             "stock": {
                 "variant-99808333": true,
@@ -44,24 +44,9 @@
                 "variant-99808335": true
             },
             "prices": {
-                "sku-03": 4897,
-                "sku-02": 4897,
-                "sku-01": 4897
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QD9210/",
-            "title": "'HELLO KITTY' ニュースペーパー プリントロンT 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/210/qd9210-02_1.jpg",
-            "price": "3,536円",
-            "preorder": false,
-            "stock": {
-                "variant-96427001": false,
-                "variant-96427003": false
-            },
-            "prices": {
-                "sku-02": 3536,
-                "sku-01": 3536
+                "sku-03": 4127,
+                "sku-02": 4127,
+                "sku-01": 4127
             }
         },
         {
@@ -236,15 +221,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RU5194/",
             "title": "HELLO KITTY アニマル柄プリントTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/194/ru5194-02_1.jpg",
-            "price": "4,196円",
+            "price": "4,136円",
             "preorder": false,
             "stock": {
                 "variant-98158437": true,
                 "variant-98158438": false
             },
             "prices": {
-                "sku-02": 4196,
-                "sku-01": 4196
+                "sku-02": 4136,
+                "sku-01": 4136
             }
         },
         {

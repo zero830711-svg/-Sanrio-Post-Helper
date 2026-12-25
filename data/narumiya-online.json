@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T11:41:24+00:00",
+    "fetchedAt": "2026-12-25T18:52:02+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -157,8 +157,8 @@
             "price": "3,190円",
             "preorder": false,
             "stock": {
-                "variant-100128975": true,
                 "variant-100128981": true,
+                "variant-100128975": true,
                 "variant-100128970": true,
                 "variant-100128982": true,
                 "variant-100128976": true,
@@ -171,7 +171,7 @@
                 "variant-100128974": true
             },
             "prices": {
-                "sku-05": 3190,
+                "sku-04": 3190,
                 "sku-10": 3190,
                 "sku-07": 3190,
                 "sku-01": 3190
@@ -539,6 +539,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/PE2731/",
+            "title": "【サンリオ】ユカタニコヌイキーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/731/pe2731-01_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-96054047": false,
+                "variant-96054045": false,
+                "variant-96054046": false
+            },
+            "prices": {
+                "sku-01": 1320,
+                "sku-03": 1320,
+                "sku-02": 1320
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/NY4767/",
             "title": "【サンリオキャラクターズ】肩あきグラフィックTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/767/ny4767-07_1.jpg",
@@ -584,15 +601,15 @@
             "price": "1,980円",
             "preorder": false,
             "stock": {
-                "variant-94699933": false,
                 "variant-94699931": false,
                 "variant-94699929": false,
+                "variant-94699933": false,
                 "variant-94699932": false,
                 "variant-94699930": false,
                 "variant-94699928": false
             },
             "prices": {
-                "sku-04": 1980,
+                "sku-05": 1980,
                 "sku-01": 1980
             }
         }

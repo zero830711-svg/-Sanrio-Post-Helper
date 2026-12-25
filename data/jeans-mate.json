@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T11:59:06+00:00",
+    "fetchedAt": "2026-12-25T19:08:35+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -190,71 +190,6 @@
             "prices": {
                 "sku-02": 3289,
                 "sku-01": 3289
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/DC5441/",
-            "title": "サンリオ/(U)サンリオキャラクター ワンポイントプリントマスク",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/441/dc5441-01_1.jpg",
-            "price": "880円",
-            "preorder": false,
-            "stock": {
-                "variant-89971773": false,
-                "variant-89971774": false,
-                "variant-89971775": false,
-                "variant-89971776": false,
-                "variant-89971777": false,
-                "variant-89971778": false
-            },
-            "prices": {
-                "sku-01": 880,
-                "sku-02": 880,
-                "sku-03": 880,
-                "sku-04": 880,
-                "sku-05": 880,
-                "sku-06": 880
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/DC5442/",
-            "title": "サンリオ/(U)サンリオキャラクター 総柄プリントマスク",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/442/dc5442-01_1.jpg",
-            "price": "880円",
-            "preorder": false,
-            "stock": {
-                "variant-89974325": false,
-                "variant-89974327": false,
-                "variant-89974329": false,
-                "variant-89974330": false,
-                "variant-89974331": false,
-                "variant-89974332": false
-            },
-            "prices": {
-                "sku-01": 880,
-                "sku-02": 880,
-                "sku-03": 880,
-                "sku-04": 880,
-                "sku-05": 880,
-                "sku-06": 880
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/DA7248/",
-            "title": "サンリオ/(W)パーカー×ショートパンツ SANRIOキャラクター上下",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/248/da7248-04_1.jpg",
-            "price": "4,400円",
-            "preorder": false,
-            "stock": {
-                "variant-89934345": false,
-                "variant-89934347": false,
-                "variant-89934348": false,
-                "variant-89934349": false
-            },
-            "prices": {
-                "sku-04": 4400,
-                "sku-03": 4400,
-                "sku-02": 4400,
-                "sku-01": 4400
             }
         }
     ]

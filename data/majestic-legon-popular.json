@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-25T11:51:42+00:00",
+    "fetchedAt": "2026-12-25T19:01:40+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NR8861/",
+            "title": "ハローキティ リボンニットカーデ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/861/nr8861-02_1.jpg",
+            "price": "6,820円",
+            "preorder": false,
+            "stock": {
+                "variant-95192584": false,
+                "variant-95192585": false
+            },
+            "prices": {
+                "sku-02": 6820,
+                "sku-01": 6820
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/NW7070/",
             "title": "ハローキティ サイドリボンデニム",
@@ -15,6 +30,21 @@
             },
             "prices": {
                 "sku-01": 8800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV7932/",
+            "title": "ハローキティ リボンキャンバストート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/932/qv7932-02_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-97264811": true,
+                "variant-97264810": false
+            },
+            "prices": {
+                "sku-02": 4950,
+                "sku-01": 4950
             }
         },
         {
@@ -32,21 +62,6 @@
                 "sku-01": 2899,
                 "sku-03": 2899,
                 "sku-02": 2899
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QV7932/",
-            "title": "ハローキティ リボンキャンバストート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/932/qv7932-02_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-97264811": true,
-                "variant-97264810": false
-            },
-            "prices": {
-                "sku-02": 4950,
-                "sku-01": 4950
             }
         },
         {
