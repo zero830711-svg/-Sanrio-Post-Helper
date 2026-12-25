@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2026-12-25T08:40:01.098703+00:00",
+  "fetchedAt": "2026-12-25T08:42:47.174824+00:00",
   "sources": [
     {
       "id": "tw0",
@@ -361,32 +361,6 @@
       "needsTranslation": false
     },
     {
-      "url": "https://www.sina.cn/news/detail/5377567054891499.html",
-      "title": "ちいかわ 広州白鵝潭公式ショップ",
-      "originalTitle": "广州白鹅潭旗舰店 | 店内抢先看✨ CHIIKAWA广州主题门店就位啦 专属主题布景、打卡点位、周边陈列都准备就绪 明天，在这里和大家碰面！",
-      "kind": "goods",
-      "date": "2026-12-18",
-      "dateFacts": {},
-      "schedule": "公式発表：2026/12/18",
-      "images": [
-        "https://wx1.sinaimg.cn/middle/008GV7qEgy1ik5a576ldvj32w63uw7wk.jpg",
-        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik5a58y261j33uw552qvb.jpg",
-        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik5a5bde92j33uw5521l1.jpg",
-        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik5a5d6vtwj33uw552kjo.jpg",
-        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik5a53p8zlj32w63uwhdv.jpg",
-        "https://wx3.sinaimg.cn/middle/008GV7qEgy1ik5a5e0u0mj32bc3321ky.jpg",
-        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik5a5flxc3j33uw554e86.jpg",
-        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik5a5hivmej33uw552hdy.jpg",
-        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik5a5iu9gsj32bc3324qr.jpg"
-      ],
-      "sourceId": "cn_official",
-      "source": "中国ちいかわ公式Weibo",
-      "region": "CN",
-      "verification": "official",
-      "identity": "https://www.sina.cn/news/detail/5377567054891499.html",
-      "needsTranslation": false
-    },
-    {
       "url": "https://www.sina.cn/news/detail/5377415507083827.html",
       "title": "ちいかわ 羊年限定「星夢咩咩」シリーズ",
       "originalTitle": "CHIIKAWA 冬日上新｜羊年限定-星梦咩咩系列温暖登场",
@@ -455,7 +429,7 @@
     },
     {
       "url": "https://www.sina.cn/news/detail/5373797047734938.html",
-      "title": "ちいかわ診所 ポップアップ",
+      "title": "ちいかわ診所 上海 第2弾予約案内",
       "originalTitle": "吉伊卡哇诊所🏥｜第二弹预约通道即将开启🦷",
       "kind": "event",
       "date": "2026-12-08",
@@ -476,7 +450,7 @@
     },
     {
       "url": "https://www.sina.cn/news/detail/5367268533340475.html",
-      "title": "ちいかわ診所 ポップアップ",
+      "title": "ちいかわ診所 上海 入場予約案内",
       "originalTitle": "吉伊卡哇诊所🏥｜预约即将开启💉",
       "kind": "event",
       "date": "2026-11-20",
