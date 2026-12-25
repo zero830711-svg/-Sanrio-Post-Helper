@@ -20,3 +20,12 @@ photos_ok(chii_seven_campaign_photos(news_doc($seven),'https://www.sej.co.jp/cmp
 $linked=str_replace('</section>','<a href="'.CHII_KAMAKURA_PRESS.'">公式プレスリリース</a></section>',$html);
 photos_ok(chii_with_event_photos(['url'=>$url],'mogumogu',$linked)['images']===[CHII_KAMAKURA_PRESS_IMAGE,...$rows],'Kamakura uses its explicitly cross-linked publisher photo while retaining the venue original');
 photos_ok(chii_with_event_photos(['url'=>$url],'mogumogu',$html)['images']===$rows,'A same-site URL alone does not import an outside photo');
+
+$foreignUrl='https://www.sina.cn/news/detail/123.html';
+$foreignImage='https://wx1.sinaimg.cn/middle/official.jpg';
+$foreignFeed=['schema'=>1,'items'=>[['url'=>$foreignUrl,'verification'=>'official','images'=>[$foreignImage]]]];
+photos_ok(chii_overseas_snapshot_has($foreignFeed,$foreignUrl,$foreignImage),'Overseas photo is attached to the exact official snapshot row');
+photos_ok(!chii_overseas_snapshot_has($foreignFeed,'https://www.sina.cn/news/detail/124.html',$foreignImage),'Overseas image cannot be taken from a different article');
+photos_ok(!chii_overseas_snapshot_has($foreignFeed,$foreignUrl,'https://wx1.sinaimg.cn/middle/other.jpg'),'Unregistered images rejected');
+foreach(['https://evil.example/x.jpg','https://wx1.sinaimg.cn@evil.example/x.jpg','https://wx1.sinaimg.cn:8443/x.jpg','https://wx1.sinaimg.cn/%2e%2e/x.jpg','https://wx1.sinaimg.cn/x.svg'] as $unsafe)photos_ok(!chii_overseas_photo_ok($unsafe),'Unsafe overseas image refused');
+echo "Overseas photo scope fixtures passed\n";

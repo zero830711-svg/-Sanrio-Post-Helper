@@ -157,6 +157,29 @@ function chii_photo_registered(PDO $db,string $feed,string $url,string $image):b
  }
  return false;
 }
+// Overseas images must already occur in a bounded, trusted public-source snapshot.
+function chii_overseas_photo_ok(string $image):bool{
+ $p=parse_url($image);if(!is_array($p)||($p['scheme']??'')!=='https'||isset($p['user'],$p['pass'])||isset($p['user'])||isset($p['pass'])||isset($p['port'])||isset($p['fragment']))return false;
+ $host=$p['host']??'';$path=$p['path']??'';
+ $allowed=['cdn.popcondplay.com','files.huashan1914.com','yz-store.com','web.everland.com','www.moko.com.hk','img.skmbuy.com.tw'];
+ return (in_array($host,$allowed,true)||preg_match('~^wx[1-4]\.sinaimg\.cn$~D',$host))&&preg_match('~\.(?:jpg|jpeg|png|webp)$~iD',$path)&&!preg_match('~(?:\.\.|%2e|%2f|%5c)~i',$path)&&!str_contains($path,chr(92));
+}
+function chii_overseas_snapshot_has(array $data,string $url,string $image):bool{
+ if(($data['schema']??null)!==1||!is_array($data['items']??null)||!chii_overseas_photo_ok($image))return false;
+ foreach($data['items'] as $row)if(is_array($row)&&($row['verification']??'')==='official'&&($row['url']??'')===$url&&in_array($image,is_array($row['images']??null)?$row['images']:[],true))return true;
+ return false;
+}
+function chii_overseas_photo_registered(string $url,string $image):bool{
+ if(!chii_overseas_photo_ok($image)||strlen($url)>1000||strlen($image)>1600)return false;
+ $prefix='https://raw.githubusercontent.com/zero830711-svg/-Sanrio-Post-Helper/';
+ foreach([$prefix.'chiikawa-overseas/overseas.json',$prefix.'main/data/chiikawa-overseas.json'] as $snapshot){
+  $body='';$c=curl_init($snapshot);
+  curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_TIMEOUT=>7,CURLOPT_USERAGENT=>'SanrioPostHelper News/1.0',CURLOPT_WRITEFUNCTION=>static function($c,string $part)use(&$body):int{if(strlen($body)+strlen($part)>1000000)return 0;$body.=$part;return strlen($part);}]);
+  $ok=curl_exec($c);$status=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);
+  if($ok!==false&&$status===200){$data=json_decode($body,true);if(is_array($data)&&chii_overseas_snapshot_has($data,$url,$image))return true;}
+ }
+ return false;
+}
 function chii_image_bytes(string $url):array {
  $body='';$c=curl_init($url);
  curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>14,
