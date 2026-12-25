@@ -91,7 +91,7 @@ def item(src,url,original,kind,*,title='',date='',facts=None,schedule='',images=
     original=norm(original).split('#')[0][:75].strip()
     if not original or not url or not MATCH.search(original):return None
     return {'url':url,'title':title or jp_title(original) or original,'originalTitle':original,'kind':kind,
-            'date':date,'dateFacts':facts or {},'schedule':schedule,'images':list(images),'sourceId':src[0],
+            'date':date,'dateFacts':facts or {},'schedule':schedule,'images':list(images),'photoState':'listed' if images else 'none','sourceId':src[0],
             'source':src[1],'region':src[2],'verification':'official','identity':key or url,
             'needsTranslation':not bool(title or jp_title(original))}
 def short_original(t):
@@ -186,6 +186,7 @@ def yz_gallery(row,root):
     nodes=root.xpath('//img[contains(@src,"Chiikawa_Item_List2") and string-length(@alt)>0]|//img[contains(@alt,"第二彈")]')
     images=photos(row['url'],[i.get('src','') for i in nodes],limit=20)
     row['images']=images
+    row['photoState']='listed' if images else 'none'
     roles={}
     for i in nodes:
         u=photos(row['url'],[i.get('src','')])
@@ -379,10 +380,14 @@ def parse_moko(src,root):
     return rows[:8]
 PARSERS={'sina':parse_sina,'popcon':parse_popcon,'huashan':parse_huashan,'linktree':parse_linktree,'yz':parse_yz,'everland':parse_everland,'moko':parse_moko,'yz_hk':parse_yz_hk}
 
-def detail_photo(row):
+def detail_photo(row,previous=()):
     try:
         doc=fetch(row['url'])
         if row['sourceId'] in SINA_AUTHORS:
+            # Only images explicitly embedded in this exact official article.
+            # Never infer a CDN variant, profile photo or another campaign image.
+            articles=doc.xpath('//article[contains(@class,"article-content")]')
+            if not articles:raise ValueError('official article layout unavailable')
             urls=doc.xpath('//article[contains(@class,"article-content")]//div[contains(@class,"image-grid")]//img/@src')
             text=' '.join(doc.xpath('//article[contains(@class,"article-content")]/p//text()'))
             enrich_sina(row,text)
@@ -390,7 +395,13 @@ def detail_photo(row):
             urls=doc.xpath('//img[contains(@src,"cdn.popcondplay.com/ip_news/")]/@src')
             enrich_popcon(row,doc)
         row['images']=photos(row['url'],urls)
-    except Exception: pass
+        row['photoState']='listed' if row['images'] else 'none'
+    except Exception:
+        old=next((x for x in previous if x.get('sourceId')==row.get('sourceId') and x.get('url')==row.get('url') and x.get('identity')==row.get('identity') and x.get('verification')=='official'),None)
+        if old:
+            row['images']=photos(row['url'],old.get('images',[]))
+            row['photoRoles']={u:r for u,r in old.get('photoRoles',{}).items() if u in row['images']}
+        row['photoState']='stale' if row.get('images') else 'failed'
     return row
 
 def collect(src,previous):
@@ -400,7 +411,7 @@ def collect(src,previous):
     try:
         rows=PARSERS[parser](src,fetch(url))
         if parser in ('sina','popcon'):
-            with cf.ThreadPoolExecutor(max_workers=3) as pool: rows=list(pool.map(detail_photo,rows))
+            with cf.ThreadPoolExecutor(max_workers=3) as pool: rows=list(pool.map(lambda row:detail_photo(row,previous),rows))
         return status|{'state':'ok','count':len(rows)},rows
     except Exception as exc:
         old=[r for r in previous if r.get('sourceId')==key]
