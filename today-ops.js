@@ -18,7 +18,7 @@ const todayOps=(()=>{
   try{const data=read();data[key(item)]={state,source,identity:identity(item),at:now};
    const entries=Object.entries(data).sort((a,b)=>b[1].at-a[1].at).slice(0,1500);
    localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(entries)));rawCache=null;statusCache=new WeakMap();return true;
-  }catch{return false;}
+  }catch{rawCache=null;dataCache={};statusCache=new WeakMap();return false;}
  }
  function expiredSale(item,now=Date.now()){
   const text=String(item.title||'')+'\n'+String(item.text||'');
@@ -34,13 +34,14 @@ const todayOps=(()=>{
   }
   return false;
  }
+ function oldPromo(item){return Date.now()-postedTime(item)>30*DAY&&/セール|特価|割引|値下げ|クーポン/.test(String(item.title||'')+' '+String(item.text||''));}
  function checkStatus(item){
   read();const stamp=Math.floor(Date.now()/60000),cached=statusCache.get(item);if(cached?.stamp===stamp)return cached.value;
   const memo=value=>{statusCache.set(item,{stamp,value});return value;};
   const record=observation(item);
   if(record?.state==='ended'||expiredSale(item))return memo({kind:'ended',label:'終了確認済み・期限経過'});
   if(record?.state==='available')return memo({kind:'available',label:(record.source==='楽天API'?'楽天購入可能商品掲載':'販売確認済み')+'（'+new Date(record.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'})+'）'});
-  return memo({kind:'review',label:'販売状況を要確認'});
+  return memo({kind:'review',label:oldPromo(item)?'過去のセール・条件を要確認':'販売状況を要確認'});
  }
  let checking=false,lastAuto=0,attempted=new Set();
  async function checkRakuten(item){
@@ -94,5 +95,5 @@ const todayOps=(()=>{
   const title=article.title.split('｜')[0].slice(0,65);
   return '🎀💖【サンリオグッズ情報】💖🎀\n'+title+'をご紹介✨\n\n商品情報・購入先はブログでまとめました🛍️\n'+article.url+'\n\n#サンリオ #pr';
  }
- return {observation,save,expiredSale,checkStatus,autoCheck,checkRakuten,blog,loadBlog,blogCopy};
+ return {observation,save,expiredSale,oldPromo,checkStatus,autoCheck,checkRakuten,blog,loadBlog,blogCopy};
 })();

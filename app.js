@@ -737,8 +737,8 @@ function recentProductIndex(all,now=Date.now()){
   }
   return index;
 }
-function recentSameProductReason(x,all,now=Date.now(),index=null){
-  const keys=cooldownProductKeys(x);if(!keys.length||hasNewProductInformation(x))return "";
+function recentSameProductReason(x,all,now=Date.now(),index=null,allowNewInfo=true){
+  const keys=cooldownProductKeys(x);if(!keys.length||allowNewInfo&&hasNewProductInformation(x))return "";
   const lookup=index||recentProductIndex(all,now);
   const blocked=keys.flatMap(key=>lookup.get(key)||[])
     .filter(o=>o.id!==x.id&&o.time+o.days*86400000>now)
@@ -2186,7 +2186,7 @@ function candidatePoolAnalysis(all){
     else if(!isReadyForReuse(x))counts.interval++;
     else if(isLikelyExpiredNews(x))counts.dated++;
     else if(!canRecommendToday(x))counts.skipped++;
-    else if(recentSameProductReason(x,all,now,productIndex))counts.sameProduct++;
+    else if(recentSameProductReason(x,all,now,productIndex,false))counts.sameProduct++;
     else ready.push(x);
   }
   ready.sort((a,b)=>{
@@ -2532,7 +2532,7 @@ async function renderToday(){
   const representatives=query?allRepresentatives.filter(x=>[x.title,x.text].join(" ").normalize("NFKC").toLowerCase().includes(query)):allRepresentatives;
   const confirmed=representatives.filter(x=>todayOps.checkStatus(x).kind==='available');
   const verifiedBase=confirmed.length?await getRoleBasedPicks(confirmed):[];
-  const review=representatives.filter(x=>todayOps.checkStatus(x).kind!=='available');
+  const review=representatives.filter(x=>todayOps.checkStatus(x).kind!=='available'&&(feed!=='focus'||!todayOps.oldPromo(x)));
   const reviewBase=review.length?await getRoleBasedPicks(review):[];
   if(run!==todayRenderRun)return;
   const base=[...verifiedBase,...reviewBase].slice(0,5);
@@ -2542,7 +2542,8 @@ async function renderToday(){
   renderCandidateCounts({...analysis,ready:pool,counts:{...analysis.counts,saleEnded:Math.max(0,analysis.ready.length-pool.length)}},base,query?allRepresentatives.filter(x=>!selectedIds.has(String(x.id))):extra);
   const ranked=[...base,...extra].sort((a,b)=>Number(todayOps.checkStatus(b).kind==='available')-Number(todayOps.checkStatus(a).kind==='available')||Number(todayAffiliateLinks(b).length>0)-Number(todayAffiliateLinks(a).length>0)||Number(candidateHasPhotos(b))-Number(candidateHasPhotos(a)));
   // Keep the daily list at five; the reuse view owns all pagination and search.
-  const items=ranked.slice(0,base.length+(feed==="reuse"?todayAdditionalLimit:0));
+  const dailyRanked=feed==='focus'?ranked.filter(x=>!todayOps.oldPromo(x)||todayOps.checkStatus(x).kind==='available'):ranked;
+  const items=dailyRanked.slice(0,base.length+(feed==="reuse"?todayAdditionalLimit:0));
   const more=$("todayMore"),status=$("todayMoreStatus");
   const extraShown=feed==="reuse"?todayAdditionalLimit:0;
   more.hidden=extra.length<=extraShown;

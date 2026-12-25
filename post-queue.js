@@ -111,7 +111,7 @@
  }
  function renderTodayAction(force=false){
   const top=el('todayActionTop');
-  if(feed!=='focus'||el('todayHomePanel').hidden){top.hidden=true;return;}
+  if(feed!=='focus'||el('todayHomePanel').hidden||el('accountSanrio').getAttribute('aria-pressed')!=='true'){top.hidden=true;return;}
   top.hidden=false;
   if(!force&&Date.now()-todayActionAt<60000){top.hidden=!top.childElementCount;return;}
   todayActionAt=Date.now();const run=++todayActionRun;

@@ -29,7 +29,7 @@
    link.style.cssText='flex:1;color:inherit;overflow-wrap:anywhere';
    link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';
    link.textContent=sourceLabel(x.source)+'　'+x.title;
-   const info=document.createElement('small');info.className='flash-row-meta';info.textContent=(x.date?'掲載 '+String(x.date).slice(0,10)+' ／ ':'')+'検出 '+stamp(x.at)+(x.schedule?' ／ '+x.schedule:'');
+   const info=document.createElement('small');info.className='flash-row-meta';info.textContent=(x.date?(['サンリオ公式','PR TIMES'].includes(x.source)?'掲載 ':'資料日付 ')+String(x.date).slice(0,10)+' ／ ':'')+'検出 '+stamp(x.at)+(x.schedule?' ／ '+x.schedule:'');
    const caption=document.createElement('div');caption.className='flash-row-copy';caption.append(link,info);
    go.type='button';go.className='small-btn';go.textContent='投稿準備';
    go.onclick=()=>{setHomeView('news');newsPrepare(x.url)};
