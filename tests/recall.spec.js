@@ -86,7 +86,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  },{items:[bandai,piano,unrelated],now});
  const root=path.resolve(__dirname,'..'),mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8'};
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAAn0lEQVR42u3RAQ0AAAjDsEu/c/ABTaZgzbQ6XCwALMACLMACLMACDFiABViABViABRiwAAuwAAuwAAuwAAMWYAEWYAEWYAEGLMACLMACLMACDFiABViABViABViAAQuwAAuwAAuwAAMWYAEWYAEWYAEG7AJgARZgARZgARZgwAIswAIswAIswIAFWIAFWIAFWIAFGLAAC7AAC7AAC/CvFnifTlHLkxKbAAAAAElFTkSuQmCC','base64');
- let xApi=0,ai=0,bandaiImageRequests=[];
+ let xApi=0,ai=0,bandaiImageRequests=[],pianoImageRequests=[];
  await page.route('**/*',r=>{
   const u=new URL(r.request().url());
   if(u.hostname!=='sph.test'){
@@ -95,6 +95,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
    if(imgs.includes(u.href))return r.fulfill({status:200,contentType:'image/png',body:png});
    if(pianoImgs.includes(u.href))return r.fulfill({status:200,contentType:'image/png',body:png,headers:{'Access-Control-Allow-Origin':'*'}});
    if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='image'&&u.searchParams.get('url')===bandai.url){bandaiImageRequests.push(Number(u.searchParams.get('index')));return r.fulfill({status:200,contentType:'image/png',body:png,headers:{'Access-Control-Allow-Origin':'*'}});}
+   if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='image'&&u.searchParams.get('url')===piano.url){pianoImageRequests.push(Number(u.searchParams.get('index')));return r.fulfill({status:200,contentType:'image/png',body:png,headers:{'Access-Control-Allow-Origin':'*'}});}
    if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='detail')return r.fulfill({json:{ok:true,item:details[u.searchParams.get('url')]}});
    if(u.pathname.endsWith('/api2580.php'))return r.fulfill({json:{ok:true,items:[]}});
    return r.fulfill({status:404,body:''});
@@ -119,7 +120,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  await page.locator('#recallBackTop').click();
  await list.locator('article').filter({hasText:'マイスウィートピアノ'}).getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#recallText')).toHaveValue(/全6型/);await expect(page.locator('#recallText')).toHaveValue(/1\/1 12時/);
- await expect(page.locator('#recallPreview img')).toHaveCount(2);await expect(page.locator('#recallShare')).toBeEnabled();
+ await expect(page.locator('#recallPreview img')).toHaveCount(2);await expect(page.locator('#recallPhotoStatus')).toContainText('共有用 2枚',{timeout:20000});await expect(page.locator('#recallShare')).toBeEnabled();expect([...new Set(pianoImageRequests)].sort()).toEqual([0,1]);
  await page.locator('#recallPhotoModes button[data-size="2"]').click();await expect(page.locator('#recallPhotoStatus')).toContainText('共有用 1枚');
  await expect(page.locator('#recallShare')).toBeEnabled();await page.locator('#recallShare').click();
  expect((await page.evaluate(()=>window.__recallShare)).files.length).toBe(1);

@@ -115,9 +115,13 @@
  function back(){active=null;editorRun++;photoRun++;files=[];gallery=[];selected=[];generated=[];releaseUrls();$('recallEditor').hidden=true;$('recallList').hidden=false;$('recallManual').hidden=false;}
  async function photoFile(entry,r){
   if(entry.file)return entry.file;
-  if(entry.detail&&entry.index>=0&&/bandai-a\.akamaihd\.net|assets-toy\.bandai\.co\.jp/.test(entry.url))try{return await newsRequest('image',r.link,entry.index);}catch{}
-  try{const response=await fetch(entry.url,{credentials:'omit',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('image');const b=await response.blob();if(!/^image\/(jpeg|png|webp)$/.test(b.type))throw Error('type');const object=URL.createObjectURL(b);try{const im=new Image();im.src=object;await im.decode();if(!im.naturalWidth||!im.naturalHeight)throw Error('image');}finally{URL.revokeObjectURL(object);}return new File([b],'recall-'+(entry.index+1)+'.'+(b.type==='image/jpeg'?'jpg':b.type.split('/')[1]),{type:b.type});}
-  catch{if(!entry.detail||entry.index<0)throw Error('取得不可');return newsRequest('image',r.link,entry.index);}
+  // Exact source gallery index via the same image endpoint as the News tab.
+  if(entry.detail&&entry.index>=0)try{return await newsRequest('image',r.link,entry.index);}catch{}
+  if(!entry.url)throw Error('取得不可');
+  const response=await fetch(entry.url,{credentials:'omit',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error('image');
+  const b=await response.blob();if(!/^image\/(jpeg|png|webp)$/.test(b.type))throw Error('type');
+  const png=await sharePhotoPng(b);return new File([png],'recall-'+(entry.index+1)+'.png',{type:'image/png'});
  }
  function drawGallery(){
   releaseUrls();const host=$('recallPreview');host.replaceChildren();
