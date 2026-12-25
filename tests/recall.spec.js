@@ -270,10 +270,10 @@ test('recall finds saved links by exact split product name, avoids lookalikes, a
  await expect(page.locator('#recallText')).not.toHaveValue(/test-exact-archive/);await expect(page.locator('#recallReply')).not.toHaveValue(/test-exact-archive/);
  await page.locator('#recallAddReply').click();await expect(page.locator('#recallReply')).toHaveValue(/test-exact-archive/);
  const body=page.locator('#recallText');
- for(const width of [320,390]){await page.setViewportSize({width,height:844});await expect.poll(()=>body.evaluate(el=>el.scrollHeight<=el.clientHeight+2)).toBe(true);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ for(const width of [320,390]){await page.setViewportSize({width,height:844});await expect.poll(()=>body.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(2);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await body.fill(Array.from({length:24},(_,i)=>'投稿文の確認 '+i+'：長文を表示するテスト').join('\n'));
  await expect(page.locator('#recallTextExpand')).toBeVisible();await page.locator('#recallTextExpand').click();
- await expect.poll(()=>body.evaluate(el=>el.scrollHeight<=el.clientHeight+2)).toBe(true);
+ await expect.poll(()=>body.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(2);
  await page.locator('#recallTextExpand').click();await expect(page.locator('#recallTextExpand')).toHaveText('全文表示');
  await page.locator('#recallBackTop').click();await list.locator('article').filter({hasText:'防水ペンケース'}).getByRole('button',{name:'投稿準備'}).click();
  await expect(host).toContainText('ニュース下書き・掲載元一致');await expect(host.locator('a[href="https://link.amazon/test-news-draft"]')).toHaveCount(1);await expect(page.locator('#recallAffiliateAmazon')).toHaveValue('');

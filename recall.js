@@ -198,11 +198,15 @@
  }
  function preserveLegacy(r,stored){if(!stored?.text||stored.edited!==undefined)return;const date=r.date.slice(5).replace('-','/'),timing=r.phase==='掲載情報'?'再入荷・再販情報':r.phase+' '+r.kind+'情報';const old=['🎀【'+timing+'】🎀',r.title,'',r.phase==='掲載情報'?'🗓️ '+date+' 公式掲載':'🗓️ '+date+' '+r.kind+'予定','詳細・販売状況は掲載元をご確認ください。',r.link,'#サンリオ'].join('\n');stored.edited=stored.text!==old;}
  function fitArea(el,limit,min=56){
-  if(!el||!el.clientWidth)return false;el.style.height='auto';const needed=Math.max(min,el.scrollHeight+2);
-  const clipped=needed>limit;el.style.height=Math.min(needed,limit)+'px';el.style.overflowY=clipped?'auto':'hidden';return clipped;
+  if(!el||!el.clientWidth)return false;
+  el.style.overflowY='hidden';el.style.height='0px';
+  const needed=Math.max(min,el.scrollHeight+4),clipped=needed>limit;
+  el.style.height=Math.min(needed,limit)+'px';
+  if(!clipped&&el.scrollHeight>el.clientHeight+1)el.style.height=Math.min(limit,Math.max(needed,el.scrollHeight+4))+'px';
+  el.style.overflowY=clipped?'auto':'hidden';return clipped;
  }
  function fitBody(){
-  const field=$('recallText'),clipped=fitArea(field,fullText?20000:320,105);
+  const field=$('recallText'),clipped=fitArea(field,fullText||visibleLength(field.value)<=200?20000:320,105);
   const toggle=$('recallTextExpand');toggle.hidden=!clipped&&!fullText;toggle.textContent=fullText?'短く表示':'全文表示';
  }
  function count(){const t=$('recallText').value;$('recallCount').textContent='本文：'+Array.from(t.replace(/https?:\/\/[^\s]+/g,'x'.repeat(23))).length+'文字（URLは23文字換算）';fitBody();}
@@ -491,7 +495,7 @@
  $('recallDraftUse').onclick=applyPreview;$('recallDraftCancel').onclick=()=>{$('recallDraftOptions').hidden=true;};$('recallAiGenerate').onclick=manualAi;
  $('recallAddLink').onclick=()=>applyAffiliate('body');
  $('recallAddReply').onclick=()=>applyAffiliate('reply');
- $('recallText').oninput=()=>saveDraft(true);$('recallTextExpand').onclick=()=>{fullText=!fullText;fitBody();};window.addEventListener('resize',()=>{if(active){fitBody();fitArea($('recallReply'),160,55);}});$('recallSearchQuery').oninput=()=>{searchEdited=true;updateRecallSearch();saveDraft();};$('recallQueryReset').onclick=()=>{if(!active)return;searchEdited=false;updateQueryFromDetails(active,verifiedDetails(active)||reviewedFor(active)||active.item);saveDraft();};$('recallAffiliateDetails').querySelector('summary').onclick=()=>{$('recallAffiliateDetails').dataset.userOpened='1';};
+ $('recallText').oninput=()=>saveDraft(true);$('recallTextExpand').onclick=()=>{fullText=!fullText;fitBody();};window.addEventListener('resize',()=>{if(active){fitBody();fitArea($('recallReply'),160,55);requestAnimationFrame(()=>{if(active){fitBody();fitArea($('recallReply'),160,55);}});}});if(typeof ResizeObserver==='function'){let previousWidth=0;new ResizeObserver(entries=>{const width=entries[0]?.contentRect?.width||0;if(width>0&&width!==previousWidth){previousWidth=width;if(active){fitBody();fitArea($('recallReply'),160,55);}}}).observe($('recallEditor'));}$('recallSearchQuery').oninput=()=>{searchEdited=true;updateRecallSearch();saveDraft();};$('recallQueryReset').onclick=()=>{if(!active)return;searchEdited=false;updateQueryFromDetails(active,verifiedDetails(active)||reviewedFor(active)||active.item);saveDraft();};$('recallAffiliateDetails').querySelector('summary').onclick=()=>{$('recallAffiliateDetails').dataset.userOpened='1';};
  for(const id of ['recallAmazonSearch','recallRakutenSearch'])$(id).addEventListener('click',()=>saveDraft());
  $('recallCopyReplyBottom').onclick=$('recallCopyReply').onclick;
  for(const kind of ['Amazon','Rakuten'])$('recallAffiliate'+kind).oninput=()=>saveDraft(false);
