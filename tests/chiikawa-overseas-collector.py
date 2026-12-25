@@ -31,6 +31,31 @@ class CollectorTests(unittest.TestCase):
     def test_distinct_clinic_announcements_have_distinct_labels(self):
         self.assertEqual(m.jp_title('吉伊卡哇诊所 上海站 第二弹预约'), 'ちいかわ診所 上海 第2弾予約案内')
         self.assertEqual(m.jp_title('吉伊卡哇诊所 深圳站 预约'), 'ちいかわ診所 深圳 入場予約案内')
+    def test_calbee_gifts_after_hashtag_and_unknown_price(self):
+        row={'identity':'CN:calbee-third-gift','sourceId':'calbee','dateFacts':{}}
+        m.enrich_sina(row,'CHIIKAWA第三弹 #主题# 天猫超市 首发上线 贺春薯片礼盒 内含7口味10件零食 赠CHIIKAWA零食收纳袋*1 混合口味豌豆脆礼包 2种口味 赠CHIIKAWA贴纸*1')
+        text=' '.join(x['text'] for x in row['details'])
+        self.assertIn('7味・10点＋収納バッグ1点付き',text)
+        self.assertIn('2種の味＋ステッカー1点付き',text)
+        self.assertIn('天猫超市',text)
+        self.assertFalse(any(x['kind']=='price' for x in row['details']))
+        self.assertEqual(row['dateFacts'],{})
+    def test_no_price_inferred_from_spending_threshold(self):
+        row={'identity':'test','sourceId':'cn_official','dateFacts':{}}
+        m.enrich_sina(row,'CHIIKAWA 新品 满100元送礼 赠品价格：20元')
+        self.assertFalse(any(x['kind']=='price' for x in row.get('details',[])))
+    def test_yz_taiwan_price_not_copied_to_hong_kong(self):
+        doc=html.fromstring('<div>LINE事前報名制<div><div><img src="https://yz-store.com/cdn/Chiikawa_Item_List2_A.png" alt="Gal NINETY Mascot Keychain"></div>Gal NINETY Mascot Keychain NT$830（含稅）</div><div><div><img src="https://yz-store.com/cdn/Chiikawa_Item_List2_B.png" alt="Gal Roomwear NINETY Mascot Keychain"></div>Gal Roomwear NINETY Mascot Keychain NT$830（含稅）</div></div>')
+        tw={'sourceId':'yz_tw','url':'https://yz-store.com/zh-hant/pages/9090-chiikawa-taiwan','dateFacts':{}}
+        hk={'sourceId':'yz_hk','url':'https://yz-store.com/zh-hant/pages/9090-chiikawa','dateFacts':{}}
+        m.yz_details(tw,doc,{'入場方式':'全日程事前報名制'});m.yz_details(hk,doc)
+        self.assertTrue(any('NT$830' in x['text'] for x in tw['details']))
+        self.assertFalse(any(x['kind']=='price' for x in hk['details']))
+        self.assertEqual(set(tw['photoRoles'].values()),{'character'})
+    def test_release_and_announcement_distinct(self):
+        row={'identity':'CN:shanghai-ramen-open','sourceId':'cn_official','dateFacts':{}}
+        m.enrich_sina(row,'吉伊卡哇拉面店 正式营业时间：2026年12月23日起 正式营业预约开放时间：2026年12月22日 20:00')
+        self.assertEqual(row['dateFacts'],{'event_start':'2026-12-23','reservation':'2026-12-22'})
     def test_non_official_photo_is_rejected(self):
         self.assertEqual(m.photos('https://www.sina.cn/', ['https://www.sina.cn/avatar.jpg','https://evil.example/x.jpg','https://wx1.sinaimg.cn/middle/official.jpg']),['https://wx1.sinaimg.cn/middle/official.jpg'])
 if __name__=='__main__':unittest.main()
