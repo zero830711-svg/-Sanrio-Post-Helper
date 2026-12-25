@@ -154,3 +154,54 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  expect((await page.evaluate(()=>window.__recallShare)).files.length).toBe(1);
  expect([xApi,ai]).toEqual([0,0]);
 });
+
+test('recall consolidates launch synonyms, prioritizes deadlines and exact archive, previews style without auto AI',async({page})=>{
+ const now=Date.parse('2026-12-25T01:00:00Z');await page.clock.setFixedTime(new Date(now));
+ const base='https://www.sanrio.co.jp/news/goods/';
+ const item=(slug,title,impressions=0)=>({url:base+slug+'/',title,source:'サンリオ公式',date:'2026/12/24',recallArchive:impressions?{impressions}:null,facts:[{kind:'price',text:'価格：1,650円（税込）'}],paragraphs:['ポーチに入れてカスタマイズしたり、旅行先やお出かけ先で写真を撮ったりそれぞれの工夫で楽しむことができます。','はぴだんぶいのキャラクターの着ぐるみを着た小さなドール、全6種。','全長約70mmのドールです。']});
+ const popular=item('popular','ぷちリカちゃん はぴだんぶいコレクション',34567),popular2={...popular,url:base+'popular-copy/'},other=item('other','クロミ リボンポーチ'),deadline=item('deadline','ハローキティ 予約セット'),past=item('past','ポチャッコ マスコット');
+ const event=(v,kind,day='2026-12-26')=>({item:v,kind,day,label:day,offset:1});
+ const dates=[event(popular,'発売'),event(popular,'登場'),event(popular2,'登場'),event(other,'発売'),event(deadline,'予約締切','2026-12-25'),event(popular,'予約開始','2026-12-26'),event(past,'登場')];
+ await page.addInitScript(({past})=>{localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('sphRecallV1',JSON.stringify({marks:{[JSON.stringify([past.url.replace(/\/$/,''),'発売','2026-12-26','明日'])]:'done'},drafts:{},manual:[]}));},{past});
+ let ai=0;
+ const byUrl=Object.fromEntries([popular,popular2,other,deadline,past].map(r=>[r.url,r]));
+ await page.route(/^https:\/\//,r=>{
+  const u=new URL(r.request().url());
+  if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='detail')return r.fulfill({json:{ok:true,item:byUrl[u.searchParams.get('url')]}});
+  if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='post-ai-draft'){ai++;return r.fulfill({json:{ok:true,configured:true,text:'🎀💖【明日発売】💖🎀\nぷちリカちゃん はぴだんぶいコレクション\n12/26 発売予定\n1,650円（税込）'}});}
+  if(u.pathname.endsWith('/api2580.php'))return r.fulfill({json:{ok:true,items:[]}});
+  return r.fulfill({status:404,body:''});
+ });
+ await page.goto('/',{waitUntil:'load'});
+ await page.evaluate(dates=>{window.sphRecallRelevant=()=>true;window.sphRecallSource=async()=>({dates,news:[],refreshFailed:false});},dates);
+ await page.getByRole('tab',{name:'再告知'}).click();const list=page.locator('#recallList');
+ await expect(list.locator('h3')).toHaveCount(4);
+ await expect(list.locator('article').first()).toContainText('ハローキティ 予約セット');
+ await expect(list.locator('article').nth(1)).toContainText('ぷちリカちゃん');
+ await expect(list.locator('article').filter({hasText:'ぷちリカちゃん'})).toHaveCount(2);
+ await expect(list).not.toContainText('ポチャッコ マスコット');
+ const launch=list.locator('article').filter({hasText:'ぷちリカちゃん'}).filter({hasText:'発売'});
+ await expect(launch).toHaveCount(1);await expect(launch).toContainText('34,567表示');
+ await launch.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#recallText')).toHaveValue(/全6種/);await expect(page.locator('#recallText')).toHaveValue(/1,650円/);
+ const original=await page.locator('#recallText').inputValue();
+ await page.locator('#recallDraftModes button[data-style="fancy"]').click();
+ await expect(page.locator('#recallDraftPreview')).toHaveValue(/全6種/);await expect(page.locator('#recallDraftPreview')).toHaveValue(/1,650円/);
+ await expect(page.locator('#recallText')).toHaveValue(original);
+ await page.locator('#recallDraftModes button[data-style="cute"]').click();
+ await expect(page.locator('#recallDraftPreview')).toHaveValue(/チェックして/);
+ await page.locator('#recallAffiliateAmazon').fill('https://link.amazon/example');
+ await page.locator('#recallAddLink').click();await page.locator('#recallDraftModes button[data-style="cute"]').click();
+ await expect(page.locator('#recallDraftPreview')).toHaveValue(/https:\/\/link\.amazon\/example/);
+ await page.locator('#recallDraftUse').click();
+ await expect(page.locator('#recallText')).toHaveValue(/チェックして/);
+ expect((await page.locator('#recallText').inputValue()).match(/#pr\b/g)).toHaveLength(1);
+ expect(ai).toBe(0);
+ await page.locator('#recallAiGenerate').click();
+ await expect(page.locator('#recallDraftPreview')).toHaveValue(/明日発売/);
+ expect(ai).toBe(1);await expect(page.locator('#recallText')).toHaveValue(/チェックして/);
+ await page.locator('#recallDraftCancel').click();
+ await page.locator('#recallDone').click();await expect(list.locator('article').filter({hasText:'ぷちリカちゃん'})).toHaveCount(1);
+ await page.locator('#recallFilters').getByRole('button',{name:'投稿済み'}).click();
+ await expect(list.locator('article').filter({hasText:'ぷちリカちゃん'})).toHaveCount(1);
+});
