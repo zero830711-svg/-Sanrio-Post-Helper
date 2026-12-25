@@ -1,0 +1,311 @@
+"""Public first-party Sanrio overseas feed; no login, paid API, or auto-post."""
+import concurrent.futures as cf
+import datetime as dt
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit, urljoin, quote
+from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
+from lxml import html
+
+SOURCES=[
+ ('tw_sanrio','台湾サンリオ公式Instagram','TW','https://www.instagram.com/sanrio_tw/','manual'),
+ ('tw711','台湾7-ELEVEN','TW','https://www.7-11.com.tw/special/article_new.aspx?item=Event_E034','tw711'),
+ ('family','台湾FamilyMart','TW','https://www.family.com.tw/Marketing/zh/FreshFood/Product','manual'),
+ ('easycard','悠遊カード','TW','https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1','easycard'),
+ ('huashan','華山1914','TW','https://www.huashan1914.com/exhibition','huashan'),
+ ('vision','VISION TOY','TW','https://vision-toy.com/','manual'),
+ ('shiern','廣億實業','TW','https://www.shiern-chiu.com/','manual'),
+ ('kr_sanrio','Sanrio Korea公式Instagram','KR','https://www.instagram.com/sanrio_kr/','manual'),
+ ('cj','OLIVE YOUNG／CJニュース','KR','https://cjnews.cj.net/?s=%EC%82%B0%EB%A6%AC%EC%98%A4','cj'),
+ ('tmoney','T-money','KR','https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsList.dev','tmoney'),
+ ('daiso','DAISO韓国','KR','https://www.daisomall.co.kr/','manual'),
+ ('daewon','大元ショップ','KR','https://www.daewonshop.com/','manual'),
+ ('gs25','GS25','KR','https://gs25.gsretail.com/','manual'),
+ ('cu','CU','KR','https://cu.bgfretail.com/','manual'),
+ ('cn_sanrio','サンリオ中国公式','CN','https://www.sanrio.com.cn/','manual'),
+ ('cn_weibo','サンリオ中国公式Weibo','CN','https://www.sina.cn/media/1797901553','sina'),
+ ('miniso','MINISO 名創優品','CN','https://www.sina.cn/media/2205447082','sina'),
+ ('toptoy','TOP TOYグローバル公式','CN','https://gotoptoy.com/collections/sanrio?sort_by=created-descending','toptoy'),
+ ('popmart','POP MART','CN','https://www.popmart.com/','manual'),
+ ('hk_sanrio','Sanrio Hong Kong','HK','https://www.sanrio.com.hk/tc/','manual'),
+ ('giftgate','Sanrio Gift Gate','HK','https://www.sanriogiftgate.com.hk/en/','giftgate'),
+ ('hk711','香港7-ELEVEN','HK','https://www.7-eleven.com.hk/zh/Promotions/collectible-programme','hk711'),
+ ('octopus','八達通（Octopus）','HK','https://www.octopus.com.hk/tc/corporate/media/press-releases/index.html','manual'),
+ ('kmb','九龍バス（KMB）','HK','https://www.kmb.hk/news.html','manual'),
+]
+SRC={s[0]:s for s in SOURCES}
+AUTHORS={'cn_weibo':'HelloKitty_Sanrio官方','miniso':'名创优品'}
+PHOTO_HOSTS={'www.easycard.com.tw','files.huashan1914.com','www.huashan1914.com','www.7-11.com.tw','www.7-eleven.com.hk','shoplineimg.com','gotoptoy.com','cdn.shopify.com','img.cjnews.cj.net','www.tmoney.co.kr','tmoney.co.kr'}
+MATCH=re.compile(r'三麗鷗|三丽鸥|sanrio|hello\s*kitty|hellokitty|美樂蒂|美乐蒂|酷洛米|庫洛米|大耳狗|布丁狗|帕恰狗|彼安諾|人魚漢頓|산리오|헬로키티|쿠로미|시나모롤|폼폼푸린|포차코|한교동|pochacco|kuromi|cinnamoroll|pompompurin|my melody|usahana|hangyodon|tuxedosam|keroppi|little twin stars',re.I)
+PRODUCT=re.compile(r'新品|周边|周邊|联名|聯名|发售|發售|预售|預售|販售|盲盒|上市|开售|快閃|快闪|콜라보|컬래버|출시|팝업|굿즈',re.I)
+SKIP=re.compile(r'恭喜@|抽奖结果|中奖名单|头像|生日快乐|同萌会|#三丽鸥Family#|抽奖平台|粉丝投稿|声明|视频回顾|活动回顾|CHIIKAWA|吉伊卡哇|치이카와',re.I)
+def norm(v):return ' '.join(str(v or '').replace('\u200b','').split())
+def today():return dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
+def day(s):
+ m=re.search(r'(20\d{2})[.年년/-]\s*(\d{1,2})[.月월/-]\s*(\d{1,2})',str(s))
+ if m:
+  try:return dt.date(*map(int,m.groups())).isoformat()
+  except ValueError:pass
+ return ''
+def safe_url(base,raw,hosts=None):
+ try:
+  p=urlsplit(urljoin(base,raw or ''))
+  if p.scheme!='https' or not p.hostname or p.username or p.password or p.port or (hosts and p.hostname not in hosts):return ''
+  if re.search(r'(?:\.\.|%2e|%2f|%5c|\\\\)',p.path,re.I):return ''
+  return urlunsplit((p.scheme,p.netloc,quote(p.path,safe='/%:@+!$&\'()*,-._~'),p.query,''))
+ except ValueError:return ''
+def image_urls(base,values,limit=31):
+ out=[]
+ for raw in values:
+  # Same explicitly published Sina image, HTTPS transport only (no guessed sizes).
+  if re.match(r'^http://wx[1-4]\.sinaimg\.cn/',raw):raw='https://'+raw[7:]
+  u=safe_url(base,raw)
+  if not u:continue
+  p=urlsplit(u)
+  if not (p.hostname in PHOTO_HOSTS or re.fullmatch(r'wx[1-4]\.sinaimg\.cn',p.hostname or '')):continue
+  if not re.search(r'\.(?:jpe?g|png|webp)$',p.path,re.I):continue
+  # Restrict Shopify and shopline to exact verified official storefront folders.
+  if p.hostname=='cdn.shopify.com' and not p.path.startswith('/s/files/1/0657/8064/6038/'):continue
+  if p.hostname=='shoplineimg.com' and not p.path.startswith('/5cc813ba527c4b0001a31e32/'):continue
+  if u not in out:out.append(u)
+ return out[:limit]
+class SameHost(HTTPRedirectHandler):
+ def redirect_request(self,req,fp,code,msg,headers,newurl):
+  if urlsplit(req.full_url).hostname!=urlsplit(newurl).hostname or urlsplit(newurl).scheme!='https':raise ValueError('redirect outside publisher')
+  return super().redirect_request(req,fp,code,msg,headers,newurl)
+OPENER=build_opener(SameHost)
+def fetch_raw(url):
+ with OPENER.open(Request(url,headers={'User-Agent':'SanrioPostHelper/1.0 (official public catalogue monitor)'}),timeout=17) as r:
+  if r.status!=200 or 'login' in urlsplit(r.url).path.lower():raise ValueError('official page unavailable')
+  b=r.read(3500001)
+  if len(b)>3500000:raise ValueError('page too large')
+  return b.decode('utf-8','replace')
+def fetch(url):return html.fromstring(fetch_raw(url))
+def cl(s):return 'contains(concat(" ",normalize-space(@class)," ")," '+s+' ")'
+def txt(root,q):return norm(' '.join(root.xpath(q)))
+def row(src,url,original,title='',kind='goods',date='',facts=None,details=(),images=(),identity='',translation=False,listing=False,manual=False):
+ key,name,region,home,mode=src
+ u=safe_url(home,url)
+ if not u or urlsplit(u).hostname!=urlsplit(home).hostname or not original or not MATCH.search(original):return None
+ identity=identity or u
+ return {'identity':key+':'+hashlib.sha256(identity.encode()).hexdigest()[:24],'sourceId':key,'source':name,'region':region,'url':u,'originalTitle':norm(original)[:240],'title':norm(title or original)[:170],'kind':kind,'date':day(date),'dateFacts':{k:day(v) for k,v in (facts or {}).items() if day(v)},'details':[norm(x)[:160] for x in details if x][:8],'images':image_urls(u,images),'verification':'official','needsTranslation':bool(translation),'listing':bool(listing),'manualVerified':bool(manual)}
+def japanese(s):
+ for a,b in [('三麗鷗','サンリオ'),('三丽鸥','サンリオ'),('Hello Kitty','ハローキティ'),('HELLO KITTY','ハローキティ'),('美樂蒂','マイメロディ'),('美乐蒂','マイメロディ'),('酷洛米','クロミ'),('大耳狗','シナモロール'),('布丁狗','ポムポムプリン'),('帕恰狗','ポチャッコ'),('彼安諾','マイスウィートピアノ'),('人魚漢頓','ハンギョドン'),('悠遊卡','悠遊カード'),('玩伴變裝','お友だち変装'),('花卉手機掛繩','花柄スマホストラップ'),('小童台北捷運路網圖','子ども用 台北MRT路線図'),('造型','デザイン'),('SuperCard','SuperCard'),('Supercard','SuperCard')]:s=s.replace(a,b)
+ return s
+def easycard(src,doc):
+ out=[]
+ for card in doc.xpath('//*['+cl('item')+'][.//h3['+cl('title')+'] and .//h3['+cl('head')+']]'):
+  name=txt(card,'.//h3['+cl('title')+']/text()')
+  if not MATCH.search(name):continue
+  raw=norm(card.text_content());release=re.search(r'發行日期[：:]\s*(20\d\d-\d\d-\d\d)',raw)
+  price=re.search(r'售價[：:]每張新臺幣([\d,]+)元',raw)
+  if not release:continue
+  if (today()-dt.date.fromisoformat(release[1])).days>60:continue
+  out.append(row(src,src[3],name,japanese(name),'goods',facts={'release':release[1]},details=['台湾掲載価格：NT$'+price[1] if price else '','販売先：公式ページに記載'],images=card.xpath('.//div['+cl('img')+']//img/@src'),identity=name,translation=bool(re.search(r'[變緣發體]',japanese(name)))))
+ if not doc.xpath('//h3['+cl('title')+']'):raise ValueError('catalog layout unavailable')
+ return out[:18]
+def tw711(src,doc):
+ out=[];tables=doc.xpath('//tr')
+ for tr in tables:
+  t=norm(tr.text_content());m=re.search(r'20\d{6}',t)
+  if not m or not MATCH.search(t):continue
+  raw=t[m.end():].split('商品DM')[0].strip();date=dt.datetime.strptime(m[0],'%Y%m%d').date().isoformat()
+  if (today()-dt.date.fromisoformat(date)).days>40:continue
+  out.append(row(src,src[3],raw,japanese(raw),'goods',date=date,identity=raw+'|'+date,translation=True,listing=True))
+ if not any(re.search(r'20\d{6}',norm(x.text_content())) for x in tables):raise ValueError('商品表は公式ページで手動確認')
+ return out[:20]
+HUA_SEED='https://www.huashan1914.com/exhibition/%E4%B8%89%E9%BA%97%E9%B7%97%E9%96%A8%E8%9C%9C%E5%A5%BD%E6%99%82%E5%85%89%E5%BF%AB%E9%96%83%E5%BA%97'
+def huashan(src,doc):
+ links=[]
+ for a in doc.xpath('//a[contains(@href,"/exhibition/")]'):
+  if MATCH.search(norm(a.text_content())):
+   u=safe_url(src[3],a.get('href'),{'www.huashan1914.com'})
+   if u and u not in links:links.append(u)
+ if today()<=dt.date(2027,3,1) and HUA_SEED not in links:links.append(HUA_SEED)
+ out=[]
+ for u in links[:8]:
+  try:
+   d=fetch(u);name=txt(d,'//h1/text()')
+   if not MATCH.search(name):continue
+   text=norm(d.text_content());m=re.search(r'(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日.{0,30}?至\s*(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日',text)
+   facts={}
+   if m:
+    a=dt.date(*map(int,m.groups()[:3]));b=dt.date(*map(int,m.groups()[3:]));facts={'event_start':a.isoformat(),'event_end':b.isoformat()}
+    if b<today():continue
+   elif u==HUA_SEED:continue
+   detail=[];title=japanese(name);translation=True
+   if '三麗鷗閨蜜好時光' in name and all(x in text for x in ('美樂蒂','酷洛米','彼安諾','彼安諾炸雞')):
+    title='マイメロ・クロミ・ピアノ レトロポップアップ（台北）';translation=False
+    detail=['会場：台北 華山1914','ピアノのフライドチキン風ぬいぐるみチャーム、マイメロのハンバーガーなど']
+   out.append(row(src,u,name,title,'event',facts=facts,details=detail,images=d.xpath('//meta[@property="og:image"]/@content'),translation=translation))
+  except Exception:continue
+ if not doc.xpath('//a[contains(@href,"/exhibition/")]'):raise ValueError('exhibition list unavailable')
+ return out
+def sina(src,doc):
+ cards=doc.xpath('//a['+cl('post-link')+']')
+ if not cards:raise ValueError('official feed layout unavailable')
+ out=[]
+ for a in cards:
+  author=txt(a,'.//*['+cl('uname')+']/text()')
+  t=txt(a,'.//*['+cl('post-text')+']//text()');date=day(txt(a,'.//*['+cl('time')+']/text()'))
+  if author!=AUTHORS[src[0]] or not date or not MATCH.search(t) or not PRODUCT.search(t) or SKIP.search(t):continue
+  if (today()-dt.date.fromisoformat(date)).days>45 or not re.fullmatch(r'/news/detail/\d+\.html',a.get('href','')):continue
+  if src[0]=='miniso' and ('抽奖' in t or '淘宝闪购' in t):continue
+  title='';details=[];facts={};kind='event' if re.search(r'快闪|快閃|活动时间|活動時間',t) else 'goods'
+  if 'Hello Kitty运动系列可动人偶盲盒' in t and 'TOPTOY' in t:
+   title='TOP TOY × ハローキティ スポーツシリーズ 可動フィギュア';details=['中国公式発表：スポーツテーマのブラインドボックス']
+   if '12月18日起全渠道发售' in t and date.startswith('2026-12'):facts['release']='2026-12-18'
+  elif '芙丽芳丝' in t and 'Hello Kitty' in t:title='ハローキティ × freeplus（フリープラス）コラボ'
+  elif '樱桃巧克力系列' in t:title='サンリオ チェリーチョコレートシリーズ'
+  elif '绵绵洋装系列' in t:title='サンリオ「ふんわり洋装」シリーズ'
+  elif '小爱神系列' in t:title='サンリオ「小さなキューピッド」シリーズ'
+  elif '咪咪沐沐系列' in t and '预售' in t:title='サンリオ 咪咪沐沐シリーズ 予約案内';details=['ぬいぐるみ小銭入れ・カードケース・アクリルヘアクリップ・痛バッグ']
+  elif '咕咕布' in t and '徽章' in t:title='サンリオ「咕咕布」バルーンパーティー フェルトバッジ'
+  elif '小熊曲奇系列' in t:title='サンリオ くまクッキーシリーズ'
+  elif 'Sanrio characters Cafe' in t and '冬日约会' in t:
+   title='上海 Sanrio characters Cafe 冬季限定メニュー';kind='event'
+   if '2026年12月2日-2027年1月3日' in t:facts={'event_start':'2026-12-02','event_end':'2027-01-03'}
+   details=['会場：上海 第一百貨商業中心 C館4階','ローストチキン・抹茶かき氷・いちごラテ']
+  elif '滑雪系列第二弹' in t:title='サンリオ スキーシリーズ第2弾'
+  elif 'Hello Kitty优雅日常主题快闪' in t:title='MINISO × ハローキティ ポップアップ（上海・深圳）'
+  known=bool(title)
+  if not title:
+   m=re.search(r'【([^】]{3,70})】',t);title=japanese(m[1] if m else re.sub(r'#[^#]+#','',t)[:90])
+  r=row(src,a.get('href'),t,title,kind,date,facts,details,translation=not known)
+  if r:out.append(r)
+ # Same official article, never profile or related images.
+ for r in out[:12]:
+  try:
+   d=fetch(r['url']);article=d.xpath('//article['+cl('article-content')+']')
+   if article:r['images']=image_urls(r['url'],article[0].xpath('.//div['+cl('image-grid')+']//img/@src'))
+  except Exception:r['photoState']='failed'
+ return out[:12]
+def toptoy(src,doc):
+ out=[];checked=set()
+ for card in doc.xpath('//*['+cl('product-card__wrapper')+']'):
+  a=card.xpath('.//a[@aria-label and starts-with(@href,"/products/")]')
+  if not a:continue
+  name=norm(a[0].get('aria-label'));u=safe_url(src[3],a[0].get('href'),{'gotoptoy.com'})
+  if not MATCH.search(name) or not u or SKIP.search(name):continue
+  u=u.split('?')[0]
+  if u in checked:continue
+  if len(checked)>=16:break
+  checked.add(u)
+  photo=a[0].xpath('.//img/@src')[:1];date=''
+  try:
+   d=json.loads(fetch_raw(u+'.js'))
+   if d.get('handle')==u.split('/')[-1] and norm(d.get('title'))==name and MATCH.search(d.get('vendor','')):
+    photo=d.get('images',photo);date=day(d.get('published_at',''))
+  except Exception:pass
+  # Published date is listing date; no release/region restriction inferred.
+  r=row(src,u,name,'TOP TOY｜'+name,'goods',date,details=['グローバル公式掲載。中国限定・日本発売・在庫は未確認'],images=photo,listing=True)
+  if r and (not date or (today()-dt.date.fromisoformat(date)).days<=60):out.append(r)
+  if len(out)>=12:break
+ if not doc.xpath('//*['+cl('product-card__wrapper')+']'):raise ValueError('catalog layout unavailable')
+ return out
+def giftgate(src,doc):
+ out=[]
+ for a in doc.xpath('//a['+cl('Product-item')+' and contains(@href,"/products/")]'):
+  name=txt(a,'.//*['+cl('title')+']/text()')
+  if not MATCH.search(name):continue
+  u=a.get('href');price=txt(a,'.//*['+cl('price')+']/text()')
+  styles=a.xpath('.//*['+cl('boxify-image')+']/@style')
+  images=[m[1] for s in styles if (m:=re.search(r'url\((https://[^)]+)\)',s))]
+  title=japanese(name)
+  for x,y in [('POCHACCO','ポチャッコ'),('USAHANA','ウサハナ'),('KUROMI','クロミ'),('SANRIO CHARACTERS','サンリオキャラクターズ'),('TILE STICKERS','タイルステッカー'),('(DISTRIBUTED RANDOMLY)','（ランダム）')]:title=title.replace(x,y)
+  r=row(src,u,name,title,'goods',details=['香港公式ショップ掲載','掲載価格：'+price if re.fullmatch(r'HK\$[\d,.]+',price) else ''],images=images,listing=True)
+  if r and not any(x['identity']==r['identity'] for x in out):out.append(r)
+  if len(out)>=12:break
+ if not doc.xpath('//a['+cl('Product-item')+']'):raise ValueError('catalog layout unavailable')
+ return out
+def hk711(src,doc):
+ text=norm(doc.text_content())
+ if 'Sanrio characters' not in text or 'Re-Play' not in text:return []
+ # Campaign facts require exact publisher wording, not general promotion timing.
+ if '2026年12月18日早上7時起至2027年1月1日止' not in text:return []
+ photos=doc.xpath('//img[contains(@src,"2026-11-2/") and (contains(@src,"PRPhoto-") or contains(@src,"Website-Banner"))]/@src')
+ r=row(src,src[3],'Sanrio characters 《Re-Play 經典回憶》 印花推廣活動','香港7-ELEVEN × サンリオ レトロコレクション','event',facts={'event_end':'2027-01-01'},details=['香港7-ELEVENの印花交換企画','第2弾電子印花：12/18〜1/1（店舗・会員条件は公式案内）'],images=photos,identity='replay-2026')
+ return [r] if r else []
+def cj(src,doc):
+ out=[]
+ for a in doc.xpath('//a[@href]'):
+  t=norm(a.text_content());u=safe_url(src[3],a.get('href'),{'cjnews.cj.net'})
+  if not u or '/photoarchive/' in u or not MATCH.search(t) or not PRODUCT.search(t) or len(t)>120 or any(x['url']==u for x in out):continue
+  try:
+   d=fetch(u);date=day(txt(d,'//meta[@property="article:published_time"]/@content') or txt(d,'//time/@datetime'))
+   if not date or (today()-dt.date.fromisoformat(date)).days>60:continue
+   title='CJ・韓国サンリオ コラボ情報（原文要確認）';facts={};details=[];translation=True
+   article=norm(d.text_content())
+   if 'K리그×산리오캐릭터즈' in t and '2026년 11월 12일부터 18일까지' in article:
+    title='Kリーグ × サンリオ 韓国オンラインポップアップ';facts={'event_start':'2026-11-12','event_end':'2026-11-18'};details=['CJ ONSTYLEアプリで開催','Kリーグ29クラブのコラボグッズ153種'];translation=False
+   r=row(src,u,t,title,'event' if '팝업' in t else 'goods',date,facts,details,images=d.xpath('//meta[@property="og:image"]/@content'),translation=translation)
+   if r:out.append(r)
+  except Exception:continue
+  if len(out)>=5:break
+ if len(doc.xpath('//a[@href]'))<10:raise ValueError('official search unavailable')
+ return out
+def tmoney(src,doc):
+ # T-money list is not guaranteed to be server-rendered. Only exact matching articles.
+ out=[]
+ for a in doc.xpath('//a[contains(@href,"readNewsView.dev")]'):
+  t=norm(a.text_content());u=safe_url(src[3],a.get('href'),{'www.tmoney.co.kr'})
+  if not MATCH.search(t) or not u:continue
+  if any(r['url']==u for r in out):continue
+  try:
+   d=fetch(u);title=txt(d,'//h1/text()|//h2/text()')
+   r=row(src,u,t,title or t,'goods',images=d.xpath('//meta[@property="og:image"]/@content'),translation=True)
+   if r:out.append(r)
+  except Exception:continue
+  if len(out)>=8:break
+ if not doc.xpath('//a[contains(@href,"readNewsView.dev")]'):raise ValueError('official list requires manual check')
+ return out
+PARSERS={'tw711':tw711,'easycard':easycard,'huashan':huashan,'sina':sina,'toptoy':toptoy,'giftgate':giftgate,'hk711':hk711,'cj':cj,'tmoney':tmoney}
+def seed_rows():
+ # Official publisher pages reviewed on 2026-12-26 JST; separately marked manual,
+ # never called a successful automated fetch. No invented images or stock.
+ return [
+  row(SRC['tmoney'],'https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsView.dev?bdSeqNo=4510','산리오캐릭터즈 쉐이커키링 티머니','ハローキティ・ハンギョドン シェイカーキーホルダーT-money','goods','2026-12-07',{'booking_deadline':'2026-12-16','pickup':'2026-12-31'},['韓国セブンイレブンの予約商品（予約期間12/7〜12/16）','予約商品の受取開始予定：12/31','希望小売価格：16,000ウォン・全2種'],manual=True),
+  row(SRC['tmoney'],'https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsView.dev?bdSeqNo=4451','산리오캐릭터즈 스테인드글라스 티머니카드','サンリオ ステンドグラスT-moneyカード','goods','2026-11-18',{'release':'2026-11-30'},['全5種・韓国GS25','希望小売価格：5,000ウォン'],manual=True),
+  row(SRC['tw711'],SRC['tw711'][3],'雙子偶像系列玩偶吊飾-美樂蒂/酷洛米','マイメロ・クロミ ドールチャーム','goods',date='2026-12-23',details=['台湾7-ELEVEN公式商品一覧に掲載'],identity='雙子偶像系列玩偶吊飾-美樂蒂/酷洛米|2026-12-23',manual=True,listing=True),
+  row(SRC['tw711'],SRC['tw711'][3],'盲盒造型吊飾三麗鷗家族XMAS26','サンリオ クリスマス2026 ブラインドチャーム','goods',date='2026-12-16',details=['台湾7-ELEVEN公式商品一覧に掲載'],identity='盲盒造型吊飾三麗鷗家族XMAS26|2026-12-16',manual=True,listing=True),
+ ]
+def collect(src,previous):
+ key,name,region,url,mode=src;old=[r for r in previous if r.get('sourceId')==key]
+ status={'id':key,'name':name,'region':region,'url':url,'mode':'manual' if mode=='manual' else 'auto'}
+ if mode=='manual':return status|{'state':'manual','count':0},[]
+ try:
+  rows=[r for r in PARSERS[mode](src,fetch(url)) if r]
+  return status|{'state':'ok','count':len(rows)},rows
+ except Exception as e:return status|{'state':'stale' if old else 'failed','count':len(old),'note':str(e)[:100]},old
+def main():
+ path=Path(sys.argv[1]);prior=json.loads(path.read_text()) if path.exists() else {}
+ before={x['identity']:x for x in prior.get('items',[])}
+ with cf.ThreadPoolExecutor(max_workers=4) as pool: batches=list(pool.map(lambda s:collect(s,prior.get('items',[])),SOURCES))
+ sources=[a for a,b in batches];now=today().isoformat();items={}
+ for r in seed_rows()+[r for _,rows in batches for r in rows]:
+  if not r:continue
+  old=before.get(r['identity'],{})
+  # Preserve only prior photos from the identical item if its detail fetch failed.
+  if r.get('photoState')=='failed' and old.get('images'):
+   r['images']=image_urls(r['url'],old['images']);r['photoState']='stale'
+  r['firstSeen']=old.get('firstSeen',now)
+  r['photoState']=r.get('photoState') or ('listed' if r['images'] else 'none')
+  items[r['identity']]=r
+ # Keep recently seen listings for a limited window, and active confirmed events.
+ for old in before.values():
+  if old['identity'] in items:continue
+  fs=day(old.get('firstSeen'));end=day(old.get('dateFacts',{}).get('event_end'))
+  if end and end>=now or fs and (today()-dt.date.fromisoformat(fs)).days<=30:
+   items[old['identity']]=old|{'previous':True}
+ # Known exact official pair: the same TOP TOY sports series is already announced by Sanrio China.
+ # Keep the announcement and its own photos; retain both only when the title is not exact.
+ if any(x['sourceId']=='cn_weibo' and x['title']=='TOP TOY × ハローキティ スポーツシリーズ 可動フィギュア' for x in items.values()):
+  items={k:v for k,v in items.items() if not (v['sourceId']=='toptoy' and v['originalTitle']=='Hello Kitty Active Sports Series Action Figures Blind Box')}
+ result={'schema':1,'fetchedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'sources':sources,'items':sorted(items.values(),key=lambda r:(r.get('date') or r.get('dateFacts',{}).get('release') or r['firstSeen'],r['identity']),reverse=True)[:180]}
+ if not any(s['state']=='ok' for s in sources):raise SystemExit('No automatic sources available; keeping snapshot')
+ path.parent.mkdir(parents=True,exist_ok=True);temp=path.with_suffix('.tmp');temp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');temp.replace(path)
+ print('sources',[(s['id'],s['state'],s['count']) for s in sources], 'unique',len(result['items']))
+if __name__=='__main__':main()
