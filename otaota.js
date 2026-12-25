@@ -285,7 +285,7 @@
    for(const key of candidateKeys(item))if(!map.has(key))map.set(key,record);
   };
   Object.values(saved).forEach((v,i)=>{
-   if(!v?.item||!['done','skip'].includes(v.state))return;
+   if(!v?.item||v.item.seriesSummary||!['done','skip'].includes(v.state))return;
    const record={state:v.state,i};
    if(!v.item.seriesId)add(individual,v.item,record);
    else for(const m of v.item.seriesMembers||[])if(!saved[m?.url])add(series,m,record);
