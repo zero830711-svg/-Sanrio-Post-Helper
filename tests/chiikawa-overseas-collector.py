@@ -28,6 +28,9 @@ class CollectorTests(unittest.TestCase):
         a={'identity':'same','date':'2026-12-25','url':'https://official.example/1','images':[]}
         b={'identity':'same','date':'2026-12-24','url':'https://official.example/2','images':['https://official.example/image.jpg']}
         self.assertEqual(m.merge([a,b]),[b])
+    def test_distinct_clinic_announcements_have_distinct_labels(self):
+        self.assertEqual(m.jp_title('吉伊卡哇诊所 上海站 第二弹预约'), 'ちいかわ診所 上海 第2弾予約案内')
+        self.assertEqual(m.jp_title('吉伊卡哇诊所 深圳站 预约'), 'ちいかわ診所 深圳 入場予約案内')
     def test_non_official_photo_is_rejected(self):
         self.assertEqual(m.photos('https://www.sina.cn/', ['https://www.sina.cn/avatar.jpg','https://evil.example/x.jpg','https://wx1.sinaimg.cn/middle/official.jpg']),['https://wx1.sinaimg.cn/middle/official.jpg'])
 if __name__=='__main__':unittest.main()
