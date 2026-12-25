@@ -1,5 +1,6 @@
 """Build the public sitemap from WordPress's current sitemap inventory."""
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 import ftplib
 from html.parser import HTMLParser
 import io
@@ -86,9 +87,12 @@ class PageIndexing(HTMLParser):
         super().__init__()
         self.canonicals = set()
         self.noindex = False
+        self.links = set()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "a" and attrs.get("href"):
+            self.links.add(attrs["href"])
         if tag == "link" and attrs.get("rel") == "canonical":
             self.canonicals.add(attrs.get("href"))
         if tag == "meta" and attrs.get("name", "").lower() in {"robots", "googlebot"}:
@@ -159,6 +163,52 @@ def remove_images(root):
             item.remove(image)
             removed += 1
     return removed
+
+
+def refresh_latest_lists(entries):
+    """Use a real publication date for lists that visibly include the latest post."""
+    api = BASE + "wp-json/wp/v2/posts?per_page=3&orderby=date&order=desc&_fields=link,date_gmt"
+    try:
+        posts = json.loads(fetch(api))
+        newest = posts[0]["link"]
+        published = datetime.fromisoformat(posts[0]["date_gmt"] + "+00:00")
+        if not newest.startswith(BASE) or published > datetime.now(timezone.utc):
+            return
+        missing = sum(p["link"] not in entries for p in posts)
+        print(f"Latest posts present: {len(posts) - missing}/{len(posts)}")
+        if missing:
+            print("::warning::Review latest post coverage in source sitemap before including any missing URLs")
+        if newest not in entries:
+            return
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        print("::warning::Latest publication unavailable, keeping original sitemap dates")
+        return
+
+    for url in (BASE, BASE + "articles/"):
+        row = entries.get(url)
+        if row is None:
+            continue
+        stamp = row.find(TAG + "lastmod")
+        try:
+            if stamp is not None and stamp.text:
+                current = datetime.fromisoformat(stamp.text.replace("Z", "+00:00"))
+                if current.tzinfo is None or current >= published:
+                    continue
+            page = PageIndexing()
+            page.feed(fetch(url).decode("utf-8"))
+            if page.noindex or page.canonicals != {url}:
+                continue
+            if not {newest, urlsplit(newest).path}.intersection(page.links):
+                print("::warning::Latest post not linked yet on " + url)
+                continue
+        except (OSError, ValueError, TypeError):
+            print("::warning::Could not validate latest links on " + url)
+            continue
+        if stamp is None:
+            stamp = ET.Element(TAG + "lastmod")
+            row.insert(1, stamp)
+        stamp.text = published.isoformat().replace("+00:00", "Z")
+        print("Updated list lastmod", url, stamp.text)
 
 
 def build():
@@ -255,6 +305,7 @@ def build():
     for url in japanese_product_urls:
         root.remove(entries.pop(url))
     print(f"Excluded {len(japanese_product_urls)} Japanese product section URLs")
+    refresh_latest_lists(entries)
     print(f"Removed {remove_images(root)} image references")
     encoded_locations = encode_page_locations(root)
     print(f"Percent-encoded {encoded_locations} Unicode page paths")
