@@ -58,4 +58,19 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(row['dateFacts'],{'event_start':'2026-12-23','reservation':'2026-12-22'})
     def test_non_official_photo_is_rejected(self):
         self.assertEqual(m.photos('https://www.sina.cn/', ['https://www.sina.cn/avatar.jpg','https://evil.example/x.jpg','https://wx1.sinaimg.cn/middle/official.jpg']),['https://wx1.sinaimg.cn/middle/official.jpg'])
+    def test_detail_photo_distinguishes_absent_failure_and_retained_exact_photo(self):
+        source=self.src('calbee')
+        row=m.item(source,'https://www.sina.cn/news/detail/123.html','CHIIKAWA 新品','goods',key='CN:test')
+        old={**row,'images':['https://wx1.sinaimg.cn/middle/test.jpg']}
+        with patch.object(m,'fetch',return_value=html.fromstring('<article class="article-content"><p>CHIIKAWA 新品</p></article>')):
+            empty=m.detail_photo(dict(row),[old])
+        self.assertEqual(empty['photoState'],'none')
+        self.assertEqual(empty['images'],[])
+        with patch.object(m,'fetch',side_effect=ValueError('unavailable')):
+            stale=m.detail_photo(dict(row),[old])
+            failed=m.detail_photo(dict(row),[{**old,'url':'https://www.sina.cn/news/detail/456.html'}])
+        self.assertEqual(stale['photoState'],'stale')
+        self.assertEqual(stale['images'],old['images'])
+        self.assertEqual(failed['photoState'],'failed')
+        self.assertEqual(failed['images'],[])
 if __name__=='__main__':unittest.main()
