@@ -58,7 +58,7 @@
  const keyUrl=v=>{const u=url(v);if(!u)return '';const parsed=new URL(u);parsed.hash='';parsed.pathname=parsed.pathname.replace(/\/$/,'')||'/';return parsed.href;};
  function detailImages(item){return [...new Set([...(Array.isArray(item.images)?item.images:[]),item.image||item.thumbnail].map(url).filter(Boolean))].slice(0,40);}
  // Two dated official records checked on 2026-12-25; only match the exact URL and release date.
- const reviewed={"https://toy.bandai.co.jp/ja/item/01_21091":{"date":"2026-12-26","postTitle":"ぷちとも Sanrio characters みんなでにっぽん","recallHighlights":["着物やだるま、抹茶プリン姿のサンリオキャラクターズがかわいすぎる","全19種（シークレット含む）・約40mmのふわふわフロッキードール"],"facts":[{"kind":"price","text":"770円（税込）"}],"images":["https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_1.jpg","https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_2.jpg"]},"https://prtimes.jp/main/html/rd/p/000001423.000036659.html":{"date":"2027-01-01","postTitle":"Maison de FLEUR × マイスウィートピアノ","recallHighlights":["ひつじ年にぴったり！ベビーピンクとリボンでおめかし","ふわふわお顔バッグ、ポーチ、チャームなど全6型"],"recallTime":"公式通販 STRIPE CLUB：1/1 12時〜／店舗は各店の初売りから","images":["https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-7946f9b6a5aec958bd9967ae97b3cc77-1100x550.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-fc00d92123c04d915a25c2f421133205-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-e21ef37c85ab7529c21e46e777fe601d-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-e9fd2f4b0ce2e2e15fcd1976afc8ffc7-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-e36bd47be6c2d483b3dbd1e1c34ebebc-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-0a371e64d3c1ea7b9ca112aac20972f8-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-b282eea8eac51ce999e6cbc0c1efe2eb-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-affc58ff2eaa5d1800a00d75482f610c-2835x1890.jpg?format=jpeg&width=1600&fit=bounds"]}};
+ const reviewed={"https://toy.bandai.co.jp/ja/item/01_21091":{"date":"2026-12-26","postTitle":"ぷちとも Sanrio characters みんなでにっぽん","recallHighlights":["着物やだるま、抹茶プリン姿のサンリオキャラクターズがかわいすぎる","全19種（シークレット含む）・約40mmのふわふわフロッキードール"],"facts":[{"kind":"price","text":"770円（税込）"}],"images":["https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_1.jpg","https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_2.jpg"]},"https://prtimes.jp/main/html/rd/p/000001423.000036659.html":{"date":"2027-01-01","postTitle":"Maison de FLEUR × マイスウィートピアノ","recallHighlights":["ひつじ年にぴったり！ベビーピンクとリボンでおめかし","ふわふわお顔バッグ、ポーチ、チャームなど全6型"],"recallTime":"公式通販 STRIPE CLUB：1/1 12時〜／店舗は各店の初売りから","images":["https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-7946f9b6a5aec958bd9967ae97b3cc77-1100x550.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-fc00d92123c04d915a25c2f421133205-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-e21ef37c85ab7529c21e46e777fe601d-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-e9fd2f4b0ce2e2e15fcd1976afc8ffc7-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-e36bd47be6c2d483b3dbd1e1c34ebebc-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-0a371e64d3c1ea7b9ca112aac20972f8-1500x1800.jpg?format=jpeg&width=1600&fit=bounds","https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-b282eea8eac51ce999e6cbc0c1efe2eb-1500x1800.jpg?format=jpeg&width=1600&fit=bounds"]}};
  function reviewedFor(r){const v=reviewed[keyUrl(r.link)];return r.kind==='発売'&&v?.date===r.date?v:null;}
  function verifiedDetails(r){return detailCache.get(keyUrl(r.link))||null;}
  async function obtain(r,force=false){
@@ -68,7 +68,7 @@
    try{
     const d=(await newsRequest('detail',r.link)).item;
     if(!d||keyUrl(d.url)!==k||!d.title||(!window.sphRecallRelevant?.(d)&&r.source!=='手動登録'))throw Error('情報元が一致しません');
-    const v=reviewedFor(r);const result={...r.item,...d,postTitle:v?.postTitle,recallHighlights:v?.recallHighlights,recallTime:v?.recallTime,facts:(d.facts||[]).length?d.facts:v?.facts||[],images:detailImages(d).length?detailImages(d):detailImages(v||{}),apiImages:Array.isArray(d.images)?d.images:[],verified:true};
+    const v=reviewedFor(r),fromApi=detailImages(d),reviewedImages=v?fromApi.filter(u=>v.images.some(known=>new URL(known).pathname===new URL(u).pathname)):fromApi;const result={...r.item,...d,postTitle:v?.postTitle,recallHighlights:v?.recallHighlights,recallTime:v?.recallTime,facts:(d.facts||[]).length?d.facts:v?.facts||[],images:reviewedImages.length?reviewedImages:detailImages(v||{}),apiImages:Array.isArray(d.images)?d.images:[],verified:true};
     detailCache.set(k,result);return result;
    }catch{
     const v=reviewedFor(r),fallback={...r.item,...(v||{}),images:detailImages(v||r.item||{}),verified:false,reviewed:!!v};
@@ -116,7 +116,7 @@
  async function photoFile(entry,r){
   if(entry.file)return entry.file;
   if(entry.detail&&entry.index>=0&&/bandai-a\.akamaihd\.net|assets-toy\.bandai\.co\.jp/.test(entry.url))try{return await newsRequest('image',r.link,entry.index);}catch{}
-  try{const response=await fetch(entry.url,{credentials:'omit',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('image');const b=await response.blob();if(!/^image\/(jpeg|png|webp)$/.test(b.type))throw Error('type');return new File([b],'recall-'+(entry.index+1)+'.'+(b.type==='image/jpeg'?'jpg':b.type.split('/')[1]),{type:b.type});}
+  try{const response=await fetch(entry.url,{credentials:'omit',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('image');const b=await response.blob();if(!/^image\/(jpeg|png|webp)$/.test(b.type))throw Error('type');const object=URL.createObjectURL(b);try{const im=new Image();im.src=object;await im.decode();if(!im.naturalWidth||!im.naturalHeight)throw Error('image');}finally{URL.revokeObjectURL(object);}return new File([b],'recall-'+(entry.index+1)+'.'+(b.type==='image/jpeg'?'jpg':b.type.split('/')[1]),{type:b.type});}
   catch{if(!entry.detail||entry.index<0)throw Error('取得不可');return newsRequest('image',r.link,entry.index);}
  }
  function drawGallery(){
@@ -159,8 +159,8 @@
   if(stored&&Array.isArray(stored.selected)&&!stored.selected.length)selected=[];
   if(!stored?.edited){$('recallText').value=defaultText(r,d);count();}
   $('recallTitle').textContent=titleFor(r,d);
-  $('recallDetailStatus').textContent=d.verified?'公式ページの商品情報を取得しました。':d.reviewed?'12/25確認済みの公式情報・写真を表示中（再取得はできませんでした）。':'詳細を取得できませんでした。取得済みの日程と写真のみ表示しています。';
-  $('recallDetailRetry').disabled=false;drawGallery();preparePhotos();
+  $('recallDetailStatus').textContent=d.loading?'公式情報・写真を表示中。最新の掲載元を確認しています。':d.verified?'公式ページの商品情報を取得しました。':d.reviewed?'12/25確認済みの公式情報・写真を表示中（再取得はできませんでした）。':'詳細を取得できませんでした。取得済みの日程と写真のみ表示しています。';
+  $('recallDetailRetry').disabled=!!d.loading;drawGallery();preparePhotos();
  }
  async function open(r){active=r;files=[];gallery=[];selected=[];generated=[];releaseUrls();const seq=++editorRun;
   $('recallList').hidden=true;$('recallManual').hidden=true;$('recallEditor').hidden=false;
@@ -171,6 +171,7 @@
   $('recallEditorStatus').textContent='';$('recallDetailStatus').textContent='掲載元の商品情報・写真を確認中…';$('recallPhotoStatus').textContent='写真を確認中…';$('recallDetailRetry').disabled=true;
   const q=encodeURIComponent(titleFor(r,r.item));$('recallAmazonSearch').href='https://www.amazon.co.jp/s?k='+q;$('recallRakutenSearch').href='https://search.rakuten.co.jp/search/mall/'+q+'/';
   count();$('recallEditor').scrollIntoView({block:'start'});
+  const known=reviewedFor(r),cached=verifiedDetails(r);if(!cached&&known)applyDetail(r,{...r.item,...known,reviewed:true,loading:true},seq);
   const d=await obtain(r);applyDetail(r,d,seq);
  }
  function button(label,fn){const b=document.createElement('button');b.type='button';b.className='small-btn';b.textContent=label;b.onclick=fn;return b;}

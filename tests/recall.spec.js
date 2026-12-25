@@ -77,21 +77,24 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  const unrelated={url:'https://prtimes.jp/main/html/rd/p/000000002.000001234.html',title:'ドン・キホーテ系列店舗限定☆しろたんとコラボした「ハッピーバッグ」が登場！',source:'ドン・キホーテ',publisher:'PR TIMES',date:'2026/12/23',schedule:'2027年1月1日発売',facts:[]};
  const imgs=['https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_1.jpg','https://bandai-a.akamaihd.net/bc/img/model/xl/1000256423_2.jpg'];
  const pianoImgs=['https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-7946f9b6a5aec958bd9967ae97b3cc77-1100x550.jpg?format=jpeg&width=1600&fit=bounds','https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-fc00d92123c04d915a25c2f421133205-1500x1800.jpg?format=jpeg&width=1600&fit=bounds'];
- const details={[bandai.url]:{...bandai,images:imgs,facts:[{kind:'price',text:'価格：770円（税込）'}],paragraphs:['全19種のフロッキードール。']},[piano.url]:{...piano,images:pianoImgs,paragraphs:['バッグ、ポーチ、チャームなど全6型。']}};
+ const footer='https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-affc58ff2eaa5d1800a00d75482f610c-2835x1890.jpg?format=jpeg&width=1600&fit=bounds';
+ const details={[bandai.url]:{...bandai,images:imgs,facts:[{kind:'price',text:'価格：770円（税込）'}],paragraphs:['全19種のフロッキードール。']},[piano.url]:{...piano,images:[...pianoImgs,footer],paragraphs:['バッグ、ポーチ、チャームなど全6型。']}};
  await page.addInitScript(({items,now})=>{
   localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('sanrioNewsListCacheV3:https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/api2580.php',JSON.stringify({version:1,savedAt:now,items}));
   Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__recallShare={text:data.text,files:data.files?.map(f=>({name:f.name,size:f.size}))};}});
   Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
  },{items:[bandai,piano,unrelated],now});
  const root=path.resolve(__dirname,'..'),mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8'};
- const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jD0YAAAAASUVORK5CYII=','base64');
- let xApi=0,ai=0;
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAAn0lEQVR42u3RAQ0AAAjDsEu/c/ABTaZgzbQ6XCwALMACLMACLMACDFiABViABViABRiwAAuwAAuwAAuwAAMWYAEWYAEWYAEGLMACLMACLMACDFiABViABViABViAAQuwAAuwAAuwAAMWYAEWYAEWYAEG7AJgARZgARZgARZgwAIswAIswAIswIAFWIAFWIAFWIAFGLAAC7AAC7AAC/CvFnifTlHLkxKbAAAAAElFTkSuQmCC','base64');
+ let xApi=0,ai=0,bandaiImageRequests=[];
  await page.route('**/*',r=>{
   const u=new URL(r.request().url());
   if(u.hostname!=='sph.test'){
    if(/(^|\.)api\.(x|twitter)\.com$/.test(u.hostname))xApi++;
    if(/action=ai|openai|groq/.test(u.href))ai++;
-   if([...imgs,...pianoImgs].includes(u.href))return r.fulfill({status:200,contentType:'image/png',body:png,headers:{'Access-Control-Allow-Origin':'*'}});
+   if(imgs.includes(u.href))return r.fulfill({status:200,contentType:'image/png',body:png});
+   if(pianoImgs.includes(u.href))return r.fulfill({status:200,contentType:'image/png',body:png,headers:{'Access-Control-Allow-Origin':'*'}});
+   if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='image'&&u.searchParams.get('url')===bandai.url){bandaiImageRequests.push(Number(u.searchParams.get('index')));return r.fulfill({status:200,contentType:'image/png',body:png,headers:{'Access-Control-Allow-Origin':'*'}});}
    if(u.pathname.endsWith('/news.php')&&u.searchParams.get('action')==='detail')return r.fulfill({json:{ok:true,item:details[u.searchParams.get('url')]}});
    if(u.pathname.endsWith('/api2580.php'))return r.fulfill({json:{ok:true,items:[]}});
    return r.fulfill({status:404,body:''});
@@ -109,6 +112,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  await expect(page.locator('#recallText')).toHaveValue(/全19種/);await expect(page.locator('#recallText')).toHaveValue(/770円/);
  await expect(page.locator('#recallPreview input:checked')).toHaveCount(2);
  await expect(page.locator('#recallShare')).toBeEnabled();
+ expect([...new Set(bandaiImageRequests)].sort()).toEqual([0,1]);
  await page.locator('#recallShare').click();expect((await page.evaluate(()=>window.__recallShare)).files.length).toBe(2);
  await page.locator('#recallPreview input').nth(1).uncheck();await expect(page.locator('#recallShare')).toBeEnabled();
  await page.locator('#recallShare').click();expect((await page.evaluate(()=>window.__recallShare)).files.length).toBe(1);
