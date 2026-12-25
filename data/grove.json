@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T18:58:55+00:00",
+    "fetchedAt": "2026-12-25T00:25:02+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -28,7 +28,7 @@
             "stock": {
                 "variant-99267830": false,
                 "variant-99267831": false,
-                "variant-99267832": false,
+                "variant-99267832": true,
                 "variant-99267834": true
             },
             "prices": {
@@ -36,6 +36,40 @@
                 "sku-02": 5205,
                 "sku-03": 5205,
                 "sku-04": 5205
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
+            "title": "【ハローキティ】フラップミニショルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
+            "price": "2,192円",
+            "preorder": false,
+            "stock": {
+                "variant-99267844": true,
+                "variant-99267845": true,
+                "variant-99267846": true
+            },
+            "prices": {
+                "sku-01": 2192,
+                "sku-02": 2192,
+                "sku-03": 2192
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6914/",
+            "title": "【ハローキティ】撥水キルト巾着ショルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/914/su6914-01_1.jpg",
+            "price": "3,452円",
+            "preorder": false,
+            "stock": {
+                "variant-99267628": true,
+                "variant-99267629": true,
+                "variant-99267630": true
+            },
+            "prices": {
+                "sku-01": 3452,
+                "sku-02": 3452,
+                "sku-03": 3452
             }
         },
         {
@@ -86,40 +120,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
-            "title": "【ハローキティ】フラップミニショルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/926/su6926-01_1.jpg",
-            "price": "2,192円",
-            "preorder": false,
-            "stock": {
-                "variant-99267844": true,
-                "variant-99267845": true,
-                "variant-99267846": true
-            },
-            "prices": {
-                "sku-01": 2192,
-                "sku-02": 2192,
-                "sku-03": 2192
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6914/",
-            "title": "【ハローキティ】撥水キルト巾着ショルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/914/su6914-01_1.jpg",
-            "price": "3,452円",
-            "preorder": false,
-            "stock": {
-                "variant-99267628": true,
-                "variant-99267629": true,
-                "variant-99267630": true
-            },
-            "prices": {
-                "sku-01": 3452,
-                "sku-02": 3452,
-                "sku-03": 3452
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RS8750/",
             "title": "【ハローキティ】撥水キルトクリテトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/750/rs8750-01_1.jpg",
@@ -150,6 +150,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8751/",
+            "title": "【ハローキティ】バンダナプリント多機能トート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/751/rs8751-01_1.jpg",
+            "price": "4,979円",
+            "preorder": false,
+            "stock": {
+                "variant-98070937": true,
+                "variant-98070938": false
+            },
+            "prices": {
+                "sku-01": 4979,
+                "sku-02": 4979
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RS8753/",
             "title": "【ハローキティ】ジュートタッセルトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/753/rs8753-01_1.jpg",
@@ -164,21 +179,6 @@
                 "sku-01": 2200,
                 "sku-02": 2200,
                 "sku-03": 2200
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8751/",
-            "title": "【ハローキティ】バンダナプリント多機能トート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/751/rs8751-01_1.jpg",
-            "price": "4,979円",
-            "preorder": false,
-            "stock": {
-                "variant-98070937": true,
-                "variant-98070938": false
-            },
-            "prices": {
-                "sku-01": 4979,
-                "sku-02": 4979
             }
         },
         {

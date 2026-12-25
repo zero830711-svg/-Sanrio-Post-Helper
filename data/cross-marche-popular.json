@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T19:21:47+00:00",
+    "fetchedAt": "2026-12-25T00:51:55+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -19,25 +19,6 @@
             "prices": {
                 "sku-04": 5500,
                 "sku-01": 5500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB6583/",
-            "title": "【sanrio characters】ハローキティ/ましゅまろニットラグランプルオーバー(上下別売り)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/583/tb6583-04_1.jpg",
-            "price": "4,499円",
-            "preorder": false,
-            "stock": {
-                "variant-99587910": false,
-                "variant-99587908": false,
-                "variant-99587906": false,
-                "variant-99587911": false,
-                "variant-99587909": true,
-                "variant-99587907": true
-            },
-            "prices": {
-                "sku-04": 4499,
-                "sku-01": 4499
             }
         },
         {
@@ -79,22 +60,22 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB6549/",
-            "title": "【sanrio characters】ハローキティ/ましゅまろニットショートパンツ(上下別売り)",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/549/tb6549-04_1.jpg",
-            "price": "3,500円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TB6583/",
+            "title": "【sanrio characters】ハローキティ/ましゅまろニットラグランプルオーバー(上下別売り)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/583/tb6583-04_1.jpg",
+            "price": "4,499円",
             "preorder": false,
             "stock": {
-                "variant-99590620": true,
-                "variant-99590618": true,
-                "variant-99590616": true,
-                "variant-99590621": false,
-                "variant-99590619": true,
-                "variant-99590617": true
+                "variant-99587910": false,
+                "variant-99587908": false,
+                "variant-99587906": false,
+                "variant-99587911": false,
+                "variant-99587909": true,
+                "variant-99587907": true
             },
             "prices": {
-                "sku-04": 3500,
-                "sku-01": 3500
+                "sku-04": 4499,
+                "sku-01": 4499
             }
         },
         {
@@ -114,6 +95,25 @@
             "prices": {
                 "sku-04": 5500,
                 "sku-01": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB6549/",
+            "title": "【sanrio characters】ハローキティ/ましゅまろニットショートパンツ(上下別売り)",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/549/tb6549-04_1.jpg",
+            "price": "3,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99590620": true,
+                "variant-99590618": true,
+                "variant-99590616": true,
+                "variant-99590621": false,
+                "variant-99590619": true,
+                "variant-99590617": true
+            },
+            "prices": {
+                "sku-04": 3500,
+                "sku-01": 3500
             }
         }
     ]

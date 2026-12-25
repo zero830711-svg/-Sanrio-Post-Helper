@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T19:06:02+00:00",
+    "fetchedAt": "2026-12-25T00:31:06+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -173,7 +173,7 @@
             "preorder": false,
             "stock": {
                 "variant-97670013": true,
-                "variant-97670014": false,
+                "variant-97670014": true,
                 "variant-97670016": true,
                 "variant-97670017": false
             },
@@ -214,6 +214,23 @@
                 "sku-01": 3484,
                 "sku-02": 3484,
                 "sku-03": 3484
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SZ8066/",
+            "title": "◆【HELLO KITTY】キティフェイスポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/066/sz8066-01_1.jpg",
+            "price": "2,586円",
+            "preorder": false,
+            "stock": {
+                "variant-99521263": false,
+                "variant-99521264": true,
+                "variant-99521265": true
+            },
+            "prices": {
+                "sku-01": 2586,
+                "sku-02": 2586,
+                "sku-03": 2586
             }
         },
         {
@@ -273,6 +290,23 @@
                 "sku-01": 3484,
                 "sku-02": 3484,
                 "sku-03": 3484
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SZ8060/",
+            "title": "◆【HELLO KITTY&TINY CHUM】ボアマルチケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/060/sz8060-02_1.jpg",
+            "price": "2,910円",
+            "preorder": false,
+            "stock": {
+                "variant-99520994": true,
+                "variant-99520995": true,
+                "variant-99520996": true
+            },
+            "prices": {
+                "sku-02": 2910,
+                "sku-01": 2910,
+                "sku-03": 2910
             }
         },
         {
@@ -411,23 +445,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SZ8066/",
-            "title": "◆【HELLO KITTY】キティフェイスポーチチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/066/sz8066-01_1.jpg",
-            "price": "2,586円",
-            "preorder": false,
-            "stock": {
-                "variant-99521263": false,
-                "variant-99521264": true,
-                "variant-99521265": true
-            },
-            "prices": {
-                "sku-01": 2586,
-                "sku-02": 2586,
-                "sku-03": 2586
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SZ8057/",
             "title": "◆【HELLO KITTY&TINY CHUM】ロープ調ハンドルボアBIGトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/sz8057-01_1.jpg",
@@ -458,20 +475,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SZ8060/",
-            "title": "◆【HELLO KITTY&TINY CHUM】ボアマルチケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/060/sz8060-02_1.jpg",
-            "price": "2,910円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SZ8061/",
+            "title": "◆【HELLO KITTY】キティフェイスシェル型ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/061/sz8061-01_1.jpg",
+            "price": "2,586円",
             "preorder": false,
             "stock": {
-                "variant-99520994": true,
-                "variant-99520995": true,
-                "variant-99520996": true
+                "variant-99520848": false,
+                "variant-99520849": true,
+                "variant-99520850": true
             },
             "prices": {
-                "sku-02": 2910,
-                "sku-01": 2910,
-                "sku-03": 2910
+                "sku-01": 2586,
+                "sku-02": 2586,
+                "sku-03": 2586
             }
         },
         {
@@ -482,15 +499,15 @@
             "preorder": false,
             "stock": {
                 "variant-98418529": true,
-                "variant-98418531": true,
                 "variant-98418533": true,
-                "variant-98418530": true,
+                "variant-98418531": true,
+                "variant-98418534": false,
                 "variant-98418532": true,
-                "variant-98418534": false
+                "variant-98418530": true
             },
             "prices": {
                 "sku-01": 3834,
-                "sku-04": 3834
+                "sku-06": 3834
             }
         },
         {
@@ -555,23 +572,6 @@
             "prices": {
                 "sku-01": 3135,
                 "sku-02": 3135
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SZ8061/",
-            "title": "◆【HELLO KITTY】キティフェイスシェル型ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/061/sz8061-01_1.jpg",
-            "price": "2,586円",
-            "preorder": false,
-            "stock": {
-                "variant-99520848": false,
-                "variant-99520849": true,
-                "variant-99520850": true
-            },
-            "prices": {
-                "sku-01": 2586,
-                "sku-02": 2586,
-                "sku-03": 2586
             }
         },
         {
@@ -667,8 +667,8 @@
             "preorder": false,
             "stock": {
                 "variant-98418166": true,
-                "variant-98418167": false,
-                "variant-98418168": false
+                "variant-98418168": false,
+                "variant-98418167": false
             },
             "prices": {
                 "sku-01": 4620

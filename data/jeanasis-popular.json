@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-24T19:02:13+00:00",
+    "fetchedAt": "2026-12-25T00:27:26+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,6 +17,23 @@
                 "sku-01": 1100,
                 "sku-02": 1100,
                 "sku-03": 1100
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH5637/",
+            "title": "【ハローキティ】3SETポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/637/sh5637-03_1.jpg",
+            "price": "3,432円",
+            "preorder": false,
+            "stock": {
+                "variant-98819077": false,
+                "variant-98819078": false,
+                "variant-98819079": false
+            },
+            "prices": {
+                "sku-03": 3432,
+                "sku-01": 3432,
+                "sku-02": 3432
             }
         },
         {
