@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T00:41:48+00:00",
+    "fetchedAt": "2026-12-25T12:00:22+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -19,15 +19,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/TF0619/",
             "title": "<ハローキティコラボ>フラッフィーポシェット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/619/tf0619-01_1.jpg",
-            "price": "9,900円",
+            "price": "6,930円",
             "preorder": false,
             "stock": {
                 "variant-99794212": true,
                 "variant-99794211": true
             },
             "prices": {
-                "sku-01": 9900,
-                "sku-02": 9900
+                "sku-01": 6930,
+                "sku-02": 6930
             }
         },
         {

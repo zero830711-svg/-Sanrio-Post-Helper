@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T00:32:49+00:00",
+    "fetchedAt": "2026-12-25T11:52:43+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -44,7 +44,7 @@
             "preorder": false,
             "stock": {
                 "variant-99460312": false,
-                "variant-99460311": true,
+                "variant-99460311": false,
                 "variant-99460313": true
             },
             "prices": {

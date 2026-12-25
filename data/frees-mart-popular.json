@@ -1,7 +1,37 @@
 {
-    "fetchedAt": "2026-12-25T00:55:36+00:00",
+    "fetchedAt": "2026-12-25T12:12:58+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QK5364/",
+            "title": "サンリオキャラクターズコラボ CHECK SHIRT チェックシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/364/qk5364-01_1.jpg",
+            "price": "4,785円",
+            "preorder": false,
+            "stock": {
+                "variant-96706704": false,
+                "variant-96706703": false
+            },
+            "prices": {
+                "sku-01": 4785,
+                "sku-02": 4785
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QK5366/",
+            "title": "サンリオキャラクターズコラボ SHORT SWEAT ショートスウェット 胸KITTY×背面LOGO",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/366/qk5366-02_1.jpg",
+            "price": "4,345円",
+            "preorder": false,
+            "stock": {
+                "variant-96706000": false,
+                "variant-96705999": false
+            },
+            "prices": {
+                "sku-02": 4345,
+                "sku-01": 4345
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QK5365/",
             "title": "サンリオキャラクターズコラボ SHORT SWEAT ショートスウェット 胸LOGO×袖RIBBON",

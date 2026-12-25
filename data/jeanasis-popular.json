@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T00:27:26+00:00",
+    "fetchedAt": "2026-12-25T11:46:59+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,36 +37,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RK4630/",
-            "title": "【ハローキティ】ラバーバッチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/630/rk4630-02_1.jpg",
-            "price": "605円",
-            "preorder": false,
-            "stock": {
-                "variant-97897921": false,
-                "variant-97897922": false
-            },
-            "prices": {
-                "sku-02": 605,
-                "sku-01": 605
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ4469/",
-            "title": "【ハローキティ】シールツキカンケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/469/sj4469-01_1.jpg",
-            "price": "1,265円",
-            "preorder": false,
-            "stock": {
-                "variant-98819089": false,
-                "variant-98819090": false
-            },
-            "prices": {
-                "sku-01": 1265,
-                "sku-02": 1265
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RK4634/",
             "title": "【ハローキティ】スクエアポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/634/rk4634-02_1.jpg",
@@ -82,6 +52,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RK4630/",
+            "title": "【ハローキティ】ラバーバッチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/630/rk4630-02_1.jpg",
+            "price": "605円",
+            "preorder": false,
+            "stock": {
+                "variant-97897921": false,
+                "variant-97897922": false
+            },
+            "prices": {
+                "sku-02": 605,
+                "sku-01": 605
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RK4631/",
             "title": "【ハローキティ】キーホルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/631/rk4631-01_1.jpg",
@@ -92,6 +77,21 @@
             },
             "prices": {
                 "sku-01": 935
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ4469/",
+            "title": "【ハローキティ】シールツキカンケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/469/sj4469-01_1.jpg",
+            "price": "1,265円",
+            "preorder": false,
+            "stock": {
+                "variant-98819089": false,
+                "variant-98819090": false
+            },
+            "prices": {
+                "sku-01": 1265,
+                "sku-02": 1265
             }
         },
         {

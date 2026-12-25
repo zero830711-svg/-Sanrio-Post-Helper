@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T00:43:32+00:00",
+    "fetchedAt": "2026-12-25T12:01:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -19,19 +19,6 @@
                 "sku-03": 4620,
                 "sku-02": 4620,
                 "sku-01": 4620
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SV8119/",
-            "title": "ROOTOTE/ルートート IP.ネコリョーシカ.ハローキティ-B",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/119/sv8119-01_1.jpg",
-            "price": "13,200円",
-            "preorder": false,
-            "stock": {
-                "variant-99320136": true
-            },
-            "prices": {
-                "sku-01": 13200
             }
         },
         {
@@ -66,6 +53,19 @@
             "prices": {
                 "sku-01": 3300,
                 "sku-02": 3300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SV8119/",
+            "title": "ROOTOTE/ルートート IP.ネコリョーシカ.ハローキティ-B",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/119/sv8119-01_1.jpg",
+            "price": "13,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99320136": true
+            },
+            "prices": {
+                "sku-01": 13200
             }
         },
         {

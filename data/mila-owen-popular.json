@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T00:40:22+00:00",
+    "fetchedAt": "2026-12-25T11:59:00+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,25 +20,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0576/",
-            "title": "【ポチャッコ】短丈Aラインフーディー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/576/sj0576-04_1.jpg",
-            "price": "10,450円",
-            "preorder": false,
-            "stock": {
-                "variant-98978092": false,
-                "variant-98978093": true,
-                "variant-98978094": false,
-                "variant-98978095": true
-            },
-            "prices": {
-                "sku-04": 10450,
-                "sku-03": 10450,
-                "sku-02": 10450,
-                "sku-01": 10450
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0579/",
             "title": "【ポチャッコ】チャーム付きトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/579/sj0579-04_1.jpg",
@@ -55,6 +36,25 @@
                 "sku-03": 7480,
                 "sku-02": 7480,
                 "sku-01": 7480
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0576/",
+            "title": "【ポチャッコ】短丈Aラインフーディー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/576/sj0576-04_1.jpg",
+            "price": "10,450円",
+            "preorder": false,
+            "stock": {
+                "variant-98978092": false,
+                "variant-98978093": true,
+                "variant-98978094": false,
+                "variant-98978095": true
+            },
+            "prices": {
+                "sku-04": 10450,
+                "sku-03": 10450,
+                "sku-02": 10450,
+                "sku-01": 10450
             }
         },
         {

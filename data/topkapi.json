@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-25T00:37:36+00:00",
+    "fetchedAt": "2026-12-25T11:56:54+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NG2084/",
-            "title": "ハローキティ / ポムポムプリン ミニ キャンバス トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/084/ng2084-01_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-94325443": true,
-                "variant-94325444": true
-            },
-            "prices": {
-                "sku-01": 1980,
-                "sku-02": 1980
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/NG2083/",
             "title": "ハローキティ / ポムポムプリン ダイカットチャーム付き ビーズ チャーム",
@@ -45,6 +30,21 @@
             "prices": {
                 "sku-01": 4400,
                 "sku-02": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NG2084/",
+            "title": "ハローキティ / ポムポムプリン ミニ キャンバス トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/084/ng2084-01_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-94325443": true,
+                "variant-94325444": true
+            },
+            "prices": {
+                "sku-01": 1980,
+                "sku-02": 1980
             }
         },
         {

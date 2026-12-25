@@ -1,7 +1,85 @@
 {
-    "fetchedAt": "2026-12-25T00:23:16+00:00",
+    "fetchedAt": "2026-12-25T11:41:24+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR2788/",
+            "title": "【サンリオキャラクターズ】【ファー取り外し】ジップパーカ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/788/tr2788-05_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-100218795": false,
+                "variant-100218792": false,
+                "variant-100218789": false,
+                "variant-100218786": false,
+                "variant-100218796": false,
+                "variant-100218793": false,
+                "variant-100218790": false,
+                "variant-100218787": false,
+                "variant-100218797": false,
+                "variant-100218794": false,
+                "variant-100218791": false,
+                "variant-100218788": false
+            },
+            "prices": {
+                "sku-05": 4950,
+                "sku-09": 4950,
+                "sku-01": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR2787/",
+            "title": "【サンリオキャラクターズ】【綿100%】袖リボンスウェット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/787/tr2787-01_1.jpg",
+            "price": "3,960円",
+            "preorder": false,
+            "stock": {
+                "variant-100218558": false,
+                "variant-100218555": false,
+                "variant-100218552": false,
+                "variant-100218549": false,
+                "variant-100218559": false,
+                "variant-100218556": false,
+                "variant-100218553": false,
+                "variant-100218550": false,
+                "variant-100218560": false,
+                "variant-100218557": false,
+                "variant-100218554": false,
+                "variant-100218551": false
+            },
+            "prices": {
+                "sku-01": 3960,
+                "sku-09": 3960,
+                "sku-05": 3960
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR2785/",
+            "title": "【サンリオキャラクターズ】ワイドパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr2785-05_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-100218743": false,
+                "variant-100218740": false,
+                "variant-100218737": false,
+                "variant-100218734": false,
+                "variant-100218744": false,
+                "variant-100218741": false,
+                "variant-100218738": false,
+                "variant-100218735": false,
+                "variant-100218745": false,
+                "variant-100218742": false,
+                "variant-100218739": false,
+                "variant-100218736": false
+            },
+            "prices": {
+                "sku-05": 4950,
+                "sku-09": 4950,
+                "sku-01": 4950
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TQ8496/",
             "title": "【wiggle wiggle|サンリオ】2WAY BIGエコバッグ",
@@ -79,8 +157,8 @@
             "price": "3,190円",
             "preorder": false,
             "stock": {
-                "variant-100128981": true,
                 "variant-100128975": true,
+                "variant-100128981": true,
                 "variant-100128970": true,
                 "variant-100128982": true,
                 "variant-100128976": true,
@@ -93,7 +171,7 @@
                 "variant-100128974": true
             },
             "prices": {
-                "sku-04": 3190,
+                "sku-05": 3190,
                 "sku-10": 3190,
                 "sku-07": 3190,
                 "sku-01": 3190
@@ -227,20 +305,20 @@
             "price": "3,080円",
             "preorder": false,
             "stock": {
-                "variant-99271478": false,
-                "variant-99271475": false,
-                "variant-99271472": false,
-                "variant-99271469": false,
+                "variant-99271478": true,
+                "variant-99271475": true,
+                "variant-99271472": true,
+                "variant-99271469": true,
                 "variant-99271466": false,
-                "variant-99271479": false,
-                "variant-99271476": false,
-                "variant-99271473": false,
-                "variant-99271470": false,
-                "variant-99271467": false,
-                "variant-99271480": false,
-                "variant-99271477": false,
-                "variant-99271474": false,
-                "variant-99271471": false,
+                "variant-99271479": true,
+                "variant-99271476": true,
+                "variant-99271473": true,
+                "variant-99271470": true,
+                "variant-99271467": true,
+                "variant-99271480": true,
+                "variant-99271477": true,
+                "variant-99271474": true,
+                "variant-99271471": true,
                 "variant-99271468": false
             },
             "prices": {
@@ -342,9 +420,9 @@
                 "variant-98727124": false,
                 "variant-98727120": false,
                 "variant-98727116": false,
+                "variant-98727112": true,
                 "variant-98727108": true,
                 "variant-98727104": true,
-                "variant-98727112": true,
                 "variant-98727125": false,
                 "variant-98727121": false,
                 "variant-98727117": false,

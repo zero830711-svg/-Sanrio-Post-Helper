@@ -1,7 +1,20 @@
 {
-    "fetchedAt": "2026-12-25T00:41:00+00:00",
+    "fetchedAt": "2026-12-25T11:59:27+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4510/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポムポムプリン ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/510/tr4510-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-100201646": true
+            },
+            "prices": {
+                "sku-01": 2750
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TR4311/",
             "title": "<SANRIO CHARACTERS * NICE WEATHER>アクリルキーホルダー",
@@ -19,19 +32,6 @@
                 "sku-01": 1320,
                 "sku-02": 1320,
                 "sku-03": 1320
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4510/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポムポムプリン ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/510/tr4510-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-100201646": true
-            },
-            "prices": {
-                "sku-01": 2750
             }
         },
         {
@@ -61,6 +61,42 @@
                 "sku-07": 11000,
                 "sku-09": 11000,
                 "sku-11": 11000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TD3889/",
+            "title": "【別注】<sanrio characters * 6 * byeA.>キーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/889/td3889-05_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-99686847": false,
+                "variant-99686848": false,
+                "variant-99686849": true,
+                "variant-99686850": false,
+                "variant-99686851": false,
+                "variant-99686852": false
+            },
+            "prices": {
+                "sku-05": 1980,
+                "sku-01": 1980,
+                "sku-02": 1980,
+                "sku-03": 1980,
+                "sku-04": 1980,
+                "sku-06": 1980
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4513/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>クリアポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/513/tr4513-01_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-100201418": true
+            },
+            "prices": {
+                "sku-01": 1980
             }
         },
         {
@@ -110,39 +146,29 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4512/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>シナモロール ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/512/tr4512-01_1.jpg",
-            "price": "2,750円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4511/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>リップストップポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/511/tr4511-01_1.jpg",
+            "price": "2,530円",
             "preorder": false,
             "stock": {
-                "variant-100200899": true
+                "variant-100201155": true
             },
             "prices": {
-                "sku-01": 2750
+                "sku-01": 2530
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD3889/",
-            "title": "【別注】<sanrio characters * 6 * byeA.>キーホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/889/td3889-05_1.jpg",
-            "price": "1,980円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4508/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポチャッコ ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/508/tr4508-01_1.jpg",
+            "price": "2,750円",
             "preorder": false,
             "stock": {
-                "variant-99686847": false,
-                "variant-99686848": false,
-                "variant-99686849": true,
-                "variant-99686850": false,
-                "variant-99686851": false,
-                "variant-99686852": false
+                "variant-100202333": true
             },
             "prices": {
-                "sku-05": 1980,
-                "sku-01": 1980,
-                "sku-02": 1980,
-                "sku-03": 1980,
-                "sku-04": 1980,
-                "sku-06": 1980
+                "sku-01": 2750
             }
         },
         {
@@ -160,6 +186,19 @@
                 "sku-02": 2200,
                 "sku-01": 2200,
                 "sku-03": 2200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4512/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>シナモロール ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/512/tr4512-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-100200899": true
+            },
+            "prices": {
+                "sku-01": 2750
             }
         },
         {
@@ -186,32 +225,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4513/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>クリアポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/513/tr4513-01_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-100201418": true
-            },
-            "prices": {
-                "sku-01": 1980
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4508/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポチャッコ ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/508/tr4508-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-100202333": true
-            },
-            "prices": {
-                "sku-01": 2750
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TR4509/",
             "title": "<SANRIO CHARACTERS * NICE WEATHER>スローケット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/509/tr4509-01_1.jpg",
@@ -222,19 +235,6 @@
             },
             "prices": {
                 "sku-01": 8800
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4511/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>リップストップポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/511/tr4511-01_1.jpg",
-            "price": "2,530円",
-            "preorder": false,
-            "stock": {
-                "variant-100201155": true
-            },
-            "prices": {
-                "sku-01": 2530
             }
         }
     ]

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T00:27:48+00:00",
+    "fetchedAt": "2026-12-25T11:47:23+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -69,45 +69,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK5849/",
-            "title": "(HELLOKITTY)アップリケスウェットパンツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/sk5849-01_1.jpg",
-            "price": "6,435円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RG6069/",
+            "title": "(サンリオキャラクターズ)KITTY スリッポン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/069/rg6069-01_1.jpg",
+            "price": "7,040円",
             "preorder": false,
             "stock": {
-                "variant-98885559": false,
-                "variant-98885562": true,
-                "variant-98885560": false,
-                "variant-98885563": true,
-                "variant-98885561": false,
-                "variant-98885564": true
+                "variant-97613043": true,
+                "variant-97613045": true,
+                "variant-97613044": true,
+                "variant-97613046": true
             },
             "prices": {
-                "sku-01": 6435,
-                "sku-03": 6435,
-                "sku-05": 6435
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ8145/",
-            "title": "(HELLO KITTY) Face Tシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/145/sj8145-03_1.jpg",
-            "price": "3,960円",
-            "preorder": false,
-            "stock": {
-                "variant-99487298": true,
-                "variant-99487299": true,
-                "variant-98835898": true,
-                "variant-99487294": true,
-                "variant-98835899": true,
-                "variant-99487295": true,
-                "variant-99548753": true
-            },
-            "prices": {
-                "sku-03": 3960,
-                "sku-01": 3960,
-                "sku-02": 3960,
-                "sku-07": 3960
+                "sku-01": 7040,
+                "sku-03": 7040
             }
         },
         {
@@ -125,6 +100,26 @@
                 "sku-01": 3762,
                 "sku-02": 3762,
                 "sku-03": 3762
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK5849/",
+            "title": "(HELLOKITTY)アップリケスウェットパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/sk5849-01_1.jpg",
+            "price": "6,435円",
+            "preorder": false,
+            "stock": {
+                "variant-98885559": false,
+                "variant-98885562": true,
+                "variant-98885560": false,
+                "variant-98885563": true,
+                "variant-98885561": false,
+                "variant-98885564": true
+            },
+            "prices": {
+                "sku-01": 6435,
+                "sku-03": 6435,
+                "sku-05": 6435
             }
         },
         {
@@ -163,6 +158,28 @@
                 "sku-01": 5940,
                 "sku-02": 5940,
                 "sku-03": 5940
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ8145/",
+            "title": "(HELLO KITTY) Face Tシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/145/sj8145-03_1.jpg",
+            "price": "3,960円",
+            "preorder": false,
+            "stock": {
+                "variant-99487298": true,
+                "variant-99487299": true,
+                "variant-98835898": true,
+                "variant-99487294": true,
+                "variant-98835899": true,
+                "variant-99487295": true,
+                "variant-99548753": true
+            },
+            "prices": {
+                "sku-03": 3960,
+                "sku-01": 3960,
+                "sku-02": 3960,
+                "sku-07": 3960
             }
         },
         {

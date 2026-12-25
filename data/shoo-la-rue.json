@@ -1,7 +1,41 @@
 {
-    "fetchedAt": "2026-12-25T00:28:41+00:00",
+    "fetchedAt": "2026-12-25T11:48:25+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV5729/",
+            "title": "【ハローキティ】フェイクファーティペット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/729/qv5729-01_1.jpg",
+            "price": "2,791円",
+            "preorder": false,
+            "stock": {
+                "variant-97104722": false,
+                "variant-97104723": false,
+                "variant-97104724": false
+            },
+            "prices": {
+                "sku-01": 2791,
+                "sku-02": 2791,
+                "sku-03": 2791
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV5728/",
+            "title": "【ハローキティ】2WAYフェイクファーポシェット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/728/qv5728-01_1.jpg",
+            "price": "3,590円",
+            "preorder": false,
+            "stock": {
+                "variant-97104423": false,
+                "variant-97104424": false,
+                "variant-97104425": true
+            },
+            "prices": {
+                "sku-01": 3590,
+                "sku-02": 3590,
+                "sku-03": 3590
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TR1111/",
             "title": "【HELLO KITTYコラボ】キラキラチャーム付きトートバッグ",
@@ -161,7 +195,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/QV5738/",
             "title": "【ハローキティ】バッグチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/738/qv5738-01_1.jpg",
-            "price": "2,690円",
+            "price": "2,391円",
             "preorder": false,
             "stock": {
                 "variant-97104262": false,
@@ -169,9 +203,9 @@
                 "variant-97104264": false
             },
             "prices": {
-                "sku-01": 2690,
-                "sku-02": 2690,
-                "sku-03": 2690
+                "sku-01": 2391,
+                "sku-02": 2391,
+                "sku-03": 2391
             }
         }
     ]

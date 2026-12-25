@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T00:32:06+00:00",
+    "fetchedAt": "2026-12-25T11:52:18+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -71,6 +71,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP7988/",
+            "title": "WILLSELECTION*HELLO KITTY 刺繍クロップドシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/988/sp7988-01_1.jpg",
+            "price": "15,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99037823": false,
+                "variant-99037824": false,
+                "variant-99037825": false
+            },
+            "prices": {
+                "sku-01": 15950,
+                "sku-02": 15950,
+                "sku-03": 15950
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TH0628/",
             "title": "WILLSELECTION*HELLO KITTY 2WAYエコファーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/628/th0628-01_1.jpg",
@@ -102,23 +119,6 @@
                 "sku-01": 12980,
                 "sku-02": 12980,
                 "sku-03": 12980
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP7988/",
-            "title": "WILLSELECTION*HELLO KITTY 刺繍クロップドシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/988/sp7988-01_1.jpg",
-            "price": "15,950円",
-            "preorder": false,
-            "stock": {
-                "variant-99037823": false,
-                "variant-99037824": false,
-                "variant-99037825": false
-            },
-            "prices": {
-                "sku-01": 15950,
-                "sku-02": 15950,
-                "sku-03": 15950
             }
         }
     ]

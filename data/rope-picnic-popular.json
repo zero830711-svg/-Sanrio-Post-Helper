@@ -1,30 +1,7 @@
 {
-    "fetchedAt": "2026-12-25T00:24:15+00:00",
+    "fetchedAt": "2026-12-25T11:42:16+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE7466/",
-            "title": "【サンリオキャラクターズ*ROPE' PICNIC】日焼けデザイン ワンポイント刺繍タオルハンカチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/466/se7466-02_1.jpg",
-            "price": "792円",
-            "preorder": false,
-            "stock": {
-                "variant-98637979": true,
-                "variant-98651211": false,
-                "variant-98637980": true,
-                "variant-98637981": false,
-                "variant-98651212": false,
-                "variant-98651213": false
-            },
-            "prices": {
-                "sku-02": 792,
-                "sku-04": 792,
-                "sku-01": 792,
-                "sku-03": 792,
-                "sku-05": 792,
-                "sku-06": 792
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SN5231/",
             "title": "【サンリオキャラクターズ*ROPE' PICNIC】日焼けデザイン ハンドストラップスクエアポーチ",
@@ -66,24 +43,26 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR4202/",
-            "title": "【サンリオキャラクターズ*ROPE' PICNIC】日焼けデザイン ミニショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/202/sr4202-04_1.jpg",
-            "price": "2,750円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SE7466/",
+            "title": "【サンリオキャラクターズ*ROPE' PICNIC】日焼けデザイン ワンポイント刺繍タオルハンカチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/466/se7466-02_1.jpg",
+            "price": "792円",
             "preorder": false,
             "stock": {
-                "variant-99104867": true,
-                "variant-99104868": true,
-                "variant-99104869": true,
-                "variant-99104870": true,
-                "variant-99104871": true
+                "variant-98637979": true,
+                "variant-98651211": false,
+                "variant-98637980": true,
+                "variant-98637981": false,
+                "variant-98651212": false,
+                "variant-98651213": false
             },
             "prices": {
-                "sku-04": 2750,
-                "sku-01": 2750,
-                "sku-02": 2750,
-                "sku-03": 2750,
-                "sku-05": 2750
+                "sku-02": 792,
+                "sku-04": 792,
+                "sku-01": 792,
+                "sku-03": 792,
+                "sku-05": 792,
+                "sku-06": 792
             }
         },
         {
@@ -104,6 +83,15 @@
                 "sku-04": 2744,
                 "sku-01": 2744
             }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR0696/",
+            "title": "【ハローキティ*ROPE' PICNIC】ジャガードニットプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/696/tr0696-02_1.jpg",
+            "price": "6,490円",
+            "preorder": true,
+            "stock": [],
+            "prices": []
         }
     ]
 }

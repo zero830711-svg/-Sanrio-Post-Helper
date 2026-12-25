@@ -1,7 +1,24 @@
 {
-    "fetchedAt": "2026-12-25T00:43:48+00:00",
+    "fetchedAt": "2026-12-25T12:01:41+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK2016/",
+            "title": "【サンリオキャラクターズ】ウサハナ 巾着",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/016/sk2016-03_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-98866804": true,
+                "variant-98866805": true,
+                "variant-98866806": true
+            },
+            "prices": {
+                "sku-03": 2750,
+                "sku-02": 2750,
+                "sku-01": 2750
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SK2018/",
             "title": "【サンリオキャラクターズ】ウサハナ ダイカットポーチ",
@@ -20,15 +37,15 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK2016/",
-            "title": "【サンリオキャラクターズ】ウサハナ 巾着",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/016/sk2016-03_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/SK2015/",
+            "title": "【サンリオキャラクターズ】ウサハナ マスコットチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/015/sk2015-03_1.jpg",
             "price": "2,750円",
             "preorder": false,
             "stock": {
-                "variant-98866804": true,
-                "variant-98866805": true,
-                "variant-98866806": true
+                "variant-98867507": false,
+                "variant-98867508": false,
+                "variant-98867509": false
             },
             "prices": {
                 "sku-03": 2750,

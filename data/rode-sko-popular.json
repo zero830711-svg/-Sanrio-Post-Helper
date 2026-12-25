@@ -1,12 +1,12 @@
 {
-    "fetchedAt": "2026-12-25T00:57:33+00:00",
+    "fetchedAt": "2026-12-25T12:14:18+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QR8873/",
             "title": "サンリオキャラクターズ チャーム付バッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/873/qr8873-04_1.jpg",
-            "price": "10,780円",
+            "price": "9,163円",
             "preorder": false,
             "stock": {
                 "variant-96959944": false,
@@ -15,10 +15,10 @@
                 "variant-96959949": true
             },
             "prices": {
-                "sku-04": 10780,
-                "sku-01": 10780,
-                "sku-02": 10780,
-                "sku-03": 10780
+                "sku-04": 9163,
+                "sku-01": 9163,
+                "sku-02": 9163,
+                "sku-03": 9163
             }
         }
     ]
