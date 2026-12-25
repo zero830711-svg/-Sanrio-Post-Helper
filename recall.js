@@ -137,6 +137,22 @@
   for(const b of $('recallPhotoModes').querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.size)===photoMode));
   $('recallSelectAll').disabled=!gallery.length;$('recallClearPhotos').disabled=!selected.length;
  }
+ async function recallCollageFallback(originals,size){
+  const output=[];
+  for(let start=0;start<originals.length;start+=size){
+   const group=originals.slice(start,start+size);if(group.length===1){output.push(group[0]);continue;}
+   const imgs=await Promise.all(group.map(file=>new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onerror=()=>reject(Error('読込失敗'));reader.onload=()=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('画像形式エラー'));im.src=String(reader.result);};reader.readAsDataURL(file);
+   })));
+   const cols=size===2?1:2,cell=cols===1?960:640,rows=Math.ceil(imgs.length/cols),canvas=document.createElement('canvas');
+   canvas.width=cols*cell;canvas.height=rows*cell;const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas');
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+   imgs.forEach((im,i)=>{const scale=Math.min(cell/im.naturalWidth,cell/im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;ctx.drawImage(im,(i%cols)*cell+(cell-w)/2,Math.floor(i/cols)*cell+(cell-h)/2,w,h);});
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('合成失敗')),'image/png'));
+   output.push(new File([blob],'recall-collage-'+(Math.floor(start/size)+1)+'.png',{type:'image/png'}));canvas.width=canvas.height=0;
+  }
+  return output;
+ }
  async function preparePhotos(){
   const seq=++photoRun,r=active,targets=selected.map(i=>gallery[i]).filter(Boolean);generated=[];$('recallShare').disabled=true;$('recallCollagePreview').replaceChildren();
   if(!targets.length){$('recallPhotoStatus').textContent=gallery.length?'写真を選んでください。':'掲載元の写真が取得できません。元情報を確認して手動で添付できます。';return;}
@@ -148,11 +164,11 @@
   const originals=targets.map(g=>g.file).filter(Boolean);
   if(originals.length!==targets.length){drawGallery();$('recallPhotoStatus').textContent=(targets.length-originals.length)+'枚の取得に失敗しました。選択を外すか、手元の写真を添付してください。';return;}
   try{
-   const out=photoMode?await newsCollageFiles(originals,photoMode,true):originals;
+   let out=originals;if(photoMode){try{out=await newsCollageFiles(originals,photoMode,true);}catch{out=await recallCollageFallback(originals,photoMode);}}
    if(seq!==photoRun||active?.id!==r?.id)return;generated=out;drawGallery();
    if(photoMode)for(const f of generated){const im=new Image();im.src=objectUrl(f);im.alt='共有用まとめ画像';$('recallCollagePreview').append(im);}
    $('recallPhotoStatus').textContent=originals.length+'枚から共有用 '+out.length+'枚を準備しました。掲載元の利用条件をご確認ください。';$('recallShare').disabled=false;
-  }catch{if(seq===photoRun)$('recallPhotoStatus').textContent='写真をまとめられませんでした。個別写真でお試しください。';}
+  }catch(error){if(seq===photoRun){console.warn('Recall collage:',error?.message||'unknown');$('recallPhotoStatus').textContent='写真をまとめられませんでした。個別写真でお試しください。';}}
  }
  function applyDetail(r,d,seq){
   if(seq!==editorRun||active?.id!==r.id)return;

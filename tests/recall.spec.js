@@ -87,7 +87,8 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  const root=path.resolve(__dirname,'..'),mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8'};
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAAn0lEQVR42u3RAQ0AAAjDsEu/c/ABTaZgzbQ6XCwALMACLMACLMACDFiABViABViABRiwAAuwAAuwAAuwAAMWYAEWYAEWYAEGLMACLMACLMACDFiABViABViABViAAQuwAAuwAAuwAAMWYAEWYAEWYAEG7AJgARZgARZgARZgwAIswAIswAIswIAFWIAFWIAFWIAFGLAAC7AAC7AAC/CvFnifTlHLkxKbAAAAAElFTkSuQmCC','base64');
  let xApi=0,ai=0,bandaiImageRequests=[],pianoImageRequests=[];
- await page.route('**/*',r=>{
+ page.on('console',msg=>{if(msg.text().includes('Recall collage:'))console.log(msg.text());});
+ await page.route(/^https:\/\//,r=>{
   const u=new URL(r.request().url());
   if(u.hostname!=='sph.test'){
    if(/(^|\.)api\.(x|twitter)\.com$/.test(u.hostname))xApi++;
@@ -103,7 +104,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
   const file=path.join(root,u.pathname==='/'?'index.html':u.pathname);
   return file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?r.fulfill({path:file,contentType:mime[path.extname(file)]||undefined}):r.fulfill({status:404,body:''});
  });
- await page.goto('http://sph.test/',{waitUntil:'load'});
+ await page.goto('/',{waitUntil:'load'});
  await page.getByRole('tab',{name:'再告知'}).click();
  const list=page.locator('#recallList');
  await expect(list.locator('h3')).toHaveCount(2);
