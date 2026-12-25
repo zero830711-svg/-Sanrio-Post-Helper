@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2026-12-25T08:42:47.174824+00:00",
+  "fetchedAt": "2026-12-25T09:32:48.603584+00:00",
   "sources": [
     {
       "id": "tw0",
@@ -166,7 +166,8 @@
       "date": "",
       "dateFacts": {
         "event_start": "2027-01-22",
-        "event_end": "2027-01-31"
+        "event_end": "2027-01-31",
+        "release": "2027-01-08"
       },
       "schedule": "2027/01/22〜2027/01/31（台北 LaLaport 南港）",
       "images": [
@@ -181,14 +182,82 @@
         "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-50.png?v=1796092682&width=600",
         "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_15-51.png?v=1796092701&width=600",
         "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_11-47.png?v=1796092715&width=600",
-        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_12-48.png?v=1796092733&width=600"
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_12-48.png?v=1796092733&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_4-41.png?v=1796092749&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_10-47.png?v=1796092766&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_17-53.png?v=1796092780&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_6-42.png?v=1796092801&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-52.png?v=1796092820&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_5-42.png?v=1796092840&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-60.png?v=1796092861&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_18_2.png?v=1796092883&width=600"
       ],
       "sourceId": "yz_tw",
       "source": "9090／YZ STORE",
       "region": "TW",
       "verification": "official",
       "identity": "https://yz-store.com/zh-hant/pages/9090-chiikawa-taiwan",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "photoRoles": {
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Special_page_2_261201__26AW_Chiikawa_First_Announcement-X.png?v=1796096463&width=1400": "hero",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_1-38.png?v=1796092181&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_2-38.png?v=1796092239&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_7-43.png?v=1796092255&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_8-44.png?v=1796092281&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_9-46.png?v=1796092301&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_3.png?v=1796092327&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_13-50.png?v=1796092667&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-50.png?v=1796092682&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_15-51.png?v=1796092701&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_11-47.png?v=1796092715&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_12-48.png?v=1796092733&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_4-41.png?v=1796092749&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_10-47.png?v=1796092766&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_17-53.png?v=1796092780&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_6-42.png?v=1796092801&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-52.png?v=1796092820&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_5-42.png?v=1796092840&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-60.png?v=1796092861&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_18_2.png?v=1796092883&width=600": "character"
+      },
+      "details": [
+        {
+          "kind": "entry",
+          "text": "入場：全日程LINE事前申込制（抽選・先着）"
+        },
+        {
+          "kind": "entry",
+          "text": "先着受付は12/17から、定員に達し次第終了との案内"
+        },
+        {
+          "kind": "date",
+          "text": "公式オンライン販売開始：2027/01/08（台湾時間）"
+        },
+        {
+          "kind": "availability",
+          "text": "公式オンライン：グッズは受注予約"
+        },
+        {
+          "kind": "store",
+          "text": "公式オンライン：YZ STORE"
+        },
+        {
+          "kind": "limit",
+          "text": "マスコット2シリーズ計8種から1人合計4点・同種1点まで"
+        },
+        {
+          "kind": "price",
+          "text": "マスコットキーチェーン2シリーズ：各NT$830（税込・台湾掲載価格）"
+        },
+        {
+          "kind": "contents",
+          "text": "公式コラボ商品：マスコットキーチェーン・バッグなど"
+        },
+        {
+          "kind": "contents",
+          "text": "公式コラボ商品：パーカー・セーターなど"
+        }
+      ]
     },
     {
       "url": "https://yz-store.com/zh-hant/pages/9090-chiikawa",
@@ -213,14 +282,60 @@
         "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_15-51.png?v=1796092701&width=600",
         "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_11-47.png?v=1796092715&width=600",
         "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_12-48.png?v=1796092733&width=600",
-        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_4-41.png?v=1796092749&width=600"
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_4-41.png?v=1796092749&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_10-47.png?v=1796092766&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_17-53.png?v=1796092780&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_6-42.png?v=1796092801&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-52.png?v=1796092820&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_5-42.png?v=1796092840&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-60.png?v=1796092861&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_18_2.png?v=1796092883&width=600"
       ],
       "sourceId": "yz_hk",
       "source": "9090／YZ STORE 香港",
       "region": "HK",
       "verification": "official",
       "identity": "https://yz-store.com/zh-hant/pages/9090-chiikawa",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "photoRoles": {
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_1-38.png?v=1796092181&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_2-38.png?v=1796092239&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_7-43.png?v=1796092255&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_8-44.png?v=1796092281&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_9-46.png?v=1796092301&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_3.png?v=1796092327&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_13-50.png?v=1796092667&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-50.png?v=1796092682&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_15-51.png?v=1796092701&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_11-47.png?v=1796092715&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_12-48.png?v=1796092733&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_4-41.png?v=1796092749&width=600": "product",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_10-47.png?v=1796092766&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_17-53.png?v=1796092780&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_6-42.png?v=1796092801&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-52.png?v=1796092820&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_5-42.png?v=1796092840&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-60.png?v=1796092861&width=600": "character",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_18_2.png?v=1796092883&width=600": "character"
+      },
+      "details": [
+        {
+          "kind": "notice",
+          "text": "香港会場の価格・取扱品は現地公式案内を確認"
+        },
+        {
+          "kind": "contents",
+          "text": "公式コラボ商品：マスコットキーチェーン・バッグなど"
+        },
+        {
+          "kind": "contents",
+          "text": "公式コラボ商品：パーカー・セーターなど"
+        },
+        {
+          "kind": "entry",
+          "text": "香港会場の取扱商品・入場方法は現地公式案内を確認"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5379957099856191.html",
@@ -238,7 +353,17 @@
       "region": "CN",
       "verification": "official",
       "identity": "https://www.sina.cn/news/detail/5379957099856191.html",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "contents",
+          "text": "新色：淡いバターイエロー"
+        },
+        {
+          "kind": "contents",
+          "text": "ちいかわ・ハチワレ・うさぎのデザイン"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5379619919233846.html",
@@ -256,7 +381,21 @@
       "region": "CN",
       "verification": "official",
       "identity": "CN:calbee-third-gift",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "contents",
+          "text": "新春ポテチBOX：7味・10点＋収納バッグ1点付き"
+        },
+        {
+          "kind": "contents",
+          "text": "えんどう豆スナック：2種の味＋ステッカー1点付き"
+        },
+        {
+          "kind": "store",
+          "text": "販売先：天猫超市（Tmallスーパー）先行販売案内"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5379598355537345.html",
@@ -284,7 +423,29 @@
       "region": "CN",
       "verification": "official",
       "identity": "CN:shanghai-bakery-opening",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "location",
+          "text": "上海・新天地"
+        },
+        {
+          "kind": "limit",
+          "text": "パン・ぬいぐるみは1人各種2個まで"
+        },
+        {
+          "kind": "location",
+          "text": "所在地：上海新天地 馬当路159号"
+        },
+        {
+          "kind": "notice",
+          "text": "在庫は店頭の状況による"
+        },
+        {
+          "kind": "hours",
+          "text": "営業時間：10:00〜22:00（現地時間）"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5379257531632646.html",
@@ -310,7 +471,13 @@
       "region": "CN",
       "verification": "official",
       "identity": "CN:calbee-third-goods",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "contents",
+          "text": "ラインナップ：ポテトチップスステッカー・お菓子用プレート・シャカシャカアクリルチャーム・折りたたみ収納バッグ"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5378578068014529.html",
@@ -318,7 +485,10 @@
       "originalTitle": "吉伊卡哇拉面店｜菜品&周边已上新 拉面店结束试营业，开启正式营业啦～",
       "kind": "event",
       "date": "2026-12-21",
-      "dateFacts": {},
+      "dateFacts": {
+        "event_start": "2026-12-23",
+        "reservation": "2026-12-22"
+      },
       "schedule": "公式発表：2026/12/21",
       "images": [
         "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik8i1vv9zkj31701k94qp.jpg",
@@ -332,7 +502,25 @@
       "region": "CN",
       "verification": "official",
       "identity": "CN:shanghai-ramen-open",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "date",
+          "text": "正式営業開始：2026/12/23"
+        },
+        {
+          "kind": "entry",
+          "text": "予約受付開始：2026/12/22 20:00（中国時間）"
+        },
+        {
+          "kind": "entry",
+          "text": "予約窓口：「色拉酱的时光门」"
+        },
+        {
+          "kind": "contents",
+          "text": "新メニュー・グッズの案内あり"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5377943930405301.html",
@@ -358,7 +546,25 @@
       "region": "CN",
       "verification": "official",
       "identity": "CN:guangzhou-baie-shop",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "contents",
+          "text": "広東限定・獅子舞モチーフのぬいぐるみシリーズ"
+        },
+        {
+          "kind": "entry",
+          "text": "12/21から予約不要との公式案内"
+        },
+        {
+          "kind": "location",
+          "text": "広州 白鵝潭万象城・鵝潭坊 閲文斎"
+        },
+        {
+          "kind": "hours",
+          "text": "営業時間：10:00〜22:00（現地時間）"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5377415507083827.html",
@@ -383,7 +589,17 @@
       "region": "CN",
       "verification": "official",
       "identity": "CN:sheep-series",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "contents",
+          "text": "ぬいぐるみマスコット：ちいかわ・ハチワレ・うさぎ"
+        },
+        {
+          "kind": "contents",
+          "text": "ほか：ぬいぐるみ風トートバッグ・星形クッション・カップ"
+        }
+      ]
     },
     {
       "url": "https://www.huashan1914.com/exhibition/%E3%80%8CChiikawa%20Clinic%E3%80%8D%E8%8F%AF%E5%B1%B1%E5%BF%AB%E9%96%83%E5%BA%97",
@@ -404,7 +620,13 @@
       "region": "TW",
       "verification": "official",
       "identity": "TW:clinic-huashan:2026-12-18",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "location",
+          "text": "会場：華山1914 中2館（台湾・台北）"
+        }
+      ]
     },
     {
       "url": "https://web.everland.com/pick/2026/holiday-wish/index.html",
@@ -425,7 +647,13 @@
       "region": "KR",
       "verification": "official",
       "identity": "https://web.everland.com/pick/2026/holiday-wish/index.html",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "location",
+          "text": "韓国・エバーランド"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5373797047734938.html",
@@ -446,7 +674,71 @@
       "region": "CN",
       "verification": "official",
       "identity": "https://www.sina.cn/news/detail/5373797047734938.html",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "entry",
+          "text": "予約：阿里魚IPクラブの公式案内を確認"
+        }
+      ]
+    },
+    {
+      "url": "https://www.popcondplay.com/ip/news/view/1018",
+      "title": "映画ちいかわ 上映会の特典案内",
+      "originalTitle": "극장판 치이카와: 인어 섬의 비밀 팝콘통/컵홀더 증정 상영회 확정!",
+      "kind": "event",
+      "date": "2026-12-02",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/12/02",
+      "images": [
+        "https://cdn.popcondplay.com/ip_news/20261203095706_6b10be62390a6.jpg",
+        "https://cdn.popcondplay.com/ip_news/20261203095707_6b10be638ee66.jpg"
+      ],
+      "sourceId": "popcon",
+      "source": "Popcon D Play",
+      "region": "KR",
+      "verification": "official",
+      "identity": "https://www.popcondplay.com/ip/news/view/1018",
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "contents",
+          "text": "上映会特典：ポップコーン容器・カップホルダー（条件は公式案内）"
+        }
+      ]
+    },
+    {
+      "url": "https://www.popcondplay.com/ip/news/view/1017",
+      "title": "ちいかわ × PHOTO GRAY 限定フォトフレーム",
+      "originalTitle": "포토그레이 에버랜드&캐리비안 베이 한정 먼작귀 프레임 등장!",
+      "kind": "event",
+      "date": "2026-12-02",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/12/02",
+      "images": [
+        "https://cdn.popcondplay.com/ip_news/20261203095348_6b10bd9c90e81.jpg",
+        "https://cdn.popcondplay.com/ip_news/20261203095349_6b10bd9d4f521.jpg"
+      ],
+      "sourceId": "popcon",
+      "source": "Popcon D Play",
+      "region": "KR",
+      "verification": "official",
+      "identity": "https://www.popcondplay.com/ip/news/view/1017",
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "contents",
+          "text": "エバーランド＆カリビアンベイ限定フォトフレーム"
+        },
+        {
+          "kind": "date",
+          "text": "カリビアンベイ実施期間：2026/12/03〜2027/03/01"
+        },
+        {
+          "kind": "hours",
+          "text": "パーク営業時間内に実施"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5367268533340475.html",
@@ -467,7 +759,13 @@
       "region": "CN",
       "verification": "official",
       "identity": "https://www.sina.cn/news/detail/5367268533340475.html",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "entry",
+          "text": "予約：阿里魚IPクラブの公式案内を確認"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5366302165435529.html",
@@ -490,7 +788,21 @@
       "region": "CN",
       "verification": "official",
       "identity": "https://www.sina.cn/news/detail/5366302165435529.html",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "date",
+          "text": "11/20：MINISO SPACE・LAND等で発売の案内"
+        },
+        {
+          "kind": "date",
+          "text": "11/23：全チャネル販売開始の案内"
+        },
+        {
+          "kind": "notice",
+          "text": "入荷状況は各店舗の案内を確認"
+        }
+      ]
     },
     {
       "url": "https://www.sina.cn/news/detail/5364490225848542.html",
@@ -513,45 +825,21 @@
       "region": "CN",
       "verification": "official",
       "identity": "https://www.sina.cn/news/detail/5364490225848542.html",
-      "needsTranslation": false
-    },
-    {
-      "url": "https://www.popcondplay.com/ip/news/view/1018",
-      "title": "映画ちいかわ 上映会の特典案内",
-      "originalTitle": "극장판 치이카와: 인어 섬의 비밀 팝콘통/컵홀더 증정 상영회 확정!",
-      "kind": "event",
-      "date": "",
-      "dateFacts": {},
-      "schedule": "公式掲載：12월02（年・開催日は元ページ確認）",
-      "images": [
-        "https://cdn.popcondplay.com/ip_news/20261203095706_6b10be62390a6.jpg",
-        "https://cdn.popcondplay.com/ip_news/20261203095707_6b10be638ee66.jpg"
-      ],
-      "sourceId": "popcon",
-      "source": "Popcon D Play",
-      "region": "KR",
-      "verification": "official",
-      "identity": "https://www.popcondplay.com/ip/news/view/1018",
-      "needsTranslation": false
-    },
-    {
-      "url": "https://www.popcondplay.com/ip/news/view/1017",
-      "title": "ちいかわ × PHOTO GRAY 限定フォトフレーム",
-      "originalTitle": "포토그레이 에버랜드&캐리비안 베이 한정 먼작귀 프레임 등장!",
-      "kind": "event",
-      "date": "",
-      "dateFacts": {},
-      "schedule": "公式掲載：12월02（年・開催日は元ページ確認）",
-      "images": [
-        "https://cdn.popcondplay.com/ip_news/20261203095348_6b10bd9c90e81.jpg",
-        "https://cdn.popcondplay.com/ip_news/20261203095349_6b10bd9d4f521.jpg"
-      ],
-      "sourceId": "popcon",
-      "source": "Popcon D Play",
-      "region": "KR",
-      "verification": "official",
-      "identity": "https://www.popcondplay.com/ip/news/view/1017",
-      "needsTranslation": false
+      "needsTranslation": false,
+      "details": [
+        {
+          "kind": "date",
+          "text": "11/13：実店舗で順次展開の案内"
+        },
+        {
+          "kind": "date",
+          "text": "11/20：オンライン販売開始の案内"
+        },
+        {
+          "kind": "notice",
+          "text": "入荷状況は各店舗の案内を確認"
+        }
+      ]
     },
     {
       "url": "https://event.abigart.app/obanyaki",
