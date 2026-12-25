@@ -1,0 +1,599 @@
+{
+  "schema": 1,
+  "fetchedAt": "2026-12-25T08:40:01.098703+00:00",
+  "sources": [
+    {
+      "id": "tw0",
+      "name": "0% TAIPEI",
+      "region": "TW",
+      "url": "https://linktr.ee/0percent.taipei",
+      "mode": "auto",
+      "state": "ok",
+      "count": 1
+    },
+    {
+      "id": "huashan",
+      "name": "華山1914",
+      "region": "TW",
+      "url": "https://www.huashan1914.com/exhibition",
+      "mode": "auto",
+      "state": "ok",
+      "count": 1
+    },
+    {
+      "id": "skm",
+      "name": "新光三越",
+      "region": "TW",
+      "url": "https://www.skm.com.tw/page/2026chiikawa",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "yz_tw",
+      "name": "9090／YZ STORE",
+      "region": "TW",
+      "url": "https://yz-store.com/zh-hant/pages/9090-chiikawa-taiwan",
+      "mode": "auto",
+      "state": "ok",
+      "count": 1
+    },
+    {
+      "id": "popcon",
+      "name": "Popcon D Play",
+      "region": "KR",
+      "url": "https://www.popcondplay.com/ip/news/7",
+      "mode": "auto",
+      "state": "ok",
+      "count": 2
+    },
+    {
+      "id": "daewon",
+      "name": "大元ショップ",
+      "region": "KR",
+      "url": "https://www.daewonshop.com/brand/34875535",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "olive",
+      "name": "OLIVE YOUNG",
+      "region": "KR",
+      "url": "https://www.oliveyoung.co.kr/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "everland",
+      "name": "Everland",
+      "region": "KR",
+      "url": "https://web.everland.com/pick/2026/holiday-wish/index.html",
+      "mode": "auto",
+      "state": "ok",
+      "count": 1
+    },
+    {
+      "id": "cn_official",
+      "name": "中国ちいかわ公式Weibo",
+      "region": "CN",
+      "url": "https://www.sina.cn/media/7963282024",
+      "mode": "auto",
+      "state": "ok",
+      "count": 10
+    },
+    {
+      "id": "miniso",
+      "name": "MINISO 名創優品",
+      "region": "CN",
+      "url": "https://www.sina.cn/media/2205447082",
+      "mode": "auto",
+      "state": "ok",
+      "count": 2
+    },
+    {
+      "id": "alifish",
+      "name": "阿里魚",
+      "region": "CN",
+      "url": "https://www.sina.cn/media/6068919995",
+      "mode": "auto",
+      "state": "ok",
+      "count": 10
+    },
+    {
+      "id": "calbee",
+      "name": "Calbee中国",
+      "region": "CN",
+      "url": "https://www.sina.cn/media/5963412851",
+      "mode": "auto",
+      "state": "ok",
+      "count": 3
+    },
+    {
+      "id": "hk_shop",
+      "name": "CHIIKAWA SHOP 香港",
+      "region": "HK",
+      "url": "https://www.instagram.com/chiikawa.shop.hk/",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "yz_hk",
+      "name": "9090／YZ STORE 香港",
+      "region": "HK",
+      "url": "https://yz-store.com/zh-hant/pages/9090-chiikawa",
+      "mode": "auto",
+      "state": "ok",
+      "count": 1
+    },
+    {
+      "id": "moko",
+      "name": "MOKO 新世紀廣場",
+      "region": "HK",
+      "url": "https://www.moko.com.hk/happenings/",
+      "mode": "auto",
+      "state": "failed",
+      "count": 0,
+      "note": "event list layout unavailable"
+    },
+    {
+      "id": "hk711",
+      "name": "7-Eleven香港",
+      "region": "HK",
+      "url": "https://www.7-eleven.com.hk/zh-hant/search?keyword=CHIIKAWA&page=1",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    },
+    {
+      "id": "octopus",
+      "name": "八達通（Octopus）",
+      "region": "HK",
+      "url": "https://www.octopus.com.hk/tc/corporate/media/press-releases/index.html",
+      "mode": "manual",
+      "state": "manual",
+      "count": 0
+    }
+  ],
+  "items": [
+    {
+      "url": "https://yz-store.com/zh-hant/pages/9090-chiikawa-taiwan",
+      "title": "9090 × ちいかわ 第2弾 台湾ポップアップ",
+      "originalTitle": "9090 × 吉伊卡哇 第二彈聯名系列",
+      "kind": "event",
+      "date": "",
+      "dateFacts": {
+        "event_start": "2027-01-22",
+        "event_end": "2027-01-31"
+      },
+      "schedule": "2027/01/22〜2027/01/31（台北 LaLaport 南港）",
+      "images": [
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Special_page_2_261201__26AW_Chiikawa_First_Announcement-X.png?v=1796096463&width=1400",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_1-38.png?v=1796092181&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_2-38.png?v=1796092239&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_7-43.png?v=1796092255&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_8-44.png?v=1796092281&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_9-46.png?v=1796092301&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_3.png?v=1796092327&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_13-50.png?v=1796092667&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-50.png?v=1796092682&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_15-51.png?v=1796092701&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_11-47.png?v=1796092715&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_12-48.png?v=1796092733&width=600"
+      ],
+      "sourceId": "yz_tw",
+      "source": "9090／YZ STORE",
+      "region": "TW",
+      "verification": "official",
+      "identity": "https://yz-store.com/zh-hant/pages/9090-chiikawa-taiwan",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://yz-store.com/zh-hant/pages/9090-chiikawa",
+      "title": "9090 × ちいかわ 第2弾 香港ポップアップ",
+      "originalTitle": "9090 × ちいかわ POPUP TOUR 香港",
+      "kind": "event",
+      "date": "",
+      "dateFacts": {
+        "event_start": "2027-01-09",
+        "event_end": "2027-01-31"
+      },
+      "schedule": "2027/01/09〜2027/01/31（MOKO 1F）",
+      "images": [
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_1-38.png?v=1796092181&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_2-38.png?v=1796092239&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_7-43.png?v=1796092255&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_8-44.png?v=1796092281&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_9-46.png?v=1796092301&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_3.png?v=1796092327&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_13-50.png?v=1796092667&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-50.png?v=1796092682&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_15-51.png?v=1796092701&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_11-47.png?v=1796092715&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_12-48.png?v=1796092733&width=600",
+        "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_4-41.png?v=1796092749&width=600"
+      ],
+      "sourceId": "yz_hk",
+      "source": "9090／YZ STORE 香港",
+      "region": "HK",
+      "verification": "official",
+      "identity": "https://yz-store.com/zh-hant/pages/9090-chiikawa",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5379957099856191.html",
+      "title": "愛瑪 × ちいかわ 電動バイクの新色",
+      "originalTitle": "CHIIKAWA 新色掉落💛淡奶黄油黄来啦.ᐟ.ᐟ",
+      "kind": "goods",
+      "date": "2026-12-25",
+      "dateFacts": {
+        "release": "2026-12-25"
+      },
+      "schedule": "新色のオンライン掲載：2026/12/25（中国）",
+      "images": [],
+      "sourceId": "cn_official",
+      "source": "中国ちいかわ公式Weibo",
+      "region": "CN",
+      "verification": "official",
+      "identity": "https://www.sina.cn/news/detail/5379957099856191.html",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5379619919233846.html",
+      "title": "Calbee × ちいかわ 第3弾 ギフトセット",
+      "originalTitle": "卡乐比｜CHIIKAWA第三弹官方授权礼盒&礼包来啦！",
+      "kind": "goods",
+      "date": "2026-12-24",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/12/24",
+      "images": [
+        "https://wx2.sinaimg.cn/middle/006vzS6fly1ik9ocvi09gj30m913lgzx.jpg"
+      ],
+      "sourceId": "calbee",
+      "source": "Calbee中国",
+      "region": "CN",
+      "verification": "official",
+      "identity": "CN:calbee-third-gift",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5379598355537345.html",
+      "title": "上海ちいかわベーカリーの開店案内",
+      "originalTitle": "吉伊卡哇面包店｜现已开业，欢迎来店～🥯",
+      "kind": "event",
+      "date": "2026-12-24",
+      "dateFacts": {
+        "event_start": "2026-12-24"
+      },
+      "schedule": "12/24 開店の公式告知（上海新天地）",
+      "images": [
+        "https://wx3.sinaimg.cn/middle/008GV7qEgy1ikbrdgdz3sj32w63uwx6s.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ikbrdsnabbj33h04mohdw.jpg",
+        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ikbre6wimtj33h34mo7wl.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ikbrejn095j33h04mokjo.jpg",
+        "https://wx1.sinaimg.cn/middle/008GV7qEgy1ikbrewkqljj33h34mob2c.jpg",
+        "https://wx1.sinaimg.cn/middle/008GV7qEgy1ikbrf9ob3pj33h34mou10.jpg",
+        "https://wx3.sinaimg.cn/middle/008GV7qEgy1ikbrfjr9g9j33h34moqv7.jpg",
+        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ikbrfuezjlj33h34mo1l0.jpg",
+        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ikbrd3aih8j33h34moqv8.jpg"
+      ],
+      "sourceId": "cn_official",
+      "source": "中国ちいかわ公式Weibo",
+      "region": "CN",
+      "verification": "official",
+      "identity": "CN:shanghai-bakery-opening",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5379257531632646.html",
+      "title": "Calbee × ちいかわ 第3弾 グッズ",
+      "originalTitle": "卡乐比｜CHIIKAWA第三弹周边实拍图来啦📸",
+      "kind": "goods",
+      "date": "2026-12-23",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/12/23",
+      "images": [
+        "https://wx4.sinaimg.cn/middle/006vzS6fly1ik8fjgkiqkj30p00xcn6b.jpg",
+        "https://wx2.sinaimg.cn/middle/006vzS6fly1ik8fjgsb22j30p00xcal0.jpg",
+        "https://wx4.sinaimg.cn/middle/006vzS6fly1ik8fjglii6j30p00xcqd2.jpg",
+        "https://wx4.sinaimg.cn/middle/006vzS6fly1ik8fjgntbij30p00xc7lx.jpg",
+        "https://wx1.sinaimg.cn/middle/006vzS6fly1ik8fjgn04yj30p00xcap9.jpg",
+        "https://wx4.sinaimg.cn/middle/006vzS6fly1ik8fjgmfm3j30p00xck3m.jpg",
+        "https://wx1.sinaimg.cn/middle/006vzS6fly1ik8fjgldf0j30p00xcaj7.jpg",
+        "https://wx4.sinaimg.cn/middle/006vzS6fly1ik8fjgkqpyj30p00xcthi.jpg",
+        "https://wx4.sinaimg.cn/middle/006vzS6fly1ik8fjgkvs2j30p00xck0m.jpg"
+      ],
+      "sourceId": "calbee",
+      "source": "Calbee中国",
+      "region": "CN",
+      "verification": "official",
+      "identity": "CN:calbee-third-goods",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5378578068014529.html",
+      "title": "ちいかわラーメン店",
+      "originalTitle": "吉伊卡哇拉面店｜菜品&周边已上新 拉面店结束试营业，开启正式营业啦～",
+      "kind": "event",
+      "date": "2026-12-21",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/12/21",
+      "images": [
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik8i1vv9zkj31701k94qp.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik8i1v6yewj30wr16u1fj.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik8i1wd1u5j30wr16u7t7.jpg",
+        "https://wx3.sinaimg.cn/middle/008GV7qEgy1ik8i1wu2nxj30wr16unmi.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik8i1xpuxgj32e034ikjo.jpg"
+      ],
+      "sourceId": "cn_official",
+      "source": "中国ちいかわ公式Weibo",
+      "region": "CN",
+      "verification": "official",
+      "identity": "CN:shanghai-ramen-open",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5377943930405301.html",
+      "title": "ちいかわ 広州白鵝潭公式ショップ",
+      "originalTitle": "CHIIKAWA 广州白鹅潭旗舰店 | 今日正式开业🎊",
+      "kind": "event",
+      "date": "2026-12-19",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/12/19",
+      "images": [
+        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik6hapbmtpj32ap32au0z.jpg",
+        "https://wx3.sinaimg.cn/middle/008GV7qEgy1ik6haraxz1j32bp334x6t.jpg",
+        "https://wx1.sinaimg.cn/middle/008GV7qEgy1ik6hamxqelj32bp334x6s.jpg",
+        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik6hasympxj32bp334u0z.jpg",
+        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik6haukpdwj32bp3347wj.jpg",
+        "https://wx1.sinaimg.cn/middle/008GV7qEgy1ik6hawrgwvj32bp334kjo.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik6haypollj32bp3347wk.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik6hb16verj32bp3341l0.jpg",
+        "https://wx3.sinaimg.cn/middle/008GV7qEgy1ik6hb3zvhdj32wm3uwkjr.jpg"
+      ],
+      "sourceId": "cn_official",
+      "source": "中国ちいかわ公式Weibo",
+      "region": "CN",
+      "verification": "official",
+      "identity": "CN:guangzhou-baie-shop",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5377567054891499.html",
+      "title": "ちいかわ 広州白鵝潭公式ショップ",
+      "originalTitle": "广州白鹅潭旗舰店 | 店内抢先看✨ CHIIKAWA广州主题门店就位啦 专属主题布景、打卡点位、周边陈列都准备就绪 明天，在这里和大家碰面！",
+      "kind": "goods",
+      "date": "2026-12-18",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/12/18",
+      "images": [
+        "https://wx1.sinaimg.cn/middle/008GV7qEgy1ik5a576ldvj32w63uw7wk.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik5a58y261j33uw552qvb.jpg",
+        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik5a5bde92j33uw5521l1.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik5a5d6vtwj33uw552kjo.jpg",
+        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik5a53p8zlj32w63uwhdv.jpg",
+        "https://wx3.sinaimg.cn/middle/008GV7qEgy1ik5a5e0u0mj32bc3321ky.jpg",
+        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik5a5flxc3j33uw554e86.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik5a5hivmej33uw552hdy.jpg",
+        "https://wx4.sinaimg.cn/middle/008GV7qEgy1ik5a5iu9gsj32bc3324qr.jpg"
+      ],
+      "sourceId": "cn_official",
+      "source": "中国ちいかわ公式Weibo",
+      "region": "CN",
+      "verification": "official",
+      "identity": "https://www.sina.cn/news/detail/5377567054891499.html",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5377415507083827.html",
+      "title": "ちいかわ 羊年限定「星夢咩咩」シリーズ",
+      "originalTitle": "CHIIKAWA 冬日上新｜羊年限定-星梦咩咩系列温暖登场",
+      "kind": "goods",
+      "date": "2026-12-18",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/12/18",
+      "images": [
+        "https://wx3.sinaimg.cn/middle/008GV7qEly1ik3yfbjwzgj315o1jkhbt.jpg",
+        "https://wx3.sinaimg.cn/middle/008GV7qEly1ik3yfbi20yj315o1jk7nc.jpg",
+        "https://wx1.sinaimg.cn/middle/008GV7qEly1ik3yfbfxesj315o1jk7o4.jpg",
+        "https://wx2.sinaimg.cn/middle/008GV7qEly1ik3yfbmzxuj315o1jk1kt.jpg",
+        "https://wx3.sinaimg.cn/middle/008GV7qEly1ik3yfbbi4ij315o1jkdsl.jpg",
+        "https://wx3.sinaimg.cn/middle/008GV7qEly1ik3yfbglvfj315o1jkdw0.jpg",
+        "https://wx3.sinaimg.cn/middle/008GV7qEly1ik3yfb8y0tj315o1jk7f3.jpg",
+        "https://wx4.sinaimg.cn/middle/008GV7qEly1ik3yfbbpu9j315o1jk15i.jpg"
+      ],
+      "sourceId": "cn_official",
+      "source": "中国ちいかわ公式Weibo",
+      "region": "CN",
+      "verification": "official",
+      "identity": "CN:sheep-series",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.huashan1914.com/exhibition/%E3%80%8CChiikawa%20Clinic%E3%80%8D%E8%8F%AF%E5%B1%B1%E5%BF%AB%E9%96%83%E5%BA%97",
+      "title": "ちいかわ診所 台湾・華山ポップアップ",
+      "originalTitle": "「Chiikawa Clinic」華山快閃店",
+      "kind": "event",
+      "date": "",
+      "dateFacts": {
+        "event_start": "2026-12-18",
+        "event_end": "2027-01-10"
+      },
+      "schedule": "2026/12/18〜2027/01/10",
+      "images": [
+        "https://files.huashan1914.com/261112_chiikawaclinic_kazan_W1725H656re.jpg"
+      ],
+      "sourceId": "huashan",
+      "source": "華山1914",
+      "region": "TW",
+      "verification": "official",
+      "identity": "TW:clinic-huashan:2026-12-18",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://web.everland.com/pick/2026/holiday-wish/index.html",
+      "title": "エバーランド × ちいかわ 冬のコラボイベント",
+      "originalTitle": "에버랜드 X 먼작귀 홀리데이 위시",
+      "kind": "event",
+      "date": "2026-12-11",
+      "dateFacts": {
+        "event_start": "2026-12-19",
+        "event_end": "2027-03-24"
+      },
+      "schedule": "2026/12/19〜2027/03/24",
+      "images": [
+        "https://web.everland.com/pick/2026/holiday-wish/img/thumbnail.jpg"
+      ],
+      "sourceId": "everland",
+      "source": "Everland",
+      "region": "KR",
+      "verification": "official",
+      "identity": "https://web.everland.com/pick/2026/holiday-wish/index.html",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5373797047734938.html",
+      "title": "ちいかわ診所 ポップアップ",
+      "originalTitle": "吉伊卡哇诊所🏥｜第二弹预约通道即将开启🦷",
+      "kind": "event",
+      "date": "2026-12-08",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/12/08",
+      "images": [
+        "https://wx1.sinaimg.cn/middle/006CIzkngy1ijt960ge05j31br1rh4qp.jpg",
+        "https://wx3.sinaimg.cn/middle/006CIzkngy1ijt960dxaij31br1rhhdt.jpg",
+        "https://wx1.sinaimg.cn/middle/006CIzkngy1ijt960e8snj31br1rh1ky.jpg",
+        "https://wx4.sinaimg.cn/middle/006CIzkngy1ijt9610b87j31bq1ri4qp.jpg"
+      ],
+      "sourceId": "alifish",
+      "source": "阿里魚",
+      "region": "CN",
+      "verification": "official",
+      "identity": "https://www.sina.cn/news/detail/5373797047734938.html",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5367268533340475.html",
+      "title": "ちいかわ診所 ポップアップ",
+      "originalTitle": "吉伊卡哇诊所🏥｜预约即将开启💉",
+      "kind": "event",
+      "date": "2026-11-20",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/11/20",
+      "images": [
+        "https://wx2.sinaimg.cn/middle/006CIzkngy1ij7oz94h14j31br1rh4qp.jpg",
+        "https://wx4.sinaimg.cn/middle/006CIzkngy1ij7oz940rbj31bq1ri4qp.jpg",
+        "https://wx2.sinaimg.cn/middle/006CIzkngy1ij7oz93lsgj31br1rhe81.jpg",
+        "https://wx3.sinaimg.cn/middle/006CIzkngy1ij7oz94iepj31br1rhu0x.jpg"
+      ],
+      "sourceId": "alifish",
+      "source": "阿里魚",
+      "region": "CN",
+      "verification": "official",
+      "identity": "https://www.sina.cn/news/detail/5367268533340475.html",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5366302165435529.html",
+      "title": "MINISO × ちいかわ「松弛ブルー」シリーズ",
+      "originalTitle": "Chiikawa松弛蓝调系列🌟独家首发！ 松弛登场✨小可爱们换上全新皮肤！ 🗓️11月20日 全国MINISO SPACE、MINISO LAND、M",
+      "kind": "goods",
+      "date": "2026-11-17",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/11/17",
+      "images": [
+        "https://wx1.sinaimg.cn/middle/837473aaly1ij52x55y0jj22kl3fh4qs.jpg",
+        "https://wx4.sinaimg.cn/middle/837473aaly1ij52x4hgwbj22kl3fhqv7.jpg",
+        "https://wx3.sinaimg.cn/middle/837473aagy1ij52y0wq73j22kl3fgqv8.jpg",
+        "https://wx1.sinaimg.cn/middle/837473aagy1ij52y5j24mj22w63uwb2e.jpg",
+        "https://wx4.sinaimg.cn/middle/837473aagy1ij52y96vzwj22w63uwx6y.jpg",
+        "https://wx2.sinaimg.cn/middle/837473aaly1ij52xuu3b2j22w63uwnpg.jpg"
+      ],
+      "sourceId": "miniso",
+      "source": "MINISO 名創優品",
+      "region": "CN",
+      "verification": "official",
+      "identity": "https://www.sina.cn/news/detail/5366302165435529.html",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5364490225848542.html",
+      "title": "MINISO × ちいかわ 冬のギフト＆ブルーホワイトシリーズ",
+      "originalTitle": "Chiikawa礼物奇遇&蓝白物语🎁多渠道开售",
+      "kind": "goods",
+      "date": "2026-11-12",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/11/12",
+      "images": [
+        "https://wx3.sinaimg.cn/middle/837473aaly1iizigsy0ncj22bc334x6v.jpg",
+        "https://wx2.sinaimg.cn/middle/837473aaly1iizigoiqwzj22qf3n8u11.jpg",
+        "https://wx1.sinaimg.cn/middle/837473aaly1iiziglhj3zj25gv7ahu17.jpg",
+        "https://wx3.sinaimg.cn/middle/837473aaly1iizigrsu4jj22gw1e07wl.jpg",
+        "https://wx3.sinaimg.cn/middle/837473aaly1iizigulygpj22bc334hdz.jpg",
+        "https://wx2.sinaimg.cn/middle/837473aaly1iizigv0p5jj22bc3341l4.jpg"
+      ],
+      "sourceId": "miniso",
+      "source": "MINISO 名創優品",
+      "region": "CN",
+      "verification": "official",
+      "identity": "https://www.sina.cn/news/detail/5364490225848542.html",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.popcondplay.com/ip/news/view/1018",
+      "title": "映画ちいかわ 上映会の特典案内",
+      "originalTitle": "극장판 치이카와: 인어 섬의 비밀 팝콘통/컵홀더 증정 상영회 확정!",
+      "kind": "event",
+      "date": "",
+      "dateFacts": {},
+      "schedule": "公式掲載：12월02（年・開催日は元ページ確認）",
+      "images": [
+        "https://cdn.popcondplay.com/ip_news/20261203095706_6b10be62390a6.jpg",
+        "https://cdn.popcondplay.com/ip_news/20261203095707_6b10be638ee66.jpg"
+      ],
+      "sourceId": "popcon",
+      "source": "Popcon D Play",
+      "region": "KR",
+      "verification": "official",
+      "identity": "https://www.popcondplay.com/ip/news/view/1018",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://www.popcondplay.com/ip/news/view/1017",
+      "title": "ちいかわ × PHOTO GRAY 限定フォトフレーム",
+      "originalTitle": "포토그레이 에버랜드&캐리비안 베이 한정 먼작귀 프레임 등장!",
+      "kind": "event",
+      "date": "",
+      "dateFacts": {},
+      "schedule": "公式掲載：12월02（年・開催日は元ページ確認）",
+      "images": [
+        "https://cdn.popcondplay.com/ip_news/20261203095348_6b10bd9c90e81.jpg",
+        "https://cdn.popcondplay.com/ip_news/20261203095349_6b10bd9d4f521.jpg"
+      ],
+      "sourceId": "popcon",
+      "source": "Popcon D Play",
+      "region": "KR",
+      "verification": "official",
+      "identity": "https://www.popcondplay.com/ip/news/view/1017",
+      "needsTranslation": false
+    },
+    {
+      "url": "https://event.abigart.app/obanyaki",
+      "title": "ちいかわ大判焼き 台湾・台北店 予約案内",
+      "originalTitle": "CHIIKAWA OBANYAKI in TAIPEI 預約",
+      "kind": "event",
+      "date": "",
+      "dateFacts": {},
+      "schedule": "公式予約ページ（受付条件は掲載元確認）",
+      "images": [],
+      "sourceId": "tw0",
+      "source": "0% TAIPEI",
+      "region": "TW",
+      "verification": "official",
+      "identity": "https://event.abigart.app/obanyaki",
+      "needsTranslation": false
+    }
+  ]
+}
