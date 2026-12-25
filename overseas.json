@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2026-12-25T09:32:48.603584+00:00",
+  "fetchedAt": "2026-12-25T10:19:30.204983+00:00",
   "sources": [
     {
       "id": "tw0",
@@ -192,6 +192,7 @@
         "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-60.png?v=1796092861&width=600",
         "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_18_2.png?v=1796092883&width=600"
       ],
+      "photoState": "listed",
       "sourceId": "yz_tw",
       "source": "9090／YZ STORE",
       "region": "TW",
@@ -291,6 +292,7 @@
         "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_16-60.png?v=1796092861&width=600",
         "https://yz-store.com/cdn/shop/files/26AW_Chiikawa_Item_List2_18_2.png?v=1796092883&width=600"
       ],
+      "photoState": "listed",
       "sourceId": "yz_hk",
       "source": "9090／YZ STORE 香港",
       "region": "HK",
@@ -348,6 +350,7 @@
       },
       "schedule": "新色のオンライン掲載：2026/12/25（中国）",
       "images": [],
+      "photoState": "none",
       "sourceId": "cn_official",
       "source": "中国ちいかわ公式Weibo",
       "region": "CN",
@@ -376,6 +379,7 @@
       "images": [
         "https://wx2.sinaimg.cn/middle/006vzS6fly1ik9ocvi09gj30m913lgzx.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "calbee",
       "source": "Calbee中国",
       "region": "CN",
@@ -418,6 +422,7 @@
         "https://wx4.sinaimg.cn/middle/008GV7qEgy1ikbrfuezjlj33h34mo1l0.jpg",
         "https://wx4.sinaimg.cn/middle/008GV7qEgy1ikbrd3aih8j33h34moqv8.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "cn_official",
       "source": "中国ちいかわ公式Weibo",
       "region": "CN",
@@ -466,6 +471,7 @@
         "https://wx4.sinaimg.cn/middle/006vzS6fly1ik8fjgkqpyj30p00xcthi.jpg",
         "https://wx4.sinaimg.cn/middle/006vzS6fly1ik8fjgkvs2j30p00xck0m.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "calbee",
       "source": "Calbee中国",
       "region": "CN",
@@ -497,6 +503,7 @@
         "https://wx3.sinaimg.cn/middle/008GV7qEgy1ik8i1wu2nxj30wr16unmi.jpg",
         "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik8i1xpuxgj32e034ikjo.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "cn_official",
       "source": "中国ちいかわ公式Weibo",
       "region": "CN",
@@ -541,6 +548,7 @@
         "https://wx2.sinaimg.cn/middle/008GV7qEgy1ik6hb16verj32bp3341l0.jpg",
         "https://wx3.sinaimg.cn/middle/008GV7qEgy1ik6hb3zvhdj32wm3uwkjr.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "cn_official",
       "source": "中国ちいかわ公式Weibo",
       "region": "CN",
@@ -584,6 +592,7 @@
         "https://wx3.sinaimg.cn/middle/008GV7qEly1ik3yfb8y0tj315o1jk7f3.jpg",
         "https://wx4.sinaimg.cn/middle/008GV7qEly1ik3yfbbpu9j315o1jk15i.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "cn_official",
       "source": "中国ちいかわ公式Weibo",
       "region": "CN",
@@ -615,6 +624,7 @@
       "images": [
         "https://files.huashan1914.com/261112_chiikawaclinic_kazan_W1725H656re.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "huashan",
       "source": "華山1914",
       "region": "TW",
@@ -642,6 +652,7 @@
       "images": [
         "https://web.everland.com/pick/2026/holiday-wish/img/thumbnail.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "everland",
       "source": "Everland",
       "region": "KR",
@@ -669,6 +680,7 @@
         "https://wx1.sinaimg.cn/middle/006CIzkngy1ijt960e8snj31br1rh1ky.jpg",
         "https://wx4.sinaimg.cn/middle/006CIzkngy1ijt9610b87j31bq1ri4qp.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "alifish",
       "source": "阿里魚",
       "region": "CN",
@@ -694,6 +706,7 @@
         "https://cdn.popcondplay.com/ip_news/20261203095706_6b10be62390a6.jpg",
         "https://cdn.popcondplay.com/ip_news/20261203095707_6b10be638ee66.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "popcon",
       "source": "Popcon D Play",
       "region": "KR",
@@ -719,6 +732,7 @@
         "https://cdn.popcondplay.com/ip_news/20261203095348_6b10bd9c90e81.jpg",
         "https://cdn.popcondplay.com/ip_news/20261203095349_6b10bd9d4f521.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "popcon",
       "source": "Popcon D Play",
       "region": "KR",
@@ -754,6 +768,7 @@
         "https://wx2.sinaimg.cn/middle/006CIzkngy1ij7oz93lsgj31br1rhe81.jpg",
         "https://wx3.sinaimg.cn/middle/006CIzkngy1ij7oz94iepj31br1rhu0x.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "alifish",
       "source": "阿里魚",
       "region": "CN",
@@ -783,6 +798,7 @@
         "https://wx4.sinaimg.cn/middle/837473aagy1ij52y96vzwj22w63uwx6y.jpg",
         "https://wx2.sinaimg.cn/middle/837473aaly1ij52xuu3b2j22w63uwnpg.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "miniso",
       "source": "MINISO 名創優品",
       "region": "CN",
@@ -820,6 +836,7 @@
         "https://wx3.sinaimg.cn/middle/837473aaly1iizigulygpj22bc334hdz.jpg",
         "https://wx2.sinaimg.cn/middle/837473aaly1iizigv0p5jj22bc3341l4.jpg"
       ],
+      "photoState": "listed",
       "sourceId": "miniso",
       "source": "MINISO 名創優品",
       "region": "CN",
@@ -850,6 +867,7 @@
       "dateFacts": {},
       "schedule": "公式予約ページ（受付条件は掲載元確認）",
       "images": [],
+      "photoState": "none",
       "sourceId": "tw0",
       "source": "0% TAIPEI",
       "region": "TW",
