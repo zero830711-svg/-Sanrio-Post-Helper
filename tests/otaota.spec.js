@@ -3,7 +3,7 @@ const {test,expect}=require('@playwright/test');
 // suite separately checks the real collapsed initial state and user clicks.
 test.beforeEach(async({page})=>{
  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
-  for(const id of ['otaToday','otaNewsSourcePicker'])document.getElementById(id).open=true;
+  for(const id of ['otaNewsSourcePicker'])document.getElementById(id).open=true;
  }));
 });
 
@@ -368,7 +368,7 @@ test('shows three database-backed picks, restores drafts and skips handled candi
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:choices}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const list=page.locator('#otaTodayList');await expect(list.locator('.ota-row')).toHaveCount(3);
  for(const title of ['当日候補 1','当日候補 4','当日候補 5'])await expect(list).toContainText(title);
  for(const title of ['当日候補 2','当日候補 3','当日候補 6'])await expect(list).not.toContainText(title);
@@ -387,11 +387,11 @@ test('bundles verified series without mixing product types and marks only select
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const deck=page.locator('#otaTodayList');await expect(deck.locator('.ota-row')).toHaveCount(3);
  await expect(deck.getByRole('button',{name:'まとめて投稿準備'})).toHaveCount(2);
  await expect(deck.locator('.ota-row').nth(2)).toContainText('ハーフジップスウェット');
- await expect(page.locator('#otaList').getByRole('button',{name:'まとめて投稿準備'})).toHaveCount(2);
+ await page.locator('#otaNewsTab').click();await expect(page.locator('#otaList').getByRole('button',{name:'まとめて投稿準備'})).toHaveCount(2);await page.locator('#otaTodayTab').click();
  const straps=deck.locator('.ota-row').first();
  await expect(straps).toContainText('商品を個別に見る（3件）');
  await straps.getByRole('button',{name:'まとめて投稿準備'}).click();
@@ -473,7 +473,7 @@ test('keeps the best daily item and adds distinct topics without hiding today de
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:rows}}));
  await page.setViewportSize({width:320,height:760});
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const deck=page.locator('#otaTodayList'),cards=deck.locator('.ota-row');
  await expect(cards).toHaveCount(3);
  await expect(cards.nth(0)).toContainText('ちいプラ 自転車');
@@ -483,7 +483,7 @@ test('keeps the best daily item and adds distinct topics without hiding today de
  await expect(deck).not.toContainText('ハーフジップスウェット');
  expect(await deck.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
  rows=[...rows,candidate('deadline1','ちいかわ パーカー','release_today'),candidate('deadline2','ちいかわ ソックス','release_today'),candidate('deadline3','ちいかわ トレーナー','release_today')];
- await page.locator('#otaRefresh').click();
+ await page.locator('#otaTodayRefresh').click();
  await expect(deck.getByText(/今日発売/)).toHaveCount(3);
  await expect(deck).not.toContainText('ヒートカーラー');
 });
@@ -561,14 +561,14 @@ test('posted state survives the real update button even if the full draft store 
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='bandai'?[item]:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[{item,reason:'release_today',date,facts:{release:date}}]}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const deck=page.locator('#otaTodayList');await deck.getByRole('button',{name:'投稿準備'}).click();
  await page.getByRole('button',{name:'投稿済み',exact:true}).click();
  await expect(deck).not.toContainText(item.title);
  await Promise.all([page.waitForURL(u=>u.searchParams.has('refresh')),page.locator('#forceLatest').click()]);
  await expect(page.locator('#otaTodayStatus')).toContainText('未投稿候補はありません');
  await expect(deck).not.toContainText(item.title);
- await page.locator('[data-ota-filter="done"]').click();
+ await page.locator('#otaNewsTab').click();await page.locator('[data-ota-filter="done"]').click();
  await expect(page.locator('#otaList')).toContainText(item.title);
 });
 
@@ -584,14 +584,14 @@ test('series posting survives an update in IndexedDB when both normal stores are
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?rows:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:rows.map(item=>({item,reason:'listed',date,facts:{}}))}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const deck=page.locator('#otaTodayList');await deck.getByRole('button',{name:'まとめて投稿準備'}).click();
  await page.getByLabel('うさぎを投稿に含める').uncheck();
  await page.getByRole('button',{name:'選んだ商品を投稿済みにする'}).click();
  await expect(deck).toContainText('（うさぎ）');
  await Promise.all([page.waitForURL(u=>u.searchParams.has('refresh')),page.locator('#forceLatest').click()]);
  await expect(deck.locator('strong')).toHaveText(rows[2].title);
- await page.locator('[data-ota-filter="done"]').click();
+ await page.locator('#otaNewsTab').click();await page.locator('[data-ota-filter="done"]').click();
  const list=page.locator('#otaList');
  await expect(list).toContainText(rows[0].title);
  await expect(list).toContainText(rows[1].title);
@@ -829,14 +829,14 @@ test('a live future gacha can be recommended, but a closed or stale listing stay
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  let stale=false;
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{shindaikin:{items:[live,closed],failed:stale?['shindaikin']:[],snapshot:stale}}}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  await expect(page.locator('#otaTodayList article strong')).toHaveText([live.title]);
  await expect(page.locator('#otaTodayList')).toContainText('店頭発売日は未確認');
  await page.locator('#otaTodayList').getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaText')).toHaveValue(/卸の出荷予定/);
- await page.locator('#otaBack').click();stale=true;await page.locator('#otaRefresh').click();
+ await page.locator('#otaBack').click();stale=true;await page.locator('#otaTodayRefresh').click();
  await expect(page.locator('#otaTodayList article')).toHaveCount(0);
- await page.locator('#otaAdvanceToggle').click();
+ await page.locator('#otaNewsTab').click();await page.locator('#otaAdvanceToggle').click();
  await expect(page.locator('#otaAdvanceList')).not.toContainText('終了したガチャ');
  await expect(page.locator('#otaAdvanceList')).toContainText('前回取得分・受付状況は要確認');
  await page.locator('#otaAdvanceHistory').click();
@@ -859,7 +859,7 @@ test('Chiikawa manufacturer arrivals are their own view: exact maker choices, cr
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='bandai'?[bandaiToy]:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{bandai_capsule:{items:[capsule],failed:[]},ensky:{items:[ensky,noDate,older,seen],failed:[]},sogo_omiya:{items:[venue],failed:[]},kitan:{items:[],failed:[]}}}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  await expect(page.locator('#otaToday')).toBeVisible();await page.locator('#otaMakerTab').click();
  const list=page.locator('#otaMakerList');
  await expect(page.locator('#otaToday')).toBeHidden();
@@ -890,7 +890,7 @@ test('Chiikawa manufacturer arrivals are their own view: exact maker choices, cr
  await page.locator('[data-ota-maker-view="all"]').click();
  await expect(list).toContainText(seen.title);await expect(list).toContainText('投稿済み');
  await page.locator('#otaNewsTab').click();
- await expect(page.locator('#otaMakerView')).toBeHidden();await expect(page.locator('#otaToday')).toBeVisible();
+ await expect(page.locator('#otaMakerView')).toBeHidden();await expect(page.locator('#otaToday')).toBeHidden();await expect(page.locator('#otaNewsView')).toBeVisible();
  await page.locator('#accountSanrio').click();await expect(page.locator('#otaTabs')).toBeHidden();
 });
 
@@ -1151,12 +1151,12 @@ test('Chiikawa Land first sale does not appear as ticket application opening',as
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf,candidates:[entry],weekly:[entry]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{chiikawaland:{items:[item],failed:[]}}}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  await expect(page.locator('#otaTodayList')).toContainText('初売り間近（店舗別）');
  await expect(page.locator('#otaTodayList')).not.toContainText('受付開始');
- await page.locator('#otaWeekToggle').click();
+ await page.locator('#otaNewsTab').click();await page.locator('#otaWeekToggle').click();
  await expect(page.locator('#otaWeekText')).toHaveValue(/1\/1 初売り開始（店舗別）/);
- await page.locator('#otaTodayList').getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#otaTodayTab').click();await page.locator('#otaTodayList').getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaText')).toHaveValue(/国内16店舗の初売り：1\/1・1\/2・1\/3/);
 });
 
@@ -1178,7 +1178,7 @@ test('verified same prize occupies one slot, keeps store dates and links, and pr
  // Deliberately omit GiGO from the daily response; its official link comes from the news feed.
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,
   candidates:[namco,taito,different].map(item=>({item,reason:'appearance_soon',facts:item.dateFacts}))}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const picks=page.locator('#otaTodayList .ota-row'),news=page.locator('#otaList .ota-row');
  await expect(picks).toHaveCount(2);
  await expect(news).toHaveCount(3);
@@ -1203,10 +1203,10 @@ test('verified same prize occupies one slot, keeps store dates and links, and pr
  await expect(picks).toHaveCount(1);
  await page.reload();
  await expect(picks).toHaveCount(1);
- await page.locator("#otaMoreSources > summary").click();
+ await page.locator("#otaNewsTab").click();await page.locator("#otaMoreSources > summary").click();
  await page.locator('[data-ota-source="namco"]').click();
  await expect(news).toHaveCount(0);
- await page.locator('[data-ota-filter="done"]').click();
+ await page.locator('#otaNewsTab').click();await page.locator('[data-ota-filter="done"]').click();
  await expect(news).toHaveCount(1);
 });
 
@@ -1219,15 +1219,15 @@ test('an official lottery deadline outranks a release and disappears at the conf
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[other,fixture],weekly:[other,fixture]}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const picks=page.locator('#otaTodayList article');await expect(picks.first()).toContainText('今日18:00 抽選締切');
- await page.locator('#otaWeekToggle').click();
+ await page.locator('#otaNewsTab').click();await page.locator('#otaWeekToggle').click();
  await expect(page.locator('#otaWeekText')).toHaveValue(/12\/24 抽選締切 18:00/);
- await picks.first().getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#otaTodayTab').click();await picks.first().getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaText')).toHaveValue(/入店抽選：2026\/12\/21 18:00〜2026\/12\/24 18:00 ／ 入店対象：2027\/1\/4〜2027\/1\/11/);
  await page.locator('#otaBack').click();
  await page.clock.setFixedTime(new Date(date+'T18:00:00+09:00'));
- await page.locator('#otaRefresh').click();
+ await page.locator('#otaTodayRefresh').click();
  await expect(picks).toHaveCount(1);await expect(picks.first()).toContainText('今日発売テスト');
  await expect(page.locator('#otaWeekText')).not.toHaveValue(/抽選締切/);
 });
@@ -1305,14 +1305,14 @@ test('a venue final day can be recommended without treating the end of a visit-r
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:date,candidates:[target,venue],weekly:[target,venue]}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const picks=page.locator('#otaTodayList article');
  await expect(picks).toHaveCount(1);await expect(picks.first()).toContainText('今日が開催最終日');
  await expect(picks.first()).toContainText(venue.item.title);
- await page.locator('#otaWeekToggle').click();
+ await page.locator('#otaNewsTab').click();await page.locator('#otaWeekToggle').click();
  await expect(page.locator('#otaWeekText')).toHaveValue(/入店予約の対象最終日/);
  await expect(page.locator('#otaWeekText')).not.toHaveValue(/抽選締切/);
- await picks.first().getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#otaTodayTab').click();await picks.first().getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaText')).toHaveValue(/12\/24が公式案内の最終日。時間・入場条件は公式へ/);
 });
 
@@ -1388,7 +1388,7 @@ test('the Parade prize catalog is a manufacturer reference, not a fourth retaile
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:Object.fromEntries(items.map(item=>[item.extraSource,{items:[item],failed:[]}]))}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,
   candidates:items.slice(0,3).map(item=>({item,reason:'appearance_today',date:today,facts:item.dateFacts}))}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const picks=page.locator('#otaTodayList article');
  await expect(picks).toHaveCount(1);
  await expect(picks.locator('summary')).toHaveText('取扱店・登場日（3社）＋メーカー公式');
@@ -1873,7 +1873,7 @@ test('short news draft uses verified opening and pickup dates without replacing 
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{seven:{items:[seven],failed:[]}}}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:'2026-12-20',candidates:[{item:seven,facts:seven.dateFacts,date:'2026-12-21',reason:'reservation_soon'}]}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  await page.locator('#otaTodayList').getByRole('button',{name:'投稿準備'}).click();
  const body=page.locator('#otaText'),reply=page.locator('#otaReply'),short=page.locator('#otaShortDraft'),candidate=short.locator('textarea');
  await body.fill('自分の本文');await reply.fill('自分の返信');
@@ -1981,12 +1981,12 @@ test('official Christmas Market general orders show the public window without ti
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{abema_market:{items:[item],failed:[]}}}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:day,candidates:[entry],weekly:[entry]}}));
- await page.goto('/');await page.locator('#accountOta').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const card=page.locator('#otaTodayList article').first();
  await expect(card).toContainText('明日一般受注開始');
- await page.locator('#otaWeekToggle').click();
+ await page.locator('#otaNewsTab').click();await page.locator('#otaWeekToggle').click();
  await expect(page.locator('#otaWeekText')).toHaveValue(/12\/26 一般受注開始/);
- await card.getByRole('button',{name:'投稿準備'}).click();
+ await page.locator('#otaTodayTab').click();await card.getByRole('button',{name:'投稿準備'}).click();
  const body=page.locator('#otaText');
  await expect(body).toHaveValue(/2026\/12\/26〜2027\/01\/10（チケット不要）/);
  await expect(body).not.toHaveValue(/12:00|23:59|払い戻し/);

@@ -1223,7 +1223,7 @@
  }
  // An installed app may be left open all night without a visibility event.
  let todayRolloverTimer, todayRolloverDay='',todayRolloverSlot='';
- function newsBrowseVisible(){return !document.hidden&&!$('otaPanel').hidden&&!$('otaBrowse').hidden&&makerTab==='news';}
+ function newsBrowseVisible(){return !document.hidden&&!$('otaPanel').hidden&&!$('otaBrowse').hidden&&makerTab!=='makers';}
  function maintainToday(atResume=false){
   clearTimeout(todayRolloverTimer);
   if(!newsBrowseVisible())return;
@@ -1322,7 +1322,7 @@
  let makerTab='news',makerFilter='all',makerVisibility='unseen',makerSort='new',makerLimit=12;
  try{
   const saved=JSON.parse(localStorage.getItem(makerStateKey)||'{}')||{};
-  if(saved.tab==='makers')makerTab='makers';
+  if(['today','news','makers'].includes(saved.tab))makerTab=saved.tab;
   if(Object.hasOwn(makers,saved.maker))makerFilter=saved.maker;
   if(['unseen','all','soon'].includes(saved.visibility))makerVisibility=saved.visibility;
   if(['new','release','recommend'].includes(saved.sort))makerSort=saved.sort;
@@ -1333,8 +1333,8 @@
  function makerSources(){return makerFilter==='all'?makerKeys:makers[makerFilter].keys;}
  function applyMakerView(){
   const active=makerTab==='makers';
-  $('otaNewsView').hidden=active;$('otaMakerView').hidden=!active;
-  for(const [id,on] of [['otaNewsTab',!active],['otaMakerTab',active]]){
+  $('otaToday').hidden=makerTab!=='today';$('otaNewsView').hidden=makerTab!=='news';$('otaMakerView').hidden=!active;
+  for(const [id,on] of [['otaTodayTab',makerTab==='today'],['otaNewsTab',makerTab==='news'],['otaMakerTab',active]]){
    $(id).setAttribute('aria-pressed',String(on));$(id).setAttribute('aria-selected',String(on));
   }
   for(const [kind,value] of [['maker',makerFilter],['maker-view',makerVisibility],['maker-sort',makerSort]])for(const b of document.querySelectorAll('[data-ota-'+kind+']'))b.setAttribute('aria-pressed',String(b.getAttribute('data-ota-'+kind)===value));
@@ -2094,7 +2094,7 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
  }
  async function refreshSource(force=true){const actions=sourceFilter==='any'?sourceActions:[sourceFilter];const jobs=actions.map(a=>refreshOne(a,force));render();await Promise.all(jobs);}
  function startNews(){scheduleOffers();maintainToday();if(makerTab==='makers'){refreshMaker(false);return;}refreshToday();if(started)return;started=true;refreshSource(false);}
- $('otaNewsTab').onclick=()=>changeMakerTab('news');$('otaMakerTab').onclick=()=>changeMakerTab('makers');
+ $('otaTodayTab').onclick=()=>changeMakerTab('today');$('otaNewsTab').onclick=()=>changeMakerTab('news');$('otaMakerTab').onclick=()=>changeMakerTab('makers');
  $('otaMakerRefresh').onclick=()=>refreshMaker(true);
  const makerSearch=$('otaMakerSearch'),makerSearchToggle=$('otaMakerSearchToggle'),makerSearchBox=$('otaMakerSearchBox');
  function updateMakerSearch(){makerLimit=12;renderMaker();}
@@ -2113,7 +2113,7 @@ $('otaMarketDraft').hidden=!isMarket;$('otaMarketDraftNote').hidden=!isMarket;
  for(const b of document.querySelectorAll('[data-ota-maker-sort]'))b.onclick=()=>{makerSort=b.dataset.otaMakerSort;makerLimit=12;saveMakerView();applyMakerView();renderMaker();};
  $('otaAdvanceMore').onclick=()=>{advanceLimit+=5;renderAdvance()};
  $('otaAdvanceHistory').onclick=()=>{advanceShowHistory=!advanceShowHistory;advanceLimit=3;renderAdvance();};
- $('otaRefresh').onclick=()=>{refreshToday(true);refreshSource()};$('otaTodayRetry').onclick=()=>refreshToday(true);document.addEventListener('visibilitychange',()=>maintainToday(true));
+ $('otaTodayRefresh').onclick=()=>{refreshToday(true);sourceActions.forEach(action=>refreshOne(action,true));render();};$('otaRefresh').onclick=()=>{refreshToday(true);refreshSource()};$('otaTodayRetry').onclick=()=>refreshToday(true);document.addEventListener('visibilitychange',()=>maintainToday(true));
  document.querySelectorAll('[data-ota-source]').forEach(b=>b.onclick=()=>{sourceFilter=b.dataset.otaSource;limit=3;$('otaNewsSourceSummary').textContent='情報元：'+(sourceLabels[sourceFilter]||'全情報元');document.querySelectorAll('[data-ota-source]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.otaSource===sourceFilter)));refreshSource(false);});
 
  document.querySelectorAll('[data-ota-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.otaFilter;limit=3;render()});
