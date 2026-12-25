@@ -97,7 +97,7 @@ test('re-announcement resolves exact official gallery, selects originals, makes 
  const unclear={url:'https://www.sanrio.co.jp/news/goods/recall-unclear/',title:'シナモロール 予約締切',source:'サンリオ公式',date:'2026/12/23',schedule:'2027年1月予定',facts:[]};
  
  const footer='https://prcdn.freetls.fastly.net/release_image/36659/1423/36659-1423-affc58ff2eaa5d1800a00d75482f610c-2835x1890.jpg?format=jpeg&width=1600&fit=bounds';
- const details={[bandai.url]:{...bandai,images:imgs,facts:[{kind:'price',text:'価格：770円（税込）'}],paragraphs:['全19種のフロッキードール。']},[piano.url]:{...piano,images:[...pianoImgs,footer],paragraphs:['バッグ、ポーチ、チャームなど全6型。']}};
+ const details={[bandai.url]:{...bandai,images:imgs,facts:[{kind:'price',text:'価格：770円（税込）'}],paragraphs:['全19種のフロッキードール。']},[piano.url]:{...piano,images:[...pianoImgs,footer],image:footer,paragraphs:['バッグ、ポーチ、チャームなど全6型。']}};
  await page.addInitScript(({items,now})=>{
   localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('sanrioNewsListCacheV3:https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/api2580.php',JSON.stringify({version:1,savedAt:now,items}));
   Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__recallShare={text:data.text,files:data.files?.map(f=>({name:f.name,size:f.size}))};}});
