@@ -1686,6 +1686,7 @@ test('shows a visible warning instead of silently claiming an unavailable draft 
   localStorage.setItem('sanrioCloudSyncKey','test-key');
   const write=Storage.prototype.setItem;
   Storage.prototype.setItem=function(k,v){if(window.failDraftWrite&&k==='otaotaNewsV1')throw new DOMException('Quota','QuotaExceededError');return write.call(this,k,v);};
+  const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(...args){if(window.failDraftWrite&&this.transaction.db.name==='chiikawaDraftRescue')throw new DOMException('Quota','QuotaExceededError');return put.apply(this,args);};
  });
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[item]:[],failed:[]}}));
@@ -1694,8 +1695,9 @@ test('shows a visible warning instead of silently claiming an unavailable draft 
  await page.evaluate(()=>{window.failDraftWrite=true;});
  await page.locator('#otaText').fill('この本文はまだ保存できていません');
  await page.locator('#otaBackBottom').click();
- await expect(page.locator('#otaPostingStatus')).toContainText('端末に保存できていません');
+ await expect(page.locator('#otaPostingStatus')).toContainText('端末に確実に保存できていません');
  await expect(page.locator('#otaPostingStatus')).toBeInViewport();
+ await page.locator('#forceLatest').click();await expect(page.locator('#otaPostingStatus')).toContainText('更新せず');expect(new URL(page.url()).searchParams.has('refresh')).toBe(false);
  const shelf=page.locator('#otaDraftShelf');await shelf.locator('summary').click();
  await shelf.locator('#otaDraftShelfList button').first().click();
  await expect(page.locator('#otaText')).toHaveValue('この本文はまだ保存できていません');
