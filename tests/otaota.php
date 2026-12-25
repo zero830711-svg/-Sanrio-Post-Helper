@@ -51,6 +51,23 @@ $expanded=ota_market_rows($bulk,$now);
 ota_check(OTA_MARKET_PAGE_LIMIT===80&&count($expanded)===80&&in_array('https://chiikawamarket.jp/products/market-fixture-79',array_column($expanded,'url'),true));
 ota_check(!in_array('https://chiikawamarket.jp/products/market-fixture-80',array_column($expanded,'url'),true));
 echo "One official page retains up to 80 verified market listings without inferring release dates\n";
+$index='<a href="/collections/20270108">1月8日発売商品</a><a href="/collections/20270109">1月8日発売商品</a><a href="https://evil.example/collections/20270108">1月8日発売商品</a><a href="/collections/20270110">1月10日発送予定</a>';
+$now=strtotime('2026-12-25T15:00:00+09:00');
+ota_check(ota_market_dated_collections($index,$now)===['20270108']);
+$canonical='<meta property="og:url" content="https://chiikawamarket.jp/collections/20270108"><meta property="og:title" content="1月8日発売商品">';
+$new=array_replace($fixture,['handle'=>'new-collection-test','title'=>'ちいかわ 新作','published_at'=>'2026-12-24T18:00:00+09:00']);
+$daterows=ota_market_dated_rows($canonical,[$new], '20270108',$now);
+ota_check(count($daterows)===1&&$daterows[0]['dateFacts']['release']==='2027-01-08'&&$daterows[0]['releaseCollection']==='https://chiikawamarket.jp/collections/20270108'&&$daterows[0]['offerAvailable']===false);
+$ordinary=ota_market_rows([$new],$now);
+$merged=ota_market_merge_dated($ordinary,$daterows);
+ota_check(count($merged)===1&&$merged[0]['dateFacts']['release']==='2027-01-08');
+try{ota_market_dated_rows(str_replace('1月8日発売商品','1月9日発売商品',$canonical),[$new],'20270108',$now);$rejected=false;}catch(RuntimeException){$rejected=true;}
+ota_check($rejected);
+$conflict=$daterows;$conflict[0]['dateFacts']['release']='2027-01-09';$conflict[0]['releaseCollection']='https://chiikawamarket.jp/collections/20270109';
+$ambiguous=ota_market_merge_dated($ordinary,array_merge($daterows,$conflict));
+ota_check(!isset($ambiguous[0]['dateFacts']['release']));
+echo "Verified dated official collection discovery, exact markup, future offers and conflicting date rejection passed\n";
+
 $gigo='https://www.gigo.co.jp/prizes/k0g305130';
 $mogu='https://www.chiikawamogumogu.jp/2026/12/04/post-2857/';
 ota_check(ota_official_ai_source($gigo)==='gigo'&&ota_official_ai_source($mogu)==='mogumogu');

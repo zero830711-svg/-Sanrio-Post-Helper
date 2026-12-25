@@ -131,3 +131,35 @@ test('recent official announcement is not buried by duplicate routine store visi
  await expect(page.locator('#otaOfficialAiMake')).toBeVisible();
  await expect(page.locator('#otaOfficialAiMake')).toBeEnabled();
 });
+
+test('daily growth slots include a future official dated collection, today launch, and tomorrow notice without duplicate or automatic posting',async({page})=>{
+ const today='2026-12-25',tomorrow='2026-12-26',future='2027-01-08';
+ const photo='https://cdn.shopify.com/s/files/1/0626/7142/1681/files/growth-fixture.png';
+ const product=(id,title,extra={})=>({url:'https://chiikawamarket.jp/products/'+id,title,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',image:photo,...extra});
+ const nowItem=product('growth-today','ちいかわ 今日の発売マスコット');
+ const later=product('growth-tomorrow','ちいかわ 明日の発売ポーチ');
+ const preview=product('growth-future','ちいかわ 「おモチ」なオデマスコット',{date:'2026-12-24T18:00:00+09:00',dateFacts:{release:future},releaseCollection:'https://chiikawamarket.jp/collections/20270108',schedule:'発売予定：'+future,offerAvailable:false,price:'1,210円'});
+ const falsePreview=product('growth-invalid','ちいかわ 誤った発売予定',{...preview,url:'https://chiikawamarket.jp/products/growth-invalid',title:'ちいかわ 誤った発売予定',releaseCollection:'https://example.com/collections/20270108'});
+ await page.clock.setFixedTime(new Date(today+'T09:00:00+09:00'));
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');window.posts=0;Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{window.posts++}})});
+ await page.setViewportSize({width:320,height:700});
+ await page.route(photo,r=>r.fulfill({contentType:'image/png',body:png}));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:new URL(r.request().url()).searchParams.get('action')==='market'?[preview,falsePreview]:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
+ await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:today,candidates:[{item:nowItem,date:today,reason:'release_today',facts:{release:today}},{item:later,date:tomorrow,reason:'release_soon',facts:{release:tomorrow}},{item:preview,date:'2026-12-24',reason:'listed',facts:{release:future,offerAvailable:false}}],weekly:[]}}));
+ await page.goto('/');await page.locator('#accountOta').click();
+ const cards=page.locator('#otaTodayList article');
+ await expect(cards).toHaveCount(3);
+ await expect(cards.nth(0)).toContainText('朝：今日の注目情報');
+ await expect(cards.nth(1)).toContainText('昼：速報・新発表');
+ await expect(cards.nth(1)).toContainText('発売予定・公式掲載');
+ await expect(cards.nth(1)).toContainText('1/8');
+ await expect(cards.nth(2)).toContainText('夜：明日の予定');
+ await expect(page.locator('#otaTodayList')).not.toContainText('誤った発売予定');
+ await cards.nth(1).getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaText')).toHaveValue(/2027年1月8日/);
+ await expect(page.locator('#otaRelatedSources').getByRole('link',{name:'発売日一覧を確認'})).toHaveAttribute('href',preview.releaseCollection);
+ await expect(page.locator('#otaText')).not.toHaveValue(/販売中|在庫あり/);
+ expect(await page.evaluate(()=>window.posts)).toBe(0);
+});

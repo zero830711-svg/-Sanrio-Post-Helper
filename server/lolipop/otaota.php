@@ -65,14 +65,86 @@ function ota_market_rows(array $products,int $now):array {
  $out=array_values($rows);usort($out,static fn($a,$b)=>strtotime($b['date'])<=>strtotime($a['date']));
  return $out;
 }
+// A dated collection is a release announcement only when the official menu
+// label, real calendar date and collection page metadata all agree.
+const OTA_MARKET_COLLECTION_INDEX='https://chiikawamarket.jp/collections/newitems';
+function ota_market_collection_label(string $label,string $key):bool {
+ if(!preg_match('/^(20\d{2})(\d{2})(\d{2})$/D',$key,$m)||!checkdate((int)$m[2],(int)$m[3],(int)$m[1]))return false;
+ $label=trim(mb_convert_kana($label,'n','UTF-8'));
+ return preg_match('/^(?:(20\d{2})年)?(\d{1,2})月(\d{1,2})日発売商品$/uD',$label,$n)
+  &&(!$n[1]||(int)$n[1]===(int)$m[1])&&(int)$n[2]===(int)$m[2]&&(int)$n[3]===(int)$m[3];
+}
+function ota_market_dated_collections(string $html,int $now):array {
+ $zone=new DateTimeZone('Asia/Tokyo');$today=(new DateTimeImmutable('@'.$now))->setTimezone($zone)->setTime(0,0);
+ $min=$today->modify('-3 days')->format('Ymd');$max=$today->modify('+21 days')->format('Ymd');
+ $x=news_doc($html);$keys=[];
+ foreach($x->query('//a[@href]') as $a){
+  $href=trim($a->getAttribute('href'));
+  if(!preg_match('~^(?:https://chiikawamarket\.jp)?/collections/(20\d{6})$~D',$href,$m)||$m[1]<$min||$m[1]>$max||!ota_market_collection_label(news_text($a),$m[1]))continue;
+  $keys[$m[1]]=true;
+ }
+ $keys=array_map('strval',array_keys($keys));sort($keys,SORT_STRING);
+ // Upcoming first, a recent collection second; bounded public requests.
+ usort($keys,static fn($a,$b)=>[($a<$today->format('Ymd')?1:0),$a]<=>[($b<$today->format('Ymd')?1:0),$b]);
+ return array_slice($keys,0,3);
+}
+function ota_market_dated_rows(string $html,array $products,string $key,int $now):array {
+ $url='https://chiikawamarket.jp/collections/'.$key;$x=news_doc($html);
+ $canonical=news_text($x->query('//meta[@property="og:url"]/@content')->item(0));
+ $title=news_text($x->query('//meta[@property="og:title"]/@content')->item(0));
+ if($canonical!==$url||!ota_market_collection_label($title,$key))throw new RuntimeException('Collection date not verified');
+ $day=substr($key,0,4).'-'.substr($key,4,2).'-'.substr($key,6,2);
+ $rows=ota_market_rows($products,$now);
+ foreach($rows as &$row){
+  // A reservation listing remains a reservation. Do not call shipping or
+  // preorder timing an ordinary sale date.
+  if(preg_match('/^【[^】]*(?:予約|受注)[^】]*】/u',$row['officialTitle']))continue;
+  $row['dateFacts']=['release'=>$day];$row['releaseCollection']=$url;
+  $row['schedule']='発売予定：'.$day;
+ }unset($row);
+ return $rows;
+}
+function ota_market_merge_dated(array $base,array $dated):array {
+ $items=[];foreach($base as $row)$items[$row['url']]=$row;
+ // Match exact listing URL, not a similar title or alternate reservation.
+ $extra=0;$conflicts=[];
+ foreach($dated as $row){
+  $url=$row['url'];$date=$row['dateFacts']['release']??'';
+  if(isset($conflicts[$url]))continue;
+  if(isset($items[$url])){
+   $old=$items[$url]['dateFacts']['release']??'';
+   if($old&&$date&&$old!==$date){unset($items[$url]['dateFacts'],$items[$url]['releaseCollection']);$items[$url]['schedule']='';$conflicts[$url]=true;continue;}
+   if($date)$items[$url]=array_replace($items[$url],array_intersect_key($row,array_flip(['dateFacts','releaseCollection','schedule'])));
+  }elseif($extra<20){$items[$url]=$row;$extra++;}
+ }
+ $out=array_values($items);usort($out,static fn($a,$b)=>strtotime($b['date'])<=>strtotime($a['date']));
+ return $out;
+}
+function ota_market_live():array {
+ $bodies=news_fetch_feeds([['url'=>OTA_MARKET_COLLECTION_URL,'kind'=>'html'],['url'=>OTA_MARKET_COLLECTION_INDEX,'kind'=>'html']]);
+ $data=json_decode((string)($bodies[0]??''),true);
+ if(!isset($data['products'])||!is_array($data['products'])||!array_is_list($data['products']))throw new RuntimeException('Official collection is unavailable');
+ $base=ota_market_rows($data['products'],time());$dated=[];$failed=[];
+ if(empty($bodies[1]))$failed[]='market-date-index';
+ else {
+  $keys=ota_market_dated_collections($bodies[1],time());$feeds=[];
+  foreach($keys as $key){$root='https://chiikawamarket.jp/collections/'.$key;$feeds[]=['url'=>$root,'kind'=>'html'];$feeds[]=['url'=>$root.'/products.json?limit='.OTA_MARKET_PAGE_LIMIT,'kind'=>'html'];}
+  $pages=$feeds?news_fetch_feeds($feeds):[];
+  foreach($keys as $i=>$key){
+   try {
+    $d=json_decode((string)($pages[$i*2+1]??''),true);
+    if(empty($pages[$i*2])||!isset($d['products'])||!is_array($d['products'])||!array_is_list($d['products']))throw new RuntimeException('unavailable');
+    $dated=array_merge($dated,ota_market_dated_rows($pages[$i*2],$d['products'],$key,time()));
+   }catch(Throwable){$failed[]='market-date-'.$key;}
+  }
+ }
+ return ['items'=>ota_market_merge_dated($base,$dated),'failed'=>$failed,'partial'=>!!$failed,'fetchedAt'=>gmdate('c')];
+}
 function ota_market_list():array {
- $cache=sys_get_temp_dir().'/ota-market-v4-'.hash('sha256',__DIR__).'.json';
+ $cache=sys_get_temp_dir().'/ota-market-v5-'.hash('sha256',__DIR__).'.json';
  if(is_file($cache)&&filemtime($cache)>time()-600){$d=json_decode((string)file_get_contents($cache),true);if(is_array($d)&&isset($d['items']))return $d;}
- try{
-  $data=json_decode(news_fetch(OTA_MARKET_COLLECTION_URL,4000000),true);
-  if(!isset($data['products'])||!is_array($data['products'])||!array_is_list($data['products']))throw new RuntimeException('Official collection is unavailable');
-  $result=['items'=>ota_market_rows($data['products'],time()),'failed'=>[],'fetchedAt'=>gmdate('c')];
- }catch(Throwable $e){
+ try{$result=ota_market_live();}
+ catch(Throwable $e){
   $file=__DIR__.'/otaota-market-snapshot.php';
   if(!is_file($file))throw $e;
   $snapshot=require $file;$ts=is_array($snapshot)?strtotime($snapshot['fetchedAt']??''):false;
