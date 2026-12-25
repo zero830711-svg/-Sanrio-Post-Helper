@@ -875,7 +875,7 @@
 
 <section id="recallPanel" class="card" role="tabpanel" aria-labelledby="homeRecallTab" hidden>
 <h2 class="section-title">発売・再告知</h2>
-<details class="backup-note"><summary>使い方・判定条件</summary>公式の確定日程から14日以内の候補を表示します。再入荷は掲載日であり在庫確約ではありません。X API・有料AIを使わず、投稿済み状態は独立して保存します。</details>
+<details class="backup-note"><summary>使い方・判定条件</summary>公式の確定日程から14日以内の候補を表示します。再入荷は掲載日であり在庫確約ではありません。無料の3案はAPI不要です。任意のAI生成は既存の文章AI設定を使用します（使用枠は設定先に依存）。投稿済み状態は独立して保存します。</details>
 <div class="mini-controls" id="recallFilters"></div>
 <div class="mini-controls" id="recallCategories"></div>
 <button id="recallReload" class="small-btn" type="button">公式情報を更新</button>
@@ -898,7 +898,7 @@
 <div class="mini-controls"><button id="recallBackTop" class="small-btn" type="button">一覧へ戻る</button><button id="recallDetailRetry" class="small-btn" type="button">商品情報・写真を再取得</button></div>
 <p id="recallDetailStatus" class="backup-note" role="status"></p>
 <div id="recallJump" class="mini-controls"><button class="small-btn" type="button" data-target="recallBodySection">本文</button><button class="small-btn" type="button" data-target="recallPhotoSection">写真</button><button class="small-btn" type="button" data-target="recallLinksSection">リンク</button><button class="small-btn" type="button" data-target="recallShareSection">共有</button></div>
-<label id="recallBodySection">投稿文<textarea id="recallText" rows="8"></textarea></label>
+<div id="recallBodySection"><strong>投稿文</strong><div id="recallDraftModes" class="mini-controls"><button type="button" class="small-btn" data-style="simple">シンプル</button><button type="button" class="small-btn" data-style="fancy">華やか</button><button type="button" class="small-btn" data-style="cute">可愛い</button><button type="button" class="small-btn" id="recallAiGenerate">AI生成（任意）</button></div><p id="recallAiStatus" class="backup-note" role="status"></p><section id="recallDraftOptions" hidden><label>投稿案プレビュー<textarea id="recallDraftPreview" rows="6" readonly></textarea></label><p id="recallDraftPreviewCount" class="backup-note"></p><div class="mini-controls"><button type="button" class="small-btn primary" id="recallDraftUse">この文を使う</button><button type="button" class="small-btn" id="recallDraftCancel">閉じる</button></div></section><textarea id="recallText" rows="8" aria-label="投稿文"></textarea></div>
 <div class="mini-controls"><button id="recallCopy" class="small-btn" type="button">本文コピー</button><button id="recallCopyReply" class="small-btn" type="button">返信用コピー</button></div>
 <p id="recallCount" class="backup-note"></p>
 <h3 id="recallPhotoSection">掲載元の写真</h3><p class="backup-note">利用許可を確認して写真を選択</p>
@@ -1203,7 +1203,7 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./app.js?v=2026.12.25-3738"></script>
+<script src="./app.js?v=2026.12.25-3739"></script>
 <script src="./candidate-edit.js?v=2026.11.30-3577"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
@@ -1234,8 +1234,8 @@ window.addEventListener("load",()=>{
 <script src="./product-flow.js?v=2026.12.15-3647"></script>
 <script src="./amazon-product-search.js?v=2026.12.15-3647"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.25-3738"></script>
-<script src="./recall.js?v=2026.12.25-3738"></script>
+<script src="./post-queue.js?v=2026.12.25-3739"></script>
+<script src="./recall.js?v=2026.12.25-3739"></script>
 </body>
 </html>
 
