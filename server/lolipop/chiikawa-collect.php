@@ -129,6 +129,11 @@ function chii_dates(array $row,string $source): array {
   }
   return $out;
  }
+ // Trust only the collector's verified dated market collection, not a guessed slug or publication timestamp.
+ if($source==='market'){
+  $date=$row['dateFacts']['release']??'';$collection=$row['releaseCollection']??'';
+  if(is_string($date)&&preg_match('/^(20\d{2})-(\d{2})-(\d{2})$/D',$date,$m)&&checkdate((int)$m[2],(int)$m[3],(int)$m[1])&&$collection==='https://chiikawamarket.jp/collections/'.$m[1].$m[2].$m[3])$out['release']=$date;
+ }
  // Only explicit labelled dates. A store posting date is not a launch date.
  $title=(string)($row['officialTitle']??$row['title']??'');
  $text=$source==='market'||$source==='list'?$title:(string)($row['schedule']??'');
@@ -177,6 +182,11 @@ function chii_row(string $source,array $row): ?array {
   $end=$row['publicOrderEnd']??null;
   if(!is_string($end)||!chii_exact($end,$zone)||!$dates['reservation']||$end<$dates['reservation'])return null;
   $item['publicOrderEnd']=$end;
+ }
+ if($source==='market'){
+  $item['dateFacts']=array_filter($dates);
+  if($dates['release']&&($row['releaseCollection']??'')==='https://chiikawamarket.jp/collections/'.str_replace('-','',$dates['release']))$item['releaseCollection']=$row['releaseCollection'];
+  $item['offerAvailable']=$facts['offerAvailable'];
  }
  if($productCode)$item['verifiedJan']=$productCode;
  if(isset(CHII_EXTRA_FEEDS[$source])){
@@ -419,9 +429,11 @@ function chii_today_rank(array $f,DateTimeImmutable $today,?int $now=null):?arra
   elseif($gap>0&&$gap<=7&&($kind!=='event_end'||$gap<=2))$choices[]=['rank'=>2,'gap'=>$gap,'kind'=>$label.'_soon','date'=>$date];
  }
  $field=isset($f['announced'])?'announced':'listed';$recent=chii_exact((string)($f[$field]??''),$zone);
- if($recent&&($f['offerAvailable']??null)!==false){
+ $future=chii_exact((string)($f['release']??''),$zone);
+ $announcedFuture=$future&&$future>$today&&$future<=$today->modify('+21 days');
+ if($recent&&(($f['offerAvailable']??null)!==false||$announcedFuture)){
   $gap=(int)$today->diff($recent)->format('%r%a');
-  if($gap===0||$gap===-1)$choices[]=['rank'=>$gap===0?1:3,'gap'=>abs($gap),'kind'=>$field,'date'=>$recent->format('Y-m-d')];
+  if($gap===0||$gap===-1||($announcedFuture&&$gap>=-3&&$gap<0))$choices[]=['rank'=>$gap===0?1:3,'gap'=>abs($gap),'kind'=>$field,'date'=>$recent->format('Y-m-d')];
  }
  if(!$choices)return null;
  usort($choices,static fn($a,$b)=>[$a['rank'],$a['gap']]<=>[$b['rank'],$b['gap']]);
@@ -439,6 +451,7 @@ function chii_today(PDO $db,int $now):array {
   $f=json_decode($row['facts_json'],true,16,JSON_THROW_ON_ERROR);$item=json_decode($row['item_json'],true,32,JSON_THROW_ON_ERROR);
   if(!is_array($item)||!is_array($f)||!chii_url($row['source'],(string)($item['url']??'')))continue;
   if($row['source']==='abema_market'&&!chii_abema_current($item,$now))continue;
+  if($row['source']==='market'&&empty($item['dateFacts']['release']))$f['release']=null;
   if(isset($extraTimes[$row['source']])&&(int)$row['last_seen']!==$extraTimes[$row['source']])continue;
   $key=$row['item_key'];
   $links[$key][$item['url']]=['source'=>$item['source'],'url'=>$item['url'],'schedule'=>mb_substr((string)($item['schedule']??''),0,110)];

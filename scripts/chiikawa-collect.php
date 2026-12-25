@@ -36,6 +36,21 @@ foreach($stats as $source=>$r){
  if(isset($r['error'])||($r['quality']??'')==='failed'){if(!in_array($source,$extra,true))$bad=true;echo $source.": unavailable\n";continue;}
  echo sprintf("%s: %s; stored %d, new %d, changed %d\n",$source,$r['quality'],(int)$r['items'],(int)$r['new'],(int)$r['changed']);
 }
+if(($argv[2]??'')==='verify'&&!isset($stats['market']['error'])){
+ // Read the same market list as the iPhone application without printing credentials or item payloads.
+ $c=curl_init('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/otaota.php?action=market');
+ curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>6,CURLOPT_TIMEOUT=>35,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'Accept: application/json']]);
+ $market=json_decode((string)curl_exec($c),true);$http=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);
+ $counts=[];$withPhotos=0;
+ if($http===200&&!empty($market['ok']))foreach($market['items']??[] as $item){
+  $day=$item['dateFacts']['release']??'';
+  if(preg_match('/^20\d{2}-\d{2}-\d{2}$/D',$day)&&($item['releaseCollection']??'')==='https://chiikawamarket.jp/collections/'.str_replace('-','',$day)){
+   $counts[$day]=($counts[$day]??0)+1;
+   if(!empty($item['image']))$withPhotos++;
+  }
+ }
+ echo 'Market app endpoint: HTTP '.$http.'; verified dated listings '.array_sum($counts).'; with photos '.$withPhotos.'; dates '.json_encode($counts)."\n";
+}
 if(($argv[2]??'')==='verify'&&!isset($stats['market']['error'])&&($stats['market']['quality']??'')!=='failed'){
  $r=call_chii($base,$key,'market',true);
  if(isset($r['error'])||($r['quality']??'')==='failed'||!array_key_exists('new',$r)||$r['new']!==0||$r['changed']!==0){$bad=true;echo "Market repeat check failed\n";}

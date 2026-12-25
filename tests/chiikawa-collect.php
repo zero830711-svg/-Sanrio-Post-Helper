@@ -21,6 +21,14 @@ expect_chii($delta['dates']===['release'=>'2027-01-02']&&!isset($delta['changes'
 expect_chii(chii_dates(['schedule'=>'発売時期：2027年2月下旬'],'takara')['release']==='2027-02/下旬');
 expect_chii(chii_dates(['title'=>'ちいかわ 2027年2月31日発売'],'list')['release']===null);
 echo "Chiikawa collector URL, JAN, date separation, and change tracking fixtures passed\n";
+$dated=['source'=>CHII_FEEDS['market'],'title'=>'ちいかわ 新作マスコット','date'=>'2026-12-24T18:00:00+09:00','url'=>'https://chiikawamarket.jp/products/new-dated-fixture','otaTopic'=>'chiikawa','market'=>true,'offerAvailable'=>false,'dateFacts'=>['release'=>'2027-01-08'],'releaseCollection'=>'https://chiikawamarket.jp/collections/20270108'];
+$checked=chii_row('market',$dated);
+expect_chii($checked['facts']['release']==='2027-01-08'&&$checked['item']['releaseCollection']===$dated['releaseCollection']&&$checked['item']['offerAvailable']===false);
+expect_chii(chii_dates(array_replace($dated,['releaseCollection'=>'https://example.com/collections/20270108']),'market')['release']===null);
+$growthDay=new DateTimeImmutable('2026-12-25',new DateTimeZone('Asia/Tokyo'));
+expect_chii(chii_today_rank($checked['facts'],$growthDay)['kind']==='listed');
+echo "Verified future market release survives sold-out/pre-sale state without claiming availability\n";
+
 $sourceColumns=array_map('chii_storage_source',array_keys(CHII_FEEDS));
 expect_chii(count($sourceColumns)===count(array_unique($sourceColumns)));
 foreach(CHII_FEEDS as $key=>$label)expect_chii(chii_public_source(chii_storage_source($key))===$key);
