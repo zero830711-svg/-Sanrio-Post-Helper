@@ -508,7 +508,7 @@ try{
  }
  if($method==='GET'&&$source==='photo'){
   $feed=(string)($_GET['feed']??'');$url=(string)($_GET['url']??'');$image=(string)($_GET['image']??'');
-  if(!chii_photo_registered(chii_db($config),$feed,$url,$image))chii_out(['ok'=>false],404);
+  if(!($feed==='overseas'?chii_overseas_photo_registered($url,$image):chii_photo_registered(chii_db($config),$feed,$url,$image)))chii_out(['ok'=>false],404);
   [$mime,$bytes]=chii_image_bytes($image);
   header('Content-Type: '.$mime);header('X-Content-Type-Options: nosniff');echo $bytes;exit;
  }

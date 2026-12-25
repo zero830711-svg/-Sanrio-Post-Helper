@@ -1245,7 +1245,13 @@
  async function extraFile(item,url,index){
   if(item.extraSource==='overseas'){
    if(!overseasPhoto(url)||!itemPhotos(item).includes(url))throw Error('掲載元の写真を確認してください。');
-   const r=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(14000)});
+   let r;
+   try{r=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('direct photo unavailable');}
+   catch{
+    const a=api('list'),u=new URL(a.url);u.pathname=u.pathname.replace(/\/otaota\.php$/,'/chiikawa-collect.php');
+    u.search=new URLSearchParams({source:'photo',feed:'overseas',url:item.url,image:url});
+    r=await fetch(u,{headers:{Authorization:'Bearer '+a.key},cache:'no-store',signal:AbortSignal.timeout(32000)});
+   }
    if(!r.ok||Number(r.headers.get('Content-Length'))>6000000)throw Error('写真を取得できません。公式ページをご確認ください。');
    const b=await r.blob(),ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[b.type];
    if(!ext||!b.size||b.size>6000000)throw Error('写真形式を確認してください。');
@@ -2247,6 +2253,12 @@
  $('otaText').addEventListener('input',()=>{if(shortDraftUndo&&$('otaText').value!==shortDraftUndo.after)shortDraftUndo=null;displayShortDraft();});
  let freeVariants={};
  function freeDraftVariants(item){
+  if(item.extraSource==='overseas'){
+   const detail=overseasDraft(item),lines=detail.split('\n');
+   const flash=[lines[0],lines[1],...(item.schedule?['🗓️ '+item.schedule]:[]),'#ちいかわ'].join('\n');
+   const cute=[lines[0],lines[1],'気になる海外のちいかわ情報💗',...lines.slice(2)].join('\n');
+   return {detail,flash:weighted(flash)<=280?flash:detail,cute:weighted(cute)<=280?cute:detail};
+  }
   const entry=daily.find(e=>e.item?.url===item.url),facts={...(item.dateFacts||{}),...(entry?.facts||{})};
   const cute=item.seriesId?seriesText(item):draftForToday({item,facts});if(!cute)return {};
   const hook=naturalProductHook(item);
