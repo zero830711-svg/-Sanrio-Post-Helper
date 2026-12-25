@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEUlEQVR4nGP43zHzPwgzwBgAcEwMfWyXKDkAAAAASUVORK5CYII=','base64');
 const one={source:'ティーズファクトリー',url:'https://store.shopping.yahoo.co.jp/tsfa-shop/sr-123.html',title:'サンリオキャラクターズ テスト商品'};
 const two={...one,url:'https://store.shopping.yahoo.co.jp/tsfa-shop/sr-456.html',title:'二つ目の商品'};
 const media=count=>Array.from({length:count},(_,i)=>'https://item-shopping.c.yimg.jp/i/n/tsfa-shop_sr-123_'+i);
