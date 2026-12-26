@@ -29,7 +29,8 @@ def valid(raw,at,check_image):
     if shop not in {'sanrio','thank-you-mart','gourmandise'} or raw.get('url')!=url:return None
     if not urlsplit(item['image']).path.startswith('/'+shop+'/'):return None
     target=parse_qs(urlsplit(item['affiliate']).query).get('pc',[])
-    if len(target)!=1 or target[0].rstrip('/')!=url.rstrip('/'):return None
+    if target and (len(target)!=1 or target[0].rstrip('/')!=url.rstrip('/')):return None
+    if not target and raw.get('affiliateConfirmed') is not True:return None
     characters=[key for key in c.CHARACTERS if c.matches_character(item['title'],key)]
     if not characters or not check_image(item['image']):return None
     price=raw.get('price')
@@ -184,7 +185,9 @@ def prepare(wp,raw,out,apply):
             if bucket and len(sample)<60:sample.append(bucket.pop(0))
     with ThreadPoolExecutor(max_workers=2) as executor:
         rows=[v for v in executor.map(lambda x:valid(x,at,c.verify_image),sample) if v]
-    if not rows:raise RuntimeError('No current in-stock verified images; no changes.')
+    if not rows:
+        result={'day':day,'checkedAt':at.isoformat(),'verified':0,'catalogPlanned':0,'catalogStatus':'not_needed','catalogPages':0,'catalogCount':0,'items':[],'mode':'apply' if apply else 'check'}
+        out.write_text(json.dumps(result));print('Daily verified: 0; existing catalog and drafts unchanged.');return result
     ids=','.join(str(v[0]) for v in c.CHARACTERS.values())
     pages=query(wp,'pages',{'context':'edit','per_page':100,'include':ids,'_fields':'id,slug,content'})
     if len(pages)!=len(c.CHARACTERS):raise RuntimeError('Catalog page inventory incomplete')
