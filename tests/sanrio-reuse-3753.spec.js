@@ -64,3 +64,42 @@ test('Sanrio reuse revenue factors and exact product-photo grouping do not merge
  },fixture);
  expect(out.groups).toEqual([['a','b'],['c']]);expect(out.preferred).toBe(true);
 });
+
+test('reported three mascot mobile stand captions group despite different photos, titles and short links',async({page})=>{
+ await setup(page);
+ const rows=[
+  {...fixture,images:['https://pbs.twimg.com/media/stand-july2-a.jpg','https://pbs.twimg.com/media/stand-july2-b.jpg']},
+  {...fixture,id:'stand-sept7',title:'人気商品ピックアップ グルマンディーズのロングセラー',text:'グルマンディーズより「サンリオキャラクターズ マスコットモバイルスタンド」✨\nAmazon https://link.amazon/sept\n楽天 https://a.r10.to/sept\n#サンリオ',postedAt:'2026-09-07T00:00:00Z',images:['https://pbs.twimg.com/media/stand-sept-a.jpg','https://pbs.twimg.com/media/stand-sept-b.jpg'],urlClicks:661,impressions:75113,amazon:'https://link.amazon/sept',rakuten:'https://a.r10.to/sept'},
+  {...fixture,id:'stand-july16',title:'マスコットモバイルスタンド',text:'「マスコットモバイルスタンド」お気に入りの推しを飾りたい🎀\nAmazon https://link.amazon/july\n楽天 https://a.r10.to/july\n#サンリオ',postedAt:'2026-07-16T00:00:00Z',images:['https://pbs.twimg.com/media/stand-july16-a.jpg','https://pbs.twimg.com/media/stand-july16-b.jpg'],urlClicks:430,impressions:58108,amazon:'https://link.amazon/july',rakuten:'https://a.r10.to/july'},
+  {...fixture,id:'other-product',title:'グルマンディーズ スマホスタンド',text:'グルマンディーズの「スマホスタンド」違う商品です。',images:['https://pbs.twimg.com/media/other.jpg'],amazon:'https://link.amazon/other',rakuten:'',impressions:100,urlClicks:10}
+ ];
+ const result=await page.evaluate(async rows=>{
+  await dbDeleteMany((await dbGetAll()).map(x=>x.id));
+  await dbPutMany(rows);
+  const groups=groupTodayPosts([...rows].sort(compareTodayPosts)).map(group=>group.map(x=>x.id));
+  stampRecommendations=async()=>{};await renderToday();
+  return groups;
+ },rows);
+ expect(result).toEqual([['stand','stand-sept7','stand-july16'],['other-product']]);
+ await expect(page.locator('.today-news-row')).toHaveCount(2);
+ const group=page.locator('.today-news-row').filter({has:page.getByText('元投稿3件を見る',{exact:true})});
+ await expect(group.locator('h3')).toHaveText('グルマンディーズ マスコットモバイルスタンド');
+ await group.getByText('元投稿3件を見る',{exact:true}).click();
+ await expect(group.locator('.today-original')).toHaveCount(3);
+ await group.locator('.today-original').filter({hasText:'人気商品ピックアップ'}).getByRole('button',{name:'この元投稿で準備'}).click();
+ await expect(page.locator('#detailCandidateTools a[href="https://link.amazon/sept"]')).toHaveCount(1);
+ await expect(page.locator('#detailCandidateTools a[href="https://link.amazon/oldA"]')).toHaveCount(0);
+ await page.locator('#closeDetailModal').click();
+ // Marking just one original as used suppresses the other copies without rewriting their history.
+ const checks=await page.evaluate(async rows=>{
+  const recent={...rows[1],lastRepostedAt:new Date().toISOString()};
+  const candidateRows=[rows[0],recent,rows[2],rows[3]];
+  const a=candidatePoolAnalysis(candidateRows);
+  const separate={...rows[2],id:'separate'};separatedProductIds.add(separate.id);
+  const separated=groupTodayPosts([rows[0],separate]).length;separatedProductIds.delete(separate.id);
+  const edition={...rows[2],id:'edition',text:rows[2].text+'\n限定版'};
+  return {ready:a.ready.map(x=>x.id),sameProduct:a.counts.sameProduct,separated,editions:groupTodayPosts([rows[0],edition]).length,saved:(await dbGetAll()).map(x=>({id:x.id,amazon:x.amazon})).sort((a,b)=>a.id.localeCompare(b.id))};
+ },rows);
+ expect(checks.ready).toEqual(['other-product']);expect(checks.sameProduct).toBe(2);expect(checks.separated).toBe(2);expect(checks.editions).toBe(2);
+ expect(checks.saved).toEqual(rows.map(x=>({id:x.id,amazon:x.amazon})).sort((a,b)=>a.id.localeCompare(b.id)));
+});

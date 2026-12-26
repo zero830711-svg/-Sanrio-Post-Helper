@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.26-3757";
+const APP_VERSION="2026.12.26-3758";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -545,7 +545,7 @@ function adaptiveReusePolicy(item){
 }
 function cooldownProductKeys(item){
   if(separatedProductIds.has(String(item.id)))return [];
-  return [...new Set([...productGroupKeys(item),...revenueProductIds(item)])];
+  return [...new Set([...productGroupKeys(item),...revenueProductIds(item),...todayProductNameKeys(item)])];
 }
 function reuseIntervalReason(item,now=Date.now()){
   const policy=adaptiveReusePolicy(item);
@@ -732,7 +732,7 @@ function recentProductIndex(all,now=Date.now()){
     const policy=adaptiveReusePolicy(item);
     for(const key of cooldownProductKeys(item)){
       if(!index.has(key))index.set(key,[]);
-      index.get(key).push({id:item.id,time,days:key.startsWith("name:")?30:policy.days,reason:policy.reason});
+      index.get(key).push({id:item.id,time,days:key.startsWith("name:")?30:policy.days,reason:policy.reason,...(key.startsWith("series:")?{productIds:revenueProductIds(item)}:{})});
     }
   }
   return index;
@@ -741,7 +741,7 @@ function recentSameProductReason(x,all,now=Date.now(),index=null,allowNewInfo=tr
   const keys=cooldownProductKeys(x);if(!keys.length||allowNewInfo&&hasNewProductInformation(x))return "";
   const lookup=index||recentProductIndex(all,now);
   const blocked=keys.flatMap(key=>lookup.get(key)||[])
-    .filter(o=>o.id!==x.id&&o.time+o.days*86400000>now)
+    .filter(o=>o.id!==x.id&&o.time+o.days*86400000>now&&(!o.productIds||!todayConflictingProductIds(revenueProductIds(x),o.productIds)))
     .sort((a,b)=>(b.time+b.days*86400000)-(a.time+a.days*86400000))[0];
   if(!blocked)return "";
   return blocked.days>30?"同じ商品："+blocked.reason+"（候補復帰まで約"+Math.max(1,Math.ceil((blocked.time+blocked.days*86400000-now)/86400000))+"日）":
@@ -2447,6 +2447,39 @@ async function renderTodayProgress(){
   const skipped=new Set(items.filter(x=>x.skippedAt&&localDayKey(new Date(x.skippedAt))===today).map(canonicalPostKey)).size;
   root.innerHTML='<span>今日：再投稿 <strong>'+reposted+'</strong>件</span><span>見送り <strong>'+skipped+'</strong>件</span>';
 }
+// Archived captions can differ completely while describing the same product.
+// Compare the extracted manufacturer/product name, never the promotional headline.
+function todayProductVariants(item){
+ const raw=[item.title,item.text].filter(Boolean).join("\n").replace(/https?:\/\/\S+/gi," ").normalize("NFKC");
+ const normalize=value=>String(value||"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+ return [...new Set(raw.match(/(?:第\s*[0-9]+\s*[巻弾]|[0-9]+\s*巻|(?:vol\.?|ver\.?)\s*[0-9]+|限定版|特装版|改訂版|新版|増補版|電子版)/giu)||[])].map(normalize).sort().join("|");
+}
+function todayConflictingProductIds(a,b){
+ return a.some(id=>b.some(otherId=>id!==otherId&&id.split(":")[0]===otherId.split(":")[0]));
+}
+function todayProductNameKeys(item){
+ if(separatedProductIds.has(String(item.id)))return [];
+ const normalize=value=>String(value||"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+ const display=todayOps.productName(item);
+ const name=normalize(display.name);
+ const variants=todayProductVariants(item);
+ const keys=[];
+ // Exact alias of the observed product series, including the maker-less old caption.
+ // Don't strip arbitrary brands or suffixes: a different product stays separate.
+ if(/^(?:グルマンディーズ)?(?:サンリオ(?:キャラクターズ)?)?マスコットモバイルスタンド$/u.test(name)){
+  keys.push("series:gourmandise:マスコットモバイルスタンド:"+variants);
+ }
+ // For other products, a precise extracted name AND explicit maker are required.
+ // Retailer links, photos and original text remain attached to each original.
+ const maker=name.match(/^(グルマンディーズ|バンダイ|タカラトミー|リーメント|粧美堂|サンスター文具|ティーズファクトリー|ナカジマコーポレーション|スケーター|サンアート|エンスカイ|hori)/u)?.[1];
+ if(display.precise&&maker){
+  const model=name.slice(maker.length).replace(/^サンリオ(?:キャラクターズ)?/u,"");
+  if(model.length>=10&&!/^(?:新作|限定|人気|コラボ|新商品|キャラクターズ|グッズ|シリーズ|コレクション)/u.test(model)){
+   keys.push("series:"+maker+":"+model+":"+variants);
+  }
+ }
+ return keys;
+}
 function todayProductIdentity(item){
  const post=canonicalPostKey(item);
  if(separatedProductIds.has(String(item.id)))return {post,ids:[],keys:[post],variants:''};
@@ -2462,7 +2495,7 @@ function todayProductIdentity(item){
  const display=todayOps.productName(item);if(display.precise)names.push(normalize(display.name));
  const book=raw.match(/サンリオ(?:キャラクターズ|キャラ)?(?:の)?[ 　]*(?:ボールペン[ 　]*)?イラスト[帖帳]/u);
  if(book)names.push("サンリオイラスト帖");
- const variants=[...new Set(raw.normalize("NFKC").match(/(?:第\s*[0-9]+\s*[巻弾]|[0-9]+\s*巻|(?:vol\.?|ver\.?)\s*[0-9]+|限定版|特装版|改訂版|新版|増補版|電子版)/giu)||[])].map(normalize).sort().join("|");
+ const variants=todayProductVariants(item);
  const photos=mediaArray(item.images||(item.image?[item.image]:[])).filter(url=>/^https?:\/\//i.test(url)).map(url=>{
   try{
    const parsed=new URL(url);
@@ -2478,7 +2511,7 @@ function todayProductIdentity(item){
  const sharedLinks=todayAffiliateLinks(item).filter(link=>['amazon','rakuten'].includes(link.kind)).map(link=>link.url);
  const shortKeys=names[0]?.length>=10&&sharedLinks.length===1&&/^https:\/\/(?:amzn\.to|link\.amazon|a\.r10\.to)\/[^/?#]+$/i.test(sharedLinks[0])?['short:'+names[0]+':'+sharedLinks[0]]:[];
  const photoSet=new Set(photos).size>=2?['photo-set:'+variants+':'+[...new Set(photos)].sort().join('|')]:[];
- return {post,ids:productIds,variants,keys:[...new Set([post,...(singleProduct?[...productIds,...photoKeys,...shortKeys,...photoSet]:[])])]};
+ return {post,ids:productIds,variants,keys:[...new Set([post,...(singleProduct?[...productIds,...photoKeys,...shortKeys,...photoSet,...todayProductNameKeys(item)]:[])])]};
 }
 function groupTodayPosts(items){
  const identities=new Map(),index=new Map(),groups=[];
@@ -2489,7 +2522,7 @@ function groupTodayPosts(items){
   let group=[...candidates].find(candidate=>candidate.every(member=>{
    const other=identities.get(member);
    if(identity.post===other.post)return true;
-   const conflicting=identity.ids.some(id=>other.ids.some(otherId=>id!==otherId&&id.split(":")[0]===otherId.split(":")[0]));
+   const conflicting=todayConflictingProductIds(identity.ids,other.ids);
    return !conflicting&&identity.variants===other.variants&&identity.keys.some(key=>other.keys.includes(key));
   }));
   if(!group){group=[];groups.push(group);}
@@ -2530,7 +2563,7 @@ async function renderToday(){
   const pool=(await getReadyItems(analysis)).filter(x=>todayOps.checkStatus(x).kind!=='ended');
   const groups=groupTodayPosts([...pool].sort(compareTodayPosts));
   const allRepresentatives=groups.map(group=>group[0]);
-  const representatives=query?allRepresentatives.filter(x=>[x.title,x.text].join(" ").normalize("NFKC").toLowerCase().includes(query)):allRepresentatives;
+  const representatives=query?groups.filter(group=>group.some(x=>[x.title,x.text,todayOps.title(x)].join(" ").normalize("NFKC").toLowerCase().includes(query))).map(group=>group[0]):allRepresentatives;
   const confirmed=representatives.filter(x=>todayOps.checkStatus(x).kind==='available');
   const verifiedBase=confirmed.length?await getRoleBasedPicks(confirmed):[];
   const review=representatives.filter(x=>todayOps.checkStatus(x).kind!=='available'&&(feed!=='focus'||!todayOps.oldPromo(x)));
