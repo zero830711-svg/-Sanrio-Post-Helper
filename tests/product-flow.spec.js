@@ -83,7 +83,7 @@ test('AIはボタンでのみ生成し入力済みのリンクと本文を保持
  await page.route('**/news.php?**',r=>{
   if(new URL(r.request().url()).searchParams.get('action')!=='product-groq-draft')return r.fulfill({json:{ok:true,items:[]}});
   calls++;expect(r.request().postDataJSON().links).toEqual([{kind:'rakuten',url:search}]);
-  return r.fulfill({json:{ok:true,configured:true,text:generated}});
+  return r.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',text:generated}});
  });
  await page.getByRole('button',{name:'確認・共有',exact:true}).click();expect(calls).toBe(0);
  await expect(page.locator('#lovelyPostText')).not.toHaveValue(/以前の自動生成/);
@@ -100,7 +100,7 @@ test('新着商品の詳細取得中に楽天検索へ切り替えても操作�
   }
   return r.fulfill({json:{ok:true,items:[pending],nextPage:null}});
  });
- await page.locator('#homeNewTab').click();await page.locator('[data-lovely-select="'+pending.url+'"]').click();
+ await page.locator('#homeNewTab').click();await page.locator('#lovelyList [data-lovely-select="'+pending.url+'"]').click();
  await expect(page.locator('#lovelyConfirmed')).toBeDisabled();await expect.poll(()=>!!release).toBe(true);
  await page.locator('#homeProductFlowTab').click();await page.getByRole('button',{name:'確認・共有',exact:true}).click();
  await expect(page.locator('#lovelyConfirmed')).toBeEnabled();await expect(page.locator('#lovelyPhotos')).toBeEnabled();
