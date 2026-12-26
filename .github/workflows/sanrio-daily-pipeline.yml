@@ -1,0 +1,121 @@
+name: Sanrio daily catalog and editorial preparation
+on:
+  pull_request:
+    paths:
+      - scripts/fetch-daily-sanrio.php
+      - scripts/daily-sanrio-pipeline.py
+      - server/lolipop/daily-pipeline.php
+      - tests/daily-sanrio-pipeline.php
+      - tests/test_daily_sanrio_pipeline.py
+      - tests/product-flow.spec.js
+      - product-flow.js
+      - lovely-watch.js
+      - index.html
+      - .github/workflows/sanrio-daily-pipeline.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/fetch-daily-sanrio.php
+      - scripts/daily-sanrio-pipeline.py
+      - server/lolipop/daily-pipeline.php
+      - .github/workflows/sanrio-daily-pipeline.yml
+  schedule:
+    - cron: '35 21 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-daily-pipeline-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: |
+          php -l scripts/fetch-daily-sanrio.php
+          php -l server/lolipop/daily-pipeline.php
+          php tests/daily-sanrio-pipeline.php
+          python3 -m unittest discover -s tests -p test_daily_sanrio_pipeline.py -v
+          node --check product-flow.js
+          node --check lovely-watch.js
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test tests/product-flow.spec.js
+  prepare:
+    if: github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+      LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+      LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+      LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+      LOLIPOP_TREND_DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          python3 -m pip install --quiet Pillow
+          sudo apt-get update -qq
+          sudo apt-get install --yes lftp
+      - name: Collect exact available items, append catalog, create at most three drafts
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          get .rakuten-settings.php -o "$temp/settings.php"
+          get config.php -o "$temp/config.php"
+          bye
+          LFTP
+          php scripts/fetch-daily-sanrio.php "$temp/settings.php" "$temp/candidates.json"
+          python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --apply
+          python3 - "$temp/feed.json" "$temp/daily-pipeline-data.php" <<'PY'
+          import base64,sys,json
+          data=open(sys.argv[1],'rb').read()
+          assert json.loads(data)['mode']=='apply'
+          with open(sys.argv[2],'w') as f:
+              f.write("<?php\nif(!defined('SPH_DAILY_PRIVATE_READ')){http_response_code(404);exit;}\nreturn json_decode(base64_decode('"+base64.b64encode(data).decode()+"'),true);\n")
+          PY
+          php -l "$temp/daily-pipeline-data.php"
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          put server/lolipop/daily-pipeline.php
+          put "$temp/daily-pipeline-data.php" -o daily-pipeline-data-next.php
+          mv daily-pipeline-data-next.php daily-pipeline-data.php
+          bye
+          LFTP
+          php -r '
+          $config=require $argv[1];$url="https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/daily-pipeline.php";
+          $c=curl_init($url);curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>20]);
+          curl_exec($c);if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==401)throw new RuntimeException("Private daily feed not protected");
+          curl_setopt($c,CURLOPT_HTTPHEADER,["Authorization: Bearer ".$config["sync_key"],"Origin: https://zero830711-svg.github.io"]);$body=curl_exec($c);
+          if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==200)throw new RuntimeException("Daily feed not available");
+          $d=json_decode($body,true);$wanted=json_decode(file_get_contents($argv[2]),true);
+          if(empty($d["ok"])||count($d["items"]??[])>3||$d["day"]!==$wanted["day"]||$d["items"]!==$wanted["items"])throw new RuntimeException("Daily feed mismatch");
+          curl_close($c);
+          $c=curl_init(str_replace("daily-pipeline.php","daily-pipeline-data.php",$url));curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>20]);$b=curl_exec($c);if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==404||$b!=="")throw new RuntimeException("Direct feed data accessible");curl_close($c);
+          echo "Verified private feed: ".count($d["items"])." draft(s), direct data guarded.\n";
+          ' "$temp/config.php" "$temp/feed.json"

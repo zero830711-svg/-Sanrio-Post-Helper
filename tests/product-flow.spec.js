@@ -6,7 +6,9 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
 function entry(link=true){
  return {id:'test-id',item:{rakuten:true,rakutenService:'market',rakutenCode:'market:shop1:kitty',code:'market:shop1:kitty',url:product,title:'ハローキティのマスコット',source:'楽天市場',images:[],paragraphs:['JAN：4901234567894']},body:'🎀 ハローキティのマスコットが登場',selected:[],identity:{jan:'4901234567894',model:'',keyword:'4901234567894'},match:{link:link?search:'',linkMode:link?'search':'none',searchAffiliate:link?search:'',itemAffiliate:link?affiliate:'',searchUrl:'https://search.rakuten.co.jp/search/mall/4901234567894/',shopCount:link?2:0,matchStatus:link?'JAN・型番で照合済み':'商品一致の確認待ち',candidates:[]},warnings:[],createdAt:1,updatedAt:1,mark:''};
 }
-async function setup(page,row,{candidate=false}={}){
+async function setup(page,row,{candidate=false,daily=null}={}){
+ if(!daily)await page.route('**/daily-pipeline.php',r=>r.fulfill({status:404,json:{ok:false}}));
+ else await page.route('**/daily-pipeline.php',r=>r.fulfill({json:daily}));
  const calls=[];let enabled=true,entries=candidate?[]:[row];
  const sources=candidate?[{code:row.item.code,service:'market',sourceLabel:'楽天市場',title:row.item.title,url:product,price:1500,shop:'テスト店'}]:[];
  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
@@ -81,7 +83,7 @@ test('AIはボタンでのみ生成し入力済みのリンクと本文を保持
  await page.route('**/news.php?**',r=>{
   if(new URL(r.request().url()).searchParams.get('action')!=='product-groq-draft')return r.fulfill({json:{ok:true,items:[]}});
   calls++;expect(r.request().postDataJSON().links).toEqual([{kind:'rakuten',url:search}]);
-  return r.fulfill({json:{ok:true,configured:true,text:generated}});
+  return r.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',text:generated}});
  });
  await page.getByRole('button',{name:'確認・共有',exact:true}).click();expect(calls).toBe(0);
  await expect(page.locator('#lovelyPostText')).not.toHaveValue(/以前の自動生成/);
@@ -98,9 +100,33 @@ test('新着商品の詳細取得中に楽天検索へ切り替えても操作�
   }
   return r.fulfill({json:{ok:true,items:[pending],nextPage:null}});
  });
- await page.locator('#homeNewTab').click();await page.locator('[data-lovely-select="'+pending.url+'"]').click();
+ await page.locator('#homeNewTab').click();await page.locator('#lovelyList [data-lovely-select="'+pending.url+'"]').click();
  await expect(page.locator('#lovelyConfirmed')).toBeDisabled();await expect.poll(()=>!!release).toBe(true);
  await page.locator('#homeProductFlowTab').click();await page.getByRole('button',{name:'確認・共有',exact:true}).click();
  await expect(page.locator('#lovelyConfirmed')).toBeEnabled();await expect(page.locator('#lovelyPhotos')).toBeEnabled();
  release();await expect(page.locator('#lovelyTitle')).toHaveText(row.item.title);
+});
+
+test('毎日の優先候補からブログ下書きとSNS準備を開く（既存の紹介リンクを保持）',async({page})=>{
+ const item={code:'shop1:kitty',title:'ハローキティ マスコット',displayTitle:'ハローキティ マスコット',image:'https://image.rakuten.co.jp/shop1/kitty.jpg',affiliate,url:product,price:1200,shopLabel:'楽天公式店',checkedAt:new Date().toISOString(),specs:{サイズ:'約10cm'},draftId:123};
+ await setup(page,entry(),{daily:{ok:true,checkedAt:new Date().toISOString(),verified:8,items:[item]}});
+ const shelf=page.locator('#dailyPipeline');
+ await expect(shelf.getByRole('link',{name:'ブログ下書き'})).toHaveAttribute('href','https://sanrio-fan.site/wp-admin/post.php?post=123&action=edit');
+ await shelf.getByRole('button',{name:'SNS投稿準備'}).click();
+ await expect(page.locator('#productFlowPanel #lovelyEditor')).toBeVisible();
+ await expect(page.locator('#lovelyRakuten')).toHaveValue(affiliate);
+ await expect(page.locator('#lovelyPostText')).toHaveValue(new RegExp('ハローキティ'));
+ await page.locator('#lovelyRakuten').fill(search);
+ await page.locator('#lovelyBack').click();
+ await shelf.getByRole('button',{name:'SNS投稿準備'}).click();
+ await expect(page.locator('#lovelyRakuten')).toHaveValue(search);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
+test('前日の取得結果は在庫確認を促しSNS準備ボタンを出さない',async({page})=>{
+ const stale=new Date(Date.now()-25*3600000).toISOString();
+ await setup(page,entry(),{daily:{ok:true,checkedAt:stale,verified:1,items:[{code:'shop1:kitty',title:'ハローキティ マスコット',image:'https://image.rakuten.co.jp/shop1/kitty.jpg',affiliate,url:product,draftId:123}]}});
+ const shelf=page.locator('#dailyPipeline');
+ await expect(shelf.getByText('販売状況を再確認')).toBeVisible();
+ await expect(shelf.getByRole('button',{name:'SNS投稿準備'})).toHaveCount(0);
+ await expect(shelf.getByRole('link',{name:'商品を確認'})).toBeVisible();
 });
