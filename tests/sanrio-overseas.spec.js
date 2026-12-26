@@ -74,7 +74,7 @@ test('香港公式画像の部分取得では白紙を選択せず、失敗を�
 test('同日同価格の公式シリーズのみ集約、個別の下書きと投稿記録を保持',async({page})=>{
  await setup(page);await page.locator('[data-so-region=TW]').click();const group=page.locator('#soList > .so-row').filter({hasText:'個別商品を見る（2件）'});
  await expect(group).toHaveCount(1);await group.locator('summary').click();await expect(group.locator('.so-series article')).toHaveCount(2);
- await group.getByRole('button',{name:'まとめて投稿準備'}).click();await expect(page.locator('#soText')).toHaveValue(/シナモロール・ハローキティ/);await expect(page.locator('#soPhotoTotal')).toContainText('取得済み 2 / 掲載 2枚');await page.locator('#soChooseAll').click();await page.locator('[data-so-layout=2]').click();await expect(page.locator('#soPrepared img')).toHaveCount(1);
+ await group.getByRole('button',{name:'まとめて投稿準備'}).click();await expect(page.locator('#soText')).toHaveValue(/シナモロール・ハローキティ/);await expect(page.locator('#soPhotoTotal')).toContainText('取得済み 2 / 掲載 2枚');await page.locator('#soChooseAll').click();await page.locator('[data-so-layout="2"]').click();await expect(page.locator('#soPrepared img')).toHaveCount(1);
  await page.locator('#soText').fill('グループ下書き');await page.locator('#soBack').click();await page.reload();await page.getByRole('tab',{name:'海外情報',exact:true}).click();
  await page.locator('#soList > .so-row').filter({hasText:'個別商品を見る（2件）'}).getByRole('button',{name:'続きから'}).click();await expect(page.locator('#soText')).toHaveValue('グループ下書き');await page.locator('#soMarkDone').click();
  await expect(page.locator('#soList > .so-row').filter({hasText:series1.title})).toBeVisible();await expect(page.locator('#soList > .so-row').filter({hasText:series2.title})).toBeVisible();
