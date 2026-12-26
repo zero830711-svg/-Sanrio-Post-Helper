@@ -67,6 +67,47 @@ class TestDaily(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'image render missing'):
             m.publish_verified(wp,{'id':1},x)
         self.assertNotIn({'status':'publish'},wp.writes)
+    def test_mobile_layout_and_affiliate(self):
+        x=valid(raw('kitty','ハローキティ ヘアクリップ サンリオ公式'))
+        y=valid(raw('cinn','シナモロール マスコット'))
+        p=m.draft_payload(x,[x,y]);body=p['content']
+        self.assertEqual(p['title'],'ハローキティ ヘアクリップ')
+        self.assertLess(body.index('sf-daily-hero'),body.index('sf-daily-price'))
+        self.assertLess(body.index('sf-daily-price'),body.index('商品情報'))
+        self.assertEqual(body.count('class="sf-daily-buy"'),2)
+        self.assertIn(m.html.escape(x['affiliate'],quote=True),body)
+        self.assertIn(m.html.escape(y['affiliate'],quote=True),body)
+        self.assertIn('sf-daily-layout:v2',body)
+        self.assertNotIn('Amazon',body)
+    def test_diverse_selection(self):
+        a=valid(raw('kitty','ハローキティ マスコット'))
+        b=valid(raw('kitty2','ハローキティ ヘアクリップ'))
+        z=valid(raw('cinn','シナモロール マスコット'))
+        u=valid(raw('purin','ポムポムプリン ポーチ'))
+        selected=m.diverse_shortlist([a,b,z,u],lambda _:False)
+        self.assertEqual(len(selected),3)
+        self.assertEqual(len({p['characters'][0] for p in selected}),3)
+    def test_pilot_upgrade_preserves_manual_edits(self):
+        x=valid(raw());old=m.legacy_draft_payload(x)
+        class Wp:
+            def __init__(self):
+                self.p={'id':1,'slug':m.slug(x),'status':'publish','content':{'raw':old['content']},'title':{'raw':old['title']},'excerpt':{'raw':old['excerpt']}}
+                self.writes=0
+            def call(self,route,data=None):
+                if data:
+                    self.writes+=1
+                    for k,v in data.items():self.p[k]={'raw':v}
+                from copy import deepcopy
+                return deepcopy(self.p)
+        wp=Wp()
+        with patch.object(m,'PILOT_SLUGS',{m.slug(x)}):
+            m.upgrade_pilot(wp,{'id':1},x,[])
+            self.assertIn(m.LAYOUT,wp.p['content']['raw'])
+            self.assertEqual(wp.writes,1)
+            wp=Wp();wp.p['content']['raw']+='<p>手動の追記</p>'
+            with self.assertRaisesRegex(RuntimeError,'refusing automatic overwrite'):
+                m.upgrade_pilot(wp,{'id':1},x,[])
+            self.assertEqual(wp.writes,0)
     def test_api_specs_only(self):
         self.assertEqual(m.specs('大人気！来月発売、今だけ限定'),{})
         self.assertNotIn('素材',m.specs('素材：商品注意説明'))

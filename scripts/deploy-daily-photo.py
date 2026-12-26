@@ -1,5 +1,5 @@
 """Deploy exactly one scoped MU plugin; use existing FTPS credentials and verify the production WordPress root."""
-import ftplib,ssl,os,io,urllib.parse,urllib.request
+import ftplib,ssl,os,io,urllib.parse,urllib.request,hashlib
 from pathlib import Path
 HOST=os.environ['LOLIPOP_FTP_HOST'];ep=urllib.parse.urlsplit(HOST if '://' in HOST else 'ftp://'+HOST)
 name='sf-daily-product-photo.php'
@@ -14,8 +14,11 @@ with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=45) as ftp:
     if 'wp-config.php' not in ftp.nlst():raise RuntimeError('WordPress root missing')
     ftp.cwd('wp-content/mu-plugins')
     if name in ftp.nlst():
-        if get(ftp,name)!=data:raise RuntimeError('Unknown existing daily-photo plugin; refuse overwrite')
-        print('Daily remote-photo plugin already verified.')
+        old=get(ftp,name)
+        if old!=data and hashlib.sha256(old).hexdigest()!='502b33e3010e5ebfa7a5d08ad8b4ff9afc107fd351826672005420d564e070db':
+            raise RuntimeError('Unknown existing daily-photo plugin; refuse overwrite')
+    else:old=None
+    if old==data:print('Daily remote-photo plugin already verified.')
     else:
         tmp=name+'.'+os.environ['GITHUB_RUN_ID']+'.tmp'
         ftp.storbinary('STOR '+tmp,io.BytesIO(data))
