@@ -751,3 +751,11 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 #detailReuseText{width:100%;box-sizing:border-box;min-height:112px;font-size:16px;line-height:1.45;border:1px solid #e8dce3;border-radius:8px;padding:8px;resize:vertical}
 #detailReuseNote,#detailReuseCount,#detailStockNote{margin:2px 0;font-size:10px;overflow-wrap:anywhere}
 #detailReuseNote:empty{display:none}#detailReuseCount.over{color:#a6002b;font-weight:700}
+/* 3759: keep stock holds separate from ordinary reuse candidates. */
+#detailStockWait{background:#fff1d6;color:#795223;border-color:#e4cba2;min-height:44px;white-space:normal}
+#detailStockWait[hidden],#detailStockWaiting[hidden],#todayRestockShelf[hidden]{display:none!important}
+.today-state.waiting{background:#fff1d6;color:#825526}
+.today-restock-row{padding:7px 0;border-bottom:1px solid #eee3ea;overflow-wrap:anywhere}
+.today-restock-row .today-meta{display:block}
+#todayRestockSummary{color:#875731;font-weight:700;cursor:pointer}
+#todayHomePanel[data-feed=stock] #todayRestockShelf:not([hidden]){display:block}

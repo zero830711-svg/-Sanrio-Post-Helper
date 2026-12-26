@@ -10,13 +10,15 @@ const todayOps=(()=>{
  const key=item=>String(item.id);
  function observation(item,now=Date.now()){
   const r=read()[key(item)];
-  if(!r||r.identity!==identity(item)||!Number.isFinite(r.at)||r.at>now)return null;
+  if(!r||!Number.isFinite(r.at)||r.at>now)return null;
+  if(r.state==='waiting')return r; // Affiliate link edits must not silently clear a restock hold.
+  if(r.identity!==identity(item))return null;
   if(r.state==='ended')return r;
   return now-r.at<DAY?r:null;
  }
  function save(item,state,source='手動',now=Date.now()){
-  try{const data=read();data[key(item)]={state,source,identity:identity(item),at:now};
-   const entries=Object.entries(data).sort((a,b)=>b[1].at-a[1].at).slice(0,1500);
+  try{const data=read(),prior=data[key(item)];data[key(item)]={state,source,identity:identity(item),at:now,...(state==='available'&&prior?.state==='waiting'?{restocked:true}:state==='available'&&prior?.restocked?{restocked:true}:{})};
+   const entries=Object.entries(data).sort((a,b)=>Number(b[1].state==='waiting')-Number(a[1].state==='waiting')||b[1].at-a[1].at).slice(0,1500);
    localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(entries)));rawCache=null;statusCache=new WeakMap();return true;
   }catch{rawCache=null;dataCache={};statusCache=new WeakMap();return false;}
  }
@@ -41,8 +43,9 @@ const todayOps=(()=>{
   const memo=value=>{statusCache.set(item,{stamp,value,amazon:item.amazon,rakuten:item.rakuten,text:item.text,affiliateUrl:item.affiliateUrl});return value;};
   const record=observation(item);
   if(record?.state==='ended'||expiredSale(item))return memo({kind:'ended',label:'終了確認済み・期限経過'});
+  if(record?.state==='waiting')return memo({kind:'waiting',label:'在庫切れ・再入荷待ち'});
   if(record?.state==='listed')return memo({kind:'review',label:'Amazon掲載確認・在庫要確認'});
-  if(record?.state==='available')return memo({kind:'available',label:(record.source==='楽天API'?'楽天購入可能商品掲載':'販売確認済み')+'（'+new Date(record.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'})+'）'});
+  if(record?.state==='available')return memo({kind:'available',label:(record.restocked?'再入荷確認済み':record.source==='楽天API'?'楽天購入可能商品掲載':'販売確認済み')+'（'+new Date(record.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'})+'）'});
   return memo({kind:'review',label:oldPromo(item)?'過去のセール・条件を要確認':'販売状況を要確認'});
  }
  function restore(item,record=null){
@@ -54,10 +57,10 @@ const todayOps=(()=>{
   const asin=products[0].slice(5),data=await window.sphAmazonCreatorRequest('search',{keywords:asin,page:1});
   if(data.ok!==true||!Array.isArray(data.items)||!data.items.some(row=>ids({amazon:row.url}).includes('asin:'+asin)))return false;
   // Existing Creators search returns product listings, not inventory. Never call this available.
-  if(['ended','available'].includes(observation(item)?.state))return false;
+  if(['ended','available','waiting'].includes(observation(item)?.state))return false;
   return save(item,'listed','Amazon API');
  }
- let checking=false,lastAuto=0,attempted=new Set();
+ let checking=false,lastAuto=0,attempted=new Set(),holdAttempts=new Map();
  async function checkBoth(item){
   if(checking)return {changed:false,busy:true};
   checking=true;let changed=false;
@@ -79,15 +82,18 @@ const todayOps=(()=>{
   if(!r.ok)return false;const d=await r.json();
   // Backend searches availability=1. No exact match is NOT proof of sold out.
   if(d.ok!==true||!Array.isArray(d.items)||!d.items.some(row=>row.code===code&&ids({rakuten:row.url}).includes('rakuten:'+code)))return false;
-  if(observation(item)?.state==='ended')return false;
+  const prior=observation(item);
+  if(prior?.state==='ended'||(prior?.state==='waiting'&&prior.identity!==identity(item)))return false;
   return save(item,'available','楽天API');
  }
- async function autoCheck(items){
+ async function autoCheck(items,waiting=[]){
   if(checking||Date.now()-lastAuto<120000||document.hidden||!cloudSettings().key)return;
   checking=true;lastAuto=Date.now();let changed=false;
   try{
-   const rk=items.filter(x=>checkStatus(x).kind==='review'&&exactProducts(x,'rakuten').length===1&&!attempted.has('rk:'+identity(x))).slice(0,2);
-   for(const item of rk){attempted.add('rk:'+identity(item));try{if(await checkRakuten(item))changed=true;}catch{}}
+   const readyToCheck=x=>exactProducts(x,'rakuten').length===1&&!attempted.has('rk:'+identity(x));
+   const held=waiting.filter(x=>checkStatus(x).kind==='waiting'&&exactProducts(x,'rakuten').length===1&&(!holdAttempts.has(identity(x))||Date.now()-holdAttempts.get(identity(x))>=6*3600000)).slice(0,2);
+   const rk=[...held,...items.filter(x=>checkStatus(x).kind==='review'&&readyToCheck(x))].slice(0,2);
+   for(const item of rk){if(checkStatus(item).kind==='waiting')holdAttempts.set(identity(item),Date.now());else attempted.add('rk:'+identity(item));try{if(await checkRakuten(item))changed=true;}catch{}}
    const am=items.find(x=>checkStatus(x).kind==='review'&&observation(x)?.state!=='listed'&&exactProducts(x,'amazon').length===1&&!attempted.has('am:'+identity(x)));
    if(am){attempted.add('am:'+identity(am));try{if(await checkAmazon(am))changed=true;}catch{}}
   }finally{checking=false;if(changed)document.dispatchEvent(new Event('sph-today-availability'));}
@@ -156,7 +162,8 @@ const todayOps=(()=>{
   const safeName=(!p.precise&&/好評|話題|人気|限定|売り切れ|売切れ|完売|予約|再販|再入荷|発売|開催|販売|登場|終了|受付|大注目|最安/.test(stripped)?'':stripped)||'サンリオグッズ';
   let dateLine='';try{const match=domesticCandidates.reuse([item])[0];if(match?.evidence?.verified){const dates=domesticCandidates.upcomingDates(match.evidence);const date=dates.reservation||dates.release;if(date)dateLine='🗓️ 公式案内：'+date.slice(5).replace('-','/')+' '+(dates.reservation?'予約開始予定':'発売予定');}}catch{}
   const hook=linkLines(item).length?'気になる方はリンク先で商品情報をご確認ください🛍️':'お気に入りのアイテムをチェック💕';
-  const body=['🎀💖【サンリオグッズ紹介】💖🎀',safeName,dateLine,hook,...linkLines(item)].filter(Boolean).join('\n\n');
+  const isRestock=checkStatus(item).kind==='available'&&observation(item)?.restocked;
+  const body=[isRestock?'🎀💖【再入荷情報】💖🎀':'🎀💖【サンリオグッズ紹介】💖🎀',safeName,dateLine,hook,...linkLines(item)].filter(Boolean).join('\n\n');
   return tagLast(body+'\n#サンリオ',draftLinks(item).length>0);
  }
  function reapplyLinks(text,item,previous=[]){

@@ -17,6 +17,9 @@
   el('detailStockStatus').textContent=state.label;
   el('detailStockStatus').className='today-state '+state.kind;
   el('detailStockReset').hidden=!record;
+  el('detailStockWait').hidden=state.kind==='waiting';
+  el('detailStockWaiting').hidden=state.kind==='waiting';
+  el('detailStockAvailable').textContent=state.kind==='waiting'?'再入荷を確認した':'販売確認済み';
  }
  function save(){
   if(!current())return;
@@ -77,8 +80,10 @@
   if(state==='ended'&&!confirm('販売終了を確認しましたか？ 元投稿は削除されません。'))return;
   const ok=state==='reset'?todayOps.restore(item):todayOps.save(item,state);
   if(!ok){note.textContent='端末に確認記録を保存できませんでした。';return;}
-  offerUndo(item,prior);renderStock(item);renderToday();
+  offerUndo(item,prior);renderStock(item);if(state==='waiting')closeTodayDetail();renderToday();
  }
+ el('detailStockWait').onclick=()=>record('waiting');
+ el('detailStockWaiting').onclick=()=>record('waiting');
  el('detailStockAvailable').onclick=()=>record('available');
  el('detailStockEnded').onclick=()=>record('ended');
  el('detailStockReset').onclick=()=>record('reset');

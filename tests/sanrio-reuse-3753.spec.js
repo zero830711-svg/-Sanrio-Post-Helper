@@ -106,3 +106,37 @@ test('reported three mascot mobile stand captions group despite different photos
  expect(checks.ready).toEqual(['other-product']);expect(checks.sameProduct).toBe(2);expect(checks.separated).toBe(2);expect(checks.editions).toBe(2);
  expect(checks.saved).toEqual(rows.map(x=>({id:x.id,amazon:x.amazon})).sort((a,b)=>a.id.localeCompare(b.id)));
 });
+
+test('sold-out post and duplicate move to persistent restock shelf; same product confirmation restores candidate without changing original',async({page})=>{
+ await setup(page);
+ const p={id:'travel',title:'TOP TOY ポチャッコ「旅行日記」シリーズ',text:'TOP TOY ポチャッコの旅行日記シリーズをご紹介します。海と空のデザイン。',amazon:'https://www.amazon.co.jp/dp/B0FX3B4VS4/',rakuten:'https://item.rakuten.co.jp/shop/pochacco-travel/',postedAt:'2026-09-12T00:00:00Z',impressions:35095,urlClicks:348};
+ const dup={...p,id:'travel-copy',title:'ポチャッコ旅行日記 再紹介',impressions:900};
+ const other={...p,id:'other',title:'別商品',text:'別のサンリオの商品を紹介する十分に長い本文です。',amazon:'https://www.amazon.co.jp/dp/B012345678/',rakuten:'https://item.rakuten.co.jp/shop/other/'};
+ await page.evaluate(async rows=>{await dbDeleteMany((await dbGetAll()).map(x=>x.id));await dbPutMany(rows);await renderToday();await showTodayDetail(rows[0]);},[p,dup,other]);
+ await expect(page.locator('#detailStockWait')).toBeVisible();
+ await page.locator('#detailStockWait').click();
+ await expect(page.locator('#todayDetailModal')).toBeHidden();
+ await expect(page.locator('#todayRestockSummary')).toHaveText('再入荷待ち（1件）');
+ await expect(page.locator('#todayList')).not.toContainText('旅行日記');
+ await page.reload();
+ await expect(page.locator('#todayRestockSummary')).toHaveText('再入荷待ち（1件）');
+ await expect(page.locator('#todayList')).not.toContainText('旅行日記');
+ await page.locator('#todayRestockSummary').click();
+ await expect(page.locator('#todayRestockRows a[href="https://www.amazon.co.jp/dp/B0FX3B4VS4/"]')).toHaveCount(1);
+ for(const width of [320,390]){await page.setViewportSize({width,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ await page.route('**/amazon-creators.php?action=search',r=>r.fulfill({json:{ok:true,items:[{url:p.amazon,title:p.title}]}}));
+ const stillWaiting=await page.evaluate(async p=>[await todayOps.checkAmazon(p),todayOps.checkStatus(p).kind,todayOps.observation(p,Date.now()+31*86400000).state],p);
+ expect(stillWaiting).toEqual([false,'waiting','waiting']);
+ await page.route('**/product-flow.php?action=affiliate-search',r=>r.fulfill({json:{ok:true,items:[{code:'shop:other',url:other.rakuten}]}}));
+ expect(await page.evaluate(async p=>[await todayOps.checkRakuten(p),todayOps.checkStatus(p).kind],p)).toEqual([false,'waiting']);
+ await page.route('**/product-flow.php?action=affiliate-search',r=>r.fulfill({json:{ok:true,items:[{code:'shop:pochacco-travel',url:p.rakuten}]}}));
+ expect(await page.evaluate(async p=>[await todayOps.checkRakuten(p),todayOps.checkStatus(p).kind],p)).toEqual([true,'available']);
+ await page.evaluate(()=>renderToday());
+ await expect(page.locator('#todayRestockShelf')).toBeHidden();
+ const top=page.locator('#todayList .today-news-row').first();
+ await expect(top).toContainText('再入荷確認済み');
+ await top.getByRole('button',{name:'投稿準備',exact:true}).click();
+ await page.locator('#detailReuseEditor summary').click();
+ await expect(page.locator('#detailReuseText')).toHaveValue(/再入荷情報/);
+ expect(await page.evaluate(async p=>{const row=(await dbGetAll()).find(x=>x.id===p.id);return [row.text,row.amazon,row.rakuten,row.lastRepostedAt||null]},p)).toEqual([p.text,p.amazon,p.rakuten,null]);
+});
