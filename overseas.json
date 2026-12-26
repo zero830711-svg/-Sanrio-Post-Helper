@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2026-12-26T06:49:17.042686+00:00",
+  "fetchedAt": "2026-12-26T15:23:22.295766+00:00",
   "sources": [
     {
       "id": "tw0",
@@ -90,7 +90,7 @@
       "url": "https://www.sina.cn/media/2205447082",
       "mode": "auto",
       "state": "ok",
-      "count": 2
+      "count": 3
     },
     {
       "id": "alifish",
@@ -336,6 +336,38 @@
         {
           "kind": "entry",
           "text": "香港会場の取扱商品・入場方法は現地公式案内を確認"
+        }
+      ]
+    },
+    {
+      "url": "https://www.sina.cn/news/detail/5380420347626345.html",
+      "title": "新年的一年即将开启💘 小可爱们也换上了雅致新衣 ~ MINISO | Chiikawa华服系列来啦！ 🗓️12月30日起 部分MINISO SPACE",
+      "originalTitle": "新年的一年即将开启💘 小可爱们也换上了雅致新衣 ~ MINISO | Chiikawa华服系列来啦！ 🗓️12月30日起 部分MINISO SPACE",
+      "kind": "goods",
+      "date": "2026-12-26",
+      "dateFacts": {},
+      "schedule": "公式発表：2026/12/26",
+      "images": [
+        "https://wx1.sinaimg.cn/middle/837473aagy1ikeatl1y16j215o1jk1kx.jpg",
+        "https://wx2.sinaimg.cn/middle/837473aagy1ikeas6gyf8j215o1jk4jt.jpg",
+        "https://wx4.sinaimg.cn/middle/837473aagy1ikeas7ogkyj215o1jknk5.jpg",
+        "https://wx2.sinaimg.cn/middle/837473aagy1ikeas9b59pj215o1jkhdi.jpg",
+        "https://wx1.sinaimg.cn/middle/837473aagy1ikeasaqs73j215o1jkdx8.jpg",
+        "https://wx3.sinaimg.cn/middle/837473aagy1ikeasby82sj215o1jkaur.jpg",
+        "https://wx4.sinaimg.cn/middle/837473aagy1ikeas3bct8j215o1jk1kx.jpg",
+        "https://wx4.sinaimg.cn/middle/837473aagy1ikeasd19zcj215o1jk4qp.jpg"
+      ],
+      "photoState": "listed",
+      "sourceId": "miniso",
+      "source": "MINISO 名創優品",
+      "region": "CN",
+      "verification": "official",
+      "identity": "https://www.sina.cn/news/detail/5380420347626345.html",
+      "needsTranslation": true,
+      "details": [
+        {
+          "kind": "notice",
+          "text": "入荷状況は各店舗の案内を確認"
         }
       ]
     },
