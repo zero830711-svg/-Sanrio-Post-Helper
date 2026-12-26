@@ -77,6 +77,9 @@ test('reported three mascot mobile stand captions group despite different photos
   await dbDeleteMany((await dbGetAll()).map(x=>x.id));
   await dbPutMany(rows);
   const groups=groupTodayPosts([...rows].sort(compareTodayPosts)).map(group=>group.map(x=>x.id));
+  const directRows=rows.slice(0,3).map((x,i)=>({...x,amazon:'https://www.amazon.co.jp/dp/B01234567'+i+'/',rakuten:'https://item.rakuten.co.jp/shop'+i+'/stand/'}));
+  const direct=groupTodayPosts(directRows).map(group=>group.map(x=>x.id));
+  if(direct.length!==1||direct[0].length!==3)throw new Error('Series overviews with differing retailer identifiers must group: '+JSON.stringify(direct));
   stampRecommendations=async()=>{};await renderToday();
   return groups;
  },rows);

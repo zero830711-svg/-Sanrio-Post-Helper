@@ -732,7 +732,7 @@ function recentProductIndex(all,now=Date.now()){
     const policy=adaptiveReusePolicy(item);
     for(const key of cooldownProductKeys(item)){
       if(!index.has(key))index.set(key,[]);
-      index.get(key).push({id:item.id,time,days:key.startsWith("name:")?30:policy.days,reason:policy.reason,...(key.startsWith("series:")?{productIds:revenueProductIds(item)}:{})});
+      index.get(key).push({id:item.id,time,days:key.startsWith("name:")?30:policy.days,reason:policy.reason,...(key.startsWith("series:")?{productIds:revenueProductIds(item),seriesOverview:todaySeriesOverview(item,key)}:{})});
     }
   }
   return index;
@@ -741,7 +741,7 @@ function recentSameProductReason(x,all,now=Date.now(),index=null,allowNewInfo=tr
   const keys=cooldownProductKeys(x);if(!keys.length||allowNewInfo&&hasNewProductInformation(x))return "";
   const lookup=index||recentProductIndex(all,now);
   const blocked=keys.flatMap(key=>lookup.get(key)||[])
-    .filter(o=>o.id!==x.id&&o.time+o.days*86400000>now&&(!o.productIds||!todayConflictingProductIds(revenueProductIds(x),o.productIds)))
+    .filter(o=>o.id!==x.id&&o.time+o.days*86400000>now&&(!o.productIds||!todayConflictingProductIds(revenueProductIds(x),o.productIds)||(o.seriesOverview&&todaySeriesOverview(x,o.seriesOverview))))
     .sort((a,b)=>(b.time+b.days*86400000)-(a.time+a.days*86400000))[0];
   if(!blocked)return "";
   return blocked.days>30?"同じ商品："+blocked.reason+"（候補復帰まで約"+Math.max(1,Math.ceil((blocked.time+blocked.days*86400000-now)/86400000))+"日）":
@@ -2480,6 +2480,15 @@ function todayProductNameKeys(item){
  }
  return keys;
 }
+// This exact known product series may have distinct retailer IDs for its
+// characters or shops. Treat multi-photo overview posts as one recommendation,
+// not one SKU. A one-photo/variant-specific post still follows exact ID rules.
+function todaySeriesOverview(item,key){
+ if(!String(key).startsWith("series:gourmandise:マスコットモバイルスタンド:"))return "";
+ if(!todayProductNameKeys(item).includes(key))return "";
+ if(new Set(mediaArray(item.images||(item.image?[item.image]:[]))).size<2)return "";
+ return key;
+}
 function todayProductIdentity(item){
  const post=canonicalPostKey(item);
  if(separatedProductIds.has(String(item.id)))return {post,ids:[],keys:[post],variants:''};
@@ -2511,7 +2520,9 @@ function todayProductIdentity(item){
  const sharedLinks=todayAffiliateLinks(item).filter(link=>['amazon','rakuten'].includes(link.kind)).map(link=>link.url);
  const shortKeys=names[0]?.length>=10&&sharedLinks.length===1&&/^https:\/\/(?:amzn\.to|link\.amazon|a\.r10\.to)\/[^/?#]+$/i.test(sharedLinks[0])?['short:'+names[0]+':'+sharedLinks[0]]:[];
  const photoSet=new Set(photos).size>=2?['photo-set:'+variants+':'+[...new Set(photos)].sort().join('|')]:[];
- return {post,ids:productIds,variants,keys:[...new Set([post,...(singleProduct?[...productIds,...photoKeys,...shortKeys,...photoSet,...todayProductNameKeys(item)]:[])])]};
+ const nameKeys=todayProductNameKeys(item);
+ const overviewKeys=nameKeys.filter(key=>todaySeriesOverview(item,key));
+ return {post,ids:productIds,variants,overviewKeys,keys:[...new Set([post,...overviewKeys,...(singleProduct?[...productIds,...photoKeys,...shortKeys,...photoSet,...nameKeys]:[])])]};
 }
 function groupTodayPosts(items){
  const identities=new Map(),index=new Map(),groups=[];
@@ -2523,7 +2534,8 @@ function groupTodayPosts(items){
    const other=identities.get(member);
    if(identity.post===other.post)return true;
    const conflicting=todayConflictingProductIds(identity.ids,other.ids);
-   return !conflicting&&identity.variants===other.variants&&identity.keys.some(key=>other.keys.includes(key));
+   const sameOverview=identity.overviewKeys?.some(key=>other.overviewKeys?.includes(key));
+   return (!conflicting||sameOverview)&&identity.variants===other.variants&&identity.keys.some(key=>other.keys.includes(key));
   }));
   if(!group){group=[];groups.push(group);}
   group.push(item);
