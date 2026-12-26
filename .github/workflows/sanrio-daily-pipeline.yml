@@ -4,8 +4,11 @@ on:
     paths:
       - scripts/fetch-daily-sanrio.php
       - scripts/daily-sanrio-pipeline.py
+      - scripts/sf-daily-product-photo.php
+      - scripts/deploy-daily-photo.py
       - server/lolipop/daily-pipeline.php
       - tests/daily-sanrio-pipeline.php
+      - tests/daily-product-photo.php
       - tests/test_daily_sanrio_pipeline.py
       - tests/product-flow.spec.js
       - product-flow.js
@@ -17,6 +20,8 @@ on:
     paths:
       - scripts/fetch-daily-sanrio.php
       - scripts/daily-sanrio-pipeline.py
+      - scripts/sf-daily-product-photo.php
+      - scripts/deploy-daily-photo.py
       - server/lolipop/daily-pipeline.php
       - .github/workflows/sanrio-daily-pipeline.yml
   schedule:
@@ -41,6 +46,8 @@ jobs:
           php -l scripts/fetch-daily-sanrio.php
           php -l server/lolipop/daily-pipeline.php
           php tests/daily-sanrio-pipeline.php
+          php -l scripts/sf-daily-product-photo.php
+          php tests/daily-product-photo.php
           python3 -m unittest discover -s tests -p test_daily_sanrio_pipeline.py -v
           node --check product-flow.js
           node --check lovely-watch.js
@@ -65,7 +72,9 @@ jobs:
           python3 -m pip install --quiet Pillow
           sudo apt-get update -qq
           sudo apt-get install --yes lftp
-      - name: Collect exact available items, append catalog, create at most three drafts
+      - name: Install scoped external-photo thumbnail support
+        run: python3 scripts/deploy-daily-photo.py
+      - name: Collect exact available items, append catalog, publish at most three photo-verified articles
         shell: bash
         run: |
           set -euo pipefail
@@ -117,5 +126,5 @@ jobs:
           if(empty($d["ok"])||count($d["items"]??[])>3||$d["day"]!==$wanted["day"]||$d["items"]!==$wanted["items"])throw new RuntimeException("Daily feed mismatch");
           curl_close($c);
           $c=curl_init(str_replace("daily-pipeline.php","daily-pipeline-data.php",$url));curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>20]);$b=curl_exec($c);if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==404||$b!=="")throw new RuntimeException("Direct feed data accessible");curl_close($c);
-          echo "Verified private feed: ".count($d["items"])." draft(s), direct data guarded.\n";
+          echo "Verified private feed: ".count($d["items"])." SNS candidate(s), published ".($d["publishedCount"]??0).", direct data guarded.\n";
           ' "$temp/config.php" "$temp/feed.json"

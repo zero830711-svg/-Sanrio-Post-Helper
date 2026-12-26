@@ -1,4 +1,5 @@
 import datetime as d, importlib.util, unittest
+from unittest.mock import patch
 from pathlib import Path
 from urllib.parse import quote
 spec=importlib.util.spec_from_file_location('daily',Path(__file__).resolve().parents[1]/'scripts/daily-sanrio-pipeline.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
@@ -32,6 +33,40 @@ class TestDaily(unittest.TestCase):
         self.assertEqual([x['code'] for x in m.c.extract_existing_cards(updated)],[a['code'],z['code']])
         self.assertIn('sf-product-'+m.hashlib.sha256(z['code'].encode()).hexdigest()[:16],updated)
         with self.assertRaises(RuntimeError):m.append_section('unmanaged',[z])
+    def test_preserves_manual_draft_and_restores_api_photo(self):
+        x=valid(raw())
+        old='<p>既存本文とリンクを保持</p><a href="'+x['url']+'">公式</a><figure><img src="'+x['image']+'"></figure><!-- source-code:'+x['code']+' -->'
+        updated=m.add_photos(old,x)
+        self.assertIn('既存本文とリンクを保持',updated)
+        self.assertIn(m.PHOTO_START,updated)
+        self.assertEqual(m.PostImages(updated).images,{x['image']})
+        self.assertEqual(m.add_photos(updated,x),updated)
+    def test_publication_requires_rendered_photo(self):
+        x=valid(raw())
+        class Wp:
+            def __init__(self):
+                self.body=m.draft_payload(x)['content'];self.status='draft';self.writes=[]
+            def call(self,path,data=None):
+                if data:self.writes.append(data);self.body=data.get('content',self.body);self.status=data.get('status',self.status)
+                return {'id':1,'slug':m.slug(x),'status':self.status,'link':m.c.SITE+'/'+m.slug(x)+'/',
+                   'categories':[188],'content':{'raw':self.body,'rendered':self.body},'excerpt':{'raw':'商品情報'}}
+        class Resp:
+            status=200
+            def __enter__(self):return self
+            def __exit__(self,*a):pass
+            def geturl(self):return m.c.SITE+'/'+m.slug(x)+'/'
+            def read(self):return (m.slug(x)+m.draft_payload(x)['content']).encode()
+        wp=Wp()
+        with patch.object(m,'urlopen',return_value=Resp()):
+            self.assertEqual(m.publish_verified(wp,{'id':1},x)['status'],'publish')
+        self.assertIn({'status':'publish'},wp.writes)
+        class NoImageWp(Wp):
+            def call(self,path,data=None):
+                obj=super().call(path,data);obj['content']['rendered']='<p>no image</p>';return obj
+        wp=NoImageWp()
+        with self.assertRaisesRegex(RuntimeError,'image render missing'):
+            m.publish_verified(wp,{'id':1},x)
+        self.assertNotIn({'status':'publish'},wp.writes)
     def test_api_specs_only(self):
         self.assertEqual(m.specs('大人気！来月発売、今だけ限定'),{})
         self.assertNotIn('素材',m.specs('素材：商品注意説明'))

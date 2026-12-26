@@ -130,3 +130,22 @@ test('前日の取得結果は在庫確認を促しSNS準備ボタンを出さ�
  await expect(shelf.getByRole('button',{name:'SNS投稿準備'})).toHaveCount(0);
  await expect(shelf.getByRole('link',{name:'商品を確認'})).toBeVisible();
 });
+
+test('今日タブに公開記事とSNS投稿準備を最大3件表示し、共通エディターから戻る',async({page})=>{
+ const now=new Date().toISOString(),url='https://sanrio-fan.site/sf-daily-product-0123456789abcdef0123/';
+ const item={code:'shop1:kitty',title:'ハローキティ 自動準備商品',displayTitle:'ハローキティ 自動準備商品',image:'https://image.rakuten.co.jp/shop1/kitty.jpg',images:['https://image.rakuten.co.jp/shop1/kitty.jpg','https://image.rakuten.co.jp/shop1/kitty2.jpg'],affiliate,url:product,price:1200,shopLabel:'楽天公式店',checkedAt:now,specs:{サイズ:'約10cm'},blogUrl:url};
+ const other=[1,2,3].map(i=>({...item,code:'shop1:kitty'+i,title:'別商品'+i,displayTitle:'別商品'+i}));
+ await setup(page,entry(),{daily:{ok:true,checkedAt:now,verified:8,publishedCount:3,items:[item,...other]}});
+ await page.locator('#homeTodayTab').click();
+ const shelf=page.locator('#todayDailyPipeline');
+ await expect(shelf.getByRole('link',{name:'公開ブログ'})).toHaveCount(3);
+ await expect(shelf.getByRole('link',{name:'公開ブログ'}).first()).toHaveAttribute('href',url);
+ await expect(shelf.getByRole('button',{name:'SNS投稿準備'})).toHaveCount(3);
+ await shelf.getByRole('button',{name:'SNS投稿準備'}).first().click();
+ await expect(page.locator('#todayDailyEditor #lovelyEditor')).toBeVisible();
+ await expect(page.locator('#lovelyRakuten')).toHaveValue(affiliate);
+ await page.locator('#lovelyBack').click();
+ await expect(page.locator('#todayDailyBrowse')).toBeVisible();
+ await expect(page.locator('#homeTodayTab')).toHaveAttribute('aria-selected','true');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

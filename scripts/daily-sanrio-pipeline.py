@@ -4,6 +4,8 @@ No external SNS posting, no new public thin posts, no edits to existing editoria
 import argparse, base64, datetime as dt, hashlib, html, importlib.util, json, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.request import Request, urlopen
+import time
 from html.parser import HTMLParser
 ROOT=Path(__file__).resolve().parent
 def load(name,file):
@@ -40,7 +42,11 @@ def valid(raw,at,check_image):
     if not characters or not check_image(item['image']):return None
     price=raw.get('price')
     if type(price)!=int or not 0<price<100000:price=None
-    return {**item,'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100]}
+    photos=[item['image']]
+    for v in raw.get('photoCandidates',[])[:3]:
+        v=c.safe_image_url(v)
+        if v and urlsplit(v).path.startswith('/'+shop+'/') and v not in photos:photos.append(v)
+    return {**item,'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100],'photoCandidates':photos[:3]}
 def specs(caption):
     # Extract short factual specification values only, not merchant's marketing prose.
     out={}
@@ -70,6 +76,17 @@ def choose(candidates,existing,limit=CATALOG_LIMIT):
 def query(wp,path,params):return wp.call('/wp/v2/'+path+'?'+urlencode(params))
 def related(item):return c.SITE+'/'+c.CHARACTERS[item['characters'][0]][1]+'/'
 def title(item):return c.display_title(item['title'])
+PHOTO_START='<!-- sf-daily-product-photos:start -->'
+PHOTO_END='<!-- sf-daily-product-photos:end -->'
+def photo_urls(item):
+    return item.get('images') or [item['image']]
+def photo_block(item):
+    e=html.escape;n=e(title(item));link=e(item['affiliate'],quote=True)
+    figures=[]
+    for i,url in enumerate(photo_urls(item)):
+        pic=e(url,quote=True)
+        figures.append(f'<!-- wp:image {{"linkDestination":"custom"}} --><figure class="wp-block-image sf-daily-product-photo"><a href="{link}" rel="sponsored nofollow noopener"><img class="sf-daily-remote-photo" src="{pic}" alt="{n} 商品写真{i+1}" loading="eager" decoding="async" data-skip-lazy="1" style="width:100%;max-width:520px;height:auto;object-fit:contain"></a><figcaption>画像：{e(item["shopLabel"])}（<a href="https://webservice.rakuten.co.jp/">楽天ウェブサービス</a>）</figcaption></figure><!-- /wp:image -->')
+    return PHOTO_START+''.join(figures)+PHOTO_END
 def draft_payload(item):
     e=html.escape;n=e(title(item));src=e(item['url'],quote=True);link=e(item['affiliate'],quote=True);pic=e(item['image'],quote=True)
     day=dt.datetime.fromisoformat(item['checkedAt']).astimezone(JST).strftime('%Y/%m/%d %H:%M')
@@ -78,8 +95,65 @@ def draft_payload(item):
     who='・'.join(c.CHARACTERS[key][2] for key in item['characters'])
     kind=item['category']
     use={'ぬいぐるみ':'飾る場所や持ち歩き用のサイズを確認して選ぶと便利です。','キーホルダー':'手持ちのバッグやポーチに付ける場合は、サイズと取り付け部を購入前に確認しましょう。','バッグ・ポーチ':'収納したい物の大きさと商品寸法を比べて選びましょう。','文具・シール':'使用したい手帳やノートのサイズと照らし合わせるのがおすすめです。'}.get(kind,'用途に合うサイズ・素材か確かめてから選ぶのがおすすめです。')
-    body=f'<!-- {MARK[5:-4]} --><p>※このページにはアフィリエイトリンクが含まれます。</p><p>{n}について、楽天の販売情報から確認できる商品仕様と購入先をまとめます。</p><figure><a href="{link}" rel="sponsored nofollow noopener"><img src="{pic}" alt="{n}" loading="lazy"></a></figure><h2>商品情報</h2><ul><li>キャラクター：{e(who)}</li><li>商品ジャンル：{e(kind)}</li>{fact}<li>掲載店：{e(item["shopLabel"])}</li></ul><p>発売日は確認できていません。掲載価格・購入条件は取得時点の情報であり、最新の情報は販売ページでご確認ください。</p><h2>選ぶときのポイント</h2><p>{e(use)} 柄・セット内容と送料は購入ページで確認してください。</p><h2>購入先</h2><p><a href="{link}" rel="sponsored nofollow noopener">楽天で商品を見る</a> ｜ <a href="{src}">販売元の商品情報</a></p><h2>関連グッズ</h2><p><a href="{e(related(item))}">{e(who)}のグッズ一覧</a> ／ <a href="https://sanrio-fan.site/goods/">商品カタログ</a></p><!-- source-code:{item["code"]} -->'
-    return {'title':title(item)+'｜商品情報・購入先','slug':slug(item),'status':'draft','content':body,'excerpt':title(item)+'の確認できた商品仕様、購入前のポイント、楽天の販売情報をまとめました。'}
+    body=f'<!-- {MARK[5:-4]} --><p>※このページにはアフィリエイトリンクが含まれます。</p><p>{n}について、楽天の販売情報から確認できる商品仕様と購入先をまとめます。</p>{photo_block(item)}<h2>商品情報</h2><ul><li>キャラクター：{e(who)}</li><li>商品ジャンル：{e(kind)}</li>{fact}<li>掲載店：{e(item["shopLabel"])}</li></ul><p>発売日は確認できていません。掲載価格・購入条件は取得時点の情報であり、最新の情報は販売ページでご確認ください。</p><h2>選ぶときのポイント</h2><p>{e(use)} 柄・セット内容と送料は購入ページで確認してください。</p><h2>購入先</h2><p><a href="{link}" rel="sponsored nofollow noopener">楽天で商品を見る</a> ｜ <a href="{src}">販売元の商品情報</a></p><h2>関連グッズ</h2><p><a href="{e(related(item))}">{e(who)}のグッズ一覧</a> ／ <a href="https://sanrio-fan.site/goods/">商品カタログ</a></p><!-- source-code:{item["code"]} -->'
+    return {'title':title(item)+'｜商品情報・購入先','slug':slug(item),'status':'draft','categories':[188],'content':body,'excerpt':title(item)+'の確認できた商品仕様、購入前のポイント、楽天の販売情報をまとめました。'}
+class PostImages(HTMLParser):
+    def __init__(self,raw):
+        super().__init__();self.images=set();self.feed(raw)
+    def handle_starttag(self,tag,attrs):
+        if tag=='img':
+            a=dict(attrs)
+            for key in ('src','data-src','data-lazy-src'):
+                if a.get(key):self.images.add(a[key])
+def add_photos(raw,item):
+    if 'source-code:'+item['code'] not in raw or item['url'].rstrip('/') not in html.unescape(raw):
+        raise RuntimeError('Managed article source mismatch')
+    if PHOTO_START in raw:
+        if raw.count(PHOTO_START)!=1 or raw.count(PHOTO_END)!=1:raise RuntimeError('Unrecognized photo section')
+        return re.sub(re.escape(PHOTO_START)+r'.*?'+re.escape(PHOTO_END),lambda _:photo_block(item),raw,count=1,flags=re.S)
+    # The earlier draft used precisely one unmarked retailer image. Only replace that image figure.
+    figures=re.findall(r'<figure(?:\s[^>]*)?>.*?</figure>',raw,re.S)
+    matches=[f for f in figures if item['image'] in PostImages(f).images]
+    if len(matches)==1:return raw.replace(matches[0],photo_block(item),1)
+    # Preserve manual body modifications and any distinct manually selected photos.
+    return photo_block(item)+raw
+def publish_verified(wp,d,item):
+    route='/wp/v2/posts/'+str(d['id'])
+    current=wp.call(route+'?context=edit&_fields=id,slug,status,content,link,categories,excerpt')
+    if current['slug']!=slug(item) or current['status'] not in ('draft','publish') or 'source-code:'+item['code'] not in current['content']['raw']:
+        raise RuntimeError('Article ownership/status mismatch')
+    # Do not overwrite a previous manually published article or its content.
+    if current['status']=='draft':
+        raw=current['content']['raw'];updated=add_photos(raw,item)
+        if updated!=raw:
+            wp.call(route,{'content':updated,'categories':current.get('categories') if any(x!=1 for x in current.get('categories',[])) else [188]})
+        check=wp.call(route+'?context=edit&_fields=id,slug,status,content,link')
+        if check['status']!='draft' or not set(photo_urls(item)).issubset(PostImages(check['content']['rendered']).images):
+            raise RuntimeError('Draft image render missing, publication withheld')
+        if item['url'].rstrip('/') not in html.unescape(check['content']['raw']):
+            raise RuntimeError('Article source missing, publication withheld')
+        wp.call(route,{'status':'publish'})
+    saved=wp.call(route+'?context=edit&_fields=id,slug,status,content,link')
+    if saved['status']!='publish' or saved['slug']!=slug(item):
+        raise RuntimeError('Publication not verified')
+    url=saved['link']
+    if not url.startswith(c.SITE+'/') or not url.endswith('/'+slug(item)+'/'):raise RuntimeError('Unexpected public article URL')
+    for attempt in range(3):
+        try:
+            with urlopen(Request(url,headers={'User-Agent':'SanrioDailyArticleVerifier/1.0'}),timeout=20) as resp:
+                if resp.status==200 and resp.geturl()==url:
+                    content=resp.read().decode('utf-8','replace')
+                    if item['image'] in PostImages(content).images and slug(item) in content and item['url'].rstrip('/') in html.unescape(content):
+                        print('Published verified product photo:',url,flush=True);return saved
+        except Exception:
+            pass
+        if attempt<2:time.sleep(3)
+    if current['status']=='draft':
+        # Revert only the new publication if public photos cannot be shown.
+        latest=wp.call(route+'?context=edit&_fields=id,slug,status,content')
+        if latest['status']=='publish' and latest['slug']==slug(item) and latest['content']['raw']==saved['content']['raw']:
+            wp.call(route,{'status':'draft'})
+    raise RuntimeError('Public article image not verified')
 def existing_article(wp,item):
     # Read only matching published/draft posts; exact source/normalized title match, not mere keyword similarity.
     fields='id,slug,status,title,content'
@@ -224,21 +298,25 @@ def prepare(wp,raw,out,apply):
             # Don't suppress unrelated editorial prep or claim a catalog write succeeded.
             print('Catalog verify incomplete:',type(error).__name__,str(error)[:160])
             catalog_status='needs_review'
-    feed=[]
+    feed=[];published=0;withheld=0
     for x in shortlist:
-        d=None
+        d=None;blog_url=None
+        # Additional API images are checked only for the three detailed articles.
+        x['images']=[x['image']]+[v for v in x.get('photoCandidates',[])[1:3] if c.verify_image(v)]
         if apply:
-            matches=query(wp,'posts',{'context':'edit','status':'draft,publish,pending,future,private','slug':slug(x),'_fields':'id,slug,status,link,content'})
-            d=matches[0] if matches else existing_article(wp,x)
-            if d is None:
-                d=wp.call('/wp/v2/posts',draft_payload(x))
-                if d['status']!='draft' or d['slug']!=slug(x):raise RuntimeError('Draft save mismatch')
-            if d['slug']!=slug(x):continue
-            d=wp.call('/wp/v2/posts/'+str(d['id'])+'?context=edit&_fields=id,slug,status,content')
-            if d['status']!='draft' or 'source-code:'+x['code'] not in d['content']['raw']:continue
-        feed.append({k:x[k] for k in ('code','title','image','affiliate','url','checkedAt','price','shopLabel','specs')}|{'displayTitle':title(x),'draftId':d['id'] if d else None})
-    result={'day':day,'checkedAt':at.isoformat(),'verified':len(rows),'catalogPlanned':len(catalog),'catalogStatus':catalog_status,'catalogPages':catalog_pages,'catalogCount':catalog_count,'items':feed,'mode':'apply' if apply else 'check'}
-    out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog confirmed:',catalog_count,'catalog status:',catalog_status,'editorial drafts:',len(feed),'mode:',result['mode'])
+            try:
+                matches=query(wp,'posts',{'context':'edit','status':'draft,publish,pending,future,private','slug':slug(x),'_fields':'id,slug,status,link,content'})
+                d=matches[0] if matches else existing_article(wp,x)
+                if d is None:
+                    d=wp.call('/wp/v2/posts',draft_payload(x))
+                    if d['status']!='draft' or d['slug']!=slug(x):raise RuntimeError('Draft save mismatch')
+                if d['slug']!=slug(x):continue
+                d=publish_verified(wp,d,x);blog_url=d['link'];published+=1
+            except Exception as error:
+                print('Editorial withheld or needs verification:',type(error).__name__,str(error)[:140]);withheld+=1
+        feed.append({k:x[k] for k in ('code','title','image','images','affiliate','url','checkedAt','price','shopLabel','specs')}|{'displayTitle':title(x),'draftId':d['id'] if d and not blog_url else None,'blogUrl':blog_url})
+    result={'day':day,'checkedAt':at.isoformat(),'verified':len(rows),'catalogPlanned':len(catalog),'catalogStatus':catalog_status,'catalogPages':catalog_pages,'catalogCount':catalog_count,'publishedCount':published,'withheldCount':withheld,'items':feed,'mode':'apply' if apply else 'check'}
+    out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog confirmed:',catalog_count,'catalog status:',catalog_status,'published articles:',published,'withheld:',withheld,'SNS candidates:',len(feed),'mode:',result['mode'])
     return result
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');a=p.parse_args()
