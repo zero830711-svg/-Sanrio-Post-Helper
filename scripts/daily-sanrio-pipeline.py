@@ -25,11 +25,16 @@ def valid(raw,at,check_image):
     if not item or raw.get('available') is not True or not fresh(raw,at):return None
     if re.search(r'中古|リユース|開封済|非正規|非公式|模倣|互換|予約|取り寄せ|受注生産|完売|在庫切れ',item['title']):return None
     shop,sku=item['code'].split(':')
-    url=f'https://item.rakuten.co.jp/{shop}/{sku}/'
-    if shop not in {'sanrio','thank-you-mart','gourmandise'} or raw.get('url')!=url:return None
+    # API itemCode and URL slug independently identify the same API record; the
+    # seller's internal numeric ID is not necessarily the public URL segment.
+    url=str(raw.get('url',''));parts=urlsplit(url)
+    if shop not in {'sanrio','thank-you-mart','gourmandise'} or parts.scheme!='https' or parts.netloc!='item.rakuten.co.jp' or parts.query or parts.fragment or not re.fullmatch('/'+re.escape(shop)+r'/[a-zA-Z0-9_-]+/',parts.path):return None
     if not urlsplit(item['image']).path.startswith('/'+shop+'/'):return None
     target=parse_qs(urlsplit(item['affiliate']).query).get('pc',[])
-    if target and (len(target)!=1 or target[0].rstrip('/')!=url.rstrip('/')):return None
+    if target:
+        if len(target)!=1:return None
+        t=urlsplit(target[0])
+        if t.scheme!='https' or t.netloc!='item.rakuten.co.jp' or t.path.rstrip('/')!=parts.path.rstrip('/'):return None
     if not target and raw.get('affiliateConfirmed') is not True:return None
     characters=[key for key in c.CHARACTERS if c.matches_character(item['title'],key)]
     if not characters or not check_image(item['image']):return None

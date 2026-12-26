@@ -15,6 +15,7 @@ class TestDaily(unittest.TestCase):
         self.assertIsNone(m.valid(raw(),at,lambda _:None))
         opaque=raw()|{'affiliate':raw()['affiliate'].split('?')[0]}
         self.assertIsNone(valid(opaque));self.assertIsNotNone(valid(opaque|{'affiliateConfirmed':True}))
+        self.assertIsNotNone(valid(raw()|{'code':'sanrio:10012345'}));self.assertIsNone(valid(raw()|{'code':'other:10012345'}))
     def test_duplicate_and_limit(self):
         a=valid(raw());b=valid(raw('kitty2'));z=valid(raw('cinn','シナモロール マスコット'))
         self.assertEqual(m.choose([a,b,z],[a]),[z]);self.assertEqual(len(m.choose([a,b,z],[],1)),1)

@@ -5,7 +5,10 @@ require __DIR__.'/../server/lolipop/product-flow.php';
 function daily_candidate(array $row,array $shop,array $names,bool $availabilityFiltered=false,array &$reject=[]):?array {
  $code=(string)($row['itemCode']??'');$p=lw_product((string)($row['itemUrl']??''));
  if((array_key_exists('availability',$row)&&(string)$row['availability']!=='1')||(!array_key_exists('availability',$row)&&!$availabilityFiltered)){ $reject['availability']=($reject['availability']??0)+1;return null;}
- if(!$p||$p['id']!=='rakuten:'.$code||!str_starts_with($code,$shop['code'].':')||pf_blocked_shop($row)){ $reject['identity']=($reject['identity']??0)+1;return null;}
+ // Rakuten's API itemCode is an internal seller ID and may differ from the public URL slug.
+ // Both must come from the same API row, be in the same exact approved shop, and the affiliate is validated below.
+ if(!$p||$p['store']!=='楽天'){ $reject['url']=($reject['url']??0)+1;return null;}
+ if(!str_starts_with($p['id'],'rakuten:'.$shop['code'].':')||!preg_match('/^'.preg_quote($shop['code'],'/').':[a-zA-Z0-9_-]+$/D',$code)||pf_blocked_shop($row)){ $reject['identity']=($reject['identity']??0)+1;return null;}
  $title=(string)($row['itemName']??'');
  if(preg_match('/中古|リユース|開封済|非正規|非公式|模倣|互換|風デザイン|予約|取り寄せ|受注生産|完売|在庫切れ/iu',$title)){ $reject['notEligible']=($reject['notEligible']??0)+1;return null;}
  $item=pf_catalog_candidate($row,$names);
