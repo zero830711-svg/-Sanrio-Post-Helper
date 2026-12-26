@@ -16,13 +16,15 @@ SOURCES=[
  ('family','台湾FamilyMart','TW','https://www.family.com.tw/Marketing/zh/FreshFood/Product','manual'),
  ('easycard','悠遊カード','TW','https://www.easycard.com.tw/museum?keywords=%E4%B8%89%E9%BA%97%E9%B7%97&page=1','easycard'),
  ('huashan','華山1914','TW','https://www.huashan1914.com/exhibition','huashan'),
- ('vision','VISION TOY','TW','https://vision-toy.com/','manual'),
- ('shiern','廣億實業','TW','https://www.shiern-chiu.com/','manual'),
+ ('vision','VISION TOY','TW','https://vision-toy.com/licensed-products.htm','vision'),
+ ('shiern','廣億實業','TW','https://www.shiern-chiu.com/news/all/1','shiern'),
  ('kr_sanrio','Sanrio Korea公式Instagram','KR','https://www.instagram.com/sanrio_kr/','manual'),
  ('cj','OLIVE YOUNG／CJニュース','KR','https://cjnews.cj.net/?s=%EC%82%B0%EB%A6%AC%EC%98%A4','cj'),
  ('tmoney','T-money','KR','https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsList.dev','tmoney'),
  ('daiso','DAISO韓国','KR','https://www.daisomall.co.kr/','manual'),
  ('daewon','大元ショップ','KR','https://www.daewonshop.com/','manual'),
+ ('niceghost','NICEGHOSTCLUB公式','KR','https://niceghostclub.com/product/search.html?keyword=sanrio','niceghost'),
+ ('toytron','TOYTRON公式','KR','https://www.toytronmall.co.kr/goods/goods_list.?cateCd=018010','toytron'),
  ('gs25','GS25','KR','https://gs25.gsretail.com/','manual'),
  ('cu','CU','KR','https://cu.bgfretail.com/','manual'),
  ('cn_sanrio','サンリオ中国公式','CN','https://www.sanrio.com.cn/','manual'),
@@ -38,8 +40,8 @@ SOURCES=[
 ]
 SRC={s[0]:s for s in SOURCES}
 AUTHORS={'cn_weibo':'HelloKitty_Sanrio官方','miniso':'名创优品'}
-PHOTO_HOSTS={'www.easycard.com.tw','files.huashan1914.com','www.huashan1914.com','www.7-11.com.tw','www.7-eleven.com.hk','shoplineimg.com','gotoptoy.com','cdn.shopify.com','img.cjnews.cj.net','www.tmoney.co.kr','tmoney.co.kr'}
-MATCH=re.compile(r'三麗鷗|三丽鸥|sanrio|hello\s*kitty|hellokitty|美樂蒂|美乐蒂|酷洛米|庫洛米|大耳狗|布丁狗|帕恰狗|彼安諾|人魚漢頓|산리오|헬로키티|쿠로미|시나모롤|폼폼푸린|포차코|한교동|pochacco|kuromi|cinnamoroll|pompompurin|my melody|usahana|hangyodon|tuxedosam|keroppi|little twin stars',re.I)
+PHOTO_HOSTS={'www.easycard.com.tw','files.huashan1914.com','www.huashan1914.com','www.7-11.com.tw','www.7-eleven.com.hk','shoplineimg.com','gotoptoy.com','cdn.shopify.com','img.cjnews.cj.net','www.tmoney.co.kr','tmoney.co.kr','niceghostclub.cafe24.com','niceghostclub.com','godomall.speedycdn.net','vision-toy.com','www.vision-toy.com','www.shiern-chiu.com'}
+MATCH=re.compile(r'三麗鷗|三丽鸥|sanrio|hello\s*kitty|hellokitty|美樂蒂|美乐蒂|酷洛米|庫洛米|大耳狗|布丁狗|帕恰狗|彼安諾|人魚漢頓|산리오|헬로키티|마이멜로디|리틀트윈스타|쿠로미|시나모롤|폼폼푸린|포차코|한교동|pochacco|kuromi|cinnamoroll|pompompurin|my melody|usahana|hangyodon|tuxedosam|keroppi|little twin stars',re.I)
 PRODUCT=re.compile(r'新品|周边|周邊|联名|聯名|发售|發售|预售|預售|販售|盲盒|上市|开售|快閃|快闪|콜라보|컬래버|출시|팝업|굿즈',re.I)
 SKIP=re.compile(r'恭喜@|抽奖结果|中奖名单|头像|生日快乐|同萌会|#三丽鸥Family#|抽奖平台|粉丝投稿|声明|视频回顾|活动回顾|CHIIKAWA|吉伊卡哇|치이카와',re.I)
 def norm(v):return ' '.join(str(v or '').replace('\u200b','').split())
@@ -70,6 +72,11 @@ def image_urls(base,values,limit=31):
   # Restrict Shopify and shopline to exact verified official storefront folders.
   if p.hostname=='cdn.shopify.com' and not p.path.startswith('/s/files/1/0657/8064/6038/'):continue
   if p.hostname=='shoplineimg.com' and not p.path.startswith('/5cc813ba527c4b0001a31e32/'):continue
+  if p.hostname=='niceghostclub.cafe24.com' and not p.path.startswith('/product/'):continue
+  if p.hostname=='niceghostclub.com' and not p.path.startswith(('/web/product/big/','/web/product/extra/')):continue
+  if p.hostname=='godomall.speedycdn.net' and not re.match(r'^/3389a8ce9a60e19be9e9c1359129582d/goods/\d+/image/',p.path):continue
+  if p.hostname in ('vision-toy.com','www.vision-toy.com') and not p.path.startswith('/Upload/'):continue
+  if p.hostname=='www.shiern-chiu.com' and not p.path.startswith('/upload/images/'):continue
   if u not in out:out.append(u)
  return out[:limit]
 class SameHost(HTTPRedirectHandler):
@@ -206,17 +213,29 @@ def toptoy(src,doc):
   if len(out)>=12:break
  if not doc.xpath('//*['+cl('product-card__wrapper')+']'):raise ValueError('catalog layout unavailable')
  return out
+def giftgate_identity_url(url):
+ u=safe_url('https://www.sanriogiftgate.com.hk/en/',url,{'www.sanriogiftgate.com.hk'})
+ if not u:return ''
+ m=re.fullmatch(r'/(?:en/)?products/([^/]+)/?',urlsplit(u).path)
+ return 'https://www.sanriogiftgate.com.hk/en/products/'+m[1] if m else ''
+def preserve_giftgate_url(r,old):
+ # Keep an already published exact product link for existing drafts/marks only.
+ # Different slugs, variants, titles or hosts never share an alias.
+ if r.get('sourceId')=='giftgate' and old.get('sourceId')=='giftgate' and r.get('originalTitle')==old.get('originalTitle'):
+  key=giftgate_identity_url(r.get('url',''))
+  if key and giftgate_identity_url(old.get('url',''))==key:r['url']=old['url']
 def giftgate(src,doc):
  out=[]
  for a in doc.xpath('//a['+cl('Product-item')+' and contains(@href,"/products/")]'):
   name=txt(a,'.//*['+cl('title')+']/text()')
   if not MATCH.search(name):continue
-  u=a.get('href');price=txt(a,'.//*['+cl('price')+']/text()')
+  u=a.get('href');identity=giftgate_identity_url(u);price=txt(a,'.//*['+cl('price')+']/text()')
+  if not identity:continue
   styles=a.xpath('.//*['+cl('boxify-image')+']/@style')
   images=[m[1] for s in styles if (m:=re.search(r'url\((https://[^)]+)\)',s))]
   title=japanese(name)
   for x,y in [('POCHACCO','ポチャッコ'),('USAHANA','ウサハナ'),('KUROMI','クロミ'),('SANRIO CHARACTERS','サンリオキャラクターズ'),('TILE STICKERS','タイルステッカー'),('(DISTRIBUTED RANDOMLY)','（ランダム）')]:title=title.replace(x,y)
-  r=row(src,u,name,title,'goods',details=['香港公式ショップ掲載','掲載価格：'+price if re.fullmatch(r'HK\$[\d,.]+',price) else ''],images=images,listing=True)
+  r=row(src,u,name,title,'goods',details=['香港公式ショップ掲載','掲載価格：'+price if re.fullmatch(r'HK\$[\d,.]+',price) else ''],images=images,listing=True,identity=identity)
   if r and not any(x['identity']==r['identity'] for x in out):out.append(r)
   if len(out)>=12:break
  if not doc.xpath('//a['+cl('Product-item')+']'):raise ValueError('catalog layout unavailable')
@@ -262,7 +281,123 @@ def tmoney(src,doc):
   if len(out)>=8:break
  if not doc.xpath('//a[contains(@href,"readNewsView.dev")]'):raise ValueError('official list requires manual check')
  return out
-PARSERS={'tw711':tw711,'easycard':easycard,'huashan':huashan,'sina':sina,'toptoy':toptoy,'giftgate':giftgate,'hk711':hk711,'cj':cj,'tmoney':tmoney}
+def niceghost(src,doc):
+ # First-party fashion collaboration shop. Listing date is not release date.
+ # Use ONLY matching link/product ID and gallery on the exact product page.
+ cards=doc.xpath('//*['+cl('name_wrap')+']//a['+cl('name')+' and contains(@href,"product_no=")]')
+ if not cards and not doc.xpath('//*[contains(@class,"xans-search")]'):raise ValueError('official search layout unavailable')
+ out=[];seen=set()
+ for a in cards:
+  label=txt(a,'./span[last()]/text()');m=re.search(r'(?:[?&])product_no=(\d+)',a.get('href',''))
+  if not m or not MATCH.search(label) or SKIP.search(label) or m[1] in seen:continue
+  seen.add(m[1])
+  if len(seen)>5:break
+  u=safe_url(src[3],'/product/detail.html?product_no='+m[1],{'niceghostclub.com'})
+  try:
+   d=fetch(u)
+   identity=txt(d,'//meta[@property="product:productId"]/@content')
+   title=txt(d,'//meta[@property="og:title"]/@content');kind=txt(d,'//meta[@property="og:type"]/@content')
+   if identity!=m[1] or kind!='product' or norm(title)!=norm(label) or not MATCH.search(title):continue
+   amount=txt(d,'//meta[@property="product:price:amount"]/@content')
+   currency=txt(d,'//meta[@property="product:price:currency"]/@content')
+   details=['韓国ブランド公式掲載（発売日・日本販売・在庫は未確認）']
+   if currency=='KRW' and re.fullmatch(r'\d+',amount):details.append('韓国掲載定価：'+format(int(amount),',')+'ウォン')
+   # Official full main photo plus exact product carousel; ignore lookbook,
+   # review images, certificate/size/advertising panels outside the gallery.
+   photos=d.xpath('//meta[@property="og:image"]/@content')+d.xpath('//*['+cl('detail_swiper')+']//img/@src')
+   translated=title;known=False
+   if title.startswith('js tomie sanrio characters '):
+    n=title.removeprefix('js tomie sanrio characters ')
+    names={'postcard set[mix]':'ポストカードセット','passport case[mix]':'パスポートケース','tote bag[purple]':'トートバッグ（パープル）','hoodie[black]':'フーディー（ブラック）','hoodie zip up[oatmeal]':'ジップフーディー（オートミール）'}
+    if n in names:translated='伊藤潤二 × サンリオ × NICEGHOSTCLUB '+names[n];known=True
+   r=row(src,u,title,translated,'goods',details=details,images=photos,identity='product:'+m[1],translation=not known,listing=True)
+   if r and r['images']:out.append(r)
+  except Exception:continue
+ if not out and seen:raise ValueError('matching official product details unavailable')
+ return out
+
+def toytron(src,doc):
+ # Korean manufacturer's official catalogue; first three current products,
+ # registration/list order only, never assert new release or stock.
+ cards=doc.xpath('//*['+cl('item_cont')+'][.//strong['+cl('item_name')+']]')
+ if not cards:raise ValueError('official catalogue layout unavailable')
+ known={'위드림 마이멜로디&쿠로미 봉제스퀴시 만들기':'マイメロディ＆クロミ ぬいぐるみスクイーズメーカー',
+        '위드림 산리오캐릭터즈 보석뽑기 스티커 메이커':'サンリオ 宝石取りステッカーメーカー',
+        '위드림 산리오캐릭터즈 크리스탈 키링메이커 DX':'サンリオ クリスタルキーホルダーメーカーDX'}
+ out=[]
+ for card in cards:
+  name=txt(card,'.//strong['+cl('item_name')+']/text()')
+  if not MATCH.search(name) or SKIP.search(name):continue
+  links=card.xpath('.//a[contains(@href,"goods_view.php?goodsNo=")]/@href')
+  if not links:continue
+  u=safe_url(src[3],links[0],{'www.toytronmall.co.kr'})
+  if not u:continue
+  m=re.fullmatch(r'/goods/goods_view.php',urlsplit(u).path)
+  number=re.fullmatch(r'goodsNo=(\d+)',urlsplit(u).query)
+  if not m or not number:continue
+  amount=txt(card,'.//strong['+cl('item_price')+']//text()')
+  if not re.fullmatch(r'[\d,]+원',amount):continue # no sold-out entries
+  prefix='/3389a8ce9a60e19be9e9c1359129582d/goods/'+number[1]+'/image/'
+  photos=[p for p in card.xpath('.//*['+cl('item_photo_box')+']/@data-image-detail')+card.xpath('.//*['+cl('item_photo_box')+']//img/@src') if urlsplit(p).hostname=='godomall.speedycdn.net' and urlsplit(p).path.startswith(prefix)][:1]
+  if not photos:continue
+  r=row(src,u,name,'TOYTRON '+known.get(name,name),'goods',details=['韓国メーカー公式商品掲載（発売日・在庫は未確認）','韓国掲載価格：'+amount.replace('원','ウォン')],images=photos,translation=name not in known,listing=True)
+  if r:out.append(r)
+  if len(out)>=3:break
+ return out
+
+def vision(src,doc):
+ # The manufacturer's projects include marketing materials for licensing partners.
+ # Only recent, dated project pages, never infer the retail launch date.
+ cards=doc.xpath('//a['+cl('pdtBox__item')+' and contains(@href,"products-detail")]')
+ if not cards:raise ValueError('official projects layout unavailable')
+ out=[]
+ for a in cards:
+  if not MATCH.search(norm(a.text_content())):continue
+  u=safe_url(src[3],a.get('href'),{'vision-toy.com'})
+  if not u or not re.fullmatch(r'/products-detail\d+\.htm',urlsplit(u).path):continue
+  try:
+   d=fetch(u);article=None
+   for raw in d.xpath('//script[@type="application/ld+json"]/text()'):
+    try:
+     schema=json.loads(raw);nodes=schema.get('@graph',[schema])
+     article=next((x for x in nodes if isinstance(x,dict) and x.get('@type')=='Article'),article)
+    except (ValueError,AttributeError):continue
+   if not article:continue
+   name=norm(article.get('headline'));date=day(article.get('datePublished',''))
+   if not MATCH.search(name) or not date or not 0<=(today()-dt.date.fromisoformat(date)).days<=60:continue
+   imgs=d.xpath('//*['+cl('articleMj')+']//img/@src|//*['+cl('articleContent')+']//img/@src')
+   detail=['台湾のライセンス商品開発会社 公式実績掲載（発売日・販売状況は未確認）']
+   if '7-11' in txt(d,'//*['+cl('articleTop__tt')+']//*[contains(@class,"clrTag")]/text()'):detail.append('顧客として台湾7-ELEVENを公式掲載')
+   r=row(src,u,name,japanese(name),'goods',date=date,details=detail,images=imgs,translation=True,listing=True)
+   if r:out.append(r)
+  except Exception:continue
+  if len(out)>=4:break
+ return out
+
+def shiern(src,doc):
+ # Genuine dated publisher announcements only. A pre-order announcement
+ # doesn't establish that pre-order is still available.
+ cards=doc.xpath('//a[contains(@href,"/news_detail/") and .//time/@datetime]')
+ if not cards:raise ValueError('official news list unavailable')
+ out=[]
+ for a in cards:
+  title=norm(a.get('title'));date=day(txt(a,'.//time/@datetime'))
+  if not title or not MATCH.search(title) or not PRODUCT.search(title) or not date or not 0<=(today()-dt.date.fromisoformat(date)).days<=45:continue
+  u=safe_url(src[3],a.get('href'),{'www.shiern-chiu.com'})
+  if not u or not re.fullmatch(r'/news_detail/\d+',urlsplit(u).path):continue
+  try:
+   d=fetch(u);actual=txt(d,'//header['+cl('news-header')+']//h1/text()')
+   if actual!=title or day(txt(d,'//header['+cl('news-header')+']//time/@datetime'))!=date:continue
+   body=d.xpath('//article[@itemprop="articleBody"]')
+   if not body:continue
+   details=['台湾メーカー公式発表（受付・在庫は掲載元で確認）']
+   if '7-11' in actual:details.append('台湾7-ELEVENの企画')
+   r=row(src,u,title,japanese(title),'goods',date=date,details=details,images=body[0].xpath('.//img/@src'),translation=True)
+   if r:out.append(r)
+  except Exception:continue
+  if len(out)>=5:break
+ return out
+PARSERS={'tw711':tw711,'easycard':easycard,'huashan':huashan,'sina':sina,'toptoy':toptoy,'giftgate':giftgate,'hk711':hk711,'cj':cj,'tmoney':tmoney,'niceghost':niceghost,'toytron':toytron,'vision':vision,'shiern':shiern}
 def seed_rows():
  # Official publisher pages reviewed on 2026-12-26 JST; separately marked manual,
  # never called a successful automated fetch. No invented images or stock.
@@ -288,6 +423,7 @@ def main():
  for r in seed_rows()+[r for _,rows in batches for r in rows]:
   if not r:continue
   old=before.get(r['identity'],{})
+  preserve_giftgate_url(r,old)
   # Preserve only prior photos from the identical item if its detail fetch failed.
   if r.get('photoState')=='failed' and old.get('images'):
    r['images']=image_urls(r['url'],old['images']);r['photoState']='stale'
@@ -297,6 +433,9 @@ def main():
  # Keep recently seen listings for a limited window, and active confirmed events.
  for old in before.values():
   if old['identity'] in items:continue
+  if old.get('sourceId')=='giftgate':
+   key=giftgate_identity_url(old.get('url',''))
+   if key and any(x.get('sourceId')=='giftgate' and giftgate_identity_url(x.get('url',''))==key and x.get('originalTitle')==old.get('originalTitle') for x in items.values()):continue
   fs=day(old.get('firstSeen'));end=day(old.get('dateFacts',{}).get('event_end'))
   if end and end>=now or fs and (today()-dt.date.fromisoformat(fs)).days<=30:
    items[old['identity']]=old|{'previous':True}
