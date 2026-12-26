@@ -104,7 +104,7 @@ jobs:
           cd "$LOLIPOP_TREND_DIR"
           put server/lolipop/daily-pipeline.php
           put "$temp/daily-pipeline-data.php" -o daily-pipeline-data-next.php
-          mv -f daily-pipeline-data-next.php daily-pipeline-data.php
+          mv daily-pipeline-data-next.php daily-pipeline-data.php
           bye
           LFTP
           php -r '

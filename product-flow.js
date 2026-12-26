@@ -118,7 +118,7 @@ function renderDaily(){
  const host=el('dailyPipelineList'),hint=el('dailyPipelineStatus');if(!host||!dailyFeed)return;
  host.replaceChildren();const marks=dailySkipped(),when=new Date(dailyFeed.checkedAt);
  const age=Date.now()-when.getTime();const fresh=Number.isFinite(age)&&age>=0&&age<24*3600000;
- hint.textContent=(fresh?'取得：':'前回結果（再確認が必要）：')+(Number.isFinite(age)?when.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認')+' ・ 素材確認 '+Number(dailyFeed.verified||0)+'件';
+ hint.textContent=(fresh?'取得：':'前回結果（再確認が必要）：')+(Number.isFinite(age)?when.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認')+' ・ 写真・購入情報確認 '+Number(dailyFeed.verified||0)+'件'+(dailyFeed.catalogStatus==='verified'?' ・ カタログ反映 '+Number(dailyFeed.catalogCount||0)+'件':dailyFeed.catalogStatus==='needs_review'?' ・ カタログ反映要確認':'');
  for(const item of dailyFeed.items.slice(0,3)){
   if(!item||!item.code||marks[item.code]||!safeURL(item.url,['item.rakuten.co.jp'])||!safeURL(item.affiliate,['hb.afl.rakuten.co.jp']))continue;
   const card=document.createElement('article');card.className='flow-card flow-source-card';

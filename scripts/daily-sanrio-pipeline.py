@@ -175,8 +175,15 @@ def prepare(wp,raw,out,apply):
     from concurrent.futures import ThreadPoolExecutor
     at=now();day=at.astimezone(JST).date().isoformat()
     # Only inspect bounded API results and verify photos via direct retailer CDN.
+    buckets={}
+    for x in raw:
+        if isinstance(x,dict):buckets.setdefault(str(x.get('code','')).split(':')[0],[]).append(x)
+    sample=[]
+    while len(sample)<60 and any(buckets.values()):
+        for bucket in buckets.values():
+            if bucket and len(sample)<60:sample.append(bucket.pop(0))
     with ThreadPoolExecutor(max_workers=2) as executor:
-        rows=[v for v in executor.map(lambda x:valid(x,at,c.verify_image),raw[:60]) if v]
+        rows=[v for v in executor.map(lambda x:valid(x,at,c.verify_image),sample) if v]
     if not rows:raise RuntimeError('No current in-stock verified images; no changes.')
     ids=','.join(str(v[0]) for v in c.CHARACTERS.values())
     pages=query(wp,'pages',{'context':'edit','per_page':100,'include':ids,'_fields':'id,slug,content'})
@@ -186,9 +193,12 @@ def prepare(wp,raw,out,apply):
     if state.get('day')!=day:
         plan=choose(rows,old)
         # Blog/SNS shortlist favors fresh, verified useful facts and actual same-item links.
-        shortlist=[];keys=set()
+        shortlist=[];keys=set();lookups=0
         for x in sorted(rows,key=draft_score,reverse=True):
-            if not x['specs'] or keys&c.identity_keys(x) or existing_article(wp,x):continue
+            if not x['specs'] or keys&c.identity_keys(x):continue
+            if lookups>=12:break
+            lookups+=1
+            if existing_article(wp,x):continue
             shortlist.append(x);keys.update(c.identity_keys(x))
             if len(shortlist)>=DRAFT_LIMIT:break
         state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist]}
@@ -220,7 +230,7 @@ def prepare(wp,raw,out,apply):
             if d['status']!='draft' or 'source-code:'+x['code'] not in d['content']['raw']:continue
         feed.append({k:x[k] for k in ('code','title','image','affiliate','url','checkedAt','price','shopLabel','specs')}|{'displayTitle':title(x),'draftId':d['id'] if d else None})
     result={'day':day,'checkedAt':at.isoformat(),'verified':len(rows),'catalogPlanned':len(catalog),'catalogStatus':catalog_status,'catalogPages':catalog_pages,'catalogCount':catalog_count,'items':feed,'mode':'apply' if apply else 'check'}
-    out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog candidates:',len(catalog),'editorial drafts:',len(feed),'mode:',result['mode'])
+    out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog confirmed:',catalog_count,'catalog status:',catalog_status,'editorial drafts:',len(feed),'mode:',result['mode'])
     return result
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');a=p.parse_args()
