@@ -21,6 +21,14 @@ function daily_candidate(array $row,array $shop,array $names,bool $availabilityF
  // If the API link has no explicit pc parameter, its exact itemCode is verified by the existing API-link validator.
  try{lw_affiliate_result(['items'=>[$row]],$code,'');}catch(Throwable $e){$reject['affiliate']=($reject['affiliate']??0)+1;return null;}
  $item['shop']=$shop['name'];
+ $photos=[$item['image']];
+ foreach($row['mediumImageUrls']??[] as $entry){
+  $image=pf_image_url((string)(is_array($entry)?($entry['imageUrl']??''):$entry));if(!$image)continue;
+  $full=pf_image_fetch_candidates($image)[0]??'';
+  if($full&&str_starts_with((string)(parse_url($full,PHP_URL_PATH)??''),'/'.$shop['code'].'/')&&!in_array($full,$photos,true))$photos[]=$full;
+  if(count($photos)>=3)break;
+ }
+ $item['photoCandidates']=$photos;
  $caption=html_entity_decode(strip_tags(str_ireplace(['<br>','<br/>','<br />'],"\n",(string)($row['itemCaption']??''))),ENT_QUOTES|ENT_HTML5,'UTF-8');
  return $item+['url'=>$p['url'],'shopLabel'=>$shop['name'],'caption'=>mb_substr($caption,0,3000),'price'=>max(0,(int)($row['itemPrice']??0)),'available'=>true,'affiliateConfirmed'=>true,'checkedAt'=>gmdate('c')];
 }
