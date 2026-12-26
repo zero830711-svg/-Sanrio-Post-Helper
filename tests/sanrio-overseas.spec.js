@@ -5,7 +5,7 @@ const hkGood='https://www.7-eleven.com.hk/sites/default/files/hk-good.png',hkBad
 const fixture=(id,source,region,url,title,more={})=>({identity:source+':'+id.repeat(24),sourceId:source,region,url,title,originalTitle:title+' Sanrio',source:'公式 '+source,kind:'goods',date:'2026-12-25',dateFacts:{},firstSeen:'2026-12-25',details:[],images:[],verification:'official',...more});
 const tw=fixture('a','easycard','TW','https://www.easycard.com.tw/museum','台湾 クロミカード',{images:[pic],dateFacts:{release:'2026-12-26'},details:['掲載価格：NT$498']});
 const kr=fixture('b','tmoney','KR','https://www.tmoney.co.kr/aeb/cmnctn/news/readNewsView.dev?bdSeqNo=4510','韓国 T-money',{dateFacts:{booking_deadline:'2026-12-16',pickup:'2026-12-31'}});
-const cn=fixture('c','cn_weibo','CN','https://www.sina.cn/news/detail/123.html','中国 ハローキティ');
+const cn=fixture('c','cn_weibo','CN','https://www.sina.cn/news/detail/123.html','中国 ハローキティ',{details:['クレンジング関連コラボ','化粧水・乳液セット'],detailSources:[{url:'https://www.sina.cn/news/detail/456.html',label:'ブランド公式情報'},{url:'https://evil.example/fake',label:'不正なリンク'}]});
 const hk=fixture('d','hk711','HK','https://www.7-eleven.com.hk/zh/Promotions/collectible-programme','香港 サンリオイベント',{kind:'event',images:[hkGood,hkBad],dateFacts:{event_start:'2026-12-01',event_end:'2027-01-01'}});
 const stale=fixture('e','huashan','TW','https://www.huashan1914.com/exhibition/old','終了済みイベント',{kind:'event',dateFacts:{event_end:'2026-12-20'}});
 const series1=fixture('1','easycard','TW',tw.url,'サンリオお友だち変装SuperCardデザイン悠遊カード-シナモロール',{images:[pic],dateFacts:{release:'2026-11-25'},details:['台湾掲載価格：NT$498']});
@@ -75,7 +75,40 @@ test('同日同価格の公式シリーズのみ集約、個別の下書きと�
  await setup(page);await page.locator('[data-so-region=TW]').click();const group=page.locator('#soList > .so-row').filter({hasText:'個別商品を見る（2件）'});
  await expect(group).toHaveCount(1);await group.locator('summary').click();await expect(group.locator('.so-series article')).toHaveCount(2);
  await group.getByRole('button',{name:'まとめて投稿準備'}).click();await expect(page.locator('#soText')).toHaveValue(/シナモロール・ハローキティ/);await expect(page.locator('#soPhotoTotal')).toContainText('取得済み 2 / 掲載 2枚');await page.locator('#soChooseAll').click();await page.locator('[data-so-layout="2"]').click();await expect(page.locator('#soPrepared img')).toHaveCount(1);
+ await expect(page.locator('#soPhotos .so-photo-order')).toHaveCount(2);await expect(page.locator('#soPreflight')).toContainText('完成画像');await expect(page.locator('#soPreflight')).toContainText('1枚');
+ await page.locator('#soPrepared button').click();await expect(page.locator('#soImageDialog')).toBeVisible();await page.locator('#soImageClose').click();await expect(page.locator('#soImageDialog')).toBeHidden();
  await page.locator('#soText').fill('グループ下書き');await page.locator('#soBack').click();await page.reload();await page.getByRole('tab',{name:'海外情報',exact:true}).click();
  await page.locator('#soList > .so-row').filter({hasText:'個別商品を見る（2件）'}).getByRole('button',{name:'続きから'}).click();await expect(page.locator('#soText')).toHaveValue('グループ下書き');await page.locator('#soMarkDone').click();
  await expect(page.locator('#soList > .so-row').filter({hasText:series1.title})).toBeVisible();await expect(page.locator('#soList > .so-row').filter({hasText:series2.title})).toBeVisible();
+});
+
+test('無料文案は確認済み事実を使い、元記事リンク3方式と手動編集を保持',async({page})=>{
+ const calls=await setup(page);await page.locator('[data-so-region=CN]').click();await page.locator('#soList > .so-row').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#soText')).toHaveValue(/クレンジング関連コラボ/);await expect(page.locator('#soText')).toHaveValue(/化粧水・乳液セット/);
+ await expect(page.locator('#soText')).not.toHaveValue(/sina\.cn/);await expect(page.locator('#soReply')).toHaveValue('🔎 公式発表はこちら\n'+cn.url);
+ await page.locator('#soEditor details').first().locator('summary').click();await expect(page.locator('#soDetailSources a')).toHaveCount(1);
+ await page.locator('[data-so-jump=soLinkSection]').click();await page.locator('[data-so-source=body]').click();
+ let body=await page.locator('#soText').inputValue();expect(body.split(cn.url).length).toBe(2);expect(body.endsWith('#サンリオ')).toBe(true);
+ await page.locator('[data-so-source=body]').click();expect((await page.locator('#soText').inputValue()).split(cn.url).length).toBe(2);
+ await page.locator('[data-so-source=reply]').click();await expect(page.locator('#soText')).not.toHaveValue(/sina\.cn/);
+ await page.locator('[data-so-source=none]').click();await expect(page.locator('#soReplyPanel')).toBeHidden();
+ await page.locator('[data-so-variant=cute]').click();await expect(page.locator('#soText')).toHaveValue(/キティ好き/);
+ await page.locator('#soText').fill('自分で編集した本文\n#サンリオ');page.once('dialog',d=>d.dismiss());await page.locator('[data-so-variant=flash]').click();
+ await expect(page.locator('#soText')).toHaveValue('自分で編集した本文\n#サンリオ');await page.locator('[data-so-source=body]').click();
+ body=await page.locator('#soText').inputValue();expect(body).toContain('自分で編集した本文');expect(body).toContain(cn.url);expect(body.endsWith('#サンリオ')).toBe(true);
+ await page.locator('#soBack').click();await page.reload();await page.getByRole('tab',{name:'海外情報',exact:true}).click();
+ await page.locator('#soList > .so-row').filter({hasText:cn.title}).getByRole('button',{name:'続きから'}).click();await expect(page.locator('#soText')).toHaveValue(body);await expect(page.locator('[data-so-source=body]')).toHaveAttribute('aria-pressed','true');
+ expect(calls().ai).toBe(0);expect(calls().post).toBe(0);
+});
+test('既存URL付き下書きは自動変更せず、写真・本文・共有へ移動して次の候補と取消',async({page})=>{
+ const legacy='既存の編集済み本文\n🔎 '+tw.url+'\n#サンリオ';
+ await page.addInitScript(({tw,legacy,pic})=>{localStorage.setItem('sphSanrioOverseasV1',JSON.stringify({updatedAt:1,drafts:{[tw.identity]:{item:tw,text:legacy,photos:[pic],layout:0,permission:true,updated:1}},marks:{}}));},{tw,legacy,pic});
+ const calls=await setup(page);await page.locator('#soList > .so-row').filter({hasText:tw.title}).getByRole('button',{name:'続きから'}).click();
+ await expect(page.locator('#soText')).toHaveValue(legacy);await expect(page.locator('[data-so-source=body]')).toHaveAttribute('aria-pressed','true');await expect(page.locator('#soPhotoStatus')).toContainText('1枚準備済み');
+ await page.locator('[data-so-jump=soPhotoSection]').click();await expect(page.locator('#soPhotos .so-photo-rec')).toHaveText('おすすめ');
+ await page.locator('.so-photo-jump').click();await expect(page.locator('#soPreflight')).toContainText('保存済み');await expect(page.locator('#soPreflight')).toContainText('選択写真');await expect(page.locator('#soShare')).toBeEnabled();
+ for(const width of [320,390]){await page.setViewportSize({width,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ await page.locator('#soMarkNext').click();await expect(page.locator('#soTitle')).not.toHaveText(tw.title);await expect(page.locator('#soEditorStatus')).toContainText('次の候補');
+ await page.locator('#soEditorUndo').click();await expect(page.locator('#soEditorStatus')).toContainText('戻しました');await page.locator('#soBack').click();await expect(page.locator('#soList > .so-row').filter({hasText:tw.title})).toBeVisible();
+ expect(calls().post).toBe(0);expect(calls().ai).toBe(0);
 });

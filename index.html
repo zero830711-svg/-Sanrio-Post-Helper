@@ -9,8 +9,8 @@
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Sanrio Post Helper</title>
-<link rel="stylesheet" href="./styles.css?v=2026.12.26-3756">
-<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.26-3756">
+<link rel="stylesheet" href="./styles.css?v=2026.12.26-3757">
+<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.26-3757">
 <style>
 #accountApp .home-tabs.candidate-tabs{
   grid-template-columns:repeat(9,minmax(44px,1fr));
@@ -553,29 +553,34 @@
  <div class="today-head"><h2 id="soTitle" class="section-title"></h2><button id="soBack" class="small-btn" type="button">一覧へ戻る</button></div><p id="soMeta" class="backup-note"></p>
  <a id="soOfficial" target="_blank" rel="noopener noreferrer">公式発表を確認</a>
  <p id="soSaveStatus" class="backup-note" aria-live="polite"></p>
- <details><summary>確認済み公式情報・原文</summary><p id="soFacts" style="white-space:pre-wrap"></p></details>
+ <div id="soEditorUndoRow" class="so-inline" hidden><button id="soEditorUndo" type="button" class="small-btn">直前の投稿記録を戻す</button></div>
+ <nav id="soJump" class="so-buttons so-jump" aria-label="投稿準備内の移動"><button type="button" data-so-jump="soBodySection">本文</button><button type="button" data-so-jump="soPhotoSection">写真</button><button type="button" data-so-jump="soLinkSection">リンク</button><button type="button" data-so-jump="soShareSection">共有</button></nav>
+ <details><summary>確認済み公式情報・原文</summary><p id="soFacts" style="white-space:pre-wrap"></p><div id="soDetailSources" class="so-detail-sources"></div></details>
  <p id="soTranslation" class="backup-note" hidden>原文の翻訳と固有商品名を確認してから投稿してください。</p>
- <label for="soText"><strong>投稿文</strong></label><textarea id="soText" rows="8" style="width:100%;box-sizing:border-box"></textarea>
- <div id="soVariants" class="so-buttons"><button type="button" data-so-variant="flash">速報案</button><button type="button" data-so-variant="cute">可愛い紹介</button><button type="button" data-so-variant="detail">詳細案（無料）</button></div><p id="soCount" class="backup-note"></p>
- <button id="soCopy" type="button" class="small-btn">本文コピー</button>
- <hr><h3>記事の写真</h3>
+ <div id="soBodySection" class="so-section"><label for="soText"><strong>投稿文</strong></label><textarea id="soText" rows="8" style="width:100%;box-sizing:border-box"></textarea>
+ <div id="soVariants" class="so-buttons"><button type="button" data-so-variant="flash">速報案</button><button type="button" data-so-variant="cute">可愛い紹介</button><button type="button" data-so-variant="detail">詳細案</button></div><p id="soCount" class="backup-note"></p>
+ <div class="so-copy-row"><button id="soCopy" type="button" class="small-btn">本文コピー</button><small id="soBodyLinkStatus" class="backup-note"></small></div></div>
+ <hr><div id="soPhotoSection" class="so-section"><h3>記事の写真</h3>
  <label class="so-check"><input type="checkbox" id="soPermission"> 写真の利用許可を確認しました</label>
  <p id="soPhotoTotal" class="backup-note"></p><div class="so-buttons"><button data-so-layout="0" type="button" aria-pressed="true">個別写真</button><button data-so-layout="2" type="button">2枚を上下</button><button data-so-layout="4" type="button">4枚ずつ</button><button data-so-layout="6" type="button">6枚ずつ</button></div>
  <div class="so-buttons"><button id="soChooseAll" type="button">表示済みを全選択</button><button id="soChooseNone" type="button">全解除</button><button id="soRetryPhotos" type="button">再取得</button></div>
  <label id="soCompactLabel" class="so-check" hidden><input type="checkbox" id="soCompact"> 余白を詰める</label>
- <p id="soPhotoHint" class="backup-note">表示済みの公式写真だけ選択できます。大容量原本は画面表示用・共有用に縮小する場合があります（切り抜きなし）。</p>
+ <details class="so-photo-note"><summary>写真の利用・選択について</summary><p id="soPhotoHint" class="backup-note">表示済みの公式写真だけ選択できます。利用可否を確認してください。大容量原本は表示・共有用に縮小する場合があります（切り抜きなし）。</p></details>
  <div id="soPhotos" class="so-photos"></div>
- <label class="so-check">写真を手動追加（任意）<input id="soUpload" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><p id="soUploadCount" class="backup-note"></p><p id="soPhotoStatus" role="status" class="backup-note"></p><div id="soPrepared" class="so-prepared" hidden></div>
+ <label class="so-check">写真を手動追加（任意）<input id="soUpload" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><p id="soUploadCount" class="backup-note"></p><p id="soPhotoStatus" role="status" class="backup-note"></p><div id="soPrepared" class="so-prepared" hidden></div><button class="small-btn so-photo-jump" type="button" data-so-jump="soShareSection">共有へ移動</button></div>
+ <div id="soLinkSection" class="so-section so-link-section"><h3>元記事リンク</h3><div id="soSourceModes" class="so-buttons" role="group" aria-label="元記事リンクの位置"><button type="button" data-so-source="body" aria-pressed="false">本文に入れる</button><button type="button" data-so-source="reply" aria-pressed="false">返信に入れる</button><button type="button" data-so-source="none" aria-pressed="false">入れない</button></div><div id="soReplyPanel" class="so-reply" hidden><textarea id="soReply" rows="3" readonly aria-label="返信用元記事リンク"></textarea><button id="soCopyReply" type="button" class="small-btn">返信をコピー</button></div><p id="soLinkHint" class="backup-note">元記事リンクはいつでも公式発表から確認できます。</p>
  <details id="soAffiliate"><summary>紹介リンク（日本で同一商品を確認した場合のみ）</summary>
   <div class="so-buttons"><a id="soAmazonSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">Amazonで探す</a><a id="soRakutenSearch" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">楽天で探す</a></div>
   <label for="soAmazon">Amazonの紹介リンク</label><input id="soAmazon" type="url" placeholder="自分の紹介リンク">
   <label for="soRakuten">楽天の紹介リンク</label><input id="soRakuten" type="url" placeholder="自分の紹介リンク">
   <label class="so-check"><input id="soMatched" type="checkbox"> 日本で購入可能な同一商品・正規品と確認済み</label>
   <button id="soLinkInsert" type="button" class="small-btn">本文にリンク追加（#pr付き）</button>
- </details>
+ </details></div>
+ <div id="soShareSection" class="so-section"><h3>投稿前の確認</h3><div id="soPreflight" class="so-preflight" aria-live="polite"></div>
  <div class="so-actions"><button id="soShare" type="button" class="small-btn primary" disabled>本文＋写真を共有</button><button id="soSavePhotos" class="small-btn" type="button" disabled>写真を共有・保存</button></div>
  <p id="soEditorStatus" class="backup-note" role="status"></p>
- <div class="so-buttons"><button id="soMarkDone" type="button">投稿済みにする</button><button id="soMarkSkip" type="button">見送る</button><button id="soClearMark" type="button" hidden>記録解除</button></div>
+ <div class="so-buttons so-mark"><button id="soMarkNext" type="button">投稿済み → 次の候補</button><button id="soMarkDone" type="button">投稿済み</button><button id="soMarkSkip" type="button">見送る</button><button id="soClearMark" type="button" hidden>記録解除</button></div></div>
+ <dialog id="soImageDialog" class="so-image-dialog"><button id="soImageClose" type="button" class="small-btn">閉じる</button><img id="soLargeImage" alt="まとめ画像の拡大プレビュー"></dialog>
 </div>
 </section>
 <section id="todayHomePanel" class="card today-card" role="tabpanel" aria-labelledby="homeTodayTab">
@@ -1348,20 +1353,20 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./today-ops.js?v=2026.12.26-3756"></script>
-<script src="./app.js?v=2026.12.26-3756"></script>
-<script src="./candidate-edit.js?v=2026.12.26-3756"></script>
-<script src="./reuse-draft.js?v=2026.12.26-3756"></script>
+<script src="./today-ops.js?v=2026.12.26-3757"></script>
+<script src="./app.js?v=2026.12.26-3757"></script>
+<script src="./candidate-edit.js?v=2026.12.26-3757"></script>
+<script src="./reuse-draft.js?v=2026.12.26-3757"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
-<script src="./lovely-watch.js?v=2026.12.26-3756"></script>
+<script src="./lovely-watch.js?v=2026.12.26-3757"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
 <script src="./otaota.js?v=2026.12.25-3751"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
-<script src="./news.js?v=2026.12.26-3756"></script>
-<script src="./sanrio-overseas.js?v=2026.12.26-3756"></script>
-<script defer src="./flash.js?v=2026.12.26-3756"></script>
+<script src="./news.js?v=2026.12.26-3757"></script>
+<script src="./sanrio-overseas.js?v=2026.12.26-3757"></script>
+<script defer src="./flash.js?v=2026.12.26-3757"></script>
 <script defer src="./flash-settings.js?v=3647"></script>
 <script src="./post-ai.js?v=20261005-3451"></script>
 <script>
@@ -1382,7 +1387,7 @@ window.addEventListener("load",()=>{
 <script src="./product-flow.js?v=2026.12.15-3647"></script>
 <script src="./amazon-product-search.js?v=2026.12.15-3647"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.26-3756"></script>
+<script src="./post-queue.js?v=2026.12.26-3757"></script>
 <script src="./recall.js?v=2026.12.26-3752"></script>
 </body>
 </html>

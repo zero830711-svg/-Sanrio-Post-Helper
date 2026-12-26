@@ -146,11 +146,89 @@ def huashan(src,doc):
    detail=[];title=japanese(name);translation=True
    if '三麗鷗閨蜜好時光' in name and all(x in text for x in ('美樂蒂','酷洛米','彼安諾','彼安諾炸雞')):
     title='マイメロ・クロミ・ピアノ レトロポップアップ（台北）';translation=False
-    detail=['会場：台北 華山1914','ピアノのフライドチキン風ぬいぐるみチャーム、マイメロのハンバーガーなど']
+    detail=huashan_details(text,['会場：台北 華山1914','ピアノのフライドチキン風ぬいぐるみチャーム、マイメロのハンバーガーなど'])
    out.append(row(src,u,name,title,'event',facts=facts,details=detail,images=d.xpath('//meta[@property="og:image"]/@content'),translation=translation))
   except Exception:continue
  if not doc.xpath('//a[contains(@href,"/exhibition/")]'):raise ValueError('exhibition list unavailable')
  return out
+# Source-specific facts are gated by the exact publisher text; product-series
+# themes must not imply an unconfirmed product type, launch date, or stock.
+FREEPLUS_PREVIEW='https://www.sina.cn/news/detail/5371769490769829.html'
+def sina_details(r,t):
+ t=norm(t);title=r['title'];details=list(r.get('details',[]))
+ def add(value):
+  if value not in details:details.append(value)
+ # The secondary preview was checked on 2026-12-26 against the verified
+ # freeplus brand account (12/2), which explicitly announced this collaboration.
+ # Apply it only to this exact Sanrio China post with matching brand/subject.
+ if r['sourceId']=='cn_weibo' and r.get('url')=='https://www.sina.cn/news/detail/5379261005565356.html' and all(x in t for x in ('芙丽芳丝','Hello Kitty','联名','净卸')):
+  add('クレンジングをテーマにしたハローキティとのコラボ')
+  add('ブランド公式の12/2予告：洗顔・メイク落とし関連、化粧水・乳液セット')
+  r['detailSources']=[{'label':'freeplus中国公式（12/2の予告）','url':FREEPLUS_PREVIEW}]
+ elif title=='サンリオ「咕咕布」バルーンパーティー フェルトバッジ' and all(x in t for x in ('咕咕布','不织布','徽章or挂件随意切换')):
+  add('不織布のバッジ・チャームの2WAY仕様')
+  if 'DIY体验' in t:add('不織布の質感を楽しむDIYシリーズ')
+  if '即将上线' in t:add('公式は登場予定と案内（発売日・価格は未確認）')
+ elif title=='サンリオ チェリーチョコレートシリーズ' and all(x in t for x in ('新品上市','樱桃巧克力系列')):
+  add('チェリーとチョコレートをテーマにしたシリーズ')
+ elif title=='サンリオ「ふんわり洋装」シリーズ' and all(x in t for x in ('新品上市','绵绵洋装系列','裙摆')):
+  add('スイートな洋装をテーマにしたシリーズ')
+ elif title=='サンリオ「小さなキューピッド」シリーズ' and all(x in t for x in ('新品上市','小爱神系列','初雪')):
+  add('初雪をモチーフにしたシリーズ')
+ elif title=='サンリオ くまクッキーシリーズ' and all(x in t for x in ('新品上市','小熊曲奇系列','烘焙')):
+  add('くまクッキー・お菓子作りをテーマにしたシリーズ')
+ elif title=='サンリオ スキーシリーズ第2弾' and all(x in t for x in ('新品上市','滑雪系列第二弹','滑雪板')):
+  add('スキーをテーマにした第2弾')
+ elif title=='上海 Sanrio characters Cafe 冬季限定メニュー' and all(x in t for x in ('Sanrio characters Cafe','冬日约会')):
+  # More specific than the original abbreviated menu translation.
+  if all(x in t for x in ('圣诞土豆泥配烤鸡腿','圣诞抹茶绵绵冰','圣诞花环草莓拿铁')):
+   details=[x for x in details if x!='ローストチキン・抹茶かき氷・いちごラテ']
+   add('ローストチキンレッグ＆マッシュポテト、抹茶かき氷、いちごラテ')
+  if all(x in t for x in ('购买活动任意餐饮','限定明信片一张','数量有限','赠完即止')):
+   add('対象メニュー購入で限定ポストカード1枚（なくなり次第終了、配布状況未確認）')
+ r['details']=details[:8]
+
+def toptoy_details(d):
+ # Shopify .js returns exact product variants but currency and stock may vary.
+ # Only state the published unit/variant label, never an inferred price/stock.
+ titles={norm(v.get('title','')).upper() for v in d.get('variants',[]) if isinstance(v,dict)}
+ result=[]
+ if 'ONE BOX (RANDOM)' in titles:result.append('公式掲載販売単位：ランダム1箱')
+ for v in sorted(titles):
+  m=re.fullmatch(r'SET OF (\d{1,2}) BOXES\s*\(NON-REPEAT\)',v)
+  if m and 2<=int(m[1])<=20:result.append(f'重複なしの{m[1]}箱セットも公式掲載')
+ if 'ONE BOX (1 PAIR)' in titles:result.append('公式掲載販売単位：1箱・1ペア')
+ if {'GOOD FORTUNE KNOCK-KNOCK','LUCKY KNOCK-KNOCK'} <= titles:result.append('2種類のデザイン（Good Fortune／Lucky）を公式掲載')
+ return result
+
+def hk711_details(t,details):
+ # Different conditions apply to different items; retain the product name,
+ # dates, required stamps and same-currency amount together.
+ t=norm(t);out=list(details)
+ if all(x in t for x in ('7款獨家Sanrio characters 復古掌上電子遊戲機','黑白螢幕','專用掛帶')):
+  out.append('レトロ携帯ゲーム機全7種（モノクロ画面・専用ストラップ付き）')
+ if all(x in t for x in ('心願留言錄音機','一鍵錄音功能','變聲功能','四大人氣角色')):
+  out.append('録音機4種：ワンタッチ録音・ボイスチェンジ機能')
+ if all(x in t for x in ('由2026年12月23日早上7時起至2027年1月1日止','6張電子/實體印花加 $150','隨機換購 2件')):
+  out.append('ゲーム機：12/23〜1/1、電子または紙スタンプ6枚＋HK$150でランダム2点交換')
+ if all(x in t for x in ('心願留言錄音機','由2026年12月3日早上7時起至2027年1月1日止','4張電子印花加 $68','隨機換購 1件')):
+  out.append('録音機：12/3〜1/1、電子スタンプ4枚＋HK$68でランダム1点交換')
+ if all(x in t for x in ('電子及實體印花派發日期：即日起至2026年12月29日止','單次購物滿$20','其後每 $10')):
+  out.append('スタンプ配布は12/29まで、1会計HK$20で1枚・以降HK$10ごとに1枚（対象条件あり）')
+ return out[:8]
+
+def huashan_details(t,details):
+ t=norm(t);out=list(details)
+ if all(x in t for x in ('酷洛米與美樂蒂午睡抱枕','限定酷洛米、美樂蒂、彼安諾絨毛環保袋吊飾')):
+  out.append('クロミ＆マイメロのお昼寝クッション、3キャラのエコバッグ付きチャーム')
+ if all(x in t for x in ('公仔鍵帽盲盒','前 3 週','NT$ 590')):
+  out.append('フィギュアキーキャップのブラインドボックス：初日から3週間の早期価格NT$590')
+ if all(x in t for x in ('店內消費滿 NT$ 900','隨機獲贈','限定三麗鷗角色金屬吊飾','送完為止')):
+  out.append('店内NT$900以上購入で限定メタルチャーム1点をランダムで進呈（なくなり次第終了、配布状況未確認）')
+ if '西4館 包裝工場' in t:
+  out.append('会場詳細：西4館 包裝工場')
+ return out[:8]
+
 def sina(src,doc):
  cards=doc.xpath('//a['+cl('post-link')+']')
  if not cards:raise ValueError('official feed layout unavailable')
@@ -182,12 +260,14 @@ def sina(src,doc):
   if not title:
    m=re.search(r'【([^】]{3,70})】',t);title=japanese(m[1] if m else re.sub(r'#[^#]+#','',t)[:90])
   r=row(src,a.get('href'),t,title,kind,date,facts,details,translation=not known)
-  if r:out.append(r)
+  if r:sina_details(r,t);out.append(r)
  # Same official article, never profile or related images.
  for r in out[:12]:
   try:
    d=fetch(r['url']);article=d.xpath('//article['+cl('article-content')+']')
-   if article:r['images']=image_urls(r['url'],article[0].xpath('.//div['+cl('image-grid')+']//img/@src'))
+   if article:
+    r['images']=image_urls(r['url'],article[0].xpath('.//div['+cl('image-grid')+']//img/@src'))
+    sina_details(r,norm(' '.join(article[0].xpath('./p//text()'))))
   except Exception:r['photoState']='failed'
  return out[:12]
 def toptoy(src,doc):
@@ -201,14 +281,14 @@ def toptoy(src,doc):
   if u in checked:continue
   if len(checked)>=16:break
   checked.add(u)
-  photo=a[0].xpath('.//img/@src')[:1];date=''
+  photo=a[0].xpath('.//img/@src')[:1];date='';details=['グローバル公式掲載。中国限定・日本発売・在庫は未確認']
   try:
    d=json.loads(fetch_raw(u+'.js'))
    if d.get('handle')==u.split('/')[-1] and norm(d.get('title'))==name and MATCH.search(d.get('vendor','')):
-    photo=d.get('images',photo);date=day(d.get('published_at',''))
+    photo=d.get('images',photo);date=day(d.get('published_at',''));details+=toptoy_details(d)
   except Exception:pass
   # Published date is listing date; no release/region restriction inferred.
-  r=row(src,u,name,'TOP TOY｜'+name,'goods',date,details=['グローバル公式掲載。中国限定・日本発売・在庫は未確認'],images=photo,listing=True)
+  r=row(src,u,name,'TOP TOY｜'+name,'goods',date,details=details,images=photo,listing=True)
   if r and (not date or (today()-dt.date.fromisoformat(date)).days<=60):out.append(r)
   if len(out)>=12:break
  if not doc.xpath('//*['+cl('product-card__wrapper')+']'):raise ValueError('catalog layout unavailable')
@@ -246,7 +326,7 @@ def hk711(src,doc):
  # Campaign facts require exact publisher wording, not general promotion timing.
  if '2026年12月18日早上7時起至2027年1月1日止' not in text:return []
  photos=doc.xpath('//img[contains(@src,"2026-11-2/") and (contains(@src,"PRPhoto-") or contains(@src,"Website-Banner"))]/@src')
- r=row(src,src[3],'Sanrio characters 《Re-Play 經典回憶》 印花推廣活動','香港7-ELEVEN × サンリオ レトロコレクション','event',facts={'event_end':'2027-01-01'},details=['香港7-ELEVENの印花交換企画','第2弾電子印花：12/18〜1/1（店舗・会員条件は公式案内）'],images=photos,identity='replay-2026')
+ r=row(src,src[3],'Sanrio characters 《Re-Play 經典回憶》 印花推廣活動','香港7-ELEVEN × サンリオ レトロコレクション','event',facts={'event_end':'2027-01-01'},details=hk711_details(text,['香港7-ELEVENのスタンプ交換企画','ゲーム機の電子スタンプ交換：12/18〜1/1（店舗・会員条件は公式案内）']),images=photos,identity='replay-2026')
  return [r] if r else []
 def cj(src,doc):
  out=[]

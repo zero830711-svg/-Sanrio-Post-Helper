@@ -23,6 +23,29 @@ class TestOfficial(unittest.TestCase):
  def test_sina_wrong_author_and_greeting(self):
   d=html.fromstring('<div><a class="post-link" href="/news/detail/123.html"><div class="uname">fan</div><div class="time">2026-12-25</div><div class="post-text">三丽鸥新品上市</div></a><a class="post-link" href="/news/detail/456.html"><div class="uname">HelloKitty_Sanrio官方</div><div class="time">2026-12-25</div><div class="post-text">#三丽鸥Family# 生日快乐</div></a></div>')
   self.assertEqual(so.sina(so.SRC['cn_weibo'],d),[])
+ def test_sina_freeplus_specific_facts_and_own_source_only(self):
+  r={'sourceId':'cn_weibo','url':'https://www.sina.cn/news/detail/5379261005565356.html','title':'ハローキティ × freeplus（フリープラス）コラボ','details':[]}
+  source='Hello Kitty✖芙丽芳丝 联名 好物 氨心净卸'
+  so.sina_details(r,source);self.assertIn('クレンジングをテーマ',r['details'][0]);self.assertIn('化粧水・乳液セット',r['details'][1]);self.assertEqual(r['detailSources'][0]['url'],so.FREEPLUS_PREVIEW)
+  self.assertNotIn('発売日',''.join(r['details']));self.assertNotIn('価格',''.join(r['details']))
+  # No unrelated collaboration could inherit facts from the supplement.
+  wrong=dict(r,url='https://www.sina.cn/news/detail/123.html',details=[]);wrong.pop('detailSources',None);so.sina_details(wrong,source);self.assertEqual(wrong['details'],[]);self.assertNotIn('detailSources',wrong)
+ def test_sina_actual_campaign_conditions_only(self):
+  r={'sourceId':'cn_weibo','title':'上海 Sanrio characters Cafe 冬季限定メニュー','details':[]}
+  so.sina_details(r,'Sanrio characters Cafe 冬日约会 购买活动任意餐饮即可获得限定明信片一张 数量有限，赠完即止')
+  self.assertIn('対象メニュー購入',r['details'][0])
+  wrong={'sourceId':'cn_weibo','title':r['title'],'details':[]};so.sina_details(wrong,'Sanrio characters Cafe 冬日约会 购买活动任意餐饮')
+  self.assertEqual(wrong['details'],[])
+ def test_toptoy_variant_labels_only(self):
+  d={'variants':[{'title':'ONE BOX (RANDOM)','price':9999},{'title':'SET OF 8 BOXES(NON-REPEAT)','price':99999},{'title':'SET OF 99 BOXES(NON-REPEAT)'}]}
+  self.assertEqual(so.toptoy_details(d),['公式掲載販売単位：ランダム1箱','重複なしの8箱セットも公式掲載'])
+  self.assertEqual(so.toptoy_details({'variants':[{'title':'SET OF 3 BOXES'}]}),[])
+ def test_hk_and_huashan_conditions(self):
+  t='復古掌上電子遊戲機 7款獨家Sanrio characters 復古掌上電子遊戲機 黑白螢幕 專用掛帶 由2026年12月23日早上7時起至2027年1月1日止 6張電子/實體印花加 $150 隨機換購 2件'
+  out=so.hk711_details(t,[]);self.assertEqual(len(out),2);self.assertIn('HK$150',out[1])
+  self.assertEqual(so.hk711_details('由2026年12月23日早上7時起至2027年1月1日止',[]),[])
+  t='店內消費滿 NT$ 900 即可隨機獲贈 限定三麗鷗角色金屬吊飾 送完為止'
+  self.assertIn('NT$900以上',so.huashan_details(t,[])[0]);self.assertEqual(so.huashan_details('店內消費滿 NT$ 900',[]),[])
  def test_giftgate(self):
   d=html.fromstring('<a class="Product-item" href="https://www.sanriogiftgate.com.hk/en/products/test"><div class="boxify-image" style="background-image:url(https://shoplineimg.com/5cc813ba527c4b0001a31e32/abc/400x.jpg?)"></div><div class="title">KUROMI TILE STICKERS</div><span class="price">HK$19.00</span></a>')
   r=so.giftgate(so.SRC['giftgate'],d)[0]
