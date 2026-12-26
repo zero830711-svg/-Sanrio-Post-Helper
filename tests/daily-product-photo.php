@@ -1,6 +1,7 @@
 <?php
 define('ABSPATH',1);
 $hooks=[];
+function add_action($name,$fn,$p){global $hooks;$hooks[$name]=$fn;}
 function add_filter($name,$fn,$p,$n){global $hooks;$hooks[$name]=$fn;}
 function get_post($id){global $posts;return $posts[$id]??null;}
 function wp_parse_url($url){return parse_url($url);}

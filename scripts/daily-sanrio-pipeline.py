@@ -80,14 +80,14 @@ PHOTO_START='<!-- sf-daily-product-photos:start -->'
 PHOTO_END='<!-- sf-daily-product-photos:end -->'
 def photo_urls(item):
     return item.get('images') or [item['image']]
-def photo_block(item):
+def legacy_photo_block(item):
     e=html.escape;n=e(title(item));link=e(item['affiliate'],quote=True)
     figures=[]
     for i,url in enumerate(photo_urls(item)):
         pic=e(url,quote=True)
         figures.append(f'<!-- wp:image {{"linkDestination":"custom"}} --><figure class="wp-block-image sf-daily-product-photo"><a href="{link}" rel="sponsored nofollow noopener"><img class="sf-daily-remote-photo" src="{pic}" alt="{n} 商品写真{i+1}" loading="eager" decoding="async" data-skip-lazy="1" style="width:100%;max-width:520px;height:auto;object-fit:contain"></a><figcaption>画像：{e(item["shopLabel"])}（<a href="https://webservice.rakuten.co.jp/">楽天ウェブサービス</a>）</figcaption></figure><!-- /wp:image -->')
     return PHOTO_START+''.join(figures)+PHOTO_END
-def draft_payload(item):
+def legacy_draft_payload(item):
     e=html.escape;n=e(title(item));src=e(item['url'],quote=True);link=e(item['affiliate'],quote=True);pic=e(item['image'],quote=True)
     day=dt.datetime.fromisoformat(item['checkedAt']).astimezone(JST).strftime('%Y/%m/%d %H:%M')
     fact=''.join(f'<li>{e(k)}：{e(v)}</li>' for k,v in item['specs'].items())
@@ -95,8 +95,100 @@ def draft_payload(item):
     who='・'.join(c.CHARACTERS[key][2] for key in item['characters'])
     kind=item['category']
     use={'ぬいぐるみ':'飾る場所や持ち歩き用のサイズを確認して選ぶと便利です。','キーホルダー':'手持ちのバッグやポーチに付ける場合は、サイズと取り付け部を購入前に確認しましょう。','バッグ・ポーチ':'収納したい物の大きさと商品寸法を比べて選びましょう。','文具・シール':'使用したい手帳やノートのサイズと照らし合わせるのがおすすめです。'}.get(kind,'用途に合うサイズ・素材か確かめてから選ぶのがおすすめです。')
-    body=f'<!-- {MARK[5:-4]} --><p>※このページにはアフィリエイトリンクが含まれます。</p><p>{n}について、楽天の販売情報から確認できる商品仕様と購入先をまとめます。</p>{photo_block(item)}<h2>商品情報</h2><ul><li>キャラクター：{e(who)}</li><li>商品ジャンル：{e(kind)}</li>{fact}<li>掲載店：{e(item["shopLabel"])}</li></ul><p>発売日は確認できていません。掲載価格・購入条件は取得時点の情報であり、最新の情報は販売ページでご確認ください。</p><h2>選ぶときのポイント</h2><p>{e(use)} 柄・セット内容と送料は購入ページで確認してください。</p><h2>購入先</h2><p><a href="{link}" rel="sponsored nofollow noopener">楽天で商品を見る</a> ｜ <a href="{src}">販売元の商品情報</a></p><h2>関連グッズ</h2><p><a href="{e(related(item))}">{e(who)}のグッズ一覧</a> ／ <a href="https://sanrio-fan.site/goods/">商品カタログ</a></p><!-- source-code:{item["code"]} -->'
+    body=f'<!-- {MARK[5:-4]} --><p>※このページにはアフィリエイトリンクが含まれます。</p><p>{n}について、楽天の販売情報から確認できる商品仕様と購入先をまとめます。</p>{legacy_photo_block(item)}<h2>商品情報</h2><ul><li>キャラクター：{e(who)}</li><li>商品ジャンル：{e(kind)}</li>{fact}<li>掲載店：{e(item["shopLabel"])}</li></ul><p>発売日は確認できていません。掲載価格・購入条件は取得時点の情報であり、最新の情報は販売ページでご確認ください。</p><h2>選ぶときのポイント</h2><p>{e(use)} 柄・セット内容と送料は購入ページで確認してください。</p><h2>購入先</h2><p><a href="{link}" rel="sponsored nofollow noopener">楽天で商品を見る</a> ｜ <a href="{src}">販売元の商品情報</a></p><h2>関連グッズ</h2><p><a href="{e(related(item))}">{e(who)}のグッズ一覧</a> ／ <a href="https://sanrio-fan.site/goods/">商品カタログ</a></p><!-- source-code:{item["code"]} -->'
     return {'title':title(item)+'｜商品情報・購入先','slug':slug(item),'status':'draft','categories':[188],'content':body,'excerpt':title(item)+'の確認できた商品仕様、購入前のポイント、楽天の販売情報をまとめました。'}
+LAYOUT='<!-- sf-daily-layout:v2 -->'
+PILOT_SLUGS={'sf-daily-product-0bdb0ed643b3435532c5','sf-daily-product-f056fe85aabb2f30dfb0','sf-daily-product-2217ae288b8c985ca7b3'}
+def short_title(item):
+    t=title(item)
+    return re.sub(r'\s+(?:サンキューマート公式|サンリオ公式|グルマンディーズ)(?:\s+楽天市場店)?$', '',t).strip() or t
+def readable_specs(item):
+    return {k:re.sub(r'備考.*$', '',v).strip().lstrip('.') if k=='素材' else v.strip().lstrip('.') for k,v in item['specs'].items()}
+def hero_shop(item):
+    e=html.escape
+    day=dt.datetime.fromisoformat(item['checkedAt']).astimezone(JST).strftime('%Y/%m/%d %H:%M')
+    price=f'{item["price"]:,}円' if item['price'] else '販売ページで確認'
+    return f'<div class="sf-daily-shop"><strong class="sf-daily-price">{e(price)}</strong><span>{e(item["shopLabel"])}</span><small>{day}確認・価格や在庫は変動します</small><a class="sf-daily-buy" href="{e(item["affiliate"],quote=True)}" rel="sponsored nofollow noopener">楽天で商品を見る</a></div>'
+def photo_block(item):
+    e=html.escape;n=e(short_title(item));link=e(item['affiliate'],quote=True)
+    figures=[]
+    for i,url in enumerate(photo_urls(item)):
+        # Each original API photo remains uncut, linked to the same product.
+        size='hero' if i==0 else 'detail'
+        loading='eager' if i==0 else 'lazy'
+        figures.append(f'<figure class="sf-daily-product-photo sf-daily-{size}"><a href="{link}" rel="sponsored nofollow noopener"><img class="sf-daily-remote-photo" src="{e(url,quote=True)}" alt="{n} 商品写真{i+1}" loading="{loading}" decoding="async" data-skip-lazy="1"></a></figure>')
+    gallery='<div class="sf-daily-gallery">'+''.join(figures[1:])+'</div>' if len(figures)>1 else ''
+    return PHOTO_START+figures[0]+hero_shop(item)+gallery+f'<p class="sf-daily-credit">画像：{e(item["shopLabel"])}（<a href="https://webservice.rakuten.co.jp/">楽天ウェブサービス</a>）</p>'+PHOTO_END
+def related_cards(item,rows):
+    cards=[];seen=set(c.identity_keys(item))
+    for r in sorted(rows,key=lambda x:(bool(set(item['characters'])&set(x['characters'])),x['category']==item['category'],draft_score(x)),reverse=True):
+        keys=c.identity_keys(r)
+        if seen&keys:continue
+        seen.update(keys)
+        cards.append(r)
+        if len(cards)==3:break
+    e=html.escape
+    return '<div class="sf-daily-related">'+''.join(f'<a class="sf-daily-card" href="{e(r["blogUrl"] if r.get("blogUrl") else r["affiliate"],quote=True)}"'+('' if r.get('blogUrl') else ' rel="sponsored nofollow noopener"')+f'><img src="{e(r["image"],quote=True)}" alt="{e(short_title(r))}" loading="lazy" decoding="async" data-skip-lazy="1"><span>{e(short_title(r))}</span><small>{"記事を見る" if r.get("blogUrl") else "楽天で見る"}</small></a>' for r in cards)+'</div>' if cards else ''
+def concrete_points(item):
+    n=short_title(item);f=readable_specs(item)
+    who='・'.join(c.CHARACTERS[k][2] for k in item['characters'])
+    if 'ヘアクリップ' in n: intro=f'{who}のロングヘアクリップ。髪をまとめるときにも推しのデザインを楽しめるヘアアクセサリーです。'
+    elif '学生証ケース' in n: intro=f'{who}の学生証ケース。カードのサイズとケースの寸法を比べて、持ち歩きに使いたいですね。'
+    elif 'アクリルパーツ' in n: intro=f'{who}のアクリルパーツ。デザインや取り付け方は商品写真と販売ページでチェックできます。'
+    else:
+        use={'ぬいぐるみ':'飾る場所や持ち歩くバッグの大きさに合わせて選びたいアイテムです。','キーホルダー':'バッグやポーチのアクセントにも。取り付け部とサイズを確認して選びましょう。','バッグ・ポーチ':'収納したい物の大きさに合わせて選びましょう。','文具・シール':'手帳やノートに合わせて使い方を考えるのも楽しみです。','食器・キッチン':'普段の食卓やキッチンで推しのデザインを楽しめそうです。'}.get(item['category'],'推しのデザインを商品写真でじっくり確認できます。')
+        intro=f'{n}。{use}'
+    facts=[]
+    if f.get('サイズ'):facts.append('掲載サイズは'+f['サイズ']+'。')
+    if f.get('素材'):facts.append('素材は'+f['素材']+'。')
+    return intro+' '+''.join(facts)
+def draft_payload(item,related_rows=()):
+    e=html.escape;n=e(short_title(item));src=e(item['url'],quote=True);link=e(item['affiliate'],quote=True)
+    day=dt.datetime.fromisoformat(item['checkedAt']).astimezone(JST).strftime('%Y/%m/%d %H:%M')
+    who='・'.join(c.CHARACTERS[key][2] for key in item['characters'])
+    price=f'{item["price"]:,}円' if item['price'] else '販売ページで確認'
+    rows={'キャラクター':who,'商品ジャンル':item['category'],**readable_specs(item),'掲載価格':price,'掲載店':item['shopLabel']}
+    facts=''.join(f'<tr><th scope="row">{e(k)}</th><td>{e(v)}</td></tr>' for k,v in rows.items() if v)
+    button=f'<a class="sf-daily-buy" href="{link}" rel="sponsored nofollow noopener">楽天で商品を見る</a>'
+    body=f'{MARK}{LAYOUT}<div class="sf-daily-layout"><p class="sf-daily-disclosure">PR｜このページにはアフィリエイトリンクが含まれます。</p>{photo_block(item)}<h2>商品のポイント</h2><p>{e(concrete_points(item))}</p><h2>商品情報</h2><table class="sf-daily-spec"><tbody>{facts}</tbody></table><p class="sf-daily-note">発売日は確認できていません。価格・送料・購入条件は販売ページでご確認ください。</p><div class="sf-daily-shop">{button}<a class="sf-daily-source" href="{src}">販売元の商品情報を確認</a></div><h2>関連グッズ</h2>{related_cards(item,related_rows)}<p class="sf-daily-browse"><a href="{e(related(item))}">{e(who)}のグッズ一覧</a> ／ <a href="https://sanrio-fan.site/goods/">商品カタログ</a></p></div><!-- source-code:{item["code"]} -->'
+    return {'title':short_title(item),'slug':slug(item),'status':'draft','categories':[188],'content':body,'excerpt':short_title(item)+'の写真・商品仕様・販売店・購入先をまとめました。掲載価格は確認時点の情報です。'}
+def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT):
+    # Prefer different characters, shops, and categories; never relax identity checks.
+    picked=[];seen=set();attempted=set()
+    while len(picked)<limit and len(attempted)<24:
+        def rank(x):
+            used_chars={k for p in picked for k in p['characters']}
+            return (not bool(used_chars&set(x['characters'])),not any(p['code'].split(':')[0]==x['code'].split(':')[0] for p in picked),not any(p['category']==x['category'] for p in picked),draft_score(x))
+        eligible=[x for x in rows if x['specs'] and x['code'] not in attempted and not seen&c.identity_keys(x)]
+        if not eligible:break
+        x=max(eligible,key=rank);attempted.add(x['code'])
+        if exists(x):continue
+        picked.append(x);seen.update(c.identity_keys(x))
+    return picked
+def upgrade_pilot(wp,d,item,related_rows):
+    # Only these three newly created posts; never modify older editorial articles.
+    if slug(item) not in PILOT_SLUGS:return
+    path='/wp/v2/posts/'+str(d['id'])
+    cur=wp.call(path+'?context=edit&_fields=id,slug,status,content,title,excerpt')
+    raw=cur['content']['raw']
+    if cur['slug']!=slug(item) or cur['status']!='publish':return
+    if LAYOUT in raw:return
+    stamp=re.search(r'販売ページ掲載価格：([\d,]+)円（(\d{4}/\d{2}/\d{2} \d{2}:\d{2})確認）',raw)
+    if not stamp:raise RuntimeError('Pilot facts not recognized')
+    old=dict(item,checkedAt=dt.datetime.strptime(stamp[2],'%Y/%m/%d %H:%M').replace(tzinfo=JST).isoformat(),price=int(stamp[1].replace(',','')))
+    # Preserve original links, facts and photos: only replace byte-for-byte known generated template.
+    old_payload=legacy_draft_payload(old)
+    if raw!=old_payload['content'] or cur['title']['raw']!=old_payload['title'] or cur['excerpt']['raw']!=old_payload['excerpt']:
+        raise RuntimeError('Pilot contains changes; refusing automatic overwrite')
+    # Current exact matched API record supplies refreshed price and photos; existing URLs must remain identical.
+    payload=draft_payload(item,related_rows)
+    updated={k:payload[k] for k in ('content','title','excerpt')}
+    latest=wp.call(path+'?context=edit&_fields=content,title,excerpt,status,slug')
+    if latest!= {k:cur[k] for k in latest}:raise RuntimeError('Concurrent pilot edit')
+    saved=wp.call(path,updated)
+    if saved['status']!='publish' or saved['slug']!=slug(item) or LAYOUT not in saved['content']['raw']:
+        raise RuntimeError('Pilot update unverified')
+    print('Pilot layout upgraded:',slug(item),flush=True)
 class PostImages(HTMLParser):
     def __init__(self,raw):
         super().__init__();self.images=set();self.feed(raw)
@@ -110,13 +202,13 @@ def add_photos(raw,item):
         raise RuntimeError('Managed article source mismatch')
     if PHOTO_START in raw:
         if raw.count(PHOTO_START)!=1 or raw.count(PHOTO_END)!=1:raise RuntimeError('Unrecognized photo section')
-        return re.sub(re.escape(PHOTO_START)+r'.*?'+re.escape(PHOTO_END),lambda _:photo_block(item),raw,count=1,flags=re.S)
+        return re.sub(re.escape(PHOTO_START)+r'.*?'+re.escape(PHOTO_END),lambda _:(photo_block(item) if LAYOUT in raw else legacy_photo_block(item)),raw,count=1,flags=re.S)
     # The earlier draft used precisely one unmarked retailer image. Only replace that image figure.
     figures=re.findall(r'<figure(?:\s[^>]*)?>.*?</figure>',raw,re.S)
     matches=[f for f in figures if item['image'] in PostImages(f).images]
-    if len(matches)==1:return raw.replace(matches[0],photo_block(item),1)
+    if len(matches)==1:return raw.replace(matches[0],legacy_photo_block(item),1)
     # Preserve manual body modifications and any distinct manually selected photos.
-    return photo_block(item)+raw
+    return legacy_photo_block(item)+raw
 def publish_verified(wp,d,item):
     route='/wp/v2/posts/'+str(d['id'])
     current=wp.call(route+'?context=edit&_fields=id,slug,status,content,link,categories,excerpt')
@@ -143,7 +235,7 @@ def publish_verified(wp,d,item):
             with urlopen(Request(url,headers={'User-Agent':'SanrioDailyArticleVerifier/1.0'}),timeout=20) as resp:
                 if resp.status==200 and resp.geturl()==url:
                     content=resp.read().decode('utf-8','replace')
-                    if item['image'] in PostImages(content).images and slug(item) in content and item['url'].rstrip('/') in html.unescape(content):
+                    if item['image'] in PostImages(content).images and slug(item) in content and item['url'].rstrip('/') in html.unescape(content) and (LAYOUT not in saved['content']['raw'] or 'sf-daily-buy' in content):
                         print('Published verified product photo:',url,flush=True);return saved
         except Exception:
             pass
@@ -275,14 +367,7 @@ def prepare(wp,raw,out,apply):
     if state.get('day')!=day:
         plan=choose(rows,old)
         # Blog/SNS shortlist favors fresh, verified useful facts and actual same-item links.
-        shortlist=[];keys=set();lookups=0
-        for x in sorted(rows,key=draft_score,reverse=True):
-            if not x['specs'] or keys&c.identity_keys(x):continue
-            if lookups>=12:break
-            lookups+=1
-            if existing_article(wp,x):continue
-            shortlist.append(x);keys.update(c.identity_keys(x))
-            if len(shortlist)>=DRAFT_LIMIT:break
+        shortlist=diverse_shortlist(rows,lambda x:existing_article(wp,x))
         state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist]}
         if apply:page=save_state(wp,page,state)
     catalog=choose([x for x in rows if x['code'] in state['catalogCodes']],old)
@@ -299,6 +384,10 @@ def prepare(wp,raw,out,apply):
             print('Catalog verify incomplete:',type(error).__name__,str(error)[:160])
             catalog_status='needs_review'
     feed=[];published=0;withheld=0
+    if day=='2026-12-27':
+        for r in shortlist:
+            if slug(r) in PILOT_SLUGS:
+                r['blogUrl']=c.SITE+'/'+slug(r)+'/'
     for x in shortlist:
         d=None;blog_url=None
         # Additional API images are checked only for the three detailed articles.
@@ -308,9 +397,11 @@ def prepare(wp,raw,out,apply):
                 matches=query(wp,'posts',{'context':'edit','status':'draft,publish,pending,future,private','slug':slug(x),'_fields':'id,slug,status,link,content'})
                 d=matches[0] if matches else existing_article(wp,x)
                 if d is None:
-                    d=wp.call('/wp/v2/posts',draft_payload(x))
+                    d=wp.call('/wp/v2/posts',draft_payload(x,rows))
                     if d['status']!='draft' or d['slug']!=slug(x):raise RuntimeError('Draft save mismatch')
                 if d['slug']!=slug(x):continue
+                if d['status']=='publish' and slug(x) in PILOT_SLUGS:
+                    upgrade_pilot(wp,d,x,rows)
                 d=publish_verified(wp,d,x);blog_url=d['link'];published+=1
             except Exception as error:
                 print('Editorial withheld or needs verification:',type(error).__name__,str(error)[:140]);withheld+=1
