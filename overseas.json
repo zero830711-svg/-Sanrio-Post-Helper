@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2026-12-26T00:04:00.503468+00:00",
+  "fetchedAt": "2026-12-26T00:19:19.693338+00:00",
   "sources": [
     {
       "id": "tw_sanrio",
@@ -519,7 +519,11 @@
       },
       "details": [
         "会場：台北 華山1914",
-        "ピアノのフライドチキン風ぬいぐるみチャーム、マイメロのハンバーガーなど"
+        "ピアノのフライドチキン風ぬいぐるみチャーム、マイメロのハンバーガーなど",
+        "クロミ＆マイメロのお昼寝クッション、3キャラのエコバッグ付きチャーム",
+        "フィギュアキーキャップのブラインドボックス：初日から3週間の早期価格NT$590",
+        "店内NT$900以上購入で限定メタルチャーム1点をランダムで進呈（なくなり次第終了、配布状況未確認）",
+        "会場詳細：西4館 包裝工場"
       ],
       "images": [
         "https://files.huashan1914.com/%E4%B8%BB%E8%A6%96%E8%A6%BA2-01.jpg"
@@ -545,8 +549,13 @@
         "event_end": "2027-01-01"
       },
       "details": [
-        "香港7-ELEVENの印花交換企画",
-        "第2弾電子印花：12/18〜1/1（店舗・会員条件は公式案内）"
+        "香港7-ELEVENのスタンプ交換企画",
+        "ゲーム機の電子スタンプ交換：12/18〜1/1（店舗・会員条件は公式案内）",
+        "レトロ携帯ゲーム機全7種（モノクロ画面・専用ストラップ付き）",
+        "録音機4種：ワンタッチ録音・ボイスチェンジ機能",
+        "ゲーム機：12/23〜1/1、電子または紙スタンプ6枚＋HK$150でランダム2点交換",
+        "録音機：12/3〜1/1、電子スタンプ4枚＋HK$68でランダム1点交換",
+        "スタンプ配布は12/29まで、1会計HK$20で1枚・以降HK$10ごとに1枚（対象条件あり）"
       ],
       "images": [
         "https://www.7-eleven.com.hk/sites/default/files/2026-11-2/Q4_2026_Phase-1_Website-Banner_bilingual_cutfit.jpg",
@@ -743,7 +752,10 @@
       "kind": "goods",
       "date": "2026-12-23",
       "dateFacts": {},
-      "details": [],
+      "details": [
+        "クレンジングをテーマにしたハローキティとのコラボ",
+        "ブランド公式の12/2予告：洗顔・メイク落とし関連、化粧水・乳液セット"
+      ],
       "images": [
         "https://wx4.sinaimg.cn/middle/6b29ccf1gy1ikaolq0janj21jk223tsh.jpg",
         "https://wx4.sinaimg.cn/middle/6b29ccf1gy1ikaolblte7j20zk1bfgsn.jpg",
@@ -755,6 +767,12 @@
       "needsTranslation": false,
       "listing": false,
       "manualVerified": false,
+      "detailSources": [
+        {
+          "label": "freeplus中国公式（12/2の予告）",
+          "url": "https://www.sina.cn/news/detail/5371769490769829.html"
+        }
+      ],
       "firstSeen": "2026-12-26",
       "photoState": "listed"
     },
@@ -769,7 +787,9 @@
       "kind": "goods",
       "date": "2026-12-21",
       "dateFacts": {},
-      "details": [],
+      "details": [
+        "チェリーとチョコレートをテーマにしたシリーズ"
+      ],
       "images": [],
       "verification": "official",
       "needsTranslation": false,
@@ -789,7 +809,9 @@
       "kind": "goods",
       "date": "2026-12-18",
       "dateFacts": {},
-      "details": [],
+      "details": [
+        "スイートな洋装をテーマにしたシリーズ"
+      ],
       "images": [],
       "verification": "official",
       "needsTranslation": false,
@@ -809,7 +831,9 @@
       "kind": "goods",
       "date": "2026-12-17",
       "dateFacts": {},
-      "details": [],
+      "details": [
+        "初雪をモチーフにしたシリーズ"
+      ],
       "images": [],
       "verification": "official",
       "needsTranslation": false,
@@ -874,7 +898,9 @@
       "date": "2026-12-08",
       "dateFacts": {},
       "details": [
-        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認",
+        "公式掲載販売単位：ランダム1箱",
+        "重複なしの9箱セットも公式掲載"
       ],
       "images": [
         "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/1_e20654df-dcb4-425d-8051-42d26f4b42a2.jpg?v=1796811276",
@@ -910,7 +936,8 @@
       "date": "2026-12-08",
       "dateFacts": {},
       "details": [
-        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認",
+        "公式掲載販売単位：1箱・1ペア"
       ],
       "images": [
         "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_112094c8-89c3-47bb-a0c1-93d4c6279f07.jpg?v=1796718326",
@@ -963,7 +990,11 @@
       "kind": "goods",
       "date": "2026-12-05",
       "dateFacts": {},
-      "details": [],
+      "details": [
+        "不織布のバッジ・チャームの2WAY仕様",
+        "不織布の質感を楽しむDIYシリーズ",
+        "公式は登場予定と案内（発売日・価格は未確認）"
+      ],
       "images": [
         "https://wx1.sinaimg.cn/middle/6b29ccf1gy1ijnhsw1umtj23zr5c5u11.jpg",
         "https://wx4.sinaimg.cn/middle/6b29ccf1gy1ijnhst9hwyj23zr5c5hdw.jpg",
@@ -988,7 +1019,9 @@
       "kind": "goods",
       "date": "2026-12-02",
       "dateFacts": {},
-      "details": [],
+      "details": [
+        "くまクッキー・お菓子作りをテーマにしたシリーズ"
+      ],
       "images": [],
       "verification": "official",
       "needsTranslation": false,
@@ -1013,7 +1046,8 @@
       },
       "details": [
         "会場：上海 第一百貨商業中心 C館4階",
-        "ローストチキン・抹茶かき氷・いちごラテ"
+        "ローストチキンレッグ＆マッシュポテト、抹茶かき氷、いちごラテ",
+        "対象メニュー購入で限定ポストカード1枚（なくなり次第終了、配布状況未確認）"
       ],
       "images": [
         "https://wx3.sinaimg.cn/middle/6b29ccf1gy1ijl66k2uxyj20yq1abh6h.jpg",
@@ -1037,7 +1071,9 @@
       "kind": "goods",
       "date": "2026-11-27",
       "dateFacts": {},
-      "details": [],
+      "details": [
+        "スキーをテーマにした第2弾"
+      ],
       "images": [],
       "verification": "official",
       "needsTranslation": false,
@@ -1191,7 +1227,8 @@
       "date": "2026-11-15",
       "dateFacts": {},
       "details": [
-        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認",
+        "2種類のデザイン（Good Fortune／Lucky）を公式掲載"
       ],
       "images": [
         "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/1_71d294e0-c67e-40bd-a896-651c003f5af5.jpg?v=1795746206",
@@ -1382,7 +1419,9 @@
       "date": "2026-11-08",
       "dateFacts": {},
       "details": [
-        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認",
+        "公式掲載販売単位：ランダム1箱",
+        "重複なしの8箱セットも公式掲載"
       ],
       "images": [
         "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/2_5.jpg?v=1794474580",
@@ -1412,7 +1451,9 @@
       "date": "2026-11-08",
       "dateFacts": {},
       "details": [
-        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認",
+        "公式掲載販売単位：ランダム1箱",
+        "重複なしの6箱セットも公式掲載"
       ],
       "images": [
         "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/8_1fa0afcb-9151-4ae2-bffd-3517f3452336.jpg?v=1794536345",
@@ -1443,7 +1484,9 @@
       "date": "2026-11-03",
       "dateFacts": {},
       "details": [
-        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認",
+        "公式掲載販売単位：ランダム1箱",
+        "重複なしの8箱セットも公式掲載"
       ],
       "images": [
         "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/3_646c8010-bbbb-4360-9fc7-b7c17d186b5f.jpg?v=1793764733",
@@ -1478,7 +1521,9 @@
       "date": "2026-10-27",
       "dateFacts": {},
       "details": [
-        "グローバル公式掲載。中国限定・日本発売・在庫は未確認"
+        "グローバル公式掲載。中国限定・日本発売・在庫は未確認",
+        "公式掲載販売単位：ランダム1箱",
+        "重複なしの8箱セットも公式掲載"
       ],
       "images": [
         "https://cdn.shopify.com/s/files/1/0657/8064/6038/files/fb0731cb1e598c293c4546736de8e1c7_6981e2a1-25fa-4f0c-89a9-09dc194f4a0b.jpg?v=1793347505",
