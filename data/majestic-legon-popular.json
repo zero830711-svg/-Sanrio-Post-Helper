@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-26T06:20:01+00:00",
+    "fetchedAt": "2026-12-26T15:08:06+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NR8861/",
-            "title": "ハローキティ リボンニットカーデ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/861/nr8861-02_1.jpg",
-            "price": "6,820円",
-            "preorder": false,
-            "stock": {
-                "variant-95192584": false,
-                "variant-95192585": false
-            },
-            "prices": {
-                "sku-02": 6820,
-                "sku-01": 6820
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/NW7070/",
             "title": "ハローキティ サイドリボンデニム",
@@ -30,6 +15,21 @@
             },
             "prices": {
                 "sku-01": 8800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NR8861/",
+            "title": "ハローキティ リボンニットカーデ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/861/nr8861-02_1.jpg",
+            "price": "6,820円",
+            "preorder": false,
+            "stock": {
+                "variant-95192584": false,
+                "variant-95192585": false
+            },
+            "prices": {
+                "sku-02": 6820,
+                "sku-01": 6820
             }
         },
         {

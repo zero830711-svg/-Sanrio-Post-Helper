@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:23:19+00:00",
+    "fetchedAt": "2026-12-26T15:10:56+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,6 +20,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1340/",
+            "title": "<HELLO KITTY*ATTISESSION>チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tn1340-01_1.jpg",
+            "price": "2,376円",
+            "preorder": false,
+            "stock": {
+                "variant-100052948": true
+            },
+            "prices": {
+                "sku-01": 2376
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN1183/",
             "title": "<HELLO KITTY * UNITED ARROWS>リボン ショルダーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/183/tn1183-01_1.jpg",
@@ -32,19 +45,6 @@
             "prices": {
                 "sku-01": 10472,
                 "sku-02": 10472
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1340/",
-            "title": "<HELLO KITTY*ATTISESSION>チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tn1340-01_1.jpg",
-            "price": "2,376円",
-            "preorder": false,
-            "stock": {
-                "variant-100052948": true
-            },
-            "prices": {
-                "sku-01": 2376
             }
         },
         {
@@ -78,6 +78,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1339/",
+            "title": "<HELLO KITTY*ATTISESSION>ビーチ サンダル",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/339/tn1339-03_1.jpg",
+            "price": "4,158円",
+            "preorder": false,
+            "stock": {
+                "variant-100053689": true,
+                "variant-100053687": true,
+                "variant-100053688": true,
+                "variant-100053690": true
+            },
+            "prices": {
+                "sku-03": 4158,
+                "sku-01": 4158
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN0428/",
             "title": "【別注】<URBAMENT>SANRIO Tシャツ / 100cm-130cm",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/428/tn0428-02_1.jpg",
@@ -101,23 +118,6 @@
                 "sku-02": 2002,
                 "sku-06": 2002,
                 "sku-01": 2002
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1339/",
-            "title": "<HELLO KITTY*ATTISESSION>ビーチ サンダル",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/339/tn1339-03_1.jpg",
-            "price": "4,158円",
-            "preorder": false,
-            "stock": {
-                "variant-100053689": true,
-                "variant-100053687": true,
-                "variant-100053688": true,
-                "variant-100053690": true
-            },
-            "prices": {
-                "sku-03": 4158,
-                "sku-01": 4158
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:28:42+00:00",
+    "fetchedAt": "2026-12-26T15:17:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -237,19 +237,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP3434/",
-            "title": "ワイヤー保冷ランチバッグ HAPIDANBUI <Sanrio サンリオ>",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/434/sp3434-01_1.jpg",
-            "price": "1,518円",
-            "preorder": false,
-            "stock": {
-                "variant-99013659": false
-            },
-            "prices": {
-                "sku-01": 1518
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SK8495/",
             "title": "保冷トートL SANRIO CHARACTERS <Sanrio サンリオ>",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/495/sk8495-01_1.jpg",
@@ -260,6 +247,19 @@
             },
             "prices": {
                 "sku-01": 2310
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP3434/",
+            "title": "ワイヤー保冷ランチバッグ HAPIDANBUI <Sanrio サンリオ>",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/434/sp3434-01_1.jpg",
+            "price": "1,518円",
+            "preorder": false,
+            "stock": {
+                "variant-99013659": false
+            },
+            "prices": {
+                "sku-01": 1518
             }
         },
         {

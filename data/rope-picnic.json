@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:13:42+00:00",
+    "fetchedAt": "2026-12-26T15:01:17+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -83,15 +83,6 @@
                 "sku-04": 2744,
                 "sku-01": 2744
             }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR0696/",
-            "title": "【ハローキティ*ROPE' PICNIC】ジャガードニットプルオーバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/696/tr0696-02_1.jpg",
-            "price": "6,490円",
-            "preorder": true,
-            "stock": [],
-            "prices": []
         }
     ]
 }

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:11:40+00:00",
+    "fetchedAt": "2026-12-26T14:58:33+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -1570,7 +1570,7 @@
             "price": "4,180円",
             "preorder": false,
             "stock": {
-                "variant-99583721": true,
+                "variant-99583721": false,
                 "variant-99583722": false,
                 "variant-99583723": true,
                 "variant-99583724": false,
@@ -2383,7 +2383,7 @@
             "price": "1,430円",
             "preorder": false,
             "stock": {
-                "variant-99384009": true
+                "variant-99384009": false
             },
             "prices": {
                 "sku-01": 1430
@@ -4928,7 +4928,7 @@
             "preorder": false,
             "stock": {
                 "variant-98049323": false,
-                "variant-98049324": true,
+                "variant-98049324": false,
                 "variant-98049325": false,
                 "variant-98049326": true
             },
@@ -5315,7 +5315,7 @@
                 "variant-98049278": false,
                 "variant-98049279": true,
                 "variant-98049280": false,
-                "variant-98049281": true
+                "variant-98049281": false
             },
             "prices": {
                 "sku-05": 5940,
@@ -5389,7 +5389,7 @@
                 "variant-99481023": false,
                 "variant-98049216": false,
                 "variant-99033932": false,
-                "variant-99898937": true
+                "variant-99898937": false
             },
             "prices": {
                 "sku-03": 935,
@@ -5894,7 +5894,7 @@
             "stock": {
                 "variant-98049088": false,
                 "variant-98049091": false,
-                "variant-98049093": true,
+                "variant-98049093": false,
                 "variant-98049099": false,
                 "variant-98049103": false,
                 "variant-98049106": false,

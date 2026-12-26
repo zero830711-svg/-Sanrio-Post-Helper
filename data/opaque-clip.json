@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:19:44+00:00",
+    "fetchedAt": "2026-12-26T15:07:48+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -331,6 +331,42 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RH5793/",
+            "title": "◆【ハローキティ】きらふわフェイス型ミラーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/793/rh5793-01_1.jpg",
+            "price": "1,793円",
+            "preorder": false,
+            "stock": {
+                "variant-97671686": false,
+                "variant-97671689": true
+            },
+            "prices": {
+                "sku-01": 1793,
+                "sku-02": 1793
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RH5789/",
+            "title": "◆【ハローキティ】キラふわフェイス巾着ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/789/rh5789-01_1.jpg",
+            "price": "1,793円",
+            "preorder": false,
+            "stock": {
+                "variant-97670810": true,
+                "variant-97670811": true,
+                "variant-97670812": false,
+                "variant-97670813": false,
+                "variant-97670814": true
+            },
+            "prices": {
+                "sku-01": 1793,
+                "sku-02": 1793,
+                "sku-03": 1793,
+                "sku-04": 1793,
+                "sku-05": 1793
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RH5792/",
             "title": "◆【ハローキティ】フェイス型2WAYキラキラフラットポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/792/rh5792-01_1.jpg",
@@ -369,42 +405,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RH5793/",
-            "title": "◆【ハローキティ】きらふわフェイス型ミラーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/793/rh5793-01_1.jpg",
-            "price": "1,793円",
-            "preorder": false,
-            "stock": {
-                "variant-97671686": false,
-                "variant-97671689": true
-            },
-            "prices": {
-                "sku-01": 1793,
-                "sku-02": 1793
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RH5789/",
-            "title": "◆【ハローキティ】キラふわフェイス巾着ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/789/rh5789-01_1.jpg",
-            "price": "1,793円",
-            "preorder": false,
-            "stock": {
-                "variant-97670810": true,
-                "variant-97670811": true,
-                "variant-97670812": false,
-                "variant-97670813": false,
-                "variant-97670814": true
-            },
-            "prices": {
-                "sku-01": 1793,
-                "sku-02": 1793,
-                "sku-03": 1793,
-                "sku-04": 1793,
-                "sku-05": 1793
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RJ6267/",
             "title": "◆【ハローキティ】スマホグリップ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/267/rj6267-01_1.jpg",
@@ -436,25 +436,6 @@
                 "sku-01": 2987,
                 "sku-02": 2987,
                 "sku-03": 2987
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RD8465/",
-            "title": "◆【ハローキティ】立体フェイスプリントシェルポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/rd8465-01_1.jpg",
-            "price": "2,086円",
-            "preorder": false,
-            "stock": {
-                "variant-97475559": true,
-                "variant-97475560": false,
-                "variant-97475561": false,
-                "variant-97475562": false
-            },
-            "prices": {
-                "sku-01": 2086,
-                "sku-02": 2086,
-                "sku-03": 2086,
-                "sku-04": 2086
             }
         },
         {
@@ -551,45 +532,22 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QM9477/",
-            "title": "【ハローキティ】ふわふわティペット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/477/qm9477-01_1.jpg",
-            "price": "2,687円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RD8465/",
+            "title": "◆【ハローキティ】立体フェイスプリントシェルポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/rd8465-01_1.jpg",
+            "price": "2,086円",
             "preorder": false,
             "stock": {
-                "variant-96775126": false,
-                "variant-96775127": false,
-                "variant-96775128": false,
-                "variant-96775129": false,
-                "variant-96775130": false
+                "variant-97475559": true,
+                "variant-97475560": false,
+                "variant-97475561": false,
+                "variant-97475562": false
             },
             "prices": {
-                "sku-01": 2687,
-                "sku-02": 2687,
-                "sku-03": 2687,
-                "sku-04": 2687,
-                "sku-05": 2687
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QM9473/",
-            "title": "【ハローキティ】フェイス型2WAYふわふわミニショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/473/qm9473-01_1.jpg",
-            "price": "2,987円",
-            "preorder": false,
-            "stock": {
-                "variant-96777157": false,
-                "variant-96777158": false,
-                "variant-96777159": false,
-                "variant-96777160": false,
-                "variant-96777161": false
-            },
-            "prices": {
-                "sku-01": 2987,
-                "sku-02": 2987,
-                "sku-03": 2987,
-                "sku-04": 2987,
-                "sku-05": 2987
+                "sku-01": 2086,
+                "sku-02": 2086,
+                "sku-03": 2086,
+                "sku-04": 2086
             }
         },
         {
@@ -672,6 +630,48 @@
                 "sku-03": 2086,
                 "sku-04": 2086,
                 "sku-05": 2086
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM9477/",
+            "title": "【ハローキティ】ふわふわティペット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/477/qm9477-01_1.jpg",
+            "price": "2,687円",
+            "preorder": false,
+            "stock": {
+                "variant-96775126": false,
+                "variant-96775127": false,
+                "variant-96775128": false,
+                "variant-96775129": false,
+                "variant-96775130": false
+            },
+            "prices": {
+                "sku-01": 2687,
+                "sku-02": 2687,
+                "sku-03": 2687,
+                "sku-04": 2687,
+                "sku-05": 2687
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QM9473/",
+            "title": "【ハローキティ】フェイス型2WAYふわふわミニショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/473/qm9473-01_1.jpg",
+            "price": "2,987円",
+            "preorder": false,
+            "stock": {
+                "variant-96777157": false,
+                "variant-96777158": false,
+                "variant-96777159": false,
+                "variant-96777160": false,
+                "variant-96777161": false
+            },
+            "prices": {
+                "sku-01": 2987,
+                "sku-02": 2987,
+                "sku-03": 2987,
+                "sku-04": 2987,
+                "sku-05": 2987
             }
         }
     ]

@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-26T06:31:37+00:00",
+    "fetchedAt": "2026-12-26T15:20:52+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ6068/",
-            "title": "Noir Hello Kitty 2 Way Bag",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/068/tj6068-01_1.jpg",
-            "price": "36,300円",
-            "preorder": false,
-            "stock": {
-                "variant-99972658": true
-            },
-            "prices": {
-                "sku-01": 36300
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TJ6067/",
             "title": "Noir Hello Kitty Round Bag",
@@ -39,6 +26,19 @@
             },
             "prices": {
                 "sku-01": 34100
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ6068/",
+            "title": "Noir Hello Kitty 2 Way Bag",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/068/tj6068-01_1.jpg",
+            "price": "36,300円",
+            "preorder": false,
+            "stock": {
+                "variant-99972658": true
+            },
+            "prices": {
+                "sku-01": 36300
             }
         }
     ]

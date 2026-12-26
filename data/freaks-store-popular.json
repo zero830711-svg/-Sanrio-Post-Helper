@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:14:21+00:00",
+    "fetchedAt": "2026-12-26T15:02:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -54,21 +54,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK3532/",
-            "title": "'HELLO KITTY' コラージュ プリントTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/532/sk3532-02_1.jpg",
-            "price": "2,937円",
-            "preorder": false,
-            "stock": {
-                "variant-98891345": true,
-                "variant-98891346": true
-            },
-            "prices": {
-                "sku-02": 2937,
-                "sku-01": 2937
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
             "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
@@ -81,6 +66,23 @@
             "prices": {
                 "sku-02": 3960,
                 "sku-01": 3960
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RU5239/",
+            "title": "サンリオキャラクターズ エコバッグ入り ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/239/ru5239-03_1.jpg",
+            "price": "2,156円",
+            "preorder": false,
+            "stock": {
+                "variant-98157596": false,
+                "variant-98157597": false,
+                "variant-98157598": true
+            },
+            "prices": {
+                "sku-03": 2156,
+                "sku-02": 2156,
+                "sku-01": 2156
             }
         },
         {
@@ -169,20 +171,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RU5239/",
-            "title": "サンリオキャラクターズ エコバッグ入り ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/239/ru5239-03_1.jpg",
-            "price": "2,156円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SK3532/",
+            "title": "'HELLO KITTY' コラージュ プリントTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/532/sk3532-02_1.jpg",
+            "price": "2,937円",
             "preorder": false,
             "stock": {
-                "variant-98157596": false,
-                "variant-98157597": false,
-                "variant-98157598": true
+                "variant-98891345": true,
+                "variant-98891346": true
             },
             "prices": {
-                "sku-03": 2156,
-                "sku-02": 2156,
-                "sku-01": 2156
+                "sku-02": 2937,
+                "sku-01": 2937
             }
         },
         {
@@ -293,21 +293,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG9756/",
-            "title": "SANRIO CHARACTERS/サンリオキャラクターズ HAPIDANBUI",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/756/tg9756-02_1.jpg",
-            "price": "5,984円",
-            "preorder": false,
-            "stock": {
-                "variant-99870091": true,
-                "variant-99870092": true
-            },
-            "prices": {
-                "sku-02": 5984,
-                "sku-01": 5984
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QR7850/",
             "title": "「HELLO KITTY」 サガラ刺繍 ロゴ ニット 25AW",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/850/qr7850-03_1.jpg",
@@ -322,6 +307,21 @@
                 "sku-03": 3918,
                 "sku-02": 3918,
                 "sku-01": 3918
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG9756/",
+            "title": "SANRIO CHARACTERS/サンリオキャラクターズ HAPIDANBUI",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/756/tg9756-02_1.jpg",
+            "price": "5,984円",
+            "preorder": false,
+            "stock": {
+                "variant-99870091": true,
+                "variant-99870092": true
+            },
+            "prices": {
+                "sku-02": 5984,
+                "sku-01": 5984
             }
         },
         {

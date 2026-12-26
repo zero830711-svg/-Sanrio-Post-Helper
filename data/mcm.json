@@ -1,41 +1,7 @@
 {
-    "fetchedAt": "2026-12-26T06:30:53+00:00",
+    "fetchedAt": "2026-12-26T15:19:58+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM6866/",
-            "title": "MCM x HELLO KITTY 二つ折りジップカードウォレット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/866/sm6866-01_1.jpg",
-            "price": "51,700円",
-            "preorder": false,
-            "stock": {
-                "variant-98946592": false,
-                "variant-98946593": true,
-                "variant-98946594": false
-            },
-            "prices": {
-                "sku-01": 51700,
-                "sku-02": 51700,
-                "sku-03": 51700
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM6862/",
-            "title": "MCM x HELLO KITTY Toni トップジップ ショッパーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/862/sm6862-01_1.jpg",
-            "price": "115,500円",
-            "preorder": false,
-            "stock": {
-                "variant-98946542": true,
-                "variant-98946543": true,
-                "variant-98946544": true
-            },
-            "prices": {
-                "sku-01": 115500,
-                "sku-02": 115500,
-                "sku-03": 115500
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SM6867/",
             "title": "MCM x HELLO KITTY Liz ショッパーバッグ",
@@ -117,6 +83,40 @@
                 "sku-01": 34100,
                 "sku-02": 34100,
                 "sku-03": 34100
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM6866/",
+            "title": "MCM x HELLO KITTY 二つ折りジップカードウォレット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/866/sm6866-01_1.jpg",
+            "price": "51,700円",
+            "preorder": false,
+            "stock": {
+                "variant-98946592": false,
+                "variant-98946593": true,
+                "variant-98946594": false
+            },
+            "prices": {
+                "sku-01": 51700,
+                "sku-02": 51700,
+                "sku-03": 51700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM6862/",
+            "title": "MCM x HELLO KITTY Toni トップジップ ショッパーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/862/sm6862-01_1.jpg",
+            "price": "115,500円",
+            "preorder": false,
+            "stock": {
+                "variant-98946542": true,
+                "variant-98946543": true,
+                "variant-98946544": true
+            },
+            "prices": {
+                "sku-01": 115500,
+                "sku-02": 115500,
+                "sku-03": 115500
             }
         }
     ]

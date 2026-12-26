@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:37:11+00:00",
+    "fetchedAt": "2026-12-26T15:27:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -37,19 +37,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QX5340/",
-            "title": "【GALFY*KUROMI】ドクロだらけ夏セットアップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/qx5340-01_1.jpg",
-            "price": "27,280円",
-            "preorder": false,
-            "stock": {
-                "variant-97217796": false
-            },
-            "prices": {
-                "sku-01": 27280
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/NR9954/",
             "title": "【GALFY*KUROMI】イルガルフィームラ染めZIPパーカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/954/nr9954-01_1.jpg",
@@ -64,6 +51,19 @@
             "prices": {
                 "sku-01": 18480,
                 "sku-03": 18480
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QX5340/",
+            "title": "【GALFY*KUROMI】ドクロだらけ夏セットアップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/qx5340-01_1.jpg",
+            "price": "27,280円",
+            "preorder": false,
+            "stock": {
+                "variant-97217796": false
+            },
+            "prices": {
+                "sku-01": 27280
             }
         }
     ]

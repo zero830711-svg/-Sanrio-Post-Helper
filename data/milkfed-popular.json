@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:20:54+00:00",
+    "fetchedAt": "2026-12-26T15:08:41+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -35,23 +35,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/PE0876/",
-            "title": "MILKFED. x SANRIO CHARACTERS COMPACT S/S TEE",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/876/pe0876-01_1.jpg",
-            "price": "2,420円",
-            "preorder": false,
-            "stock": {
-                "variant-95446683": false,
-                "variant-95446685": false,
-                "variant-95446682": false,
-                "variant-95446684": false
-            },
-            "prices": {
-                "sku-01": 2420,
-                "sku-03": 2420
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ6392/",
             "title": "MILKFED. x HELLO KITTY SUN-KISSED F2F KEYCHAIN",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/392/sj6392-03_1.jpg",
@@ -66,6 +49,23 @@
                 "sku-03": 1386,
                 "sku-02": 1386,
                 "sku-01": 1386
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PE0876/",
+            "title": "MILKFED. x SANRIO CHARACTERS COMPACT S/S TEE",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/876/pe0876-01_1.jpg",
+            "price": "2,420円",
+            "preorder": false,
+            "stock": {
+                "variant-95446683": false,
+                "variant-95446685": false,
+                "variant-95446682": false,
+                "variant-95446684": false
+            },
+            "prices": {
+                "sku-01": 2420,
+                "sku-03": 2420
             }
         },
         {

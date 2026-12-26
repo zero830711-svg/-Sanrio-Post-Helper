@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:18:10+00:00",
+    "fetchedAt": "2026-12-26T15:06:08+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -14,8 +14,8 @@
                 "variant-99379890": true,
                 "variant-99379894": true,
                 "variant-99379883": false,
-                "variant-99379887": false,
                 "variant-99379891": false,
+                "variant-99379887": false,
                 "variant-99379895": false,
                 "variant-99379884": false,
                 "variant-99379888": true,
@@ -81,23 +81,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QV5728/",
-            "title": "【ハローキティ】2WAYフェイクファーポシェット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/728/qv5728-01_1.jpg",
-            "price": "3,590円",
-            "preorder": false,
-            "stock": {
-                "variant-97104423": false,
-                "variant-97104424": false,
-                "variant-97104425": true
-            },
-            "prices": {
-                "sku-01": 3590,
-                "sku-02": 3590,
-                "sku-03": 3590
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW9130/",
             "title": "【HELLO KITTY コラボ】バイカラーニットトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/130/sw9130-01_1.jpg",
@@ -127,6 +110,23 @@
                 "sku-01": 2391,
                 "sku-02": 2391,
                 "sku-03": 2391
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV5728/",
+            "title": "【ハローキティ】2WAYフェイクファーポシェット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/728/qv5728-01_1.jpg",
+            "price": "3,590円",
+            "preorder": false,
+            "stock": {
+                "variant-97104423": false,
+                "variant-97104424": false,
+                "variant-97104425": false
+            },
+            "prices": {
+                "sku-01": 3590,
+                "sku-02": 3590,
+                "sku-03": 3590
             }
         },
         {

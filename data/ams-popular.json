@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-26T06:34:37+00:00",
+    "fetchedAt": "2026-12-26T15:24:28+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/KV9308/",
-            "title": "サンリオ サンリオキャラクターズ サウナマット サウナシート サウナ かわいい",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/kv9308-02_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-88756544": false,
-                "variant-88756545": false
-            },
-            "prices": {
-                "sku-02": 1980,
-                "sku-01": 1980
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/MF1674/",
             "title": "サンリオ sanrio サウナハット ハット サウナ用キャップ かわいい 帽子",
@@ -50,6 +35,21 @@
                 "sku-11": 3960,
                 "sku-08": 3960,
                 "sku-12": 3960
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/KV9308/",
+            "title": "サンリオ サンリオキャラクターズ サウナマット サウナシート サウナ かわいい",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/kv9308-02_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-88756544": false,
+                "variant-88756545": false
+            },
+            "prices": {
+                "sku-02": 1980,
+                "sku-01": 1980
             }
         }
     ]

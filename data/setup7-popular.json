@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:17:48+00:00",
+    "fetchedAt": "2026-12-26T15:05:31+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -141,6 +141,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY9844/",
+            "title": "SETUP7/サンリオキャラクターズ 10気圧防水付き プラケースウォッチ SUN",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/844/sy9844-01_1.jpg",
+            "price": "3,080円",
+            "preorder": false,
+            "stock": {
+                "variant-99709749": true,
+                "variant-99709750": false,
+                "variant-99709752": true,
+                "variant-99709753": true
+            },
+            "prices": {
+                "sku-01": 3080,
+                "sku-02": 3080,
+                "sku-03": 3080,
+                "sku-04": 3080
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TM1144/",
             "title": "SETUP7/サンリオキャラクターズ ぬいぐるみ マスコットホルダー SPD クロミ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/144/tm1144-01_1.jpg",
@@ -178,25 +197,6 @@
                 "sku-01": 2640,
                 "sku-02": 2640,
                 "sku-03": 2640
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY9844/",
-            "title": "SETUP7/サンリオキャラクターズ 10気圧防水付き プラケースウォッチ SUN",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/844/sy9844-01_1.jpg",
-            "price": "3,080円",
-            "preorder": false,
-            "stock": {
-                "variant-99709749": true,
-                "variant-99709750": false,
-                "variant-99709752": true,
-                "variant-99709753": true
-            },
-            "prices": {
-                "sku-01": 3080,
-                "sku-02": 3080,
-                "sku-03": 3080,
-                "sku-04": 3080
             }
         },
         {
@@ -309,31 +309,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SV4982/",
-            "title": "SETUP7/サンリオ ビッグフェイス スタンドクロック Y 置き時計 FW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/982/sv4982-01_1.jpg",
-            "price": "3,114円",
-            "preorder": false,
-            "stock": {
-                "variant-99520692": true,
-                "variant-99520693": true,
-                "variant-99520694": true,
-                "variant-99520695": true,
-                "variant-99520696": true,
-                "variant-99520698": true,
-                "variant-99520700": true
-            },
-            "prices": {
-                "sku-01": 3114,
-                "sku-02": 3114,
-                "sku-03": 3114,
-                "sku-04": 3114,
-                "sku-05": 3114,
-                "sku-06": 3114,
-                "sku-07": 3114
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/PJ8886/",
             "title": "ROOTOTE/トートバッグ ハローキティ サンリオ Sanrio",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/886/pj8886-04_1.jpg",
@@ -359,24 +334,28 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY9839/",
-            "title": "SETUP7/サンリオキャラクターズ ファッションウォッチ BIG FACE DESIGN SUN",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/839/sy9839-01_1.jpg",
-            "price": "3,850円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SV4982/",
+            "title": "SETUP7/サンリオ ビッグフェイス スタンドクロック Y 置き時計 FW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/982/sv4982-01_1.jpg",
+            "price": "3,114円",
             "preorder": false,
             "stock": {
-                "variant-99709706": false,
-                "variant-99709707": true,
-                "variant-99709708": true,
-                "variant-99709709": true,
-                "variant-99709710": false
+                "variant-99520692": true,
+                "variant-99520693": true,
+                "variant-99520694": true,
+                "variant-99520695": true,
+                "variant-99520696": true,
+                "variant-99520698": true,
+                "variant-99520700": true
             },
             "prices": {
-                "sku-01": 3850,
-                "sku-02": 3850,
-                "sku-03": 3850,
-                "sku-04": 3850,
-                "sku-05": 3850
+                "sku-01": 3114,
+                "sku-02": 3114,
+                "sku-03": 3114,
+                "sku-04": 3114,
+                "sku-05": 3114,
+                "sku-06": 3114,
+                "sku-07": 3114
             }
         },
         {
@@ -416,6 +395,27 @@
                 "sku-01": 3300,
                 "sku-04": 3300,
                 "sku-06": 3300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY9839/",
+            "title": "SETUP7/サンリオキャラクターズ ファッションウォッチ BIG FACE DESIGN SUN",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/839/sy9839-01_1.jpg",
+            "price": "3,850円",
+            "preorder": false,
+            "stock": {
+                "variant-99709706": false,
+                "variant-99709707": true,
+                "variant-99709708": true,
+                "variant-99709709": true,
+                "variant-99709710": false
+            },
+            "prices": {
+                "sku-01": 3850,
+                "sku-02": 3850,
+                "sku-03": 3850,
+                "sku-04": 3850,
+                "sku-05": 3850
             }
         },
         {

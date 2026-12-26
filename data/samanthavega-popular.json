@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T06:13:36+00:00",
+    "fetchedAt": "2026-12-26T15:01:11+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -16,16 +16,16 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/PJ2980/",
-            "title": "【マイメロディコレクション】A4トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/980/pj2980-01_1.jpg",
-            "price": "24,750円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RR2406/",
+            "title": "「ハローキティ」コラボコレクション ハンドバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/406/rr2406-01_1.jpg",
+            "price": "24,200円",
             "preorder": false,
             "stock": {
-                "variant-95510843": false
+                "variant-97991087": false
             },
             "prices": {
-                "sku-01": 24750
+                "sku-01": 24200
             }
         },
         {
@@ -42,16 +42,16 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR2406/",
-            "title": "「ハローキティ」コラボコレクション ハンドバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/406/rr2406-01_1.jpg",
-            "price": "24,200円",
+            "url": "https://brandavenue.rakuten.co.jp/item/PJ2980/",
+            "title": "【マイメロディコレクション】A4トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/980/pj2980-01_1.jpg",
+            "price": "24,750円",
             "preorder": false,
             "stock": {
-                "variant-97991087": false
+                "variant-95510843": false
             },
             "prices": {
-                "sku-01": 24200
+                "sku-01": 24750
             }
         },
         {
