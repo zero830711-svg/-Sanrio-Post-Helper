@@ -9,8 +9,8 @@
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Sanrio Post Helper</title>
-<link rel="stylesheet" href="./styles.css?v=2026.12.26-3758">
-<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.26-3758">
+<link rel="stylesheet" href="./styles.css?v=2026.12.26-3759">
+<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.26-3759">
 <style>
 #accountApp .home-tabs.candidate-tabs{
   grid-template-columns:repeat(9,minmax(44px,1fr));
@@ -599,6 +599,7 @@
 <details id="domesticReusePanel" class="today-selection-help" hidden><summary>発売・予約・更新に合わせた再紹介</summary><p id="domesticReuseStatus" class="backup-note"></p><div id="domesticReuseList"></div></details>
 <div id="todayReuseSearchBox" hidden><label for="todayReuseSearch" class="backup-note">再投稿候補を検索</label><input id="todayReuseSearch" type="search" placeholder="商品名・投稿文・キャラクター"></div>
 <div id="todayReuseHeading" class="today-group-head"><h3 class="today-group-title">再投稿おすすめ</h3><span id="todayReuseSummary" class="backup-note"></span></div>
+<details id="todayRestockShelf" class="today-selection-help" hidden><summary id="todayRestockSummary">再入荷待ち</summary><p class="backup-note">在庫切れ確認済み。元投稿を残して通常候補から外します。楽天は完全一致の購入可能情報を照合。Amazonは購入先で確認してください。</p><div id="todayRestockRows"></div></details>
 <div id="todayList" class="today-list"></div>
 <button id="todayMore" class="small-btn" type="button" hidden>もっと見る</button><p id="todayMoreStatus" class="backup-note" aria-live="polite"></p>
 <details class="today-selection-help"><summary id="todayCountsSummary">件数の内訳</summary><div id="todayCounts" class="backup-note"></div></details>
@@ -1299,7 +1300,7 @@
 </div>
 <p id="detailChatGPTStatus" class="backup-note" aria-live="polite"></p>
 <details class="backup-note"><summary>ChatGPTが共有先に出ない場合</summary><p>写真だけを共有し、コピー済みの投稿依頼文をChatGPTで貼り付けてください。</p><button id="detailChatGPTPhotosShare" class="small-btn" type="button">写真のみ共有</button></details>
-<div id="detailExtraTools" class="detail-top-tools" aria-label="リンク・保存・候補の操作"><div id="detailCandidateTools"></div><div class="detail-action-row"><button id="detailRepostNext" class="small-btn" type="button">再投稿済み → 次の候補</button><button id="detailCandidateSkip" class="small-btn" type="button">見送る</button><button id="detailCandidateExclude" class="small-btn" type="button">候補にしない</button></div></div>
+<div id="detailExtraTools" class="detail-top-tools" aria-label="リンク・保存・候補の操作"><div id="detailCandidateTools"></div><div class="detail-action-row"><button id="detailRepostNext" class="small-btn" type="button">再投稿済み → 次の候補</button><button id="detailCandidateSkip" class="small-btn" type="button">見送る</button><button id="detailCandidateExclude" class="small-btn" type="button">候補にしない</button><button id="detailStockWait" class="small-btn" type="button">在庫切れ → 再入荷待ち</button></div></div>
 
 <details id="candidateLinkEditor" class="backup-note">
 <summary>Amazon・楽天リンクを更新（任意）</summary>
@@ -1315,7 +1316,7 @@
 </details>
 
 <section id="detailReuseDraftPanel" class="detail-reuse">
-<div class="detail-reuse-head"><button id="detailReuseCopy" type="button" class="small-btn">無料再紹介文をコピー</button><details id="detailStockControls" class="detail-stock-controls"><summary id="detailStockStatus">販売状況を確認</summary><div class="detail-stock-actions"><button id="detailStockCheck" type="button" class="small-btn">商品ID照合</button><button id="detailStockAvailable" type="button" class="small-btn">販売確認済み</button><button id="detailStockEnded" type="button" class="small-btn">販売終了</button><button id="detailStockReset" type="button" class="small-btn">確認記録を戻す</button></div><p id="detailStockNote" class="backup-note">Amazon・楽天は上のリンクで確認。検索結果・短縮リンクは在庫を断定しません。</p></details></div>
+<div class="detail-reuse-head"><button id="detailReuseCopy" type="button" class="small-btn">無料再紹介文をコピー</button><details id="detailStockControls" class="detail-stock-controls"><summary id="detailStockStatus">販売状況を確認</summary><div class="detail-stock-actions"><button id="detailStockCheck" type="button" class="small-btn">商品ID照合</button><button id="detailStockAvailable" type="button" class="small-btn">販売確認済み</button><button id="detailStockWaiting" type="button" class="small-btn">在庫切れ・入荷待ち</button><button id="detailStockEnded" type="button" class="small-btn">販売終了</button><button id="detailStockReset" type="button" class="small-btn">確認記録を戻す</button></div><p id="detailStockNote" class="backup-note">Amazon・楽天は上のリンクで確認。検索結果・短縮リンクは在庫を断定しません。</p></details></div>
 <details id="detailReuseEditor"><summary>再紹介案を確認・編集（無料）</summary>
 <p class="backup-note">元投稿を変更しません。古い価格・発売日・販売断定は省略しています。</p>
 <textarea id="detailReuseText" rows="6" aria-label="再紹介投稿文"></textarea>
@@ -1353,20 +1354,20 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./today-ops.js?v=2026.12.26-3758"></script>
-<script src="./app.js?v=2026.12.26-3758"></script>
-<script src="./candidate-edit.js?v=2026.12.26-3758"></script>
-<script src="./reuse-draft.js?v=2026.12.26-3758"></script>
+<script src="./today-ops.js?v=2026.12.26-3759"></script>
+<script src="./app.js?v=2026.12.26-3759"></script>
+<script src="./candidate-edit.js?v=2026.12.26-3759"></script>
+<script src="./reuse-draft.js?v=2026.12.26-3759"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
-<script src="./lovely-watch.js?v=2026.12.26-3758"></script>
+<script src="./lovely-watch.js?v=2026.12.26-3759"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
 <script src="./otaota.js?v=2026.12.25-3751"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
-<script src="./news.js?v=2026.12.26-3758"></script>
-<script src="./sanrio-overseas.js?v=2026.12.26-3758"></script>
-<script defer src="./flash.js?v=2026.12.26-3758"></script>
+<script src="./news.js?v=2026.12.26-3759"></script>
+<script src="./sanrio-overseas.js?v=2026.12.26-3759"></script>
+<script defer src="./flash.js?v=2026.12.26-3759"></script>
 <script defer src="./flash-settings.js?v=3647"></script>
 <script src="./post-ai.js?v=20261005-3451"></script>
 <script>
@@ -1387,7 +1388,7 @@ window.addEventListener("load",()=>{
 <script src="./product-flow.js?v=2026.12.15-3647"></script>
 <script src="./amazon-product-search.js?v=2026.12.15-3647"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.26-3758"></script>
+<script src="./post-queue.js?v=2026.12.26-3759"></script>
 <script src="./recall.js?v=2026.12.26-3752"></script>
 </body>
 </html>
