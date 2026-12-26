@@ -1,21 +1,7 @@
 {
-    "fetchedAt": "2026-12-26T15:09:36+00:00",
+    "fetchedAt": "2026-12-26T20:23:49+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SA6773/",
-            "title": "HELLO KITTY * atmos pink Ringer Camisole WHITE",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/773/sa6773-01_1.jpg",
-            "price": "3,932円",
-            "preorder": false,
-            "stock": {
-                "variant-98560137": false,
-                "variant-98560139": false
-            },
-            "prices": {
-                "sku-01": 3932
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SA6687/",
             "title": "HELLO KITTY * atmos pink Foam Print T-shirt WHITE",

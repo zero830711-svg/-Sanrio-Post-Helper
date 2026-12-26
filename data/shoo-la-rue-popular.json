@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T15:06:08+00:00",
+    "fetchedAt": "2026-12-26T20:19:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -49,23 +49,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QV5729/",
-            "title": "【ハローキティ】フェイクファーティペット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/729/qv5729-01_1.jpg",
-            "price": "2,791円",
-            "preorder": false,
-            "stock": {
-                "variant-97104722": false,
-                "variant-97104723": false,
-                "variant-97104724": false
-            },
-            "prices": {
-                "sku-01": 2791,
-                "sku-02": 2791,
-                "sku-03": 2791
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW9128/",
             "title": "【HELLO KITTY コラボ】ストラップ付カードケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/128/sw9128-01_1.jpg",
@@ -93,23 +76,6 @@
             "prices": {
                 "sku-01": 3998,
                 "sku-02": 3998
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QV5738/",
-            "title": "【ハローキティ】バッグチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/738/qv5738-01_1.jpg",
-            "price": "2,391円",
-            "preorder": false,
-            "stock": {
-                "variant-97104262": false,
-                "variant-97104263": false,
-                "variant-97104264": false
-            },
-            "prices": {
-                "sku-01": 2391,
-                "sku-02": 2391,
-                "sku-03": 2391
             }
         },
         {

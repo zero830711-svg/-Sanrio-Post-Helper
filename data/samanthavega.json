@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T15:01:06+00:00",
+    "fetchedAt": "2026-12-26T20:14:42+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -78,19 +78,6 @@
             },
             "prices": {
                 "sku-01": 24750
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/PJ2978/",
-            "title": "【ポチャッココレクション】A4トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/978/pj2978-01_1.jpg",
-            "price": "27,500円",
-            "preorder": false,
-            "stock": {
-                "variant-95510962": false
-            },
-            "prices": {
-                "sku-01": 27500
             }
         }
     ]

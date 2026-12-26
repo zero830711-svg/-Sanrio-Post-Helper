@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T15:13:23+00:00",
+    "fetchedAt": "2026-12-26T20:27:23+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -46,6 +46,21 @@
                 "sku-01": 7700,
                 "sku-04": 7700,
                 "sku-07": 7700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF8127/",
+            "title": "ハローキティ*ラインストーンキャップ / sqnz HK RHINESTONE CAP / ハローキティ 刺繍 ユニセックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/127/tf8127-01_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-100092986": true,
+                "variant-100092987": true
+            },
+            "prices": {
+                "sku-01": 4950,
+                "sku-02": 4950
             }
         },
         {
@@ -103,21 +118,6 @@
             "prices": {
                 "sku-01": 8800,
                 "sku-04": 8800
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF8127/",
-            "title": "ハローキティ*ラインストーンキャップ / sqnz HK RHINESTONE CAP / ハローキティ 刺繍 ユニセックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/127/tf8127-01_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-100092986": true,
-                "variant-100092987": true
-            },
-            "prices": {
-                "sku-01": 4950,
-                "sku-02": 4950
             }
         },
         {

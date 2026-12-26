@@ -1,7 +1,26 @@
 {
-    "fetchedAt": "2026-12-26T15:14:53+00:00",
+    "fetchedAt": "2026-12-26T20:28:46+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4311/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>アクリルキーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/311/tr4311-04_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-100201146": true,
+                "variant-100201147": true,
+                "variant-100201148": true,
+                "variant-100201149": true
+            },
+            "prices": {
+                "sku-04": 1320,
+                "sku-01": 1320,
+                "sku-02": 1320,
+                "sku-03": 1320
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TR4510/",
             "title": "<SANRIO CHARACTERS * NICE WEATHER>ポムポムプリン ぬいぐるみチャーム",
@@ -22,7 +41,7 @@
             "price": "11,000円",
             "preorder": false,
             "stock": {
-                "variant-99686891": true,
+                "variant-99686891": false,
                 "variant-99686885": true,
                 "variant-99686886": true,
                 "variant-99686892": true,
@@ -42,25 +61,6 @@
                 "sku-07": 11000,
                 "sku-09": 11000,
                 "sku-11": 11000
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4311/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>アクリルキーホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/311/tr4311-04_1.jpg",
-            "price": "1,320円",
-            "preorder": false,
-            "stock": {
-                "variant-100201146": true,
-                "variant-100201147": true,
-                "variant-100201148": true,
-                "variant-100201149": true
-            },
-            "prices": {
-                "sku-04": 1320,
-                "sku-01": 1320,
-                "sku-02": 1320,
-                "sku-03": 1320
             }
         },
         {

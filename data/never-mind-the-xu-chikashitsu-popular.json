@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T15:27:53+00:00",
+    "fetchedAt": "2026-12-26T20:43:00+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,53 +17,6 @@
             "prices": {
                 "sku-03": 14080,
                 "sku-01": 14080
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NR9955/",
-            "title": "【GALFY*KUROMI】イルガルフィームラ染めロンTee",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/955/nr9955-01_1.jpg",
-            "price": "10,780円",
-            "preorder": false,
-            "stock": {
-                "variant-94760063": false,
-                "variant-94760065": false,
-                "variant-94760064": false,
-                "variant-94760066": false
-            },
-            "prices": {
-                "sku-01": 10780,
-                "sku-03": 10780
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NR9954/",
-            "title": "【GALFY*KUROMI】イルガルフィームラ染めZIPパーカー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/954/nr9954-01_1.jpg",
-            "price": "18,480円",
-            "preorder": false,
-            "stock": {
-                "variant-94760663": false,
-                "variant-94760665": false,
-                "variant-94760664": false,
-                "variant-94760666": false
-            },
-            "prices": {
-                "sku-01": 18480,
-                "sku-03": 18480
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QX5340/",
-            "title": "【GALFY*KUROMI】ドクロだらけ夏セットアップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/qx5340-01_1.jpg",
-            "price": "27,280円",
-            "preorder": false,
-            "stock": {
-                "variant-97217796": false
-            },
-            "prices": {
-                "sku-01": 27280
             }
         }
     ]

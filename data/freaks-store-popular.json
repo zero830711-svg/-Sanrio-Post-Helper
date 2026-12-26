@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T15:02:05+00:00",
+    "fetchedAt": "2026-12-26T20:15:57+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -141,19 +141,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RN5103/",
-            "title": "\"HELLO KITTY\"総柄 エコバック/プリントエコバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/rn5103-02_1.jpg",
-            "price": "1,716円",
-            "preorder": false,
-            "stock": {
-                "variant-97957384": true
-            },
-            "prices": {
-                "sku-02": 1716
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QR7849/",
             "title": "「HELLO KITTY」 サガラ刺繍 イニシャル ニット 25AW",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/qr7849-03_1.jpg",
@@ -186,6 +173,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RN5103/",
+            "title": "\"HELLO KITTY\"総柄 エコバック/プリントエコバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/rn5103-02_1.jpg",
+            "price": "1,716円",
+            "preorder": false,
+            "stock": {
+                "variant-97957384": true
+            },
+            "prices": {
+                "sku-02": 1716
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SK3545/",
             "title": "\"HELLO KITTY\" 目隠し ぬいぐるみチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/545/sk3545-02_1.jpg",
@@ -215,6 +215,21 @@
                 "sku-03": 2937,
                 "sku-02": 2937,
                 "sku-01": 2937
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QR1193/",
+            "title": "商品名:\"SANRIO 25AW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/193/qr1193-02_1.jpg",
+            "price": "2,798円",
+            "preorder": false,
+            "stock": {
+                "variant-96931865": false,
+                "variant-96931866": false
+            },
+            "prices": {
+                "sku-02": 2798,
+                "sku-01": 2798
             }
         },
         {
