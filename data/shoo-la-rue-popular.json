@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T18:58:28+00:00",
+    "fetchedAt": "2026-12-26T00:21:57+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -34,6 +34,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR1111/",
+            "title": "【HELLO KITTYコラボ】キラキラチャーム付きトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/111/tr1111-01_1.jpg",
+            "price": "3,998円",
+            "preorder": false,
+            "stock": {
+                "variant-100187526": true,
+                "variant-100187527": true
+            },
+            "prices": {
+                "sku-01": 3998,
+                "sku-02": 3998
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/QV5728/",
             "title": "【ハローキティ】2WAYフェイクファーポシェット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/728/qv5728-01_1.jpg",
@@ -65,21 +80,6 @@
                 "sku-01": 2791,
                 "sku-02": 2791,
                 "sku-03": 2791
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR1111/",
-            "title": "【HELLO KITTYコラボ】キラキラチャーム付きトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/111/tr1111-01_1.jpg",
-            "price": "3,998円",
-            "preorder": false,
-            "stock": {
-                "variant-100187526": true,
-                "variant-100187527": true
-            },
-            "prices": {
-                "sku-01": 3998,
-                "sku-02": 3998
             }
         },
         {

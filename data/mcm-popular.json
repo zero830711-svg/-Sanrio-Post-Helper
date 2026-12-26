@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T19:15:21+00:00",
+    "fetchedAt": "2026-12-26T00:39:07+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,23 +20,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM6868/",
-            "title": "MCM x HELLO KITTY Aren スクールトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/868/sm6868-01_1.jpg",
-            "price": "130,900円",
-            "preorder": false,
-            "stock": {
-                "variant-98946548": true,
-                "variant-98946549": true,
-                "variant-98946550": true
-            },
-            "prices": {
-                "sku-01": 130900,
-                "sku-02": 130900,
-                "sku-03": 130900
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SM6866/",
             "title": "MCM x HELLO KITTY 二つ折りジップカードウォレット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/866/sm6866-01_1.jpg",
@@ -51,6 +34,23 @@
                 "sku-01": 51700,
                 "sku-02": 51700,
                 "sku-03": 51700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM6868/",
+            "title": "MCM x HELLO KITTY Aren スクールトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/868/sm6868-01_1.jpg",
+            "price": "130,900円",
+            "preorder": false,
+            "stock": {
+                "variant-98946548": true,
+                "variant-98946549": true,
+                "variant-98946550": true
+            },
+            "prices": {
+                "sku-01": 130900,
+                "sku-02": 130900,
+                "sku-03": 130900
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T18:52:13+00:00",
+    "fetchedAt": "2026-12-26T00:15:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -52,6 +52,19 @@
             },
             "prices": {
                 "sku-01": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/JM6501/",
+            "title": "【マイメロディ コレクション】バッグチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/501/jm6501-01_1.jpg",
+            "price": "4,455円",
+            "preorder": false,
+            "stock": {
+                "variant-85936829": false
+            },
+            "prices": {
+                "sku-01": 4455
             }
         },
         {

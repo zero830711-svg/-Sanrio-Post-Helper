@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T19:21:36+00:00",
+    "fetchedAt": "2026-12-26T00:45:24+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -39,23 +39,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SH7683/",
-            "title": "【マイメロディ】チェックジャカードニットワンピース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/683/sh7683-03_1.jpg",
-            "price": "25,300円",
-            "preorder": false,
-            "stock": {
-                "variant-98974684": true,
-                "variant-98974682": true,
-                "variant-98974685": true,
-                "variant-98974683": true
-            },
-            "prices": {
-                "sku-03": 25300,
-                "sku-01": 25300
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SH7680/",
             "title": "【マイメロディ】 【洗える】ツイードずきんTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/680/sh7680-04_1.jpg",
@@ -72,6 +55,23 @@
                 "sku-03": 11990,
                 "sku-02": 11990,
                 "sku-01": 11990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7683/",
+            "title": "【マイメロディ】チェックジャカードニットワンピース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/683/sh7683-03_1.jpg",
+            "price": "25,300円",
+            "preorder": false,
+            "stock": {
+                "variant-98974684": true,
+                "variant-98974682": true,
+                "variant-98974685": true,
+                "variant-98974683": true
+            },
+            "prices": {
+                "sku-03": 25300,
+                "sku-01": 25300
             }
         }
     ]

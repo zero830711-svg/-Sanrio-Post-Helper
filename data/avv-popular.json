@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T19:09:55+00:00",
+    "fetchedAt": "2026-12-26T00:33:50+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -74,20 +74,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/PW9318/",
-            "title": "[KIDS]【クロミ】3Pソックスセット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/pw9318-01_1.jpg",
-            "price": "1,188円",
-            "preorder": false,
-            "stock": {
-                "variant-97217813": false,
-                "variant-97217814": false
-            },
-            "prices": {
-                "sku-01": 1188
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SE8732/",
             "title": "[110-150]【サンリオ/数量限定】クロミレースアップTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/732/se8732-01_1.jpg",
@@ -108,6 +94,20 @@
             "prices": {
                 "sku-01": 2666,
                 "sku-06": 2666
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PW9318/",
+            "title": "[KIDS]【クロミ】3Pソックスセット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/pw9318-01_1.jpg",
+            "price": "1,188円",
+            "preorder": false,
+            "stock": {
+                "variant-97217813": false,
+                "variant-97217814": false
+            },
+            "prices": {
+                "sku-01": 1188
             }
         },
         {

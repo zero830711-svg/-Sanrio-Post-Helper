@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T18:53:55+00:00",
+    "fetchedAt": "2026-12-26T00:16:56+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -28,6 +28,21 @@
             },
             "prices": {
                 "sku-01": 7700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6553/",
+            "title": "<HELLO KITTY * UNITED ARROWS>リボン/エンブロイダリー ハット UV",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/553/ta6553-02_1.jpg",
+            "price": "10,450円",
+            "preorder": false,
+            "stock": {
+                "variant-99585695": true,
+                "variant-99585696": true
+            },
+            "prices": {
+                "sku-02": 10450,
+                "sku-01": 10450
             }
         },
         {
@@ -69,21 +84,6 @@
             "prices": {
                 "sku-02": 9900,
                 "sku-01": 9900
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6553/",
-            "title": "<HELLO KITTY * UNITED ARROWS>リボン/エンブロイダリー ハット UV",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/553/ta6553-02_1.jpg",
-            "price": "10,450円",
-            "preorder": false,
-            "stock": {
-                "variant-99585695": true,
-                "variant-99585696": true
-            },
-            "prices": {
-                "sku-02": 10450,
-                "sku-01": 10450
             }
         },
         {

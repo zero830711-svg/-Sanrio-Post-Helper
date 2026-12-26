@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-25T18:57:51+00:00",
+    "fetchedAt": "2026-12-26T00:21:30+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -116,31 +116,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TM1138/",
-            "title": "SETUP7/サンリオキャラクターズマスコットキーホルダー マイメロディ SPD",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/138/tm1138-01_1.jpg",
-            "price": "1,144円",
-            "preorder": false,
-            "stock": {
-                "variant-100018175": false,
-                "variant-100018176": true,
-                "variant-100018177": true,
-                "variant-100018178": true,
-                "variant-100018179": true,
-                "variant-100018180": false,
-                "variant-100018181": true
-            },
-            "prices": {
-                "sku-01": 1144,
-                "sku-02": 1144,
-                "sku-03": 1144,
-                "sku-04": 1144,
-                "sku-05": 1144,
-                "sku-06": 1144,
-                "sku-07": 1144
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SY9844/",
             "title": "SETUP7/サンリオキャラクターズ 10気圧防水付き プラケースウォッチ SUN",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/844/sy9844-01_1.jpg",
@@ -176,6 +151,31 @@
                 "sku-02": 4400,
                 "sku-03": 4400,
                 "sku-04": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TM1138/",
+            "title": "SETUP7/サンリオキャラクターズマスコットキーホルダー マイメロディ SPD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/138/tm1138-01_1.jpg",
+            "price": "1,144円",
+            "preorder": false,
+            "stock": {
+                "variant-100018175": false,
+                "variant-100018176": true,
+                "variant-100018177": true,
+                "variant-100018178": true,
+                "variant-100018179": true,
+                "variant-100018180": false,
+                "variant-100018181": true
+            },
+            "prices": {
+                "sku-01": 1144,
+                "sku-02": 1144,
+                "sku-03": 1144,
+                "sku-04": 1144,
+                "sku-05": 1144,
+                "sku-06": 1144,
+                "sku-07": 1144
             }
         },
         {
