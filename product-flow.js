@@ -101,8 +101,51 @@ async function rakutenImageRequest(url,isbn='',productUrl=''){
 async function getProductPhoto(row,index){const code=String(row.item.rakutenCode||'');const isbn=row.item.rakutenService==='books'&&code.startsWith('books:')?code.slice(6):'';return row.item.rakuten?rakutenImageRequest(row.item.images[index],isbn,row.item.url):newsRequest('image',row.item.url,index);}
 function resetPhotoPreviews(){photoPreviewUrls.forEach(url=>{try{URL.revokeObjectURL(url);}catch{}});photoPreviewUrls=[];photoPreviewEls=[];photoLabelEls=[];}
 function showPhotoFile(index,file){files[index]=file;const label=photoLabelEls[index];if(label&&/^\d+x\d+$/.test(file.imageDimensions||''))label.textContent='写真'+(index+1)+'（'+file.imageDimensions.replace('x','×')+'px・解像度確認済み）';const img=photoPreviewEls[index];if(!img)return;if(photoPreviewUrls[index])URL.revokeObjectURL(photoPreviewUrls[index]);const url=URL.createObjectURL(file);photoPreviewUrls[index]=url;img.src=url;}
+let dailyFeed=null,dailyRequest=0;
+function dailySkipped(){try{return JSON.parse(localStorage.getItem('sphDailyPipelineMarksV1')||'{}')||{};}catch{return {};}}
+async function loadDaily(){
+ const serial=++dailyRequest,hint=el('dailyPipelineStatus');
+ if(!hint)return;const {key}=cloudSettings();if(!key){hint.textContent='同期キーを設定すると今日の自動準備が表示されます。';return;}
+ try{
+  const u=new URL(endpoint('list'));u.pathname=u.pathname.replace(/product-flow\.php$/,'daily-pipeline.php');u.search='';
+  const r=await fetch(u.href,{headers:{Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw new Error('未取得');
+  const d=await r.json();if(serial!==dailyRequest)return;if(!d.ok||!Array.isArray(d.items))throw new Error('未取得');
+  dailyFeed=d;renderDaily();
+ }catch(_){if(serial!==dailyRequest)return;dailyFeed=null;el('dailyPipelineList').replaceChildren();hint.textContent='今日の自動準備は未取得です。通常の検索・下書きは利用できます。';}
+}
+function renderDaily(){
+ const host=el('dailyPipelineList'),hint=el('dailyPipelineStatus');if(!host||!dailyFeed)return;
+ host.replaceChildren();const marks=dailySkipped(),when=new Date(dailyFeed.checkedAt);
+ const age=Date.now()-when.getTime();const fresh=Number.isFinite(age)&&age>=0&&age<24*3600000;
+ hint.textContent=(fresh?'取得：':'前回結果（再確認が必要）：')+(Number.isFinite(age)?when.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認')+' ・ 素材確認 '+Number(dailyFeed.verified||0)+'件';
+ for(const item of dailyFeed.items.slice(0,3)){
+  if(!item||!item.code||marks[item.code]||!safeURL(item.url,['item.rakuten.co.jp'])||!safeURL(item.affiliate,['hb.afl.rakuten.co.jp']))continue;
+  const card=document.createElement('article');card.className='flow-card flow-source-card';
+  if(safeURL(item.image,['image.rakuten.co.jp','r10s.jp'])){const img=document.createElement('img');img.src=item.image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';card.classList.add('has-image');card.append(img);}
+  const title=document.createElement('h3');title.textContent=item.displayTitle||item.title;card.append(title);
+  const meta=document.createElement('p');meta.className='backup-note';meta.textContent=(fresh?'取得時点で購入可能':'販売状況を再確認')+' ・ '+(item.shopLabel||'楽天')+(item.price?' ・ 取得時 '+Number(item.price).toLocaleString('ja-JP')+'円':'');card.append(meta);
+  const actions=document.createElement('div');actions.className='flow-source-actions';
+  actions.append(anchor('商品を確認',item.url));
+  if(Number.isInteger(item.draftId)&&item.draftId>0)actions.append(anchor('ブログ下書き','https://sanrio-fan.site/wp-admin/post.php?post='+item.draftId+'&action=edit'));
+  if(fresh)actions.append(button('SNS投稿準備',()=>openDaily(item)));
+  card.append(actions);host.append(card);
+ }
+ if(!host.children.length){const p=document.createElement('p');p.className='backup-note';p.textContent='確認済みの優先候補はありません。';host.append(p);}
+}
+function openDaily(item){
+ const scroll=window.scrollY;
+ const product={url:item.url,title:item.displayTitle||item.title,source:'楽天の商品情報',origin:'product-search',ownRakuten:item.affiliate,
+  products:[{store:'楽天',url:item.url}],selectedPhotos:[0],
+  productInfo:{url:item.url,title:item.title,itemCode:item.code,images:[item.image],specs:item.specs||{},contents:[],checkedAt:item.checkedAt}};
+ el('flowBrowse').hidden=true;el('flowEditor').hidden=true;
+ lovelyWatch.openProduct(product,{host:el('flowRakutenArea'),fetchImage:()=>rakutenImageRequest(item.image,'',item.url),
+  onMark:async reason=>{const marks=dailySkipped();marks[item.code]={reason,time:Date.now()};localStorage.setItem('sphDailyPipelineMarksV1',JSON.stringify(marks));},
+  onClose:()=>{el('flowBrowse').hidden=false;renderDaily();window.scrollTo({top:scroll,behavior:'instant'});}});
+}
 async function load(forceSources=false){
  if(busy||el('flowProvider')?.value==='amazon')return;
+ void loadDaily();
  try{
   const d=await api('list');apply(d);
   if(d.rakutenConfigured===false){status('楽天API設定を確認してください。');return;}

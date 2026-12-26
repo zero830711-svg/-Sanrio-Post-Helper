@@ -1,0 +1,227 @@
+"""Daily, bounded editorial preparation from the owner's verified stock feeds.
+No external SNS posting, no new public thin posts, no edits to existing editorial posts.
+"""
+import argparse, base64, datetime as dt, hashlib, html, importlib.util, json, re, subprocess, sys
+from pathlib import Path
+from urllib.parse import parse_qs, urlencode, urlsplit
+from html.parser import HTMLParser
+ROOT=Path(__file__).resolve().parent
+def load(name,file):
+    spec=importlib.util.spec_from_file_location(name,ROOT/file);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+c=load('daily_catalog','import-rakuten-character-catalog.py')
+pub=load('daily_wp','publish-editorial-article.py')
+MARK='<!-- sf-daily-sanrio-pipeline:v1 -->'
+STATE_SLUG='sf-daily-sanrio-pipeline-state-v1'
+CATALOG_LIMIT=12
+DRAFT_LIMIT=3
+JST=dt.timezone(dt.timedelta(hours=9))
+def now():return dt.datetime.now(dt.timezone.utc)
+def fresh(item, at):
+    try:return dt.timedelta(0)<=at-dt.datetime.fromisoformat(item['checkedAt'])<=dt.timedelta(hours=4)
+    except (TypeError,KeyError,ValueError):return False
+def normalized(s):return c.canonical_text(c.identity_title(s))
+def valid(raw,at,check_image):
+    item=c.clean_candidate(raw)
+    if not item or raw.get('available') is not True or not fresh(raw,at):return None
+    if re.search(r'中古|リユース|開封済|非正規|非公式|模倣|互換|予約|取り寄せ|受注生産|完売|在庫切れ',item['title']):return None
+    shop,sku=item['code'].split(':')
+    url=f'https://item.rakuten.co.jp/{shop}/{sku}/'
+    if shop not in {'sanrio','thank-you-mart','gourmandise'} or raw.get('url')!=url:return None
+    if not urlsplit(item['image']).path.startswith('/'+shop+'/'):return None
+    target=parse_qs(urlsplit(item['affiliate']).query).get('pc',[])
+    if len(target)!=1 or target[0].rstrip('/')!=url.rstrip('/'):return None
+    characters=[key for key in c.CHARACTERS if c.matches_character(item['title'],key)]
+    if not characters or not check_image(item['image']):return None
+    price=raw.get('price')
+    if type(price)!=int or not 0<price<100000:price=None
+    return {**item,'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100]}
+def specs(caption):
+    # Extract short factual specification values only, not merchant's marketing prose.
+    out={}
+    caption=html.unescape(caption)
+    for line in re.split(r'[\n\r■●◆]+',caption):
+        for label,pat in [('サイズ',r'(?:本体サイズ|商品サイズ|サイズ)\s*[:：]?\s*([約0-9０-９WＷHＨDＤ幅高さ奥行縦横厚.．×xｘX＊*㎝ｍｃｍmMcCｃｈHＨ\s~〜～-]{2,60})'),('素材',r'(?:主な素材|材質|素材)\s*[:：]\s*([A-Za-zァ-ヶー一-龠・%、,0-9０-９\s]{2,40})')]:
+            hit=re.search(pat,line)
+            if hit:
+                value=hit[1].strip()
+                if label=='サイズ' and not (re.search(r'[0-9０-９]',value) and re.search(r'cm|mm|㎝|ｃｍ|ｍｍ',value,re.I)):continue
+                if label=='素材' and not re.search(r'綿|ポリエステル|アクリル|樹脂|ナイロン|PVC|ABS|シリコーン|シリコン|合成皮革|ステンレス|紙',value,re.I):continue
+                if label=='素材' and re.search(r'予約|発売|限定|商品|注意|在庫|説明',value):continue
+                out.setdefault(label,value)
+    return out
+def slug(item):return 'sf-daily-product-'+hashlib.sha256(item['code'].encode()).hexdigest()[:20]
+def draft_score(item):
+    return 4*len(item['specs'])+(3 if re.search(r'ぬいぐるみ|マスコット|キーホルダー|シール|チャーム|フィギュア',item['title']) else 0)+(1 if item['price'] else 0)
+def choose(candidates,existing,limit=CATALOG_LIMIT):
+    seen=set().union(*(c.identity_keys(x) for x in existing)) if existing else set()
+    chosen=[]
+    for x in sorted(candidates,key=draft_score,reverse=True):
+        keys=c.identity_keys(x)
+        if seen&keys:continue
+        seen.update(keys);chosen.append(x)
+        if len(chosen)>=limit:break
+    return chosen
+def query(wp,path,params):return wp.call('/wp/v2/'+path+'?'+urlencode(params))
+def related(item):return c.SITE+'/'+c.CHARACTERS[item['characters'][0]][1]+'/'
+def title(item):return c.display_title(item['title'])
+def draft_payload(item):
+    e=html.escape;n=e(title(item));src=e(item['url'],quote=True);link=e(item['affiliate'],quote=True);pic=e(item['image'],quote=True)
+    day=dt.datetime.fromisoformat(item['checkedAt']).astimezone(JST).strftime('%Y/%m/%d %H:%M')
+    fact=''.join(f'<li>{e(k)}：{e(v)}</li>' for k,v in item['specs'].items())
+    if item['price']:fact+=f'<li>販売ページ掲載価格：{item["price"]:,}円（{day}確認）</li>'
+    who='・'.join(c.CHARACTERS[key][2] for key in item['characters'])
+    kind=item['category']
+    use={'ぬいぐるみ':'飾る場所や持ち歩き用のサイズを確認して選ぶと便利です。','キーホルダー':'手持ちのバッグやポーチに付ける場合は、サイズと取り付け部を購入前に確認しましょう。','バッグ・ポーチ':'収納したい物の大きさと商品寸法を比べて選びましょう。','文具・シール':'使用したい手帳やノートのサイズと照らし合わせるのがおすすめです。'}.get(kind,'用途に合うサイズ・素材か確かめてから選ぶのがおすすめです。')
+    body=f'<!-- {MARK[5:-4]} --><p>※このページにはアフィリエイトリンクが含まれます。</p><p>{n}について、楽天の販売情報から確認できる商品仕様と購入先をまとめます。</p><figure><a href="{link}" rel="sponsored nofollow noopener"><img src="{pic}" alt="{n}" loading="lazy"></a></figure><h2>商品情報</h2><ul><li>キャラクター：{e(who)}</li><li>商品ジャンル：{e(kind)}</li>{fact}<li>掲載店：{e(item["shopLabel"])}</li></ul><p>発売日は確認できていません。掲載価格・購入条件は取得時点の情報であり、最新の情報は販売ページでご確認ください。</p><h2>選ぶときのポイント</h2><p>{e(use)} 柄・セット内容と送料は購入ページで確認してください。</p><h2>購入先</h2><p><a href="{link}" rel="sponsored nofollow noopener">楽天で商品を見る</a> ｜ <a href="{src}">販売元の商品情報</a></p><h2>関連グッズ</h2><p><a href="{e(related(item))}">{e(who)}のグッズ一覧</a> ／ <a href="https://sanrio-fan.site/goods/">商品カタログ</a></p><!-- source-code:{item["code"]} -->'
+    return {'title':title(item)+'｜商品情報・購入先','slug':slug(item),'status':'draft','content':body,'excerpt':title(item)+'の確認できた商品仕様、購入前のポイント、楽天の販売情報をまとめました。'}
+def existing_article(wp,item):
+    # Read only matching published/draft posts; exact source/normalized title match, not mere keyword similarity.
+    fields='id,slug,status,title,content'
+    for search in (item['code'].split(':',1)[1],title(item)[:60]):
+        rows=query(wp,'posts',{'context':'edit','status':'publish,draft,pending,future,private','search':search,'per_page':30,'_fields':fields})
+        for p in rows:
+            content=html.unescape(p.get('content',{}).get('raw',''))
+            t=p.get('title',{}).get('raw','')
+            if item['url'].rstrip('/') in content or item['affiliate'] in content or ('source-code:'+item['code']) in content or normalized(t.split('｜')[0])==normalized(title(item)):
+                return p
+    return None
+def get_state(wp):
+    rows=query(wp,'pages',{'context':'edit','status':'draft,publish,private,pending,future','slug':STATE_SLUG,'_fields':'id,slug,status,content'})
+    if not rows:return None,{}
+    p=rows[0];raw=p['content']['raw']
+    if p['status']!='draft' or p['slug']!=STATE_SLUG or not raw.startswith(MARK):raise RuntimeError('State identity mismatch.')
+    return p,json.loads(html.unescape(re.search(r'<pre>(.*?)</pre>',raw,re.S)[1]))
+def save_state(wp,p,state):
+    payload={'slug':STATE_SLUG,'title':'Sanrio daily pipeline checkpoint (internal)','status':'draft','content':MARK+'<pre>'+html.escape(json.dumps(state,ensure_ascii=False))+'</pre>'}
+    saved=wp.call('/wp/v2/pages'+('/'+str(p['id']) if p else ''),payload)
+    if saved['slug']!=STATE_SLUG or saved['status']!='draft':raise RuntimeError('State save mismatch')
+    return saved
+class Grid(HTMLParser):
+    def __init__(self,raw):
+        super().__init__();self.raw=raw;self.lines=raw.splitlines(keepends=True);self.depth=0;self.end=None;self.matches=0
+    def handle_starttag(self,tag,attrs):
+        if tag!='div':return
+        if self.depth:self.depth+=1
+        elif 'sf-character-photo-grid' in dict(attrs).get('class','').split():self.depth=1;self.matches+=1
+    def handle_endtag(self,tag):
+        if tag!='div' or not self.depth:return
+        self.depth-=1
+        if not self.depth:
+            row,col=self.getpos();self.end=sum(map(len,self.lines[:row-1]))+col
+def append_section(raw,chosen):
+    found=re.search(re.escape(c.START)+r'.*?'+re.escape(c.END),raw,re.S)
+    if not found:raise RuntimeError('Managed catalog section missing')
+    section=found.group();old=c.extract_existing_cards(section)
+    grid=Grid(section);grid.feed(section)
+    if grid.matches!=1 or grid.end is None or not old:raise RuntimeError('Unrecognized catalog layout')
+    def card(x):
+        anchor='sf-product-'+hashlib.sha256(x['code'].encode()).hexdigest()[:16]
+        return c.photo_card(x).replace('<article ','<article id="'+anchor+'" ',1).replace('</article>','<a class="sf-product-position" href="#'+anchor+'">商品リンクを共有</a></article>',1)
+    new=section[:grid.end]+''.join(card(x) for x in chosen)+section[grid.end:]
+    # Refresh only the known managed counter/filter; leave existing cards and all outside text intact.
+    controls=c.category_controls(old+chosen)
+    pattern=r'<label class="sf-catalog-filter">.*?</label><p data-sf-catalog-count[^>]*>.*?</p>'
+    new,n=re.subn(pattern,lambda _:controls,new,count=1,flags=re.S)
+    if n!=1:raise RuntimeError('Catalog filters changed; do not overwrite')
+    new=re.sub(r'写真を確認できた商品：[0-9]+件','写真を確認できた商品：'+str(len(old)+len(chosen))+'件',new,count=1)
+    if [x['code'] for x in c.extract_existing_cards(new)]!=[x['code'] for x in old+chosen]:raise RuntimeError('Catalog integrity mismatch')
+    return raw[:found.start()]+new+raw[found.end():]
+def update_catalog(wp,pages,chosen,planned_codes):
+    # One placement per unique item each day; keep unrelated public pages byte-for-byte.
+    byid={p['id']:p for p in pages};plans={};new_items={}
+    for x in chosen:
+        pid=c.CHARACTERS[x['characters'][0]][0];plans.setdefault(pid,[]).append(x)
+    prepared=[]
+    for pid,items in plans.items():
+        p=byid[pid];raw=p['content']['raw'];prepared.append((pid,raw,append_section(raw,items)))
+    u=load('daily_unified','unify-product-search.py')
+    goods=wp.call('/wp/v2/pages/804?context=edit&_fields=id,slug,content')
+    if goods['slug']!='goods':raise RuntimeError('Goods identity mismatch')
+    raw=goods['content']['raw'];previous=u.read_index(raw)
+    if not previous or previous.get('version')!=2:raise RuntimeError('Catalog index missing')
+    index=json.loads(json.dumps(previous))
+    # Include earlier successful appends if the previous run stopped before the index update.
+    for key,(pid,slug_,_) in c.CHARACTERS.items():
+        page=byid[pid];planned=next((r[2] for r in prepared if r[0]==pid),page['content']['raw'])
+        for card in c.extract_existing_cards(planned):
+            if card['code'] not in planned_codes:continue
+            new_items.setdefault(card['code'],(card,key,slug_))
+    old_ids={x['id'] for x in previous['items']}
+    for code,(item,key,slug_) in new_items.items():
+        identity='rakuten:'+code
+        if identity in old_ids:continue
+        char=u.SLUGS.get(key,key)
+        if char not in {v['key'] for v in index['characters']}:raise RuntimeError('Unknown catalog character key')
+        kind=item['category'] or c.infer_category(item['title'])
+        added=index.setdefault('firstSeenHistory',{}).setdefault(identity,now().isoformat(timespec='seconds'))
+        index['items'].append({'id':identity,'type':'product','title':item['title'],'displayTitle':c.display_title(item['title']),
+            'image':item['image'],'rakuten':item['affiliate'],'url':c.SITE+'/'+slug_+'/#sf-product-'+hashlib.sha256(code.encode()).hexdigest()[:16],
+            'amazonQuery':u.queries.amazon_query(item['title']),'characters':[char],'kind':kind,'shop':item['shop'],'addedAt':added})
+        index['kinds'].setdefault(kind,kind)
+        index['photoMemberships'][char]=index['photoMemberships'].get(char,0)+1
+    if index['items'][:len(previous['items'])]!=previous['items']:raise RuntimeError('Existing search records changed')
+    # All validation is done before any write. Recheck each page immediately before its save.
+    for pid,old,updated in prepared:
+        if wp.call(f'/wp/v2/pages/{pid}?context=edit&_fields=content')['content']['raw']!=old:raise RuntimeError('Concurrent catalog edit')
+        saved=wp.call(f'/wp/v2/pages/{pid}',{'content':updated})
+        if saved['content']['raw']!=updated:raise RuntimeError('Catalog write mismatch')
+    if index!=previous:
+        updated=u.externalize(raw,u.publish_asset(wp,index))
+        if wp.call('/wp/v2/pages/804?context=edit&_fields=content')['content']['raw']!=raw:raise RuntimeError('Concurrent goods edit')
+        saved=wp.call('/wp/v2/pages/804',{'content':updated})
+        if u.read_index(saved['content']['raw'])!=index:raise RuntimeError('Goods index verification failed')
+    return len(prepared),len(new_items)
+def prepare(wp,raw,out,apply):
+    from concurrent.futures import ThreadPoolExecutor
+    at=now();day=at.astimezone(JST).date().isoformat()
+    # Only inspect bounded API results and verify photos via direct retailer CDN.
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        rows=[v for v in executor.map(lambda x:valid(x,at,c.verify_image),raw[:60]) if v]
+    if not rows:raise RuntimeError('No current in-stock verified images; no changes.')
+    ids=','.join(str(v[0]) for v in c.CHARACTERS.values())
+    pages=query(wp,'pages',{'context':'edit','per_page':100,'include':ids,'_fields':'id,slug,content'})
+    if len(pages)!=len(c.CHARACTERS):raise RuntimeError('Catalog page inventory incomplete')
+    old=[a for p in pages for a in c.extract_existing_cards(p['content']['raw'])]
+    page,state=get_state(wp)
+    if state.get('day')!=day:
+        plan=choose(rows,old)
+        # Blog/SNS shortlist favors fresh, verified useful facts and actual same-item links.
+        shortlist=[];keys=set()
+        for x in sorted(rows,key=draft_score,reverse=True):
+            if not x['specs'] or keys&c.identity_keys(x) or existing_article(wp,x):continue
+            shortlist.append(x);keys.update(c.identity_keys(x))
+            if len(shortlist)>=DRAFT_LIMIT:break
+        state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist]}
+        if apply:page=save_state(wp,page,state)
+    catalog=choose([x for x in rows if x['code'] in state['catalogCodes']],old)
+    shortlist=[x for x in rows if x['code'] in state['editorialCodes']]
+    # The checkpoint fixes the day’s limits even on a rerun; never create substitute drafts.
+    if len(catalog)>CATALOG_LIMIT or len(shortlist)>DRAFT_LIMIT:raise RuntimeError('Daily limits exceeded')
+    catalog_status='not_needed';catalog_pages=0;catalog_count=0
+    if apply and state['catalogCodes']:
+        try:
+            catalog_pages,catalog_count=update_catalog(wp,pages,catalog,state['catalogCodes'])
+            catalog_status='verified'
+        except Exception as error:
+            # Don't suppress unrelated editorial prep or claim a catalog write succeeded.
+            print('Catalog verify incomplete:',type(error).__name__,str(error)[:160])
+            catalog_status='needs_review'
+    feed=[]
+    for x in shortlist:
+        d=None
+        if apply:
+            matches=query(wp,'posts',{'context':'edit','status':'draft,publish,pending,future,private','slug':slug(x),'_fields':'id,slug,status,link,content'})
+            d=matches[0] if matches else existing_article(wp,x)
+            if d is None:
+                d=wp.call('/wp/v2/posts',draft_payload(x))
+                if d['status']!='draft' or d['slug']!=slug(x):raise RuntimeError('Draft save mismatch')
+            if d['slug']!=slug(x):continue
+            d=wp.call('/wp/v2/posts/'+str(d['id'])+'?context=edit&_fields=id,slug,status,content')
+            if d['status']!='draft' or 'source-code:'+x['code'] not in d['content']['raw']:continue
+        feed.append({k:x[k] for k in ('code','title','image','affiliate','url','checkedAt','price','shopLabel','specs')}|{'displayTitle':title(x),'draftId':d['id'] if d else None})
+    result={'day':day,'checkedAt':at.isoformat(),'verified':len(rows),'catalogPlanned':len(catalog),'catalogStatus':catalog_status,'catalogPages':catalog_pages,'catalogCount':catalog_count,'items':feed,'mode':'apply' if apply else 'check'}
+    out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog candidates:',len(catalog),'editorial drafts:',len(feed),'mode:',result['mode'])
+    return result
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');a=p.parse_args()
+    prepare(pub.WordPress(),json.loads(a.input.read_text()),a.output,a.apply)
