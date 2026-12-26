@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2026-12-26T14:58:26.366889+00:00",
+  "fetchedAt": "2026-12-26T20:12:39.140242+00:00",
   "sources": [
     {
       "id": "tw_sanrio",
@@ -182,7 +182,7 @@
       "url": "https://gotoptoy.com/collections/sanrio?sort_by=created-descending",
       "mode": "auto",
       "state": "ok",
-      "count": 8
+      "count": 7
     },
     {
       "id": "popmart",
@@ -1541,7 +1541,8 @@
       "listing": true,
       "manualVerified": false,
       "firstSeen": "2026-12-26",
-      "photoState": "listed"
+      "photoState": "listed",
+      "previous": true
     }
   ]
 }
