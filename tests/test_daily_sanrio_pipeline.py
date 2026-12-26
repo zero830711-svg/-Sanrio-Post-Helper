@@ -13,6 +13,8 @@ class TestDaily(unittest.TestCase):
         for change in [dict(available=False),dict(checkedAt=(at-d.timedelta(hours=5)).isoformat()),dict(url='https://item.rakuten.co.jp/sanrio/no/'),dict(affiliate=raw('other')['affiliate']),dict(title='中古 ハローキティ マスコット'),dict(image='https://image.rakuten.co.jp/other/cabinet/kitty.jpg')]:
             self.assertIsNone(valid(raw()|change))
         self.assertIsNone(m.valid(raw(),at,lambda _:None))
+        opaque=raw()|{'affiliate':raw()['affiliate'].split('?')[0]}
+        self.assertIsNone(valid(opaque));self.assertIsNotNone(valid(opaque|{'affiliateConfirmed':True}))
     def test_duplicate_and_limit(self):
         a=valid(raw());b=valid(raw('kitty2'));z=valid(raw('cinn','シナモロール マスコット'))
         self.assertEqual(m.choose([a,b,z],[a]),[z]);self.assertEqual(len(m.choose([a,b,z],[],1)),1)

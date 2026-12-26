@@ -10,4 +10,6 @@ $x=daily_candidate($row,$shop,['ハローキティ']);check_daily($x&&$x['availa
 foreach(['availability'=>0,'itemCode'=>'sanrio:wrong','itemName'=>'中古 ハローキティ マスコット','affiliateUrl'=>str_replace('kitty','other',$row['affiliateUrl']),'mediumImageUrls'=>[['imageUrl'=>'https://image.rakuten.co.jp/another/cabinet/kitty.jpg']]] as $field=>$value){
  $bad=array_replace($row,[$field=>$value]);check_daily(daily_candidate($bad,$shop,['ハローキティ'])===null,'Rejected: '.$field);
 }
+$missing=$row;unset($missing['availability']);check_daily(daily_candidate($missing,$shop,['ハローキティ'])===null,'Missing availability without filter rejected');
+$reject=[];check_daily(daily_candidate($missing,$shop,['ハローキティ'],true,$reject)!==null,'API availability=1 filter accepted');
 echo "Daily stock and exact affiliate validation passed\n";
