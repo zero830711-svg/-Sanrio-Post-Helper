@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T00:25:45+00:00",
+    "fetchedAt": "2026-12-26T06:21:21+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,18 +20,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TP4201/",
-            "title": "【HELLO KITTY*VIS】フェイスポーチチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/201/tp4201-02_1.jpg",
-            "price": "3,949円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TR3785/",
+            "title": "【HELLO KITTY*VIS】キルティングチェーンバッグ/2WAY",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr3785-02_1.jpg",
+            "price": "7,909円",
             "preorder": false,
             "stock": {
-                "variant-100118133": true,
-                "variant-100118134": true
+                "variant-100198498": true,
+                "variant-100198499": true,
+                "variant-100198500": true
             },
             "prices": {
-                "sku-02": 3949,
-                "sku-01": 3949
+                "sku-02": 7909,
+                "sku-01": 7909,
+                "sku-03": 7909
             }
         },
         {
@@ -45,6 +47,19 @@
             },
             "prices": {
                 "sku-01": 3949
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH5978/",
+            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティハートカットバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/978/sh5978-01_1.jpg",
+            "price": "4,745円",
+            "preorder": false,
+            "stock": {
+                "variant-98773378": false
+            },
+            "prices": {
+                "sku-01": 4745
             }
         },
         {
@@ -63,16 +78,31 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SH5978/",
-            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティハートカットバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/978/sh5978-01_1.jpg",
-            "price": "4,745円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TP4201/",
+            "title": "【HELLO KITTY*VIS】フェイスポーチチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/201/tp4201-02_1.jpg",
+            "price": "3,949円",
             "preorder": false,
             "stock": {
-                "variant-98773378": false
+                "variant-100118133": true,
+                "variant-100118134": true
             },
             "prices": {
-                "sku-01": 4745
+                "sku-02": 3949,
+                "sku-01": 3949
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK7939/",
+            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/939/sk7939-01_1.jpg",
+            "price": "2,171円",
+            "preorder": false,
+            "stock": {
+                "variant-98896827": true
+            },
+            "prices": {
+                "sku-01": 2171
             }
         },
         {
@@ -91,19 +121,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK7939/",
-            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/939/sk7939-01_1.jpg",
-            "price": "2,171円",
-            "preorder": false,
-            "stock": {
-                "variant-98896827": true
-            },
-            "prices": {
-                "sku-01": 2171
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TR3781/",
             "title": "【HELLO KITTY*VIS】タイニーチャムぬいぐるみチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/781/tr3781-01_1.jpg",
@@ -117,35 +134,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR3785/",
-            "title": "【HELLO KITTY*VIS】キルティングチェーンバッグ/2WAY",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr3785-02_1.jpg",
-            "price": "7,909円",
-            "preorder": true,
-            "stock": {
-                "variant-100198498": true,
-                "variant-100198499": true,
-                "variant-100198500": true
-            },
-            "prices": {
-                "sku-02": 7909,
-                "sku-01": 7909,
-                "sku-03": 7909
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR3780/",
-            "title": "【HELLO KITTY*VIS】ツイードボリュームシュシュ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/780/tr3780-02_1.jpg",
-            "price": "2,959円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TR3783/",
+            "title": "【HELLO KITTY*VIS】WEB限定リボンチャームミドル2WAYトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/783/tr3783-01_1.jpg",
+            "price": "8,459円",
             "preorder": false,
             "stock": {
-                "variant-100198693": true,
-                "variant-100198695": true
+                "variant-100198651": true,
+                "variant-100198652": true
             },
             "prices": {
-                "sku-02": 2959,
-                "sku-01": 2959
+                "sku-01": 8459,
+                "sku-02": 8459
             }
         },
         {
@@ -168,18 +168,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR3783/",
-            "title": "【HELLO KITTY*VIS】WEB限定リボンチャームミドル2WAYトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/783/tr3783-01_1.jpg",
-            "price": "8,459円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TR3780/",
+            "title": "【HELLO KITTY*VIS】ツイードボリュームシュシュ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/780/tr3780-02_1.jpg",
+            "price": "2,959円",
             "preorder": false,
             "stock": {
-                "variant-100198651": true,
-                "variant-100198652": true
+                "variant-100198693": true,
+                "variant-100198695": true
             },
             "prices": {
-                "sku-01": 8459,
-                "sku-02": 8459
+                "sku-02": 2959,
+                "sku-01": 2959
             }
         }
     ]

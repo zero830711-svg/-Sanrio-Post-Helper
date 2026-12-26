@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T00:38:41+00:00",
+    "fetchedAt": "2026-12-26T06:30:48+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -15,21 +15,6 @@
             "prices": {
                 "sku-02": 6050,
                 "sku-01": 6050
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QD3659/",
-            "title": "【HELLO KITTY】刺繍ドッキングプルオーバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/659/qd3659-02_1.jpg",
-            "price": "7,150円",
-            "preorder": false,
-            "stock": {
-                "variant-96797122": true,
-                "variant-96797123": true
-            },
-            "prices": {
-                "sku-02": 7150,
-                "sku-01": 7150
             }
         },
         {
@@ -60,6 +45,21 @@
             "prices": {
                 "sku-02": 3850,
                 "sku-01": 3850
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QD3659/",
+            "title": "【HELLO KITTY】刺繍ドッキングプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/659/qd3659-02_1.jpg",
+            "price": "7,150円",
+            "preorder": false,
+            "stock": {
+                "variant-96797122": true,
+                "variant-96797123": true
+            },
+            "prices": {
+                "sku-02": 7150,
+                "sku-01": 7150
             }
         },
         {

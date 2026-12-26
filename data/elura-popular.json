@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-26T00:19:09+00:00",
+    "fetchedAt": "2026-12-26T06:16:00+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN5379/",
-            "title": "【HELLO KITTY】ファーバッグ/1121366",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/379/tn5379-03_1.jpg",
-            "price": "5,500円",
-            "preorder": false,
-            "stock": {
-                "variant-100120944": true,
-                "variant-100120945": true,
-                "variant-100120946": true
-            },
-            "prices": {
-                "sku-03": 5500,
-                "sku-01": 5500,
-                "sku-02": 5500
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TN5378/",
             "title": "【HELLO KITTY】ファーミニポーチ/1121363",
@@ -49,6 +32,23 @@
             "prices": {
                 "sku-02": 9900,
                 "sku-01": 9900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN5379/",
+            "title": "【HELLO KITTY】ファーバッグ/1121366",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/379/tn5379-03_1.jpg",
+            "price": "5,500円",
+            "preorder": false,
+            "stock": {
+                "variant-100120944": true,
+                "variant-100120945": true,
+                "variant-100120946": true
+            },
+            "prices": {
+                "sku-03": 5500,
+                "sku-01": 5500,
+                "sku-02": 5500
             }
         },
         {
@@ -85,27 +85,6 @@
                 "sku-01": 4400,
                 "sku-02": 4400,
                 "sku-03": 4400
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SS1309/",
-            "title": "【HELLO KITTY】チャームポーチ/1044656",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/309/ss1309-01_1.jpg",
-            "price": "3,850円",
-            "preorder": false,
-            "stock": {
-                "variant-99140222": true,
-                "variant-99140224": true,
-                "variant-99140226": true,
-                "variant-99140228": true,
-                "variant-99140229": false
-            },
-            "prices": {
-                "sku-01": 3850,
-                "sku-02": 3850,
-                "sku-03": 3850,
-                "sku-04": 3850,
-                "sku-05": 3850
             }
         },
         {
@@ -173,6 +152,27 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SS1309/",
+            "title": "【HELLO KITTY】チャームポーチ/1044656",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/309/ss1309-01_1.jpg",
+            "price": "3,850円",
+            "preorder": false,
+            "stock": {
+                "variant-99140222": true,
+                "variant-99140224": true,
+                "variant-99140226": true,
+                "variant-99140228": true,
+                "variant-99140229": false
+            },
+            "prices": {
+                "sku-01": 3850,
+                "sku-02": 3850,
+                "sku-03": 3850,
+                "sku-04": 3850,
+                "sku-05": 3850
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SR7999/",
             "title": "【HELLO KITTY】トートバック/658151",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/999/sr7999-01_1.jpg",
@@ -185,6 +185,21 @@
             "prices": {
                 "sku-01": 4950,
                 "sku-02": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP1099/",
+            "title": "【HELLO KITTY】プリントTシャツ/1043837",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/099/sp1099-02_1.jpg",
+            "price": "7,700円",
+            "preorder": false,
+            "stock": {
+                "variant-99002817": false,
+                "variant-99002818": true
+            },
+            "prices": {
+                "sku-02": 7700,
+                "sku-01": 7700
             }
         },
         {
@@ -202,21 +217,6 @@
                 "sku-01": 1980,
                 "sku-02": 1980,
                 "sku-03": 1980
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP1099/",
-            "title": "【HELLO KITTY】プリントTシャツ/1043837",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/099/sp1099-02_1.jpg",
-            "price": "7,700円",
-            "preorder": false,
-            "stock": {
-                "variant-99002817": false,
-                "variant-99002818": true
-            },
-            "prices": {
-                "sku-02": 7700,
-                "sku-01": 7700
             }
         },
         {

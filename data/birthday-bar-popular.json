@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T00:20:00+00:00",
+    "fetchedAt": "2026-12-26T06:16:46+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -35,21 +35,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM8906/",
-            "title": "mimi DO-MO ハローキティ がまぐちポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/906/sm8906-02_1.jpg",
-            "price": "1,870円",
-            "preorder": false,
-            "stock": {
-                "variant-98945299": true,
-                "variant-98945300": true
-            },
-            "prices": {
-                "sku-02": 1870,
-                "sku-01": 1870
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC7931/",
             "title": "mimi POCHI-Bit ハローキティ ミニポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/931/tc7931-04_1.jpg",
@@ -66,6 +51,21 @@
                 "sku-01": 1870,
                 "sku-02": 1870,
                 "sku-03": 1870
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM8906/",
+            "title": "mimi DO-MO ハローキティ がまぐちポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/906/sm8906-02_1.jpg",
+            "price": "1,870円",
+            "preorder": false,
+            "stock": {
+                "variant-98945299": true,
+                "variant-98945300": true
+            },
+            "prices": {
+                "sku-02": 1870,
+                "sku-01": 1870
             }
         },
         {

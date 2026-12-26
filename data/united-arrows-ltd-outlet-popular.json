@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T00:27:54+00:00",
+    "fetchedAt": "2026-12-26T06:23:19+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,6 +17,21 @@
                 "sku-01": 4400,
                 "sku-02": 4400,
                 "sku-03": 4400
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1183/",
+            "title": "<HELLO KITTY * UNITED ARROWS>リボン ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/183/tn1183-01_1.jpg",
+            "price": "10,472円",
+            "preorder": false,
+            "stock": {
+                "variant-100046802": true,
+                "variant-100046803": true
+            },
+            "prices": {
+                "sku-01": 10472,
+                "sku-02": 10472
             }
         },
         {
@@ -45,21 +60,6 @@
             "prices": {
                 "sku-01": 6160,
                 "sku-02": 6160
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1183/",
-            "title": "<HELLO KITTY * UNITED ARROWS>リボン ショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/183/tn1183-01_1.jpg",
-            "price": "10,472円",
-            "preorder": false,
-            "stock": {
-                "variant-100046802": true,
-                "variant-100046803": true
-            },
-            "prices": {
-                "sku-01": 10472,
-                "sku-02": 10472
             }
         },
         {

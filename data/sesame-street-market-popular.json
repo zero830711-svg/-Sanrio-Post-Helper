@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T00:23:13+00:00",
+    "fetchedAt": "2026-12-26T06:19:27+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -50,19 +50,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QT0206/",
-            "title": "【アビー×リトルツインスターズ】ラメアクリルヘアクリップセット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/206/qt0206-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-97060227": false
-            },
-            "prices": {
-                "sku-01": 2750
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QT0204/",
             "title": "【アビー×リトルツインスターズ】星型ファーポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/204/qt0204-02_1.jpg",
@@ -90,6 +77,19 @@
             "prices": {
                 "sku-02": 5720,
                 "sku-01": 5720
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QT0206/",
+            "title": "【アビー×リトルツインスターズ】ラメアクリルヘアクリップセット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/206/qt0206-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-97060227": false
+            },
+            "prices": {
+                "sku-01": 2750
             }
         },
         {

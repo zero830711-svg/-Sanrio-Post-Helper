@@ -1,7 +1,20 @@
 {
-    "fetchedAt": "2026-12-26T00:34:02+00:00",
+    "fetchedAt": "2026-12-26T06:27:20+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5609/",
+            "title": "【HELLO KITTY】 ハローキティ ニットバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/sw5609-01_1.jpg",
+            "price": "3,960円",
+            "preorder": false,
+            "stock": {
+                "variant-99397947": false
+            },
+            "prices": {
+                "sku-01": 3960
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW5613/",
             "title": "【HELLO KITTY】 ハローキティ コラボ刺繍ブラウス",
@@ -23,19 +36,6 @@
                 "sku-01": 24200,
                 "sku-04": 24200,
                 "sku-07": 24200
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW5609/",
-            "title": "【HELLO KITTY】 ハローキティ ニットバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/sw5609-01_1.jpg",
-            "price": "3,960円",
-            "preorder": false,
-            "stock": {
-                "variant-99397947": false
-            },
-            "prices": {
-                "sku-01": 3960
             }
         },
         {
