@@ -74,7 +74,8 @@
  async function openRestock(){
   if($('accountSanrio')?.getAttribute('aria-pressed')==='false')$('accountSanrio').click();
   setHomeView('today');
-  $('todayHomePanel').dataset.feed='focus';
+  const focus=[...$('todayModes').querySelectorAll('button')].find(b=>b.textContent==='今日のおすすめ');
+  if(focus&&focus.getAttribute('aria-pressed')!=='true')focus.click();
   await globalThis.sphWork?.sync();
   await renderToday();
   $('restockMonitor')?.scrollIntoView({block:'center'});
