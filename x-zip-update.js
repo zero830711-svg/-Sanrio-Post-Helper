@@ -128,6 +128,14 @@ async function entries(file){
  return out
 }
 
+globalThis.chiReadTweets=async file=>{
+ const out=[];
+ for(const entry of await entries(file)){
+  if(!/(?:^|\/)tweets?(?:-part\d+)?\.js$/i.test(entry.name))continue;
+  for(const t of parseTweetJs(await (await entry.read()).text()))out.push(t);
+ }
+ return out;
+};
 const btn=document.getElementById("xZipStart"),input=document.getElementById("xZipFile");
 if(!btn||!input)return;
 const log=s=>document.getElementById("xZipLog").textContent=s;
