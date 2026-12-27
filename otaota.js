@@ -1208,7 +1208,7 @@
   if(s.tier<=0)return '優先：締切・予約';
   if(todayRestock(pick,today))return '再入荷・再販情報';
   if(todayBreaking(pick,today))return '速報・新発表';
-  if(s.day===today&&/release|sale|launch/.test(s.kind))return '本日発売';
+  if(s.day===today&&/release|sale|launch/.test(s.kind))return '今日：注目情報';
   if(shoppingWeight(pick)>=15)return confirmedTodayLinks(pick.entry.item).length?'収益化・商品一致確認済み':'収益化・JANで照合可能';
   if(s.kind==='news')return todayFresh(pick,today)?'新発表・注目情報':'公式掲載・注目情報';
   if(s.day===today)return '今日：注目情報';
