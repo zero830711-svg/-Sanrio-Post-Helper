@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T15:56:32+00:00",
+    "fetchedAt": "2026-12-27T21:11:43+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -142,23 +142,6 @@
             "prices": {
                 "sku-01": 1760,
                 "sku-02": 1760
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6259/",
-            "title": "◆【ポムポムプリン】2WAY軽量合皮ミドルバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/259/rj6259-01_1.jpg",
-            "price": "4,382円",
-            "preorder": false,
-            "stock": {
-                "variant-97721822": false,
-                "variant-97721823": false,
-                "variant-97721824": false
-            },
-            "prices": {
-                "sku-01": 4382,
-                "sku-02": 4382,
-                "sku-03": 4382
             }
         },
         {

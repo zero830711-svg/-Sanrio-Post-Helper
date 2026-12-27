@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T15:28:51+00:00",
+    "fetchedAt": "2026-12-27T20:47:46+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -282,6 +282,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7232/",
+            "title": "【wiggle wiggle|サンリオ】ともだち手袋",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/232/tp7232-01_1.jpg",
+            "price": "2,090円",
+            "preorder": false,
+            "stock": {
+                "variant-100128403": true,
+                "variant-100128404": false
+            },
+            "prices": {
+                "sku-01": 2090,
+                "sku-02": 2090
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/QB7609/",
             "title": "【サンリオキャラクターズ】【毛玉バイバイ裏毛】変身パーカ&フレアスカートセット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/609/qb7609-01_1.jpg",
@@ -314,21 +329,6 @@
                 "sku-16": 2035,
                 "sku-11": 2035,
                 "sku-06": 2035
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TP7232/",
-            "title": "【wiggle wiggle|サンリオ】ともだち手袋",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/232/tp7232-01_1.jpg",
-            "price": "2,090円",
-            "preorder": false,
-            "stock": {
-                "variant-100128403": true,
-                "variant-100128404": false
-            },
-            "prices": {
-                "sku-01": 2090,
-                "sku-02": 2090
             }
         },
         {

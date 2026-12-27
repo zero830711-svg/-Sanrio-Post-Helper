@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T15:35:33+00:00",
+    "fetchedAt": "2026-12-27T20:52:14+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -78,29 +78,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TM1142/",
-            "title": "SETUP7/サンリオキャラクターズ  マスコットホルダー SPD シナモンロール",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/142/tm1142-01_1.jpg",
-            "price": "3,168円",
-            "preorder": false,
-            "stock": {
-                "variant-100018559": true,
-                "variant-100018560": true,
-                "variant-100018561": true,
-                "variant-100018562": true,
-                "variant-100018563": true,
-                "variant-100018564": true
-            },
-            "prices": {
-                "sku-01": 3168,
-                "sku-02": 3168,
-                "sku-03": 3168,
-                "sku-04": 3168,
-                "sku-05": 3168,
-                "sku-06": 3168
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TM1145/",
             "title": "SETUP7/サンリオキャラクターズぬいぐるみ クロミSPD",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/145/tm1145-01_1.jpg",
@@ -142,6 +119,29 @@
                 "sku-02": 10780,
                 "sku-03": 10780,
                 "sku-04": 10780
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TM1142/",
+            "title": "SETUP7/サンリオキャラクターズ  マスコットホルダー SPD シナモンロール",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/142/tm1142-01_1.jpg",
+            "price": "3,168円",
+            "preorder": false,
+            "stock": {
+                "variant-100018559": true,
+                "variant-100018560": true,
+                "variant-100018561": true,
+                "variant-100018562": true,
+                "variant-100018563": true,
+                "variant-100018564": true
+            },
+            "prices": {
+                "sku-01": 3168,
+                "sku-02": 3168,
+                "sku-03": 3168,
+                "sku-04": 3168,
+                "sku-05": 3168,
+                "sku-06": 3168
             }
         },
         {
@@ -331,31 +331,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SV4982/",
-            "title": "SETUP7/サンリオ ビッグフェイス スタンドクロック Y 置き時計 FW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/982/sv4982-01_1.jpg",
-            "price": "3,114円",
-            "preorder": false,
-            "stock": {
-                "variant-99520692": true,
-                "variant-99520693": true,
-                "variant-99520694": true,
-                "variant-99520695": true,
-                "variant-99520696": true,
-                "variant-99520698": true,
-                "variant-99520700": true
-            },
-            "prices": {
-                "sku-01": 3114,
-                "sku-02": 3114,
-                "sku-03": 3114,
-                "sku-04": 3114,
-                "sku-05": 3114,
-                "sku-06": 3114,
-                "sku-07": 3114
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SY9839/",
             "title": "SETUP7/サンリオキャラクターズ ファッションウォッチ BIG FACE DESIGN SUN",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/839/sy9839-01_1.jpg",
@@ -427,6 +402,31 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SV4982/",
+            "title": "SETUP7/サンリオ ビッグフェイス スタンドクロック Y 置き時計 FW",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/982/sv4982-01_1.jpg",
+            "price": "3,114円",
+            "preorder": false,
+            "stock": {
+                "variant-99520692": true,
+                "variant-99520693": true,
+                "variant-99520694": true,
+                "variant-99520695": true,
+                "variant-99520696": true,
+                "variant-99520698": true,
+                "variant-99520700": true
+            },
+            "prices": {
+                "sku-01": 3114,
+                "sku-02": 3114,
+                "sku-03": 3114,
+                "sku-04": 3114,
+                "sku-05": 3114,
+                "sku-06": 3114,
+                "sku-07": 3114
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/QM5221/",
             "title": "ROOTOTE/IP.ベビールー ハローキティ チェックミニトートsanrio",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/221/qm5221-01_1.jpg",
@@ -441,6 +441,25 @@
                 "sku-01": 5940,
                 "sku-02": 5940,
                 "sku-03": 5940
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ9562/",
+            "title": "SETUP7/サンリオ キッズマスコット付マフラー SPD",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/562/tj9562-01_1.jpg",
+            "price": "5,219円",
+            "preorder": false,
+            "stock": {
+                "variant-99977026": true,
+                "variant-99977027": true,
+                "variant-99977028": true,
+                "variant-99977031": false
+            },
+            "prices": {
+                "sku-01": 5219,
+                "sku-02": 5219,
+                "sku-04": 5219,
+                "sku-03": 5219
             }
         },
         {
@@ -468,25 +487,6 @@
                 "sku-06": 2200,
                 "sku-07": 2200,
                 "sku-08": 2200
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ9562/",
-            "title": "SETUP7/サンリオ キッズマスコット付マフラー SPD",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/562/tj9562-01_1.jpg",
-            "price": "5,219円",
-            "preorder": false,
-            "stock": {
-                "variant-99977026": true,
-                "variant-99977027": true,
-                "variant-99977028": true,
-                "variant-99977031": false
-            },
-            "prices": {
-                "sku-01": 5219,
-                "sku-02": 5219,
-                "sku-04": 5219,
-                "sku-03": 5219
             }
         },
         {

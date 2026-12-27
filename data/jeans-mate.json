@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-27T15:45:23+00:00",
+    "fetchedAt": "2026-12-27T21:00:59+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG0715/",
-            "title": "CONVERSE/(W)サンリオキャラクターズ シューズ 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/tg0715-03_1.jpg",
-            "price": "4,389円",
-            "preorder": false,
-            "stock": {
-                "variant-99882238": true,
-                "variant-99882239": true,
-                "variant-99882240": true
-            },
-            "prices": {
-                "sku-03": 4389,
-                "sku-01": 4389,
-                "sku-02": 4389
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TG0714/",
             "title": "CONVERSE/(W)サンリオキャラクターズ ワンポイント 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
@@ -38,6 +21,23 @@
                 "sku-05": 4389,
                 "sku-02": 4389,
                 "sku-03": 4389
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG0715/",
+            "title": "CONVERSE/(W)サンリオキャラクターズ シューズ 刺繍 裏シャギー スウェット トレーナー レディース SANRIO コンバース ふわふわ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/715/tg0715-03_1.jpg",
+            "price": "4,389円",
+            "preorder": false,
+            "stock": {
+                "variant-99882238": true,
+                "variant-99882239": true,
+                "variant-99882240": true
+            },
+            "prices": {
+                "sku-03": 4389,
+                "sku-01": 4389,
+                "sku-02": 4389
             }
         },
         {
@@ -108,23 +108,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6367/",
-            "title": "CONVERSE/(W)サンリオキャラクターズ コンバース コラボ 5分袖 Tシャツ レディース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/367/su6367-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-99369774": false,
-                "variant-99369772": false,
-                "variant-99369773": false
-            },
-            "prices": {
-                "sku-01": 2750,
-                "sku-02": 2750,
-                "sku-03": 2750
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RU7217/",
             "title": "SANRIO/(W)サンリオキャラクターズ 日焼けキャラ サガラシシュウT",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/217/ru7217-07_1.jpg",
@@ -144,51 +127,6 @@
                 "sku-07": 3289,
                 "sku-05": 3289,
                 "sku-03": 3289,
-                "sku-01": 3289
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/JT5874/",
-            "title": "SANRIO CHARACTERS/(W)ファー 指切り ミトン 手袋 サンリオ クロミ シナモロール",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/874/jt5874-01_1.jpg",
-            "price": "3,289円",
-            "preorder": false,
-            "stock": {
-                "variant-87122156": false,
-                "variant-87122158": false
-            },
-            "prices": {
-                "sku-01": 3289,
-                "sku-02": 3289
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/JT5873/",
-            "title": "SANRIO CHARACTERS/(W)ファー ミトン 手袋 サンリオ クロミ シナモロール",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/873/jt5873-02_1.jpg",
-            "price": "3,289円",
-            "preorder": false,
-            "stock": {
-                "variant-87122153": false,
-                "variant-87122154": false
-            },
-            "prices": {
-                "sku-02": 3289,
-                "sku-01": 3289
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/JT5872/",
-            "title": "SANRIO CHARACTERS/(W)ボア バケット ハット サンリオ クロミ シナモロール",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/872/jt5872-02_1.jpg",
-            "price": "3,289円",
-            "preorder": false,
-            "stock": {
-                "variant-87122155": false,
-                "variant-87122157": false
-            },
-            "prices": {
-                "sku-02": 3289,
                 "sku-01": 3289
             }
         }
