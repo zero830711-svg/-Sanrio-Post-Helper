@@ -1058,7 +1058,7 @@ test('Chiikawa affiliate lookup keeps a failed Rakuten offer search separate fro
  await page.route('**/product-flow.php?action=affiliate-search-link',r=>r.fulfill({json:{ok:true,searchAffiliate:search}}));
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();await page.locator('#otaMakerList').getByRole('button',{name:'投稿準備'}).click();
  await openChiikawaReply(page);await page.locator('#otaReply').fill('あ'.repeat(138));
- await page.getByRole('button',{name:'楽天で探す',exact:true}).click();
+ await page.locator('#otaAdvanced > summary').click(); await page.getByRole('button',{name:'楽天で探す',exact:true}).click();
  await expect(page.locator('#otaAffiliateResults article')).toHaveCount(0);
  await page.getByRole('button',{name:'検索結果リンクを返信へ'}).click();
  await expect(page.locator('#otaAffiliateStatus')).toContainText('280を超える');
@@ -1671,7 +1671,7 @@ test('explicitly cleared series copy stays empty on variant changes and after re
  const body=page.locator('#otaText'),reply=page.locator('#otaReply');
  await expect(body).not.toHaveValue('');
  await expect(reply).not.toHaveValue('');
- await body.fill('');await reply.fill('');
+ await body.fill('');await openChiikawaReply(page);await reply.fill('');
  await page.locator('#otaSeriesMembers input').last().uncheck();
  await expect(body).toHaveValue('');await expect(reply).toHaveValue('');
  await page.locator('#otaBackBottom').click();
@@ -1773,7 +1773,7 @@ test('saved draft can check the same official listing on demand without editing 
  await prepare.click();
  const body=page.locator('#otaText'),reply=page.locator('#otaReply'),button=page.locator('#otaFactCheckButton');
  await expect(button).toBeHidden();
- await body.fill('手直しした本文');await reply.fill('手直しした返信');
+ await body.fill('手直しした本文');await openChiikawaReply(page);await reply.fill('手直しした返信');
  await page.locator('#otaBack').click();
  const shelf=page.locator('#otaDraftShelf');await shelf.locator('summary').click();await shelf.locator('#otaDraftShelfList button').first().click();
  await expect(button).toBeVisible();
@@ -1878,7 +1878,7 @@ test('short news draft uses verified opening and pickup dates without replacing 
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  await page.locator('#otaTodayList').getByRole('button',{name:'投稿準備'}).click();
  const body=page.locator('#otaText'),reply=page.locator('#otaReply'),short=page.locator('#otaShortDraft'),candidate=short.locator('textarea');
- await body.fill('自分の本文');await reply.fill('自分の返信');
+ await body.fill('自分の本文');await openChiikawaReply(page);await reply.fill('自分の返信');
  await short.locator('summary').click();
  await expect(candidate).toHaveValue(/^📅 12\/21 10:01 店頭・7NOWで予約開始[\s\S]*429.84円・海老カツ462.24円（税込）[\s\S]*受取：2\/1〜2\/3/);
  await expect(candidate).not.toHaveValue(/発売日|在庫あり/);
