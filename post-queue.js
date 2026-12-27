@@ -33,10 +33,10 @@
  try{deferred=JSON.parse(localStorage.getItem(storageKey))||{};}catch{}
  const key=d=>JSON.stringify([d.source,d.url,d.savedAt]);
  const held=d=>!!deferred[key(d)];
- document.addEventListener('sph-work-sync',()=>{deferred=sphWork.merge('queue',deferred);if(!el('postQueuePanel').hidden&&mode==='drafts')renderDrafts()});
+ globalThis.document?.addEventListener('sph-work-sync',()=>{deferred=sphWork.merge('queue',deferred);if(!el('postQueuePanel').hidden&&mode==='drafts')renderDrafts()});
  const old=d=>Number(d.savedAt)>0&&Number(d.savedAt)<Date.now()-30*dayMs;
  function matches(d,f){
-  if(window.sphWork?.match(d)==='done')return false;
+  if(globalThis.sphWork?.match(d)==='done')return false;
   if(f==='skip')return held(d);
   if(held(d))return false;
   if(f==='old')return old(d);
@@ -92,7 +92,7 @@
   const next={...deferred};
   for(const id of selected){if(filter==='skip')delete next[id];else next[id]=true;}
   try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{el('queueNote').textContent='保存できませんでした。';return;}
-  window.sphWork?.map('queue',next);deferred=next;picking=false;selected.clear();renderDrafts();
+  globalThis.sphWork?.map('queue',next);deferred=next;picking=false;selected.clear();renderDrafts();
  };
  function refreshTodayDates(){
   if(todayRefresh)return todayRefresh;
@@ -150,7 +150,7 @@
   const now=Date.now(),today=domesticCandidates.today(now);
   const pool=new Map();
   function add(item,label,action){
-   if(window.sphWork?.match(item))return;
+   if(globalThis.sphWork?.match(item))return;
    if(!pool.has(item.url))pool.set(item.url,row(item.title,label,action));
   }
   const withDates=['release','reserve'].includes(feed);

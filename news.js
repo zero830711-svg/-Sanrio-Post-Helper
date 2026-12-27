@@ -342,8 +342,8 @@ function newsRefreshSourceButtons(){
  for(const button of $('newsSourceButtons').querySelectorAll('button'))newsSourceButtonInfo(button,button.dataset.value,labels.get(button.dataset.value),counts);
  return counts;
 }
-document.addEventListener('sph-work-sync',()=>{newsState.marks=sphWork.merge('news',newsState.marks);if(!newsState.item&&newsState.items.length)newsRender()});
-function newsGroupMark(item){const shared=item.members.map(m=>window.sphWork?.match(m)).find(Boolean);if(shared)return {kind:shared};return item.members.map(m=>newsState.marks[m.url]||window.sanrioOverseas?.statusForUrl(m.url)).find(Boolean);}
+globalThis.document?.addEventListener('sph-work-sync',()=>{newsState.marks=sphWork.merge('news',newsState.marks);if(!newsState.item&&newsState.items.length)newsRender()});
+function newsGroupMark(item){const shared=item.members.map(m=>globalThis.sphWork?.match(m)).find(Boolean);if(shared)return {kind:shared};return item.members.map(m=>newsState.marks[m.url]||window.sanrioOverseas?.statusForUrl(m.url)).find(Boolean);}
 function newsSourceLinks(url){
  const box=$('newsRelatedSources');box.replaceChildren();
  const group=newsGroups().find(g=>g.members.some(m=>m.url===url));
@@ -903,7 +903,7 @@ async function newsMark(url,kind,batchUrls,canUndo=false){
   }else await newsMarkDatabase(next);
  }catch{if($('newsEditorStatus'))$('newsEditorStatus').textContent='状態を保存できませんでした。';newsShowMarkNotice((kind==='skip'?'見送りを保存できませんでした。':'状態を保存できませんでした。')+'ブラウザの保存設定や空き容量を確認してください。',true);return false;}
  newsState.marks=next;
- for(const u of urls){window.sphWork?.put('news',u,next[u]||null);window.sphWork?.mark(newsState.items.find(i=>i.url===u)||{url:u},next[u]?.kind,'news')}
+ for(const u of urls){globalThis.sphWork?.put('news',u,next[u]||null);globalThis.sphWork?.mark(newsState.items.find(i=>i.url===u)||{url:u},next[u]?.kind,'news')}
  const editing=newsState.item?.url===url;if(editing)newsReturn();
  if(!batchUrls&&kind&&urls.some(u=>newsState.drafts.has(u))){for(const u of urls)newsState.drafts.delete(u);newsSaveDrafts();}
  newsRender();if(editing)window.scrollTo({top:newsState.browseY,behavior:'instant'});

@@ -157,7 +157,7 @@ function scheduleFilterSearch(){
 }
 async function backToList(){if(current&&!await save())return;$('amazonFlowEditor').hidden=true;current=null;window.scrollTo({top:returnY,behavior:'instant'});}
 function renderProduct(item,tag,host){
- if(window.sphWork?.match(item)&&host.id==='amazonAutoResults')return;
+ if(globalThis.sphWork?.match(item)&&host.id==='amazonAutoResults')return;
  const card=document.createElement('article');
  card.className='flow-card flow-source-card';
  const photo=imageUrl(item.image);

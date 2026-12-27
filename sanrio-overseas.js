@@ -62,7 +62,7 @@ function save(){
 }
 function directIdentity(item){if(item.groupMembers)return false;const pool=data?.items||Object.values(dbState.drafts).map(d=>d.item).filter(Boolean);return !item.manualVerified&&item.sourceId!=='easycard'&&item.sourceId!=='tw711'&&item.sourceId!=='hk711'&&pool.filter(x=>x.url===item.url).length===1;}
 function externalMark(i){try{return directIdentity(i)&&typeof newsState!=='undefined'?newsState.marks[i.url]?.kind||'':'';}catch{return '';}}
-function status(i){return dbState.marks[i.identity]?.kind||externalMark(i)||window.sphWork?.match(i);}
+function status(i){return dbState.marks[i.identity]?.kind||externalMark(i)||globalThis.sphWork?.match(i);}
 function statusForUrl(url){const i=(data?.items||Object.values(dbState.drafts).map(d=>d.item).filter(Boolean)).find(x=>x.url===url);return i&&directIdentity(i)?dbState.marks[i.identity]||null:null;}
 function affiliateLink(value,market){
  const url=https(value);if(!url)return '';let u=new URL(url);
@@ -269,13 +269,13 @@ async function mark(kind,next=false){
  if(!selected)return;const i=selected,prior=dbState.marks[i.identity],target=next&&kind==='done'?nextAfter(i):null;if(kind&&status(i)&&!prior){$('soEditorStatus').textContent='既存ニュースの投稿記録があります。';return;}
  if(kind)dbState.marks[i.identity]={kind,at:new Date().toISOString()};else delete dbState.marks[i.identity];
  const ok=await persist();if(!ok){if(prior)dbState.marks[i.identity]=prior;else delete dbState.marks[i.identity];return;}
- window.sphWork?.put('overseas',i.identity,dbState.marks[i.identity]||null);window.sphWork?.mark(i,kind,'overseas');
+ globalThis.sphWork?.put('overseas',i.identity,dbState.marks[i.identity]||null);globalThis.sphWork?.mark(i,kind,'overseas');
  lastUndo={id:i.identity,prior};back(false);$('soUndo').hidden=false;$('soNotice').textContent=kind==='done'?'投稿済みとして記録しました。':kind==='skip'?'見送りとして記録しました。':'記録を解除しました。';
  if(typeof newsRender==='function')newsRender();
  if(target&&available(target)){open(target);$('soEditorStatus').textContent='前の候補を投稿済みに記録しました。次の候補です。';}
  else if(next)$('soNotice').textContent='投稿済みとして記録しました。この条件に次の候補はありません。';
 }
-async function undoMark(){if(!lastUndo)return;const {id,prior}=lastUndo,current=dbState.marks[id];if(prior)dbState.marks[id]=prior;else delete dbState.marks[id];const ok=await save();if(!ok){if(current)dbState.marks[id]=current;else delete dbState.marks[id];return;}window.sphWork?.put('overseas',id,prior||null);window.sphWork?.mark(data?.items.find(x=>x.identity===id)||{identity:id},prior?.kind,'overseas');lastUndo=null;$('soUndo').hidden=true;$('soEditorUndoRow').hidden=true;$('soNotice').textContent='直前の記録を戻しました。';if(selected)$('soEditorStatus').textContent='直前の投稿記録を戻しました。';render();if(typeof newsRender==='function')newsRender();}
+async function undoMark(){if(!lastUndo)return;const {id,prior}=lastUndo,current=dbState.marks[id];if(prior)dbState.marks[id]=prior;else delete dbState.marks[id];const ok=await save();if(!ok){if(current)dbState.marks[id]=current;else delete dbState.marks[id];return;}globalThis.sphWork?.put('overseas',id,prior||null);globalThis.sphWork?.mark(data?.items.find(x=>x.identity===id)||{identity:id},prior?.kind,'overseas');lastUndo=null;$('soUndo').hidden=true;$('soEditorUndoRow').hidden=true;$('soNotice').textContent='直前の記録を戻しました。';if(selected)$('soEditorStatus').textContent='直前の投稿記録を戻しました。';render();if(typeof newsRender==='function')newsRender();}
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.soJump){jump(b.dataset.soJump);return;}if(b.dataset.soSource){setSource(b.dataset.soSource);return;}for(const [attr,set] of [['region',v=>region=v],['kind',v=>kind=v],['state',v=>stateFilter=v],['sort',v=>sort=v]]){if(b.hasAttribute('data-so-'+attr)){set(b.getAttribute('data-so-'+attr));limit=10;render();return;}}if(b.hasAttribute('data-so-layout')){layout=Number(b.dataset.soLayout);persist();renderPhotos();prepare();}});
 $('soRefresh').onclick=()=>refresh(true);$('soMore').onclick=()=>{limit+=10;render();};
 $('soBack').onclick=back;$('soText').oninput=persist;$('soAmazon').oninput=persist;$('soRakuten').oninput=persist;$('soMatched').onchange=persist;
@@ -303,9 +303,9 @@ async function todayItems(){
  const box=$('workOverseas');if(!box||$('todayHomePanel').hidden)return;
  await refresh();box.replaceChildren();
  const picks=(data?.items||[]).filter(i=>i.kind==='goods'&&available(i)&&i.images?.length).sort((a,b)=>ranking(b)-ranking(a)).slice(0,3);
- for(const i of picks)window.sphWork?.row(box,i.title,i.region+' ／ '+i.date,()=>{$('homeSanrioOverseasTab').click();open(i)});
+ for(const i of picks)globalThis.sphWork?.row(box,i.title,i.region+' ／ '+i.date,()=>{$('homeSanrioOverseasTab').click();open(i)});
  box.parentElement.hidden=!picks.length;
 }
-if(window.sphWork){boot.then(()=>sphWork.seed('overseas',dbState.marks));sphWork.adapters.overseas=async()=>{await boot;dbState.marks=sphWork.merge('overseas',dbState.marks);if(!panel.hidden&&!selected)render()}}
+if(globalThis.sphWork){boot.then(()=>sphWork.seed('overseas',dbState.marks));sphWork.adapters.overseas=async()=>{await boot;dbState.marks=sphWork.merge('overseas',dbState.marks);if(!panel.hidden&&!selected)render()}}
 window.sanrioOverseas={statusForUrl,today:todayItems};
 })();
