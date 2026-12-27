@@ -19,7 +19,7 @@ const todayOps=(()=>{
  function save(item,state,source='手動',now=Date.now()){
   try{const data=read(),prior=data[key(item)];data[key(item)]={state,source,identity:identity(item),at:now,...(state==='available'&&prior?.state==='waiting'?{restocked:true}:state==='available'&&prior?.restocked?{restocked:true}:{})};
    const entries=Object.entries(data).sort((a,b)=>Number(b[1].state==='waiting')-Number(a[1].state==='waiting')||b[1].at-a[1].at).slice(0,1500);
-   localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(entries)));rawCache=null;statusCache=new WeakMap();return true;
+   localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(entries)));window.sphWork?.capture('stock');rawCache=null;statusCache=new WeakMap();return true;
   }catch{rawCache=null;dataCache={};statusCache=new WeakMap();return false;}
  }
  function expiredSale(item,now=Date.now()){
@@ -49,7 +49,7 @@ const todayOps=(()=>{
   return memo({kind:'review',label:oldPromo(item)?'過去のセール・条件を要確認':'販売状況を要確認'});
  }
  function restore(item,record=null){
-  try{const data={...read()};if(record)data[key(item)]=record;else delete data[key(item)];localStorage.setItem(KEY,JSON.stringify(data));rawCache=null;statusCache=new WeakMap();return true;}catch{return false;}
+  try{const data={...read()};if(record)data[key(item)]=record;else delete data[key(item)];localStorage.setItem(KEY,JSON.stringify(data));window.sphWork?.capture('stock');rawCache=null;statusCache=new WeakMap();return true;}catch{return false;}
  }
  function exactProducts(item,kind){return [...new Set(ids(item).filter(id=>id.startsWith(kind==='amazon'?'asin:':'rakuten:')))];}
  async function checkAmazon(item){

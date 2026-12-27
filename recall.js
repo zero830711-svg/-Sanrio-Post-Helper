@@ -59,7 +59,7 @@
  const ending=r=>['予約締切','セール終了'].includes(r.kind);
  const exactTitle=t=>String(t||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();
  function rowKeys(r){return r.keys||[r.id];}
- function rowMark(r){const values=rowKeys(r).map(k=>state.marks[k]);return values.includes('done')?'done':values.includes('skip')?'skip':'';}
+ function rowMark(r){const common=window.sphWork?.match(r);if(common)return common;const values=rowKeys(r).map(k=>state.marks[k]);return values.includes('done')?'done':values.includes('skip')?'skip':'';}
  function mergeCandidates(input){
   const groups=new Map();
   for(const r of input){
@@ -354,7 +354,7 @@
   $('recallEditorStatus').textContent=Object.values(fields).some(Boolean)?(placement==='body'?'紹介リンクを本文に反映しました。':'紹介リンクを返信用に反映しました。'):'入力済みの紹介リンクを解除しました。';
  }
  let marking=false;
- async function setRowMark(r,kind){const previous=rowKeys(r).map(k=>[k,state.marks[k]]);for(const [k] of previous){if(kind)state.marks[k]=kind;else delete state.marks[k];}if(await persist()){document.dispatchEvent(new Event('sph-recall-mark'));return true;}for(const [k,v] of previous){if(v)state.marks[k]=v;else delete state.marks[k];}return false;}
+ async function setRowMark(r,kind){const previous=rowKeys(r).map(k=>[k,state.marks[k]]);for(const [k] of previous){if(kind)state.marks[k]=kind;else delete state.marks[k];}if(await persist()){for(const k of rowKeys(r))window.sphWork?.put('recall',k,kind||null);window.sphWork?.mark(r,kind,'recall');document.dispatchEvent(new Event('sph-recall-mark'));return true;}for(const [k,v] of previous){if(v)state.marks[k]=v;else delete state.marks[k];}return false;}
  async function changeMark(kind){if(!active||marking)return;marking=true;const r=active;try{if(!await setRowMark(r,kind))return;if(active?.id===r.id)back();render();}finally{marking=false;}}
  function releaseUrls(){for(const u of objectUrls)URL.revokeObjectURL(u);objectUrls=[];}
  function objectUrl(f){const u=URL.createObjectURL(f);objectUrls.push(u);return u;}
@@ -546,6 +546,7 @@
    date:dateLabel(r),label:relativeDate(r)+' '+r.kind,source:r.source,
    url:r.link,open:()=>{setHomeView('recall');open(r);}};
  }
+ if(window.sphWork){ready.then(()=>sphWork.seed('recall',state.marks));sphWork.adapters.recall=async()=>{await ready;state.marks=sphWork.merge('recall',state.marks);if(!panel.hidden&&!active)render()}}
  window.sphRecallToday=async(now,render)=>{
   const picks=await todayRows(now);render(picks.map(todayView));
   await Promise.allSettled(picks.filter(r=>!verifiedDetails(r)&&(!detailImages(reviewedFor(r)||r.item).length||!factsFor(r,reviewedFor(r)||r.item).price)).map(r=>obtain(r)));

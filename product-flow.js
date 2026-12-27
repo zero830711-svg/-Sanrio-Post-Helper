@@ -38,7 +38,7 @@ function saveFlowShort(value){
  if(!current)throw new Error('候補を開いてから操作してください。');
  const url=String(value||'').trim();if(!validFlowShort(url))throw new Error('楽天アフィリエイトで作成したa.r10.toの短縮URLを貼り付けてください。');
  const map=flowShortMap();map[flowShortKey(current)]=url;
- try{localStorage.setItem(FLOW_SHORT_KEY,JSON.stringify(map));}catch{throw new Error('短縮URLを端末に保存できませんでした。空き容量を確認してください。');}
+ try{localStorage.setItem(FLOW_SHORT_KEY,JSON.stringify(map));window.sphWork?.capture('flow');}catch{throw new Error('短縮URLを端末に保存できませんでした。空き容量を確認してください。');}
  if([...el('flowLinkMode').options].some(o=>o.value==='item'&&!o.disabled))el('flowLinkMode').value='item';
  dirty=true;syncAffiliateBody();updateFinal();el('flowShortUrlStatus').textContent='短縮URLを保存して投稿本文に反映しました。';queueAutoSave();
 }
@@ -72,7 +72,7 @@ function renderSources(){
 }
 
 function render(){
- const filter=el('flowFilter').value,stockEntries=entries.filter(r=>r.item?.rakuten===true),rows=stockEntries.filter(r=>filter==='done'?r.mark==='done':filter==='skip'?r.mark==='skip':!r.mark&&(filter!=='ready'||ready(r)));
+ const filter=el('flowFilter').value,stockEntries=entries.filter(r=>r.item?.rakuten===true).map(r=>r.mark?r:{...r,mark:window.sphWork?.match(r.item)||''}),rows=stockEntries.filter(r=>filter==='done'?r.mark==='done':filter==='skip'?r.mark==='skip':!r.mark&&(filter!=='ready'||ready(r)));
  el('flowList').replaceChildren();el('flowCount').textContent=rows.length+'件の楽天在庫下書き';
  for(const row of rows){
   const card=document.createElement('article');card.className='flow-card';
@@ -104,7 +104,8 @@ function showPhotoFile(index,file){files[index]=file;const label=photoLabelEls[i
 let dailyFeed=null,dailyRequest=0,dailyLastFetch=0,dailyPending=false;
 const dailyZones=[['dailyPipelineList','dailyPipelineStatus',false],['todayDailyPipelineList','todayDailyPipelineStatus',true]];
 let dailyMarkCache={};
-function dailySkipped(){return {...dailyPostStorage.legacyMarks(),...dailyMarkCache};}
+function dailySkipped(){const m={...dailyPostStorage.legacyMarks(),...dailyMarkCache};return window.sphWork?.merge('daily',m)||m;}
+document.addEventListener('sph-work-sync',()=>{if(dailyFeed)renderDaily()});document.addEventListener('sph-work-change',()=>{if(dailyFeed)renderDaily()});
 function dailyHint(text){for(const [,id] of dailyZones)if(el(id))el(id).textContent=text;}
 async function loadDaily(force=false){
  const {key}=cloudSettings();
@@ -126,12 +127,18 @@ function renderDaily(){
  if(!dailyFeed)return;
  const marks=dailySkipped(),when=new Date(dailyFeed.checkedAt),age=Date.now()-when.getTime();
  const fresh=Number.isFinite(age)&&age>=0&&age<24*3600000;
- const status=(fresh?'取得：':'前回結果（再確認が必要）：')+(Number.isFinite(age)?when.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認')+' ・ おすすめ '+dailyFeed.items.slice(0,3).filter(x=>x&&!marks[x.code]).length+'件'+(Number.isInteger(dailyFeed.publishedCount)?' ・ ブログ公開 '+dailyFeed.publishedCount+'件':'');
+ const status=(fresh?'取得：':'前回結果（再確認が必要）：')+(Number.isFinite(age)?when.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認')+' ・ おすすめ '+dailyFeed.items.slice(0,3).filter(x=>x&&!marks[x.code]&&!window.sphWork?.match(x)).length+'件'+(Number.isInteger(dailyFeed.publishedCount)?' ・ ブログ公開 '+dailyFeed.publishedCount+'件':'');
  for(const [hostId,hintId,fromToday] of dailyZones){
   const host=el(hostId),hint=el(hintId);if(!host||!hint)continue;
   host.replaceChildren();hint.textContent=status;
+  const processed=dailyFeed.items.slice(0,3).filter(i=>i&&(marks[i.code]||window.sphWork?.match(i)));
+  if(processed.length){
+   const fold=document.createElement('details'),head=document.createElement('summary');head.textContent='対応済み '+processed.length+'件';fold.append(head);
+   for(const i of processed){const p=document.createElement('p');p.textContent=(['used','done','posted'].includes(marks[i.code]?.reason||window.sphWork?.match(i))?'投稿済み　':'見送り　')+(i.displayTitle||i.title);fold.append(p)}
+   host.append(fold);
+  }
   for(const item of dailyFeed.items.slice(0,3)){
-   if(!item||!item.code||marks[item.code]||!safeURL(item.url,['item.rakuten.co.jp'])||!safeURL(item.affiliate,['hb.afl.rakuten.co.jp']))continue;
+   if(!item||!item.code||marks[item.code]||window.sphWork?.match(item)||!safeURL(item.url,['item.rakuten.co.jp'])||!safeURL(item.affiliate,['hb.afl.rakuten.co.jp']))continue;
    const card=document.createElement('article');card.className='flow-card flow-source-card';
    if(safeURL(item.image,['image.rakuten.co.jp','r10s.jp'])){const img=document.createElement('img');img.src=item.image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';card.classList.add('has-image');card.append(img);}
    const title=document.createElement('h3');title.textContent=item.displayTitle||item.title;card.append(title);
@@ -157,7 +164,7 @@ async function openDaily(item,fromToday=false){
  browse.hidden=true;host.hidden=false;if(!fromToday)el('flowEditor').hidden=true;
  lovelyWatch.openProduct(product,{host,dailyBlogUrl:blog,dailyDraft,fetchImage:index=>rakutenImageRequest(images[index],'',item.url),
   onBack:blog?async draft=>{if(draft)await dailyPostStorage.writeDraft(blog,draft);}:undefined,
-  onMark:async reason=>{dailyMarkCache[item.code]=await dailyPostStorage.writeMark(item.code,reason);},
+  onMark:async reason=>{dailyMarkCache[item.code]=await dailyPostStorage.writeMark(item.code,reason);window.sphWork?.mark(item,reason,"editor");},
   onClose:()=>{browse.hidden=false;if(fromToday)host.hidden=true;renderDaily();window.scrollTo({top:scroll,behavior:'instant'});}});
 }
 async function load(forceSources=false){

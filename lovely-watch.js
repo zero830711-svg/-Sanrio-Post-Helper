@@ -38,19 +38,29 @@ const dailyPostStorage=(()=>{
     const record={code,reason,time:Date.now()};
     try{await transaction('marks','readwrite',s=>s.put(record,code));}
     catch{const marks=legacyMarks();marks[code]={reason,time:record.time};localStorage.setItem(LEGACY,JSON.stringify(marks));}
-    return {reason,time:record.time};
+    window.sphWork?.put('daily',code,{reason,time:record.time});return {reason,time:record.time};
   }
   async function readDraft(blog){
     let stored=null,fallback=null;
     try{stored=await transaction('drafts','readonly',s=>s.get(blog));}catch{}
     try{fallback=JSON.parse(localStorage.getItem(draftKey(blog))||'null');}catch{}
+    const synced=window.sphWork?.values('draft')[blog];
+    if(synced&&Number(synced.draftSavedAt||0)>=Math.max(Number(stored?.draftSavedAt||0),Number(fallback?.draftSavedAt||0)))return synced;
     return fallback&&(!stored||Number(fallback.draftSavedAt)>Number(stored.draftSavedAt))?fallback:stored;
   }
   async function writeDraft(blog,draft){
+    window.sphWork?.put('draft',blog,draft);
     try{await transaction('drafts','readwrite',s=>s.put(draft,blog));}
     catch{localStorage.setItem(draftKey(blog),JSON.stringify(draft));}
   }
-  return {legacyMarks,readMarks,writeMark,readDraft,writeDraft};
+  async function exportWork(){
+    sphWork.seed('daily',await readMarks());
+    const ids=new Set();
+    try{for(const key of await transaction('drafts','readonly',s=>s.getAllKeys()))ids.add(key)}catch{}
+    for(const key of Object.keys(localStorage))if(key.startsWith(draftKey('')))ids.add(key.slice(draftKey('').length));
+    for(const blog of ids){const d=await readDraft(blog);if(d)sphWork.seed('draft',{[blog]:d})}
+  }
+  return {exportWork,legacyMarks,readMarks,writeMark,readDraft,writeDraft};
 })();
 /* Loaded without network activity; discovery starts only when its section opens. */
 const lovelyWatch = (()=>{
@@ -115,6 +125,7 @@ const lovelyWatch = (()=>{
         else saved.fashionLater[url]=item;
       }
     }
+    if(window.sphWork)saved.hidden=sphWork.merge('used',saved.hidden||{});
     if(!overrides.length)return saved;
     saved.hidden={...saved.hidden};
     for(const [url,mark] of overrides){
@@ -126,6 +137,13 @@ const lovelyWatch = (()=>{
     return saved;
   }
   async function saveMarks(saved,changes){
+    await saveLocalMarks(saved,changes);
+    for(const [url,v] of Object.entries(changes)){
+      window.sphWork?.put('used',url,v);
+      window.sphWork?.mark(rows.find(r=>r.url===url)||{url},v,'catalog');
+    }
+  }
+  async function saveLocalMarks(saved,changes){
     if(!Object.keys(fallbackMarks).length){
       try{localStorage.setItem(KEY,JSON.stringify(saved));return;}catch(_){}
     }
@@ -309,9 +327,9 @@ async function request(action,url='',payload=null,page=null,source='lovely',forc
       for(const token of tokens){const otherKey=aliases.get(token);if(otherKey&&otherKey!==key){const target=groups.get(key),other=groups.get(otherKey);if(target&&other){target.articles.push(...other.articles);const rank={new:0,review:1,used:2,update:3};if(rank[other.status]>rank[target.status]){target.status=other.status;target.item=other.item;}groups.delete(otherKey);for(const [alias,value] of aliases)if(value===otherKey)aliases.set(alias,key);}}aliases.set(token,key);}
       const matched=keys.filter(id=>ids.has(id));
       // A matching JAN identifies one product; mixed product lists stay reviewable.
-      const introduced=hidden[item.url]==='used'||(jan?ids.has(jan)||matched.some(id=>!id.startsWith('jan:')):keys.length>0&&matched.length===keys.length);
+      const introduced=!!window.sphWork?.match(item)||hidden[item.url]==='used'||(jan?ids.has(jan)||matched.some(id=>!id.startsWith('jan:')):keys.length>0&&matched.length===keys.length);
       const update=/再入荷|再販|再販売|予約再開|受付再開|販売再開|発売日.{0,8}(変更|決定)|発売延期|発売開始|販売開始/.test(item.title||'');
-      const status=hidden[item.url]==='used'||item.domesticPosted?'used':introduced?(update?'update':'used'):(matched.length?'review':'new');
+      const status=window.sphWork?.match(item)||hidden[item.url]==='used'||item.domesticPosted?'used':introduced?(update?'update':'used'):(matched.length?'review':'new');
       const old=groups.get(key);
       if(old){old.articles.push(item);const rank={new:0,review:1,used:2,update:3};if(rank[status]>rank[old.status])old.status=status;if(status==='update'||(old.status!=='update'&&(item.source==='畑山商事'||(old.item.source!=='畑山商事'&&String(item.date||'')>String(old.item.date||'')))))old.item=item;}
       else groups.set(key,{item,status,articles:[item]});
@@ -1839,7 +1857,7 @@ yoshikitty|ヨシキティ
       if(fashionBrand!=='all'&&!item.brands?.includes(fashionBrand))return false;
       const mark=saved.hidden?.[item.url];
       if(fashionFilter==='skip')return mark==='skip';
-      if(mark)return false;
+      if(mark||window.sphWork?.match(item))return false;
       if(fashionFilter==='later')return !!later[item.url];
       if(fashionFilter==='new')return fashionNew.has(item.url);
       if(fashionFilter==='reserve')return item.preorder===true;
@@ -2173,7 +2191,7 @@ yoshikitty|ヨシキティ
     if(externalEditor){
       const draft=persist();
       const session=externalEditor;if(session.pending)return;session.pending=true;
-      try{await session.onMark?.(reason,draft);if(externalEditor===session)releaseExternalEditor();}catch(error){session.pending=false;el('lovelyPostStatus').textContent='記録できませんでした：'+error.message;}
+      try{await session.onMark?.(reason,draft);if(!session.dailyBlogUrl)window.sphWork?.mark(draft||selected,reason,"editor");if(externalEditor===session)releaseExternalEditor();}catch(error){session.pending=false;el('lovelyPostStatus').textContent='記録できませんでした：'+error.message;}
       return;
     }
     if(markPending)return;

@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3769";
+const APP_VERSION="2026.12.27-3770";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -886,7 +886,7 @@ async function applyReposted(item){
   const updated=records.map(x=>({...x,lastRepostedAt:now,repostCount:base,repostAttempts:mergeRepostAttempts(x.repostAttempts,[attempt])}));
   await dbPutMany(updated);
   queueCloudSync(updated,[]);
-  showUndoToast(records);
+  window.sphWork?.mark(item,'done','archive');showUndoToast(records);
 }
 async function undoLastRepost(){
   if(!undoState)return;
@@ -895,6 +895,7 @@ async function undoLastRepost(){
   undoState=null;
   $("undoToast")?.classList.add("hidden");
   await dbPutMany(records);
+  if(records.length)window.sphWork?.mark(records[0],null,'archive');
   queueCloudSync(records,[]);
   await renderToday();
   await renderRevenuePick();
@@ -2278,7 +2279,7 @@ function candidatePoolAnalysis(all){
   const counts={excluded:0,short:0,interval:0,dated:0,skipped:0,sameProduct:0};
   // Assign each record to its first exclusion reason so the totals reconcile.
   for(const x of all){
-    if(isCandidateExcluded(x))counts.excluded++;
+    if(isCandidateExcluded(x)||(!todayOps.observation(x)?.restocked&&window.sphWork?.match(x)))counts.excluded++;
     else if(isLowValueCandidate(x))counts.short++;
     else if(!isReadyForReuse(x))counts.interval++;
     else if(outsideArchiveSeason(x)||isLikelyExpiredNews(x))counts.dated++;
@@ -2418,7 +2419,7 @@ const archiveLinkMap=(()=>{
     const p=parse(raw,k);if(!p){alert('同じサービスの単品URLまたは商品IDを指定してください');return}
     w[name]=p.slice(p.indexOf(':')+1);
    }else delete w[name];
-   try{localStorage.setItem(watchKey,JSON.stringify(w))}catch{alert('監視情報を保存できませんでした');return}
+   try{localStorage.setItem(watchKey,JSON.stringify(w));window.sphWork?.capture('watch')}catch{alert('監視情報を保存できませんでした');return}
    watch=w;message(action==='watch'?'この投稿の監視用商品を登録しました。元のリンクは変更していません。':'監視を解除しました。');
    await renderToday();return;
   }
@@ -2450,9 +2451,9 @@ const archiveLinkMap=(()=>{
   }else if(action==='ignore')next[url]='';else{
    const w={...read(watchKey,{})};
    for(const key of Object.keys(w))if(key.endsWith(','+JSON.stringify(url)+']'))delete w[key];
-   localStorage.setItem(watchKey,JSON.stringify(w));watch=w;delete next[url];
+   localStorage.setItem(watchKey,JSON.stringify(w));window.sphWork?.capture('watch');watch=w;delete next[url];
   }
-  try{localStorage.setItem(storage,JSON.stringify(next))}catch{alert('保存できませんでした');return}
+  try{localStorage.setItem(storage,JSON.stringify(next));window.sphWork?.capture('links')}catch{alert('保存できませんでした');return}
   if(action!=='inspect')message('');
   manual=next;hasManual=Object.keys(manual).length>0;
   await renderToday();
@@ -2862,7 +2863,23 @@ async function renderToday(){
     archiveWatch=priority.filter(x=>todayAffiliateLinks(x).length&&(revenueProductIds(x).length||archiveLinkMap.watchIds(x).length));
     showArchiveInsights(priority,all);
   }else if($("archiveInsights"))$("archiveInsights").hidden=true;
-  const items=dailyRanked.slice(0,base.length+(feed==="reuse"?todayAdditionalLimit:0));
+  const items=dailyRanked.slice(0,(feed==='focus'?5:base.length)+(feed==="reuse"?todayAdditionalLimit:0));
+  if(feed==='focus'&&window.sphWork){
+    const seen=new Set(items.map(x=>String(x.id)));
+    const section=(id,list,max)=>{
+     const box=$(id);if(!box)return;
+     box.replaceChildren();
+     for(const x of list.filter(x=>!seen.has(String(x.id))).slice(0,max)){
+      seen.add(String(x.id));sphWork.row(box,todayOps.title(x),metricNumber(x.urlClicks)+'クリック ／ '+todayOps.checkStatus(x).label,()=>showTodayDetail(x));
+     }
+     if(id!=='workRestocks')box.parentElement.hidden=!box.childElementCount;
+    };
+    const priority=archiveRanking(dailyRanked,revenueIndex);
+    section('workRevenue',priority.filter(x=>todayAffiliateLinks(x).length&&metricNumber(x.urlClicks)>0),3);
+    section('workSeason',priority.filter(x=>seasonalReuseTheme(x)),2);
+    const urgent=$('workRestocks');if(urgent){urgent.replaceChildren();if(restocked.length)urgent.textContent='再入荷確認 '+restocked.length+'件';
+     for(const x of restocked.slice(0,3))sphWork.row(urgent,todayOps.title(x),'再入荷確認',()=>showTodayDetail(x))}
+  }
   const more=$("todayMore"),status=$("todayMoreStatus");
   const extraShown=feed==="reuse"?todayAdditionalLimit:0;
   more.hidden=extra.length<=extraShown;
@@ -4333,7 +4350,7 @@ async function handleTodayAction(e){
     await renderTodayProgress();
   }
   if(btn.dataset.todayAction==="skip"){
-    item.skippedAt=new Date().toISOString();
+    item.skippedAt=new Date().toISOString();window.sphWork?.mark(item,"skip","archive");
     await dbPut(item);
     queueCloudSync([item],[]);
     await propagateUsageHistory(item);
@@ -4633,7 +4650,7 @@ async function dismissDetailCandidate(exclude){
  const button=$(exclude?"detailCandidateExclude":"detailCandidateSkip");button.disabled=true;
  try{
   if(exclude)await setCandidateExcluded(item,true);
-  else {item.skippedAt=new Date().toISOString();await dbPut(item);queueCloudSync([item],[]);await propagateUsageHistory(item);}
+  else {item.skippedAt=new Date().toISOString();window.sphWork?.mark(item,"skip","archive");await dbPut(item);queueCloudSync([item],[]);await propagateUsageHistory(item);}
   await renderToday();await renderRevenuePick();await renderRecentUsed();await renderArchive();await renderTodayProgress();closeTodayDetail();
  }catch(e){console.error("detail candidate",e);alert("記録できませんでした。もう一度お試しください。");}finally{button.disabled=false;}
 }
