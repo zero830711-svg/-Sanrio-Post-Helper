@@ -29,7 +29,7 @@ window.sphWork=(()=>{
   records.set(id,r);dirty.add(id);disk([r]);
   if(booted){clearTimeout(timer);timer=setTimeout(sync,650);status('ロリポップ保存待ち '+dirty.size+'件')}
  }
- function seed(s,o){for(const [k,v] of Object.entries(o||{}))if(!records.has(code(s,k)))put(s,k,v,stamp(v))}
+ function seed(s,o){for(const [k,v] of Object.entries(o||{}))if(!records.has(code(s,k))||stamp(v)>records.get(code(s,k)).t)put(s,k,v,stamp(v))}
  function map(s,next){
   const before=cache.get(s)||{};
   for(const k of new Set([...Object.keys(before),...Object.keys(next)])){
@@ -38,10 +38,16 @@ window.sphWork=(()=>{
   cache.set(s,structuredClone(next));
  }
  function capture(s){map(s,read(stores[s]))}
+ function saveMap(s,obj){
+  try{localStorage.setItem(stores[s],JSON.stringify(obj))}catch(e){if(!db&&!cloudConfigured())throw e}
+  map(s,obj);
+ }
+ function loadMap(s){return merge(s,read(stores[s]))}
  function draw(){
   const root=document.getElementById('workProgress');if(!root)return;
   const now=Date.now(),today=new Date(now+32400000).toISOString().slice(0,10);
   const list=[...records.values()].filter(r=>r.s==='posted'&&r.v&&new Date(r.t+32400000).toISOString().startsWith(today));
+  for(const r of records.values())if(r.s==='daily'&&r.v&&new Date(r.t+32400000).toISOString().startsWith(today)&&!list.some(m=>m.v.keys?.includes('rakuten:'+r.k)))list.push({v:{done:['used','done','posted'].includes(r.v.reason)}});
   root.textContent='本日の記録　投稿済み '+list.filter(r=>r.v.done).length+'件 ／ 見送り '+list.filter(r=>!r.v.done).length+'件';
  }
  function keys(x){
@@ -132,6 +138,7 @@ window.sphWork=(()=>{
     batch.push(r);size+=n;
    }
    await send();
+   const button=document.getElementById('workState');if(button)button.title='同期対象 '+records.size+'件（解除記録を含む）';
    status(dirty.size?'保存待ち '+dirty.size+'件':'ロリポップ同期済み '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){status('同期未完了・再試行 '+(e.message||'').slice(0,28))}
   finally{active=false}
@@ -159,5 +166,10 @@ window.sphWork=(()=>{
  function refresh(){clearTimeout(repaint);repaint=setTimeout(()=>{document.dispatchEvent(new Event('sph-work-refresh'))},240)}
  document.addEventListener('sph-work-change',refresh);document.addEventListener('sph-work-sync',refresh);
  document.getElementById('workState')?.addEventListener('click',sync);
- return {row,sync,put,seed,map,merge,values,match,mark,capture,keys,adapters};
+ document.getElementById('workQuick')?.addEventListener('click',e=>{
+  const key=e.target.dataset.workGo;if(!key)return;const dest=document.getElementById(key);if(!dest)return;
+  const section=dest.closest('details');if(section){if(section.hidden){e.target.textContent='該当なし';return}section.open=true}
+  (section||dest).scrollIntoView({block:'center'});
+ });
+ return {saveMap,loadMap,row,sync,put,seed,map,merge,values,match,mark,capture,keys,adapters};
 })();

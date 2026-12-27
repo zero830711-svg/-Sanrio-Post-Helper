@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3770";
+const APP_VERSION="2026.12.27-3771";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2364,7 +2364,7 @@ const archiveLinkMap=(()=>{
   known.set(url,known.has(url)&&known.get(url)!==id?'':id);
  }
  function reload(all){
-  watch=read(watchKey,{});manual=read(storage,{});hasManual=Object.keys(manual).length>0;known=new Map();byUrl=new Map();
+  watch=globalThis.sphWork?.loadMap('watch')||read(watchKey,{});manual=globalThis.sphWork?.loadMap('links')||read(storage,{});hasManual=Object.keys(manual).length>0;known=new Map();byUrl=new Map();
   for(const [code,url] of Object.entries(read('sphRakutenFlowShortLinksV1',{})))if(kind(url)==='rakuten')suggest(url,code);
   const amazon=read('sphAmazonScoutCandidatesV1',[]);
   if(Array.isArray(amazon))for(const x of amazon)if(x?.linkMode==='item'&&x.affiliateUrl!==x.searchUrl&&kind(x.affiliateUrl)==='amazon')suggest(x.affiliateUrl,x.itemUrl);
@@ -2409,17 +2409,17 @@ const archiveLinkMap=(()=>{
   if(action==='more'){page+=20;panel();return}
   const url=btn.closest('[data-sph-short]')?.dataset.sphShort,k=kind(url);if(!k)return;
   if(checkingUrl)return;
-  const next={...read(storage,{})};
+  const next={...manual};
   if(action==='watch'||action==='unwatch'){
    const post=btn.closest('[data-sph-short]').dataset.bindPost;if(!post||next[url]!=='')return;
-   const w={...read(watchKey,{})},name=watchId({id:post},url);
+   const w={...watch},name=watchId({id:post},url);
    if(action==='watch'){
     const raw=prompt('元のリンクは検索・まとめのまま、この投稿の監視に使う単品URLまたは商品IDを指定してください。',btn.dataset.targetUrl||'');
     if(!raw)return;
     const p=parse(raw,k);if(!p){alert('同じサービスの単品URLまたは商品IDを指定してください');return}
     w[name]=p.slice(p.indexOf(':')+1);
    }else delete w[name];
-   try{localStorage.setItem(watchKey,JSON.stringify(w));globalThis.sphWork?.capture('watch')}catch{alert('監視情報を保存できませんでした');return}
+   try{globalThis.sphWork?sphWork.saveMap('watch',w):localStorage.setItem(watchKey,JSON.stringify(w))}catch{alert('監視情報を保存できませんでした');return}
    watch=w;message(action==='watch'?'この投稿の監視用商品を登録しました。元のリンクは変更していません。':'監視を解除しました。');
    await renderToday();return;
   }
@@ -2449,11 +2449,11 @@ const archiveLinkMap=(()=>{
    const value=parse(raw,k);if(!value){alert('同じショップ種別の単品URLまたは商品IDを確認してください。');return}
    next[url]=value.slice(value.indexOf(':')+1);
   }else if(action==='ignore')next[url]='';else{
-   const w={...read(watchKey,{})};
+   const w={...watch};
    for(const key of Object.keys(w))if(key.endsWith(','+JSON.stringify(url)+']'))delete w[key];
-   localStorage.setItem(watchKey,JSON.stringify(w));globalThis.sphWork?.capture('watch');watch=w;delete next[url];
+   globalThis.sphWork?sphWork.saveMap('watch',w):localStorage.setItem(watchKey,JSON.stringify(w));watch=w;delete next[url];
   }
-  try{localStorage.setItem(storage,JSON.stringify(next));globalThis.sphWork?.capture('links')}catch{alert('保存できませんでした');return}
+  try{globalThis.sphWork?sphWork.saveMap('links',next):localStorage.setItem(storage,JSON.stringify(next))}catch{alert('保存できませんでした');return}
   if(action!=='inspect')message('');
   manual=next;hasManual=Object.keys(manual).length>0;
   await renderToday();
@@ -2866,6 +2866,8 @@ async function renderToday(){
   const items=dailyRanked.slice(0,(feed==='focus'?5:base.length)+(feed==="reuse"?todayAdditionalLimit:0));
   if(feed==='focus'&&globalThis.sphWork){
     const seen=new Set(items.map(x=>String(x.id)));
+    const heading=$('todayReuseHeading')?.querySelector('h3');
+    if(heading)heading.textContent=$('todayFeed').childElementCount?'再投稿おすすめ':'本日の厳選商品（再投稿）';
     const section=(id,list,max)=>{
      const box=$(id);if(!box)return;
      box.replaceChildren();
@@ -2880,6 +2882,7 @@ async function renderToday(){
     const urgent=$('workRestocks');if(urgent){urgent.replaceChildren();if(restocked.length)urgent.textContent='再入荷確認 '+restocked.length+'件';
      for(const x of restocked.slice(0,3))sphWork.row(urgent,todayOps.title(x),'再入荷確認',()=>showTodayDetail(x))}
   }
+  if(feed==='reuse'&&$('todayReuseHeading')?.querySelector('h3'))$('todayReuseHeading').querySelector('h3').textContent='再投稿おすすめ';
   const more=$("todayMore"),status=$("todayMoreStatus");
   const extraShown=feed==="reuse"?todayAdditionalLimit:0;
   more.hidden=extra.length<=extraShown;

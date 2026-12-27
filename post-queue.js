@@ -91,8 +91,8 @@
  el('deferDrafts').onclick=()=>{
   const next={...deferred};
   for(const id of selected){if(filter==='skip')delete next[id];else next[id]=true;}
-  try{localStorage.setItem(storageKey,JSON.stringify(next));}catch{el('queueNote').textContent='保存できませんでした。';return;}
-  globalThis.sphWork?.map('queue',next);deferred=next;picking=false;selected.clear();renderDrafts();
+  try{globalThis.sphWork?sphWork.saveMap('queue',next):localStorage.setItem(storageKey,JSON.stringify(next));}catch{el('queueNote').textContent='保存できませんでした。';return;}
+  deferred=next;picking=false;selected.clear();renderDrafts();
  };
  function refreshTodayDates(){
   if(todayRefresh)return todayRefresh;
