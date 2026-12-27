@@ -189,6 +189,13 @@ input.onchange=async()=>{
  const x=old?{...old}:{id:"xarchive-"+id,postId:id,xUrl:"https://x.com/i/web/status/"+id,source:"x-archive",postedAt:t.created_at||"",text};
  if(old&&(!old.text||old.source==="x-archive"&&!old.editedAt&&!old.edited))x.text=chooseFullerText(old.text,text);
  let changed=!old||old.text!==x.text;
+ if(typeof archiveLinkMap!=="undefined")for(const entity of t.entities?.urls||[]){
+  const src=entity.expanded_url,dst=entity.unwound_url||entity.unwound?.url;
+  const kind=archiveLinkMap.kind(src);
+  if(kind&&archiveLinkMap.parse(dst,kind)&&!x.archiveTargets?.[src]){
+   const target=new URL(dst);x.archiveTargets={...x.archiveTargets,[src]:target.origin+target.pathname};changed=true;
+  }
+ }
  for(const e of files.get(id)||[]){
  try{if(await upload(e,id,x)){changed=true;uploaded++}}
  catch(err){failed++;reason=err.message}

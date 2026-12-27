@@ -83,7 +83,11 @@ const todayOps=(()=>{
   // Backend searches availability=1. No exact match is NOT proof of sold out.
   if(d.ok!==true||!Array.isArray(d.items)||!d.items.some(row=>String(row.code||'').split(':')[0]===code.split(':')[0]&&ids({rakuten:row.url}).includes('rakuten:'+code)))return false;
   const prior=observation(item);
-  if(prior?.state==='ended'||(prior?.state==='waiting'&&prior.identity!==identity(item)))return false;
+  if(prior?.state==='ended')return false;
+  if(prior?.state==='waiting'&&prior.identity!==identity(item)){
+   // Accept an initial binding only for the exact unchanged link set.
+   if(prior.identity!==JSON.stringify([[],links(item).map(l=>l.url).sort()])||links(item).filter(l=>l.kind==='rakuten').length!==1)return false;
+  }
   return save(item,'available','楽天API');
  }
  async function autoCheck(items,waiting=[]){
