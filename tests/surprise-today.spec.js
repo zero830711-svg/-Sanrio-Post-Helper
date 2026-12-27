@@ -43,7 +43,7 @@ test('意外な新作 uses today’s existing sources, stays in Sanrio, and open
  await expect(cards.locator('h3')).toHaveText([flash.title,tea.title,rare.title]);
  await expect(cards.nth(1)).toContainText('書き出し案：🍣 お寿司屋さん気分の湯呑に、ハローキティ🎀');
  await expect(cards.nth(1)).toContainText('本日掲載');
- await expect(page.locator('#todayProgress')).toBeVisible();
+ await expect(page.locator('#todayTaskCounts')).toBeVisible();
  for(const width of [320,375,390]){
   await page.setViewportSize({width,height:844});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

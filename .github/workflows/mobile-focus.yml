@@ -6,6 +6,10 @@ permissions:
   contents: read
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1,2,3]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -16,6 +20,6 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test --reporter=list --workers=2 --retries=0 tests/otaota.spec.js:1050 tests/otaota.spec.js:1659 tests/otaota.spec.js:1760 tests/otaota.spec.js:1868
+      - run: npx playwright test --reporter=list --workers=2 --shard=${{ matrix.shard }}/3 tests/overseas.spec.js:19 tests/post-ai.spec.js:18 tests/product-draft.spec.js:24 tests/product-draft.spec.js:57 tests/product-draft.spec.js:71 tests/product-draft.spec.js:92 tests/product-preparation.spec.js:39 tests/product-preparation.spec.js:49 tests/product-preparation.spec.js:55 tests/product-preparation.spec.js:60 tests/product-preparation.spec.js:65 tests/product-preparation.spec.js:70 tests/product-preparation.spec.js:85 tests/product-preparation.spec.js:106 tests/product-preparation.spec.js:115 tests/product-preparation.spec.js:126 tests/product-preparation.spec.js:140 tests/product-preparation.spec.js:149 tests/product-preparation.spec.js:157 tests/product-preparation.spec.js:168 tests/product-preparation.spec.js:177 tests/recall.spec.js:3 tests/recall.spec.js:167 tests/sanrio-overseas.spec.js:74 tests/sanrio-reuse-3753.spec.js:110 tests/sanrio-shop.spec.js:13 tests/sanrio-shop.spec.js:30 tests/skater.spec.js:24 tests/skater.spec.js:80 tests/surprise-today.spec.js:3 tests/today-products.spec.js:3
         env:
           FORCE_COLOR: '0'

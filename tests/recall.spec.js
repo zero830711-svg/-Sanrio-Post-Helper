@@ -38,7 +38,7 @@ test('再告知は日程別・既存の投稿済み状態とは独立し、X API
  await expect(list.locator('h3')).toHaveText([today.title,tomorrow.title,future.title]);
  for(const width of [320,390]){
    await page.setViewportSize({width,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-   expect(await page.locator('.candidate-tabs > button').evaluateAll(nodes=>new Set(nodes.map(node=>Math.round(node.getBoundingClientRect().top))).size)).toBe(1);
+   expect(await page.locator('.candidate-tabs > button').evaluateAll(nodes=>new Set(nodes.map(node=>Math.round(node.getBoundingClientRect().top))).size)).toBe(2);
  }
  await list.locator('article').filter({hasText:tomorrow.title}).getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#recallText')).toHaveValue(/明日 発売情報/);

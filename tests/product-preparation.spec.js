@@ -17,7 +17,7 @@ async function setup(page){
  await page.route('**/archive-media-batch.php?**',r=>r.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
  await page.route('**/news.php?**',r=>{
   const q=new URL(r.request().url()).searchParams;
-  if(q.get('action')==='product-groq-draft')return r.fulfill({json:{ok:true,configured:true,text:'🎀 ハローキティの食パン抜き型 ✨\n🍞 食パンやクッキーに\n\n🛍️ '+affiliate+'\n\n#サンリオ #pr'}});
+  if(q.get('action')==='product-groq-draft')return r.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',text:'🎀 ハローキティの食パン抜き型 ✨\n🍞 食パンやクッキーに\n\n🛍️ '+affiliate+'\n\n#サンリオ #pr'}});
   return r.fulfill({json:{ok:true,items:[]}});
  });
 }
@@ -35,7 +35,7 @@ async function routes(page,detail){
  });
  await page.goto('/');await page.getByRole('tab',{name:'新着商品',exact:true}).click();
 }
-async function open(page,product=url){await page.locator('[data-lovely-select="'+product+'"]').click();await expect(page.locator('#lovelyConfirmed')).toBeEnabled();}
+async function open(page,product=url){await page.locator('#lovelyList [data-lovely-select="'+product+'"]').click();await expect(page.locator('#lovelyConfirmed')).toBeEnabled();}
 test('商品を切り替えて戻ると本文・写真・確認状態を保持し再取得しない',async({page})=>{
  let images=0;await routes(page,q=>q.get('url')===url?matched:{...matched,...other,productIds:['rakuten:casmin:other'],productInfo:{...matched.productInfo,jan:other.jan,itemCode:'casmin:other',url:'https://item.rakuten.co.jp/casmin/other/'}});
  await page.route('**/lovely-watch.php?*action=image*',r=>{images++;return r.fulfill({contentType:'image/png',body:png})});
@@ -77,9 +77,9 @@ test('読み込み完了順が逆でも一覧順と初回取得日が変わら�
   return r.fulfill({json:{ok:true,items:item?[item]:[],nextPage:null}});
  });
  await page.goto('/');await page.getByRole('tab',{name:'新着商品',exact:true}).click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();
- const order=await page.locator('[data-lovely-select]').evaluateAll(bs=>bs.map(b=>b.dataset.lovelySelect));const seen=await page.evaluate(()=>JSON.parse(localStorage.getItem('sphLovelyDiscoveryV1')).firstSeen);
+ const order=await page.locator('#lovelyList [data-lovely-select]').evaluateAll(bs=>bs.map(b=>b.dataset.lovelySelect));const seen=await page.evaluate(()=>JSON.parse(localStorage.getItem('sphLovelyDiscoveryV1')).firstSeen);
  await expect(page.locator('#lovelyList')).toContainText('初回取得');await expect(page.locator('#lovelyList')).toContainText('掲載 2026-10-01');await page.locator('#lovelyRefresh').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();
- expect(await page.locator('[data-lovely-select]').evaluateAll(bs=>bs.map(b=>b.dataset.lovelySelect))).toEqual(order);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('sphLovelyDiscoveryV1')).firstSeen)).toEqual(seen);
+ expect(await page.locator('#lovelyList [data-lovely-select]').evaluateAll(bs=>bs.map(b=>b.dataset.lovelySelect))).toEqual(order);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('sphLovelyDiscoveryV1')).firstSeen)).toEqual(seen);
 });
 
 test('通常のペーストだけで楽天リンクを保存しキーボードを閉じ投稿文へ戻る',async({page})=>{
@@ -158,28 +158,28 @@ test('初回は比較基準だけを作り次回に初めて取得した商品�
  await setup(page);let phase=0;
  await page.route('**/lovely-watch.php?**',r=>{const q=new URL(r.request().url()).searchParams;return r.fulfill({json:{ok:true,items:q.get('source')==='skater'?(phase===0?[listing]:[listing,other]):[],nextPage:null}});});
  await page.goto('/');await page.getByRole('tab',{name:'新着商品',exact:true}).click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();
- await page.locator('#lovelyFilter').selectOption('recent');await expect(page.locator('[data-lovely-select]')).toHaveCount(0);
+ await page.locator('#lovelyFilter').selectOption('recent');await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveCount(0);
  phase=1;await page.locator('#lovelyRefresh').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();
- await expect(page.locator('[data-lovely-select]')).toHaveCount(1);await expect(page.locator('[data-lovely-select]')).toHaveAttribute('data-lovely-select',otherUrl);
+ await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveCount(1);await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveAttribute('data-lovely-select',otherUrl);
  await expect(page.locator('#lovelyRecentHelp')).toContainText('発売日ではありません');
- await page.locator('#lovelyFilter').selectOption('new');await expect(page.locator('[data-lovely-select]')).toHaveCount(2);
- await page.locator('#lovelyFilter').selectOption('recent');await page.locator('#lovelyRefresh').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();await expect(page.locator('[data-lovely-select]')).toHaveCount(0);
+ await page.locator('#lovelyFilter').selectOption('new');await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveCount(2);
+ await page.locator('#lovelyFilter').selectOption('recent');await page.locator('#lovelyRefresh').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveCount(0);
 });
 test('初回の次ページは新着扱いせず次回の次ページ追加を含める',async({page})=>{
  await setup(page);let phase=0;
  const third={...other,url:otherUrl+'?third',jan:'4973307103958',title:'次ページの追加商品'};
  await page.route('**/lovely-watch.php?**',r=>{const q=new URL(r.request().url()).searchParams,source=q.get('source'),p=Number(q.get('page')||1);return r.fulfill({json:{ok:true,items:source==='skater'?(p===1?[listing]:phase===0?[other]:[other,third]):[],nextPage:source==='skater'&&p===1?2:null}});});
  await page.goto('/');await page.getByRole('tab',{name:'新着商品',exact:true}).click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();await page.locator('#lovelyMore').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();
- await page.locator('#lovelyFilter').selectOption('recent');await expect(page.locator('[data-lovely-select]')).toHaveCount(0);
+ await page.locator('#lovelyFilter').selectOption('recent');await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveCount(0);
  phase=1;await page.locator('#lovelyRefresh').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();await page.locator('#lovelyMore').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();
- await expect(page.locator('[data-lovely-select]')).toHaveCount(1);await expect(page.locator('[data-lovely-select]')).toHaveAttribute('data-lovely-select',third.url);
+ await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveCount(1);await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveAttribute('data-lovely-select',third.url);
 });
 test('取得に失敗した情報元の比較結果を消さず再試行で追加を取得する',async({page})=>{
  await setup(page);let phase=0;
  await page.route('**/lovely-watch.php?**',r=>{const q=new URL(r.request().url()).searchParams;if(q.get('source')==='skater'&&phase===2)return r.fulfill({status:503,json:{ok:false,error:'Temporary unavailable'}});
  return r.fulfill({json:{ok:true,items:q.get('source')==='skater'?(phase===0?[listing]:[listing,other]):[],nextPage:null}});});
  await page.goto('/');await page.getByRole('tab',{name:'新着商品',exact:true}).click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();
- phase=1;await page.locator('#lovelyRefresh').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();await page.locator('#lovelyFilter').selectOption('recent');await expect(page.locator('[data-lovely-select]')).toHaveCount(1);
- phase=2;await page.locator('#lovelyRefresh').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();await expect(page.locator('[data-lovely-select]')).toHaveCount(1);
- phase=3;await page.locator('#lovelyMore').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();await expect(page.locator('[data-lovely-select]')).toHaveCount(1);
+ phase=1;await page.locator('#lovelyRefresh').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();await page.locator('#lovelyFilter').selectOption('recent');await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveCount(1);
+ phase=2;await page.locator('#lovelyRefresh').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveCount(1);
+ phase=3;await page.locator('#lovelyMore').click();await expect(page.locator('#lovelyRefresh')).toBeEnabled();await expect(page.locator('#lovelyList [data-lovely-select]')).toHaveCount(1);
 });

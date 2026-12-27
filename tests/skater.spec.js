@@ -17,7 +17,7 @@ async function setup(page){
  await page.route('**/archive-media-batch.php?**',r=>r.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));
  await page.route('**/news.php?**',r=>{
   const q=new URL(r.request().url()).searchParams;
-  if(q.get('action')==='product-groq-draft')return r.fulfill({json:{ok:true,configured:true,text:'🎀 ハローキティの食パン抜き型 ✨\n🍞 食パンやクッキーに\n\n🛍️ '+affiliate+'\n\n#サンリオ #pr'}});
+  if(q.get('action')==='product-groq-draft')return r.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',text:'🎀 ハローキティの食パン抜き型 ✨\n🍞 食パンやクッキーに\n\n🛍️ '+affiliate+'\n\n#サンリオ #pr'}});
   return r.fulfill({json:{ok:true,items:[]}});
  });
 }
@@ -36,7 +36,7 @@ test('スケーターを統合し、照合後にブログの重複をまとめ�
  const preview=page.locator('#lovelyList img[src="'+thumbnail+'"]');
  await expect(preview).toBeVisible();await expect.poll(()=>preview.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
  expect(calls).not.toContain('detail');expect(calls).not.toContain('affiliate');
- await page.locator('[data-lovely-select="'+url+'"]').click();
+ await page.locator('#lovelyList [data-lovely-select="'+url+'"]').click();
  await expect(page.locator('#lovelyRakuten')).toHaveValue(affiliate);
  await expect(page.locator('#lovelyReview')).toContainText('照合済み');
  await expect(page.locator('#lovelySource')).toHaveText('メーカーの商品ページを確認');
@@ -94,7 +94,7 @@ test('API設定を保存したら未設定時の詳細キャッシュを使わ�
  });
  await page.goto('/');await page.getByRole('tab',{name:'新着商品',exact:true}).click();await page.locator('#lovelyList button').click();
  await expect(page.locator('#lovelyReview')).toContainText('楽天API設定');await expect(page.locator('#lovelyConfirmed')).toBeEnabled();
- await page.locator('#lovelyBack').click();await page.locator('.lovely-list-help > summary').click();await page.locator('#rakutenSettingsPanel > summary').click();
+ await page.locator('#lovelyBack').click();await page.locator('.lovely-list-help:has(#rakutenSettingsPanel) > summary').click();await page.locator('#rakutenSettingsPanel > summary').click();
  await page.locator('#rakutenAppId').fill('test-app-id');await page.locator('#rakutenAffiliateId').fill('11111111.22222222.33333333.44444444');await page.locator('#rakutenAccessKey').fill('test-access-key-value');
  await page.locator('#rakutenSaveSettings').click();await expect(page.locator('#rakutenSettingsStatus')).toContainText('保存しました');
  await expect(page.locator('#lovelyBrowse')).toBeVisible();await page.locator('#lovelyList button').click();
