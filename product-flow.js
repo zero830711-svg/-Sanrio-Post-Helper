@@ -123,6 +123,7 @@ async function loadDaily(force=false){
  finally{dailyPending=false;}
 }
 function dailyPublishedUrl(url){try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='sanrio-fan.site'&&/^\/sf-daily-product-[a-f0-9]{20}\/$/.test(u.pathname)&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash;}catch{return false;}}
+document.addEventListener('sph-ratings-ready',()=>renderDaily());
 function renderDaily(){
  if(!dailyFeed)return;
  const marks=dailySkipped(),when=new Date(dailyFeed.checkedAt),age=Date.now()-when.getTime();
@@ -143,6 +144,8 @@ function renderDaily(){
    if(safeURL(item.image,['image.rakuten.co.jp','r10s.jp'])){const img=document.createElement('img');img.src=item.image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';card.classList.add('has-image');card.append(img);}
    const title=document.createElement('h3');title.textContent=item.displayTitle||item.title;card.append(title);
    const meta=document.createElement('p');meta.className='backup-note';meta.textContent=(fresh?'取得時点で購入可能':'販売状況を再確認')+' ・ '+(item.shopLabel||'楽天')+(item.price?' ・ 取得時 '+Number(item.price).toLocaleString('ja-JP')+'円':'');card.append(meta);
+   if(item.role)meta.textContent=item.role+' ・ '+meta.textContent;
+   if(globalThis.sphRating)card.insertAdjacentHTML('beforeend',globalThis.sphRating.html(item));
    const actions=document.createElement('div');actions.className='flow-source-actions';
    if(dailyPublishedUrl(item.blogUrl))actions.append(anchor('公開ブログ',item.blogUrl));
    else if(Number.isInteger(item.draftId)&&item.draftId>0)actions.append(anchor('ブログ下書き','https://sanrio-fan.site/wp-admin/post.php?post='+item.draftId+'&action=edit'));

@@ -53,20 +53,29 @@ function archive_priorities(string $path):array {
  curl_setopt_array($ch,[CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$token],CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>6,CURLOPT_TIMEOUT=>30,CURLOPT_RETURNTRANSFER=>true,CURLOPT_MAXFILESIZE=>50000000]);
  $body=curl_exec($ch);if(!$body||curl_getinfo($ch,CURLINFO_RESPONSE_CODE)!==200)return [];
  $data=json_decode($body,true);if(($data['ok']??false)!==true)return [];
- $scores=[];
+ $posts=[];
  foreach($data['items']??[] as $x){
   if(!is_array($x)||!empty($x['_deleted'])||!empty($x['excluded']))continue;
-  $clicks=max(0,(int)($x['urlClicks']??0));$saves=max(0,(int)($x['bookmarks']??0));
-  if(!$clicks&&!$saves)continue;
-  $weight=min(8,(int)floor(log(1+$clicks+2*$saves,2)));
-  $text=implode(' ',array_filter([$x['text']??null,$x['title']??null,$x['rakuten']??null,$x['productUrl']??null,$x['affiliateUrl']??null],'is_string'));
-  preg_match_all('~https://item\.rakuten\.co\.jp/([a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+)(?=/|[?#\s]|$)~',rawurldecode($text),$m);
-  if(count(array_unique($m[1]))===1)$scores[$m[1][0]]=max($scores[$m[1][0]]??0,$weight);
-  foreach(['イラスト','ぬいぐるみ','寝具','マスコット','フィギュア','キーホルダー','ヘアクリップ','ポーチ','シール','チャーム','バッグ'] as $topic){
-   if(str_contains($text,$topic))$scores[$topic]=max($scores[$topic]??0,min(3,intdiv($weight,2)));
-  }
+  $posts[]=array_intersect_key($x,array_flip(['id','postId','title','text','urlClicks','impressions','bookmarks','deleted','deletedAt','isDeleted']));
  }
- return $scores;
+ return $posts;
+}
+function apply_archive_scores(array &$items,array $posts):void {
+ if(!$items)return;
+ $input=json_encode(['posts'=>$posts,'items'=>array_map(static fn($r)=>['title'=>$r['title']],array_values($items))],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+ $proc=proc_open(['node',__DIR__.'/../archive-score.js'],[['pipe','r'],['pipe','w'],['pipe','w']],$pipes);
+ if(!is_resource($proc))throw new RuntimeException('Ranking unavailable');
+ fwrite($pipes[0],$input);fclose($pipes[0]);
+ $out=stream_get_contents($pipes[1]);fclose($pipes[1]);fclose($pipes[2]);
+ if(proc_close($proc)!==0)throw new RuntimeException('Ranking failed');
+ $scores=json_decode($out,true,12,JSON_THROW_ON_ERROR);
+ if(count($scores)!==count($items))throw new RuntimeException('Score count');
+ $i=0;
+ foreach($items as &$v){
+  $v['rating']=$scores[$i]['rating'];$v['topic']=$scores[$i++]['topic'];
+  $v['archivePriority']=isset($v['rating']['score'])?(int)round($v['rating']['score']/10):5;
+ }
+ unset($v);
 }
 if(defined('SPH_DAILY_TEST'))return;
 if($argc!==3){fwrite(STDERR,"Usage: fetch-daily-sanrio.php SETTINGS OUTPUT\n");exit(2);}
@@ -84,15 +93,8 @@ try{
   }catch(Throwable $e){fwrite(STDERR,'Daily source unavailable: '.$shop['code']."\n");}
  }
  if(!$success)throw new RuntimeException('No reliable source response.');
- try{$scores=archive_priorities(dirname($argv[1]).'/config.php');}catch(Throwable $e){$scores=[];}
- foreach($items as &$v){
-  $path=trim((string)parse_url($v['url'],PHP_URL_PATH),'/');
-  $priority=$scores[$path]??0;
-  foreach($scores as $topic=>$weight)if(!str_contains($topic,'/')&&str_contains($v['title'],$topic))$priority=max($priority,$weight);
-  $v['archivePriority']=$priority;
- }
- unset($v);
- echo 'DAILY archive ranking '.($scores?'enabled':'fallback')."\n";
+ try{apply_archive_scores($items,archive_priorities(dirname($argv[1]).'/config.php'));}catch(Throwable $e){echo "DAILY archive ranking fallback\n";}
+ echo 'DAILY scored '.count(array_filter($items,static fn($r)=>isset($r['rating']['score']))).' of '.count($items)."\n";
  file_put_contents($argv[2],json_encode(array_values($items),JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),LOCK_EX);chmod($argv[2],0600);
  echo 'DAILY verified shop responses='.$success.' product candidates='.count($items)."\n";
 }catch(Throwable $e){fwrite(STDERR,"Daily collection failed; existing catalog and drafts retained.\n");exit(1);}

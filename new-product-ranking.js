@@ -50,7 +50,7 @@
     return model;
   }
   function rank(groups,model,characters){
-    const rated=groups.map((group,index)=>{const t=theme(group.item,characters),match=t&&model.get(t.key);return {...group,rankingScore:match?.score||0,rankingReason:match?.reason||'',rankingIndex:index};});
+    const rated=groups.map((group,index)=>{const t=theme(group.item,characters),match=t&&model.get(t.key);const rating=globalThis.sphRating?.rate(group.item);return {...group,rankingScore:rating?(rating.score>50?rating.score/25:0):match?.score||0,rankingReason:rating?'':match?.reason||'',rankingIndex:index};});
     const preferred=rated.filter(g=>g.rankingScore).sort((a,b)=>b.rankingScore-a.rankingScore||a.rankingIndex-b.rankingIndex);
     const unexplored=rated.filter(g=>!g.rankingScore),result=[];
     while(preferred.length||unexplored.length){const explore=(result.length+1)%4===0;result.push((explore&&unexplored.length||!preferred.length?unexplored:preferred).shift());}

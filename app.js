@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3771";
+const APP_VERSION="2026.12.27-3772";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2826,6 +2826,8 @@ async function renderToday(){
   if(todayListDay!==localDayKey()){todayAdditionalLimit=0;todayListDay=localDayKey();}
   const run=++todayRenderRun;
   const all=await dbGetAll();
+  globalThis.sphRating?.refresh(all);
+  document.dispatchEvent(new Event('sph-ratings-ready'));
   archiveLinkMap.reload(all);archiveLinkMap.panel();
   const analysis=candidatePoolAnalysis(all);
   const feed=$("todayHomePanel").dataset.feed||"focus";
@@ -2930,7 +2932,7 @@ async function renderToday(){
     return reviewHead+'<article class="today-item today-news-row">'+
       mediaBox+'<div class="today-summary"><div class="today-rank-label">'+esc(x._role||("おすすめ "+(i+1)))+'</div>'+
       '<h3 title="'+esc(x.title||shortLabel(x))+'">'+esc(todayOps.title(x))+'</h3><div class="today-meta">'+esc([formatPostedMeta(x),metricNullable(x.urlClicks??x.clicks)==null?'':'過去'+metricNullable(x.urlClicks??x.clicks).toLocaleString('ja-JP')+'クリック',metricNumber(x.impressions)&&metricNullable(x.urlClicks??x.clicks)!=null?'CTR '+percentText(metricRate(x.urlClicks??x.clicks,x.impressions)):''].filter(Boolean).join(' ・ '))+'</div>'+(links?'<div class="today-meta">'+esc(links)+'リンクあり'+(group.length>1?'（元投稿）':'')+'</div>':'')+
-      (matchedProductRevenue(x,revenueIndex)>0?'<span class="today-reward">商品ID一致の報酬実績</span>':'')+blog+checks+originals+'</div>'+
+      (globalThis.sphRating?.html(x)||'')+(matchedProductRevenue(x,revenueIndex)>0?'<span class="today-reward">商品ID一致の報酬実績</span>':'')+blog+checks+originals+'</div>'+
       '<button class="small-btn" data-today-action="detail" data-id="'+esc(x.id)+'">投稿準備</button></article>';
 
   }).join("");

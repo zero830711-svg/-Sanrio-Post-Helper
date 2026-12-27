@@ -46,7 +46,14 @@ def valid(raw,at,check_image):
     for v in raw.get('photoCandidates',[])[:3]:
         v=c.safe_image_url(v)
         if v and urlsplit(v).path.startswith('/'+shop+'/') and v not in photos:photos.append(v)
-    return {**item,'archivePriority':raw.get('archivePriority',0),'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100],'photoCandidates':photos[:3]}
+    release=''
+    match=re.search(r'(20\d{2})年(\d{1,2})月(\d{1,2})日\s*発売(?!予定|延期)',item['title'])
+    if match:
+        try:
+            date=dt.date(*map(int,match.groups()))
+            if 0<=(at.astimezone(JST).date()-date).days<=7:release=match.group(0)
+        except ValueError:pass
+    return {**item,'releaseInfo':release,'rating':raw.get('rating'),'topic':raw.get('topic',''),'archivePriority':raw.get('archivePriority',0),'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100],'photoCandidates':photos[:3]}
 def specs(caption):
     # Extract short factual specification values only, not merchant's marketing prose.
     out={}
@@ -151,21 +158,63 @@ def draft_payload(item,related_rows=()):
     facts=''.join(f'<tr><th scope="row">{e(k)}</th><td>{e(v)}</td></tr>' for k,v in rows.items() if v)
     button=f'<a class="sf-daily-buy" href="{link}" rel="sponsored nofollow noopener">楽天で商品を見る</a>'
     body=f'{MARK}{LAYOUT}<div class="sf-daily-layout"><p class="sf-daily-disclosure">PR｜このページにはアフィリエイトリンクが含まれます。</p>{photo_block(item)}<h2>商品のポイント</h2><p>{e(concrete_points(item))}</p><h2>商品情報</h2><table class="sf-daily-spec"><tbody>{facts}</tbody></table><p class="sf-daily-note">発売日は確認できていません。価格・送料・購入条件は販売ページでご確認ください。</p><div class="sf-daily-shop">{button}<a class="sf-daily-source" href="{src}">販売元の商品情報を確認</a></div><h2>関連グッズ</h2>{related_cards(item,related_rows)}<p class="sf-daily-browse"><a href="{e(related(item))}">{e(who)}のグッズ一覧</a> ／ <a href="https://sanrio-fan.site/goods/">商品カタログ</a></p></div><!-- source-code:{item["code"]} -->'
+    if item.get('releaseInfo'):body=body.replace('発売日は確認できていません。','販売店の表記は「'+e(item['releaseInfo'])+'」です。')
+    if item.get('partners'):
+        start=body.index('<h2>商品のポイント')
+        end=body.index('<p class="sf-daily-browse">')
+        body=body[:start]+comparison_html(item)+f'<p><a href="{src}">最初の写真の販売元情報</a></p>'+body[end:]
+        return {'title':compare_title(item),'slug':slug(item),'status':'draft','categories':[188],'content':body,'excerpt':compare_title(item)+'。商品写真と掲載店を価格順に紹介します。'}
     return {'title':short_title(item),'slug':slug(item),'status':'draft','categories':[188],'content':body,'excerpt':short_title(item)+'の写真・商品仕様・販売店・購入先をまとめました。掲載価格は確認時点の情報です。'}
-def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT):
-    # Prefer different characters, shops, and categories; never relax identity checks.
+def comparison_partners(lead,rows,blocked):
+    if not lead.get('topic') or not lead.get('price'):return []
+    seen=set(blocked)|c.identity_keys(lead);partners=[]
+    for x in sorted(rows,key=lambda v:(v['characters']!=lead['characters'],draft_score(v)),reverse=True):
+        if not x.get('price') or not x['specs'] or x.get('topic')!=lead['topic'] or seen&c.identity_keys(x):continue
+        if x['image']==lead['image'] or any(y['image']==x['image'] for y in partners):continue
+        partners.append(x);seen.update(c.identity_keys(x))
+        if len(partners)==2:break
+    return partners
+def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=()):
     picked=[];seen=set();attempted=set()
     while len(picked)<limit and len(attempted)<24:
+        slot=len(picked)
         def rank(x):
             used_chars={k for p in picked for k in p['characters']}
-            return (not bool(used_chars&set(x['characters'])),not any(p['code'].split(':')[0]==x['code'].split(':')[0] for p in picked),not any(p['category']==x['category'] for p in picked),draft_score(x))
-        eligible=[x for x in rows if x['specs'] and x['code'] not in attempted and not seen&c.identity_keys(x)]
+            different=not bool(used_chars&set(x['characters']))
+            shop=not any(p['code'].split(':')[0]==x['code'].split(':')[0] for p in picked)
+            category=not any((p.get('topic') or p['category'])==(x.get('topic') or x['category']) for p in picked)
+            price=not any(p['price']==x['price'] for p in picked)
+            score=(x.get('rating') or {}).get('score',-1)
+            if slot==0:goal=(bool(x.get('releaseInfo')),not bool(set(old_keys)&c.identity_keys(x)),x['code'] not in recent)
+            elif slot==1:goal=(score>=50,score)
+            else:goal=(bool(comparison_partners(x,rows,seen)),category)
+            return (goal[0],different,goal[1:],category,shop,price,draft_score(x))
+        eligible=[x for x in rows if x['specs'] and x['code'] not in attempted and not seen&c.identity_keys(x) and not any(p['characters']==x['characters'] and p['code'].split(':')[0]==x['code'].split(':')[0] for p in picked)]
         if not eligible:break
         x=max(eligible,key=rank);attempted.add(x['code'])
-        if any(p["characters"]==x["characters"] and p["code"].split(":")[0]==x["code"].split(":")[0] for p in picked):continue
         if exists(x):continue
+        x['role']='商品紹介'
+        if slot==0:x['role']='発売情報' if x.get('releaseInfo') else ('カタログ初掲載候補' if not set(old_keys)&c.identity_keys(x) else '注目商品')
+        elif slot==1:x['role']='過去実績で選定' if x.get('rating') else '別テーマ'
+        elif slot==2:
+            x['partners']=comparison_partners(x,rows,seen)
+            if x['partners']:x['role']='比較記事'
         picked.append(x);seen.update(c.identity_keys(x))
     return picked
+def compare_title(x):
+    n=len(x.get('partners',[]))+1
+    return f"{short_title(x)[:24]}ほか｜サンリオの{x['topic']}{n}点を比較｜価格・仕様・購入先" if n>1 else short_title(x)
+def comparison_html(x):
+    e=html.escape
+    products=sorted([x,*x['partners']],key=lambda v:v['price'])
+    prices=[p['price'] for p in products]
+    price_note=f"掲載価格はすべて{prices[0]:,}円です。" if prices[0]==prices[-1] else f"掲載価格は{prices[0]:,}円から{prices[-1]:,}円まで。最も安い商品と高い商品の差は{prices[-1]-prices[0]:,}円です。"
+    sections=[]
+    for p in products:
+        name=e(short_title(p));img=e(p['image'],quote=True);url=e(p['affiliate'],quote=True)
+        facts=' ／ '.join(e(k)+' '+e(v) for k,v in readable_specs(p).items() if v)
+        sections.append(f'<h3>{name}</h3><p><img src="{img}" alt="{name}" loading="lazy" width="320" style="max-width:100%;height:auto"></p><p><strong>{p["price"]:,}円</strong>（{e(p["shopLabel"])}）</p><p>{facts}</p><p><a href="{url}" class="sf-daily-buy" rel="sponsored nofollow noopener">楽天で{name}を見る</a></p>')
+    return f'<h2>{e(x["topic"])}を価格順に比較</h2><p>{price_note}送料と最新の販売条件は各商品ページでご確認ください。</p>'+''.join(sections)
 def upgrade_pilot(wp,d,item,related_rows):
     # Only these three newly created posts; never modify older editorial articles.
     if slug(item) not in PILOT_SLUGS:return
@@ -221,7 +270,7 @@ def publish_verified(wp,d,item):
         if updated!=raw:
             wp.call(route,{'content':updated,'categories':current.get('categories') if any(x!=1 for x in current.get('categories',[])) else [188]})
         check=wp.call(route+'?context=edit&_fields=id,slug,status,content,link')
-        if check['status']!='draft' or not set(photo_urls(item)).issubset(PostImages(check['content']['rendered']).images):
+        if check['status']!='draft' or not (set(photo_urls(item))|{v['image'] for v in item.get('partners',[])}).issubset(PostImages(check['content']['rendered']).images):
             raise RuntimeError('Draft image render missing, publication withheld')
         if item['url'].rstrip('/') not in html.unescape(check['content']['raw']):
             raise RuntimeError('Article source missing, publication withheld')
@@ -236,7 +285,7 @@ def publish_verified(wp,d,item):
             with urlopen(Request(url,headers={'User-Agent':'SanrioDailyArticleVerifier/1.0'}),timeout=20) as resp:
                 if resp.status==200 and resp.geturl()==url:
                     content=resp.read().decode('utf-8','replace')
-                    if item['image'] in PostImages(content).images and slug(item) in content and item['url'].rstrip('/') in html.unescape(content) and (LAYOUT not in saved['content']['raw'] or 'sf-daily-buy' in content):
+                    if ({item['image']}|{v['image'] for v in item.get('partners',[])}).issubset(PostImages(content).images) and slug(item) in content and item['url'].rstrip('/') in html.unescape(content) and (LAYOUT not in saved['content']['raw'] or 'sf-daily-buy' in content):
                         print('Published verified product photo:',url,flush=True);return saved
         except Exception:
             pass
@@ -366,14 +415,26 @@ def prepare(wp,raw,out,apply):
     if len(pages)!=len(c.CHARACTERS):raise RuntimeError('Catalog page inventory incomplete')
     old=[a for p in pages for a in c.extract_existing_cards(p['content']['raw'])]
     page,state=get_state(wp)
+    if state.get('day')==day and 'plans' not in state:
+        preview=diverse_shortlist([dict(x) for x in rows],lambda x:x['code'] in state['editorialCodes'],old_keys=set().union(*(c.identity_keys(o) for o in old)))
+        print('Editorial preview:',[(x['role'],len(x.get('partners',[])),len(draft_payload(x,rows)['content'])) for x in preview])
     if state.get('day')!=day:
         plan=choose(rows,old)
         # Blog/SNS shortlist favors fresh, verified useful facts and actual same-item links.
-        shortlist=diverse_shortlist(rows,lambda x:existing_article(wp,x))
-        state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist]}
+        shortlist=diverse_shortlist(rows,lambda x:existing_article(wp,x),old_keys=set().union(*(c.identity_keys(o) for o in old)),recent=state.get('editorialCodes',[]))
+        state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist],'plans':{x['code']:[x['role'],[v['code'] for v in x.get('partners',[])]] for x in shortlist}}
         if apply:page=save_state(wp,page,state)
     catalog=choose([x for x in rows if x['code'] in state['catalogCodes']],old)
-    shortlist=[x for x in rows if x['code'] in state['editorialCodes']]
+    by_code={x['code']:x for x in rows}
+    shortlist=[]
+    for code in state['editorialCodes']:
+        if code not in by_code:continue
+        x=by_code[code]
+        role,partners=state.get('plans',{}).get(code,['本日公開分',[]])
+        if any(k not in by_code for k in partners):continue
+        x['role']=role;x['partners']=[by_code[k] for k in partners]
+        shortlist.append(x)
+    print('Editorial roles:',[(x['role'],len(x['partners']), (x.get('rating') or {}).get('score')) for x in shortlist])
     # The checkpoint fixes the day’s limits even on a rerun; never create substitute drafts.
     if len(catalog)>CATALOG_LIMIT or len(shortlist)>DRAFT_LIMIT:raise RuntimeError('Daily limits exceeded')
     catalog_status='not_needed';catalog_pages=0;catalog_count=0
@@ -407,7 +468,7 @@ def prepare(wp,raw,out,apply):
                 d=publish_verified(wp,d,x);blog_url=d['link'];published+=1
             except Exception as error:
                 print('Editorial withheld or needs verification:',type(error).__name__,str(error)[:140]);withheld+=1
-        feed.append({k:x[k] for k in ('code','title','image','images','affiliate','url','checkedAt','price','shopLabel','specs')}|{'displayTitle':title(x),'draftId':d['id'] if d and not blog_url else None,'blogUrl':blog_url})
+        feed.append({k:x[k] for k in ('code','title','image','images','affiliate','url','checkedAt','price','shopLabel','specs')}|{'displayTitle':compare_title(x) if x.get('partners') else title(x),'rating':x.get('rating'),'role':x['role'],'draftId':d['id'] if d and not blog_url else None,'blogUrl':blog_url})
     result={'day':day,'checkedAt':at.isoformat(),'verified':len(rows),'catalogPlanned':len(catalog),'catalogStatus':catalog_status,'catalogPages':catalog_pages,'catalogCount':catalog_count,'publishedCount':published,'withheldCount':withheld,'items':feed,'mode':'apply' if apply else 'check'}
     out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog confirmed:',catalog_count,'catalog status:',catalog_status,'published articles:',published,'withheld:',withheld,'SNS candidates:',len(feed),'mode:',result['mode'])
     return result

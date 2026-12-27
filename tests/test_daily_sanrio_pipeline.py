@@ -79,6 +79,16 @@ class TestDaily(unittest.TestCase):
         self.assertIn(m.html.escape(y['affiliate'],quote=True),body)
         self.assertIn('sf-daily-layout:v2',body)
         self.assertNotIn('Amazon',body)
+    def test_archive_roles(self):
+        a=valid(raw());a['releaseInfo']='2026年12月26日発売'
+        b=valid(raw('cinn','シナモロール マスコット'));b['rating']={'score':82}
+        z=valid(raw('purin','ポムポムプリン ポーチ'));z['topic']='ポーチ'
+        y=valid(raw('kuromi','クロミ ポーチ'));y['topic']='ポーチ'
+        picks=m.diverse_shortlist([z,y,b,a],lambda _:False)
+        self.assertEqual([x['role'] for x in picks],['発売情報','過去実績で選定','比較記事'])
+        draft=m.draft_payload(picks[2])
+        for item in [z,y]:self.assertIn(item['image'],draft['content'])
+        self.assertIn('2点を比較',draft['title'])
     def test_diverse_selection(self):
         a=valid(raw('kitty','ハローキティ マスコット'))
         b=valid(raw('kitty2','ハローキティ ヘアクリップ'))
