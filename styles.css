@@ -759,3 +759,29 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 .today-restock-row .today-meta{display:block}
 #todayRestockSummary{color:#875731;font-weight:700;cursor:pointer}
 #todayHomePanel[data-feed=stock] #todayRestockShelf:not([hidden]){display:block}
+
+/* Today catalog */
+#todayList .today-news-row{--photo:clamp(86px,25vw,122px);grid-template-columns:var(--photo) minmax(0,1fr) auto;gap:8px;align-items:center}
+#todayList .today-media-grid{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:0}
+#todayList .today-media-grid>:only-child{grid-column:1/-1}
+#todayList .today-media-thumb{display:block;position:relative;border-radius:9px;cursor:zoom-in;background:#faf5f7}
+#todayList .today-media-thumb img{object-fit:contain!important;width:100%;height:100%}
+#todayList .media-load-failed:after{content:"画像未読込";position:absolute;inset:0;display:grid;place-items:center;font-size:10px;color:#81556b}
+#todayList .today-summary h3{font-size:14px;line-height:1.35;-webkit-line-clamp:2;overflow-wrap:anywhere}
+#todayList .today-news-row>button{padding:8px;font-size:12px}
+#todayList .today-meta span{white-space:nowrap;display:inline-block;margin-right:4px;color:#605360;font-variant-numeric:tabular-nums}
+#todayList .today-meta:empty{display:none}
+#todayList .catalog-stats,#todayList .today-originals{font-size:11px;line-height:1.45;margin:0;color:#78566a;overflow-wrap:anywhere}
+#todayList .catalog-stats summary,#todayList .today-originals summary{padding:3px 0;cursor:pointer}
+#todayList .today-summary:has(details[open]){grid-column:2/-1}
+#todayList .today-summary:has(details[open])+button{grid-column:1;grid-row:2}
+#todayList .today-news-row:has(details[open]){align-items:start;grid-template-rows:auto 1fr}
+#todayList .today-summary:has(details[open]){grid-row:1/3}
+#todayList .catalog-divider{font-size:13px;background:#faf3f6;padding:8px 10px;margin:8px 0 0;color:#78425c;border-radius:8px}
+#todayList .catalog-plain{grid-template-columns:minmax(0,1fr) auto}
+#todayList .catalog-plain .catalog-empty{display:none}
+#todayList .catalog-plain .today-summary:has(details[open]){grid-column:1/-1;grid-row:1}
+#todayList .catalog-plain:has(details[open]){grid-template-rows:auto auto}
+#todayList .catalog-plain .today-summary:has(details[open])+button{grid-column:2}
+@media(max-width:365px){#todayList .today-news-row{gap:5px;--photo:78px}#todayList .today-news-row>button{padding:6px}}
+#todayList details.catalog-divider button{display:block;width:100%;white-space:normal;text-align:left;margin:6px 0}

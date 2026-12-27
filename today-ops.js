@@ -147,7 +147,24 @@ const todayOps=(()=>{
    .replace(/【\s*([^】]+?)\s*】/gu,'$1').replace(/\s+/g,' ').trim();
   return {name:raw||'サンリオグッズ',precise:false};
  }
- function title(item){return productName(item).name;}
+ function title(item){
+  const base=productName(item);
+  if(base.precise)return base.name;
+  const generic=/ラインナップが|詳細は公式|ご覧下さ|ご覧くだ|まとめてみました|こんな作品|収録内容|チェックして|^サンリオグッズ$/;
+  const maker=cleanName(item.maker||item.manufacturer||item.manufacturerInfo?.name||'');
+  const character=typeof singleCandidateCharacter==='function'?singleCandidateCharacter(item):'';
+  const prefix=[maker,character].filter(v=>v&&v.length<24&&!v.includes('object Object'));
+  if(generic.test(base.name)){
+   const lines=String(item.text||'').split('\n').map(cleanName);
+   const name=lines.find(v=>v.length>=4&&v.length<=50&&!generic.test(v)&&!/円|発売|販売中|予約|こちら|[!?！？]/.test(v)&&/マスコット|キーホルダー|シール|バッグ|ポーチ|ケース|ぬいぐるみ|スタンド|シリーズ|コレクション|グッズ|チャーム|編み物|手芸|図案|ムック|キーボード|ヘッドセット/.test(v));
+   if(name)return [...prefix.filter(v=>!name.includes(v)),name].join(' ');
+   if(/Razer/i.test(base.name)&&/サンリオ/.test(base.name))return 'Razer × サンリオ コラボ商品まとめ';
+   if(prefix.length)return prefix.join(' ')+' 関連商品';
+   return '商品名未確認｜'+base.name;
+  }
+  if(/^(マスコットコレクション|ぬいぐるみ|ミニポーチ|キーホルダー|アクリルスタンド)$/.test(base.name))return [...prefix,base.name].join(' ');
+  return base.name;
+ }
  function weighted(text){let n=0;const rest=String(text).replace(/https?:\/\/[^\s<>]+/gu,()=>{n+=23;return ''});for(const c of rest){const p=c.codePointAt(0);n+=(p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247))?1:2}return n;}
  function tagLast(text,affiliate=false){
   const tags=[],body=String(text||'').replace(/https?:\/\/[^\s<>]+|[#＃][\p{L}\p{N}_]+/gu,token=>{

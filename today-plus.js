@@ -10,13 +10,13 @@ globalThis.sphPlus=(()=>{
   const m=src.match(/\/media\/\d+\/([a-f0-9]{64})\./i);if(m)return m[1];
   return /^https:\/\/pbs\.twimg\.com\/media\//i.test(src)?src.split('?')[0].replace(/\.(png|jpe?g|webp)$/i,''):src;
  }
- function pool(x){
-  const group=history.get(String(x.id))||[x],keys=ids(x);
+ function pool(x,members){
+  const group=members||history.get(String(x.id))||[x],keys=ids(x);
   const safe=group.filter(y=>String(y.id)===String(x.id)||(!separatedProductIds.has(String(x.id))&&!separatedProductIds.has(String(y.id))&&todayProductVariants(x)===todayProductVariants(y)&&keys.some(k=>ids(y).includes(k))&&!todayConflictingProductIds(keys,ids(y))));
   return safe.length?safe:[x];
  }
- function photoOptions(item){
-  const selected=photos(item),items=pool(item).slice().sort((a,b)=>postedTime(b)-postedTime(a));
+ function photoOptions(item,members){
+  const selected=photos(item),items=pool(item,members).slice().sort((a,b)=>postedTime(b)-postedTime(a));
   const last=new Set(photos(items[0]).map(photoKey)),map=new Map();
   for(const x of [item,...items]){
    const score=metricNumber(x.urlClicks??x.clicks)+metricNumber(x.bookmarks)*.3;
@@ -153,5 +153,5 @@ globalThis.sphPlus=(()=>{
   }
   box.parentElement.hidden=!stats.size;
  }
- return {today,photoOptions,editor:(x,o)=>{editorAbort.abort();editorAbort=new AbortController();editor(x,o)},sources,surge};
+ return {today,photoOptions,register(groups){history=new Map();for(const g of groups.values())for(const x of g)history.set(String(x.id),g)},editor:(x,o)=>{editorAbort.abort();editorAbort=new AbortController();editor(x,o)},sources,surge};
 })();
