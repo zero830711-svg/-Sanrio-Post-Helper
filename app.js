@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3763";
+const APP_VERSION="2026.12.27-3764";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -1323,7 +1323,9 @@ async function cloudPullMerge(options={}){
   try{
     const data=await cloudRequest("pull");
     const remote=Array.isArray(data.items)?data.items:[];
-    archiveCloudBreakdown="前回読込 "+remote.length+"件（うち削除記録 "+remote.filter(x=>x._deleted).length+"件）";
+    const activeRows=remote.filter(x=>!x._deleted);
+    const cloudKeys=new Set(activeRows.map(canonicalPostKey));
+    archiveCloudBreakdown="前回読込 "+remote.length+"件（削除記録 "+(remote.length-activeRows.length)+"件・同一投稿の重複分 "+(activeRows.length-cloudKeys.size)+"件・実投稿 "+cloudKeys.size+"件）";
     const local=await dbGetAll();
     const byId=new Map(local.map(x=>[String(x.id),x]));
     const byKey=new Map(local.map(x=>[canonicalPostKey(x),x]));
@@ -1360,6 +1362,8 @@ async function cloudPullMerge(options={}){
     }
     await dbPutMany(pending);
     await dbDeleteMany(deletes);
+    const savedKeys=new Set((await dbGetAll()).map(canonicalPostKey));
+    archiveCloudBreakdown+=" ／ 端末にない投稿 "+[...cloudKeys].filter(k=>!savedKeys.has(k)).length+"件";
     await reconcileUsageHistory();
     try{
       await syncArchiveMediaLinks({silent:true});
