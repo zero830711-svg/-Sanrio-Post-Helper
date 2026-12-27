@@ -46,7 +46,7 @@ def valid(raw,at,check_image):
     for v in raw.get('photoCandidates',[])[:3]:
         v=c.safe_image_url(v)
         if v and urlsplit(v).path.startswith('/'+shop+'/') and v not in photos:photos.append(v)
-    return {**item,'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100],'photoCandidates':photos[:3]}
+    return {**item,'archivePriority':raw.get('archivePriority',0),'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100],'photoCandidates':photos[:3]}
 def specs(caption):
     # Extract short factual specification values only, not merchant's marketing prose.
     out={}
@@ -63,7 +63,7 @@ def specs(caption):
     return out
 def slug(item):return 'sf-daily-product-'+hashlib.sha256(item['code'].encode()).hexdigest()[:20]
 def draft_score(item):
-    return 4*len(item['specs'])+(3 if re.search(r'ぬいぐるみ|マスコット|キーホルダー|シール|チャーム|フィギュア',item['title']) else 0)+(1 if item['price'] else 0)
+    return min(8,max(0,int(item.get('archivePriority',0))))+4*len(item['specs'])+(3 if re.search(r'ぬいぐるみ|マスコット|キーホルダー|シール|チャーム|フィギュア',item['title']) else 0)+(1 if item['price'] else 0)
 def choose(candidates,existing,limit=CATALOG_LIMIT):
     seen=set().union(*(c.identity_keys(x) for x in existing)) if existing else set()
     chosen=[]
@@ -162,6 +162,7 @@ def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT):
         eligible=[x for x in rows if x['specs'] and x['code'] not in attempted and not seen&c.identity_keys(x)]
         if not eligible:break
         x=max(eligible,key=rank);attempted.add(x['code'])
+        if any(p["characters"]==x["characters"] and p["code"].split(":")[0]==x["code"].split(":")[0] for p in picked):continue
         if exists(x):continue
         picked.append(x);seen.update(c.identity_keys(x))
     return picked
@@ -350,6 +351,7 @@ def prepare(wp,raw,out,apply):
     buckets={}
     for x in raw:
         if isinstance(x,dict):buckets.setdefault(str(x.get('code','')).split(':')[0],[]).append(x)
+    for bucket in buckets.values():bucket.sort(key=lambda x:x.get("archivePriority",0),reverse=True)
     sample=[]
     while len(sample)<60 and any(buckets.values()):
         for bucket in buckets.values():

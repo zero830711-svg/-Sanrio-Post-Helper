@@ -150,6 +150,10 @@ async function upload(e,id,x){
  if(urls.includes(row.publicUrl))return false;
  x[field]=[...urls,row.publicUrl];return true;
 }
+async function refreshZipViews(){
+ const results=await Promise.allSettled([renderToday,renderAnalytics,renderArchive,renderArchiveCloudStatus,renderDataHealth,renderRevenuePick,renderRecentUsed,renderTodayProgress,renderDataFreshness].map(fn=>Promise.resolve().then(()=>fn())));
+ if(results.some(r=>r.status==="rejected"))log("保存結果は下記の通りです。一部の集計を表示できません。再読み込みしてください。");
+}
 input.onchange=async()=>{
  const file=input.files[0];if(!file)return;
  input.value="";btn.disabled=true;
@@ -202,8 +206,8 @@ input.onchange=async()=>{
  last.textContent=new Date().toLocaleString("ja-JP")+"　"+summary+"・失敗 "+failed+"件";
  localStorage.setItem(key,last.textContent);
  log(failed?"未完了 "+reason+"。同じZIPで再試行できます。":"同期完了");
- await Promise.allSettled([renderArchive(),renderArchiveCloudStatus(),renderDataHealth()]);
- }catch(e){log("更新停止　"+e.message+"。同じZIPを選び直すと保存済みの分を照合して再開します。")}
+ await refreshZipViews();
+ }catch(e){if(locked){releaseCloudOperation();locked=false;await refreshZipViews()}log("更新停止　"+e.message+"。同じZIPを選び直すと保存済みの分を照合して再開します。")}
  finally{if(locked)releaseCloudOperation();btn.disabled=false}
 };
 })();

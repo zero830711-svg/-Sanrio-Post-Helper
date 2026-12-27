@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3761";
+const APP_VERSION="2026.12.27-3762";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -285,7 +285,7 @@ async function renderArchiveCloudStatus(){
   try{
     const d=await archiveMediaRequest("stats");
     listThumbnailsAvailable=d.thumbnailAvailable===true;
-    root.innerHTML=['<span>投稿DB '+Number(d.posts||0).toLocaleString()+'件</span>','<span>メディア付き '+Number(d.mediaPosts||0).toLocaleString()+'投稿</span>','<span>写真 '+Number(d.images||0).toLocaleString()+'枚</span>','<span>動画 '+Number(d.videos||0).toLocaleString()+'本</span>','<span>容量 '+byteText(d.bytes||0)+'</span>','<span>端末で表示可能 '+localMedia.toLocaleString()+'投稿</span>'].join("");
+    root.innerHTML=['<span>端末保存 '+local.length.toLocaleString()+'件</span>','<span>投稿DB '+Number(d.posts||0).toLocaleString()+'件</span>','<span>メディア付き '+Number(d.mediaPosts||0).toLocaleString()+'投稿</span>','<span>写真 '+Number(d.images||0).toLocaleString()+'枚</span>','<span>動画 '+Number(d.videos||0).toLocaleString()+'本</span>','<span>容量 '+byteText(d.bytes||0)+'</span>','<span>端末で表示可能 '+localMedia.toLocaleString()+'投稿</span>'].join("");
   }catch(e){root.innerHTML='<strong>状態取得失敗：'+esc(e.message)+'</strong>'}
 }
 async function repairArchiveMediaPermissions(){
@@ -324,16 +324,8 @@ async function maybeSyncArchiveMediaLinks(){
 function isAmazonAffiliateHost(host){
   return /(^|\.)amazon\./i.test(host)||host==="amazon"||host.endsWith(".amazon")||/(^|\.)amzn\./i.test(host)||host==="a.co";
 }
-function hasAmazonAffiliate(x){
-  if(clean(x.amazon))return true;
-  const t=String(x.text||"");
-  return /(amazon|アマゾン)/i.test(t) && /https?:\/\/(?:www\.)?(?:amazon\.[a-z.]+|amzn\.[a-z.]+)/i.test(t);
-}
-function hasRakutenAffiliate(x){
-  if(clean(x.rakuten))return true;
-  const t=String(x.text||"");
-  return /(楽天|rakuten)/i.test(t) && /https?:\/\/(?:www\.)?(?:[a-z0-9-]+\.)*rakuten\.[a-z.]+|https?:\/\/(?:www\.)?r10\.to\//i.test(t);
-}
+function hasAmazonAffiliate(x){return !!clean(x.amazon)||todayAffiliateLinks(x).some(l=>l.kind==='amazon')}
+function hasRakutenAffiliate(x){return !!clean(x.rakuten)||todayAffiliateLinks(x).some(l=>l.kind==='rakuten')}
 function hasAffiliate(x){return hasAmazonAffiliate(x)||hasRakutenAffiliate(x)}
 function isNonExternalPostUrl(raw,item){
   try{
@@ -386,10 +378,10 @@ function todayAffiliateBadges(item){
 
 function todayAffiliateLinks(item){
   const found=new Map();
-  const sources=[item.amazon,item.rakuten,item.affiliateUrl,item.text];
+  const sources=[item.amazon,item.rakuten,item.affiliateUrl,item.productUrl,item.text];
   for(const source of sources){
     if(typeof source!=="string")continue;
-    const candidates=source.match(/https?:\/\/[^\s<>"']+/gi)||[];
+    const candidates=source.match(/https?:\/\/[^\s<>"'「」【】、。\p{Extended_Pictographic}]+/giu)||[];
     for(const raw of candidates){
       const linkUrl=raw.replace(/[.,!?。，！？;；:：)）\]】」』]+$/g,"");
       let parsed;
@@ -1917,7 +1909,7 @@ async function renderAnalytics(){
   const overallSaveRate=totalImp?totalSaves/totalImp:0;
   const overallClickRate=totalImp?totalClicks/totalImp:0;
   summary.innerHTML=[
-    ["投稿",total.toLocaleString()],
+    ["端末保存",total.toLocaleString()],["表示数あり",items.filter(x=>metricNumber(x.impressions)>0).length.toLocaleString()],
     ["表示",totalImp.toLocaleString()],
     ["保存率",percentText(overallSaveRate)],
     ["クリック率",percentText(overallClickRate)],
@@ -2176,6 +2168,41 @@ async function importAnalyticsCSV(file){
   return {added,updated,total:added+updated,items:[...pending,...matches.updates],repostMatches:matches.matched};
 }
 
+
+function outsideArchiveSeason(x,now=new Date()){
+ const md=Number(new Date(now.getTime()+32400000).toISOString().slice(5,10).replace('-',''));
+ const s=[x.title,x.text].join(' ').replace(/https?:\/\/\S+/g,'');
+ return [[/クリスマス|christmas|x['’]?mas/i,1101,1225],[/ハロウィ[ンー]|halloween/i,901,1031],[/バレンタイン|valentine/i,101,214],[/ホワイトデー|white day/i,215,314],[/お正月|迎春|お年玉|福袋/,1101,115]].some(([re,a,b])=>re.test(s)&&(a<b?md<a||md>b:md<a&&md>b));
+}
+let archiveWatch=[];
+function archiveRanking(pool,index){
+ const scores=new Map(pool.map(x=>[x,todayOps.revenueScore(x,index)+Math.min(5,Math.log1p(Math.max(0,metricNumber(x.bookmarks))))]));
+ return [...pool].sort((a,b)=>scores.get(b)-scores.get(a));
+}
+function archiveFocus(pool){
+ const out=[],used=new Set();
+ const pick=(test,role,n)=>{
+  for(const diverse of [true,false])for(const x of (role==='保存狙い'?[...pool].sort((a,b)=>metricNumber(b.bookmarks)-metricNumber(a.bookmarks)):pool)){
+   if(!n)return;
+   if(used.has(x.id)||!test(x))continue;const ch=singleCandidateCharacter(x);
+   if((diverse&&ch&&out.slice(0,7).some(y=>singleCandidateCharacter(y)===ch)))continue;
+   used.add(x.id);out.push({...x,_role:role});n--;
+  }
+ };
+ pick(x=>todayOps.checkStatus(x).kind==='available'&&todayOps.observation(x)?.restocked,'再入荷確認',pool.length);
+ pick(x=>metricNumber(x.urlClicks)>0&&todayAffiliateLinks(x).length,'クリック狙い',3);
+ pick(x=>seasonalReuseTheme(x),'季節のおすすめ',2);
+ pick(x=>metricNumber(x.bookmarks)>0,'保存狙い',2);
+ return out;
+}
+function showArchiveInsights(pool,all){
+ const el=$("archiveInsights");if(!el)return;
+ const count=all.filter(x=>todayAffiliateLinks(x).length).length;
+ const picks=archiveFocus(pool);
+ el.hidden=!picks.length;
+ el.querySelector('summary').textContent='過去の実績から選ぶ・ブログ準備（'+picks.length+'件）';
+ el.querySelector('div').innerHTML='<p class="backup-note">全保存分の通販リンク付き '+count+'件 ／ 商品ID照合候補 '+archiveWatch.length+'件。今日の候補を開いている間に順次確認。短縮・検索リンクだけの商品は手動確認です。</p>'+picks.map(x=>'<article class="today-check-tools"><strong>'+esc(x._role)+'　'+esc(todayOps.title(x))+'</strong><p>'+metricNumber(x.urlClicks)+'クリック ／ 保存'+metricNumber(x.bookmarks)+' ／ '+esc(todayOps.checkStatus(x).label||'要確認')+'</p>'+todayAffiliateLinkButtons(x,true)+'<button class="small-btn" data-today-action="detail" data-id="'+esc(x.id)+'">投稿準備</button><button class="small-btn" data-today-action="archive-blog" data-id="'+esc(x.id)+'">ブログ用指示をコピー</button></article>').join('');
+}
 function candidatePoolAnalysis(all){
   const now=Date.now(),productIndex=recentProductIndex(all,now),ready=[];
   const counts={excluded:0,short:0,interval:0,dated:0,skipped:0,sameProduct:0};
@@ -2184,7 +2211,7 @@ function candidatePoolAnalysis(all){
     if(isCandidateExcluded(x))counts.excluded++;
     else if(isLowValueCandidate(x))counts.short++;
     else if(!isReadyForReuse(x))counts.interval++;
-    else if(isLikelyExpiredNews(x))counts.dated++;
+    else if(outsideArchiveSeason(x)||isLikelyExpiredNews(x))counts.dated++;
     else if(!canRecommendToday(x))counts.skipped++;
     else if(recentSameProductReason(x,all,now,productIndex,false))counts.sameProduct++;
     else ready.push(x);
@@ -2206,7 +2233,7 @@ function renderCandidateCounts(analysis,base,extra){
   const lines=[
     ["この端末の保存データ",analysis.total],["重複投稿を除いた投稿数",analysis.posts],
     ["候補にしない設定",analysis.counts.excluded],["本文なし・短い本文など",analysis.counts.short],
-    ["再投稿の間隔待ち",analysis.counts.interval],["日付・告知の条件で対象外",analysis.counts.dated],
+    ["再投稿の間隔待ち",analysis.counts.interval],["季節外・日付・告知の条件で対象外",analysis.counts.dated],
     ["7日以内に見送り",analysis.counts.skipped],["同じ商品の再投稿待ち",analysis.counts.sameProduct],
     ...(analysis.counts.stockWaiting?[["在庫切れ・再入荷待ち",analysis.counts.stockWaiting]]:[]),
     ...(analysis.counts.saleEnded?[["終了・期限経過を確認",analysis.counts.saleEnded]]:[]),
@@ -2520,6 +2547,7 @@ function todayProductIdentity(item){
  const singleProduct=namespaces.length===new Set(namespaces).size;
  const sharedLinks=todayAffiliateLinks(item).filter(link=>['amazon','rakuten'].includes(link.kind)).map(link=>link.url);
  const shortKeys=names[0]?.length>=10&&sharedLinks.length===1&&/^https:\/\/(?:amzn\.to|link\.amazon|a\.r10\.to)\/[^/?#]+$/i.test(sharedLinks[0])?['short:'+names[0]+':'+sharedLinks[0]]:[];
+ if(singleProduct&&sharedLinks.length===1&&photos.length===1&&photos[0].startsWith("hash:"))shortKeys.push("photo-link:"+photos[0]+":"+sharedLinks[0]);
  const photoSet=new Set(photos).size>=2?['photo-set:'+variants+':'+[...new Set(photos)].sort().join('|')]:[];
  const nameKeys=todayProductNameKeys(item);
  const overviewKeys=nameKeys.filter(key=>todaySeriesOverview(item,key));
@@ -2581,8 +2609,8 @@ let todayRenderRun=0;
 async function renderToday(){
   const root=$("todayList");
   if(todayListDay!==localDayKey()){todayAdditionalLimit=0;todayListDay=localDayKey();}
-  const all=await dbGetAll(),analysis=candidatePoolAnalysis(all);
   const run=++todayRenderRun;
+  const all=await dbGetAll(),analysis=candidatePoolAnalysis(all);
   const feed=$("todayHomePanel").dataset.feed||"focus";
   const query=feed==="reuse"?String($("todayReuseSearch")?.value||"").normalize("NFKC").trim().toLowerCase():"";
   const eligible=(await getReadyItems(analysis)).filter(x=>todayOps.checkStatus(x).kind!=='ended');
@@ -2613,6 +2641,11 @@ async function renderToday(){
   const ranked=[...base,...extra].sort((a,b)=>Number(todayOps.checkStatus(b).kind==='available')-Number(todayOps.checkStatus(a).kind==='available')||Number(!!todayOps.observation(b)?.restocked)-Number(!!todayOps.observation(a)?.restocked)||Number(todayAffiliateLinks(b).length>0)-Number(todayAffiliateLinks(a).length>0)||Number(candidateHasPhotos(b))-Number(candidateHasPhotos(a)));
   // Keep the daily list at five; the reuse view owns all pagination and search.
   const dailyRanked=feed==='focus'?ranked.filter(x=>!todayOps.oldPromo(x)||todayOps.checkStatus(x).kind==='available'):ranked;
+  if(feed==="focus"){
+    const priority=archiveRanking(dailyRanked,revenueIndex);
+    archiveWatch=priority.filter(x=>todayAffiliateLinks(x).length&&revenueProductIds(x).length);
+    showArchiveInsights(priority,all);
+  }else if($("archiveInsights"))$("archiveInsights").hidden=true;
   const items=dailyRanked.slice(0,base.length+(feed==="reuse"?todayAdditionalLimit:0));
   const more=$("todayMore"),status=$("todayMoreStatus");
   const extraShown=feed==="reuse"?todayAdditionalLimit:0;
@@ -2622,7 +2655,7 @@ async function renderToday(){
   status.textContent=(query||todayAdditionalLimit)?(items.length+"件を表示"+(more.hidden?" ・ すべて表示しました":"")):"";
   $("todayReuseSummary").textContent=items.filter(x=>todayOps.checkStatus(x).kind==="available").length+"件確認済み";
   if(feed==="focus")todayOps.setCount("reuse",items.length);
-  if(feed==="focus"&&$("accountSanrio")?.getAttribute("aria-pressed")==="true"&&!$("todayHomePanel").hidden)todayOps.autoCheck(items,waiting);
+  if(feed==="focus"&&$("accountSanrio")?.getAttribute("aria-pressed")==="true"&&!$("todayHomePanel").hidden)todayOps.autoCheck(archiveWatch,waiting);
   if(!query)todayOps.loadBlog();
   if(!items.length){
     todayPicksById=new Map();todayRepresentativeById.clear();
@@ -2838,6 +2871,7 @@ function buildRewritePrompt(item,role,recent=[]){
     "・保存済み・元投稿の自分のアフィリエイトリンクには、単品の商品ページだけでなく商品名で検索した結果ページへのリンクもあります。検索結果への誘導も意図したものなので、そのURLを原文のまま保持し、単品リンクに置き換えたり検索URLという理由で除外しない。リンク先の商品・価格・販売状況は未確認なら断定しない。",
     "X（Sanrio fan info）向けに、下の過去投稿を『焼き直し投稿』として3案作ってください。",
     "",
+    "構成の参考："+(metricNumber(item.bookmarks)>metricNumber(item.urlClicks)?"保存向けに種類・仕様を整理":"購入先を探しやすく、確認済みの発売日・価格を冒頭へ")+"。過去の実績値は本文に出さない。",
     "【今回の狙い】",
     rewriteGoalForRole(role||item.recommendedRole||"過去最強"),
     "",
@@ -4047,6 +4081,7 @@ async function handleTodayAction(e){
   const items=await dbGetAll();
   const item=items.find(x=>String(x.id)===String(btn.dataset.id));
   if(!item)return;
+  if(btn.dataset.todayAction==="archive-blog"){copyTextFromClick(buildBlogPrompt(item),btn,"ブログ用指示をコピーしました");return;}
   if(btn.dataset.todayAction==="stock-check"){
     btn.disabled=true;const status=await todayOps.checkBoth(item);
     if(status.changed){await renderToday();return;}
@@ -4098,10 +4133,11 @@ async function handleTodayAction(e){
     await renderArchive();
   }
 }
+$("archiveInsights")?.addEventListener("click",handleTodayAction);
 $("todayList").addEventListener("click",handleTodayAction);
 $("todayRestockRows").addEventListener("click",handleTodayAction);
 setInterval(()=>{
- if(!document.hidden&&!$("todayHomePanel").hidden&&$("accountSanrio")?.getAttribute("aria-pressed")==="true"&&todayRestockItems.length)todayOps.autoCheck([],todayRestockItems);
+ if(!document.hidden&&!$("todayHomePanel").hidden&&$("accountSanrio")?.getAttribute("aria-pressed")==="true"&&(todayRestockItems.length||archiveWatch.length)&&($("todayHomePanel").dataset.feed||"focus")==="focus")todayOps.autoCheck(archiveWatch,todayRestockItems);
 },15*60000);
 
 document.querySelectorAll(".filter-btn").forEach(btn=>btn.addEventListener("click",()=>{

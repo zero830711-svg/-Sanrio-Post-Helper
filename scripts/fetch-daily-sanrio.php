@@ -43,6 +43,31 @@ function daily_search(array $shop,array $settings):array {
  $data=json_decode($body,true);if(!is_array($data))throw new RuntimeException('Invalid API response');
  return lw_rakuten_search_data($data);
 }
+
+function archive_priorities(string $path):array {
+ if(!is_file($path))return [];
+ $config=require $path;
+ $token=$config['sync_key']??'';
+ if(!is_string($token)||$token===''||preg_match('/[\r\n]/',$token))return [];
+ $ch=curl_init('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/api2580.php?action=pull');
+ curl_setopt_array($ch,[CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$token],CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>6,CURLOPT_TIMEOUT=>30,CURLOPT_RETURNTRANSFER=>true,CURLOPT_MAXFILESIZE=>50000000]);
+ $body=curl_exec($ch);if(!$body||curl_getinfo($ch,CURLINFO_RESPONSE_CODE)!==200)return [];
+ $data=json_decode($body,true);if(($data['ok']??false)!==true)return [];
+ $scores=[];
+ foreach($data['items']??[] as $x){
+  if(!is_array($x)||!empty($x['_deleted'])||!empty($x['excluded']))continue;
+  $clicks=max(0,(int)($x['urlClicks']??0));$saves=max(0,(int)($x['bookmarks']??0));
+  if(!$clicks&&!$saves)continue;
+  $weight=min(8,(int)floor(log(1+$clicks+2*$saves,2)));
+  $text=implode(' ',array_filter([$x['text']??null,$x['title']??null,$x['rakuten']??null,$x['productUrl']??null,$x['affiliateUrl']??null],'is_string'));
+  preg_match_all('~https://item\.rakuten\.co\.jp/([a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+)(?=/|[?#\s]|$)~',rawurldecode($text),$m);
+  if(count(array_unique($m[1]))===1)$scores[$m[1][0]]=max($scores[$m[1][0]]??0,$weight);
+  foreach(['イラスト','ぬいぐるみ','寝具','マスコット','フィギュア','キーホルダー','ヘアクリップ','ポーチ','シール','チャーム','バッグ'] as $topic){
+   if(str_contains($text,$topic))$scores[$topic]=max($scores[$topic]??0,min(3,intdiv($weight,2)));
+  }
+ }
+ return $scores;
+}
 if(defined('SPH_DAILY_TEST'))return;
 if($argc!==3){fwrite(STDERR,"Usage: fetch-daily-sanrio.php SETTINGS OUTPUT\n");exit(2);}
 try{
@@ -59,6 +84,15 @@ try{
   }catch(Throwable $e){fwrite(STDERR,'Daily source unavailable: '.$shop['code']."\n");}
  }
  if(!$success)throw new RuntimeException('No reliable source response.');
+ try{$scores=archive_priorities(dirname($argv[1]).'/config.php');}catch(Throwable $e){$scores=[];}
+ foreach($items as &$v){
+  $path=trim((string)parse_url($v['url'],PHP_URL_PATH),'/');
+  $priority=$scores[$path]??0;
+  foreach($scores as $topic=>$weight)if(!str_contains($topic,'/')&&str_contains($v['title'],$topic))$priority=max($priority,$weight);
+  $v['archivePriority']=$priority;
+ }
+ unset($v);
+ echo 'DAILY archive ranking '.($scores?'enabled':'fallback')."\n";
  file_put_contents($argv[2],json_encode(array_values($items),JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),LOCK_EX);chmod($argv[2],0600);
  echo 'DAILY verified shop responses='.$success.' product candidates='.count($items)."\n";
 }catch(Throwable $e){fwrite(STDERR,"Daily collection failed; existing catalog and drafts retained.\n");exit(1);}

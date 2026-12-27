@@ -81,7 +81,7 @@ const todayOps=(()=>{
   const r=await fetch(endpoint.href,{method:'POST',headers:{Authorization:'Bearer '+cloudSettings().key,'Content-Type':'application/json'},body:JSON.stringify({keywords:keyword,page:1}),cache:'no-store',signal:AbortSignal.timeout(20000)});
   if(!r.ok)return false;const d=await r.json();
   // Backend searches availability=1. No exact match is NOT proof of sold out.
-  if(d.ok!==true||!Array.isArray(d.items)||!d.items.some(row=>row.code===code&&ids({rakuten:row.url}).includes('rakuten:'+code)))return false;
+  if(d.ok!==true||!Array.isArray(d.items)||!d.items.some(row=>String(row.code||'').split(':')[0]===code.split(':')[0]&&ids({rakuten:row.url}).includes('rakuten:'+code)))return false;
   const prior=observation(item);
   if(prior?.state==='ended'||(prior?.state==='waiting'&&prior.identity!==identity(item)))return false;
   return save(item,'available','楽天API');
@@ -95,6 +95,7 @@ const todayOps=(()=>{
    const rk=[...held,...items.filter(x=>checkStatus(x).kind==='review'&&readyToCheck(x))].slice(0,2);
    for(const item of rk){if(checkStatus(item).kind==='waiting')holdAttempts.set(identity(item),Date.now());else attempted.add('rk:'+identity(item));try{if(await checkRakuten(item))changed=true;}catch{}}
    const am=items.find(x=>checkStatus(x).kind==='review'&&observation(x)?.state!=='listed'&&exactProducts(x,'amazon').length===1&&!attempted.has('am:'+identity(x)));
+   if(attempted.size>400)attempted.clear();
    if(am){attempted.add('am:'+identity(am));try{if(await checkAmazon(am))changed=true;}catch{}}
   }finally{checking=false;if(changed)document.dispatchEvent(new Event('sph-today-availability'));}
  }
