@@ -73,7 +73,7 @@ window.sphWork=(()=>{
   if(x.postId)out.add('post:'+x.postId);
   return [...out];
  }
- const phase=x=>x.phase||(x.day&&x.kind?String(x.kind).replace(/^登場$/,'発売'):'')||String(x.title||'').match(/再入荷|再販|予約開始|予約再開|発売開始|販売再開/)?.[0]||'';
+ const phase=x=>(x.phase&&x.kind?String(x.kind).replace(/^(登場|展開開始)$/,'発売'):x.phase)||String(x.title||'').match(/再入荷|再販|予約開始|予約再開|発売開始|販売再開/)?.[0]||'';
  let index=new Map();
  function rebuild(){
   index=new Map();for(const r of records.values())if(r.s==='posted'&&r.v)for(const k of r.v.keys||[])if(!index.has(k)||index.get(k).t<r.t)index.set(k,r);
