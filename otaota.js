@@ -3577,7 +3577,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   for(const v of Object.values(saved))if(v?.item&&v.state==='done'&&Number.isFinite(v.finishedAt))take(v.item,v.finishedAt);
   if(dailyAsOf===todayJst())daily.forEach(e=>take(e.item));
   for(const k of sourceActions){
-   const st=sourceStatus[k];if(st&&!st.failed&&!st.stale&&!st.snapshot)for(const x of sourceCache[k]||[])take(x);
+   const st=sourceStatus[k];if(st&&(!st.failed&&!st.stale&&!st.snapshot||st.snapshot&&['ckrestaurant','ramenbuta','suizokukan'].includes(k)))for(const x of sourceCache[k]||[])take(x);
   }
   ideaBank=[...by.values()].sort((a,b)=>b.first-a.first).slice(0,500);
   let raw=JSON.stringify(ideaBank);

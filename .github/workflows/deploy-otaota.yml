@@ -71,11 +71,11 @@ jobs:
             echo 'Official collection retrieval was unavailable; kept the previous backup feed.' >&2
           fi
           # A normal public HTTPS fetch from the scheduled runner. Never use challenge or sign-in workarounds.
-          for src in info amiami bandai_capsule gigo sega epoch parade_caps parade_prize dreams marui_events tokyo_bangai abema_market; do
+          for src in info amiami bandai_capsule gigo sega epoch parade_caps parade_prize dreams marui_events tokyo_bangai abema_market ckrestaurant ramenbuta suizokukan; do
             ( php scripts/chiikawa-public-backup.php "$src" > "$ota_tmp/chiikawa-public-$src.json" || rm -f "$ota_tmp/chiikawa-public-$src.json" ) &
           done
           wait
-          for src in info amiami bandai_capsule gigo sega epoch parade_caps parade_prize dreams marui_events tokyo_bangai abema_market; do
+          for src in info amiami bandai_capsule gigo sega epoch parade_caps parade_prize dreams marui_events tokyo_bangai abema_market ckrestaurant ramenbuta suizokukan; do
             file="chiikawa-public-$src.json"
             if [ ! -s "$ota_tmp/$file" ]; then
               echo "Public snapshot $src unavailable; retained earlier data if present."
