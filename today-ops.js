@@ -18,7 +18,7 @@ const todayOps=(()=>{
   return now-r.at<DAY?r:null;
  }
  function save(item,state,source='手動',now=Date.now()){
-  try{const data=read(),prior=data[key(item)];data[key(item)]={state,source,identity:identity(item),at:now,...(state==='available'&&prior?.state==='waiting'?{restocked:true}:state==='available'&&prior?.restocked?{restocked:true}:{})};
+  try{const data=read(),prior=data[key(item)];data[key(item)]={state,source,identity:identity(item),at:now,...(state==="waiting"?{clicks:Number(String(item.urlClicks??item.clicks??0).replace(/,/g,""))||0}:{}),...(state==='available'&&prior?.state==='waiting'?{restocked:true}:state==='available'&&prior?.restocked?{restocked:true}:{})};
    const entries=Object.entries(data).sort((a,b)=>Number(b[1].state==='waiting')-Number(a[1].state==='waiting')||b[1].at-a[1].at).slice(0,1500);
    globalThis.sphWork?sphWork.saveMap('stock',Object.fromEntries(entries)):localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(entries)));rawCache=null;statusCache=new WeakMap();return true;
   }catch{rawCache=null;dataCache={};statusCache=new WeakMap();return false;}

@@ -55,3 +55,34 @@
  });
  test.onclick=()=>work(async()=>{await api('test',subscription);hint.textContent='テスト送信を受け付けました。端末で通知を確認してください。'});
 })();
+
+(()=>{
+ let last=0;
+ async function monitor(){
+  const el=$('restockMonitor');
+  if(!el||document.hidden||Date.now()-last<30000)return;
+  if(!cloudConfigured()){el.textContent='再入荷監視にはクラウド同期が必要です';return}
+  last=Date.now();
+  try{
+   const r=await fetch(new URL('restock.php',DEFAULT_CLOUD_API_URL),{headers:{Authorization:'Bearer '+cloudSettings().key},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+   const d=await r.json();
+   if(!r.ok||!d.ok||!d.checked)throw Error();
+   const t=new Date(d.checked*1000).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+   el.textContent='再入荷監視 '+(Date.now()-d.checked*1000>2700000?'更新遅延・':'')+t+' 確認時点｜待ち '+d.waiting+'件'+(d.manual?'（商品ID・リンク要確認 '+d.manual+'件）':'')+(d.errors?'・確認または通知エラー '+d.errors+'件':'')+(!d.waiting?'｜「在庫切れ → 再入荷待ち」で登録':'')+(!d.devices?'｜通知未登録':'');
+  }catch{el.textContent='再入荷監視の状態を取得できませんでした'}
+ }
+ async function openRestock(){
+  if($('accountSanrio')?.getAttribute('aria-pressed')==='false')$('accountSanrio').click();
+  setHomeView('today');
+  $('todayHomePanel').dataset.feed='focus';
+  await globalThis.sphWork?.sync();
+  await renderToday();
+  $('restockMonitor')?.scrollIntoView({block:'center'});
+ }
+ document.addEventListener('sph-today',monitor);
+ document.addEventListener('visibilitychange',monitor);
+ setInterval(monitor,300000);
+ setTimeout(monitor,1200);
+ if(new URLSearchParams(location.search).has('restock'))setTimeout(openRestock,1200);
+ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='show-restock')openRestock()});
+})();

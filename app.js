@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3775";
+const APP_VERSION="2026.12.27-3776";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2834,6 +2834,12 @@ async function renderToday(){
   const query=feed==="reuse"?String($("todayReuseSearch")?.value||"").normalize("NFKC").trim().toLowerCase():"";
   const eligible=(await getReadyItems(analysis)).filter(x=>todayOps.checkStatus(x).kind!=='ended');
   const holds=all.filter(x=>todayOps.checkStatus(x).kind==='waiting');
+  for(const item of holds){
+    const prior=todayOps.observation(item);
+    if(!prior?.identity?.startsWith('[[],['))continue;
+    const [ids,urls]=JSON.parse(todayOps.identity(item));
+    if(urls.length===1&&ids.filter(k=>/^(asin|rakuten):/.test(k)).length===1&&prior.identity===JSON.stringify([[],urls]))todayOps.save(item,'waiting',prior.source,prior.at);
+  }
   const combined=[...new Map([...eligible,...holds].map(x=>[String(x.id),x])).values()];
   // A confirmed stock hold hides all duplicate recommendation alternatives, not just the selected original.
   const combinedGroups=groupTodayPosts(combined.sort(compareTodayPosts));
@@ -2859,7 +2865,11 @@ async function renderToday(){
   renderCandidateCounts({...analysis,ready:pool,counts:{...analysis.counts,saleEnded:Math.max(0,analysis.ready.length-eligible.length),stockWaiting:Math.max(0,eligible.length-pool.length)}},base,query?allRepresentatives.filter(x=>!selectedIds.has(String(x.id))):extra);
   const ranked=[...base,...extra].sort((a,b)=>Number(todayOps.checkStatus(b).kind==='available')-Number(todayOps.checkStatus(a).kind==='available')||Number(!!todayOps.observation(b)?.restocked)-Number(!!todayOps.observation(a)?.restocked)||Number(todayAffiliateLinks(b).length>0)-Number(todayAffiliateLinks(a).length>0)||Number(candidateHasPhotos(b))-Number(candidateHasPhotos(a)));
   // Keep the daily list at five; the reuse view owns all pagination and search.
-  const urgentPicks=restocked.filter(x=>!globalThis.sphWork?.match(x)).slice(0,5);
+  const freshRestocks=all.filter(x=>{
+    const obs=todayOps.observation(x);
+    return obs?.restocked&&todayOps.checkStatus(x).kind==='available'&&!isCandidateExcluded(x)&&!(Date.parse(x.lastRepostedAt||'')>=obs.at)&&!globalThis.sphWork?.match(x,obs.at);
+  }).sort((a,b)=>todayOps.observation(b).at-todayOps.observation(a).at);
+  const urgentPicks=[...new Map(freshRestocks.map(x=>[todayOps.observation(x).confirmedId||canonicalPostKey(x),x])).values()];
   const dailyRanked=feed==='focus'?ranked.filter(x=>!globalThis.sphWork?.match(x)&&!urgentPicks.some(y=>y.id===x.id)&&(!todayOps.oldPromo(x)||todayOps.checkStatus(x).kind==='available')):ranked;
   if(feed==="focus"){
     const priority=archiveRanking(dailyRanked,revenueIndex);
@@ -2894,7 +2904,7 @@ async function renderToday(){
   status.textContent=(query||todayAdditionalLimit)?(items.length+"件を表示"+(more.hidden?" ・ すべて表示しました":"")):"";
   $("todayReuseSummary").textContent=items.filter(x=>todayOps.checkStatus(x).kind==="available").length+"件確認済み";
   if(feed==="focus")todayOps.setCount("reuse",items.length);
-  if(feed==="focus"&&$("accountSanrio")?.getAttribute("aria-pressed")==="true"&&!$("todayHomePanel").hidden)todayOps.autoCheck(archiveWatch,waiting);
+  if(feed==="focus"&&$("accountSanrio")?.getAttribute("aria-pressed")==="true"&&!$("todayHomePanel").hidden)todayOps.autoCheck(archiveWatch,globalThis.sphWork?[]:waiting);
   if(!query)todayOps.loadBlog();
   if(!items.length){
     todayPicksById=new Map();todayRepresentativeById.clear();
@@ -4379,7 +4389,7 @@ $("archiveInsights")?.addEventListener("click",handleTodayAction);
 $("todayList").addEventListener("click",handleTodayAction);
 $("todayRestockRows").addEventListener("click",handleTodayAction);
 setInterval(()=>{
- if(!document.hidden&&!$("todayHomePanel").hidden&&$("accountSanrio")?.getAttribute("aria-pressed")==="true"&&(todayRestockItems.length||archiveWatch.length)&&($("todayHomePanel").dataset.feed||"focus")==="focus")todayOps.autoCheck(archiveWatch,todayRestockItems);
+ if(!document.hidden&&!$("todayHomePanel").hidden&&$("accountSanrio")?.getAttribute("aria-pressed")==="true"&&(todayRestockItems.length||archiveWatch.length)&&($("todayHomePanel").dataset.feed||"focus")==="focus")todayOps.autoCheck(archiveWatch,globalThis.sphWork?[]:todayRestockItems);
  archiveSearchBatch().catch(console.error);
 },15*60000);
 

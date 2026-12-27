@@ -86,11 +86,11 @@ window.sphWork=(()=>{
   put('posted',key,kind?{keys:ids,done:['done','used','posted'].includes(kind),phase:phase(x),date:String(x.date||'').slice(0,10)}:null);
   rebuild();document.dispatchEvent(new Event('sph-work-change'));
  }
- function match(x){
+ function match(x,since=0){
   if(!index.size||!x)return '';
   const ids=keys(x);
   for(const k of ids){
-   const r=index.get(k);if(!r||Date.now()-r.t>(r.v.done?30:7)*86400000)continue;
+   const r=index.get(k);if(!r||r.t<=since||Date.now()-r.t>(r.v.done?30:7)*86400000)continue;
    if(ids.some(i=>/^(jan|asin|rakuten):/.test(i)&&r.v.keys.some(j=>j.split(':')[0]===i.split(':')[0]&&i!==j)))continue;
    if(phase(x)&&(phase(x)!==r.v.phase||(x.date&&String(x.date).slice(0,10)>r.v.date)))continue;
    return r.v.done?'done':'skip';
