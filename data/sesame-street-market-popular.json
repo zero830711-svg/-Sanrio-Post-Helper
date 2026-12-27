@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T23:53:28+00:00",
+    "fetchedAt": "2026-12-27T06:06:40+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -63,21 +63,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QT0210/",
-            "title": "【アビー×リトルツインスターズ】しゃかしゃかスマホグリップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/210/qt0210-02_1.jpg",
-            "price": "3,190円",
-            "preorder": false,
-            "stock": {
-                "variant-97060907": false,
-                "variant-97060908": false
-            },
-            "prices": {
-                "sku-02": 3190,
-                "sku-01": 3190
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QT0202/",
             "title": "【アビー×リトルツインスターズ】ファーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/202/qt0202-02_1.jpg",
@@ -90,6 +75,21 @@
             "prices": {
                 "sku-02": 5720,
                 "sku-01": 5720
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QT0210/",
+            "title": "【アビー×リトルツインスターズ】しゃかしゃかスマホグリップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/210/qt0210-02_1.jpg",
+            "price": "3,190円",
+            "preorder": false,
+            "stock": {
+                "variant-97060907": false,
+                "variant-97060908": false
+            },
+            "prices": {
+                "sku-02": 3190,
+                "sku-01": 3190
             }
         },
         {

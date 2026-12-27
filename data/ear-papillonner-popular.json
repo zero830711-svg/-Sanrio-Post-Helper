@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T23:49:13+00:00",
+    "fetchedAt": "2026-12-27T06:02:03+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -29,6 +29,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8055/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグSサイズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/055/rr8055-01_1.jpg",
+            "price": "16,500円",
+            "preorder": false,
+            "stock": {
+                "variant-98143684": true
+            },
+            "prices": {
+                "sku-01": 16500
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RR8045/",
             "title": "【HELLO KITTY(ハローキティ)×ear】ロングウォレット/長財布",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/045/rr8045-04_1.jpg",
@@ -48,16 +61,16 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8055/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグSサイズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/055/rr8055-01_1.jpg",
-            "price": "16,500円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8057/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】ミニ樹脂パーツトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/rr8057-01_1.jpg",
+            "price": "11,000円",
             "preorder": false,
             "stock": {
-                "variant-98143684": true
+                "variant-98148181": true
             },
             "prices": {
-                "sku-01": 16500
+                "sku-01": 11000
             }
         },
         {
@@ -77,19 +90,6 @@
                 "sku-02": 16500,
                 "sku-03": 16500,
                 "sku-01": 16500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8057/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】ミニ樹脂パーツトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/rr8057-01_1.jpg",
-            "price": "11,000円",
-            "preorder": false,
-            "stock": {
-                "variant-98148181": true
-            },
-            "prices": {
-                "sku-01": 11000
             }
         },
         {
@@ -116,6 +116,23 @@
             },
             "prices": {
                 "sku-01": 19250
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB1941/",
+            "title": "ミニ財布 サンリオキャラクターズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/941/tb1941-01_1.jpg",
+            "price": "11,440円",
+            "preorder": false,
+            "stock": {
+                "variant-99745240": false,
+                "variant-99745239": true,
+                "variant-99745241": true
+            },
+            "prices": {
+                "sku-01": 11440,
+                "sku-02": 11440,
+                "sku-03": 11440
             }
         },
         {
@@ -148,23 +165,6 @@
                 "sku-03": 8800,
                 "sku-02": 8800,
                 "sku-01": 8800
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB1941/",
-            "title": "ミニ財布 サンリオキャラクターズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/941/tb1941-01_1.jpg",
-            "price": "11,440円",
-            "preorder": false,
-            "stock": {
-                "variant-99745240": false,
-                "variant-99745239": true,
-                "variant-99745241": true
-            },
-            "prices": {
-                "sku-01": 11440,
-                "sku-02": 11440,
-                "sku-03": 11440
             }
         }
     ]

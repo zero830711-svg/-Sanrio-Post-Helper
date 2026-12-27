@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T00:02:55+00:00",
+    "fetchedAt": "2026-12-27T06:14:32+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -155,27 +155,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RC2682/",
-            "title": "[110-140]【数量限定】[シナモロール&クロミ]レーシーボーダーカーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/682/rc2682-05_1.jpg",
-            "price": "3,293円",
-            "preorder": false,
-            "stock": {
-                "variant-97945393": true,
-                "variant-97945395": true,
-                "variant-97945397": true,
-                "variant-97945399": true,
-                "variant-97945394": true,
-                "variant-97945396": false,
-                "variant-97945398": false,
-                "variant-97945400": false
-            },
-            "prices": {
-                "sku-05": 3293,
-                "sku-01": 3293
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/PR7017/",
             "title": "【数量限定】[100-150][マイメロディ/クロミ]耳付きパーカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/017/pr7017-01_1.jpg",
@@ -214,6 +193,27 @@
             },
             "prices": {
                 "sku-01": 3294
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RC2682/",
+            "title": "[110-140]【数量限定】[シナモロール&クロミ]レーシーボーダーカーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/682/rc2682-05_1.jpg",
+            "price": "3,293円",
+            "preorder": false,
+            "stock": {
+                "variant-97945393": true,
+                "variant-97945395": true,
+                "variant-97945397": true,
+                "variant-97945399": true,
+                "variant-97945394": true,
+                "variant-97945396": false,
+                "variant-97945398": false,
+                "variant-97945400": false
+            },
+            "prices": {
+                "sku-05": 3293,
+                "sku-01": 3293
             }
         },
         {

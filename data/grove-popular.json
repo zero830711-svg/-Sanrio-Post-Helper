@@ -1,7 +1,26 @@
 {
-    "fetchedAt": "2026-12-26T23:48:38+00:00",
+    "fetchedAt": "2026-12-27T06:01:36+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6915/",
+            "title": "【Lee別注*ハローキティ】スクエア2wayトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/915/su6915-01_1.jpg",
+            "price": "5,479円",
+            "preorder": false,
+            "stock": {
+                "variant-99267830": false,
+                "variant-99267831": false,
+                "variant-99267832": false,
+                "variant-99267834": true
+            },
+            "prices": {
+                "sku-01": 5479,
+                "sku-02": 5479,
+                "sku-03": 5479,
+                "sku-04": 5479
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SU6926/",
             "title": "【ハローキティ】フラップミニショルダー",
@@ -60,7 +79,7 @@
             "price": "2,779円",
             "preorder": false,
             "stock": {
-                "variant-99267765": false,
+                "variant-99267765": true,
                 "variant-99267766": false
             },
             "prices": {
@@ -69,22 +88,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6915/",
-            "title": "【Lee別注*ハローキティ】スクエア2wayトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/915/su6915-01_1.jpg",
-            "price": "5,479円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8665/",
+            "title": "【ハローキティ】シェル型フェイスポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/665/rs8665-01_1.jpg",
+            "price": "3,131円",
             "preorder": false,
             "stock": {
-                "variant-99267830": false,
-                "variant-99267831": false,
-                "variant-99267832": false,
-                "variant-99267834": true
+                "variant-98070451": false,
+                "variant-98070452": false
             },
             "prices": {
-                "sku-01": 5479,
-                "sku-02": 5479,
-                "sku-03": 5479,
-                "sku-04": 5479
+                "sku-01": 3131,
+                "sku-02": 3131
             }
         },
         {
@@ -148,23 +163,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8662/",
-            "title": "【ハローキティ】フラップチャームポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/662/rs8662-01_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-98070818": false,
-                "variant-98070819": false,
-                "variant-98070820": false
-            },
-            "prices": {
-                "sku-01": 1980,
-                "sku-02": 1980,
-                "sku-03": 1980
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SY5686/",
             "title": "【ハローキティ】ミニケーブルニットカーディガン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/686/sy5686-01_1.jpg",
@@ -182,18 +180,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RS8665/",
-            "title": "【ハローキティ】シェル型フェイスポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/665/rs8665-01_1.jpg",
-            "price": "3,131円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RS8662/",
+            "title": "【ハローキティ】フラップチャームポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/662/rs8662-01_1.jpg",
+            "price": "1,980円",
             "preorder": false,
             "stock": {
-                "variant-98070451": false,
-                "variant-98070452": false
+                "variant-98070818": false,
+                "variant-98070819": false,
+                "variant-98070820": false
             },
             "prices": {
-                "sku-01": 3131,
-                "sku-02": 3131
+                "sku-01": 1980,
+                "sku-02": 1980,
+                "sku-03": 1980
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T00:07:23+00:00",
+    "fetchedAt": "2026-12-27T06:17:51+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -31,6 +31,32 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV3984/",
+            "title": "【ハローキティコラボ】PVC長財布",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/984/qv3984-01_1.jpg",
+            "price": "30,800円",
+            "preorder": false,
+            "stock": {
+                "variant-97098404": true
+            },
+            "prices": {
+                "sku-01": 30800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN8174/",
+            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックシルエットキティマフラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/174/tn8174-01_1.jpg",
+            "price": "24,200円",
+            "preorder": false,
+            "stock": {
+                "variant-100092121": true
+            },
+            "prices": {
+                "sku-01": 24200
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SY4670/",
             "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックシルエットキティスウェットシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/670/sy4670-01_1.jpg",
@@ -52,47 +78,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN8174/",
-            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックシルエットキティマフラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/174/tn8174-01_1.jpg",
-            "price": "24,200円",
-            "preorder": false,
-            "stock": {
-                "variant-100092121": true
-            },
-            "prices": {
-                "sku-01": 24200
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QV3984/",
-            "title": "【ハローキティコラボ】PVC長財布",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/984/qv3984-01_1.jpg",
-            "price": "30,800円",
-            "preorder": false,
-            "stock": {
-                "variant-97098404": true
-            },
-            "prices": {
-                "sku-01": 30800
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU9733/",
-            "title": "【ハローキティコラボ】ミニトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/733/su9733-01_1.jpg",
-            "price": "22,000円",
-            "preorder": false,
-            "stock": {
-                "variant-99282370": false,
-                "variant-99346777": true
-            },
-            "prices": {
-                "sku-01": 22000,
-                "sku-02": 22000
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN8166/",
             "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックキティワッペンスタジャン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/166/tn8166-01_1.jpg",
@@ -110,23 +95,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU9743/",
-            "title": "【ハローキティコラボ】ダンボールフーディー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/743/su9743-01_1.jpg",
-            "price": "27,500円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SU9733/",
+            "title": "【ハローキティコラボ】ミニトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/733/su9733-01_1.jpg",
+            "price": "22,000円",
             "preorder": false,
             "stock": {
-                "variant-99280985": true,
-                "variant-99280988": false,
-                "variant-99280986": false,
-                "variant-99280990": false,
-                "variant-99346775": false,
-                "variant-99346776": false
+                "variant-99282370": false,
+                "variant-99346777": true
             },
             "prices": {
-                "sku-01": 27500,
-                "sku-03": 27500,
-                "sku-05": 27500
+                "sku-01": 22000,
+                "sku-02": 22000
             }
         },
         {
@@ -147,6 +127,26 @@
                 "sku-01": 17600,
                 "sku-05": 17600,
                 "sku-03": 17600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU9743/",
+            "title": "【ハローキティコラボ】ダンボールフーディー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/743/su9743-01_1.jpg",
+            "price": "27,500円",
+            "preorder": false,
+            "stock": {
+                "variant-99280985": true,
+                "variant-99280988": false,
+                "variant-99280986": false,
+                "variant-99280990": false,
+                "variant-99346775": false,
+                "variant-99346776": false
+            },
+            "prices": {
+                "sku-01": 27500,
+                "sku-03": 27500,
+                "sku-05": 27500
             }
         },
         {

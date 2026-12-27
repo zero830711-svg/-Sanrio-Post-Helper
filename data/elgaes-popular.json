@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2026-12-26T23:51:35+00:00",
+    "fetchedAt": "2026-12-27T06:04:30+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SS8561/",
-            "title": "HELLO KITTY(ハローキティ) 口金ミニ財布 キルティング KT-W5272",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/561/ss8561-01_1.jpg",
-            "price": "7,150円",
-            "preorder": false,
-            "stock": {
-                "variant-99174207": true,
-                "variant-99174208": true
-            },
-            "prices": {
-                "sku-01": 7150,
-                "sku-02": 7150
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SR5273/",
             "title": "【WEB限定商品】sanrio(サンリオ)トートバッグ クロミ・ハローキティ SAN-0121",
@@ -30,6 +15,21 @@
             "prices": {
                 "sku-01": 4620,
                 "sku-02": 4620
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SS8561/",
+            "title": "HELLO KITTY(ハローキティ) 口金ミニ財布 キルティング KT-W5272",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/561/ss8561-01_1.jpg",
+            "price": "7,150円",
+            "preorder": false,
+            "stock": {
+                "variant-99174207": true,
+                "variant-99174208": true
+            },
+            "prices": {
+                "sku-01": 7150,
+                "sku-02": 7150
             }
         },
         {
@@ -78,23 +78,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB2427/",
-            "title": "Sanrio characters(サンリオキャラクターズ) プリントトートバッグ / ハローキティ KT-5301",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/427/tb2427-03_1.jpg",
-            "price": "1,430円",
-            "preorder": false,
-            "stock": {
-                "variant-99570824": true,
-                "variant-99570825": true,
-                "variant-99570826": true
-            },
-            "prices": {
-                "sku-03": 1430,
-                "sku-02": 1430,
-                "sku-01": 1430
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX7150/",
             "title": "Sanrio characters(サンリオキャラクターズ) ダイカットサガラパスケース / ハローキティ SAN-0091",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/150/sx7150-03_1.jpg",
@@ -109,6 +92,38 @@
                 "sku-03": 2750,
                 "sku-02": 2750,
                 "sku-01": 2750
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5543/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY タテ型マルチポーチ PJKT-P003",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/543/tc5543-01_1.jpg",
+            "price": "5,060円",
+            "preorder": false,
+            "stock": {
+                "variant-99643315": true,
+                "variant-99643316": true
+            },
+            "prices": {
+                "sku-01": 5060,
+                "sku-02": 5060
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB2427/",
+            "title": "Sanrio characters(サンリオキャラクターズ) プリントトートバッグ / ハローキティ KT-5301",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/427/tb2427-03_1.jpg",
+            "price": "1,430円",
+            "preorder": false,
+            "stock": {
+                "variant-99570824": true,
+                "variant-99570825": true,
+                "variant-99570826": true
+            },
+            "prices": {
+                "sku-03": 1430,
+                "sku-02": 1430,
+                "sku-01": 1430
             }
         },
         {
@@ -128,21 +143,6 @@
                 "sku-03": 1738,
                 "sku-01": 1738,
                 "sku-04": 1738
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5543/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY タテ型マルチポーチ PJKT-P003",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/543/tc5543-01_1.jpg",
-            "price": "5,060円",
-            "preorder": false,
-            "stock": {
-                "variant-99643315": true,
-                "variant-99643316": true
-            },
-            "prices": {
-                "sku-01": 5060,
-                "sku-02": 5060
             }
         },
         {
@@ -259,21 +259,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5541/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY 2WAYトートバッグ ショルダーバッグ PJKT-B005",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/541/tc5541-02_1.jpg",
-            "price": "9,350円",
-            "preorder": false,
-            "stock": {
-                "variant-99643484": true,
-                "variant-99643486": true
-            },
-            "prices": {
-                "sku-02": 9350,
-                "sku-01": 9350
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC5540/",
             "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY ランチトートバッグ サブバッグ PJKT-B004",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/540/tc5540-01_1.jpg",
@@ -286,6 +271,21 @@
             "prices": {
                 "sku-01": 5830,
                 "sku-02": 5830
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5541/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY 2WAYトートバッグ ショルダーバッグ PJKT-B005",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/541/tc5541-02_1.jpg",
+            "price": "9,350円",
+            "preorder": false,
+            "stock": {
+                "variant-99643484": true,
+                "variant-99643486": true
+            },
+            "prices": {
+                "sku-02": 9350,
+                "sku-01": 9350
             }
         },
         {
