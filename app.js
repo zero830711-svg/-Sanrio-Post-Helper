@@ -3027,7 +3027,7 @@ async function renderToday(){
     return catalog.get(id);
   }
   const hasPhoto=x=>catalogPhotos(x).length>0;
-  if(feed==='focus'||feed==='reuse')ranked.sort((a,b)=>Number(hasPhoto(b))-Number(hasPhoto(a)));
+  if(feed==='focus')ranked.sort((a,b)=>Number(hasPhoto(b))-Number(hasPhoto(a)));
   const freshRestocks=all.filter(x=>{
     const obs=todayOps.observation(x);
     return obs?.restocked&&todayOps.checkStatus(x).kind==='available'&&!isCandidateExcluded(x)&&!(Date.parse(x.lastRepostedAt||'')>=obs.at)&&!globalThis.sphWork?.match(x,obs.at);
@@ -3114,7 +3114,8 @@ async function renderToday(){
       '<button type="button" class="small-btn" data-today-action="stock-available" data-id="'+esc(x.id)+'">販売確認済み</button>'+
       '<button type="button" class="small-btn" data-today-action="stock-wait" data-id="'+esc(x.id)+'">在庫切れ・入荷待ち</button><button type="button" class="small-btn" data-today-action="stock-ended" data-id="'+esc(x.id)+'">販売終了</button><p class="backup-note">商品・販売条件を確認後に記録。終了記録は過去投稿を削除しません。</p></details>';
     const blog=article?'<div class="today-blog-tools"><a href="'+esc(article.url)+'" target="_blank" rel="noopener noreferrer">ブログ記事</a><button type="button" class="small-btn" data-today-action="blog-copy" data-id="'+esc(x.id)+'">ブログ誘導文コピー</button></div>':'';
-    const reviewHead=i===firstPlain?'<h3 class="catalog-divider">写真なし・動画のみ</h3>':'';
+    const reviewHead=(feed==='focus'&&i===firstPlain?'<h3 class="catalog-divider">写真なし・動画のみ</h3>':'')+
+      (availability.kind==='review'&&(i===0||i===firstPlain||todayOps.checkStatus(items[i-1]).kind==='available')?'<p class="today-reuse-review-title">販売状況の確認候補（在庫・価格未確認）</p>':'');
     const click=metricNullable(x.urlClicks??x.clicks);
     const rate=metricNumber(x.impressions)&&click!=null?'CTR '+percentText(metricRate(x.urlClicks??x.clicks,x.impressions)):'';
     const date=postedTime(x)?new Date(postedTime(x)).toLocaleDateString('ja-JP'):'';
