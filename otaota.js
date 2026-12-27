@@ -1201,7 +1201,7 @@
   }
   const shop=ranked.find(p=>shoppingWeight(p)>=15&&todayHasPhoto(p));
   if(shop&&!picks.includes(shop)&&picks.length<5&&!picks.some(p=>shoppingWeight(p)>=15))picks.push(shop);
-  for(const p of ranked){if(picks.length>=5)break;if(!picks.includes(p)&&!(visits(p)&&picks.some(visits)))picks.push(p)}return sortTodayPicks(picks);
+  return sortTodayPicks(picks);
  }
  function todaySlot(pick){
   const today=todayJst(),s=pick.signal;
@@ -1497,6 +1497,22 @@
   if(todayMoreDay!==day){todayMoreDay=day;todayMoreKind='all';todayMoreLimit=5;pane.open=false;}
   todayMoreRows=rows;todayTopCount=topCount;pane.hidden=!rows.length;
   $('otaTodayMoreTitle').textContent='ほかの投稿候補（'+rows.length+'件）';
+  let extra=$('chiMorePreview');
+  if(!extra){extra=element('div','');extra.id='chiMorePreview';pane.before(extra)}
+  extra.replaceChildren();extra.hidden=pane.open||!rows.length||topCount>=5;
+  if(!extra.hidden){
+   extra.append(element('strong','💡 あわせてチェック'));
+   for(const pick of rows.slice(0,Math.max(0,5-topCount))){
+    const item=pick.entry.item;
+    const btn=ideaBtn((pick.group?.title||item.title)+'　›',()=>{
+     if(pick.group)openSeries(pick.group,pick.members);
+     else if(pick.draft&&pick.draft[0]!==item.url)edit(withSources({...pick.draft[1].item,dailyKey:item.dailyKey},[item,...(item.relatedSources||[])]));
+     else edit(item,pick.body)
+    });
+    btn.style.cssText='display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;height:auto;min-height:42px;margin:6px 0;padding:9px';
+    extra.append(btn)
+   }
+  }
   if(!pane.open||!rows.length)return;
   for(const b of todayKindButtons)b.setAttribute('aria-pressed',String(b.dataset.otaTodayKind===todayMoreKind));
   const filtered=todayMoreKind==='all'?rows:rows.filter(p=>todayMoreKind==='affiliate'?(todayPurchaseRoute(p)==='affiliate'||confirmedTodayLinks(p.entry.item).length):todayKind(p)===todayMoreKind);
@@ -1505,7 +1521,7 @@
   $('otaTodayNext').hidden=filtered.length<=todayMoreLimit;
   $('otaTodayNext').textContent='もっと見る（あと'+Math.max(0,filtered.length-todayMoreLimit)+'件）';
  }
- $('otaTodayMore').addEventListener('toggle',()=>{if($('otaTodayMore').open)renderTodayMore();});
+ $('otaTodayMore').addEventListener('toggle',()=>{renderTodayMore();});
  for(const b of todayKindButtons)b.onclick=()=>{todayMoreKind=b.dataset.otaTodayKind;todayMoreLimit=5;renderTodayMore();};
  $('otaTodayNext').onclick=()=>{todayMoreLimit+=5;renderTodayMore();};
  async function refreshToday(force=false){
