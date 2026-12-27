@@ -1,3 +1,57 @@
+// Daily editorial records do not share the large discovery/localStorage quota.
+// IndexedDB stores one small mark or draft per item; legacy records are read, not deleted.
+const dailyPostStorage=(()=>{
+  const LEGACY='sphDailyPipelineMarksV1';
+  const draftKey=blog=>'sphDailyBlogDraftV2:'+blog;
+  let opening;
+  function db(){
+    if(!opening)opening=new Promise((resolve,reject)=>{
+      try{
+        const req=indexedDB.open('sphDailyPostStorage',1);
+        req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('marks'))d.createObjectStore('marks');if(!d.objectStoreNames.contains('drafts'))d.createObjectStore('drafts');};
+        req.onsuccess=()=>{const d=req.result;d.onversionchange=()=>{d.close();opening=null;};resolve(d);};
+        req.onerror=()=>reject(req.error||new Error('記録用ストレージを開けません。'));
+        req.onblocked=()=>reject(new Error('記録用ストレージを開けません。'));
+      }catch(e){reject(e);}
+    }).catch(e=>{opening=null;throw e;});
+    return opening;
+  }
+  async function transaction(store,mode,action){
+    const d=await db();
+    return new Promise((resolve,reject)=>{
+      const tx=d.transaction(store,mode),req=action(tx.objectStore(store));
+      tx.oncomplete=()=>resolve(req.result);
+      tx.onabort=()=>reject(tx.error||req.error||new Error('ストレージへの保存に失敗しました。'));
+    });
+  }
+  function legacyMarks(){
+    try{const value=JSON.parse(localStorage.getItem(LEGACY)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}
+  }
+  async function readMarks(){
+    const marks=legacyMarks();
+    try{
+      const records=await transaction('marks','readonly',s=>s.getAll());
+      for(const r of records||[])if(r?.code&&(!marks[r.code]||Number(r.time)>=Number(marks[r.code].time)))marks[r.code]={reason:r.reason,time:r.time};
+    }catch{}return marks;
+  }
+  async function writeMark(code,reason){
+    const record={code,reason,time:Date.now()};
+    try{await transaction('marks','readwrite',s=>s.put(record,code));}
+    catch{const marks=legacyMarks();marks[code]={reason,time:record.time};localStorage.setItem(LEGACY,JSON.stringify(marks));}
+    return {reason,time:record.time};
+  }
+  async function readDraft(blog){
+    let stored=null,fallback=null;
+    try{stored=await transaction('drafts','readonly',s=>s.get(blog));}catch{}
+    try{fallback=JSON.parse(localStorage.getItem(draftKey(blog))||'null');}catch{}
+    return fallback&&(!stored||Number(fallback.draftSavedAt)>Number(stored.draftSavedAt))?fallback:stored;
+  }
+  async function writeDraft(blog,draft){
+    try{await transaction('drafts','readwrite',s=>s.put(draft,blog));}
+    catch{localStorage.setItem(draftKey(blog),JSON.stringify(draft));}
+  }
+  return {legacyMarks,readMarks,writeMark,readDraft,writeDraft};
+})();
 /* Loaded without network activity; discovery starts only when its section opens. */
 const lovelyWatch = (()=>{
   const KEY='sphLovelyDiscoveryV1';
@@ -155,8 +209,10 @@ const lovelyWatch = (()=>{
     const value=state();const draft=selected?{...selected,ownAmazon:el('lovelyAmazon').value.trim(),ownRakuten:el('lovelyRakuten').value.trim(),note:el('lovelyNote').value.trim(),postText:el('lovelyPostText').value,postEdited,postLinks,draftSavedAt:Date.now(),selectedPhotos:[...imageChoices],layout,tight,photoSignature:photoSignature(selected)}:null;
     const blog=dailyBlogUrl();
     if(blog&&draft){
-      value.dailyBlogDrafts=value.dailyBlogDrafts||{};delete value.dailyBlogDrafts[blog];value.dailyBlogDrafts[blog]=draft;
-      value.dailyBlogDrafts=Object.fromEntries(Object.entries(value.dailyBlogDrafts).slice(-20));rememberPreparation();
+      const session=externalEditor;session.dailyDraft=draft;rememberPreparation();linkControls();
+      // Do not rewrite the already-full shared localStorage object.
+      dailyPostStorage.writeDraft(blog,draft).catch(()=>{if(externalEditor===session)el('lovelyPostStatus').textContent='下書きの保存ができませんでした。本文をコピーしてください（投稿済み記録とは別です）。';});
+      return draft;
     }else{
       value.draft=draft;
       if(selected){value.drafts=value.drafts||{};delete value.drafts[selected.url];value.drafts[selected.url]=draft;value.drafts=Object.fromEntries(Object.entries(value.drafts).slice(-20));rememberPreparation();}
@@ -1189,7 +1245,7 @@ yoshikitty|ヨシキティ
     options.host.classList.add('lovely-editor-host');options.host.append(el('lovelyEditor'));
     chooseSequence++;detailLoading=false;
     el('lovelyPhotos').disabled=false;el('lovelyConfirmed').disabled=false;el('lovelyRetailerRetry').disabled=false;
-    const saved=state(),blog=dailyBlogUrl(),blogSaved=blog&&saved.dailyBlogDrafts?.[blog],draft=blogSaved||saved.drafts?.[item.url];
+    const saved=state(),blog=dailyBlogUrl(),blogSaved=blog&&(options.dailyDraft||saved.dailyBlogDrafts?.[blog]),draft=blogSaved||saved.drafts?.[item.url];
     if(!blog&&!draft&&item.origin!=='amazon-search'){
       saved.drafts=saved.drafts||{};saved.drafts[item.url]={...item,photoSignature:photoSignature(item)};
       try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(_){}
@@ -1228,7 +1284,7 @@ yoshikitty|ヨシキティ
     }
   }
   function restorePreparation(item){
-    const session=preparations.get(item.url),saved=state(),draft=(dailyBlogUrl()&&saved.dailyBlogDrafts?.[dailyBlogUrl()])||saved.drafts?.[item.url]||saved.draft;
+    const session=preparations.get(item.url),saved=state(),draft=(dailyBlogUrl()&&(externalEditor?.dailyDraft||saved.dailyBlogDrafts?.[dailyBlogUrl()]))||saved.drafts?.[item.url]||saved.draft;
     const signature=photoSignature(item),same=session?.signature===signature;
     const choices=same?session.choices: draft?.url===item.url&&draft.photoSignature===signature?draft.selectedPhotos||[]:item.selectedPhotos||[];
     const mode=same?session:draft?.url===item.url&&draft.photoSignature===signature?draft:null;

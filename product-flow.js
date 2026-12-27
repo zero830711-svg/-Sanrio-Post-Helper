@@ -103,7 +103,8 @@ function resetPhotoPreviews(){photoPreviewUrls.forEach(url=>{try{URL.revokeObjec
 function showPhotoFile(index,file){files[index]=file;const label=photoLabelEls[index];if(label&&/^\d+x\d+$/.test(file.imageDimensions||''))label.textContent='写真'+(index+1)+'（'+file.imageDimensions.replace('x','×')+'px・解像度確認済み）';const img=photoPreviewEls[index];if(!img)return;if(photoPreviewUrls[index])URL.revokeObjectURL(photoPreviewUrls[index]);const url=URL.createObjectURL(file);photoPreviewUrls[index]=url;img.src=url;}
 let dailyFeed=null,dailyRequest=0,dailyLastFetch=0,dailyPending=false;
 const dailyZones=[['dailyPipelineList','dailyPipelineStatus',false],['todayDailyPipelineList','todayDailyPipelineStatus',true]];
-function dailySkipped(){try{return JSON.parse(localStorage.getItem('sphDailyPipelineMarksV1')||'{}')||{};}catch{return {};}}
+let dailyMarkCache={};
+function dailySkipped(){return {...dailyPostStorage.legacyMarks(),...dailyMarkCache};}
 function dailyHint(text){for(const [,id] of dailyZones)if(el(id))el(id).textContent=text;}
 async function loadDaily(force=false){
  const {key}=cloudSettings();
@@ -115,7 +116,8 @@ async function loadDaily(force=false){
   const r=await fetch(u.href,{headers:{Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(!r.ok)throw new Error('未取得');
   const d=await r.json();if(serial!==dailyRequest)return;if(!d.ok||!Array.isArray(d.items))throw new Error('未取得');
-  dailyFeed=d;dailyLastFetch=Date.now();renderDaily();
+  dailyMarkCache={...await dailyPostStorage.readMarks(),...dailyMarkCache};
+  if(serial!==dailyRequest)return;dailyFeed=d;dailyLastFetch=Date.now();renderDaily();
  }catch(_){if(serial!==dailyRequest)return;dailyFeed=null;for(const [id] of dailyZones)el(id)?.replaceChildren();dailyHint('今日の自動準備は未取得です。通常の検索・下書きは利用できます。');}
  finally{dailyPending=false;}
 }
@@ -144,16 +146,18 @@ function renderDaily(){
   if(!host.children.length){const p=document.createElement('p');p.className='backup-note';p.textContent='確認済みの優先候補はありません。';host.append(p);}
  }
 }
-function openDaily(item,fromToday=false){
- const scroll=window.scrollY;
+async function openDaily(item,fromToday=false){
+ const scroll=window.scrollY,blog=dailyPublishedUrl(item.blogUrl)?item.blogUrl:'';
+ const dailyDraft=blog?await dailyPostStorage.readDraft(blog):null;
  const images=[...new Set((Array.isArray(item.images)?item.images:[item.image]).filter(x=>safeURL(x,['image.rakuten.co.jp','r10s.jp'])))].slice(0,3);
  const product={url:item.url,title:item.displayTitle||item.title,source:'楽天の商品情報',origin:'product-search',ownRakuten:item.affiliate,
   products:[{store:'楽天',url:item.url}],selectedPhotos:images.map((_,i)=>i),
   productInfo:{url:item.url,title:item.title,itemCode:item.code,images,specs:item.specs||{},contents:[],checkedAt:item.checkedAt}};
  const host=el(fromToday?'todayDailyEditor':'flowRakutenArea'),browse=el(fromToday?'todayDailyBrowse':'flowBrowse');
  browse.hidden=true;host.hidden=false;if(!fromToday)el('flowEditor').hidden=true;
- lovelyWatch.openProduct(product,{host,dailyBlogUrl:dailyPublishedUrl(item.blogUrl)?item.blogUrl:'',fetchImage:index=>rakutenImageRequest(images[index],'',item.url),
-  onMark:async reason=>{const marks=dailySkipped();marks[item.code]={reason,time:Date.now()};localStorage.setItem('sphDailyPipelineMarksV1',JSON.stringify(marks));},
+ lovelyWatch.openProduct(product,{host,dailyBlogUrl:blog,dailyDraft,fetchImage:index=>rakutenImageRequest(images[index],'',item.url),
+  onBack:blog?async draft=>{if(draft)await dailyPostStorage.writeDraft(blog,draft);}:undefined,
+  onMark:async reason=>{dailyMarkCache[item.code]=await dailyPostStorage.writeMark(item.code,reason);},
   onClose:()=>{browse.hidden=false;if(fromToday)host.hidden=true;renderDaily();window.scrollTo({top:scroll,behavior:'instant'});}});
 }
 async function load(forceSources=false){

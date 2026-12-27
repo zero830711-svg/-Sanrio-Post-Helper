@@ -205,3 +205,37 @@ test('公開ブログ誘導ではAI・コピー・共有も記事URLだけ、元
  await expect(page.locator('#lovelyBlogLinkBox')).toBeHidden();
  expect(await page.locator('#lovelyPostText').inputValue()).toContain(search);
 });
+
+test('iPhone保存容量超過でも今日の投稿済み・見送り・ブログ下書きが再起動後も保持される',async({page})=>{
+ const now=new Date().toISOString();
+ const items=[0,1,2].map(i=>({code:'shop1:quota'+i,title:'ハローキティ 商品'+i,url:'https://item.rakuten.co.jp/shop1/quota'+i+'/',image:'https://image.rakuten.co.jp/shop1/quota'+i+'.jpg',affiliate,price:1200,checkedAt:now,blogUrl:'https://sanrio-fan.site/sf-daily-product-'+String(i+1).repeat(20)+'/',specs:{サイズ:'約10cm'}}));
+ const legacy={earlier:{reason:'used',time:42}};
+ await page.addInitScript(({legacy})=>{
+   const real=Storage.prototype.setItem;
+   // The browser can read its existing data but future writes to localStorage fail.
+   real.call(localStorage,'sphDailyPipelineMarksV1',JSON.stringify(legacy));
+   Storage.prototype.setItem=function(k,v){if(k==='sphDailyPipelineMarksV1'||k==='sphLovelyDiscoveryV1'||k.startsWith('sphDailyBlogDraftV2:'))throw new DOMException('The quota has been exceeded.','QuotaExceededError');return real.call(this,k,v);};
+ },{legacy});
+ await setup(page,entry(),{daily:{ok:true,checkedAt:now,publishedCount:3,items}});
+ await page.locator('#homeTodayTab').click();
+ const shelf=page.locator('#todayDailyPipeline');
+ await expect(shelf.getByRole('button',{name:'SNS投稿準備'})).toHaveCount(3);
+ await shelf.getByRole('button',{name:'SNS投稿準備'}).first().click();
+ const manual='🎀 編集したブログ紹介文\n'+items[0].blogUrl+'\n#pr';
+ await page.locator('#lovelyPostText').fill(manual);
+ await page.locator('#lovelyBack').click();
+ await shelf.getByRole('button',{name:'SNS投稿準備'}).first().click();
+ await expect(page.locator('#lovelyPostText')).toHaveValue(manual);
+ await page.locator('#lovelyDone').click();
+ await expect(shelf.getByRole('button',{name:'SNS投稿準備'})).toHaveCount(2);
+ await expect(page.locator('#todayDailyBrowse')).toBeVisible();
+ await shelf.getByRole('button',{name:'SNS投稿準備'}).first().click();
+ await page.locator('#lovelySkip').click();
+ await expect(shelf.getByRole('button',{name:'SNS投稿準備'})).toHaveCount(1);
+ await expect(shelf.getByText('ハローキティ 商品2')).toBeVisible();
+ // The old localStorage mark record and all prior data remain unchanged.
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('sphDailyPipelineMarksV1')))).toEqual(legacy);
+ await page.reload();await page.locator('#homeTodayTab').click();
+ await expect(shelf.getByRole('button',{name:'SNS投稿準備'})).toHaveCount(1);
+ await expect(shelf.getByText('ハローキティ 商品2')).toBeVisible();
+});
