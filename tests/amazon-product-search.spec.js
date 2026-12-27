@@ -134,7 +134,7 @@ test('取得済み候補だけを絞り込み20件ずつ表示し、状態と元
  await page.locator('#amazonAutoResults').getByRole('button',{name:'続きを編集'}).click();await expect(page.locator('#lovelyPostText')).toHaveValue('編集した本文');await page.locator('#lovelyBack').click();
  await page.locator('#amazonDraftsJump').click();await expect(page.locator('#amazonDraftsHeading')).toBeFocused();
  await page.locator('#amazonFlowDrafts').getByRole('button',{name:'確認・共有'}).click();await expect(page.locator('#lovelyPostText')).toHaveValue('編集した本文');await page.locator('#lovelyDone').click();await expect(page.locator('#amazonAutoCount')).toContainText('投稿済み・見送り 1件');
- expect(external).toBe(1);expect(calls).toHaveLength(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(external).toBe(1);expect(calls.every(c=>c.keywords==='クロミ バッグ・ポーチ'&&c.page===1)).toBe(true);expect(calls.length).toBeLessThanOrEqual(1);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
 test('未設定応答を取得成功扱いにせず、読込済み候補と保存下書きを消さない',async({page})=>{

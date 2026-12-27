@@ -226,18 +226,18 @@ test('投稿待ちで保存候補を絞り込み、公式の日付と月だけ�
  await expect(dates.getByRole('link',{name:'公式情報',exact:true}).first()).toHaveAttribute('href',readyUrl);
 });
 
-test('投稿用の上部7タブはスマホ幅で横スクロールせず1段に収まる',async({page})=>{
+test('投稿用の上部9タブはスマホ幅で横スクロールせず2段に収まる',async({page})=>{
  await page.goto('/');
  const tablist=page.getByRole('tablist',{name:'投稿候補の切り替え'});
  const tabs=tablist.getByRole('tab');
- await expect(tabs).toHaveCount(7);
+ await expect(tabs).toHaveCount(9);
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   const layout=await tablist.evaluate(list=>{
    const outer=list.getBoundingClientRect();
    const boxes=[...list.querySelectorAll('[role="tab"]')].map(tab=>tab.getBoundingClientRect());
    return {
-    row:boxes.every(box=>box.top===boxes[0].top),
+    row:new Set(boxes.map(box=>box.top)).size===2,
     contained:boxes.every(box=>box.left>=outer.left&&box.right<=outer.right+1&&box.height>=44),
     overflow:list.scrollWidth-list.clientWidth,
     swipeable:['scroll','auto'].includes(getComputedStyle(list).overflowX)
@@ -251,6 +251,7 @@ test('投稿用の上部7タブはスマホ幅で横スクロールせず1段に
 
 test('本日の切替と下書きの見送り・復元',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route(/^https:\/\/(?!cdn\.jsdelivr\.net\/)/,r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.goto('/');
  await page.evaluate(()=>{
   lovelyWatch.postQueueDrafts=async()=>[{title:'試験商品',source:'テスト',url:'https://example.org/1',savedAt:Date.now()-31*86400000}];

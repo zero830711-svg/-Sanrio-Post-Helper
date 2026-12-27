@@ -24,6 +24,7 @@ on:
       - "server/lolipop/product-flow.php"
       - "lovely-watch.js"
       - "new-product-ranking.js"
+      - "archive-score.js"
       - "server/lolipop/lovely-watch.php"
       - "server/lolipop/overseas.php"
       - "server/lolipop/news.php"
@@ -66,6 +67,7 @@ on:
       - "server/lolipop/product-flow.php"
       - "lovely-watch.js"
       - "new-product-ranking.js"
+      - "archive-score.js"
       - "server/lolipop/lovely-watch.php"
       - "server/lolipop/overseas.php"
       - "server/lolipop/news.php"
@@ -92,6 +94,10 @@ permissions:
 
 jobs:
   mobile-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -151,7 +157,7 @@ jobs:
         run: npx playwright install --with-deps webkit
 
       - name: Test current repository files at iPhone size
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.part }}/4
         env:
           CI: true
           BASE_URL: http://127.0.0.1:4173
@@ -160,7 +166,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: playwright-mobile-report
+          name: playwright-mobile-report-${{ matrix.part }}
           path: |
             playwright-report/
             test-results/

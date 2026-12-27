@@ -56,13 +56,13 @@ function archive_priorities(string $path):array {
  $posts=[];
  foreach($data['items']??[] as $x){
   if(!is_array($x)||!empty($x['_deleted'])||!empty($x['excluded']))continue;
-  $posts[]=array_intersect_key($x,array_flip(['id','postId','title','text','urlClicks','impressions','bookmarks','reposts','deleted','deletedAt','isDeleted']));
+  $posts[]=array_intersect_key($x,array_flip(['id','postId','title','text','urlClicks','impressions','bookmarks','reposts','postedAt','archiveTargets','price','deleted','deletedAt','isDeleted']));
  }
  return $posts;
 }
 function apply_archive_scores(array &$items,array $posts):void {
  if(!$items)return;
- $input=json_encode(['posts'=>$posts,'items'=>array_map(static fn($r)=>['title'=>$r['title']],array_values($items))],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+ $input=json_encode(['posts'=>$posts,'items'=>array_map(static fn($r)=>['title'=>$r['title'],'price'=>$r['price']??null],array_values($items))],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
  $proc=proc_open(['node',__DIR__.'/../archive-score.js'],[['pipe','r'],['pipe','w'],['pipe','w']],$pipes);
  if(!is_resource($proc))throw new RuntimeException('Ranking unavailable');
  fwrite($pipes[0],$input);fclose($pipes[0]);

@@ -191,6 +191,9 @@ input.onchange=async()=>{
  let changed=!old||old.text!==x.text;
  if(typeof archiveLinkMap!=="undefined")for(const entity of t.entities?.urls||[]){
   const src=entity.expanded_url,dst=entity.unwound_url||entity.unwound?.url;
+  if(/^https?:\/\/t\.co\/[a-z0-9]+$/i.test(entity.url||'')&&/^https?:\/\//i.test(src||'')&&x.archiveTargets?.[entity.url]!==src){
+   x.archiveTargets={...x.archiveTargets,[entity.url]:src};changed=true;
+  }
   const kind=archiveLinkMap.kind(src);
   if(kind&&archiveLinkMap.parse(dst,kind)&&!x.archiveTargets?.[src]){
    const target=new URL(dst);x.archiveTargets={...x.archiveTargets,[src]:target.origin+target.pathname};changed=true;

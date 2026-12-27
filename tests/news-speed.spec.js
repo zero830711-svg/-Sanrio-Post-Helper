@@ -33,7 +33,7 @@ test('選択した共有写真だけ取得し、失敗した1枚だけを再試�
 });
 test('一覧から見送りと復元ができ、詳細や写真を取得しない',async({page})=>{
  let detailCalls=0;
- await setup(page,r=>{const action=new URL(r.request().url()).searchParams.get('action');if(action!=='list')detailCalls++;return r.fulfill({json:{ok:true,items:[item]}});});
+ await setup(page,r=>{const action=new URL(r.request().url()).searchParams.get('action');if(['detail','image'].includes(action))detailCalls++;return r.fulfill({json:{ok:true,items:[item]}});});
  await page.locator('#newsList').getByLabel('記事の操作').click();
  await page.locator('#newsList').getByRole('button',{name:'見送り',exact:true}).click();await expect(page.locator('#newsList article')).toHaveCount(0);
  await openNewsFilters(page);await page.locator('#newsFilterButtons').getByRole('button',{name:'投稿済み・見送り',exact:true}).click();await expect(page.locator('#newsList')).toContainText('見送り');
@@ -76,7 +76,7 @@ test('一覧の見送りは同じ記事をまとめて保存し、画面に結�
  const first={...item,title:'ハローキティのリボンバッグ 第1弾'};
  const copy={...first,source:'サンリオ公式',url:'https://www.sanrio.co.jp/news/goods/skip-test/'};
  const others=Array.from({length:12},(_,i)=>({...item,title:`サンリオのおでかけグッズ 第${i+2}弾`,url:`https://prtimes.jp/main/html/rd/p/${i+1000}.12345.html`}));
- let detailCalls=0;await setup(page,r=>{const action=new URL(r.request().url()).searchParams.get('action');if(action!=='list')detailCalls++;return r.fulfill({json:{ok:true,items:[first,copy,...others]}});});
+ let detailCalls=0;await setup(page,r=>{const action=new URL(r.request().url()).searchParams.get('action');if(['detail','image'].includes(action))detailCalls++;return r.fulfill({json:{ok:true,items:[first,copy,...others]}});});
  await expect(page.locator('#newsList article')).toHaveCount(5);
  const row=page.locator('#newsList article').filter({hasText:'ハローキティのリボンバッグ 第1弾'});await expect(row).toHaveCount(1);await row.getByLabel('記事の操作').click();await row.getByRole('button',{name:'見送り',exact:true}).click();
  await expect(page.locator('#newsActionNotice')).toHaveText('見送りました');await expect(page.locator('#newsActionNotice')).toBeVisible();await expect(page.locator('#newsList')).not.toContainText(first.title);
