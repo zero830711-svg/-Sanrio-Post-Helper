@@ -48,21 +48,27 @@ function watchAmazon(string $asin):?bool{
 function watchRakutenHit($items,$shop,$slug,$expected=1):bool{
  foreach($items as $i){
   if((string)($i['availability']??'')!==(string)$expected||explode(':',$i['itemCode']??'')[0]!==$shop||preg_match('/予約|取り?寄せ|入荷待ち/u',$i['itemName']??''))continue;
-  $url=$i['itemUrl']??'';
+  $url=html_entity_decode($i['itemUrl']??'',ENT_QUOTES|ENT_HTML5,'UTF-8');
   if(parse_url($url,PHP_URL_HOST)==='hb.afl.rakuten.co.jp'){parse_str(parse_url($url,PHP_URL_QUERY)?:'',$q);$url=$q['pc']??'';}
   if(parse_url($url,PHP_URL_HOST)==='item.rakuten.co.jp'&&trim(parse_url($url,PHP_URL_PATH)?:'','/')===$shop.'/'.$slug)return true;
  }
  return false;
 }
+function stockRows($data){
+ if(!is_array($data)||isset($data['error'])||isset($data['errors']))return null;
+ $rows=$data['items']??$data['Items']??null;
+ if(!is_array($rows))return in_array($data['count']??null,[0,'0'],true)?[]:null;
+ return array_map(static fn($row)=>$row['Item']??$row['item']??$row,$rows);
+}
 function watchRakuten($shop,$slug):?bool{
  $s=require __DIR__.'/.rakuten-settings.php';
- $params=['applicationId'=>$s['applicationId'],'affiliateId'=>$s['affiliateId'],'shopCode'=>$shop,'keyword'=>$slug,'availability'=>0,'hits'=>30,'formatVersion'=>2,'elements'=>'itemCode,itemName,itemUrl,availability'];
+ $params=['applicationId'=>$s['applicationId'],'affiliateId'=>$s['affiliateId'],'shopCode'=>$shop,'keyword'=>$slug,'availability'=>0,'hits'=>30,'formatVersion'=>2,'elements'=>'count,itemCode,itemName,itemUrl,availability'];
  $ch=curl_init('https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'.http_build_query($params,'','&',PHP_QUERY_RFC3986));
  curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>15,CURLOPT_HTTPHEADER=>['accessKey: '.$s['accessKey'],'Origin: https://fan-info.zombie.jp'],CURLOPT_REFERER=>'https://fan-info.zombie.jp/']);
  $r=json_decode((string)curl_exec($ch),true);
  $code=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
- if($code!==200||!is_array($r['items']??$r['Items']??null))throw new RuntimeException('Rakuten status',$code);
- $items=$r['items']??$r['Items'];
+ $items=stockRows($r);
+ if($code!==200||$items===null)throw new RuntimeException('Rakuten status',$code);
  if(watchRakutenHit($items,$shop,$slug))return true;
  return watchRakutenHit($items,$shop,$slug,0)?false:null;
 }
