@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3766";
+const APP_VERSION="2026.12.27-3767";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2209,7 +2209,7 @@ function archiveKeyword(x){
  const s=[x.title,x.text].join(' ').replace(/https?:\/\/\S+/g,'');
  const character=s.match(/ポムポムプリン|ポチャッコ|マイメロディ|ハローキティ|クロミ|ハンギョドン|シナモロール|シュガーバニーズ|こぎみゅん|マイスウィートピアノ/)?.[0]||'サンリオ';
  const brand=s.match(/Razer|TOP TOY|サンキューマート|リーメント|グルマンディーズ|粧美堂/i)?.[0]||'';
- const name=p.precise?p.name:s.match(/旅行日記|マスコットコレクション|寝具|ぬいぐるみ|シール帳|ヘアクリップ|アクリルスタンド|マスコット|ショルダー|フィギュア|キーホルダー|リュック|ポーチ|バッグ|チャーム/)?.[0];
+ const name=p.precise?p.name:s.match(/なかよしパジャマ|魔法のタワシ|旅行日記|マスコットコレクション|寝具|ぬいぐるみ|シール帳|ヘアクリップ|アクリルスタンド|マスコット|ショルダー|フィギュア|キーホルダー|リュック|ポーチ|バッグ|チャーム/)?.[0];
  if(!name&&!brand)return '';
  return [...new Set([character,brand,name].filter(Boolean))].join(' ').replace(/https?:\/\/\S+/g,'').slice(0,65);
 }
@@ -2223,7 +2223,7 @@ function paintArchiveResults(){
    const matches=(result.links||[]).filter(l=>archiveLinkMap.parse(row.url,archiveLinkMap.kind(l.url)));
    if(matches.length===1){
     const span=document.createElement('span'),b=document.createElement('button');
-    span.dataset.sphShort=matches[0].url;b.dataset.bindShort='save';b.dataset.targetUrl=row.url;b.className='small-btn';b.type='button';b.textContent='同じ商品なら監視に登録';span.append(b);box.append(span);
+    span.dataset.sphShort=matches[0].url;span.dataset.bindPost=box.dataset.archiveResult;b.dataset.bindShort=archiveLinkMap.ignored(matches[0].url)?'watch':'save';b.dataset.targetUrl=row.url;b.className='small-btn';b.type='button';b.textContent=b.dataset.bindShort==='watch'?'この商品だけ監視する':'同じ商品なら監視に登録';span.append(b);box.append(span);
    }
   }
  }
@@ -2320,7 +2320,18 @@ function selectionPriority(x){
 
 /* No automatic affiliate requests. Only inspect an explicitly selected short link. */
 const archiveLinkMap=(()=>{
- const storage='sphShortTargetsV1';
+ const storage='sphShortTargetsV1',watchKey='sphArchiveWatchByPost1';
+ let watch={};
+ const watchId=(x,url)=>JSON.stringify([String(x.id),url]);
+ function watchIds(x){
+  if(!x.id)return [];
+  const result=[];
+  for(const l of todayAffiliateLinks(x)){
+   const v=watch[watchId(x,l.url)];
+   if(v&&manual[l.url]===''){const p=parse(v,kind(l.url));if(p)result.push(p)}
+  }
+  return result;
+ }
  let checkingUrl='';
  function message(value){const el=$('archiveBindNotice');if(el)el.textContent=value;}
  let manual={},known=new Map(),byUrl=new Map(),page=20,hasManual=false;
@@ -2352,7 +2363,7 @@ const archiveLinkMap=(()=>{
   known.set(url,known.has(url)&&known.get(url)!==id?'':id);
  }
  function reload(all){
-  manual=read(storage,{});hasManual=Object.keys(manual).length>0;known=new Map();byUrl=new Map();
+  watch=read(watchKey,{});manual=read(storage,{});hasManual=Object.keys(manual).length>0;known=new Map();byUrl=new Map();
   for(const [code,url] of Object.entries(read('sphRakutenFlowShortLinksV1',{})))if(kind(url)==='rakuten')suggest(url,code);
   const amazon=read('sphAmazonScoutCandidatesV1',[]);
   if(Array.isArray(amazon))for(const x of amazon)if(x?.linkMode==='item'&&x.affiliateUrl!==x.searchUrl&&kind(x.affiliateUrl)==='amazon')suggest(x.affiliateUrl,x.itemUrl);
@@ -2373,22 +2384,23 @@ const archiveLinkMap=(()=>{
   if(!known.size&&!hasManual)return;
   for(const l of todayAffiliateLinks(item)){const v=id(l.url);if(v)ids.add(v)}
  }
- function controls(url){
+ function controls(url,x){
+  const current=watch[watchId(x,url)];
   const v=id(url);
-  return '<div data-sph-short="'+esc(url)+'" style="overflow-wrap:anywhere;margin:6px 0"><strong>'+esc(v|| (manual[url]===''?'監視対象外':known.has(url)?'要確認':'未登録'))+'</strong> <small>'+esc(url)+'</small> '+
+  return '<div data-bind-post="'+esc(x.id)+'" data-sph-short="'+esc(url)+'" style="overflow-wrap:anywhere;margin:6px 0"><strong>'+esc(v|| (manual[url]===''?(current?'監視のみ '+current:'単品紐付け対象外'):known.has(url)?'要確認':'未登録'))+'</strong> <small>'+esc(url)+'</small> '+
     (!v&&manual[url]!==''?'<button type="button" class="small-btn" data-bind-short="inspect">転送先を確認</button> ':'')+
-    '<button type="button" class="small-btn" data-bind-short="save">'+(v?'変更':'商品ID登録')+'</button> '+
+    (manual[url]===''?(current?'<button type="button" class="small-btn" data-bind-short="unwatch">監視解除</button>':'<button type="button" class="small-btn" data-bind-short="watch">監視用商品を登録</button>'):'<button type="button" class="small-btn" data-bind-short="save">'+(v?'変更':'商品ID登録')+'</button> ')+
     (v?'<button type="button" class="small-btn" data-bind-short="ignore">解除</button>':manual[url]!==''?'<button type="button" class="small-btn" data-bind-short="ignore">検索・まとめ</button>':'<button type="button" class="small-btn" data-bind-short="reset">戻す</button>')+'</div>';
  }
- function inline(x){return todayAffiliateLinks(x).filter(l=>kind(l.url)).map(l=>controls(l.url)).join('')}
+ function inline(x){return todayAffiliateLinks(x).filter(l=>kind(l.url)).map(l=>controls(l.url,x)).join('')}
  function panel(){
   const root=$('archiveBindings');if(!root)return;
   const urls=[...byUrl.keys()].sort((a,b)=>metricNumber(byUrl.get(b).urlClicks)-metricNumber(byUrl.get(a).urlClicks));
   const bound=urls.filter(u=>id(u)).length;
-  root.querySelector('summary').textContent='短縮リンクの管理　登録 '+bound+' / '+urls.length+'件';
+  root.querySelector('summary').textContent='短縮リンクの管理　登録 '+bound+' / '+urls.length+'件・単品対象外 '+urls.filter(u=>manual[u]==='').length+'件';
   const mode=root.querySelector('select').value;
-  const list=urls.filter(u=>mode==='all'||(mode==='registered'?id(u):!id(u)&&manual[u]!==''));
-  root.querySelector('[data-bind-list]').innerHTML=list.slice(0,page).map(u=>'<div style="padding:8px;border-top:1px solid #eee">'+esc(todayOps.title(byUrl.get(u)))+'　'+metricNumber(byUrl.get(u).urlClicks)+'クリック '+controls(u)+'</div>').join('')+(list.length>page?'<button class="small-btn" data-bind-short="more">さらに20件</button>':'');
+  const list=urls.filter(u=>mode==='all'||(mode==='registered'?id(u):mode==='ignored'?manual[u]==='':!id(u)&&manual[u]!==''));
+  root.querySelector('[data-bind-list]').innerHTML=list.slice(0,page).map(u=>'<div style="padding:8px;border-top:1px solid #eee">'+esc(todayOps.title(byUrl.get(u)))+'　'+metricNumber(byUrl.get(u).urlClicks)+'クリック '+controls(u,byUrl.get(u))+'</div>').join('')+(list.length>page?'<button class="small-btn" data-bind-short="more">さらに20件</button>':'');
  }
  async function act(e){
   const btn=e.target.closest('[data-bind-short]');if(!btn)return;
@@ -2397,6 +2409,19 @@ const archiveLinkMap=(()=>{
   const url=btn.closest('[data-sph-short]')?.dataset.sphShort,k=kind(url);if(!k)return;
   if(checkingUrl)return;
   const next={...read(storage,{})};
+  if(action==='watch'||action==='unwatch'){
+   const post=btn.closest('[data-sph-short]').dataset.bindPost;if(!post||next[url]!=='')return;
+   const w={...read(watchKey,{})},name=watchId({id:post},url);
+   if(action==='watch'){
+    const raw=prompt('元のリンクは検索・まとめのまま、この投稿の監視に使う単品URLまたは商品IDを指定してください。',btn.dataset.targetUrl||'');
+    if(!raw)return;
+    const p=parse(raw,k);if(!p){alert('同じサービスの単品URLまたは商品IDを指定してください');return}
+    w[name]=p.slice(p.indexOf(':')+1);
+   }else delete w[name];
+   try{localStorage.setItem(watchKey,JSON.stringify(w))}catch{alert('監視情報を保存できませんでした');return}
+   watch=w;message(action==='watch'?'この投稿の監視用商品を登録しました。元のリンクは変更していません。':'監視を解除しました。');
+   await renderToday();return;
+  }
   if(action==='inspect'){
    const {url:api,key}=cloudSettings();
    if(!key){btn.textContent='同期キー未設定';return}
@@ -2422,13 +2447,17 @@ const archiveLinkMap=(()=>{
    if(!raw)return;
    const value=parse(raw,k);if(!value){alert('同じショップ種別の単品URLまたは商品IDを確認してください。');return}
    next[url]=value.slice(value.indexOf(':')+1);
-  }else if(action==='ignore')next[url]='';else delete next[url];
+  }else if(action==='ignore')next[url]='';else{
+   const w={...read(watchKey,{})};
+   for(const key of Object.keys(w))if(key.endsWith(','+JSON.stringify(url)+']'))delete w[key];
+   localStorage.setItem(watchKey,JSON.stringify(w));watch=w;delete next[url];
+  }
   try{localStorage.setItem(storage,JSON.stringify(next))}catch{alert('保存できませんでした');return}
   if(action!=='inspect')message('');
   manual=next;hasManual=Object.keys(manual).length>0;
   await renderToday();
  }
- return {reload,add,panel,inline,act,kind,parse,id,resetPage(){page=20;panel()}};
+ return {reload,add,panel,inline,act,kind,parse,id,watchIds,ignored:url=>manual[url]==='',resetPage(){page=20;panel()}};
 })();
 
 function revenueProductIds(item){
@@ -2830,7 +2859,7 @@ async function renderToday(){
   const dailyRanked=feed==='focus'?ranked.filter(x=>!todayOps.oldPromo(x)||todayOps.checkStatus(x).kind==='available'):ranked;
   if(feed==="focus"){
     const priority=archiveRanking(dailyRanked,revenueIndex);
-    archiveWatch=priority.filter(x=>todayAffiliateLinks(x).length&&revenueProductIds(x).length);
+    archiveWatch=priority.filter(x=>todayAffiliateLinks(x).length&&(revenueProductIds(x).length||archiveLinkMap.watchIds(x).length));
     showArchiveInsights(priority,all);
   }else if($("archiveInsights"))$("archiveInsights").hidden=true;
   const items=dailyRanked.slice(0,base.length+(feed==="reuse"?todayAdditionalLimit:0));

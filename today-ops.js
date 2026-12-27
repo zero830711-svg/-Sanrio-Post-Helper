@@ -4,7 +4,7 @@ const todayOps=(()=>{
  const KEY='sphTodayAvailabilityV1',DAY=86400000;
  let rawCache=null,dataCache={},statusCache=new WeakMap();
  const read=()=>{try{const raw=localStorage.getItem(KEY)||'{}';if(raw!==rawCache){rawCache=raw;dataCache=JSON.parse(raw)||{};statusCache=new WeakMap();}return dataCache;}catch{return {};}};
- const ids=item=>typeof revenueProductIds==='function'?revenueProductIds(item):[];
+ const ids=item=>[...new Set([...(typeof revenueProductIds==='function'?revenueProductIds(item):[]),...(item.id&&typeof archiveLinkMap!=='undefined'?archiveLinkMap.watchIds(item):[])])];
  const links=item=>typeof todayAffiliateLinks==='function'?todayAffiliateLinks(item).filter(l=>l.kind==='amazon'||l.kind==='rakuten'):[];
  const identity=item=>JSON.stringify([ids(item).sort(),links(item).map(l=>l.url).sort()]);
  const key=item=>String(item.id);
@@ -45,7 +45,7 @@ const todayOps=(()=>{
   if(record?.state==='ended'||expiredSale(item))return memo({kind:'ended',label:'終了確認済み・期限経過'});
   if(record?.state==='waiting')return memo({kind:'waiting',label:'在庫切れ・再入荷待ち'});
   if(record?.state==='listed')return memo({kind:'review',label:'Amazon掲載確認・在庫要確認'});
-  if(record?.state==='available')return memo({kind:'available',label:(record.restocked?'再入荷確認済み':record.source==='楽天API'?'楽天購入可能商品掲載':'販売確認済み')+'（'+new Date(record.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'})+'）'});
+  if(record?.state==='available')return memo({kind:'available',label:(typeof archiveLinkMap!=='undefined'&&archiveLinkMap.watchIds(item).length?'監視商品・':'')+(record.restocked?'再入荷確認済み':record.source==='楽天API'?'楽天購入可能商品掲載':'販売確認済み')+'（'+new Date(record.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'})+'）'});
   return memo({kind:'review',label:oldPromo(item)?'過去のセール・条件を要確認':'販売状況を要確認'});
  }
  function restore(item,record=null){
