@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3765";
+const APP_VERSION="2026.12.27-3766";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2318,9 +2318,11 @@ function selectionPriority(x){
   return todayAffiliateLinks(x).length?1200:0;
 }
 
-/* Explicit product references only. Never open affiliate links to resolve them. */
+/* No automatic affiliate requests. Only inspect an explicitly selected short link. */
 const archiveLinkMap=(()=>{
  const storage='sphShortTargetsV1';
+ let checkingUrl='';
+ function message(value){const el=$('archiveBindNotice');if(el)el.textContent=value;}
  let manual={},known=new Map(),byUrl=new Map(),page=20,hasManual=false;
  const read=(key,otherwise)=>{try{return JSON.parse(localStorage.getItem(key))||otherwise}catch{return otherwise}};
  function kind(raw){
@@ -2374,6 +2376,7 @@ const archiveLinkMap=(()=>{
  function controls(url){
   const v=id(url);
   return '<div data-sph-short="'+esc(url)+'" style="overflow-wrap:anywhere;margin:6px 0"><strong>'+esc(v|| (manual[url]===''?'監視対象外':known.has(url)?'要確認':'未登録'))+'</strong> <small>'+esc(url)+'</small> '+
+    (!v&&manual[url]!==''?'<button type="button" class="small-btn" data-bind-short="inspect">転送先を確認</button> ':'')+
     '<button type="button" class="small-btn" data-bind-short="save">'+(v?'変更':'商品ID登録')+'</button> '+
     (v?'<button type="button" class="small-btn" data-bind-short="ignore">解除</button>':manual[url]!==''?'<button type="button" class="small-btn" data-bind-short="ignore">検索・まとめ</button>':'<button type="button" class="small-btn" data-bind-short="reset">戻す</button>')+'</div>';
  }
@@ -2392,14 +2395,36 @@ const archiveLinkMap=(()=>{
   const action=btn.dataset.bindShort;
   if(action==='more'){page+=20;panel();return}
   const url=btn.closest('[data-sph-short]')?.dataset.sphShort,k=kind(url);if(!k)return;
+  if(checkingUrl)return;
   const next={...read(storage,{})};
-  if(action==='save'){
+  if(action==='inspect'){
+   const {url:api,key}=cloudSettings();
+   if(!key){btn.textContent='同期キー未設定';return}
+   checkingUrl=url;btn.disabled=true;btn.textContent='確認中…';
+   try{
+    const u=new URL('daily-pipeline.php',api);
+    u.searchParams.set('action','inspect');u.searchParams.set('source',url);
+    const r=await fetch(u.href,{cache:'no-store',headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(16000)});
+    if(!r.ok)throw Error('確認失敗 HTTP '+r.status);
+    const d=await r.json();
+    if(!d.ok||!d.type)throw Error('確認機能の公開待ち');
+    if(d.type==='search'){
+     next[url]='';message(url+' は検索結果です。元のURLを維持し、単品監視から除外しました。');
+    }else{
+     const value=d.type==='product'&&parse(d.target,k);
+     if(!value)throw Error('転送先不明（'+(d.status||'応答なし')+'）');
+     next[url]=value.slice(value.indexOf(':')+1);message(url+' → '+value+' を登録しました。販売状況は別途照合します。');
+    }
+   }catch(e){btn.textContent=e.message||'確認失敗';message(url+'　'+btn.textContent+'。登録は変更していません。');return}
+   finally{checkingUrl='';btn.disabled=false}
+  }else if(action==='save'){
    const raw=prompt('短縮リンクと同じ単品の商品URLまたは'+(k==='amazon'?'ASIN':'店舗:商品番号')+'を入力してください。検索・まとめリンクには登録しないでください。',btn.dataset.targetUrl||'');
    if(!raw)return;
    const value=parse(raw,k);if(!value){alert('同じショップ種別の単品URLまたは商品IDを確認してください。');return}
    next[url]=value.slice(value.indexOf(':')+1);
   }else if(action==='ignore')next[url]='';else delete next[url];
   try{localStorage.setItem(storage,JSON.stringify(next))}catch{alert('保存できませんでした');return}
+  if(action!=='inspect')message('');
   manual=next;hasManual=Object.keys(manual).length>0;
   await renderToday();
  }
