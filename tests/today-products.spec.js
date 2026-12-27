@@ -44,12 +44,12 @@ test('今日の投稿候補は日本時間の日付と取得を区別し、使�
   await expect(panel.locator('#lovelyTodayExtra')).toContainText(later.title);
   await panel.getByText('ほかの候補（1件）').click();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await page.locator('#lovelySourceButtons [data-source="beverly"]').click();
+  if(!await page.locator('#lovelySourceButtons').isVisible())await page.locator('#lovelyPanel .compact-sources > summary').click();await page.locator('#lovelySourceButtons [data-source="beverly"]').click();
   await expect(primary.locator('.lovely-row-title')).toHaveText([reservation.title,release.title]);
   await panel.getByRole('button',{name:'投稿準備',exact:true}).last().click();
   await expect(page.locator('#lovelyTitle')).toHaveText(release.title);
   await page.locator('#lovelyBack').click();
-  await page.locator('#lovelySourceButtons [data-source="thankyou-shop"]').click();
+  if(!await page.locator('#lovelySourceButtons').isVisible())await page.locator('#lovelyPanel .compact-sources > summary').click();await page.locator('#lovelySourceButtons [data-source="thankyou-shop"]').click();
   await expect(panel.locator('.lovely-row-title')).toHaveText([market.title]);
   await page.clock.setFixedTime(new Date('2026-12-11T16:00:10Z'));
   await page.locator('#lovelyRefresh').click();

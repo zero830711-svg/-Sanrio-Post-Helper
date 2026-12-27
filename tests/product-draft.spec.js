@@ -23,7 +23,7 @@ async function setup(page){
 }
 test('楽天ブラウザ検索は同じ検索条件を開く',async({page})=>{
  await setup(page);const app=page.locator('#lovelyRakutenSearch'),browser=page.locator('#lovelyRakutenBrowserSearch');
- await expect(browser).toHaveAttribute('href',await app.getAttribute('href'));
+ await expect(browser).toHaveAttribute('href',(await app.getAttribute('href')).replace(/^https:/,'googlechromes:'));
  await expect(browser).toHaveText('楽天ブラウザで探す');
 });
 test('iPhoneでは楽天の検索条件を保ってChromeで開く',async({page})=>{
@@ -61,7 +61,7 @@ test('商品AIはボタンで生成し、素材を送らずリンクを保持し
   const action=new URL(route.request().url()).searchParams.get('action');
   if(action!=='product-groq-draft')return route.fulfill({json:{ok:true,items:[]}});
   calls++;const input=route.request().postDataJSON();expect(input.mode).toBe('product');expect(input.text).not.toMatch(/素材|ポリエステル|9999|在庫/);expect(input.text).toContain('約200×130×55mm');expect(input.links).toEqual([{kind:'rakuten',url:link}]);
-  return route.fulfill({json:{ok:true,configured:true,text:generated}});
+  return route.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',text:generated}});
  });
  expect(calls).toBe(0);await expect(page.locator('#lovelyConfirmed')).not.toBeChecked();await page.locator('#lovelyPostAi').click();await expect(page.locator('#lovelyPostText')).toHaveValue(generated);await expect(page.locator('#lovelyPostAiStatus')).toContainText('AI生成済み');await expect(page.locator('#lovelyConfirmed')).not.toBeChecked();
  await page.locator('[data-lovely-image="0"]').check();await expect(page.locator('#lovelyPhotoCount')).toContainText('1枚準備済み');await page.locator('#lovelyConfirmed').check();await page.locator('#lovelyPostShare').click();expect((await page.evaluate(()=>window.sharedDraft)).text).toBe(generated);
@@ -72,7 +72,7 @@ test('商品AI待機中の編集とリンク変更を保護し、失敗しても
  await setup(page);let release,calls=0;
  await page.route('**/news.php?**',async route=>{
   if(new URL(route.request().url()).searchParams.get('action')!=='product-groq-draft')return route.fulfill({json:{ok:true,items:[]}});
-  calls++;if(calls===1){await new Promise(resolve=>release=resolve);return route.fulfill({json:{ok:true,configured:true,text:'🎀 商品紹介\n楽天：'+link+'\n#pr'}});}
+  calls++;if(calls===1){await new Promise(resolve=>release=resolve);return route.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',text:'🎀 商品紹介\n楽天：'+link+'\n#pr'}});}
   return route.fulfill({status:429,json:{ok:false,error:'Groqの利用上限です（429）。'}});
  });
  await page.locator('#lovelyConfirmed').check();await page.locator('#lovelyPostAi').click();await expect.poll(()=>calls).toBe(1);await expect(page.locator('#lovelyPostAi')).toBeDisabled();
@@ -94,7 +94,7 @@ test('Amazon短縮リンクと紹介ID付き検索URLを原文のままAIへ渡�
  await page.route('**/news.php?**',r=>{
   if(new URL(r.request().url()).searchParams.get('action')!=='product-groq-draft')return r.fulfill({json:{ok:true,items:[]}});
   const input=r.request().postDataJSON();calls.push(input.links);
-  return r.fulfill({json:{ok:true,configured:true,text:'🎀 ウサハナのコスメポーチ ✨\n'+input.links.map(l=>l.url).join('\n')+'\n#pr'}});
+  return r.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',text:'🎀 ウサハナのコスメポーチ ✨\n'+input.links.map(l=>l.url).join('\n')+'\n#pr'}});
  });
  const urls=['https://link.amazon/B00Yq3m5X','https://amzn.asia/d/example','https://a.co/d/example','https://www.amazon.co.jp/s?k=TOPTOY%20%E3%82%B5%E3%83%B3%E3%83%AA%E3%82%AA&tag=original-22'];
  for(const url of urls){await page.locator('#lovelyAmazon').fill(url);await page.locator('#lovelyPostAi').click();await expect(page.locator('#lovelyPostAiStatus')).toContainText('AI生成済み');await expect(page.locator('#lovelyPostText')).toHaveValue(new RegExp(url.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));expect(calls.at(-1)).toEqual([{kind:'amazon',url},{kind:'rakuten',url:link}]);}

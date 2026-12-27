@@ -16,7 +16,7 @@ async function setup(page,respond){
  await page.goto('/');
 }
 test('新着商品はAI生成枠なしで、写真と投稿依頼文をChatGPTへ共有',async({page})=>{
- let apiCalls=0;const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route(/^https:\/\/(?!cdn\.jsdelivr\.net\/)/,r=>r.fulfill({json:{ok:true,items:[]}}));let apiCalls=0;const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const item={url:'https://lovelyfancy.example/product1',title:'キティのリボンバッグ',date:'2026-10-01',products:[],productInfo:{title:'リボンバッグ',specs:{素材:'ポリエステル'},contents:[],images:['https://example.invalid/product.png']}};
  await page.route('**/lovely-watch.php?**',r=>new URL(r.request().url()).searchParams.get('action')==='image'?r.fulfill({contentType:'image/png',body:png}):r.fulfill({json:new URL(r.request().url()).searchParams.get('action')==='detail'?{ok:true,item}:{ok:true,items:[item]}}));
  await setup(page,r=>{apiCalls++;return r.fulfill({json:{ok:false}})});

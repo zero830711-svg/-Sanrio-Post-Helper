@@ -133,8 +133,8 @@ test('sold-out post and duplicate move to persistent restock shelf; same product
  expect(await page.evaluate(async p=>[await todayOps.checkRakuten(p),todayOps.checkStatus(p).kind],p)).toEqual([true,'available']);
  await page.evaluate(()=>renderToday());
  await expect(page.locator('#todayRestockShelf')).toBeHidden();
- const top=page.locator('#todayList .today-news-row').first();
- await expect(top).toContainText('再入荷確認済み');
+ const top=page.locator('#workRestocks .workRow').first();
+ await expect(top).toContainText('再入荷確認');
  await top.getByRole('button',{name:'投稿準備',exact:true}).click();
  await page.locator('#detailReuseEditor summary').click();
  await expect(page.locator('#detailReuseText')).toHaveValue(/再入荷情報/);

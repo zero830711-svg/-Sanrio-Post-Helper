@@ -1164,6 +1164,7 @@ yoshikitty|ヨシキティ
     }
     summary.textContent=sourceHealth.size?'取得状況 '+sourceHealth.size+'件中 失敗 '+failures+'件・一部未取得 '+partial+'件':'取得状況・件数の詳細';
     if(visible.length)return '';
+    if(!groups.length&&!cloudSettings().key)return '新着を取得するには、管理画面で同期キーを設定してください。';
     const failed=[...sourceHealth].some(([k,h])=>(sourceMode==='all'||k===sourceMode)&&(h.failed||h.partial));
     if(failed&&!groups.length)return '取得できなかった情報元があります。取得状況をご確認ください。';
     return (failed?'一部取得できませんでした。取得状況をご確認ください。 ':'')+
