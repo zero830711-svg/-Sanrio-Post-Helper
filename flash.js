@@ -15,7 +15,7 @@
   }).catch(()=>{}).finally(()=>{officialBusy=false;});
  }
  function appendBackup(list,existing){
-  const available=officialRows.filter(x=>!newsState.marks[x.url]&&!existing.has(x.url)).slice(0,3);
+  const available=officialRows.filter(x=>!newsState.marks[x.url]&&!globalThis.sphWork?.match(x)&&!existing.has(x.url)).slice(0,3);
   if(!available.length)return;
   const label=document.createElement('p');label.className='backup-note';label.textContent='代替確認：本日の公式掲載（速報検出とは別）';list.append(label);
   for(const x of available){
@@ -29,7 +29,7 @@
  function render(){
   if(!snapshot)return;
   const {checked,active,rows,sourceCount=8}=snapshot;
-  const items=rows.filter(x=>Date.now()-x.at<86400000&&!newsState.marks[x.url]&&/^https:\/\//.test(x.url));
+  const items=rows.filter(x=>Date.now()-x.at<86400000&&!newsState.marks[x.url]&&!globalThis.sphWork?.match(x)&&/^https:\/\//.test(x.url));
   const stale=Date.now()-checked>1200000||failed||!active.length;
   if(typeof todayOps!=='undefined')todayOps.setCount('flash',stale?0:items.length,stale?'更新待ち':'');
   status.textContent=(stale?(failed?'取得失敗':'更新遅れ')+'・前回 '+items.length+'件':items.length+'件')+'・最終取得 '+stamp(checked);

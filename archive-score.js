@@ -25,40 +25,62 @@ const num=x=>Math.max(0,Number(String(x??'').replace(/,/g,''))||0);
 const mean=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length;
 const median=a=>{const b=a.slice().sort((x,y)=>x-y);return (b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2};
 function build(posts){
- const unique=new Map(),groups=new Map();
+ const unique=new Map(),groups=new Map(),all=[];
+ const known=x=>x!=null&&String(x).trim()!==''&&Number.isFinite(Number(String(x).replace(/,/g,'')))&&num(x)>=0;
  for(const x of posts){
-  if(!x||x.deleted||x._deleted||x.deletedAt||x.isDeleted||x.excluded||num(x.impressions)<1000||[x.urlClicks,x.bookmarks].some(v=>v==null||v===''))continue;
+  if(!x||x.deleted||x._deleted||x.deletedAt||x.isDeleted||x.excluded||num(x.impressions)<1000)continue;
   const id=String(x.postId||x.id||x.text||'');if(!id||num(unique.get(id)?.impressions)>=num(x.impressions))continue;
   unique.set(id,x);
  }
- const all=[];
  for(const [id,x] of unique){
-  const {cat,ch}=features(x),imp=num(x.impressions),c=num(x.urlClicks),s=num(x.bookmarks);
-  if(c>imp||s>imp)continue;
-  const v={id,imp,c,s,ctr:c/imp,save:s/imp};all.push(v);
-  for(const key of [ch&&cat&&ch+' × '+cat,cat,ch].filter(Boolean)){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(v)}
+  const {cat,ch}=features(x),imp=num(x.impressions),v={id,imp};
+  const urls=(String(x.text||'').match(/https?:\/\/[^\s<>"「」]+/gi)||[]).filter(u=>!/^https?:\/\/(?:www\.)?(?:x\.com|twitter\.com|pic\.twitter\.com|pbs\.twimg\.com)\//i.test(u));
+  const shop=urls.some(u=>/^https?:\/\/(?:[\w.-]+\.)?(?:amazon\.co\.jp|amazon\.com|amzn\.to|link\.amazon|r10\.to|rakuten\.co\.jp|rakuten\.ne\.jp)\//i.test(u));
+  const blog=urls.some(u=>/^https?:\/\/(?:www\.)?sanrio-fan\.site\//i.test(u));
+  if(urls.length&&known(x.urlClicks)&&num(x.urlClicks)<=imp){
+   v.c=num(x.urlClicks);v.ctr=v.c/imp;
+   if(shop&&!blog)v.shop=v.ctr;
+   if(blog&&!shop)v.blog=v.ctr;
+  }
+  if(known(x.bookmarks)&&num(x.bookmarks)<=imp){v.s=num(x.bookmarks);v.save=v.s/imp}
+  if(known(x.reposts)&&num(x.reposts)<=imp)v.spread=num(x.reposts)/imp;
+  if(v.save==null&&v.spread==null&&v.ctr==null)continue;
+  all.push(v);
+  for(const k of [ch&&cat&&ch+' × '+cat,cat,ch].filter(Boolean)){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(v)}
  }
- const base=k=>all.length?Math.max(.0001,median(all.map(v=>v[k])),mean(all,k)*.25):1;
- const bc=base('ctr'),bs=base('save');
+ const base={};
+ for(const k of ['ctr','save','spread','blog','shop']){
+  const rows=all.filter(v=>v[k]!=null);
+  if(rows.length>=3)base[k]=Math.max(.0001,median(rows.map(v=>v[k])),mean(rows,k)*.25);
+ }
  return x=>{
-  const {cat,ch}=features(x),id=String(x.postId||x.id||'');
   if(all.length<10)return null;
+  const {cat,ch}=features(x),id=String(x.postId||x.id||'');
   for(const key of [ch&&cat&&ch+' × '+cat,cat,ch].filter(Boolean)){
-   const rows=groups.get(key);if(!rows)continue;
-   const a=id?rows.filter(v=>v.id!==id):rows,n=a.length;if(n<3)continue;
-   const lift=(k,b)=>Math.log2((median(a.map(v=>v[k]))+b*.5)/(b*1.5));
-   const score=Math.round(Math.max(0,Math.min(100,50+25*(lift('ctr',bc)*.65+lift('save',bs)*.35)*n/(n+6))));
-   return {score,label:key,n,views:Math.round(mean(a,'imp')),clicks:Math.round(mean(a,'c')),saves:Math.round(mean(a,'s')),ctr:+(median(a.map(v=>v.ctr))*100).toFixed(2),save:+(median(a.map(v=>v.save))*100).toFixed(2)};
+   const a=(groups.get(key)||[]).filter(v=>v.id!==id),n=a.length;if(n<3)continue;
+   const metric=k=>{
+    const r=a.filter(v=>v[k]!=null),b=base[k],count=r.length;
+    if(count<3||!b)return {count,score:null};
+    const m=median(r.map(v=>v[k]));
+    return {count,pct:+(m*100).toFixed(2),score:Math.round(Math.max(0,Math.min(100,50+25*Math.log2((m+b*.5)/(b*1.5))*count/(count+6))))};
+   };
+   const ctr=metric('ctr'),save=metric('save'),spread=metric('spread'),shop=metric('shop'),blog=metric('blog');
+   const valid=[[ctr,50],[save,30],[spread,20]].filter(([m])=>m.score!=null);
+   if(!valid.length)continue;
+   const score=Math.round(valid.reduce((s,[m,w])=>s+m.score*w,0)/valid.reduce((s,[,w])=>s+w,0));
+   const avg=k=>{const r=a.filter(v=>v[k]!=null);return r.length>=3?Math.round(mean(r,k)):'—'};
+   return {score,label:key,n,views:avg('imp'),clicks:avg('c'),saves:avg('s'),ctr:ctr.pct,save:save.pct,metrics:{ctr,save,spread,shop,blog}};
   }
   return null;
  };
 }
 let rate=()=>null;
-function line(x){const r=x.rating||rate(x);return r?'おすすめ '+r.score+'点 ／ '+r.label+'・過去'+r.n+'件':'実績不足・評価保留'}
-function detail(x){const r=x.rating||rate(x);if(!r)return '表示1,000以上でクリック・保存の記録がある類似投稿が不足しています。';return '平均表示 '+Number(r.views).toLocaleString('ja-JP')+' ／ 平均クリック '+r.clicks+' ／ 平均保存 '+r.saves+' ／ 中央値 CTR '+r.ctr+'%・保存率 '+r.save+'%'}
+function line(x){const r=x.rating?.metrics?x.rating:rate(x);return r?'おすすめ '+r.score+'点 ／ '+r.label+'・過去'+r.n+'件':'実績不足・評価保留'}
+function detail(x){const r=x.rating?.metrics?x.rating:rate(x);if(!r)return '集計できる類似投稿が不足しています。';const field=(k,name)=>name+' '+(r.metrics[k].score==null?'保留':r.metrics[k].score+'点')+'（'+r.metrics[k].count+'件）';
+ return [field('shop','収益期待度（通販クリック）'),field('spread','拡散期待度'),field('blog','ブログ誘導期待度'),'平均表示 '+Number(r.views).toLocaleString('ja-JP')+' ／ 平均クリック '+r.clicks+' ／ 平均保存 '+r.saves+' ／ 中央値 CTR '+(r.ctr==null?'—':r.ctr+'%')+'・保存率 '+(r.save==null?'—':r.save+'%')].join('\n')}
 function html(x){
  const safe=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- return '<details class="sph-rating" style="font-size:13px;line-height:1.6;color:#85375b;grid-column:1/-1"><summary style="cursor:pointer;font-weight:700">'+safe(line(x))+'</summary>'+safe(detail(x))+'<br>表示1,000以上の類似投稿3件以上で集計。クリック率65%・保存率35%で評価。50点が基準です。</details>';
+ return '<details class="sph-rating" style="font-size:13px;line-height:1.6;color:#85375b;grid-column:1/-1"><summary style="cursor:pointer;font-weight:700">'+safe(line(x))+'</summary>'+safe(detail(x)).replace(/\n/g,"<br>")+'<br>表示1,000以上、各3件から。総合はリンク付きのクリック率50・保存率30・リポスト率20の比率で、集計できる項目のみ使用。基準50点。通販とブログは本文のURLで分類。売上は未計測です。</details>';
 }
 const api={html,features,build,line,detail,rate:x=>rate(x),refresh:posts=>{rate=build(posts)}};
 if(typeof module==='object'&&module.exports){

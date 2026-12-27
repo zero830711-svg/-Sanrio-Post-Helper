@@ -172,7 +172,7 @@ def comparison_partners(lead,rows,blocked):
         if not x.get('price') or not x['specs'] or x.get('topic')!=lead['topic'] or seen&c.identity_keys(x):continue
         if x['image']==lead['image'] or any(y['image']==x['image'] for y in partners):continue
         partners.append(x);seen.update(c.identity_keys(x))
-        if len(partners)==2:break
+        if len(partners)==3:break
     return partners
 def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=()):
     picked=[];seen=set();attempted=set()
@@ -186,7 +186,10 @@ def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=()):
             price=not any(p['price']==x['price'] for p in picked)
             score=(x.get('rating') or {}).get('score',-1)
             if slot==0:goal=(bool(x.get('releaseInfo')),not bool(set(old_keys)&c.identity_keys(x)),x['code'] not in recent)
-            elif slot==1:goal=(score>=50,score)
+            elif slot==1:
+                blog=(x.get('rating') or {}).get('metrics',{}).get('blog',{}).get('score')
+                value=score if blog is None else .7*blog+.3*score
+                goal=(value>=50,value)
             else:goal=(bool(comparison_partners(x,rows,seen)),category)
             return (goal[0],different,goal[1:],category,shop,price,draft_score(x))
         eligible=[x for x in rows if x['specs'] and x['code'] not in attempted and not seen&c.identity_keys(x) and not any(p['characters']==x['characters'] and p['code'].split(':')[0]==x['code'].split(':')[0] for p in picked)]
@@ -432,6 +435,7 @@ def prepare(wp,raw,out,apply):
         x=by_code[code]
         role,partners=state.get('plans',{}).get(code,['本日公開分',[]])
         if any(k not in by_code for k in partners):continue
+        if partners and any(not by_code[k]['price'] or not by_code[k]['specs'] for k in [code,*partners]):continue
         x['role']=role;x['partners']=[by_code[k] for k in partners]
         shortlist.append(x)
     print('Editorial roles:',[(x['role'],len(x['partners']), (x.get('rating') or {}).get('score')) for x in shortlist])
@@ -468,7 +472,8 @@ def prepare(wp,raw,out,apply):
                 d=publish_verified(wp,d,x);blog_url=d['link'];published+=1
             except Exception as error:
                 print('Editorial withheld or needs verification:',type(error).__name__,str(error)[:140]);withheld+=1
-        feed.append({k:x[k] for k in ('code','title','image','images','affiliate','url','checkedAt','price','shopLabel','specs')}|{'displayTitle':compare_title(x) if x.get('partners') else title(x),'rating':x.get('rating'),'role':x['role'],'draftId':d['id'] if d and not blog_url else None,'blogUrl':blog_url})
+        compare=[{'title':short_title(v),'image':v['image'],'url':v['url'],'price':v['price']} for v in sorted([x,*x['partners']],key=lambda v:v['price'])] if x['partners'] and blog_url else []
+        feed.append({k:x[k] for k in ('code','title','image','images','affiliate','url','checkedAt','price','shopLabel','specs')}|{'comparison':compare,'topic':x.get('topic',''),'displayTitle':compare_title(x) if compare else title(x),'rating':x.get('rating'),'role':x['role'],'draftId':d['id'] if d and not blog_url else None,'blogUrl':blog_url})
     result={'day':day,'checkedAt':at.isoformat(),'verified':len(rows),'catalogPlanned':len(catalog),'catalogStatus':catalog_status,'catalogPages':catalog_pages,'catalogCount':catalog_count,'publishedCount':published,'withheldCount':withheld,'items':feed,'mode':'apply' if apply else 'check'}
     out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog confirmed:',catalog_count,'catalog status:',catalog_status,'published articles:',published,'withheld:',withheld,'SNS candidates:',len(feed),'mode:',result['mode'])
     return result

@@ -56,7 +56,7 @@ function archive_priorities(string $path):array {
  $posts=[];
  foreach($data['items']??[] as $x){
   if(!is_array($x)||!empty($x['_deleted'])||!empty($x['excluded']))continue;
-  $posts[]=array_intersect_key($x,array_flip(['id','postId','title','text','urlClicks','impressions','bookmarks','deleted','deletedAt','isDeleted']));
+  $posts[]=array_intersect_key($x,array_flip(['id','postId','title','text','urlClicks','impressions','bookmarks','reposts','deleted','deletedAt','isDeleted']));
  }
  return $posts;
 }

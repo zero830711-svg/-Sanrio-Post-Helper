@@ -9,8 +9,8 @@
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Sanrio Post Helper</title>
-<link rel="stylesheet" href="./styles.css?v=2026.12.27-3772">
-<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.27-3772">
+<link rel="stylesheet" href="./styles.css?v=2026.12.27-3773">
+<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.27-3773">
 <style>
 #accountApp .home-tabs.candidate-tabs{
   grid-template-columns:repeat(9,minmax(44px,1fr));
@@ -411,6 +411,12 @@
 #workQuick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 #workQuick button{flex:1;white-space:nowrap;font-size:12px;padding:4px 6px}
 #todayHomePanel:not([data-feed="focus"]) #workQuick{display:none}
+</style><style>
+#todayHomePanel[data-feed="focus"] #todayFeed .post-queue-row{margin:5px 0;padding:9px;font-size:13px}
+#todayFeed .post-queue-row h3{font-size:14px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+#todayFeed .post-queue-row p{margin:3px 0}
+#todayHomePanel .sph-rating summary{font-size:13px;min-height:26px}
+#todayHomePanel:not([data-feed="focus"]) #workRestocks{display:none}
 </style></head>
 <body>
 <main class="app" id="accountApp">
@@ -615,26 +621,26 @@
 </div>
 <div id="workStrip"><span id="workProgress"></span><button class="small-btn" type="button" id="workState">同期状況を確認</button></div>
 <section id="flashBox" hidden><strong>速報</strong> <span id="flashStatus" class="backup-note" role="status"></span> <button type="button" class="small-btn" id="flashRefresh">確認</button><div id="flashRows"></div><details><summary class="backup-note">監視状況</summary><p class="backup-note" id="flashDetail"></p></details></section>
-<nav id="workQuick" aria-label="今日の候補へ移動"><button type="button" class="small-btn" data-work-go="todayDailyPipeline">ブログ</button><button type="button" class="small-btn" data-work-go="todayReuseHeading">再投稿</button><button type="button" class="small-btn" data-work-go="workRevenue">実績</button><button type="button" class="small-btn" data-work-go="workOverseas">海外</button><button type="button" class="small-btn" data-work-go="workSeason">季節</button></nav><div id="workRestocks"></div><section id="todayActionTop" class="today-action-top" aria-live="polite"></section>
+<nav id="workQuick" aria-label="今日の候補へ移動"><button type="button" class="small-btn" data-work-go="todayDailyPipeline">ブログ</button><button type="button" class="small-btn" data-work-go="todayReuseHeading">再投稿</button><button type="button" class="small-btn" data-work-go="workRevenue">実績</button><button type="button" class="small-btn" data-work-go="workOverseas">海外</button><button type="button" class="small-btn" data-work-go="workSeason">季節</button></nav><div id="todayModes" class="mini-controls"></div>
+<div id="todayFeed"></div>
 <section id="todayDailyPipeline" aria-label="今日の自動準備">
 <div id="todayDailyBrowse">
-<div class="today-group-head"><h3 class="today-group-title">今日の自動準備（最大3件）</h3><button id="todayDailyRefresh" class="small-btn" type="button">更新</button></div>
+<div class="today-group-head"><h3 class="today-group-title">今日のブログ（最大3件）</h3><button id="todayDailyRefresh" class="small-btn" type="button">更新</button></div>
 <p id="todayDailyPipelineStatus" class="backup-note" aria-live="polite">確認中…</p>
 <div id="todayDailyPipelineList"></div>
 </div>
 <div id="todayDailyEditor" hidden></div>
 </section>
 
+<div id="workRestocks"></div><section id="todayActionTop" class="today-action-top" aria-live="polite"></section>
 <details id="pushSettings"><summary>速報通知</summary><p class="backup-note" id="pushHint" role="status"></p><button type="button" class="small-btn" id="pushToggle" hidden>通知をオン</button> <button type="button" class="small-btn" id="pushTest" hidden>テスト送信</button></details>
-<div id="todayModes" class="mini-controls"></div>
-<div id="todayFeed"></div>
 <details id="domesticReusePanel" class="today-selection-help" hidden><summary>発売・予約・更新に合わせた再紹介</summary><p id="domesticReuseStatus" class="backup-note"></p><div id="domesticReuseList"></div></details>
 <div id="todayReuseSearchBox" hidden><label for="todayReuseSearch" class="backup-note">再投稿候補を検索</label><input id="todayReuseSearch" type="search" placeholder="商品名・投稿文・キャラクター"></div>
 <div id="todayReuseHeading" class="today-group-head"><h3 class="today-group-title">再投稿おすすめ</h3><span id="todayReuseSummary" class="backup-note"></span></div>
 <details id="todayRestockShelf" class="today-selection-help" hidden><summary id="todayRestockSummary">再入荷待ち</summary><p class="backup-note">在庫切れ確認済み。元投稿を残して通常候補から外します。楽天は完全一致の購入可能情報を照合。Amazonは購入先で確認してください。</p><div id="todayRestockRows"></div></details>
 <details id="archiveBindings" class="today-selection-help"><summary>短縮リンクの管理</summary><p class="backup-note">同じ短縮URLの全投稿に反映します。元のURLは保持します。登録はロリポップと同期します。検索・まとめは監視対象から外せます。</p><p class="backup-note">「転送先を確認」は選んだ短縮URLに1回だけ問い合わせます。アクセスとして記録される場合があります。</p><p id="archiveBindNotice" role="status" style="overflow-wrap:anywhere"></p><select aria-label="短縮リンクの表示"><option value="pending">未登録・クリック順</option><option value="registered">登録済み</option><option value="ignored">単品対象外・監視用商品</option><option value="all">すべて</option></select><div data-bind-list></div></details>
 <details id="archiveInsights" class="today-selection-help" hidden><summary>過去の実績から選ぶ・ブログ準備</summary><div></div></details>
-<div id="todayList" class="today-list"></div><div id="workExtras"><details open><summary>クリック・成果実績から選ぶ</summary><div id="workRevenue"></div></details><details><summary>海外の注目商品</summary><div id="workOverseas"></div></details><details><summary>季節のおすすめ</summary><div id="workSeason"></div></details></div>
+<div id="todayList" class="today-list"></div><div id="workExtras"><details><summary>クリック・成果実績から選ぶ</summary><div id="workRevenue"></div></details><details><summary>海外の注目商品</summary><div id="workOverseas"></div></details><details><summary>季節のおすすめ</summary><div id="workSeason"></div></details></div>
 <button id="todayMore" class="small-btn" type="button" hidden>もっと見る</button><p id="todayMoreStatus" class="backup-note" aria-live="polite"></p>
 <details class="today-selection-help"><summary id="todayCountsSummary">件数の内訳</summary><div id="todayCounts" class="backup-note"></div></details>
 <details class="today-selection-help"><summary>候補の選び方</summary><p class="backup-note">販売確認済みを優先し、クリック数・クリック率・完全一致商品IDの報酬実績から「過去最強 / クリック / 保存」の3枠を選びます。Amazon・楽天リンク付き優先、「久しぶり / 別テーマ」の2枠は反応とテーマの変化を重視して自動選定。クリック枠は商品IDが完全一致する報酬実績を優先します（Amazonはアカウントごとの最新商品レポート、楽天は直近3か月の保存済みレポートの確定報酬。投稿経由は不明）。「別テーマ」は季節に合う商品テーマを優先します。単独キャラクターは原則2件まで。複数キャラクターは別扱いとし、候補不足時は制限を緩めます。リンク付き候補が不足する場合は通常候補で補います。「もっと見る」の追加候補はAmazon・楽天リンクあり→写真あり→反応などの順で並べます。残り件数は、条件で絞り込み同じ投稿・商品をまとめた後の数です。似た内容の連投を避け、同じ商品は基本30日空けます。十分なX比較実績がありクリック率が低下した場合は60日・90日に自動延長します（新しい再入荷・発売情報は再告知から確認できます）。</p></details>
@@ -1399,21 +1405,21 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./work-sync.js?v=3772"></script><script src="./today-ops.js?v=2026.12.27-3772"></script>
-<script src="./archive-score.js?v=3772"></script>
-<script src="./app.js?v=2026.12.27-3772"></script>
-<script src="./candidate-edit.js?v=2026.12.27-3772"></script>
-<script src="./reuse-draft.js?v=2026.12.27-3772"></script>
+<script src="./work-sync.js?v=3773"></script><script src="./today-ops.js?v=2026.12.27-3773"></script>
+<script src="./archive-score.js?v=3773"></script>
+<script src="./app.js?v=2026.12.27-3773"></script>
+<script src="./candidate-edit.js?v=2026.12.27-3773"></script>
+<script src="./reuse-draft.js?v=2026.12.27-3773"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
-<script src="./lovely-watch.js?v=2026.12.27-3772"></script>
+<script src="./lovely-watch.js?v=2026.12.27-3773"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
 <script src="./otaota.js?v=2026.12.25-3751"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
-<script src="./news.js?v=2026.12.27-3772"></script>
-<script src="./sanrio-overseas.js?v=2026.12.27-3772"></script>
-<script defer src="./flash.js?v=2026.12.27-3772"></script>
+<script src="./news.js?v=2026.12.27-3773"></script>
+<script src="./sanrio-overseas.js?v=2026.12.27-3773"></script>
+<script defer src="./flash.js?v=2026.12.27-3773"></script>
 <script defer src="./flash-settings.js?v=3647"></script>
 <script src="./post-ai.js?v=20261005-3451"></script>
 <script>
@@ -1431,11 +1437,11 @@ window.addEventListener("load",()=>{
 });
 </script>
 <script src="./blog-export.js?v=20261018-catalog2"></script>
-<script src="./product-flow.js?v=2026.12.27-3772"></script>
+<script src="./product-flow.js?v=2026.12.27-3773"></script>
 <script src="./amazon-product-search.js?v=2026.12.15-3647"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.27-3772"></script>
-<script src="./recall.js?v=2026.12.27-3772"></script>
+<script src="./post-queue.js?v=2026.12.27-3773"></script>
+<script src="./recall.js?v=2026.12.27-3773"></script>
 <script src="./x-zip-update.js?v=3"></script>
 </body>
 </html>

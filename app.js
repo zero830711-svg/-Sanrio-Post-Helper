@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3772";
+const APP_VERSION="2026.12.27-3773";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2859,7 +2859,8 @@ async function renderToday(){
   renderCandidateCounts({...analysis,ready:pool,counts:{...analysis.counts,saleEnded:Math.max(0,analysis.ready.length-eligible.length),stockWaiting:Math.max(0,eligible.length-pool.length)}},base,query?allRepresentatives.filter(x=>!selectedIds.has(String(x.id))):extra);
   const ranked=[...base,...extra].sort((a,b)=>Number(todayOps.checkStatus(b).kind==='available')-Number(todayOps.checkStatus(a).kind==='available')||Number(!!todayOps.observation(b)?.restocked)-Number(!!todayOps.observation(a)?.restocked)||Number(todayAffiliateLinks(b).length>0)-Number(todayAffiliateLinks(a).length>0)||Number(candidateHasPhotos(b))-Number(candidateHasPhotos(a)));
   // Keep the daily list at five; the reuse view owns all pagination and search.
-  const dailyRanked=feed==='focus'?ranked.filter(x=>!todayOps.oldPromo(x)||todayOps.checkStatus(x).kind==='available'):ranked;
+  const urgentPicks=restocked.filter(x=>!globalThis.sphWork?.match(x)).slice(0,5);
+  const dailyRanked=feed==='focus'?ranked.filter(x=>!globalThis.sphWork?.match(x)&&!urgentPicks.some(y=>y.id===x.id)&&(!todayOps.oldPromo(x)||todayOps.checkStatus(x).kind==='available')):ranked;
   if(feed==="focus"){
     const priority=archiveRanking(dailyRanked,revenueIndex);
     archiveWatch=priority.filter(x=>todayAffiliateLinks(x).length&&(revenueProductIds(x).length||archiveLinkMap.watchIds(x).length));
@@ -2869,7 +2870,7 @@ async function renderToday(){
   if(feed==='focus'&&globalThis.sphWork){
     const seen=new Set(items.map(x=>String(x.id)));
     const heading=$('todayReuseHeading')?.querySelector('h3');
-    if(heading)heading.textContent=$('todayFeed').childElementCount?'再投稿おすすめ':'本日の厳選商品（再投稿）';
+    if(heading)heading.textContent='再投稿おすすめ';
     const section=(id,list,max)=>{
      const box=$(id);if(!box)return;
      box.replaceChildren();
@@ -2881,8 +2882,8 @@ async function renderToday(){
     const priority=archiveRanking(dailyRanked,revenueIndex);
     section('workRevenue',priority.filter(x=>todayAffiliateLinks(x).length&&metricNumber(x.urlClicks)>0),3);
     section('workSeason',priority.filter(x=>seasonalReuseTheme(x)),2);
-    const urgent=$('workRestocks');if(urgent){urgent.replaceChildren();if(restocked.length)urgent.textContent='再入荷確認 '+restocked.length+'件';
-     for(const x of restocked.slice(0,3))sphWork.row(urgent,todayOps.title(x),'再入荷確認',()=>showTodayDetail(x))}
+    const urgent=$('workRestocks');if(urgent){urgent.replaceChildren();if(urgentPicks.length)urgent.textContent='再入荷確認 '+urgentPicks.length+'件';
+     for(const x of urgentPicks)sphWork.row(urgent,todayOps.title(x),'再入荷確認',()=>showTodayDetail(x));$('todayActionTop')?.reflow?.()}
   }
   if(feed==='reuse'&&$('todayReuseHeading')?.querySelector('h3'))$('todayReuseHeading').querySelector('h3').textContent='再投稿おすすめ';
   const more=$("todayMore"),status=$("todayMoreStatus");

@@ -239,3 +239,20 @@ test('iPhone保存容量超過でも今日の投稿済み・見送り・ブロ�
  await expect(shelf.getByRole('button',{name:'SNS投稿準備'})).toHaveCount(1);
  await expect(shelf.getByText('ハローキティ 商品2')).toBeVisible();
 });
+
+test('comparison draft pairs each price with its photo and links only to blog',async({page})=>{
+ const blog='https://sanrio-fan.site/sf-daily-product-0bdb0ed643b3435532c5/',now=new Date().toISOString();
+ const comparison=['キティ','クロミ','プリン','シナモン'].map((title,i)=>({title,price:1200+i*100,url:i?'https://item.rakuten.co.jp/shop1/item'+i+'/':product,image:'https://image.rakuten.co.jp/shop1/item'+i+'.jpg'}));
+ const item={...comparison[0],comparison,topic:'ポーチ',code:'shop1:kitty',affiliate,checkedAt:now,blogUrl:blog};
+ await setup(page,entry(),{daily:{ok:true,checkedAt:now,publishedCount:1,items:[item]}});
+ await page.locator('#todayDailyPipeline').getByRole('button',{name:'SNS投稿準備'}).click();
+ const body=await page.locator('#lovelyPostText').inputValue();
+ expect(body).toContain(blog);expect(body).toContain('4点を比較');expect(body).toContain('1,500円');expect(body).not.toContain('rakuten.co.jp');
+ await expect(page.locator('#lovelyCollagePreview img')).toHaveCount(1);
+});
+test('score separates shop, blog and posts without outbound links',()=>{
+ const api=require('../archive-score.js');
+ const posts=Array.from({length:15},(_,i)=>({postId:String(i),text:'ポーチ '+(i<3?'https://a.r10.to/x':i<7?'https://sanrio-fan.site/post':'衣装'),impressions:2000,urlClicks:i<7?40:0,bookmarks:5,reposts:10}));
+ const r=api.build(posts)({title:'ポーチ'});
+ expect([r.metrics.shop.count,r.metrics.blog.count,r.metrics.ctr.count,r.metrics.spread.count,r.clicks]).toEqual([3,4,7,15,40]);
+});

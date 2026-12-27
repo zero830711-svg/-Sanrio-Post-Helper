@@ -119,18 +119,24 @@
   todayActionAt=Date.now();const run=++todayActionRun;
   const draw=rows=>{
    if(run!==todayActionRun||feed!=='focus'||el('todayHomePanel').hidden)return;
+   rows=rows.filter(r=>!globalThis.sphWork?.match(r));
+   top.reflow=()=>draw(rows);
    top.replaceChildren();todayOps.setCount('dates',rows.length);
    if(!rows.length){top.hidden=true;return;}
    top.hidden=false;
    const title=document.createElement('h3');title.className='today-group-title';title.textContent='今日・明日｜発売・予約・再入荷（'+rows.length+'件）';
    const actions=button('再告知一覧',()=>setHomeView('recall'));actions.className='today-section-link';
    const header=document.createElement('div');header.className='today-group-head';header.append(title,actions);top.append(header);
-   for(const r of rows){
+   const remaining=document.createElement('details'),more=document.createElement('summary');
+   const limit=Math.max(0,5-(el('workRestocks')?.childElementCount||0));
+   more.textContent='ほかの発売・予約情報 '+(rows.length-limit)+'件';remaining.append(more);
+   for(const [index,r] of rows.entries()){
     const card=row(r.title,[r.label,r.date,r.source,r.price].filter(Boolean).join(' ／ '),button('投稿準備',r.open));
     card.classList.add('today-action-row');
     if(/^https:\/\//.test(r.image||'')){const image=new Image(54,54);image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';image.onerror=()=>image.remove();image.src=r.image;card.prepend(image);}
-    top.append(card);
+    (index<limit?top:remaining).append(card);
    }
+   if(rows.length>limit)top.append(remaining);
 
   };
   if(!top.childElementCount)empty(top,'今日・明日の公式日程を確認中…');
@@ -151,6 +157,11 @@
   const pool=new Map();
   function add(item,label,action){
    if(globalThis.sphWork?.match(item))return;
+   if(feed==='focus'){
+    if(pool.has(item.url))return;
+    const card=row(item.title,label,action);
+    pool.set(item.url,{item,card});return;
+   }
    if(!pool.has(item.url))pool.set(item.url,row(item.title,label,action));
   }
   const withDates=['release','reserve'].includes(feed);
@@ -178,7 +189,24 @@
   }
   const cards=[...pool.values()];
   if(feed==='focus'){
-   if(cards.length){const block=document.createElement('details'),head=document.createElement('summary');head.textContent='本日の厳選商品（'+Math.min(cards.length,5)+'件）';block.append(head,...cards.slice(0,5));host.append(block)}
+   const paint=()=>{
+    if(feed!=='focus')return;
+    host.replaceChildren();
+    const ready=cards.filter(({item})=>!globalThis.sphWork?.match(item)&&!newsState.marks[item.url]&&!(el('flashRows')&&Array.from(el('flashRows').querySelectorAll('a')).some(a=>a.href===item.url)));
+    if(!ready.length)return;
+    const heading=document.createElement('h3');heading.className='today-group-title';heading.textContent='本日の厳選商品（'+Math.min(ready.length,5)+'件）';host.append(heading);
+    const more=document.createElement('details'),summary=document.createElement('summary');summary.textContent='ほかの新着 '+(ready.length-5)+'件';more.append(summary);
+    ready.map(x=>({...x,r:globalThis.sphRating?.rate(x.item)})).sort((a,b)=>(b.r?.score??50)-(a.r?.score??50)).forEach(({item,card},index)=>{
+     const detail=card.firstElementChild;
+     detail.querySelector('.sph-rating')?.remove();
+     if(globalThis.sphRating)detail.insertAdjacentHTML('beforeend',globalThis.sphRating.html(item));
+     (index<5?host:more).append(card);
+    });
+    if(ready.length>5)host.append(more);
+   };
+   paint();
+   if(host.refreshScores)document.removeEventListener('sph-ratings-ready',host.refreshScores);
+   host.refreshScores=paint;document.addEventListener('sph-ratings-ready',paint);
    return;
   }
   host.append(...cards);

@@ -1263,7 +1263,7 @@ yoshikitty|ヨシキティ
     options.host.classList.add('lovely-editor-host');options.host.append(el('lovelyEditor'));
     chooseSequence++;detailLoading=false;
     el('lovelyPhotos').disabled=false;el('lovelyConfirmed').disabled=false;el('lovelyRetailerRetry').disabled=false;
-    const saved=state(),blog=dailyBlogUrl(),blogSaved=blog&&(options.dailyDraft||saved.dailyBlogDrafts?.[blog]),draft=blogSaved||saved.drafts?.[item.url];
+    const saved=state(),blog=dailyBlogUrl(),blogSaved=blog&&(options.dailyDraft||saved.dailyBlogDrafts?.[blog]),draft=blogSaved||(item.comparison?null:saved.drafts?.[item.url]);
     if(!blog&&!draft&&item.origin!=='amazon-search'){
       saved.drafts=saved.drafts||{};saved.drafts[item.url]={...item,photoSignature:photoSignature(item)};
       try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(_){}
@@ -1306,6 +1306,7 @@ yoshikitty|ヨシキティ
     const signature=photoSignature(item),same=session?.signature===signature;
     const choices=same?session.choices: draft?.url===item.url&&draft.photoSignature===signature?draft.selectedPhotos||[]:item.selectedPhotos||[];
     const mode=same?session:draft?.url===item.url&&draft.photoSignature===signature?draft:null;
+    if(!mode&&item.comparison&&photoBundleAvailable())layout=choices.length===2?2:4;
     if(photoBundleAvailable()&&[2,4,6].includes(mode?.layout)&&choices.length<=mode.layout*4){layout=mode.layout;tight=!!mode.tight;}
     for(const index of choices.slice(0,X_PHOTO_LIMIT)){
       if(!item.productInfo?.images?.[index])continue;
@@ -1377,6 +1378,10 @@ yoshikitty|ヨシキティ
   function productDraft(item,amazon='',rakuten=''){
     const name=String(item.manufacturerInfo?.facts?.商品名||item.title||'サンリオグッズ').replace(/^\d{4}年\d{1,2}月新商品発売情報\s*/u,'').replace(/^【[^】]*】\s*/u,'').trim();
     const blog=dailyBlogUrl();
+    if(blog&&item.comparison?.length){
+      const list=item.comparison.map(v=>'💗 '+Array.from(String(v.title).replace(/https?:\/\/\S+|#\S+/g,'').trim()).slice(0,36).join('')+'　'+Number(v.price).toLocaleString('ja-JP')+'円');
+      return ['🎀💖【サンリオ '+(item.topic||'グッズ')+list.length+'点を比較】💖🎀','',...list,'','🛍️ 掲載時の価格です。写真・仕様・購入先はブログにまとめました✨',blog,'','#サンリオ #pr'].join('\n');
+    }
     const footer=blog?'🔎 ブログで詳細をチェック\n'+blog:[amazon?'Amazon：'+amazon:'',rakuten?'楽天：'+rakuten:''].filter(Boolean).join('\n');
     const end=(footer?'\n\n'+(blog?'':'🛍️ ')+footer:'')+'\n\n#サンリオ #pr';
     const heading='🎀 '+(item.overseas?'海外グッズ情報【'+regionName(item.region)+'】\n':'')+name+' ✨';
@@ -1485,7 +1490,7 @@ yoshikitty|ヨシキティ
     root.innerHTML=manufacturerHtml+((info.itemCode||!manufacturer)?'<details class="lovely-product-facts"><summary>'+(item.origin==='amazon-search'?'Amazonの商品情報':'楽天の商品情報')+'</summary><p class="lovely-product-checked">確認 '+escape(new Date(info.checkedAt).toLocaleString('ja-JP'))+'</p>'+(specs?'<dl class="lovely-facts-grid">'+specs+'</dl>':'')+'<dl class="lovely-facts-grid">'+details+'</dl><p class="backup-note">商品との一致を確認してください。価格・在庫は投稿依頼文に追加しません。</p></details>':'')+'<div class="lovely-product-images">'+(info.images||[]).map((url,index)=>'<div><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer"><img src="'+escape(url)+'" alt="商品ページの画像候補 '+(index+1)+'" loading="lazy" decoding="async"></a><label><input type="checkbox" data-lovely-image="'+index+'"> この写真を共有する</label><p id="lovelyImageStatus'+index+'" class="backup-note" aria-live="polite"></p></div>').join('')+'</div><p class="backup-note">画像の利用可否を確認してから選んでください。別の商品・種類の写真は使わないでください。画像を取得できない場合は再試行してください。</p>';
   }
   function photoBundleAvailable(){
-    return !!(selected&&!externalEditor&&editorView==='new'&&!selected.overseas&&selected.productInfo?.images?.length);
+    return !!(selected&&((!externalEditor&&editorView==='new')||(externalEditor?.dailyBlogUrl&&selected.comparison))&&!selected.overseas&&selected.productInfo?.images?.length);
   }
   let layout=0,tight=false,job=null,rendering=false;
   const limitPhotos=()=>layout?Math.min(X_PHOTO_LIMIT,layout*4):X_PHOTO_LIMIT;

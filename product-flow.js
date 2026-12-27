@@ -144,6 +144,7 @@ function renderDaily(){
    if(safeURL(item.image,['image.rakuten.co.jp','r10s.jp'])){const img=document.createElement('img');img.src=item.image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';card.classList.add('has-image');card.append(img);}
    const title=document.createElement('h3');title.textContent=item.displayTitle||item.title;card.append(title);
    const meta=document.createElement('p');meta.className='backup-note';meta.textContent=(fresh?'取得時点で購入可能':'販売状況を再確認')+' ・ '+(item.shopLabel||'楽天')+(item.price?' ・ 取得時 '+Number(item.price).toLocaleString('ja-JP')+'円':'');card.append(meta);
+   if(item.comparison?.length>1)meta.textContent=item.comparison.map(v=>Number(v.price).toLocaleString('ja-JP')+'円').join(' ／ ')+'（取得時）';
    if(item.role)meta.textContent=item.role+' ・ '+meta.textContent;
    if(globalThis.sphRating)card.insertAdjacentHTML('beforeend',globalThis.sphRating.html(item));
    const actions=document.createElement('div');actions.className='flow-source-actions';
@@ -159,13 +160,14 @@ function renderDaily(){
 async function openDaily(item,fromToday=false){
  const scroll=window.scrollY,blog=dailyPublishedUrl(item.blogUrl)?item.blogUrl:'';
  const dailyDraft=blog?await dailyPostStorage.readDraft(blog):null;
- const images=[...new Set((Array.isArray(item.images)?item.images:[item.image]).filter(x=>safeURL(x,['image.rakuten.co.jp','r10s.jp'])))].slice(0,3);
- const product={url:item.url,title:item.displayTitle||item.title,source:'楽天の商品情報',origin:'product-search',ownRakuten:item.affiliate,
+ const comparison=blog&&Array.isArray(item.comparison)&&item.comparison.length>=2&&item.comparison.length<=4&&item.comparison.every(v=>v&&safeURL(v.url,['item.rakuten.co.jp'])&&safeURL(v.image,['image.rakuten.co.jp','r10s.jp'])&&v.price>0&&v.title)?item.comparison:null;
+ const images=comparison?comparison.map(v=>v.image):[...new Set((Array.isArray(item.images)?item.images:[item.image]).filter(x=>safeURL(x,['image.rakuten.co.jp','r10s.jp'])))].slice(0,3);
+ const product={comparison,topic:item.topic,url:item.url,title:item.displayTitle||item.title,source:'楽天の商品情報',origin:'product-search',ownRakuten:item.affiliate,
   products:[{store:'楽天',url:item.url}],selectedPhotos:images.map((_,i)=>i),
   productInfo:{url:item.url,title:item.title,itemCode:item.code,images,specs:item.specs||{},contents:[],checkedAt:item.checkedAt}};
  const host=el(fromToday?'todayDailyEditor':'flowRakutenArea'),browse=el(fromToday?'todayDailyBrowse':'flowBrowse');
  browse.hidden=true;host.hidden=false;if(!fromToday)el('flowEditor').hidden=true;
- lovelyWatch.openProduct(product,{host,dailyBlogUrl:blog,dailyDraft,fetchImage:index=>rakutenImageRequest(images[index],'',item.url),
+ lovelyWatch.openProduct(product,{host,dailyBlogUrl:blog,dailyDraft,fetchImage:index=>rakutenImageRequest(images[index],'',comparison?.[index]?.url||item.url),
   onBack:blog?async draft=>{if(draft)await dailyPostStorage.writeDraft(blog,draft);}:undefined,
   onMark:async reason=>{dailyMarkCache[item.code]=await dailyPostStorage.writeMark(item.code,reason);globalThis.sphWork?.mark(item,reason,"editor");},
   onClose:()=>{browse.hidden=false;if(fromToday)host.hidden=true;renderDaily();window.scrollTo({top:scroll,behavior:'instant'});}});
