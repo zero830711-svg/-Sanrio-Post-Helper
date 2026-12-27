@@ -4,7 +4,7 @@ function watchTargets(array $v):array{
  [$ids,$urls]=array_pad((array)json_decode($v['identity']??'[]',true),2,[]);
  if(!is_array($ids)||!is_array($urls))return [];
  $out=[];
- foreach(['asin'=>'~^(?:amzn\.(?:to|asia)|link\.amazon|(?:[\w-]+\.)*amazon\.co\.jp)$~i','rakuten'=>'~^(?:a\.r10\.to|(?:[\w-]+\.)*rakuten\.co\.jp)$~i'] as $type=>$host){
+ foreach(['asin'=>'~^(?:amzn\.(?:to|asia)|a\.co|link\.amazon|(?:[\w-]+\.)*amazon\.co\.jp)$~i','rakuten'=>'~^(?:(?:a\.)?r10\.to|(?:[\w-]+\.)*rakuten\.co\.jp)$~i'] as $type=>$host){
   $keys=array_unique(array_filter($ids,fn($id)=>is_string($id)&&strpos($id,$type.':')===0));
   if(count($keys)!==1||!preg_match('/^(?:asin:[A-Z0-9]{10}|rakuten:[\w-]+:[\w.-]{2,80})$/D',reset($keys)))continue;
   foreach($urls as $url)if(is_string($url)&&preg_match($host,parse_url($url,PHP_URL_HOST)?:'')){$out[]=reset($keys);break;}
@@ -102,7 +102,7 @@ try{
  foreach($db->query("SELECT * FROM sph_work_state_v1 WHERE body LIKE '%\"s\":\"stock\"%'") as $row){
   $r=json_decode($row['body'],true);$v=$r['v']??[];
   if(($r['s']??'')!=='stock'||(($v['state']??'')!=='waiting'&&empty($v['pending'])))continue;
-  ++$waiting;$keys=watchTargets($v);if(isset($v['waitKey']))$keys=array_intersect($keys,$v['pending']??[$v['waitKey']]);if(!$keys)++$manual;
+  ++$waiting;$keys=watchTargets($v);if(isset($v['pending'])||isset($v['waitKey']))$keys=array_intersect($keys,$v['pending']??[$v['waitKey']]);if(!$keys)++$manual;
   foreach($keys as $k){
    $groups[$k][]=[$row,$r];
    $history[$k]=$state['history'][$k]??0;
@@ -112,7 +112,7 @@ try{
  $seed=json_decode($db->query('SELECT body FROM sph_restock_v1 WHERE id=2')->fetchColumn()?:'{}',true);
  $auto=[];$checks=[];
  $lookup=$db->prepare('SELECT body FROM sph_work_state_v1 WHERE uid=?');
- foreach($seed['list'] as $k=>$v){
+ foreach(($seed['list']??[]) as $k=>$v){
   if(isset($groups[$k]))continue;
   $lookup->execute([hash('sha256','stock|'.$v['id'])]);
   $existing=json_decode($lookup->fetchColumn()?:'{}',true);
@@ -153,8 +153,15 @@ try{
   if(!$hit)continue;
   $changed=false;$shop=$am?'Amazon':'楽天';
   foreach($groups[$k] as [$row,$r]){
+   if(!isset($r['v']['pending'])&&!isset($r['v']['waitKey'])){
+    $lookup->execute([$row['uid']]);$previous=json_decode($lookup->fetchColumn()?:'{}',true);
+    if(($previous['v']['identity']??'')!==$r['v']['identity'])continue;
+    if(isset($previous['v']['pending']))$r=$previous;
+    elseif($previous['t']==$row['stamp'])$r['v']['pending']=watchTargets($r['v']);
+   }
    if(isset($r['v']['pending'])){
     $lookup->execute([$row['uid']]);$latest=json_decode($lookup->fetchColumn()?:'{}',true);
+    if(!isset($latest['v']['pending'])&&$latest['t']==$row['stamp'])$latest['v']['pending']=$r['v']['pending'];
     if(!in_array($k,$latest['v']['pending']??[],true)||$latest['v']['identity']!==$r['v']['identity'])continue;
     $r=$latest;$row['stamp']=$r['t'];
     $r['v']['pending']=array_values(array_diff($r['v']['pending'],[$k]));

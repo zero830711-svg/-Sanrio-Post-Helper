@@ -55,7 +55,7 @@ function candidateEditRender(){
  $('candidateEditStatus').textContent='';
  $('candidatePhotoStatus').textContent='';
 }
-async function candidateRefresh(item,edit,selection){if(detailCurrentItem!==item)return;const next=candidateApplyEdit(item,edit);await showTodayDetail(next,true);if(selection){detailPhotoSelection=selection;keepDetailPhotoChoice();}}
+async function candidateRefresh(item,edit,selection){if(detailCurrentItem!==item)return;const next=candidateApplyEdit(item,edit);await showTodayDetail(next,true);if(selection&&detailCurrentItem&&canonicalPostKey(detailCurrentItem)===canonicalPostKey(item)){const imgs=mediaArray(detailCurrentItem.images).slice();detailPhotoSelection=selection.map(src=>{const i=imgs.indexOf(src);if(i>=0)imgs[i]=null;return i}).filter(i=>i>=0);keepDetailPhotoChoice();}}
 $('candidateLinkForm').addEventListener('submit',async event=>{
  event.preventDefault();
  const item=detailCurrentItem,button=$('candidateLinksSave');
@@ -86,6 +86,6 @@ $('candidateLinkForm').addEventListener('submit',async event=>{
 function candidateDataURL(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});}
 $('candidatePhotos').addEventListener('change',async()=>{const item=detailCurrentItem,files=Array.from($('candidatePhotos').files||[]);$('candidatePhotos').value='';if(!item||!files.length)return;$('candidatePhotos').disabled=true;
  try{const existing=item._candidateAddedPhotos||[];if(existing.length+files.length>X_PHOTO_LIMIT)throw new Error('追加写真は20枚までです。');const photos=[];for(const file of files){if(!file.type.startsWith('image/'))throw new Error('写真ファイルを選んでください。');if(file.size>15*1024*1024)throw new Error('写真は1枚15MB以下にしてください。');photos.push(await candidateDataURL(await sharePhotoPng(file)));}
- const base=mediaArray(item.images||(item.image?[item.image]:[]));const selected=detailPhotoSelection.slice();for(let i=0;i<photos.length&&selected.length<X_PHOTO_LIMIT;i++)selected.push(base.length+i);
+ const base=mediaArray(item.images||(item.image?[item.image]:[]));const selected=detailPhotoSelection.map(i=>base[i]);for(const photo of photos)if(selected.length<X_PHOTO_LIMIT)selected.push(photo);
  const edit=await candidateWriteEdit(item,{photos:[...existing,...photos]});await candidateRefresh(item,edit,selected);if(detailCurrentItem&&canonicalPostKey(detailCurrentItem)===canonicalPostKey(item))$('candidatePhotoStatus').textContent=photos.length+'枚追加して保存しました。使う写真を20枚まで選んでください。';
  }catch(e){$('candidatePhotoStatus').textContent=e.message||'写真を保存できませんでした。';}finally{$('candidatePhotos').disabled=false;}});

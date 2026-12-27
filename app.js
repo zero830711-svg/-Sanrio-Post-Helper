@@ -2943,7 +2943,7 @@ async function seedProductMonitor(all){
    const keys=ids.filter(k=>/^(asin|rakuten):/.test(k));
    if(!links.length)continue;
    for(const key of keys){
-   if(keys.filter(k=>k.split(":")[0]===key.split(":")[0]).length!==1||!links.some(l=>key.startsWith('asin:')?/^https:\/\/(?:amzn\.(?:to|asia)|link\.amazon|(?:[\w-]+\.)*amazon\.co\.jp)\//i.test(l):/^https:\/\/(?:a\.r10\.to|(?:[\w-]+\.)*rakuten\.co\.jp)\//i.test(l)))continue;
+   if(keys.filter(k=>k.split(":")[0]===key.split(":")[0]).length!==1||!links.some(l=>key.startsWith('asin:')?/^https:\/\/(?:amzn\.(?:to|asia)|a\.co|link\.amazon|(?:[\w-]+\.)*amazon\.co\.jp)\//i.test(l):/^https:\/\/(?:(?:a\.)?r10\.to|(?:[\w-]+\.)*rakuten\.co\.jp)\//i.test(l)))continue;
    seen.add(canonicalPostKey(x));
    const old=buckets.get(key);
    const value=old&&old.at>=postedTime(x)?old:{id:String(x.id),at:postedTime(x),title:todayOps.title(x).slice(0,48),identity};
@@ -2971,9 +2971,12 @@ async function renderToday(){
   const holds=all.filter(x=>todayOps.checkStatus(x).kind==='waiting');
   for(const item of holds){
     const prior=todayOps.observation(item);
-    if(!prior?.identity?.startsWith('[[],['))continue;
-    const [ids,urls]=JSON.parse(todayOps.identity(item));
-    if(urls.length>=1&&ids.filter(k=>/^(asin|rakuten):/.test(k)).length===1&&prior.identity===JSON.stringify([[],urls]))todayOps.save(item,'waiting',prior.source,prior.at);
+    if(!prior?.identity||prior.auto)continue;
+    const next=todayOps.identity(item);
+    if(prior.identity===next)continue;
+    let old;try{old=JSON.parse(prior.identity)}catch{continue}
+    const [ids,urls]=JSON.parse(next),products=ids.filter(k=>/^(asin|rakuten):/.test(k));
+    if(urls.length&&Array.isArray(old?.[0])&&JSON.stringify(old[1])===JSON.stringify(urls)&&old[0].every(id=>ids.includes(id))&&products.length>0&&new Set(products.map(id=>id.split(':')[0])).size===products.length)todayOps.save(item,'waiting',prior.source,prior.at);
   }
   const combined=[...new Map([...eligible,...holds].map(x=>[String(x.id),x])).values()];
   // A confirmed stock hold hides all duplicate recommendation alternatives, not just the selected original.
@@ -3561,7 +3564,7 @@ async function showTodayDetail(item,continueQueue=false){
     detailCandidateQueue=index>=0?[...candidates.slice(index+1),...candidates.slice(0,index)]:candidates;
   }
   const options=globalThis.sphPlus?.photoOptions(item);
-  if(options?.images.length)item={...item,images:options.images};
+  if(options?.images.length)item={...item,_candidateBaseImages:item._candidateBaseImages||mediaArray(item.images||(item.image?[item.image]:[])),images:options.images};
   detailCurrentItem=item;
   candidateEditRender();
   window.sphReuseDraft?.open(item);
