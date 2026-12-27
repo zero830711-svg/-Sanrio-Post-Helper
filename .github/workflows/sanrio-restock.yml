@@ -50,8 +50,27 @@ jobs:
           set ftp:ssl-protect-data true
           set ssl:verify-certificate yes
           cd "$LOLIPOP_TREND_DIR"
+          get flash-scan.php -o "$temp/scan.php"
+          bye
+          LFTP
+          php -l server/lolipop/flash-scan.php
+          git show HEAD:server/lolipop/flash-scan.php > "$temp/new.php"
+          if ! cmp -s "$temp/scan.php" "$temp/new.php"; then
+            sed '/^\/\/ Independent recovery/,/^});$/d' "$temp/new.php" > "$temp/old.php"
+            cmp "$temp/old.php" "$temp/scan.php"
+          fi
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
           put server/lolipop/restock.php -o restock-stage.php
           mv restock-stage.php restock.php
+          put server/lolipop/flash-scan.php -o scan-stage.php
+          mv scan-stage.php flash-scan.php
           bye
           LFTP
           fi

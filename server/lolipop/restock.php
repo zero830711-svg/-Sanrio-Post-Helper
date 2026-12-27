@@ -101,8 +101,8 @@ try{
  $groups=$priority=$history=[];$waiting=$manual=$errors=$found=$sent=0;
  foreach($db->query("SELECT * FROM sph_work_state_v1 WHERE body LIKE '%\"s\":\"stock\"%'") as $row){
   $r=json_decode($row['body'],true);$v=$r['v']??[];
-  if(($r['s']??'')!=='stock'||($v['state']??'')!=='waiting')continue;
-  ++$waiting;$keys=watchTargets($v);if(isset($v['waitKey']))$keys=array_intersect($keys,[$v['waitKey']]);if(!$keys)++$manual;
+  if(($r['s']??'')!=='stock'||(($v['state']??'')!=='waiting'&&empty($v['pending'])))continue;
+  ++$waiting;$keys=watchTargets($v);if(isset($v['waitKey']))$keys=array_intersect($keys,$v['pending']??[$v['waitKey']]);if(!$keys)++$manual;
   foreach($keys as $k){
    $groups[$k][]=[$row,$r];
    $history[$k]=$state['history'][$k]??0;
@@ -112,11 +112,11 @@ try{
  $seed=json_decode($db->query('SELECT body FROM sph_restock_v1 WHERE id=2')->fetchColumn()?:'{}',true);
  $auto=[];$checks=[];
  $lookup=$db->prepare('SELECT body FROM sph_work_state_v1 WHERE uid=?');
- if($now-($seed['at']??0)<7*86400)foreach($seed['list'] as $k=>$v){
+ foreach($seed['list'] as $k=>$v){
   if(isset($groups[$k]))continue;
   $lookup->execute([hash('sha256','stock|'.$v['id'])]);
   $existing=json_decode($lookup->fetchColumn()?:'{}',true);
-  if($existing&&(!($existing['v']['auto']??false)||($existing['v']['state']??'')!=='available'||$now*1000-$existing['t']<86400000))continue;
+  if($existing&&(!($existing['v']['auto']??false)||!in_array($existing['v']['state']??'',['waiting','available'],true)||$existing['v']['identity']!==$v['identity']))continue;
   $auto[$k]=[$v,$existing];$groups[$k]=[];
   $priority[$k]=$v['clicks'];$history[$k]=$state['history'][$k]??0;
  }
@@ -135,21 +135,34 @@ try{
   $checks[$k]['result']=$hit===null?'判定保留':($hit?'在庫あり':'在庫なし');
   if(isset($auto[$k])){
    if($hit!==false)continue;
-   [$v,$old]=$auto[$k];$stamp=(int)(microtime(true)*1000);
+   [$v,$old]=$auto[$k];
+   $lookup->execute([hash('sha256','stock|'.$v['id'])]);
+   $current=json_decode($lookup->fetchColumn()?:'{}',true);
+   if($current!==$old&&(!($current['v']['auto']??false)||$current['v']['identity']!==$v['identity']))continue;
+   $old=$current;
+   $pending=$old['v']['pending']??[];
+   $pending[]=$k;
+   $stamp=max((int)(microtime(true)*1000),($old['t']??0)+1);
    $uid=hash('sha256','stock|'.$v['id']);
-   $body=json_encode(['s'=>'stock','k'=>$v['id'],'t'=>$stamp,'v'=>$v+['auto'=>true,'waitKey'=>$k,'at'=>$stamp,'state'=>'waiting','source'=>'自動監視']],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+   $body=json_encode(['s'=>'stock','k'=>$v['id'],'t'=>$stamp,'v'=>$v+['auto'=>true,'pending'=>array_values(array_unique($pending)),'waitKey'=>$k,'at'=>$stamp,'state'=>'waiting','source'=>'自動監視']],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
    if($old){$q=$db->prepare('UPDATE sph_work_state_v1 SET stamp=?,body=? WHERE uid=? AND stamp=?');$q->execute([$stamp,$body,$uid,$old['t']]);}
    else{$q=$db->prepare('INSERT IGNORE INTO sph_work_state_v1(uid,stamp,body) VALUES(?,?,?)');$q->execute([$uid,$stamp,$body]);}
-   if($q->rowCount())++$waiting;
+   if($q->rowCount()&&($old['v']['state']??'')!=='waiting')++$waiting;
    continue;
   }
   if(!$hit)continue;
   $changed=false;$shop=$am?'Amazon':'楽天';
   foreach($groups[$k] as [$row,$r]){
+   if(isset($r['v']['pending'])){
+    $lookup->execute([$row['uid']]);$latest=json_decode($lookup->fetchColumn()?:'{}',true);
+    if(!in_array($k,$latest['v']['pending']??[],true)||$latest['v']['identity']!==$r['v']['identity'])continue;
+    $r=$latest;$row['stamp']=$r['t'];
+    $r['v']['pending']=array_values(array_diff($r['v']['pending'],[$k]));
+   }
    $r['t']=max((int)$row['stamp']+1,(int)(microtime(true)*1000));
    $r['v']=array_merge($r['v'],['at'=>$r['t'],'state'=>'available','restocked'=>true,'source'=>$shop.' API','confirmedId'=>$k]);
    $update->execute([$r['t'],json_encode($r,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),$row['uid'],$row['stamp']]);
-   if($update->rowCount()){$changed=true;--$waiting;}
+   if($update->rowCount()){$changed=true;if(empty($r['v']['pending']))--$waiting;}
   }
   if(!$changed)continue;
   ++$found;

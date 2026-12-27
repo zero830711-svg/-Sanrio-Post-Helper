@@ -74,6 +74,18 @@ define('SPH_NEWS_TEST',true);
 define('FLASH_TEST',true);
 require_once __DIR__.'/news.php';
 require_once __DIR__.'/flash-push.php';
+// Independent recovery if scheduled Actions miss two cycles. Never delay the news scan.
+register_shutdown_function(static function(){
+ try{
+  $c=require __DIR__.'/config.php';
+  $db=flashConnect($c);
+  $state=json_decode($db->query('SELECT body FROM sph_restock_v1 WHERE id=1')->fetchColumn()?:'{}',true);
+  if(time()-($state['checked']??0)<1800)return;
+  $h=curl_init('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/restock.php');
+  curl_setopt_array($h,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>'',CURLOPT_TIMEOUT=>55,CURLOPT_RETURNTRANSFER=>true,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$c['sync_key']]]);
+  curl_exec($h);
+ }catch(Throwable $ignored){error_log('Restock recovery unavailable');}
+});
 
 try{
  $db=flashConnect(require __DIR__.'/config.php');
