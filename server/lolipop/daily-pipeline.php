@@ -7,10 +7,35 @@ header('Content-Type: application/json; charset=utf-8');
 if(in_array($origin,$config['allowed_origins']??[],true)){
  header('Access-Control-Allow-Origin: '.$origin);header('Vary: Origin');
 }
-header('Access-Control-Allow-Headers: Authorization');header('Access-Control-Allow-Methods: GET, OPTIONS');
+header('Access-Control-Allow-Headers: Authorization, Content-Type');header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 if(($_SERVER['REQUEST_METHOD']??'')==='OPTIONS')exit;
 $token=preg_match('/^Bearer (.+)$/D',$_SERVER['HTTP_AUTHORIZATION']??'',$m)?$m[1]:'';
 if(empty($config['sync_key'])||!hash_equals((string)$config['sync_key'],$token)){http_response_code(401);echo '{"ok":false}';exit;}
+if(($_GET['action']??'')==='workspace'){
+ try{
+  $method=$_SERVER['REQUEST_METHOD']??'';
+  if(!in_array($method,['GET','POST'],true)){http_response_code(405);exit;}
+  $db=new PDO($config['db_dsn'],$config['db_user'],$config['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
+  $db->exec("CREATE TABLE IF NOT EXISTS sph_work_state_v1 (uid CHAR(64) PRIMARY KEY, stamp BIGINT NOT NULL, body MEDIUMTEXT NOT NULL) CHARACTER SET utf8mb4");
+  if($method==='POST'){
+   $raw=file_get_contents('php://input',false,null,0,1800001);
+   $rows=json_decode($raw,true,32);
+   if(strlen($raw)>1800000||!is_array($rows)||count($rows)>100)throw new InvalidArgumentException();
+   $q=$db->prepare("INSERT INTO sph_work_state_v1(uid,stamp,body) VALUES(?,?,?) ON DUPLICATE KEY UPDATE body=IF(VALUES(stamp)>stamp,VALUES(body),body),stamp=GREATEST(stamp,VALUES(stamp))");
+   $db->beginTransaction();
+   foreach($rows as $r){
+    if(!is_array($r)||!in_array($r['s']??'',['daily','draft','queue','stock','links','watch','flow','posted','recall','news','overseas','used'],true)||!is_string($r['k']??null)||strlen($r['k'])>5000||!is_int($r['t']??null)||$r['t']<1||$r['t']>time()*1000+600000||!array_key_exists('v',$r))throw new InvalidArgumentException();
+    $q->execute([hash('sha256',$r['s'].'|'.$r['k']),$r['t'],json_encode($r,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)]);
+   }
+   $db->commit();echo '{"ok":true}';exit;
+  }
+  $q=$db->query('SELECT body FROM sph_work_state_v1');
+  echo '{"ok":true,"rows":[';$comma='';
+  while(($line=$q->fetchColumn())!==false){echo $comma.$line;$comma=',';}
+  echo ']}';
+ }catch(Throwable $e){if(isset($db)&&$db->inTransaction())$db->rollBack();http_response_code($e instanceof InvalidArgumentException?400:500);echo '{"ok":false}';}
+ exit;
+}
 if(($_SERVER['REQUEST_METHOD']??'')!=='GET'){http_response_code(405);echo '{"ok":false}';exit;}
 // Inspect one explicit short URL. No GET fallback, cookies or second hop.
 if(($_GET['action']??'')==='inspect'){
