@@ -24,7 +24,25 @@ function features(x){
 const num=x=>Math.max(0,Number(String(x??'').replace(/,/g,''))||0);
 const mean=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length;
 const median=a=>{const b=a.slice().sort((x,y)=>x-y);return (b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2};
-function build(posts){
+function band(x){
+ const prices=[...String(x.title||x.text||'').normalize('NFKC').matchAll(/(?<![\d,])(\d{1,3}(?:,\d{3})+|\d{2,6})\s*円/g)].map(m=>num(m[1]));
+ const p=num(x.price||x.productInfo?.price)||(new Set(prices).size===1?prices[0]:0);
+ return !p?'':p<1000?'千円未満':p<3000?'千〜3千円未満':p<5000?'3千〜5千円未満':'5千円以上';
+}
+function themes(x){
+ const {cat,ch}=features(x),price=band(x),pair=ch&&cat&&ch+' × '+cat;
+ return [pair&&price&&pair+' × '+price,pair,cat&&price&&cat+' × '+price,cat,ch].filter(Boolean);
+}
+function weighted(rows,k){
+ const sorted=rows.slice().sort((a,b)=>a[k]-b[k]);
+ let left=sorted.reduce((s,v)=>s+v.w,0)/2;
+ for(const [i,v] of sorted.entries()){
+  left-=v.w;if(left<0)return v[k];if(left===0)return (v[k]+sorted[i+1][k])/2;
+ }
+}
+function build(posts,now=Date.now()){
+ const month=t=>new Date(t+32400000).toISOString().slice(0,7);
+ const lastYear=String(+month(now).slice(0,4)-1)+month(now).slice(4);
  const unique=new Map(),groups=new Map(),all=[];
  const known=x=>x!=null&&String(x).trim()!==''&&Number.isFinite(Number(String(x).replace(/,/g,'')))&&num(x)>=0;
  for(const x of posts){
@@ -33,8 +51,12 @@ function build(posts){
   unique.set(id,x);
  }
  for(const [id,x] of unique){
-  const {cat,ch}=features(x),imp=num(x.impressions),v={id,imp};
-  const urls=(String(x.text||'').match(/https?:\/\/[^\s<>"「」]+/gi)||[]).filter(u=>!/^https?:\/\/(?:www\.)?(?:x\.com|twitter\.com|pic\.twitter\.com|pbs\.twimg\.com)\//i.test(u));
+  const imp=num(x.impressions),date=Date.parse(x.postedAt||''),recent=date<=now&&now-date<90*86400000;
+  const seasonal=Number.isFinite(date)&&month(date)===lastYear;
+  const v={id,imp,w:recent?2:seasonal?1.5:1,recent,seasonal};
+  const targets=new Map(Object.entries(x.archiveTargets||{}));
+  for(const e of x.entities?.urls||[])if(e?.url&&e.expanded_url)targets.set(e.url,e.expanded_url);
+  const urls=(String(x.text||'').match(/https?:\/\/[^\s<>"「」]+/gi)||[]).map(u=>u.replace(/[。、,.)）】]+$/g,'')).map(u=>/^https?:\/\/t\.co\//i.test(u)?targets.get(u)||u:u).filter(u=>/^https?:\/\//i.test(u)&&!/^https?:\/\/(?:www\.)?(?:t\.co|x\.com|twitter\.com|pic\.twitter\.com|pbs\.twimg\.com)\//i.test(u));
   const shop=urls.some(u=>/^https?:\/\/(?:[\w.-]+\.)?(?:amazon\.co\.jp|amazon\.com|amzn\.to|link\.amazon|r10\.to|rakuten\.co\.jp|rakuten\.ne\.jp)\//i.test(u));
   const blog=urls.some(u=>/^https?:\/\/(?:www\.)?sanrio-fan\.site\//i.test(u));
   if(urls.length&&known(x.urlClicks)&&num(x.urlClicks)<=imp){
@@ -46,22 +68,22 @@ function build(posts){
   if(known(x.reposts)&&num(x.reposts)<=imp)v.spread=num(x.reposts)/imp;
   if(v.save==null&&v.spread==null&&v.ctr==null)continue;
   all.push(v);
-  for(const k of [ch&&cat&&ch+' × '+cat,cat,ch].filter(Boolean)){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(v)}
+  for(const k of themes(x)){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(v)}
  }
  const base={};
  for(const k of ['ctr','save','spread','blog','shop']){
   const rows=all.filter(v=>v[k]!=null);
-  if(rows.length>=3)base[k]=Math.max(.0001,median(rows.map(v=>v[k])),mean(rows,k)*.25);
+  if(rows.length>=3)base[k]=Math.max(.0001,weighted(rows,k),mean(rows,k)*.25);
  }
  return x=>{
   if(all.length<10)return null;
   const {cat,ch}=features(x),id=String(x.postId||x.id||'');
-  for(const key of [ch&&cat&&ch+' × '+cat,cat,ch].filter(Boolean)){
+  for(const key of themes(x)){
    const a=(groups.get(key)||[]).filter(v=>v.id!==id),n=a.length;if(n<3)continue;
    const metric=k=>{
     const r=a.filter(v=>v[k]!=null),b=base[k],count=r.length;
     if(count<3||!b)return {count,score:null};
-    const m=median(r.map(v=>v[k]));
+    const m=weighted(r,k);
     return {count,pct:+(m*100).toFixed(2),score:Math.round(Math.max(0,Math.min(100,50+25*Math.log2((m+b*.5)/(b*1.5))*count/(count+6))))};
    };
    const ctr=metric('ctr'),save=metric('save'),spread=metric('spread'),shop=metric('shop'),blog=metric('blog');
@@ -69,7 +91,7 @@ function build(posts){
    if(!valid.length)continue;
    const score=Math.round(valid.reduce((s,[m,w])=>s+m.score*w,0)/valid.reduce((s,[,w])=>s+w,0));
    const avg=k=>{const r=a.filter(v=>v[k]!=null);return r.length>=3?Math.round(mean(r,k)):'—'};
-   return {score,label:key,n,views:avg('imp'),clicks:avg('c'),saves:avg('s'),ctr:ctr.pct,save:save.pct,metrics:{ctr,save,spread,shop,blog}};
+   return {score,label:key,n,recent:a.filter(v=>v.recent).length,seasonal:a.filter(v=>v.seasonal).length,confidence:n>=30?'高':n>=10?'中':'低',views:avg('imp'),clicks:avg('c'),saves:avg('s'),ctr:ctr.pct,save:save.pct,metrics:{ctr,save,spread,shop,blog}};
   }
   return null;
  };
@@ -77,10 +99,10 @@ function build(posts){
 let rate=()=>null;
 function line(x){const r=x.rating?.metrics?x.rating:rate(x);return r?'おすすめ '+r.score+'点 ／ '+r.label+'・過去'+r.n+'件':'実績不足・評価保留'}
 function detail(x){const r=x.rating?.metrics?x.rating:rate(x);if(!r)return '集計できる類似投稿が不足しています。';const field=(k,name)=>name+' '+(r.metrics[k].score==null?'保留':r.metrics[k].score+'点')+'（'+r.metrics[k].count+'件）';
- return [field('shop','収益期待度（通販クリック）'),field('spread','拡散期待度'),field('blog','ブログ誘導期待度'),'平均表示 '+Number(r.views).toLocaleString('ja-JP')+' ／ 平均クリック '+r.clicks+' ／ 平均保存 '+r.saves+' ／ 中央値 CTR '+(r.ctr==null?'—':r.ctr+'%')+'・保存率 '+(r.save==null?'—':r.save+'%')].join('\n')}
+ return [r.confidence?'母数による信頼度 '+r.confidence+' ／ 直近90日 '+r.recent+'件・前年同月 '+r.seasonal+'件':'',field('shop','収益期待度（通販クリック）'),field('spread','拡散期待度'),field('blog','ブログ誘導期待度'),'平均表示 '+Number(r.views).toLocaleString('ja-JP')+' ／ 平均クリック '+r.clicks+' ／ 平均保存 '+r.saves+' ／ 加重中央値 CTR '+(r.ctr==null?'—':r.ctr+'%')+'・保存率 '+(r.save==null?'—':r.save+'%')].join('\n')}
 function html(x){
  const safe=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- return '<details class="sph-rating" style="font-size:13px;line-height:1.6;color:#85375b;grid-column:1/-1"><summary style="cursor:pointer;font-weight:700">'+safe(line(x))+'</summary>'+safe(detail(x)).replace(/\n/g,"<br>")+'<br>表示1,000以上、各3件から。総合はリンク付きのクリック率50・保存率30・リポスト率20の比率で、集計できる項目のみ使用。基準50点。通販とブログは本文のURLで分類。売上は未計測です。</details>';
+ return '<details class="sph-rating" style="font-size:13px;line-height:1.6;color:#85375b;grid-column:1/-1"><summary style="cursor:pointer;font-weight:700">'+safe(line(x))+'</summary>'+safe(detail(x)).replace(/\n/g,"<br>")+'<br>表示1,000以上、各3件から。直近90日は2倍、前年同月は1.5倍。リンク先不明のt.coはクリック集計から除外。総合はリンク付きのクリック率50・保存率30・リポスト率20の比率で、集計できる項目のみ使用。基準50点。通販とブログは本文のURLで分類。売上は未計測です。</details>';
 }
 const api={html,features,build,line,detail,rate:x=>rate(x),refresh:posts=>{rate=build(posts)}};
 if(typeof module==='object'&&module.exports){

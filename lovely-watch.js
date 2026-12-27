@@ -1111,8 +1111,9 @@ yoshikitty|ヨシキティ
         ?'各情報元の前回確認後に初めて取得した未紹介商品です。発売日ではありません。初回取得分は含めません。'
         :'最初の確認で比較の基準を作ります。次回から追加された商品を表示します。';
     }
+    const emptyReason=displayHealth(sourceGroups,visible,recentGroup);
     const labels={new:'未紹介候補',used:'紹介済み',update:'更新候補（要確認）',review:'一部紹介済み・要確認'};
-    el('lovelyList').innerHTML=visible.map(g=>'<div class="lovely-row lovely-preview-row">'+thumbnailHtml(g.item)+'<div><span class="backup-note">'+labels[g.status]+' ・ '+escape(g.item.source||'Lovely Fancy')+(dual(g)?' ・ Amazon・楽天 同一JAN確認済み':'')+(g.item.overseas&&g.item.isNew?' ・ 24時間以内の追加':'')+'</span><strong class="lovely-row-title" title="'+escape(g.item.title)+'">'+escape(g.item.title)+'</strong>'+'<span class="backup-note domestic-summary">'+escape(domesticCandidates.summary(domesticCandidates.get(g.item)))+'</span>'+(globalThis.sphRating?.html(g.item)||'')+(g.rankingReason?'<span class="backup-note lovely-ranking-reason">'+escape(g.rankingReason)+'</span>':'')+'<span class="backup-note">'+escape(g.item.date?'掲載 '+g.item.date:g.item.overseas?'発見 '+new Date(g.item.firstSeenAt||value.firstSeen?.[g.item.url]||Date.now()).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'初回取得 '+new Date(value.firstSeen?.[g.item.url]||Date.now()).toLocaleDateString('ja-JP'))+'</span></div><button class="small-btn" type="button" data-lovely-select="'+escape(g.item.url)+'">投稿準備</button></div>').join('')||'<p class="backup-note">この条件の候補はありません。</p>';
+    el('lovelyList').innerHTML=visible.map(g=>'<div class="lovely-row lovely-preview-row">'+thumbnailHtml(g.item)+'<div><span class="backup-note">'+labels[g.status]+' ・ '+escape(g.item.source||'Lovely Fancy')+(dual(g)?' ・ Amazon・楽天 同一JAN確認済み':'')+(g.item.overseas&&g.item.isNew?' ・ 24時間以内の追加':'')+'</span><strong class="lovely-row-title" title="'+escape(g.item.title)+'">'+escape(g.item.title)+'</strong>'+'<span class="backup-note domestic-summary">'+escape(domesticCandidates.summary(domesticCandidates.get(g.item)))+'</span>'+(globalThis.sphRating?.html(g.item)||'')+(g.rankingReason?'<span class="backup-note lovely-ranking-reason">'+escape(g.rankingReason)+'</span>':'')+'<span class="backup-note">'+escape(g.item.date?'掲載 '+g.item.date:g.item.overseas?'発見 '+new Date(g.item.firstSeenAt||value.firstSeen?.[g.item.url]||Date.now()).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'初回取得 '+new Date(value.firstSeen?.[g.item.url]||Date.now()).toLocaleDateString('ja-JP'))+'</span></div><button class="small-btn" type="button" data-lovely-select="'+escape(g.item.url)+'">投稿準備</button></div>').join('')||'<p class="backup-note">'+escape(emptyReason)+'</p>';
     renderCharacterProducts();
     el('lovelyCount').textContent=(sectionMode==='overseas'?'海外：':sourceMode==='all'?'':sourceName(sourceMode)+'：')+'未紹介・要確認 '+sourceGroups.filter(x=>x.status==='new'||x.status==='review').length+'件 ／ 更新候補 '+sourceGroups.filter(x=>x.status==='update').length+'件 ／ 紹介済み '+sourceGroups.filter(x=>x.status==='used').length+'件';
   }
@@ -1143,11 +1144,44 @@ yoshikitty|ヨシキティ
     const stamp=item=>{const date=/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(item.date||'')?Date.parse(item.date):NaN;return Number.isFinite(date)?date:Date.parse(item.firstSeenAt||seen[item.url]||'1970-01-01');};
     return stamp(b)-stamp(a)||Object.keys(sourceNames).indexOf(sourceOf(a))-Object.keys(sourceNames).indexOf(sourceOf(b))||(a.discoveryOrder||0)-(b.discoveryOrder||0)||String(a.url).localeCompare(String(b.url),'en');
   }
+  const sourceHealth=new Map();
+  function displayHealth(groups,visible,recentGroup){
+    const body=el('sourceHealth'),summary=el('sourceHealthSummary');
+    if(!body||!summary)return 'この条件の候補はありません。';
+    body.replaceChildren();
+    let failures=0,partial=0,added=0;
+    for(const [key,h] of sourceHealth){
+      const matches=groups.filter(g=>g.articles.some(a=>sourceOf(a)===key));
+      const pending=matches.filter(g=>g.status!=='used'),fresh=pending.filter(recentGroup).length;
+      const missing=pending.filter(g=>!g.articles.some(a=>sourceOf(a)===key&&a.thumbnail)).length;
+      let label=h.failed?'取得失敗':h.partial?'一部未取得':!matches.length?'取得商品なし':!pending.length?'すべて紹介済み':fresh?'新着 '+fresh+'件':h.first?'初回確認':'新着なし';
+      if(h.failed)failures++;else if(h.partial)partial++;
+      if(!h.failed)added+=fresh;
+      const line=document.createElement('p');line.className='backup-note';
+      line.textContent=sourceName(key)+'　'+label+(h.failed&&matches.length?'（前回分を表示）':'')+' ／ 未紹介・要確認 '+pending.length+'件'+(missing?'・一覧画像なし '+missing+'件':'')+(h.retried?' ／ 再試行済み':'');
+      body.append(line);
+    }
+    summary.textContent=sourceHealth.size?'取得状況 '+sourceHealth.size+'件中 失敗 '+failures+'件・一部未取得 '+partial+'件':'取得状況・件数の詳細';
+    if(visible.length)return '';
+    const failed=[...sourceHealth].some(([k,h])=>(sourceMode==='all'||k===sourceMode)&&(h.failed||h.partial));
+    return (failed?'一部取得できませんでした。取得状況をご確認ください。 ':'')+
+      (!sourceHealth.size&&!groups.length?'「新着商品を確認」で取得できます。':!groups.length?'取得できた商品はありません。':groups.every(g=>g.status==='used')?'取得した商品はすべて紹介済みです。':filterMode==='recent'?'前回確認後に追加された未紹介商品はありません。':'表示条件に一致しません。「すべて」で確認できます。');
+  }
   async function loadSources(pages,replace){
     const errors=[],partial=[],warnings=[],observedAt=discoveryBatchAt||new Date().toISOString();
     const loadSource=async([source,page])=>{
       try{
-        const data=await request('list','',null,page,source);
+        let data,retried=false;
+        try{data=await request('list','',null,page,source)}
+        catch(err){
+          if(!replace||/同期キー|設定|404|認証|権限|見つかりません/.test(err.message))throw err;
+          retried=true;
+          sourceHealth.set(source,{failed:true,retried:true});
+          await new Promise(resolve=>setTimeout(resolve,marketSources.includes(source)?1500:900));
+          data=await request('list','',null,page,source);
+        }
+        if(!Array.isArray(data.items)&&data.items!=null)throw new Error('商品一覧の形式が不正です。');
+        sourceHealth.set(source,{partial:!!data.partial,first:!batchEligible[source],retried});
         const sourceWarnings=data.warnings||[];
         warnings.push(...sourceWarnings);
         const notes=[...sourceWarnings];
@@ -1168,6 +1202,7 @@ yoshikitty|ヨシキティ
         loaded=true;
       }catch(e){
         nextPages[source]=page;
+        sourceHealth.set(source,{failed:true,retried:!!sourceHealth.get(source)?.retried});
         const note=sourceName(source)+'：'+e.message;
         errors.push(note);
         characterSourceResults.set(source,{retryPage:page,notes:[note]});
@@ -1184,14 +1219,14 @@ yoshikitty|ヨシキティ
     }
     await Promise.all([loadMarketSources(),...entries.filter(([source])=>!marketSources.includes(source)).map(loadSource)]);
     characterCheckedAt=Date.now();
-    if(loaded)render();
+    render();
     const status=el('lovelyStatus');status.textContent='ブログ・メーカー・出版社・楽天の候補を確認しました。公式楽天店はAPI更新順で、新発売順ではありません。'+(warnings.length?' '+warnings.join(' ／ '):'')+(partial.length?' '+partial.join('・')+'の一部は未取得です。「もっと見る」で再試行できます。':'')+(errors.length?' '+errors.join(' ／ '):'')+' ／ 最大15分のキャッシュ';
     return !errors.length&&!partial.length;
   }
   async function refresh(){
     if(busy)return;autoLoadFailed=false;busy=true;characterLoadError='';el('lovelyRefresh').disabled=true;el('lovelyStatus').textContent='新着を確認中…';pagingControls();
     try{
-      await marksReady;await updateHistory();nextPages={};characterSourceResults.clear();characterAutoBatches.clear();characterShopResults.clear();characterAmazonResults.clear();pageCount=1;discoveryBatchAt=new Date().toISOString();
+      await marksReady;await updateHistory();nextPages={};sourceHealth.clear();characterSourceResults.clear();characterAutoBatches.clear();characterShopResults.clear();characterAmazonResults.clear();pageCount=1;discoveryBatchAt=new Date().toISOString();
       const checks=state().sourceChecks||{};batchEligible=Object.fromEntries(discoverySources.map(source=>[source,checks[source]?.initialized===true]));
       return await loadSources(Object.fromEntries(discoverySources.map(source=>[source,1])),true);
     }catch(e){characterCheckedAt=Date.now();characterLoadError=e.message;el('lovelyStatus').textContent=e.message;return false;}finally{busy=false;pagingControls();fillCharacterResults()}
