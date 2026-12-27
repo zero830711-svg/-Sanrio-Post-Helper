@@ -32,10 +32,13 @@ function watchAmazon(string $asin):?bool{
   if(!$transport)am_write($tokenPath,['fingerprint'=>$fingerprint,'token'=>$token,'expires'=>time()+min(3600,max(0,(int)($r['data']['expires_in']??0)))]);
  }
 
- $payload=['itemIds'=>[$asin],'marketplace'=>'www.amazon.co.jp','partnerTag'=>$s['partnerTag'],'resources'=>['offersV2.listings.availability','offersV2.listings.condition','offersV2.listings.isBuyBoxWinner']];
- $r=am_http('https://creatorsapi.amazon/catalog/v1/getItems',$payload,['Authorization: Bearer '.$token,'x-marketplace: www.amazon.co.jp']);
- if($r['status']!==200)throw new RuntimeException();
- $items=$r['data']['itemsResult']['items']??[];
+ $payload=['keywords'=>$asin,'searchIndex'=>'All','itemCount'=>10,'itemPage'=>1,'marketplace'=>'www.amazon.co.jp','partnerTag'=>$s['partnerTag'],'resources'=>['offersV2.listings.availability','offersV2.listings.condition','offersV2.listings.isBuyBoxWinner']];
+ $r=am_http('https://creatorsapi.amazon/catalog/v1/searchItems',$payload,['Authorization: Bearer '.$token,'x-marketplace: www.amazon.co.jp']);
+ if($r['status']!==200){
+  if($r['status']===401&&is_file($tokenPath))unlink($tokenPath);
+  throw new RuntimeException('Amazon status',(int)$r['status']);
+ }
+ $items=$r['data']['searchResult']['items']??[];
  if(watchAmazonHit($items,$asin))return true;
  foreach($items as $item)if(($item['asin']??'')===$asin)
   foreach($item['offersV2']['listings']??[] as $o)
@@ -97,7 +100,7 @@ try{
  if($tick&&!$db->query("SELECT GET_LOCK(CONCAT('restock:',MD5(DATABASE())),0)")->fetchColumn())done([],409);
  $state=json_decode($db->query('SELECT body FROM sph_restock_v1 WHERE id=1')->fetchColumn()?:'{}',true);
  $now=time();
- if(!$tick||$now-($state['checked']??0)<240)done($state['status']??[]);
+ if(!$tick||(($state['status']['errors']??0)===0&&$now-($state['checked']??0)<240)||$now-($state['checked']??0)<60)done($state['status']??[]);
  $groups=$priority=$history=[];$waiting=$manual=$errors=$found=$sent=0;
  foreach($db->query("SELECT * FROM sph_work_state_v1 WHERE body LIKE '%\"s\":\"stock\"%'") as $row){
   $r=json_decode($row['body'],true);$v=$r['v']??[];
@@ -131,7 +134,7 @@ try{
   $history[$k]=$now;$parts=explode(':',$k);$am=$parts[0]==='asin';
   $title=$auto[$k][0]['title']??$groups[$k][0][1]['v']['title']??$k;
   $checks[$k]=['at'=>$now,'title'=>$title,'result'=>'APIエラー'];
-  try{$hit=$am?watchAmazon($parts[1]):watchRakuten($parts[1],$parts[2]);}catch(Throwable $e){++$errors;continue;}
+  try{$hit=$am?watchAmazon($parts[1]):watchRakuten($parts[1],$parts[2]);}catch(Throwable $e){++$errors;$checks[$k]['http']=(int)$e->getCode();continue;}
   $checks[$k]['result']=$hit===null?'判定保留':($hit?'在庫あり':'在庫なし');
   if(isset($auto[$k])){
    if($hit!==false)continue;
