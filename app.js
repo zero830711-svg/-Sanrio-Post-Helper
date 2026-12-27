@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3776";
+const APP_VERSION="2026.12.27-3777";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2695,7 +2695,7 @@ async function renderTodayProgress(){
 function todayProductVariants(item){
  const raw=[item.title,item.text].filter(Boolean).join("\n").replace(/https?:\/\/\S+/gi," ").normalize("NFKC");
  const normalize=value=>String(value||"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
- return [...new Set(raw.match(/(?:第\s*[0-9]+\s*[巻弾]|[0-9]+\s*巻|(?:vol\.?|ver\.?)\s*[0-9]+|限定版|特装版|改訂版|新版|増補版|電子版)/giu)||[])].map(normalize).sort().join("|");
+ return [...new Set(raw.match(/(?:第\s*[0-9]+\s*[巻弾]|[0-9]+\s*巻|(?:vol\.?|ver\.?)\s*[0-9]+|限定版|特装版|改訂版|新版|増補版|電子版|(?:カラー|色|サイズ|型番)\s*[:：]\s*[a-z0-9ァ-ヶー一-龠.-]+|(?:ピンク|ブルー|レッド|ホワイト|ブラック|グリーン|イエロー|パープル)(?:系|色|ver\.))/giu)||[])].map(normalize).sort().join("|");
 }
 function todayConflictingProductIds(a,b){
  return a.some(id=>b.some(otherId=>id!==otherId&&id.split(":")[0]===otherId.split(":")[0]));
@@ -2738,10 +2738,10 @@ function todayProductIdentity(item){
  const ids=new Set(revenueProductIds(item));
  const normalize=value=>String(value||"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
  const raw=[item.title,item.text].filter(Boolean).join("\n").replace(/https?:\/\/\S+/gi," ");
- for(const match of raw.normalize("NFKC").matchAll(/(?:ISBN(?:-13)?|JAN(?:コード)?)[\s:：]*((?:[0-9][ -]?){12}[0-9])(?![0-9])/gi)){
+ for(const match of (raw+" JAN "+(item.jan||item.janCode||item.gtin||"")).normalize("NFKC").matchAll(/(?:ISBN(?:-13)?|JAN(?:コード)?)[\s:：]*((?:[0-9][ -]?){12}[0-9])(?![0-9])/gi)){
   const code=match[1].replace(/[^0-9]/g,"");
   const sum=[...code].reduce((total,digit,index)=>total+Number(digit)*(index%2?3:1),0);
-  if(sum%10===0)ids.add("gtin:"+code);
+  if(sum%10===0&&new Set(code).size>1)ids.add("gtin:"+code);
  }
  const names=[normalize(item.title)];
  const display=todayOps.productName(item);if(display.precise)names.push(normalize(display.name));
@@ -2767,6 +2767,48 @@ function todayProductIdentity(item){
  const nameKeys=todayProductNameKeys(item);
  const overviewKeys=nameKeys.filter(key=>todaySeriesOverview(item,key));
  return {post,ids:productIds,variants,overviewKeys,keys:[...new Set([post,...overviewKeys,...(singleProduct?[...productIds,...photoKeys,...shortKeys,...photoSet,...nameKeys]:[])])]};
+}
+// Expand only visible groups. Never copy media or affiliate URLs between originals.
+function expandTodayHistory(all,items,groupById,occupied){
+ const byKey=new Map(),seen=new Set(),families=[];
+ function keys(x){
+  if(separatedProductIds.has(String(x.id)))return [];
+  const ids=new Set(revenueProductIds(x).filter(k=>/^(asin|rakuten|gtin):/.test(k)));
+  const jan=String(x.jan||x.janCode||x.gtin||'').normalize('NFKC').replace(/[ -]/g,'');
+  if(/^\d{13}$/.test(jan)&&new Set(jan).size>1&&[...jan].reduce((n,d,i)=>n+Number(d)*(i%2?3:1),0)%10===0)ids.add('gtin:'+jan);
+  return ids.size===new Set([...ids].map(k=>k.split(':')[0])).size?[...ids]:[];
+ }
+ for(const x of items){
+  const group=groupById.get(String(x.id))||[x],ids=keys(x);
+  if(!ids.length)continue;
+  const members=group.map(keys);
+  if(members.some(other=>!other.length||todayConflictingProductIds(ids,other)))continue;
+  const union=[...new Set(members.flat())];
+  if(todayConflictingProductIds(union,union))continue;
+  const f={group,ids:union,variants:todayProductVariants(x)};
+  families.push(f);
+  for(const id of union){if(!byKey.has(id))byKey.set(id,[]);byKey.get(id).push(f)}
+  group.forEach(y=>seen.add(canonicalPostKey(y)));
+ }
+ if(!families.length)return;
+ for(const x of all){
+  if(occupied.has(String(x.id))||seen.has(canonicalPostKey(x)))continue;
+  const ids=keys(x),matches=new Set(ids.flatMap(k=>byKey.get(k)||[]));
+  if(!matches.size||isCandidateExcluded(x)||todayOps.checkStatus(x).kind==='ended')continue;
+  const valid=[...matches].filter(f=>f.variants===todayProductVariants(x)&&!todayConflictingProductIds(f.ids,ids));
+  if(valid.length!==1)continue;
+  const f=valid[0];
+  f.group.push(x);f.ids=[...new Set([...f.ids,...ids])];seen.add(canonicalPostKey(x));
+ }
+}
+function todayHistoryStats(group){
+ const clicks=new Map();
+ for(const x of group){
+  const key=canonicalPostKey(x);
+  clicks.set(key,Math.max(clicks.get(key)||0,metricNumber(x.urlClicks??x.clicks)));
+ }
+ const total=[...clicks.values()].reduce((a,b)=>a+b,0);
+ return total?' ・ 合計'+total.toLocaleString('ja-JP')+'クリック':'';
 }
 function groupTodayPosts(items){
  const identities=new Map(),index=new Map(),groups=[];
@@ -2869,8 +2911,9 @@ async function renderToday(){
     const obs=todayOps.observation(x);
     return obs?.restocked&&todayOps.checkStatus(x).kind==='available'&&!isCandidateExcluded(x)&&!(Date.parse(x.lastRepostedAt||'')>=obs.at)&&!globalThis.sphWork?.match(x,obs.at);
   }).sort((a,b)=>todayOps.observation(b).at-todayOps.observation(a).at);
-  const urgentPicks=[...new Map(freshRestocks.map(x=>[todayOps.observation(x).confirmedId||canonicalPostKey(x),x])).values()];
-  const dailyRanked=feed==='focus'?ranked.filter(x=>!globalThis.sphWork?.match(x)&&!urgentPicks.some(y=>y.id===x.id)&&(!todayOps.oldPromo(x)||todayOps.checkStatus(x).kind==='available')):ranked;
+  const urgentGroups=groupTodayPosts(freshRestocks);
+  const urgentPicks=urgentGroups.map(g=>g[0]);
+  const dailyRanked=feed==='focus'?ranked.filter(x=>!globalThis.sphWork?.match(x)&&!freshRestocks.some(y=>y.id===x.id)&&(!todayOps.oldPromo(x)||todayOps.checkStatus(x).kind==='available')):ranked;
   if(feed==="focus"){
     const priority=archiveRanking(dailyRanked,revenueIndex);
     archiveWatch=priority.filter(x=>todayAffiliateLinks(x).length&&(revenueProductIds(x).length||archiveLinkMap.watchIds(x).length));
@@ -2893,7 +2936,16 @@ async function renderToday(){
     section('workRevenue',priority.filter(x=>todayAffiliateLinks(x).length&&metricNumber(x.urlClicks)>0),3);
     section('workSeason',priority.filter(x=>seasonalReuseTheme(x)),2);
     const urgent=$('workRestocks');if(urgent){urgent.replaceChildren();if(urgentPicks.length)urgent.textContent='再入荷確認 '+urgentPicks.length+'件';
-     for(const x of urgentPicks)sphWork.row(urgent,todayOps.title(x),'再入荷確認',()=>showTodayDetail(x));$('todayActionTop')?.reflow?.()}
+     for(const group of urgentGroups){
+       const x=group[0];
+       sphWork.row(urgent,todayOps.title(x),'再入荷確認',()=>showTodayDetail(x));
+       if(group.length>1){
+        const details=document.createElement('details'),summary=document.createElement('summary');
+        summary.textContent='元投稿'+group.length+'件を見る'+todayHistoryStats(group);
+        details.append(summary);urgent.append(details);
+        for(const y of group)sphWork.row(details,todayOps.title(y),formatPostedMeta(y),()=>showTodayDetail(y));
+       }
+     }$('todayActionTop')?.reflow?.()}
   }
   if(feed==='reuse'&&$('todayReuseHeading')?.querySelector('h3'))$('todayReuseHeading').querySelector('h3').textContent='再投稿おすすめ';
   const more=$("todayMore"),status=$("todayMoreStatus");
@@ -2914,6 +2966,7 @@ async function renderToday(){
   if(!query)await stampRecommendations(items);
   if(run!==todayRenderRun)return;
   todayPicksById=new Map(items.map(x=>[String(x.id),x]));
+  expandTodayHistory(all,items,groupById,new Set(combined.map(x=>String(x.id))));
   todayRepresentativeById=new Map(items.flatMap(x=>(groupById.get(String(x.id))||[x]).map(member=>[String(member.id),String(x.id)])));
   root.innerHTML=items.map((x,i)=>{
     const imgs=mediaArray(x.images||(x.image?[x.image]:[]));
@@ -2929,8 +2982,8 @@ async function renderToday(){
     const group=groupById.get(String(x.id))||[x];
     const linkText=item=>[...new Set(todayAffiliateLinks(item).map(link=>link.kind==='amazon'?'Amazon':'楽天'))].join('・');
     const links=[...new Set(group.flatMap(item=>linkText(item).split('・').filter(Boolean)))].join('・');
-    const originals=group.length<2?'':'<details class="today-originals"><summary>元投稿'+group.length+'件を見る</summary>'+
-      group.map((item,index)=>'<div class="today-original"><span>'+esc((index===0?'おすすめ ・ ':'')+formatPostedMeta(item))+'</span>'+
+    const originals=group.length<2?'':'<details class="today-originals"><summary>元投稿'+group.length+'件を見る'+todayHistoryStats(group)+'</summary>'+
+      group.map((item,index)=>'<div class="today-original"><span>'+esc((index===0?'おすすめ ・ ':'')+formatPostedMeta(item))+' ・ '+metricNumber(item.urlClicks??item.clicks).toLocaleString('ja-JP')+'クリック</span>'+
         '<strong>'+esc(item.title||shortLabel(item))+'</strong>'+
         (linkText(item)?'<span>'+esc(linkText(item))+'リンクあり</span>':'')+
         '<button type="button" class="small-btn" data-today-action="detail" data-id="'+esc(item.id)+'">この元投稿で準備</button></div>').join('')+'</details>';
