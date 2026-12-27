@@ -30,7 +30,7 @@ test('複数商品を含む公式資料は自動照合せず、確認した元�
  const e=domestic.extract({url:'https://www.sanrio.co.jp/news/a/',title:'2026年10月15日発売',productIds:['rakuten:shop:a','rakuten:shop:b'],needsReview:true},now);const p={id:'a',productIds:['rakuten:shop:a'],postedAt:'2025-01-01'};
  expect(domestic.reuse([p],[e],now)).toEqual([]);e.manual=true;e.postIds=['a'];expect(domestic.reuse([p],[e],now)).toHaveLength(1);
 });
-async function setup(page){const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+async function setup(page){await page.route(/^https:\/\/(?!cdn\.jsdelivr\.net\/)/,r=>r.fulfill({json:{ok:true,items:[]}}));const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));await page.route('**/archive-media-batch.php?**',r=>r.fulfill({json:{ok:true,items:[],manifest:[],stats:{}}}));await page.route('**/news.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));return errors;
 }
 test('発売間近ボタンと手動の元投稿照合が機能し、投稿準備後もリンクを変更しない',async({page})=>{

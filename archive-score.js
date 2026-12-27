@@ -25,7 +25,7 @@ const num=x=>Math.max(0,Number(String(x??'').replace(/,/g,''))||0);
 const mean=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length;
 const median=a=>{const b=a.slice().sort((x,y)=>x-y);return (b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2};
 function band(x){
- const prices=[...String(x.title||x.text||'').normalize('NFKC').matchAll(/(?<![\d,])(\d{1,3}(?:,\d{3})+|\d{2,6})\s*円/g)].map(m=>num(m[1]));
+ const prices=[...String(x.text||x.title||'').normalize('NFKC').matchAll(/(?<![\d,])(\d{1,3}(?:,\d{3})+|\d{2,6})\s*円/g)].map(m=>num(m[1]));
  const p=num(x.price||x.productInfo?.price)||(new Set(prices).size===1?prices[0]:0);
  return !p?'':p<1000?'千円未満':p<3000?'千〜3千円未満':p<5000?'3千〜5千円未満':'5千円以上';
 }
@@ -55,7 +55,7 @@ function build(posts,now=Date.now()){
   const seasonal=Number.isFinite(date)&&month(date)===lastYear;
   const v={id,imp,w:recent?2:seasonal?1.5:1,recent,seasonal};
   const targets=new Map(Object.entries(x.archiveTargets||{}));
-  for(const e of x.entities?.urls||[])if(e?.url&&e.expanded_url)targets.set(e.url,e.expanded_url);
+  for(const e of Array.isArray(x.entities?.urls)?x.entities.urls:[])if(e?.url&&e.expanded_url)targets.set(e.url,e.expanded_url);
   const urls=(String(x.text||'').match(/https?:\/\/[^\s<>"「」]+/gi)||[]).map(u=>u.replace(/[。、,.)）】]+$/g,'')).map(u=>/^https?:\/\/t\.co\//i.test(u)?targets.get(u)||u:u).filter(u=>/^https?:\/\//i.test(u)&&!/^https?:\/\/(?:www\.)?(?:t\.co|x\.com|twitter\.com|pic\.twitter\.com|pbs\.twimg\.com)\//i.test(u));
   const shop=urls.some(u=>/^https?:\/\/(?:[\w.-]+\.)?(?:amazon\.co\.jp|amazon\.com|amzn\.to|link\.amazon|r10\.to|rakuten\.co\.jp|rakuten\.ne\.jp)\//i.test(u));
   const blog=urls.some(u=>/^https?:\/\/(?:www\.)?sanrio-fan\.site\//i.test(u));

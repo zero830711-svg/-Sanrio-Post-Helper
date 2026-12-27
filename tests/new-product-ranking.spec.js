@@ -35,6 +35,6 @@ test('iPhone一覧でおすすめ・新着順切替、情報元絞込、追加�
  await expect(page.locator('.lovely-ranking-reason')).toHaveCount(0);
  await page.locator('#lovelySort').selectOption('recommended');await page.locator('#lovelyMore').click();
  await expect(page.locator('#lovelyList .lovely-row-title').first()).toHaveText('マイメロディ ステンマグ 新商品');
- await page.locator('#lovelySourceFilter').selectOption('lovely');await expect(page.locator('#lovelyList .lovely-row')).toHaveCount(1);
+ await page.locator('#lovelyPanel .compact-sources > summary').click();await page.locator('#lovelySourceButtons [data-source="lovely"]').click();await expect(page.locator('#lovelyList .lovely-row')).toHaveCount(1);
  expect(aiCalls).toBe(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
