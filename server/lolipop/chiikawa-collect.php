@@ -26,7 +26,7 @@ require_once __DIR__.'/chiikawa-source-yz-goods.php';
 require_once __DIR__.'/chiikawa-source-abema.php';
 require_once __DIR__.'/chiikawa-source-spotlight.php';
 
-const CHII_EXTRA_FEEDS=['info'=>'ちいかわインフォ','kitan'=>'キタンクラブ','amiami'=>'あみあみ','ensky'=>'エンスカイ','seven'=>'セブン‐イレブン','chiikawapark'=>'ちいかわパーク','mogumogu'=>'ちいかわもぐもぐ本舗','namco'=>'ナムコ','taito'=>'タイトー','lawson'=>'ローソン','family'=>'ファミリーマート','bakery'=>'ちいかわベーカリー','ccp'=>'シー・シー・ピー','talking_odm'=>'Talking ODM','anymy'=>'エニマイくじ','furyu'=>'フリュープライズ','gourmandise'=>'グルマンディーズ','gashaonline'=>'ガシャポンオンライン','stale'=>'STALE（ガチャ予約）','shindaikin'=>'シンダイキン（ガチャ卸）','bandai_capsule'=>'バンダイ公式ガチャ','parade_caps'=>'パレード公式ガチャ','parade_prize'=>'パレード公式プライズ','chiikawaland'=>'ちいかわらんど','marui_events'=>'マルイ催事','tokyo_bangai'=>'東京駅一番街','abema_market'=>'ちいかわクリスマスマーケット','yz_goods'=>'YZ STORE（9090）','gigo'=>'GiGO','sega'=>'セガプラザ','takashimaya_kyoto'=>'京都高島屋','sogo_omiya'=>'そごう大宮店','shobido'=>'粧美堂','sunstar'=>'サンスター文具','lec'=>'レック','yamaka'=>'山加商店','morishita'=>'モリシタ','marimo'=>'マリモクラフト','kamio'=>'カミオジャパン','smallplanet'=>'スモール・プラネット','marushin'=>'丸眞','osk'=>'オーエスケー','beverly'=>'ビバリー','tamadenco'=>'多摩電子工業','sunarrow'=>'サン・アロー','skater'=>'スケーター','bushiroad'=>'ブシロード','agatsuma'=>'アガツマ','epoch'=>'エポック社','maxfactory'=>'マックスファクトリー','heart'=>'ハート','marumiya'=>'丸美屋','dreams'=>'ドリームズ'];
+const CHII_EXTRA_FEEDS=['info'=>'ちいかわインフォ','kitan'=>'キタンクラブ','amiami'=>'あみあみ','ensky'=>'エンスカイ','seven'=>'セブン‐イレブン','chiikawapark'=>'ちいかわパーク','mogumogu'=>'ちいかわもぐもぐ本舗','namco'=>'ナムコ','taito'=>'タイトー','lawson'=>'ローソン','family'=>'ファミリーマート','bakery'=>'ちいかわベーカリー','ccp'=>'シー・シー・ピー','talking_odm'=>'Talking ODM','anymy'=>'エニマイくじ','furyu'=>'フリュープライズ','gourmandise'=>'グルマンディーズ','gashaonline'=>'ガシャポンオンライン','stale'=>'STALE（ガチャ予約）','shindaikin'=>'シンダイキン（ガチャ卸）','bandai_capsule'=>'バンダイ公式ガチャ','parade_caps'=>'パレード公式ガチャ','parade_prize'=>'パレード公式プライズ','chiikawaland'=>'ちいかわらんど','marui_events'=>'マルイ催事','tokyo_bangai'=>'東京駅一番街','abema_market'=>'ちいかわクリスマスマーケット','yz_goods'=>'YZ STORE（9090）','gigo'=>'GiGO','sega'=>'セガプラザ','takashimaya_kyoto'=>'京都高島屋','sogo_omiya'=>'そごう大宮店','shobido'=>'粧美堂','sunstar'=>'サンスター文具','lec'=>'レック','yamaka'=>'山加商店','morishita'=>'モリシタ','chiikawarestaurant'=>'ちいかわレストラン','ramenbuta'=>'ちいかわラーメン豚','suizokukan'=>'ちいかわ水族館','marimo'=>'マリモクラフト','kamio'=>'カミオジャパン','smallplanet'=>'スモール・プラネット','marushin'=>'丸眞','osk'=>'オーエスケー','beverly'=>'ビバリー','tamadenco'=>'多摩電子工業','sunarrow'=>'サン・アロー','skater'=>'スケーター','bushiroad'=>'ブシロード','agatsuma'=>'アガツマ','epoch'=>'エポック社','maxfactory'=>'マックスファクトリー','heart'=>'ハート','marumiya'=>'丸美屋','dreams'=>'ドリームズ'];
 const CHII_FEEDS=['market'=>'ちいかわマーケット','list'=>'PR TIMES','bandai'=>'バンダイ','takara'=>'タカラトミーアーツ']+CHII_EXTRA_FEEDS;
 // The deployed source columns are VARCHAR(12). Retain external feed IDs and read
 // rows already collected under the database's legacy 12-character aliases.
@@ -49,6 +49,55 @@ function chii_jan(string $s): string {
  $sum=0;for($i=0;$i<12;$i++)$sum+=(int)$s[$i]*($i%2?3:1);
  return (10-$sum%10)%10===(int)$s[12]?$s:'';
 }
+
+function chii_series_catalog(string $k):array {
+ $root='https://chiikawamarket.jp/collections/'.$k;
+ $out=[];
+ try {
+  $pages=news_fetch_feeds([['url'=>$root.'/products.json?limit=30','kind'=>'html'],['url'=>$root,'kind'=>'html']]);
+  $data=json_decode((string)($pages[0]??''),true);
+  $add=static function(string $handle,string $title,array $images,array $variants=[])use(&$out,$k){
+   $url='https://chiikawamarket.jp/products/'.$handle;
+   if(!chii_url($k,$url)||!chii_maker_title($title)||isset($out[$url]))return;
+   $pics=[];
+   foreach($images as $raw){
+    $im=is_array($raw)?($raw['src']??''):$raw;
+    if(!is_string($im))continue;
+    if(str_starts_with($im,'//'))$im='https:'.$im;
+    if(chii_extra_image($k,$im))$pics[$im]=true;
+   }
+   if(!$pics)return;
+   $row=chii_partner_row($k,$url,$title,[],'ちいかわマーケットの特集掲載商品。発売日・在庫は公式ページで確認');
+   $row['images']=array_slice(array_keys($pics),0,12);$row['image']=$row['images'][0];
+   $row['catalogRank']=count($out)+1;$row['catalogOnly']=true;
+   $codes=[];
+   foreach($variants as $v){
+    $jan=chii_jan((string)($v['barcode']??''));
+    if($jan)$codes[]=$jan;
+   }
+   if(count(array_unique($codes))===1&&$codes[0]===$handle)$row['verifiedJan']=$handle;
+   $out[$url]=$row;
+  };
+  foreach(($data['products']??[]) as $p){
+   if(is_array($p))$add((string)($p['handle']??''),(string)($p['title']??''),(array)($p['images']??[]),(array)($p['variants']??[]));
+  }
+  if(!$out&&!empty($pages[1])){
+   $x=news_doc($pages[1]);
+   foreach($x->query('//script[@type="application/ld+json"]') as $node){
+    $list=json_decode($node->textContent,true);
+    if(($list['@type']??'')!=='ItemList')continue;
+    foreach($list['itemListElement']??[] as $entry){
+     $p=$entry['item']??[];
+     if(($p['@type']??'')!=='Product')continue;
+     $url=(string)($p['url']??'');
+     if(chii_url($k,$url))$add(basename($url),(string)($p['name']??''),(array)($p['image']??[]));
+    }
+   }
+  }
+ }catch(Throwable $e){return ['items'=>[],'failed'=>[$k.'-catalog'],'fetchedAt'=>gmdate('c')];}
+ return ['items'=>array_slice(array_values($out),0,30),'failed'=>$out?[]:[$k.'-catalog'],'fetchedAt'=>gmdate('c')];
+}
+
 function chii_url(string $source,string $url): string {
  if(strlen($url)>300)return '';
  $patterns=[
@@ -92,6 +141,9 @@ function chii_url(string $source,string $url): string {
   'lec'=>'~^https://www\.lec-online\.com/c/(?:[a-zA-Z0-9_-]+/){1,3}[A-Za-z0-9_-]{3,40}$~D',
   'yamaka'=>'~^https://yamakashoten\.official\.ec/items/[0-9]{7,10}$~D',
   'morishita'=>'~^https://chiikawamarket\.jp/products/\d{13}$~D',
+  'chiikawarestaurant'=>'~^https://chiikawamarket\.jp/products/\d{13}$~D',
+  'ramenbuta'=>'~^https://chiikawamarket\.jp/products/\d{13}$~D',
+  'suizokukan'=>'~^https://chiikawamarket\.jp/products/\d{13}$~D',
   'marimo'=>'~^https://chiikawamarket\.jp/products/\d{13}$~D',
   'kamio'=>'~^https://chiikawamarket\.jp/products/\d{13}$~D',
   'smallplanet'=>'~^https://chiikawamarket\.jp/products/\d{13}$~D',
@@ -157,7 +209,7 @@ function chii_row(string $source,array $row): ?array {
  $url=chii_url($source,(string)($row['url']??''));$title=trim((string)($row['title']??''));
  if(!$url||!$title||($row['source']??'')!==(CHII_FEEDS[$source]??'')||($row['otaTopic']??'')!=='chiikawa'||ota_excluded($title)||ota_game_title(in_array($source,['namco','taito','gigo','sega'],true)?str_replace('ゲームセンター','',$title):$title))return null;
  // Exact product-level codes only: no title similarity or variant inference.
- $productCode=$source==='market'?chii_jan((string)($row['officialProductCode']??'')):(in_array($source,['kitan','ensky','amiami','stale','shindaikin','agatsuma','maxfactory','heart','dreams','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','bushiroad'],true)?chii_jan((string)($row['verifiedJan']??'')):'');
+ $productCode=$source==='market'?chii_jan((string)($row['officialProductCode']??'')):(in_array($source,['kitan','ensky','amiami','stale','shindaikin','agatsuma','maxfactory','heart','dreams','chiikawarestaurant','ramenbuta','suizokukan','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','bushiroad'],true)?chii_jan((string)($row['verifiedJan']??'')):'');
  // This pair was compared on the two official pages: exact title, retail price,
  // pack and launch date. Keep the existing manufacturer URL key for posted-state continuity.
  $gummyBrand='https://www.bandai.co.jp/candy/products/2026/4570117933547000.html';
@@ -196,8 +248,8 @@ function chii_row(string $source,array $row): ?array {
    if(is_string($arrival)&&preg_match('~^(20\d{2})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12][0-9]|3[01])|/(上旬|中旬|下旬))?$~uD',$arrival,$d)&&checkdate((int)$d[2],(int)(($d[3]??'')?:1),(int)$d[1]))$item['expectedArrival']=$arrival;
    $status=$row['preorderStatus']??'unknown';$item['preorderStatus']=in_array($status,['open','closed','upcoming','unknown'],true)?$status:'unknown';
   }
-  if(in_array($source,['agatsuma','epoch','heart','marumiya','dreams','maxfactory','morishita','yamaka','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','sunarrow','skater','bushiroad'],true)&&($row['catalogOnly']??false)===true)$item['catalogOnly']=true;
-  if(in_array($source,['shobido','lec','yamaka','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco'],true)&&is_int($row['catalogRank']??null)&&$row['catalogRank']>0&&$row['catalogRank']<=30)$item['catalogRank']=$row['catalogRank'];
+  if(in_array($source,['agatsuma','epoch','heart','marumiya','dreams','maxfactory','morishita','yamaka','chiikawarestaurant','ramenbuta','suizokukan','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','sunarrow','skater','bushiroad'],true)&&($row['catalogOnly']??false)===true)$item['catalogOnly']=true;
+  if(in_array($source,['shobido','lec','yamaka','chiikawarestaurant','ramenbuta','suizokukan','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco'],true)&&is_int($row['catalogRank']??null)&&$row['catalogRank']>0&&$row['catalogRank']<=30)$item['catalogRank']=$row['catalogRank'];
   $images=chii_extra_photo_list($source,$row);
   $item['manual']=true;unset($item['manufacturer'],$item['market'],$item['images']);
   if($images){$item['images']=$images;$item['image']=$images[0];}
@@ -208,7 +260,7 @@ function chii_row(string $source,array $row): ?array {
 function chii_extra_image(string $source,string $url):bool {
  if(strlen($url)>500||preg_match('/[\s<>"]/u',$url)||str_contains($url,chr(92)))return false;
  $parts=parse_url($url);if(!$parts||($parts['scheme']??'')!=='https'||isset($parts['user'])||isset($parts['pass'])||isset($parts['port'])||empty($parts['path']))return false;
- $hosts=['info'=>['chiikawa-info.jp'],'kitan'=>['kitan.jp'],'amiami'=>['img.amiami.jp','www.amiami.jp','img.amiami.com'],'ensky'=>['www.enskyshop.com','www.ensky.co.jp'],'seven'=>['www.sej.co.jp'],'chiikawapark'=>['chiikawapark-tokyo.jp'],'mogumogu'=>['www.chiikawamogumogu.jp'],'namco'=>['bandainamco-am.co.jp'],'taito'=>['www.taito.co.jp'],'lawson'=>['www.lawson.co.jp'],'family'=>['www.family.co.jp'],'bakery'=>['chiikawabakery.jp'],'ccp'=>['www.atpress.ne.jp'],'talking_odm'=>['cdn.shopify.com'],'anymy'=>['anymy.jp','s3.ap-northeast-1.amazonaws.com'],'furyu'=>['furyuprize.com'],'gourmandise'=>['www.gourmandise.jp','makeshop-multi-images.akamaized.net'],'gashaonline'=>['parks2.bandainamco-am.co.jp'],'stale'=>['www.stale.jp'],'shindaikin'=>['shindaikin.jp'],'bandai_capsule'=>['www.bandai.co.jp','bandai-a.akamaihd.net'],'parade_caps'=>['www.parade-inc.net'],'parade_prize'=>['www.parade-inc.net'],'marui_events'=>['www.0101.co.jp'],'gigo'=>['assets.gigo.co.jp'],'sega'=>['segaplaza.jp'],'takashimaya_kyoto'=>['www.takashimaya.co.jp'],'sogo_omiya'=>['static.wixstatic.com'],'shobido'=>['cocobeaumo.itembox.cloud'],'sunstar'=>['www.sun-star-st.jp'],'lec'=>['lecinc.itembox.cloud'],'yamaka'=>['baseec-img-mng.akamaized.net'],'morishita'=>['cdn.shopify.com'],'marimo'=>['cdn.shopify.com','chiikawamarket.jp'],'kamio'=>['cdn.shopify.com','chiikawamarket.jp'],'smallplanet'=>['cdn.shopify.com','chiikawamarket.jp'],'marushin'=>['cdn.shopify.com','chiikawamarket.jp'],'osk'=>['cdn.shopify.com','chiikawamarket.jp'],'beverly'=>['cdn.shopify.com','chiikawamarket.jp'],'tamadenco'=>['cdn.shopify.com','chiikawamarket.jp'],'bushiroad'=>['cdn.shopify.com'],'sunarrow'=>['www.sun-arrow.com'],'skater'=>['thumbnail.image.rakuten.co.jp','tshop.r10s.jp','shop.r10s.jp'],'agatsuma'=>['agatsuma.co.jp', 'www.agatsuma.co.jp'],'epoch'=>['epoch.jp'],'maxfactory'=>['www.goodsmile.com'],'heart'=>['heart-ltd.jp'],'marumiya'=>['static.marumiya.co.jp'],'dreams'=>['image1.shopserve.jp']];
+ $hosts=['info'=>['chiikawa-info.jp'],'kitan'=>['kitan.jp'],'amiami'=>['img.amiami.jp','www.amiami.jp','img.amiami.com'],'ensky'=>['www.enskyshop.com','www.ensky.co.jp'],'seven'=>['www.sej.co.jp'],'chiikawapark'=>['chiikawapark-tokyo.jp'],'mogumogu'=>['www.chiikawamogumogu.jp'],'namco'=>['bandainamco-am.co.jp'],'taito'=>['www.taito.co.jp'],'lawson'=>['www.lawson.co.jp'],'family'=>['www.family.co.jp'],'bakery'=>['chiikawabakery.jp'],'ccp'=>['www.atpress.ne.jp'],'talking_odm'=>['cdn.shopify.com'],'anymy'=>['anymy.jp','s3.ap-northeast-1.amazonaws.com'],'furyu'=>['furyuprize.com'],'gourmandise'=>['www.gourmandise.jp','makeshop-multi-images.akamaized.net'],'gashaonline'=>['parks2.bandainamco-am.co.jp'],'stale'=>['www.stale.jp'],'shindaikin'=>['shindaikin.jp'],'bandai_capsule'=>['www.bandai.co.jp','bandai-a.akamaihd.net'],'parade_caps'=>['www.parade-inc.net'],'parade_prize'=>['www.parade-inc.net'],'marui_events'=>['www.0101.co.jp'],'gigo'=>['assets.gigo.co.jp'],'sega'=>['segaplaza.jp'],'takashimaya_kyoto'=>['www.takashimaya.co.jp'],'sogo_omiya'=>['static.wixstatic.com'],'shobido'=>['cocobeaumo.itembox.cloud'],'sunstar'=>['www.sun-star-st.jp'],'lec'=>['lecinc.itembox.cloud'],'yamaka'=>['baseec-img-mng.akamaized.net'],'morishita'=>['cdn.shopify.com'],'chiikawarestaurant'=>['cdn.shopify.com','chiikawamarket.jp'],'ramenbuta'=>['cdn.shopify.com','chiikawamarket.jp'],'suizokukan'=>['cdn.shopify.com','chiikawamarket.jp'],'marimo'=>['cdn.shopify.com','chiikawamarket.jp'],'kamio'=>['cdn.shopify.com','chiikawamarket.jp'],'smallplanet'=>['cdn.shopify.com','chiikawamarket.jp'],'marushin'=>['cdn.shopify.com','chiikawamarket.jp'],'osk'=>['cdn.shopify.com','chiikawamarket.jp'],'beverly'=>['cdn.shopify.com','chiikawamarket.jp'],'tamadenco'=>['cdn.shopify.com','chiikawamarket.jp'],'bushiroad'=>['cdn.shopify.com'],'sunarrow'=>['www.sun-arrow.com'],'skater'=>['thumbnail.image.rakuten.co.jp','tshop.r10s.jp','shop.r10s.jp'],'agatsuma'=>['agatsuma.co.jp', 'www.agatsuma.co.jp'],'epoch'=>['epoch.jp'],'maxfactory'=>['www.goodsmile.com'],'heart'=>['heart-ltd.jp'],'marumiya'=>['static.marumiya.co.jp'],'dreams'=>['image1.shopserve.jp']];
  if($source==='ccp'&&!preg_match('~^/releases/[0-9]{5,8}/(?:LL_)?img_[0-9]+_[0-9]+\.(?:jpe?g|png|webp)$~iD',$parts['path']))return false;
  if($source==='talking_odm'&&!preg_match('~^/s/files/1/0786/0538/6009/files/[A-Za-z0-9_.%-]+\.(?:jpe?g|png|webp)$~iD',$parts['path']))return false;
  if($source==='marui_events'&&(!preg_match('~^/contents2/storenews/078/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp)$~iD',$parts['path'])||isset($parts['query'])||isset($parts['fragment'])))return false;
@@ -219,7 +271,7 @@ function chii_extra_image(string $source,string $url):bool {
  if($source==='shobido'&&!preg_match('~^/product/[0-9]{3}/[0-9]{12}/[0-9]{12}-[0-9]{2}\.(?:png|jpe?g|webp)$~iD',$parts['path']))return false;
  if($source==='lec'&&!preg_match('~^/product/[0-9]{3}/([0-9]{12})/\1-[0-9]{2,3}\.(?:jpe?g|png|webp)$~iD',$parts['path']))return false;
  if($source==='yamaka'&&(!preg_match('~^/images/item/origin/[a-f0-9]{32}\.(?:jpe?g|png|webp)$~iD',$parts['path'])||isset($parts['query'])||isset($parts['fragment'])))return false;
- if(in_array($source,['morishita','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco'],true)){
+ if(in_array($source,['morishita','chiikawarestaurant','ramenbuta','suizokukan','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco'],true)){
   $pattern=($parts['host']??'')==='chiikawamarket.jp'&&$source!=='morishita'?'~^/cdn/shop/(?:files|products)/[A-Za-z0-9_.%-]+\.(?:png|jpe?g|webp)$~iD':'~^/s/files/1/0626/7142/1681/(?:files|products)/[A-Za-z0-9_.%-]+\.(?:png|jpe?g|webp)$~iD';
   if(!preg_match($pattern,$parts['path']))return false;
  }
@@ -358,6 +410,7 @@ function chii_collect(PDO $db,string $source):array {
    'abema_market'=>chii_extra_abema_market_list(),
    'sogo_omiya'=>chii_extra_sogo_omiya_list(),
    'lec','yamaka','morishita'=>chii_household_maker_list($source),
+   'chiikawarestaurant','ramenbuta','suizokukan'=>chii_series_catalog($source),
    'marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','sunarrow','skater','bushiroad'=>chii_expand_maker_list($source),
    'shobido','sunstar','agatsuma','epoch','maxfactory','heart','marumiya','dreams'=>chii_catalog_list($source)
   };}
