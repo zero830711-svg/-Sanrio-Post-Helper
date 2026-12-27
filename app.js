@@ -2982,7 +2982,7 @@ async function renderToday(){
     const group=groupById.get(String(x.id))||[x];
     const linkText=item=>[...new Set(todayAffiliateLinks(item).map(link=>link.kind==='amazon'?'Amazon':'楽天'))].join('・');
     const links=[...new Set(group.flatMap(item=>linkText(item).split('・').filter(Boolean)))].join('・');
-    const originals=group.length<2?'':'<details class="today-originals"><summary>元投稿'+group.length+'件を見る'+todayHistoryStats(group)+'</summary>'+
+    const originals=group.length<2?'':'<details class="today-originals"><summary><span>元投稿'+group.length+'件を見る</span>'+todayHistoryStats(group)+'</summary>'+
       group.map((item,index)=>'<div class="today-original"><span>'+esc((index===0?'おすすめ ・ ':'')+formatPostedMeta(item))+' ・ '+metricNumber(item.urlClicks??item.clicks).toLocaleString('ja-JP')+'クリック</span>'+
         '<strong>'+esc(item.title||shortLabel(item))+'</strong>'+
         (linkText(item)?'<span>'+esc(linkText(item))+'リンクあり</span>':'')+
