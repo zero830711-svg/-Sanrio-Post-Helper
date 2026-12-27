@@ -1138,6 +1138,10 @@
 <h2 class="section-title">Xアーカイブ保管庫</h2>
 <p class="backup-note">Xアーカイブの投稿・写真・動画をロリポップに保管。クラウド統合後は画像リンクも自動で再チェックします。</p>
 </div>
+<div style="margin:12px 0"><button type="button" class="primary" id="xZipStart">Xアーカイブ更新（ZIPを選択）</button>
+<input hidden type="file" id="xZipFile" accept=".zip,application/zip">
+<p class="backup-note">サンリオ用のZIPを選ぶと投稿・写真・動画を自動同期します。完了まで画面を開いたままにしてください。</p>
+<div id="xZipLog" role="status"></div><small id="xZipLast"></small></div>
 <div id="archiveCloudStatus" class="archive-cloud-status">状態を確認中…</div>
 <div class="cloud-sync-actions">
 <a class="small-btn link-btn" href="./archive-import-batch.html" target="_blank" rel="noopener">Xアーカイブ本文修復を開く</a>
@@ -1404,6 +1408,7 @@ window.addEventListener("load",()=>{
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
 <script src="./post-queue.js?v=2026.12.27-3761"></script>
 <script src="./recall.js?v=2026.12.26-3752"></script>
+<script src="./x-zip-update.js?v=1"></script>
 </body>
 </html>
 
