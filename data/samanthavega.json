@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T20:14:42+00:00",
+    "fetchedAt": "2026-12-26T23:47:33+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -58,26 +58,26 @@
             "url": "https://brandavenue.rakuten.co.jp/item/JM6501/",
             "title": "【マイメロディ コレクション】バッグチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/501/jm6501-01_1.jpg",
-            "price": "4,455円",
+            "price": "3,465円",
             "preorder": false,
             "stock": {
                 "variant-85936829": false
             },
             "prices": {
-                "sku-01": 4455
+                "sku-01": 3465
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/PJ2980/",
             "title": "【マイメロディコレクション】A4トートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/980/pj2980-01_1.jpg",
-            "price": "24,750円",
+            "price": "19,250円",
             "preorder": false,
             "stock": {
                 "variant-95510843": false
             },
             "prices": {
-                "sku-01": 24750
+                "sku-01": 19250
             }
         }
     ]

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-26T20:33:06+00:00",
+    "fetchedAt": "2026-12-27T00:07:14+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -139,9 +139,9 @@
                 "variant-99361566": true,
                 "variant-99361564": true,
                 "variant-99361570": true,
+                "variant-99361565": true,
                 "variant-99361573": false,
-                "variant-99361567": true,
-                "variant-99361565": true
+                "variant-99361567": true
             },
             "prices": {
                 "sku-01": 33000,
@@ -290,8 +290,8 @@
                 "variant-98578061": true,
                 "variant-98578066": true,
                 "variant-98578068": true,
-                "variant-98578064": true,
-                "variant-98578062": true
+                "variant-98578062": true,
+                "variant-98578064": true
             },
             "prices": {
                 "sku-01": 16500,
