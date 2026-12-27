@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2026-12-27T06:41:19.450810+00:00",
+  "fetchedAt": "2026-12-27T15:45:12.426228+00:00",
   "sources": [
     {
       "id": "tw0",
@@ -90,7 +90,7 @@
       "url": "https://www.sina.cn/media/2205447082",
       "mode": "auto",
       "state": "ok",
-      "count": 3
+      "count": 2
     },
     {
       "id": "alifish",
@@ -845,44 +845,6 @@
         {
           "kind": "date",
           "text": "11/23：全チャネル販売開始の案内"
-        },
-        {
-          "kind": "notice",
-          "text": "入荷状況は各店舗の案内を確認"
-        }
-      ]
-    },
-    {
-      "url": "https://www.sina.cn/news/detail/5364490225848542.html",
-      "title": "MINISO × ちいかわ 冬のギフト＆ブルーホワイトシリーズ",
-      "originalTitle": "Chiikawa礼物奇遇&蓝白物语🎁多渠道开售",
-      "kind": "goods",
-      "date": "2026-11-12",
-      "dateFacts": {},
-      "schedule": "公式発表：2026/11/12",
-      "images": [
-        "https://wx3.sinaimg.cn/middle/837473aaly1iizigsy0ncj22bc334x6v.jpg",
-        "https://wx2.sinaimg.cn/middle/837473aaly1iizigoiqwzj22qf3n8u11.jpg",
-        "https://wx1.sinaimg.cn/middle/837473aaly1iiziglhj3zj25gv7ahu17.jpg",
-        "https://wx3.sinaimg.cn/middle/837473aaly1iizigrsu4jj22gw1e07wl.jpg",
-        "https://wx3.sinaimg.cn/middle/837473aaly1iizigulygpj22bc334hdz.jpg",
-        "https://wx2.sinaimg.cn/middle/837473aaly1iizigv0p5jj22bc3341l4.jpg"
-      ],
-      "photoState": "listed",
-      "sourceId": "miniso",
-      "source": "MINISO 名創優品",
-      "region": "CN",
-      "verification": "official",
-      "identity": "https://www.sina.cn/news/detail/5364490225848542.html",
-      "needsTranslation": false,
-      "details": [
-        {
-          "kind": "date",
-          "text": "11/13：実店舗で順次展開の案内"
-        },
-        {
-          "kind": "date",
-          "text": "11/20：オンライン販売開始の案内"
         },
         {
           "kind": "notice",
