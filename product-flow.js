@@ -152,7 +152,7 @@ function openDaily(item,fromToday=false){
   productInfo:{url:item.url,title:item.title,itemCode:item.code,images,specs:item.specs||{},contents:[],checkedAt:item.checkedAt}};
  const host=el(fromToday?'todayDailyEditor':'flowRakutenArea'),browse=el(fromToday?'todayDailyBrowse':'flowBrowse');
  browse.hidden=true;host.hidden=false;if(!fromToday)el('flowEditor').hidden=true;
- lovelyWatch.openProduct(product,{host,fetchImage:index=>rakutenImageRequest(images[index],'',item.url),
+ lovelyWatch.openProduct(product,{host,dailyBlogUrl:dailyPublishedUrl(item.blogUrl)?item.blogUrl:'',fetchImage:index=>rakutenImageRequest(images[index],'',item.url),
   onMark:async reason=>{const marks=dailySkipped();marks[item.code]={reason,time:Date.now()};localStorage.setItem('sphDailyPipelineMarksV1',JSON.stringify(marks));},
   onClose:()=>{browse.hidden=false;if(fromToday)host.hidden=true;renderDaily();window.scrollTo({top:scroll,behavior:'instant'});}});
 }
