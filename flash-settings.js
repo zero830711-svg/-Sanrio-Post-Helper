@@ -58,17 +58,27 @@
 
 (()=>{
  let last=0;
- async function monitor(){
+ async function monitor(retry=false){
   const el=$('restockMonitor');
   if(!el||document.hidden||Date.now()-last<30000)return;
   if(!cloudConfigured()){el.textContent='再入荷監視にはクラウド同期が必要です';return}
   last=Date.now();
   try{
-   const r=await fetch(new URL('restock.php',DEFAULT_CLOUD_API_URL),{headers:{Authorization:'Bearer '+cloudSettings().key},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+   const r=await fetch(new URL('restock.php',DEFAULT_CLOUD_API_URL),{method:retry===true?'POST':'GET',headers:{Authorization:'Bearer '+cloudSettings().key},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(85000)});
    const d=await r.json();
    if(!r.ok||!d.ok||!d.checked)throw Error();
+   if(retry!==true&&Date.now()-d.checked*1000>2700000){
+    el.textContent='監視の更新遅延を検知・再確認中';last=0;return monitor(true);
+   }
+   const rows=$('monitorChecks');rows.replaceChildren();
+   for(const [key,c] of Object.entries(d.checks||{})){
+    const p=document.createElement('p');
+    p.textContent=(c.title||key)+' ｜ '+(key.startsWith('asin:')?'Amazon':'楽天')+' ｜ '+c.result+(c.at?' ・ '+new Date(c.at*1000).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'');
+    rows.append(p);
+   }
+   $('monitorDetails').hidden=!rows.childElementCount;
    const t=new Date(d.checked*1000).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-   el.textContent='再入荷監視 '+(Date.now()-d.checked*1000>2700000?'更新遅延・':'')+t+' 確認時点｜待ち '+d.waiting+'件'+(d.manual?'（商品ID・リンク要確認 '+d.manual+'件）':'')+(d.errors?'・確認または通知エラー '+d.errors+'件':'')+(!d.waiting?'｜「在庫切れ → 再入荷待ち」で登録':'')+(!d.devices?'｜通知未登録':'');
+   el.textContent='再入荷監視 '+(Date.now()-d.checked*1000>2700000?'更新遅延・':'')+t+' 確認時点｜自動候補 '+(d.auto||0)+'件・待ち '+d.waiting+'件'+(d.manual?'（商品ID・リンク要確認 '+d.manual+'件）':'')+(d.errors?'・確認または通知エラー '+d.errors+'件':'')+(!d.waiting?'｜「在庫切れ → 再入荷待ち」で登録':'')+(!d.devices?'｜通知未登録':'');
   }catch{el.textContent='再入荷監視の状態を取得できませんでした'}
  }
  async function openRestock(){

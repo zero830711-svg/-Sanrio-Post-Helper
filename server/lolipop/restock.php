@@ -87,8 +87,8 @@ try{
   foreach($input as $v){
    if(!is_array($v)||!is_string($v['identity']??null)||strlen($v['identity'])>5000||!is_string($v['id']??null)||strlen($v['id'])>180||(int)($v['clicks']??0)<50)continue;
    $ids=watchTargets($v);
-   if(count($ids)!==1)continue;
-   $seed[$ids[0]]=['id'=>$v['id'],'title'=>mb_substr((string)($v['title']??''),0,48),'identity'=>$v['identity'],'clicks'=>(int)$v['clicks']];
+   if(!$ids||!in_array($v['key']??null,$ids,true))continue;
+   $seed[$v['key']]=['id'=>$v['id'],'title'=>mb_substr((string)($v['title']??''),0,48),'identity'=>$v['identity'],'clicks'=>(int)$v['clicks']];
   }
   $db->prepare('REPLACE INTO sph_restock_v1 VALUES(2,?)')->execute([json_encode(['at'=>time(),'list'=>$seed])]);
   done(['count'=>count($seed)]);
@@ -102,7 +102,7 @@ try{
  foreach($db->query("SELECT * FROM sph_work_state_v1 WHERE body LIKE '%\"s\":\"stock\"%'") as $row){
   $r=json_decode($row['body'],true);$v=$r['v']??[];
   if(($r['s']??'')!=='stock'||($v['state']??'')!=='waiting')continue;
-  ++$waiting;$keys=watchTargets($v);if(!$keys)++$manual;
+  ++$waiting;$keys=watchTargets($v);if(isset($v['waitKey']))$keys=array_intersect($keys,[$v['waitKey']]);if(!$keys)++$manual;
   foreach($keys as $k){
    $groups[$k][]=[$row,$r];
    $history[$k]=$state['history'][$k]??0;
@@ -137,7 +137,7 @@ try{
    if($hit!==false)continue;
    [$v,$old]=$auto[$k];$stamp=(int)(microtime(true)*1000);
    $uid=hash('sha256','stock|'.$v['id']);
-   $body=json_encode(['s'=>'stock','k'=>$v['id'],'t'=>$stamp,'v'=>$v+['auto'=>true,'at'=>$stamp,'state'=>'waiting','source'=>'自動監視']],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+   $body=json_encode(['s'=>'stock','k'=>$v['id'],'t'=>$stamp,'v'=>$v+['auto'=>true,'waitKey'=>$k,'at'=>$stamp,'state'=>'waiting','source'=>'自動監視']],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
    if($old){$q=$db->prepare('UPDATE sph_work_state_v1 SET stamp=?,body=? WHERE uid=? AND stamp=?');$q->execute([$stamp,$body,$uid,$old['t']]);}
    else{$q=$db->prepare('INSERT IGNORE INTO sph_work_state_v1(uid,stamp,body) VALUES(?,?,?)');$q->execute([$uid,$stamp,$body]);}
    if($q->rowCount())++$waiting;
