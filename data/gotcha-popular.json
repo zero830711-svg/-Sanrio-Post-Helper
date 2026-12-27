@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T06:22:41+00:00",
+    "fetchedAt": "2026-12-27T15:56:20+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -73,7 +73,7 @@
                 "variant-98794829": false,
                 "variant-98794822": true,
                 "variant-98794824": false,
-                "variant-98794826": true,
+                "variant-98794826": false,
                 "variant-98794828": false,
                 "variant-98794830": true
             },
@@ -193,6 +193,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RX9900/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ アクリルキーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/900/rx9900-01_1.jpg",
+            "price": "1,200円",
+            "preorder": false,
+            "stock": {
+                "variant-98356856": true,
+                "variant-98356857": true
+            },
+            "prices": {
+                "sku-01": 1200,
+                "sku-02": 1200
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SE3407/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ UVカット ハイブリッド ジップパーカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/407/se3407-01_1.jpg",
@@ -211,21 +226,6 @@
             "prices": {
                 "sku-01": 9990,
                 "sku-05": 9990
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RX9900/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ アクリルキーホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/900/rx9900-01_1.jpg",
-            "price": "1,200円",
-            "preorder": false,
-            "stock": {
-                "variant-98356856": true,
-                "variant-98356857": true
-            },
-            "prices": {
-                "sku-01": 1200,
-                "sku-02": 1200
             }
         },
         {

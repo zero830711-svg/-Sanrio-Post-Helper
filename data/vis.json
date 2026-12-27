@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T06:08:26+00:00",
+    "fetchedAt": "2026-12-27T15:39:42+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,7 +20,7 @@
             "title": "【HELLO KITTY*VIS】アソートエポチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/786/tr3786-02_1.jpg",
             "price": "1,969円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100198388": true,
                 "variant-100198389": true
@@ -35,7 +35,7 @@
             "title": "【HELLO KITTY*VIS】キルティングチェーンバッグ/2WAY",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr3785-02_1.jpg",
             "price": "7,909円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100198498": true,
                 "variant-100198499": true,
@@ -69,10 +69,10 @@
             "price": "7,909円",
             "preorder": false,
             "stock": {
-                "variant-100198638": true,
+                "variant-100198638": false,
                 "variant-100198639": false,
                 "variant-100198640": false,
-                "variant-100198641": true
+                "variant-100198641": false
             },
             "prices": {
                 "sku-02": 7909,
@@ -99,7 +99,7 @@
             "title": "【HELLO KITTY*VIS】ツイードボリュームシュシュ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/780/tr3780-02_1.jpg",
             "price": "2,959円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100198693": true,
                 "variant-100198695": true

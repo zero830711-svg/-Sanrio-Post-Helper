@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T06:07:45+00:00",
+    "fetchedAt": "2026-12-27T15:38:47+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -95,21 +95,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX9056/",
-            "title": "別注「ハローキティ」オスワリセーター",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/056/sx9056-01_1.jpg",
-            "price": "5,990円",
-            "preorder": false,
-            "stock": {
-                "variant-99432846": false,
-                "variant-99432847": true
-            },
-            "prices": {
-                "sku-01": 5990,
-                "sku-02": 5990
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX9064/",
             "title": "別注「ハローキティ」ヨリミチトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/064/sx9064-01_1.jpg",
@@ -135,6 +120,21 @@
             },
             "prices": {
                 "sku-01": 1100
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX9056/",
+            "title": "別注「ハローキティ」オスワリセーター",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/056/sx9056-01_1.jpg",
+            "price": "5,990円",
+            "preorder": false,
+            "stock": {
+                "variant-99432846": true,
+                "variant-99432847": true
+            },
+            "prices": {
+                "sku-01": 5990,
+                "sku-02": 5990
             }
         },
         {
