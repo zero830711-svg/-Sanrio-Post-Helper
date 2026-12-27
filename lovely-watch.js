@@ -1097,6 +1097,7 @@ yoshikitty|ヨシキティ
     let visible=sourceGroups.filter(x=>filterMode==='all'||(filterMode==='recent'?recentGroup(x):filterMode==='used'?x.status==='used':x.status!=='used'));
     const known=value.identities||{};
     const dual=group=>group.articles.some(item=>retailerPair(item,known));
+    if(filterMode==='soon')visible=visible.filter(g=>domesticCandidates.classify(domesticCandidates.get(g.item)).kind==='soon');
     if(filterMode==='both')visible=visible.filter(dual);
     if(sortMode==='recommended'&&filterMode!=='used'){
       visible=domesticCandidates.rank(newProductRanking.rank(visible,rankingModel,CHARACTER_DEFS));
@@ -1129,7 +1130,7 @@ yoshikitty|ヨシキティ
     renderCharacterProducts();
     const activeBusy=busy;
     el('lovelyRefresh').disabled=activeBusy;el('lovelyRefresh').textContent=sectionMode==='overseas'?'海外商品を確認':'新着商品を確認';
-    const button=el('lovelyMore');if(button){const hasMore=Object.keys(selectedPages()).length>0;button.hidden=!loaded;button.disabled=activeBusy||!hasMore;button.textContent=activeBusy?'読み込み中…':!hasMore?'すべて表示しました':autoLoadFailed?'もう一度読み込む':'もっと見る';}
+    const button=el('lovelyMore');if(button){const hasMore=Object.keys(selectedPages()).length>0;button.hidden=!hasMore;button.disabled=activeBusy||!hasMore;button.textContent=activeBusy?'読み込み中…':!hasMore?'すべて表示しました':autoLoadFailed?'もう一度読み込む':'もっと見る';}
   }
   const manufacturerSources={takara:'タカラトミー',smallplanet:'スモール・プラネット',rement:'リーメント',shobido:'粧美堂',epoch:'エポック社',sunstar:'サンスター文具',kawada:'カワダ',beverly:'ビバリー',tsfa:'ティーズファクトリー',hashy:'ハシートップイン',gakken:'学研ステイフル',bandai_toys:'バンダイ（玩具・コスメ）',kcompany:'ケイカンパニー',ftoys:'エフトイズ',aiplanning:'アイプランニング',eyeup:'アイアップ（パルデパ）',sunart:'サンアート',marushin:'丸眞',ensky:'エンスカイ',kamiojapan:'カミオジャパン',lec:'レック（LEC）'};
   const sourceNames={lovely:'ブログ',hatakeyama:'畑山商事',gourmandise:'グルマンディーズ',skater:'スケーター',nakajima:'ナカジママーケット',takarajima:'宝島チャンネル',...manufacturerSources,sanrio:'サンリオ公式 楽天市場店','thankyou-shop':'サンキューマート公式 楽天市場店',fashion:'楽天ファッション',news:'公式ニュース',overseas:'海外公式'};
@@ -2287,7 +2288,7 @@ yoshikitty|ヨシキティ
     let wasVisible=false;
     new IntersectionObserver(entries=>{for(const entry of entries){
       const visible=entry.isIntersecting&&moreButton.getClientRects().length>0&&!el('lovelyBrowse').hidden&&el('lovelyEditor').hidden;
-      if(visible&&!wasVisible&&!busy&&!autoLoadFailed&&!moreButton.disabled)more();
+      if(visible&&!wasVisible&&!busy&&!autoLoadFailed&&!moreButton.disabled&&rows.length>=20&&![...sourceHealth.values()].some(x=>x.failed||x.partial))more();
       wasVisible=visible;
     }},{rootMargin:'0px 0px 200px 0px'}).observe(moreButton);
   }
@@ -2308,7 +2309,7 @@ yoshikitty|ヨシキティ
   });
   const sortSelect=el('lovelySort');if(sortSelect){sortSelect.value=sortMode;sortSelect.addEventListener('change',e=>{sortMode=e.target.value==='date'?'date':'recommended';const saved=state();saved.sortMode=sortMode;try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(_){}render();});}
   el('lovelyFilter')?.addEventListener('change',async e=>{
-    filterMode=['new','both','recent','used','all'].includes(e.target.value)?e.target.value:'new';
+    filterMode=['new','soon','both','recent','used','all'].includes(e.target.value)?e.target.value:'new';
     render();
     try{await updateHistory();render()}catch(_){el('lovelyStatus').textContent='過去投稿の照合を更新できませんでした。新着を確認して再試行してください。'}
   });

@@ -41,7 +41,7 @@ test('保存済みAmazonの検索紹介リンクを変更せず引き継ぐ',asy
 });
 test('AmazonのAI本文は押したときだけ生成し自分のリンクを保持する',async({page})=>{
  await setup(page);let calls=0;const link='https://amzn.to/example123';
- await page.route('**/news.php?**',r=>{if(new URL(r.request().url()).searchParams.get('action')!=='product-groq-draft')return r.fulfill({json:{ok:true,items:[]}});calls++;expect(r.request().postDataJSON().links).toEqual([{kind:'amazon',url:link}]);return r.fulfill({json:{ok:true,configured:true,text:'🎀 商品紹介\n'+link+'\n#pr'}})});
+ await page.route('**/news.php?**',r=>{if(new URL(r.request().url()).searchParams.get('action')!=='product-groq-draft')return r.fulfill({json:{ok:true,items:[]}});calls++;expect(r.request().postDataJSON().links).toEqual([{kind:'amazon',url:link}]);return r.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',text:'🎀 商品紹介\n'+link+'\n#pr'}})});
  await page.locator('#amazonFlowSearch').click();await page.locator('#amazonFlowResults').getByRole('button',{name:'投稿準備'}).click();await page.locator('#lovelyAmazon').fill(link);
  expect(calls).toBe(0);await page.locator('#lovelyPostAi').click();await expect(page.locator('#lovelyPostText')).toHaveValue('🎀 商品紹介\n'+link+'\n#pr');expect(calls).toBe(1);
 });

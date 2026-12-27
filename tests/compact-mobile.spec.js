@@ -251,6 +251,7 @@ test('投稿用の上部9タブはスマホ幅で横スクロールせず2段に
 
 test('本日の切替と下書きの見送り・復元',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route(/^https:\/\//,r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.goto('/');
  await page.evaluate(()=>{
   lovelyWatch.postQueueDrafts=async()=>[{title:'試験商品',source:'テスト',url:'https://example.org/1',savedAt:Date.now()-31*86400000}];

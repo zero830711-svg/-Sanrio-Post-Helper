@@ -31,7 +31,7 @@ test('キャラ別新着は同一商品をまとめ、予約で絞り込み、�
   const tab=page.getByRole('tab',{name:'キャラ別新着'});
   const panel=page.getByRole('tabpanel',{name:'キャラ別新着'});
   const card=panel.locator('.character-product');
-  await expect(page.getByRole('tab',{name:'楽天ファッション'}).locator('xpath=following-sibling::button[1]')).toHaveText('キャラ別新着');
+  await expect(page.getByRole('tab',{name:'楽天ファッション'}).locator('xpath=following-sibling::button[1]')).toHaveAccessibleName('キャラ別新着');
   const tabs=page.getByRole('tablist',{name:'投稿候補の切り替え'});
   for(const width of [320,375,402]){
     await page.setViewportSize({width,height:844});
@@ -42,13 +42,13 @@ test('キャラ別新着は同一商品をまとめ、予約で絞り込み、�
       const label=range.getBoundingClientRect();
       return {x,y,right,height,labelFits:label.left>=x&&label.right<=right};
     }));
-    expect(positions.map(position=>position.y)).toEqual(Array(6).fill(positions[0].y));
-    expect(positions[5].x).toBeGreaterThan(positions[4].x);
+    expect(positions).toHaveLength(9);expect(new Set(positions.map(p=>p.y)).size).toBe(2);
+    expect(positions[6].x).toBeGreaterThan(positions[5].x);
     expect(positions[5].right).toBeLessThanOrEqual(width);
     expect(positions.every(position=>position.height>=44&&position.labelFits)).toBe(true);
     expect(await tabs.evaluate(list=>list.scrollWidth===list.clientWidth)).toBe(true);
   }
-  await page.getByRole('tab',{name:'今日の候補'}).press('End');
+  await page.getByRole('tab',{name:'今日の候補'}).press('End');await expect(page.locator('#homeRecallTab')).toBeFocused();await page.keyboard.press('ArrowLeft');
   await expect(tab).toBeFocused();
   await expect(tab).toHaveAttribute('aria-selected','true');
   expect(await tabs.evaluate(list=>list.scrollLeft)).toBe(0);
