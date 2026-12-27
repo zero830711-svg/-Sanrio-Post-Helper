@@ -1,0 +1,21 @@
+name: Mobile focused checks
+on:
+  push:
+    branches: [qa/mobile-3774]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test --reporter=list --workers=3 --retries=0 tests/amazon-product-search.spec.js:125 tests/amazon-shared-preparation.spec.js:42 tests/character-products.spec.js:3 tests/compact-mobile.spec.js:51 tests/compact-mobile.spec.js:74 tests/compact-mobile.spec.js:167 tests/compact-mobile.spec.js:229 tests/compact-mobile.spec.js:252 tests/domestic-competitor.spec.js:36 tests/gourmandise.spec.js:24 tests/gourmandise.spec.js:80 tests/gourmandise.spec.js:68 tests/hatakeyama.spec.js:37 tests/new-product-ranking.spec.js:20 tests/news-speed.spec.js:34 tests/news-speed.spec.js:75 tests/otaota.spec.js:380 tests/otaota.spec.js:624 tests/otaota.spec.js:977 tests/otaota.spec.js:1000
+        env:
+          FORCE_COLOR: '0'
