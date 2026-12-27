@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/sanrio-restock.yml','server/lolipop/restock*.php','scripts/restock*.php']
+  schedule:
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +22,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - run: php -l server/lolipop/restock.php && php -d zend.assertions=1 -d assert.exception=1 scripts/restock-test.php
       - run: sudo apt-get update -qq && sudo apt-get install -y lftp
       - shell: bash
         run: |
@@ -36,12 +39,20 @@ jobs:
           set ssl:verify-certificate yes
           cd "$LOLIPOP_TREND_DIR"
           get config.php -o "$temp/config.php"
-          get flash-scan.php -o "$temp/flash-scan.php"
-          get flash-push.php -o "$temp/flash-push.php"
-          get amazon-creators.php -o "$temp/amazon-creators.php"
           bye
           LFTP
-          for f in flash-scan.php flash-push.php amazon-creators.php; do
-            if cmp -s "$temp/$f" "server/lolipop/$f"; then echo "$f identical"; else echo "$f different"; fi
-          done
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          put server/lolipop/restock.php -o restock-stage.php
+          mv restock-stage.php restock.php
+          bye
+          LFTP
+          fi
           php scripts/restock-check.php "$temp/config.php"
