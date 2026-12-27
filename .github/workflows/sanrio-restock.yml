@@ -1,0 +1,47 @@
+name: Sanrio restock
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-restock.yml','server/lolipop/restock*.php','scripts/restock*.php']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: sanrio-restock
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+      LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+      LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+      LOLIPOP_TREND_DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y lftp
+      - shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          get config.php -o "$temp/config.php"
+          get flash-scan.php -o "$temp/flash-scan.php"
+          get flash-push.php -o "$temp/flash-push.php"
+          get amazon-creators.php -o "$temp/amazon-creators.php"
+          bye
+          LFTP
+          for f in flash-scan.php flash-push.php amazon-creators.php; do
+            if cmp -s "$temp/$f" "server/lolipop/$f"; then echo "$f identical"; else echo "$f different"; fi
+          done
+          php scripts/restock-check.php "$temp/config.php"
