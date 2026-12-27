@@ -56,11 +56,12 @@ function watchRakutenHit($items,$shop,$slug,$expected=1):bool{
 }
 function watchRakuten($shop,$slug):?bool{
  $s=require __DIR__.'/.rakuten-settings.php';
- $params=['applicationId'=>$s['applicationId'],'shopCode'=>$shop,'keyword'=>$slug,'availability'=>0,'hits'=>30,'formatVersion'=>2,'elements'=>'itemCode,itemName,itemUrl,availability'];
- $ch=curl_init('https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'.http_build_query($params));
- curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>8,CURLOPT_HTTPHEADER=>['accessKey: '.$s['accessKey'],'Origin: https://fan-info.zombie.jp'],CURLOPT_REFERER=>'https://fan-info.zombie.jp/']);
+ $params=['applicationId'=>$s['applicationId'],'affiliateId'=>$s['affiliateId'],'shopCode'=>$shop,'keyword'=>$slug,'availability'=>0,'hits'=>30,'formatVersion'=>2,'elements'=>'itemCode,itemName,itemUrl,availability'];
+ $ch=curl_init('https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'.http_build_query($params,'','&',PHP_QUERY_RFC3986));
+ curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>15,CURLOPT_HTTPHEADER=>['accessKey: '.$s['accessKey'],'Origin: https://fan-info.zombie.jp'],CURLOPT_REFERER=>'https://fan-info.zombie.jp/']);
  $r=json_decode((string)curl_exec($ch),true);
- if(curl_getinfo($ch,CURLINFO_RESPONSE_CODE)!==200||!is_array($r['items']??$r['Items']??null))throw new RuntimeException();
+ $code=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
+ if($code!==200||!is_array($r['items']??$r['Items']??null))throw new RuntimeException('Rakuten status',$code);
  $items=$r['items']??$r['Items'];
  if(watchRakutenHit($items,$shop,$slug))return true;
  return watchRakutenHit($items,$shop,$slug,0)?false:null;
@@ -100,7 +101,7 @@ try{
  if($tick&&!$db->query("SELECT GET_LOCK(CONCAT('restock:',MD5(DATABASE())),0)")->fetchColumn())done([],409);
  $state=json_decode($db->query('SELECT body FROM sph_restock_v1 WHERE id=1')->fetchColumn()?:'{}',true);
  $now=time();
- if(!$tick||(($state['status']['errors']??0)===0&&$now-($state['checked']??0)<240)||$now-($state['checked']??0)<60)done($state['status']??[]);
+ if(!$tick||(!in_array('APIエラー',array_column($state['status']['checks']??[],'result'),true)&&$now-($state['checked']??0)<240)||$now-($state['checked']??0)<60)done($state['status']??[]);
  $groups=$priority=$history=[];$waiting=$manual=$errors=$found=$sent=0;
  foreach($db->query("SELECT * FROM sph_work_state_v1 WHERE body LIKE '%\"s\":\"stock\"%'") as $row){
   $r=json_decode($row['body'],true);$v=$r['v']??[];
@@ -184,7 +185,7 @@ try{
    }
   }catch(Throwable $e){++$errors;}
  }
- $status=['checks'=>$checks,'auto'=>count($auto),'checked'=>time(),'waiting'=>$waiting,'manual'=>$manual,'products'=>count($keys),'attempted'=>min(3,count($keys)),'errors'=>$errors,'found'=>$found,'sent'=>$sent,'devices'=>count($devices)];
+ $status=['batchAt'=>$now,'checks'=>$checks,'auto'=>count($auto),'checked'=>time(),'waiting'=>$waiting,'manual'=>$manual,'products'=>count($keys),'attempted'=>min(3,count($keys)),'errors'=>$errors,'found'=>$found,'sent'=>$sent,'devices'=>count($devices)];
  $db->prepare('REPLACE INTO sph_restock_v1 VALUES(1,?)')->execute([json_encode(['checked'=>$now,'history'=>$history,'status'=>$status])]);
  done($status);
 }catch(Throwable $e){done([],500);}

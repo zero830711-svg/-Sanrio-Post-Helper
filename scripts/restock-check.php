@@ -19,4 +19,4 @@ foreach($r['checks']??[] as $k=>$item){
  $stats[$key]=($stats[$key]??0)+1;
 }
 echo 'Shop summary '.json_encode($stats,JSON_UNESCAPED_UNICODE)."\n";
-if(($r['attempted']??0)>0&&($r['errors']??0)>0&&count(array_filter($r['checks']??[],fn($i)=>($i['result']??'')==='APIエラー'&&($i['at']??0)>=$r['checked']-100))>=$r['attempted'])throw new RuntimeException('All stock lookups failed');
+if(($r['attempted']??0)>0&&($r['errors']??0)>0&&count(array_filter($r['checks']??[],fn($i)=>($i['result']??'')==='APIエラー'&&($i['at']??0)===($r['batchAt']??-1)))>=$r['attempted'])throw new RuntimeException('All stock lookups failed');
