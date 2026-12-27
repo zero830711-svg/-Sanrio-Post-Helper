@@ -1,0 +1,90 @@
+name: Verify Sanrio blog with Pinterest
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-pinterest-verify-20261227.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-pinterest-domain-verify
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+      LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+      LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+    steps:
+      - name: Install and verify only the home-page ownership tag
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import ftplib,ssl,os,io,urllib.parse,urllib.request,time,subprocess,tempfile
+          from html.parser import HTMLParser
+          from pathlib import Path
+          home='https://sanrio-fan.site/'
+          token='b4ba55428021a946f69e8f4d60b92b22'
+          name='sf-pinterest-domain-verification.php'
+          source="<?php\n/* Plugin Name: Sanrio Pinterest website verification */\nif (!defined('ABSPATH')) { exit; }\nadd_action('wp_head', static function () {\n    if (is_front_page()) {\n        echo '<meta name=\"p:domain_verify\" content=\""+token+"\" />' . \"\\n\";\n    }\n}, 5);\n"
+          data=source.encode()
+          class Head(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.inside=False; self.tags=[]; self.verify=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='head': self.inside=True
+                  if not self.inside:return
+                  a=dict(attrs)
+                  if tag=='meta':
+                      n=a.get('name','').lower()
+                      if n=='p:domain_verify':self.verify.append(a.get('content'))
+                      if n in ('description','robots','googlebot','bingbot'):self.tags.append((n,a.get('content')))
+                  if tag=='link' and a.get('rel','').lower()=='canonical':self.tags.append(('canonical',a.get('href')))
+              def handle_endtag(self,tag):
+                  if tag=='head':self.inside=False
+          def fetch(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (compatible; site verification check)'})
+              with urllib.request.urlopen(req,timeout=30) as r:
+                  assert r.status==200
+                  return r.read()
+          def head(url):
+              h=Head();h.feed(fetch(url).decode('utf-8','replace'));return h
+          probe=home+'?pinterest_verify_check='+str(int(time.time()))
+          before=head(probe)
+          if before.verify and before.verify!=[token]:raise RuntimeError('A different verification tag exists; no change made.')
+          if before.verify==[token]:
+              print('Expected tag already present. No change required.');exit(0)
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/name; p.write_bytes(data)
+              subprocess.run(['php','-l',str(p)],check=True)
+          host=os.environ['LOLIPOP_FTP_HOST'];ep=urllib.parse.urlsplit(host if '://' in host else 'ftp://'+host)
+          def get(ftp,n):
+              b=io.BytesIO();ftp.retrbinary('RETR '+n,b.write);return b.getvalue()
+          with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=45) as ftp:
+              ftp.connect(ep.hostname,ep.port or 21)
+              ftp.login(os.environ['LOLIPOP_FTP_USER'],os.environ['LOLIPOP_FTP_PASSWORD']);ftp.prot_p()
+              ftp.cwd('sanrio-fan')
+              if get(ftp,'robots.txt')!=fetch(home+'robots.txt') or 'wp-config.php' not in ftp.nlst():raise RuntimeError('WordPress root identity mismatch')
+              ftp.cwd('wp-content/mu-plugins')
+              names=ftp.nlst()
+              if name in names:
+                  if get(ftp,name)!=data:raise RuntimeError('Existing verification plugin differs; refuse overwrite')
+                  new=False
+              else:
+                  new=True
+                  tmp=name+'.'+os.environ['GITHUB_RUN_ID']+'.tmp'
+                  ftp.storbinary('STOR '+tmp,io.BytesIO(data))
+                  if get(ftp,tmp)!=data:
+                      ftp.delete(tmp);raise RuntimeError('Upload integrity failure.')
+                  ftp.rename(tmp,name)
+                  if get(ftp,name)!=data:raise RuntimeError('Installed file integrity failure.')
+              try:
+                  after=head(home+'?pinterest_verify_check='+str(int(time.time()))+'-after')
+                  if after.verify!=[token] or sorted(before.tags)!=sorted(after.tags):raise RuntimeError('Live tag or baseline SEO verification mismatch')
+              except Exception:
+                  if new and get(ftp,name)==data:ftp.delete(name)
+                  raise
+              normal=head(home)
+              print('Verified exact tag, unchanged canonical/robots/description. Normal home tag present:',normal.verify==[token])
+          PY
