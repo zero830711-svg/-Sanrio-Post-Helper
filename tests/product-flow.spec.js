@@ -245,6 +245,7 @@ test('comparison draft pairs each price with its photo and links only to blog',a
  const comparison=['キティ','クロミ','プリン','シナモン'].map((title,i)=>({title,price:1200+i*100,url:i?'https://item.rakuten.co.jp/shop1/item'+i+'/':product,image:'https://image.rakuten.co.jp/shop1/item'+i+'.jpg'}));
  const item={...comparison[0],comparison,topic:'ポーチ',code:'shop1:kitty',affiliate,checkedAt:now,blogUrl:blog};
  await setup(page,entry(),{daily:{ok:true,checkedAt:now,publishedCount:1,items:[item]}});
+ await page.locator('#homeTodayTab').click();
  await page.locator('#todayDailyPipeline').getByRole('button',{name:'SNS投稿準備'}).click();
  const body=await page.locator('#lovelyPostText').inputValue();
  expect(body).toContain(blog);expect(body).toContain('4点を比較');expect(body).toContain('1,500円');expect(body).not.toContain('rakuten.co.jp');

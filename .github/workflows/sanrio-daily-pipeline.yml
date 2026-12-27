@@ -2,6 +2,7 @@ name: Sanrio daily catalog and editorial preparation
 on:
   pull_request:
     paths:
+      - archive-score.js
       - scripts/fetch-daily-sanrio.php
       - scripts/daily-sanrio-pipeline.py
       - scripts/sf-daily-product-photo.php
@@ -18,6 +19,8 @@ on:
   push:
     branches: [main]
     paths:
+      - tests/product-flow.spec.js
+      - archive-score.js
       - scripts/fetch-daily-sanrio.php
       - scripts/daily-sanrio-pipeline.py
       - scripts/sf-daily-product-photo.php
