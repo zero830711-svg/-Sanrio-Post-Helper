@@ -437,7 +437,7 @@
   if(value&&maker)return Number(value.slice(5,7))+'月'+value.slice(8)+(String(item.schedule||'').includes('順次')?' 順次展開予定':' 展開予定');
   return '';
  }
- function defaultReply(item){
+ function defaultReply(item){if(item.ideaShop)return '';
   if(item.extraSource==='abema_market')return '🔎 主催者の案内（一般受注）\n'+item.url+'\n🛍️ 受付予定の公式ストア\nhttps://chiikawa-pocket-goods-store.com/';
   const stores=prizeStores(item);
   if(stores.length>1){
@@ -569,7 +569,7 @@
    };row.append(text,b);rows.append(row);
   }
  }
- function seriesText(item){
+ function seriesText(item){if(item.ideaTheme)return ideaSummary(item);
   if(item.seriesSummary)return collectionText(item);
   const members=item.seriesMembers||[];const facts=members.map(m=>seriesFacts(m,!!item.seriesMaker));
   const uniform=k=>facts.length&&facts[0][k]&&facts.every(f=>f[k]===facts[0][k])?facts[0][k]:'';
@@ -580,7 +580,7 @@
   const full=[head,variants.join('／'),...terms,'#ちいかわ'].join('\n');if(weighted(full)<=245)return full;
   return [head,'🛍️ 選んだ'+members.length+'点の詳細は公式ページへ',...terms,'#ちいかわ'].join('\n');
  }
- function seriesReply(item){
+ function seriesReply(item){if(item.ideaTheme)return ['🔎 商品の掲載ページ',...item.seriesMembers.map(m=>m.url)].join('\n');
   if(item.seriesSummary)return '🔎 発売予定商品の公式一覧\n'+item.summaryCollection;
   const urls=(item.seriesMembers||[]).map(m=>m.url);
   const text=['🔎 各商品の公式ページ',...urls].join('\n');
@@ -1201,7 +1201,7 @@
   }
   const shop=ranked.find(p=>shoppingWeight(p)>=15&&todayHasPhoto(p));
   if(shop&&!picks.includes(shop)&&picks.length<5&&!picks.some(p=>shoppingWeight(p)>=15))picks.push(shop);
-  return sortTodayPicks(picks);
+  for(const p of ranked){if(picks.length>=5)break;if(!picks.includes(p)&&!(visits(p)&&picks.some(visits)))picks.push(p)}return sortTodayPicks(picks);
  }
  function todaySlot(pick){
   const today=todayJst(),s=pick.signal;
@@ -1389,7 +1389,7 @@
   for(const x of document.querySelectorAll('[data-ota-today-mode]'))x.setAttribute('aria-pressed',String(x===b));
   todayMoreKind='all';todayMoreLimit=5;renderToday();
  };
- function renderToday(){
+ function renderToday(){queueIdeas();
   armBookingDeadline();renderTodayOverseas();
   const list=$('otaTodayList');list.replaceChildren();$('otaTodayRetry').hidden=!postingReady||!dailyFailed||dailyPending;
   if(!postingReady){$('otaTodayCount').textContent='確認中';$('otaTodayStatus').textContent='保存した投稿状況を確認中…';renderTodayMore([]);return;}
@@ -2220,7 +2220,7 @@
  }
  async function manufacturerImage(url,index){const a=api('manufacturer_image'),u=new URL(a.url);u.searchParams.set('url',url);u.searchParams.set('index',String(index));const r=await fetch(u,{headers:{Authorization:'Bearer '+a.key},cache:'no-store',signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('写真を取得できませんでした。');const b=await r.blob();if(!/^image\/(?:jpeg|png|webp)$/.test(b.type))throw Error('画像形式が違います。');return new File([b],'photo-'+(index+1)+'.'+(b.type==='image/png'?'png':b.type==='image/webp'?'webp':'jpg'),{type:b.type});}
  function photoFile(item,i){
-  if(item.seriesMaker){const member=item.seriesMembers.find(x=>itemPhotos(x).includes(photoUrls[i]));return member?extraFile(member,photoUrls[i],i):Promise.reject(Error('写真の掲載元を確認できませんでした。'));}
+  if(item.seriesMaker){const member=item.seriesMembers.find(x=>itemPhotos(x).includes(photoUrls[i]));return member?member.market?marketPhoto(photoUrls[i],i):extraFile(member,photoUrls[i],i):Promise.reject(Error('写真の掲載元を確認できませんでした。'));}
   if(item.extraSource)return extraFile(item,photoUrls[i],i);
   if(item.market)return marketPhoto(photoUrls[i],i);
   return item.manufacturer?manufacturerImage(item.url,remotePhotoIndex[i]??i):newsRequest('image',item.url,remotePhotoIndex[i]??i);
@@ -2579,7 +2579,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   $('otaSource').textContent=item.seriesSummary?'公式発売一覧を確認':'先頭商品の公式ページを確認';$('otaMeta').textContent=(item.seriesMaker?item.source:'ちいかわマーケット')+' ・ '+item.seriesMembers.length+'点を選択中';
   $('otaFacts').textContent='日付や価格は選んだ各商品の公式ページで確認できます。';
   photoUrls=seriesPhotos(item);photoOrder=(v.photos||[]).map(u=>photoUrls.indexOf(u)).filter(i=>i>=0).slice(0,collageLimit());
-  seriesPanel();renderPhotos();loadPhotos();$('otaEditorStatus').textContent=item.seriesSummary?'発売日まとめの下書きです。個別投稿の記録には影響しません。':'選んだ商品を1つの下書きにまとめました。';return;
+  if(item.ideaTheme&&!v.item)photoOrder=seriesPhotoPlan(item);seriesPanel();renderPhotos();loadPhotos();$('otaEditorStatus').textContent=item.seriesSummary?'発売日まとめの下書きです。個別投稿の記録には影響しません。':'選んだ商品を1つの下書きにまとめました。';return;
  }
  if(isMarket){
   $('otaSource').textContent='ちいかわマーケットの商品ページを確認';
@@ -2608,7 +2608,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   if(['gourmandise','parade_prize','parade_caps'].includes(item.extraSource))loadOfficialGallery(item,seq,v.photos||[]);
   $('otaEditorStatus').textContent='確認できた情報で本文案を用意しました。投稿前に掲載元をご確認ください。';return;
  }
- if(item.manual&&!item.manufacturer){$('otaFacts').textContent='公式ページを開き、発売日や内容をご確認ください。';$('otaPhotoStatus').textContent='公式ページで画像の利用条件を確認してください。';$('otaEditorStatus').textContent='公式ページを見ながら本文を入力してください。この記事はAI生成・画像取得に対応していません。';return;}
+ if(item.ideaShop){$('otaFacts').textContent='通販検索の候補です。価格や在庫はリンク先で確認してください。';$('otaPhotoStatus').textContent='通販画像は自動添付しません。';$('otaEditorStatus').textContent='商品名と紹介リンクを確認してください。';return;}if(item.manual&&!item.manufacturer){$('otaFacts').textContent='公式ページを開き、発売日や内容をご確認ください。';$('otaPhotoStatus').textContent='公式ページで画像の利用条件を確認してください。';$('otaEditorStatus').textContent='公式ページを見ながら本文を入力してください。この記事はAI生成・画像取得に対応していません。';return;}
  await loadDetail(item,seq,v.photos||[]);}
  async function loadOfficialGallery(item,seq,previous){
   const note=$('otaGalleryNote'),current=()=>selected===item&&seq===detailSeq;
@@ -2706,7 +2706,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   return extraPending;
  }
  let feedPaintQueued=false;
- function queueFeedPaint(){
+ function queueFeedPaint(){queueIdeas();
   if(feedPaintQueued)return;
   feedPaintQueued=true;requestAnimationFrame(()=>{
    feedPaintQueued=false;
@@ -3531,6 +3531,183 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   rate.oninput=()=>{chiRates[k]=rate.value;try{localStorage.setItem(chiFxKey,JSON.stringify(chiRates))}catch{}update()};
   amount.oninput=name.oninput=update;update();
   $('chiCopy').onclick=()=>{if(draft.value)copy(draft.value)};
+ }
+
+ 
+ const ideaKey='chiIdeasV1';
+ let ideaBank=[],ideaTimer,ideaError='',ideaRange=180,ideaLimit=8,ideaMode='all',ideaShopBusy=false;
+ try{const rows=JSON.parse(localStorage.getItem(ideaKey)||'[]');if(Array.isArray(rows))ideaBank=rows.filter(r=>r?.x?.title&&/^https:\/\//.test(r.x.url)&&Number.isFinite(r.first));}catch{ideaError='保存履歴を読み込めませんでした';}
+ const ideaThemes=[
+  ['うさぎ',/うさぎ/],['ハチワレ',/ハチワレ/],['モモンガ',/モモンガ/],['くりまんじゅう',/くりまんじゅう/],['シーサー',/シーサー/],['ラッコ',/ラッコ/],
+  ['ぬいぐるみ・マスコット',/ぬいぐるみ|マスコット/],['キッチン雑貨',/マグカップ|プレート|食器|タンブラー|弁当箱|お皿|スプーン/],['文房具',/ボールペン|ノート|付箋|ふせん|消しゴム|クリアファイル/],['バッグ・ポーチ',/バッグ|ポーチ|巾着/],['お出かけ小物',/キーホルダー|チャーム|ストラップ/],['お菓子・食玩',/グミ|ウエハース|キャンディ|食玩|チョコレート/]
+ ];
+ function ideaProduct(x){
+  return !!(x?.title&&/^https:\/\//.test(x.url)&&!x.seriesId&&!x.chiReminder&&!x.manual&&x.extraSource!=='overseas'&&otaRelevant(x)&&
+   !/完売|中止|延期|終了しました|抽選|キャンペーン|入場|整理券|開催|営業時間|お知らせ|販売終了/.test(x.title)&&
+   (validJan(x)||x.market&&marketProductUrl.test(x.url)||x.manufacturer||ideaThemes.slice(6).some(([,re])=>re.test(x.title))||/フィギュア|タオル|シール|ケース|アクスタ|ガチャ|クッション|缶バッジ/.test(x.title)));
+ }
+ function ideaId(x){return validJan(x)||x.url}
+ function collectIdeas(){
+  const now=Date.now(),by=new Map(ideaBank.filter(r=>now-r.first<180*86400000).map(r=>[r.x.url,r]));
+  function take(x,time=now){
+   if(!ideaProduct(x))return;
+   const old=by.get(x.url),first=Math.min(old?.first||now,time||now);
+   if(now-first>=180*86400000)return;
+   const row={...x,images:itemPhotos(x).slice(0,4)};
+   delete row.relatedSources;
+   if(old&&(!row.images.length&&old.x.images?.length||time!==now)){old.first=first;return}
+   by.set(x.url,{first,x:row});
+  }
+  for(const v of Object.values(saved))if(v?.item&&v.state==='done'&&Number.isFinite(v.finishedAt))take(v.item,v.finishedAt);
+  if(dailyAsOf===todayJst())daily.forEach(e=>take(e.item));
+  for(const k of sourceActions){
+   const st=sourceStatus[k];if(st&&!st.failed&&!st.stale&&!st.snapshot)for(const x of sourceCache[k]||[])take(x);
+  }
+  ideaBank=[...by.values()].sort((a,b)=>b.first-a.first).slice(0,500);
+  let raw=JSON.stringify(ideaBank);
+  while(raw.length>550000&&ideaBank.length){ideaBank.length=Math.floor(ideaBank.length*.85);raw=JSON.stringify(ideaBank)}
+  try{if(localStorage.getItem(ideaKey)!==raw)localStorage.setItem(ideaKey,raw);ideaError=''}
+  catch{ideaError='端末の容量不足で新しい履歴は今回のみ表示'}
+ }
+ function ideaBtn(label,fn){const b=element('button',label);b.type='button';b.className='small-btn';b.onclick=fn;return b}
+ function ideaLine(label){
+  const el=element('div','');el.className='chi-idea-row';if(label)el.append(element('span',label));return el
+ }
+ function ideaGroup(parent,name){
+  const box=element('details',''),head=element('summary',name),body=element('div','');box.append(head,body);parent.append(box);return {head,body,box}
+ }
+ function ideaSetup(){
+  const host=element('section','');host.id='chiIdeas';$('otaTodayList').after(host);
+  const style=element('style','#chiIdeas{margin:12px 0;font-size:14px;overflow-wrap:anywhere}#chiIdeas details{border:1px solid var(--line);border-radius:12px;margin:7px 0;padding:10px}#chiIdeas summary{cursor:pointer;font-weight:700;padding:4px}#chiIdeas .chi-idea-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;border-top:1px solid var(--line);padding:9px 0}#chiIdeas span{flex:1;min-width:135px}#chiIdeas img{width:54px;height:54px;object-fit:contain;border-radius:7px}#chiIdeas select,#chiIdeas button{max-width:100%;min-height:38px}#chiIdeas small{display:block;margin:6px 0;line-height:1.55}');
+  const note=element('small','');host.append(style,element('strong','💡 投稿ネタを探す'),note);
+  const old=ideaGroup(host,'過去商品'),themes=ideaGroup(host,'テーマ別まとめ'),shop=ideaGroup(host,'Amazon・楽天で発掘'),health=ideaGroup(host,'取得状況');
+  const filters=ideaLine(''),items=element('div','');old.body.append(filters,items);
+  function menu(parent,label,values,change){
+   const sel=element('select','');sel.setAttribute('aria-label',label);
+   for(const [value,title] of values){const o=element('option',title);o.value=value;sel.append(o)}
+   sel.onchange=()=>change(sel.value);parent.append(sel);return sel;
+  }
+  menu(filters,'初回記録からの日数',[180,90,30].map(n=>[n,n+'日以内']),v=>{ideaRange=+v;ideaLimit=8;paintIdeas()});
+  menu(filters,'紹介状況',[['all','すべて'],['new','未投稿'],['again','再紹介'],['photo','写真あり']],v=>{ideaMode=v;ideaLimit=8;paintIdeas()});
+  const tools=ideaLine(''),msg=element('small','テーマを選ぶと両店舗を検索します。初検出は発売日を意味しません。'),results=element('div','');
+  const query=menu(tools,'通販検索テーマ',['予約','再販','食玩','ガチャ','収納','車用品','キッチン','モモンガ','推し活','ぬいぐるみ','文房具','ハチワレ','うさぎ'].map(t=>[t,t]),()=>run());
+  const go=ideaBtn('両店舗を検索',run);tools.append(go);shop.body.append(tools,msg,results);
+  async function run(){
+   if(ideaShopBusy)return;
+   ideaShopBusy=query.disabled=go.disabled=true;results.replaceChildren();
+   const keywords='ちいかわ '+query.value;
+   msg.textContent=keywords+' を検索中…';
+   try{
+    await Promise.all(['amazon','rakuten'].map(async k=>{
+     const name=k==='amazon'?'Amazon':'楽天',section=element('div',''),title=element('strong',name+' 確認中');section.append(title);results.append(section);
+     const c=new AbortController(),timer=setTimeout(()=>c.abort(),25000);
+     try{
+      const data=await affRequest(k,k==='amazon'?'search':'affiliate-search',{keywords,page:1},c.signal);
+      if(!Array.isArray(data?.items))throw Error();
+      const used=new Set();let count=0;
+      for(const x of offerRows(k,data)){
+       const url=affPublicUrl(k,x.url)?x.url:x.affiliate;
+       const item={title:x.title,url,source:name,manual:true,ideaShop:true};
+       if(!url||!affTagged(k,x.affiliate)||!otaRelevant(item)||used.has(url)||marked(item))continue;
+       used.add(url);count++;
+       const line=ideaLine(x.title),src=affImage(x.image);
+       if(src){const img=element('img','');img.alt='';img.loading='lazy';img.src=src;line.prepend(img)}
+       const link=element('a','商品確認');link.href=x.affiliate;link.target='_blank';link.rel='noopener noreferrer sponsored';
+       line.append(link,ideaBtn('下書き',()=>edit(item,'🎀【ちいかわグッズ】🎀\n\n'+x.title+'\n\n🛍️ '+name+'\n'+x.affiliate+'\n\n#ちいかわ #pr')));section.append(line);
+       if(count>=8)break;
+      }
+      title.textContent=name+' ・ '+count+'件'+(!count&&data.items.length?'（紹介リンク・対象・投稿履歴で絞り込み）':'');
+     }catch{title.textContent=name+' ・ 取得失敗（接続・API設定を確認）'}finally{clearTimeout(timer)}
+    }));
+   }finally{ideaShopBusy=query.disabled=go.disabled=false;msg.textContent=keywords+' の検索候補。商品名・セット内容・リンク先を確認してください。'}
+  }
+  return {note,old,items,themes,health}
+ }
+
+ let ideaUI;
+ function queueIdeas(){
+  clearTimeout(ideaTimer);ideaTimer=setTimeout(()=>{if(!postingReady)return;collectIdeas();paintIdeas()},350)
+ }
+ function ideaSummary(item){
+  const labels=item.seriesMembers.map(x=>'💖 '+x.title.replace(/^ちいかわ\s*/,'').trim());
+  const head='🎀【ちいかわ '+item.title+'】🎀';
+  const body=[head,...labels,'どれが気になる？✨','#ちいかわ'].join('\n');
+  return weighted(body)<=270?body:[head,'写真の中でどれが気になる？✨','#ちいかわ'].join('\n')
+ }
+ function paintIdeas(){
+  const {note,old,items,themes,health}=ideaUI ||= ideaSetup();
+  const now=Date.now(),day=86400000,ids=new Set(),rows=[],recent=new Set();
+  for(const v of Object.values(saved))if(v?.item?.chiReminder&&(!v.finishedAt||now-v.finishedAt<14*day))recent.add(ideaId(v.item));
+  const season=[11,12,1,2].includes(+todayJst().slice(5,7))?/冬|雪|あったか|ニット|ブランケット|正月/:/お出かけ|水筒|タオル|ランチ/;
+  for(const {x,first} of ideaBank){
+   if(!ideaProduct(x))continue;
+   const id=ideaId(x),state=statusOf(x),again=state==='done';
+   if(ids.has(id)||recent.has(id)||state&&!again||saved[x.url]&&!saved[x.url].state)continue;
+   if(again){
+    const last=Math.max(saved[x.url]?.finishedAt||0,...journalMatches(x).filter(e=>e.state==='done').map(e=>e.time));
+    if(!last||now-last<30*day)continue;
+   }
+   ids.add(id);
+   const pic=itemPhotos(x)[0],age=Math.floor((now-first)/day);
+   rows.push({x,again,pic,age,score:(!again?8:0)+(pic?4:0)+(season.test(x.title)?2:0)+(validJan(x)?1:0)})
+  }
+  rows.sort((a,b)=>b.score-a.score||a.age-b.age);
+  const shown=rows.filter(r=>r.age<ideaRange&&(ideaMode==='all'||(ideaMode==='photo'?r.pic:ideaMode==='again'?r.again:!r.again)));
+  old.head.textContent='過去商品・未投稿を探す（'+shown.length+'件）';
+  items.replaceChildren(element('small','この端末で初めて記録した日が基準です。再紹介は前回の投稿から30日以上。発売日・在庫は元ページで確認してください。'));
+  for(const {x,again,pic,age} of shown.slice(0,ideaLimit)){
+   const line=ideaLine((again?'再紹介':'未投稿')+' ・ '+(age?age+'日前':'今日')+'に記録\n'+x.title);
+   if(pic&&old.box.open)line.prepend(thumbnail(x));
+   line.append(ideaBtn('下書き',()=>{
+    const data=again?{...x,chiReminder:'chi-reminder:'+JSON.stringify([ideaId(x),'archive',todayJst()])}:x;
+    edit(data,'🎀【ちいかわグッズ】🎀\n\n'+x.title+'\n\n#ちいかわ')
+   }));items.append(line)
+  }
+  if(shown.length>ideaLimit)items.append(ideaBtn('さらに8件',()=>{ideaLimit+=8;paintIdeas()}));
+  old.box.ontoggle=()=>{if(old.box.open)paintIdeas()};
+  if(!shown.length)items.append(element('small','該当なし。期間・投稿状況を変更するか、通販検索をお試しください。'));
+  themes.body.replaceChildren(element('small','未投稿で写真のある商品を2〜4点選びます。投稿済みにすると選んだ商品にも記録されます。'));
+  const sets=new Set();
+  for(const [name,re] of ideaThemes){
+   const pics=new Set(),names=new Set(),members=[];
+   for(const {x,again,pic} of rows){
+    if(again||!pic||!re.test(x.title)||!(x.market||x.extraSource))continue;
+    const key=seriesPhotoKey(pic),title=x.title.normalize('NFKC').replace(/\s/g,'');
+    if(pics.has(key)||names.has(title))continue;
+    pics.add(key);names.add(title);members.push(x);if(members.length===4)break;
+   }
+   const signature=JSON.stringify(members.map(ideaId).sort());
+   if(members.length<2||sets.has(signature))continue;
+   sets.add(signature);
+   const line=ideaLine(name+' ・ '+members.length+'点'),gallery=element('div','');
+   gallery.style.cssText='display:flex;flex-wrap:wrap;gap:4px;width:100%';
+   if(themes.box.open)for(const x of members)gallery.append(thumbnail(x));
+   line.append(ideaBtn('まとめ作成',()=>{
+    const id='chi-theme:'+name+':'+signature;
+    const item={...members[0],market:false,source:'テーマ別まとめ',title:name,ideaTheme:true,seriesMaker:'theme',seriesRoot:id,seriesId:id,seriesMembers:members,seriesOptions:members,otaTopic:'chiikawa'};
+    const prior=saved[id]?.item;edit(prior||item,seriesText(prior||item))
+   }),gallery);themes.body.append(line)
+  }
+  themes.box.ontoggle=()=>{if(themes.box.open)paintIdeas()};
+  themes.head.textContent='写真でまとめる（'+sets.size+'テーマ）';
+  if(!sets.size)themes.body.append(element('small','同じテーマで異なる写真が2点以上そろうと表示します。'));
+  note.textContent=[rows.filter(r=>!r.again).length+'件未投稿',rows.filter(r=>r.again).length+'件再紹介',ideaBank.length+'件記録済み',ideaError].filter(Boolean).join(' ・ ');
+  let errors=0,checked=0;
+  const statuses=sourceActions.map(k=>{
+   const st=sourceStatus[k],count=sourceCache[k]?.length||0;
+   const label=sourcePending[k]?'取得中':!st?'未取得':st.failed?'取得失敗':st.partial?'一部取得':st.stale||st.snapshot?'前回データ':'正常';
+   if(st)checked++;
+   if(st?.failed||st?.partial||st?.stale||st?.snapshot)errors++;
+   return {k,label,count,st,rank:st?.failed?0:st?.partial||st?.stale||st?.snapshot?1:!st?2:3}
+  });
+  health.head.textContent='情報元の取得状況 '+checked+'/'+sourceActions.length+' ・ 要確認 '+errors;
+  health.body.replaceChildren(element('small','現在の取得結果です。件数は重複や投稿済みを除く前の値です。'));
+  if(health.box.open)for(const {k,label,count,st} of statuses.sort((a,b)=>a.rank-b.rank)){
+   const line=ideaLine([sourceLabels[k],label,st?count+'件':'',snapshotTime(st?.fetchedAt)].filter(Boolean).join(' ・ '));
+   if(!sourcePending[k])line.append(ideaBtn(st?'再取得':'取得',()=>{refreshOne(k,true);queueIdeas()}));
+   health.body.append(line)
+  }
+  health.box.ontoggle=()=>{if(health.box.open)paintIdeas()};
  }
 
  draftNotice(saveState);applyMakerView();render();if(!$('otaPanel').hidden)startNews();
