@@ -723,6 +723,8 @@ function newsRender(){
  newsBatchToolbar();
  const compact=newsHomeView==='news';
  const groups=newsGroups(),fresh=groups.filter(newsUnread);
+ if(compact)globalThis.sphPlus?.sources(groups);
+ if($('plusSources'))$('plusSources').parentElement.hidden=!compact||!groups.length;
  const unreadControl=$('newsUnreadOnly'),reviewAll=$('newsReviewAll');
  unreadControl.hidden=reviewAll.hidden=newsHomeView!=='news';
  unreadControl.setAttribute('aria-pressed',String(newsState.unreadOnly));
@@ -752,7 +754,7 @@ function newsRender(){
    const first=nearestByItem.get(a),second=nearestByItem.get(b);
    if(first!==second)return first<second?-1:1;
   }
-  return Number(newsGroupNew(b))-Number(newsGroupNew(a))||newsGroupTime(b)-newsGroupTime(a);
+  return ((globalThis.sphPlus?.surge(b)||0)-(globalThis.sphPlus?.surge(a)||0))||Number(newsGroupNew(b))-Number(newsGroupNew(a))||newsGroupTime(b)-newsGroupTime(a);
  });
  for(const row of $('newsList').children)newsThumbnailObserver.unobserve(row);
  $('newsList').replaceChildren();
@@ -775,7 +777,7 @@ function newsRender(){
  }
  if(compact){
   const headline=[...new Set([selectedItem.source,...item.members.map(member=>member.source)])].join('・');
-  source.textContent=[draftItem?'下書きあり':'',newsUnread(item)?'NEW':'',headline,selectedItem.gashapon?(selectedItem.resale?'再販':'ガシャポン情報'):selectedItem.prize?'プライズ情報':selectedItem.advance?(selectedItem.advanceKind==='wholesale'?'卸売先行情報':selectedItem.reservationState==='deadline_passed'?'発売前・予約期限経過':'予約候補'):'',selectedItem.date?'発表 '+newsDateLabel(selectedItem.date):'',selectedItem._newsStale?'前回取得':'',mark?(mark.kind==='done'?'投稿済み':'見送り'):''].filter(Boolean).join(' ・ ');
+  source.textContent=[globalThis.sphPlus?.surge(item)?'掲載急増・3日間で'+sphPlus.surge(item)+'媒体':'',draftItem?'下書きあり':'',newsUnread(item)?'NEW':'',headline,selectedItem.gashapon?(selectedItem.resale?'再販':'ガシャポン情報'):selectedItem.prize?'プライズ情報':selectedItem.advance?(selectedItem.advanceKind==='wholesale'?'卸売先行情報':selectedItem.reservationState==='deadline_passed'?'発売前・予約期限経過':'予約候補'):'',selectedItem.date?'発表 '+newsDateLabel(selectedItem.date):'',selectedItem._newsStale?'前回取得':'',mark?(mark.kind==='done'?'投稿済み':'見送り'):''].filter(Boolean).join(' ・ ');
   info.prepend(title);
   info.append(source);
  }else{info.prepend(source);info.append(title);}

@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.27-3778";
+const APP_VERSION="2026.12.27-3779";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2458,7 +2458,31 @@ const archiveLinkMap=(()=>{
   manual=next;hasManual=Object.keys(manual).length>0;
   await renderToday();
  }
- return {reload,add,panel,inline,act,kind,parse,id,watchIds,ignored:url=>manual[url]==='',resetPage(){page=20;panel()}};
+ let resolving=false;const inspected=new Map();
+ async function inspectPopular(){
+  if(resolving||checkingUrl||!cloudConfigured()||document.hidden)return;
+  const {url:api,key}=cloudSettings();if(!key)return;
+  const priority=x=>todayOps.observation(x)?.state==='waiting'?1e9:metricNumber(x.urlClicks);
+  const links=[...byUrl].filter(([url,x])=>priority(x)>=50&&!id(url)&&!Object.hasOwn(manual,url)&&Date.now()-(inspected.get(url)||0)>86400000).sort((a,b)=>priority(b[1])-priority(a[1])).slice(0,4);
+  if(!links.length)return;
+  resolving=true;let changed=false;
+  try{
+   for(const [url] of links){
+    inspected.set(url,Date.now());
+    try{
+     const u=new URL('daily-pipeline.php',api);u.searchParams.set('action','inspect');u.searchParams.set('source',url);
+     const r=await fetch(u,{cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(12000)});
+     if(!r.ok)continue;
+     const d=await r.json(),v=d.type==='product'&&parse(d.target,kind(url));
+     if(!d.ok||(!v&&d.type!=='search')||checkingUrl||id(url)||Object.hasOwn(manual,url))continue;
+     const next={...manual,[url]:v?v.slice(v.indexOf(':')+1):''};
+     sphWork.saveMap('links',next);manual=next;hasManual=true;changed=true;
+    }catch{}
+   }
+   if(changed){lastSeedAt=0;await renderToday()}
+  }finally{resolving=false}
+ }
+ return {inspectPopular,reload,add,panel,inline,act,kind,parse,id,watchIds,ignored:url=>manual[url]==='',resetPage(){page=20;panel()}};
 })();
 
 function revenueProductIds(item){
@@ -2974,7 +2998,10 @@ async function renderToday(){
   const revenueIndex=productRevenueIndex();
   expandTodayHistory(all,representatives,groupById,new Set(combined.map(x=>String(x.id))));
   const plans=new Map(representatives.map(x=>[String(x.id),productPlan(x,groupById.get(String(x.id))||[x],revenueIndex)]));
-  if(feed==='focus'&&globalThis.sphWork&&!document.hidden)seedProductMonitor(all);
+  if(feed==='focus'&&globalThis.sphWork&&!document.hidden){
+    seedProductMonitor(all);archiveLinkMap.inspectPopular();
+    globalThis.sphPlus?.today(all,groupById,plans,revenueIndex);
+  }
   const extra=representatives.filter(x=>!selectedIds.has(String(x.id))).sort((a,b)=>Number(todayOps.checkStatus(b).kind==='available')-Number(todayOps.checkStatus(a).kind==='available')||Number(todayAffiliateLinks(b).length>0)-Number(todayAffiliateLinks(a).length>0)||Number(candidateHasPhotos(b))-Number(candidateHasPhotos(a))||todayOps.revenueScore(b,revenueIndex)-todayOps.revenueScore(a,revenueIndex)||recommendationScore(b)-recommendationScore(a)).map(x=>({...x,_role:"追加候補"}));
   renderCandidateCounts({...analysis,ready:pool,counts:{...analysis.counts,saleEnded:Math.max(0,analysis.ready.length-eligible.length),stockWaiting:Math.max(0,eligible.length-pool.length)}},base,query?allRepresentatives.filter(x=>!selectedIds.has(String(x.id))):extra);
   const ranked=[...base,...extra].sort((a,b)=>Number(todayOps.checkStatus(b).kind==='available')-Number(todayOps.checkStatus(a).kind==='available')||Number(!!todayOps.observation(b)?.restocked)-Number(!!todayOps.observation(a)?.restocked)||Number(todayAffiliateLinks(b).length>0)-Number(todayAffiliateLinks(a).length>0)||Number(candidateHasPhotos(b))-Number(candidateHasPhotos(a)));
@@ -3533,6 +3560,8 @@ async function showTodayDetail(item,continueQueue=false){
     const index=candidates.findIndex(x=>String(x.id)===representative||canonicalPostKey(x)===canonicalPostKey(item));
     detailCandidateQueue=index>=0?[...candidates.slice(index+1),...candidates.slice(0,index)]:candidates;
   }
+  const options=globalThis.sphPlus?.photoOptions(item);
+  if(options?.images.length)item={...item,images:options.images};
   detailCurrentItem=item;
   candidateEditRender();
   window.sphReuseDraft?.open(item);
@@ -3549,7 +3578,7 @@ async function showTodayDetail(item,continueQueue=false){
   detailJpegBlobs=imgs.map(()=>null);
   detailImageBlobErrors=imgs.map(()=>null);
   const choice=detailPhotoChoices.get(canonicalPostKey(item));
-  detailPhotoSelection=choice?.sources===JSON.stringify(imgs)?choice.indices.slice():imgs.map((_,i)=>i).slice(0,4);
+  detailPhotoSelection=choice?.sources===JSON.stringify(imgs)?choice.indices.slice():options?.fresh.length?options.order.slice(0,4):imgs.map((_,i)=>i).slice(0,4);
   detailWholeImageBlob=null;
   detailWholeImagePromise=null;
   const mediaStatus=$("detailMediaStatus");if(mediaStatus)mediaStatus.textContent=imgs.length?"写真を準備しています…":"";
@@ -3567,6 +3596,7 @@ async function showTodayDetail(item,continueQueue=false){
   document.body.style.overflow="hidden";
   $("todayDetailModal").scrollTop=0;
   preloadDetailImages(item,imgs);
+  if(options)globalThis.sphPlus.editor(item,options);
 }
 function sharePhotoPng(blob){return sharePhotoConvert(blob,"image/png");}
 function sharePhotoJpeg(blob){return sharePhotoConvert(blob,"image/jpeg");}
