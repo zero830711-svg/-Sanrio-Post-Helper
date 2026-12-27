@@ -134,7 +134,7 @@ test('前日の取得結果は在庫確認を促しSNS準備ボタンを出さ�
 test('今日タブに公開記事とSNS投稿準備を最大3件表示し、共通エディターから戻る',async({page})=>{
  const now=new Date().toISOString(),url='https://sanrio-fan.site/sf-daily-product-0123456789abcdef0123/';
  const item={code:'shop1:kitty',title:'ハローキティ 自動準備商品',displayTitle:'ハローキティ 自動準備商品',image:'https://image.rakuten.co.jp/shop1/kitty.jpg',images:['https://image.rakuten.co.jp/shop1/kitty.jpg','https://image.rakuten.co.jp/shop1/kitty2.jpg'],affiliate,url:product,price:1200,shopLabel:'楽天公式店',checkedAt:now,specs:{サイズ:'約10cm'},blogUrl:url};
- const other=[1,2,3].map(i=>({...item,code:'shop1:kitty'+i,title:'別商品'+i,displayTitle:'別商品'+i}));
+ const other=[1,2,3].map(i=>({...item,code:'shop1:kitty'+i,title:'別商品'+i,displayTitle:'別商品'+i,url:'https://item.rakuten.co.jp/shop1/kitty'+i+'/',blogUrl:'https://sanrio-fan.site/sf-daily-product-'+String(i).repeat(20)+'/'}));
  await setup(page,entry(),{daily:{ok:true,checkedAt:now,verified:8,publishedCount:3,items:[item,...other]}});
  await page.locator('#homeTodayTab').click();
  const shelf=page.locator('#todayDailyPipeline');
@@ -144,8 +144,64 @@ test('今日タブに公開記事とSNS投稿準備を最大3件表示し、共�
  await shelf.getByRole('button',{name:'SNS投稿準備'}).first().click();
  await expect(page.locator('#todayDailyEditor #lovelyEditor')).toBeVisible();
  await expect(page.locator('#lovelyRakuten')).toHaveValue(affiliate);
+ await expect(page.locator('#lovelyBlogLink')).toHaveAttribute('href',url);
+ await expect(page.locator('#lovelyLinkTools')).not.toHaveAttribute('open','');
+ await expect(page.locator('#lovelyPostText')).toHaveValue(new RegExp(url));
+ expect(await page.locator('#lovelyPostText').inputValue()).not.toContain(affiliate);
+ await page.locator('#lovelyPostReset').click();
+ expect(await page.locator('#lovelyPostText').inputValue()).toContain(url);
  await page.locator('#lovelyBack').click();
+ for(let i=0;i<2;i++){
+  await shelf.getByRole('button',{name:'SNS投稿準備'}).nth(i+1).click();
+  expect((await page.locator('#lovelyPostText').inputValue()).match(/https?:\/\/[^\s<>]+/g)).toEqual([other[i].blogUrl]);
+  await page.locator('#lovelyBack').click();
+ }
  await expect(page.locator('#todayDailyBrowse')).toBeVisible();
  await expect(page.locator('#homeTodayTab')).toHaveAttribute('aria-selected','true');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
+
+test('公開ブログ誘導ではAI・コピー・共有も記事URLだけ、元の楽天下書きは保持',async({page})=>{
+ const blog='https://sanrio-fan.site/sf-daily-product-0bdb0ed643b3435532c5/',now=new Date().toISOString();
+ const item={code:'shop1:kitty',title:'ハローキティ マスコット',image:'https://image.rakuten.co.jp/shop1/kitty.jpg',images:['https://image.rakuten.co.jp/shop1/kitty.jpg'],affiliate,url:product,price:1200,checkedAt:now,blogUrl:blog,specs:{サイズ:'約10cm'}};
+ const old='🎀 以前編集した紹介文\n\n楽天：'+search+'\n\n#pr';
+ await page.addInitScript(({product,old,search})=>{
+  localStorage.setItem('sphLovelyDiscoveryV1',JSON.stringify({drafts:{[product]:{url:product,postText:old,postEdited:true,ownRakuten:search}}}));
+  Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});
+  Object.defineProperty(navigator,'share',{value:async d=>{window.__shared={text:d.text,count:d.files?.length||0};},configurable:true});
+  Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__copied=t;}},configurable:true});
+ },{product,old,search});
+ await setup(page,entry(),{daily:{ok:true,checkedAt:now,publishedCount:1,items:[item]}});
+ await page.route('**/news.php?**',r=>{
+  if(new URL(r.request().url()).searchParams.get('action')!=='product-groq-draft')return r.fulfill({json:{ok:true,items:[]}});
+  expect(r.request().postDataJSON().links).toEqual([{kind:'rakuten',url:search}]);
+  return r.fulfill({json:{configured:true,generation:'verified-rewrite',text:'🎀 キティのマスコット\n\n楽天：'+search+'\n\n#サンリオ #pr'}});
+ });
+ await page.locator('#homeTodayTab').click();
+ await page.locator('#todayDailyPipeline').getByRole('button',{name:'SNS投稿準備'}).click();
+ await expect(page.locator('#lovelyPostText')).toHaveValue(/以前編集した紹介文/);
+ expect((await page.locator('#lovelyPostText').inputValue()).match(/https?:\/\/[^\s<>]+/g)).toEqual([blog]);
+ await page.locator('#lovelyPostAi').click();
+ await expect(page.locator('#lovelyPostText')).toHaveValue(/キティのマスコット/);
+ expect((await page.locator('#lovelyPostText').inputValue()).match(/https?:\/\/[^\s<>]+/g)).toEqual([blog]);
+ await expect(page.locator('#lovelyPhotoCount')).toContainText('1枚準備済み');
+ await page.locator('#lovelyConfirmed').check();
+ await page.locator('#lovelyPostCopy').click();
+ expect(await page.evaluate(()=>window.__copied)).toContain(blog);
+ expect(await page.evaluate(()=>window.__copied)).not.toContain(search);
+ await page.locator('#lovelyPostShare').click();
+ expect(await page.evaluate(()=>window.__shared.text)).toContain(blog);
+ expect(await page.evaluate(()=>window.__shared.text)).not.toContain(search);
+ await page.locator('#lovelyShare').click();
+ expect(await page.evaluate(()=>window.__shared.text)).toContain('自分の公開ブログ記事：'+blog);
+ expect(await page.evaluate(()=>window.__shared.text)).not.toContain(search);
+ await page.locator('#lovelyBack').click();
+ await page.locator('#todayDailyPipeline').getByRole('button',{name:'SNS投稿準備'}).click();
+ await expect(page.locator('#lovelyPostText')).toHaveValue(/キティのマスコット/);
+ expect(await page.evaluate(({product})=>JSON.parse(localStorage.getItem('sphLovelyDiscoveryV1')).drafts[product].postText,{product})).toBe(old);
+ await page.locator('#lovelyBack').click();
+ await page.locator('#homeProductFlowTab').click();
+ await page.getByRole('button',{name:'確認・共有',exact:true}).click();
+ await expect(page.locator('#lovelyBlogLinkBox')).toBeHidden();
+ expect(await page.locator('#lovelyPostText').inputValue()).toContain(search);
 });
