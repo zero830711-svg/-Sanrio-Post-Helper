@@ -19,7 +19,7 @@ function watchAmazonHit($items,$asin):bool{
  }
  return false;
 }
-function watchAmazon(string $asin):bool{
+function watchAmazon(string $asin):?bool{
  if(!defined('SPH_AMAZON_TEST'))define('SPH_AMAZON_TEST',true);
  require_once __DIR__.'/amazon-creators.php';
  $s=am_validate(am_read(am_dir().'/settings.php'));
@@ -35,25 +35,32 @@ function watchAmazon(string $asin):bool{
  $payload=['itemIds'=>[$asin],'marketplace'=>'www.amazon.co.jp','partnerTag'=>$s['partnerTag'],'resources'=>['offersV2.listings.availability','offersV2.listings.condition','offersV2.listings.isBuyBoxWinner']];
  $r=am_http('https://creatorsapi.amazon/catalog/v1/getItems',$payload,['Authorization: Bearer '.$token,'x-marketplace: www.amazon.co.jp']);
  if($r['status']!==200)throw new RuntimeException();
- return watchAmazonHit($r['data']['itemsResult']['items']??[],$asin);
+ $items=$r['data']['itemsResult']['items']??[];
+ if(watchAmazonHit($items,$asin))return true;
+ foreach($items as $item)if(($item['asin']??'')===$asin)
+  foreach($item['offersV2']['listings']??[] as $o)
+   if(($o['isBuyBoxWinner']??false)===true&&strtoupper($o['condition']['value']??'')==='NEW'&&($o['availability']['type']??'')==='OUT_OF_STOCK')return false;
+ return null;
 }
-function watchRakutenHit($items,$shop,$slug):bool{
+function watchRakutenHit($items,$shop,$slug,$expected=1):bool{
  foreach($items as $i){
-  if((string)($i['availability']??'')!=='1'||explode(':',$i['itemCode']??'')[0]!==$shop||preg_match('/予約|取り?寄せ|入荷待ち/u',$i['itemName']??''))continue;
+  if((string)($i['availability']??'')!==(string)$expected||explode(':',$i['itemCode']??'')[0]!==$shop||preg_match('/予約|取り?寄せ|入荷待ち/u',$i['itemName']??''))continue;
   $url=$i['itemUrl']??'';
   if(parse_url($url,PHP_URL_HOST)==='hb.afl.rakuten.co.jp'){parse_str(parse_url($url,PHP_URL_QUERY)?:'',$q);$url=$q['pc']??'';}
   if(parse_url($url,PHP_URL_HOST)==='item.rakuten.co.jp'&&trim(parse_url($url,PHP_URL_PATH)?:'','/')===$shop.'/'.$slug)return true;
  }
  return false;
 }
-function watchRakuten($shop,$slug):bool{
+function watchRakuten($shop,$slug):?bool{
  $s=require __DIR__.'/.rakuten-settings.php';
- $params=['applicationId'=>$s['applicationId'],'shopCode'=>$shop,'keyword'=>$slug,'availability'=>1,'hits'=>30,'formatVersion'=>2,'elements'=>'itemCode,itemName,itemUrl,availability'];
+ $params=['applicationId'=>$s['applicationId'],'shopCode'=>$shop,'keyword'=>$slug,'availability'=>0,'hits'=>30,'formatVersion'=>2,'elements'=>'itemCode,itemName,itemUrl,availability'];
  $ch=curl_init('https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'.http_build_query($params));
  curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>8,CURLOPT_HTTPHEADER=>['accessKey: '.$s['accessKey'],'Origin: https://fan-info.zombie.jp'],CURLOPT_REFERER=>'https://fan-info.zombie.jp/']);
  $r=json_decode((string)curl_exec($ch),true);
  if(curl_getinfo($ch,CURLINFO_RESPONSE_CODE)!==200||!is_array($r['items']??$r['Items']??null))throw new RuntimeException();
- return watchRakutenHit($r['items']??$r['Items'],$shop,$slug);
+ $items=$r['items']??$r['Items'];
+ if(watchRakutenHit($items,$shop,$slug))return true;
+ return watchRakutenHit($items,$shop,$slug,0)?false:null;
 }
 if(defined('RESTOCK_TEST'))return;
 $config=require __DIR__.'/config.php';
@@ -73,6 +80,19 @@ require_once __DIR__.'/flash-push.php';
 try{
  $db=flashConnect($config);
  $db->exec('CREATE TABLE IF NOT EXISTS sph_restock_v1 (id INT PRIMARY KEY, body MEDIUMTEXT NOT NULL)');
+ if(($_GET['action']??'')==='seed'&&$_SERVER['REQUEST_METHOD']==='POST'){
+  $input=json_decode(file_get_contents('php://input',false,null,0,100000),true);
+  if(!is_array($input)||count($input)>12)done([],400);
+  $seed=[];
+  foreach($input as $v){
+   if(!is_array($v)||!is_string($v['identity']??null)||strlen($v['identity'])>5000||!is_string($v['id']??null)||strlen($v['id'])>180||(int)($v['clicks']??0)<50)continue;
+   $ids=watchTargets($v);
+   if(count($ids)!==1)continue;
+   $seed[$ids[0]]=['id'=>$v['id'],'title'=>mb_substr((string)($v['title']??''),0,48),'identity'=>$v['identity'],'clicks'=>(int)$v['clicks']];
+  }
+  $db->prepare('REPLACE INTO sph_restock_v1 VALUES(2,?)')->execute([json_encode(['at'=>time(),'list'=>$seed])]);
+  done(['count'=>count($seed)]);
+ }
  $tick=$_SERVER['REQUEST_METHOD']==='POST';
  if($tick&&!$db->query("SELECT GET_LOCK(CONCAT('restock:',MD5(DATABASE())),0)")->fetchColumn())done([],409);
  $state=json_decode($db->query('SELECT body FROM sph_restock_v1 WHERE id=1')->fetchColumn()?:'{}',true);
@@ -89,14 +109,40 @@ try{
    $priority[$k]=max($priority[$k]??0,(int)($v['clicks']??0));
   }
  }
+ $seed=json_decode($db->query('SELECT body FROM sph_restock_v1 WHERE id=2')->fetchColumn()?:'{}',true);
+ $auto=[];$checks=[];
+ $lookup=$db->prepare('SELECT body FROM sph_work_state_v1 WHERE uid=?');
+ if($now-($seed['at']??0)<7*86400)foreach($seed['list'] as $k=>$v){
+  if(isset($groups[$k]))continue;
+  $lookup->execute([hash('sha256','stock|'.$v['id'])]);
+  $existing=json_decode($lookup->fetchColumn()?:'{}',true);
+  if($existing&&(!($existing['v']['auto']??false)||($existing['v']['state']??'')!=='available'||$now*1000-$existing['t']<86400000))continue;
+  $auto[$k]=[$v,$existing];$groups[$k]=[];
+  $priority[$k]=$v['clicks'];$history[$k]=$state['history'][$k]??0;
+ }
  $keys=array_keys($groups);
- usort($keys,fn($a,$b)=>($history[$a]<=>$history[$b])?:($priority[$b]<=>$priority[$a]));
+ foreach($keys as $k)$checks[$k]=$state['status']['checks'][$k]??['at'=>0,'result'=>'未確認'];
+ $weight=fn($k)=>($now-$history[$k])*(isset($auto[$k])?1:2)*(1+min(2,log10(1+$priority[$k])/2));
+ usort($keys,fn($a,$b)=>($weight($b)<=>$weight($a))?:($priority[$b]<=>$priority[$a]));
  $devices=$db->query('SELECT val FROM sph_flash WHERE LENGTH(id)=64')->fetchAll(PDO::FETCH_COLUMN);
  $update=$db->prepare('UPDATE sph_work_state_v1 SET stamp=?,body=? WHERE uid=? AND stamp=?');
  foreach(array_slice($keys,0,3) as $n=>$k){
   if($n)usleep(1200000);
   $history[$k]=$now;$parts=explode(':',$k);$am=$parts[0]==='asin';
+  $title=$auto[$k][0]['title']??$groups[$k][0][1]['v']['title']??$k;
+  $checks[$k]=['at'=>$now,'title'=>$title,'result'=>'APIエラー'];
   try{$hit=$am?watchAmazon($parts[1]):watchRakuten($parts[1],$parts[2]);}catch(Throwable $e){++$errors;continue;}
+  $checks[$k]['result']=$hit===null?'判定保留':($hit?'在庫あり':'在庫なし');
+  if(isset($auto[$k])){
+   if($hit!==false)continue;
+   [$v,$old]=$auto[$k];$stamp=(int)(microtime(true)*1000);
+   $uid=hash('sha256','stock|'.$v['id']);
+   $body=json_encode(['s'=>'stock','k'=>$v['id'],'t'=>$stamp,'v'=>$v+['auto'=>true,'at'=>$stamp,'state'=>'waiting','source'=>'自動監視']],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+   if($old){$q=$db->prepare('UPDATE sph_work_state_v1 SET stamp=?,body=? WHERE uid=? AND stamp=?');$q->execute([$stamp,$body,$uid,$old['t']]);}
+   else{$q=$db->prepare('INSERT IGNORE INTO sph_work_state_v1(uid,stamp,body) VALUES(?,?,?)');$q->execute([$uid,$stamp,$body]);}
+   if($q->rowCount())++$waiting;
+   continue;
+  }
   if(!$hit)continue;
   $changed=false;$shop=$am?'Amazon':'楽天';
   foreach($groups[$k] as [$row,$r]){
@@ -110,12 +156,12 @@ try{
   if($devices)try{
    [$run,$private,$public]=flashDeliverySetup($db);
    foreach($devices as $sub){
-    $code=pushMessage(json_decode($sub,true),'再入荷確認｜'.$shop.' '.end($parts).' 「今日」で投稿準備',$private,$public);
+    $code=pushMessage(json_decode($sub,true),'再入荷確認｜'.$shop.' '.mb_substr($title?:end($parts),0,40).' 「今日」で投稿準備',$private,$public);
     if($code>=200&&$code<300)++$sent;else ++$errors;
    }
   }catch(Throwable $e){++$errors;}
  }
- $status=['checked'=>time(),'waiting'=>$waiting,'manual'=>$manual,'products'=>count($keys),'attempted'=>min(3,count($keys)),'errors'=>$errors,'found'=>$found,'sent'=>$sent,'devices'=>count($devices)];
+ $status=['checks'=>$checks,'auto'=>count($auto),'checked'=>time(),'waiting'=>$waiting,'manual'=>$manual,'products'=>count($keys),'attempted'=>min(3,count($keys)),'errors'=>$errors,'found'=>$found,'sent'=>$sent,'devices'=>count($devices)];
  $db->prepare('REPLACE INTO sph_restock_v1 VALUES(1,?)')->execute([json_encode(['checked'=>$now,'history'=>$history,'status'=>$status])]);
  done($status);
 }catch(Throwable $e){done([],500);}

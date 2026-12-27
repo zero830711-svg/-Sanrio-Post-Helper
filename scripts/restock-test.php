@@ -18,3 +18,7 @@ $targets=fn($ids)=>watchTargets(['identity'=>json_encode([$ids,['https://amzn.to
 assert($targets(['asin:'.$asin])===['asin:'.$asin]);
 assert(!$targets(['asin:'.$asin,'asin:B123456789']));
 assert(!$targets(['rakuten:shop:abc']));
+
+assert(watchRakutenHit([['availability'=>0]+$i],'shop','abc',0));
+assert(!watchRakutenHit([],'shop','abc',0));
+assert(!watchRakutenHit([$i],'shop','abc',0));
