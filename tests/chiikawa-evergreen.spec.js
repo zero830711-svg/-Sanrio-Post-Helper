@@ -3,10 +3,10 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
 test('zero news gets verified shop stock with preserved links and a durable posted mark',async({page})=>{
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
  const make=(n,extra={})=>({title:'ちいかわ 弁当箱 '+n,url:'https://item.rakuten.co.jp/casmin/chii'+n+'/',code:'casmin:chii'+n,affiliate:'https://hb.afl.rakuten.co.jp/hgc/test-link123/?pc='+encodeURIComponent('https://item.rakuten.co.jp/casmin/chii'+n+'/'),image:'https://image.rakuten.co.jp/casmin/cabinet/chii'+n+'.jpg',shop:'スケーター 楽天市場店',maker:'スケーター',price:880,inStock:true,...extra});
- let writes=[],history=[];
+ let writes=[],history=[],aiPayload;
  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
- await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/otaota.php?**',r=>{if(r.request().url().includes('listing_draft')){aiPayload=r.request().postDataJSON();return r.fulfill({json:{ok:true,text:'🎀 '+aiPayload.title+'\n気になるグッズをチェック✨\n#ちいかわ',detailStatus:'listing'}})}return r.fulfill({json:{ok:true,items:[],failed:[]}})});
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
  await page.route('**/chiikawa-collect.php?source=today',r=>r.fulfill({json:{ok:true,asOf:day,candidates:[]}}));
  await page.route('**/chiikawa-collect.php?source=history',r=>{if(r.request().method()==='POST'){writes.push(...r.request().postDataJSON());history=writes;return r.fulfill({json:{ok:true,stored:writes.length}})}return r.fulfill({json:{ok:true,entries:history}})});
@@ -23,9 +23,40 @@ test('zero news gets verified shop stock with preserved links and a durable post
  await expect(page.locator('#otaText')).toHaveValue(new RegExp('test-link123'));
  await expect(page.locator('#otaText')).not.toHaveValue(/新作|新発売|再入荷/);
  await expect(page.locator('#otaRakuten')).toHaveValue(make(1).affiliate);
- await expect(page.locator('#otaPhotoStatus')).toContainText('自動');
+ await expect(page.locator('#otaShopPhotoPreview img')).toBeVisible();
+ await expect.poll(()=>page.locator('#otaShopPhotoPreview img').evaluate(i=>i.naturalWidth)).toBeGreaterThan(0);
+ await expect(page.locator('#otaImages img')).toHaveCount(0);
+ await page.locator('#otaAmazon').fill('https://link.amazon/B03Ie9VDZ');
+ await page.locator('#otaOfficialAiMake').click();
+ await expect(page.locator('#otaOfficialAiPreview')).toBeVisible();
+ await expect(page.locator('#otaOfficialAiText')).toHaveValue(/test-link123/);
+ await expect(page.locator('#otaOfficialAiText')).toHaveValue(/link.amazon\/B03Ie9VDZ/);
+ expect(JSON.stringify(aiPayload)).not.toMatch(/test-link123|link.amazon/);
+ await page.locator('#otaOfficialAiUse').click();
+ await expect(page.locator('#otaText')).toHaveValue(/#pr/);
+ await page.locator('#otaShopPhotoInput').setInputFiles({name:'permitted.png',mimeType:'image/png',buffer:png});
+ await expect(page.locator('#otaImages img')).toHaveCount(1);
+ await expect(page.locator('#otaShare')).toHaveText('本文＋写真を共有');
  await page.locator('#otaDone').click();
  await expect(cards).toHaveCount(2);
  await expect.poll(()=>writes.some(x=>x.id===make(1).url&&x.state==='done')).toBe(true);
  await page.reload();await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();await expect(cards).toHaveCount(2);
+});
+
+test('saved Amazon search candidate restores only exact ASIN preview and enables AI',async({page})=>{
+ const url='https://www.amazon.co.jp/dp/B0HV378DRM?tag=test-22', title='サンスター文具 ちいかわ グッズ フロッキーぷにぷにステッカー S8824355';
+ await page.addInitScript(({url,title})=>{localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('otaotaNewsV1',JSON.stringify({[url]:{item:{url,title,source:'Amazon',manual:true,ideaShop:true},text:title+'\n'+url,amazon:'https://link.amazon/B03Ie9VDZ',rakuten:'https://a.r10.to/hPOU9Z',touchedAt:Date.now()}}))},{url,title});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?**',r=>r.fulfill({json:{ok:true,feeds:{},entries:[],candidates:[]}}));
+ await page.route('**/product-flow.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,partnerTag:'test-22',items:r.request().url().includes('action=search')?[{title,url:'https://www.amazon.co.jp/dp/B000000001?tag=test-22',image:'https://m.media-amazon.com/images/I/wrong.jpg'},{title,url,image:'https://m.media-amazon.com/images/I/exact.jpg'}]:[]}}));
+ await page.route('https://m.media-amazon.com/images/I/**',r=>r.fulfill({body:png,contentType:'image/png'}));
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
+ await page.locator('#otaDraftShelf summary').click();
+ await page.locator('#otaDraftShelfList').getByRole('button',{name:/下書きを開く/}).first().click();
+ await expect(page.locator('#otaShopPhotoPreview img')).toHaveAttribute('src','https://m.media-amazon.com/images/I/exact.jpg');
+ await expect(page.locator('#otaOfficialAiMake')).toBeEnabled();
+ await expect(page.locator('#otaAmazon')).toHaveValue('https://link.amazon/B03Ie9VDZ');
+ await expect(page.locator('#otaRakuten')).toHaveValue('https://a.r10.to/hPOU9Z');
 });
