@@ -153,6 +153,8 @@ test('今日タブに公開記事とSNS投稿準備を最大3件表示し、共�
  await page.locator('#lovelyBack').click();
  for(let i=0;i<2;i++){
   await shelf.getByRole('button',{name:'SNS投稿準備'}).nth(i+1).click();
+  await expect(page.locator('#lovelyBlogLink')).toHaveAttribute('href',other[i].blogUrl);
+  await expect(page.locator('#lovelyPostText')).toHaveValue(new RegExp(other[i].blogUrl));
   expect((await page.locator('#lovelyPostText').inputValue()).match(/https?:\/\/[^\s<>]+/g)).toEqual([other[i].blogUrl]);
   await page.locator('#lovelyBack').click();
  }
