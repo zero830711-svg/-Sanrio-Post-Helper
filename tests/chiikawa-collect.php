@@ -132,3 +132,5 @@ expect_chii(chii_today_rank($cutoffFacts,$deadlineDay,$deadlineDay->modify('+17 
 expect_chii(chii_today_rank($cutoffFacts,$deadlineDay,$deadlineDay->modify('+18 hours')->getTimestamp())===null);
 expect_chii(chii_row('mogumogu',array_replace($verifiedBooking,['bookingDeadlineAt'=>'2026-12-24T18:00:00Z']))['facts']['booking_deadline']===null);
 echo "Official timed booking cutoff ranks independently and expires at the stated time\n";
+$mark=['id'=>'https://item.rakuten.co.jp/casmin/chii/','keys'=>['url:https://item.rakuten.co.jp/casmin/chii/'],'state'=>'done','time'=>time()*1000,'item'=>['title'=>'ちいかわ 弁当箱','url'=>'https://item.rakuten.co.jp/casmin/chii/']];
+if(!chii_history_entry($mark,time())||chii_history_entry(array_replace($mark,['state'=>'invalid']),time())||chii_history_entry(array_replace($mark,['time'=>time()*1000+9999999]),time()))throw new RuntimeException('Chiikawa posting history validation failed');

@@ -12,6 +12,7 @@ on:
       - scripts/export-rakuten-candidates.php
       - .github/workflows/amazon-creators-deploy.yml
       - scripts/verify-amazon-discovery.php
+      - scripts/verify-chiikawa-stock.php
   schedule:
     - cron: '11,41 * * * *'
   workflow_dispatch:
@@ -76,5 +77,7 @@ jobs:
             php scripts/export-rakuten-candidates.php "$am_tmp/config.php" --output="$RUNNER_TEMP/rakuten-candidates.json"
             python3 scripts/build-product-directory.py --mode apply --amazon-candidates "$RUNNER_TEMP/amazon-candidates.json" --rakuten-candidates "$RUNNER_TEMP/rakuten-candidates.json"
           else
+            php scripts/verify-chiikawa-stock.php "$am_tmp/config.php"
+            sleep 5
             php scripts/verify-amazon-discovery.php "$am_tmp/config.php" --search-pages
           fi

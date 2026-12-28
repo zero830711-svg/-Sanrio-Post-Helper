@@ -67,7 +67,7 @@ function am_send_image(string $url):void{
  }
  header('Content-Type: '.$image['mime']);echo $body;exit;
 }
-function am_results(array $data,bool $withEans=false,array $verifiedJans=[],string $partnerTag='',string $maker=''):array{
+function am_results(array $data,bool $withEans=false,array $verifiedJans=[],string $partnerTag='',string $maker='',bool $stockOnly=false):array{
  $out=[];foreach(array_slice($data['searchResult']['items']??[],0,10) as $row){
   $title=$row['itemInfo']['title']['displayValue']??'';$url=$row['detailPageURL']??'';$image=$row['images']['primary']['medium']['url']??'';
   $p=parse_url((string)$url);if(!is_string($title)||!$title||($p['scheme']??'')!=='https'||($p['host']??'')!=='www.amazon.co.jp'||isset($p['user'])||isset($p['pass'])||isset($p['port']))continue;
@@ -80,9 +80,10 @@ function am_results(array $data,bool $withEans=false,array $verifiedJans=[],stri
    if(!$asin||($row['asin']??'')!==$asin||($params['tag']??'')!==$partnerTag||preg_match('/中古|非公式|並行輸入|訳あり/u',$title))continue;
    foreach($row['offersV2']['listings']??[] as $offer){
     if(($offer['condition']['value']??'')!=='New'||($offer['isBuyBoxWinner']??false)!==true||($offer['merchantInfo']['id']??'')!=='AN1VRQENFRJN5')continue;
+    if($stockOnly&&(!in_array(str_replace('_','',strtoupper((string)($offer['availability']['type']??''))),['INSTOCK','INSTOCKSCARCE'],true)||!$image||!preg_match('/ちいかわ|chiikawa/iu',$title)||preg_match('/予約|発売予定|取り寄せ|受注|非正規|在庫切れ|完売|サンリオ|すみっコぐらし|ポケモン|ディズニー|スヌーピー|ミッフィー/iu',$title)))continue;
     $codes=array_unique($row['itemInfo']['externalIds']['eans']['displayValues']??[]);
     $jan=count($codes)===1&&preg_match('/^[0-9]{13}$/D',(string)reset($codes))?(string)reset($codes):'';
-    $out[]=['title'=>mb_substr($title,0,500),'url'=>$url,'image'=>$image,'maker'=>$maker,'seller'=>'Amazon.co.jp','jan'=>$jan];
+    $out[]=['title'=>mb_substr($title,0,500),'url'=>$url,'image'=>$image,'maker'=>$maker,'seller'=>'Amazon.co.jp','jan'=>$jan]+($stockOnly?['inStock'=>true,'price'=>(($offer['price']['money']['currency']??'')==='JPY'?(int)($offer['price']['money']['amount']??0):0)]:[]);
     break;
    }
    continue;
@@ -109,7 +110,7 @@ function am_results(array $data,bool $withEans=false,array $verifiedJans=[],stri
   $out[]=['title'=>mb_substr($title,0,500),'url'=>$url,'image'=>$image]+($withEans?['eans'=>array_values(array_unique($row['itemInfo']['externalIds']['eans']['displayValues']??[]))]:[]);
  }return $out;
 }
-function am_search(array $s,string $keywords,?callable $transport=null,int $page=1,bool $withEans=false,array $verifiedJans=[],string $sortBy='',string $maker=''):array{
+function am_search(array $s,string $keywords,?callable $transport=null,int $page=1,bool $withEans=false,array $verifiedJans=[],string $sortBy='',string $maker='',bool $stockOnly=false):array{
  if(!in_array($sortBy,['','NewestArrivals'],true))throw new RuntimeException('並び順を確認してください。');
  if($page<1||$page>10)throw new RuntimeException('検索ページは1〜10で指定してください。');
  $s=am_validate($s);$keywords=trim($keywords);if(!$keywords||mb_strlen($keywords)>120)throw new RuntimeException('検索語を120文字以内で入力してください。');
@@ -123,6 +124,7 @@ function am_search(array $s,string $keywords,?callable $transport=null,int $page
  $resources=$withEans?['itemInfo.title','itemInfo.externalIds']:['itemInfo.title','images.primary.medium'];
  if($verifiedJans||$maker!=='')$resources=['itemInfo.title','itemInfo.externalIds','images.primary.medium','offersV2.listings.merchantInfo','offersV2.listings.condition','offersV2.listings.isBuyBoxWinner'];
  if($maker!=='')$resources[]='itemInfo.byLineInfo';
+ if($stockOnly)array_push($resources,'offersV2.listings.availability','offersV2.listings.price');
  $payload=['keywords'=>$keywords,'searchIndex'=>'All','itemCount'=>10,'itemPage'=>$page,'marketplace'=>'www.amazon.co.jp','partnerTag'=>$s['partnerTag'],'resources'=>$resources];
  if($sortBy!=='')$payload['sortBy']=$sortBy;
  $r=$call('https://creatorsapi.amazon/catalog/v1/searchItems',$payload,['Authorization: Bearer '.$token,'x-marketplace: www.amazon.co.jp']);
@@ -130,7 +132,7 @@ function am_search(array $s,string $keywords,?callable $transport=null,int $page
  if(!isset($r['data']['searchResult'])||!is_array($r['data']['searchResult']))throw new RuntimeException('Amazonの商品検索結果を確認できませんでした。');
  $total=$r['data']['searchResult']['totalResultCount']??null;if(!is_int($total)||$total<0)$total=null;
  $rawCount=count($r['data']['searchResult']['items']??[]);
- return ['connected'=>true,'items'=>am_results($r['data'],$withEans,$verifiedJans,$s['partnerTag'],$maker),'partnerTag'=>$s['partnerTag'],'page'=>$page,'pageSize'=>10,'totalResults'=>$total,'hasMore'=>$page<10&&$rawCount>0&&($total!==null?$total>$page*10:$rawCount>=10)]+($sortBy!==''?['sortBy'=>$sortBy]:[]);
+ return ['connected'=>true,'items'=>am_results($r['data'],$withEans,$verifiedJans,$s['partnerTag'],$maker,$stockOnly),'partnerTag'=>$s['partnerTag'],'page'=>$page,'pageSize'=>10,'totalResults'=>$total,'hasMore'=>$page<10&&$rawCount>0&&($total!==null?$total>$page*10:$rawCount>=10)]+($sortBy!==''?['sortBy'=>$sortBy]:[]);
 }
 // Shared server-side discovery cache: URLs/text expire within 24 hours; no image bytes.
 function am_asin(string $url):string{
@@ -206,11 +208,15 @@ try{
   am_send_image($url);
  }
  if($action==='settings'){$s=am_validate($d);am_write($path,$s);am_write(am_dir().'/auto.php',[]);$tokenPath=am_dir().'/token.php';if(is_file($tokenPath))unlink($tokenPath);am_out(['ok'=>true]+am_public($s));}
- if(!in_array($action,['search','discover','verified-character'],true))am_out(['ok'=>false,'error'=>'操作を確認してください。'],400);
+ if(!in_array($action,['search','discover','verified-character','chiikawa-stock'],true))am_out(['ok'=>false,'error'=>'操作を確認してください。'],400);
  $page=$d['page']??1;if($action!=='discover'&&(!is_int($page)||$page<1||$page>10))am_out(['ok'=>false,'error'=>'検索ページは1〜10で指定してください。'],400);
  $sortBy=$action==='search'?($d['sortBy']??''):'';
  if(!in_array($sortBy,['','NewestArrivals'],true))am_out(['ok'=>false,'error'=>'並び順を確認してください。'],400);
- $verifiedJans=[];
+ $verifiedJans=[];$stockMaker='';
+ if($action==='chiikawa-stock'){
+  $stockMaker=$d['maker']??'';
+  if(!is_string($stockMaker)||!in_array($stockMaker,['スケーター','グルマンディーズ','粧美堂','カミオジャパン','マリモクラフト','サンスター文具','丸眞','エンスカイ','バンダイ','サン・アロー'],true))am_out(['ok'=>false],400);
+ }
  if($action==='verified-character'){
   $verifiedJans=$d['jans']??null;
   if(!is_array($verifiedJans)||!array_is_list($verifiedJans)||!$verifiedJans||count($verifiedJans)>200
@@ -228,7 +234,7 @@ try{
     $state=am_auto_tick($state,$s,time());am_write(am_dir().'/auto.php',$state);$result=['ok'=>($state['autoState']??'')!=='error']+am_auto_public($state,time());
     if(!$result['ok'])$result+=['error'=>$state['autoError'],'stage'=>$state['failureStage']??'unknown','upstreamStatus'=>$state['upstreamStatus']??0];
    }
-  }else{$last=(int)stream_get_contents($lock);if(time()-$last<5)throw new RuntimeException('5秒以上間隔をあけてください。');rewind($lock);ftruncate($lock,0);fwrite($lock,(string)time());fflush($lock);$result=am_search($s,(string)($d['keywords']??'サンリオ'),null,$page,false,$verifiedJans,$sortBy);}
+  }else{$last=(int)stream_get_contents($lock);if(time()-$last<5)throw new RuntimeException('5秒以上間隔をあけてください。');rewind($lock);ftruncate($lock,0);fwrite($lock,(string)time());fflush($lock);$result=am_search($s,$stockMaker!==''?$stockMaker.' ちいかわ':(string)($d['keywords']??'サンリオ'),null,$page,false,$verifiedJans,$sortBy,$stockMaker,$stockMaker!=='');if($stockMaker!=='')$result['checkedAt']=time();}
  }
  finally{flock($lock,LOCK_UN);fclose($lock);}
  am_out($result+['ok'=>true],empty($result['ok'])&&isset($result['ok'])?502:200);
