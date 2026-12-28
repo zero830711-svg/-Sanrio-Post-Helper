@@ -128,3 +128,5 @@ pf_check(!pf_chii_public_row(str_replace('InStock','OutOfStock',$publicHtml),$pu
 pf_check(!pf_chii_public_row(str_replace('InStock','PreOrder',$publicHtml),$publicUrl,'casmin',['affiliateId'=>$aid]),'Preorder page accepted');
 pf_check(!pf_chii_public_row(str_replace($publicUrl,'https://item.rakuten.co.jp/casmin/other/',$publicHtml),$publicUrl,'casmin',['affiliateId'=>$aid]),'Different canonical product accepted');
 echo "Chiikawa official store HTML availability and original search affiliate link verified\n";
+$flatImage=$chii;$flatImage['mediumImageUrls']=['https://thumbnail.image.rakuten.co.jp/@0_mall/casmin/cabinet/chii.jpg?_ex=128x128'];
+pf_check(count(pf_chii_stock_rows(['items'=>[$flatImage]],'casmin',['affiliateId'=>$aid]))===1,'String-form image from stock API rejected');
