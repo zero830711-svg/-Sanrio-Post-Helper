@@ -149,7 +149,10 @@ const todayOps=(()=>{
  }
  function title(item){
   const base=productName(item);
-  if(base.precise)return base.name;
+  if(base.precise){
+   if(base.name==='マスコットコレクション')return globalThis.sphProductGroup?.collectionLabel(item,base.name)||base.name;
+   return base.name;
+  }
   const generic=/ラインナップが|詳細は公式|ご覧下さ|ご覧くだ|まとめてみました|こんな作品|収録内容|チェックして|^サンリオグッズ$/;
   const maker=cleanName(item.maker||item.manufacturer||item.manufacturerInfo?.name||'');
   const character=typeof singleCandidateCharacter==='function'?singleCandidateCharacter(item):'';

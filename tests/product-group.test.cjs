@@ -21,3 +21,29 @@ test('common grouping keeps every original and does not chain through a bridge',
  const groups=pg.group([x,y,z],i=>pg.identity(i,i.title));
  assert.deepEqual(groups,[[x,y],[z]]);
 });
+
+test('generic archived heading with character in a hashtag or separate line identifies reviewed collection',()=>{
+ const x={id:'x',title:'おすすめグッズ',text:'💛「マスコットコレクション」\nかわいいラインナップ！\n#ポムポムプリン',images:['https://example.com/media/first.jpg']};
+ const y={id:'y',title:'再入荷のお知らせ',text:'ポムポムプリン💛\n「マスコットコレクション」\n#サンリオ',images:['https://example.com/media/second.jpg']};
+ const a=pg.identity(x,'マスコットコレクション'),b=pg.identity(y,'マスコットコレクション');
+ assert.equal(pg.same(a,b),true);
+ assert.equal(pg.same(a,pg.identity({...y,text:y.text.replace('ポムポムプリン','クロミ')},'マスコットコレクション')),false);
+ assert.equal(pg.same(a,pg.identity({...y,text:y.text+' 第2弾'},'マスコットコレクション')),false);
+});
+test('same generic collection heading and identical image can match despite different shop links; keep distinct characters',()=>{
+ const title='マスコットコレクション',image='https://pbs.twimg.com/media/collection.jpg';
+ const x={title,text:'「マスコットコレクション」 ポムポムプリン',image,amazon:'https://www.amazon.co.jp/dp/B012345678/'};
+ const y={title,text:'「マスコットコレクション」 ポムポムプリン',image:image+'?name=large',amazon:'https://www.amazon.co.jp/dp/B012345679/'};
+ assert.equal(pg.same(pg.identity(x,title),pg.identity(y,title)),true);
+ assert.equal(pg.same(pg.identity(x,title),pg.identity({...y,text:y.text.replace('ポムポムプリン','クロミ')},title)),false);
+ assert.equal(pg.same(pg.identity(x,title),pg.identity({...y,text:y.text+' 単品'},title)),false);
+});
+
+test('exact short heading and identical complete photo set can group even if character context is absent',()=>{
+ const title='マスコットコレクション', image='https://pbs.twimg.com/media/generic.jpg';
+ const x={title,image,amazon:'https://www.amazon.co.jp/dp/B012345678/'};
+ const y={title,image:image+'?name=large',amazon:'https://www.amazon.co.jp/dp/B012345679/'};
+ assert.equal(pg.same(pg.identity(x,title),pg.identity(y,title)),true);
+ assert.equal(pg.same(pg.identity(x,title),pg.identity({...y,image:'https://pbs.twimg.com/media/different.jpg'},title)),false);
+ assert.equal(pg.same(pg.identity(x,title),pg.identity({...y,images:['https://pbs.twimg.com/media/different.jpg']},title)),false);
+});

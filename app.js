@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.28-3791";
+const APP_VERSION="2026.12.28-3792";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2790,9 +2790,9 @@ function todayProductIdentity(item){
  const photoSet=new Set(photos).size>=2?['photo-set:'+variants+':'+[...new Set(photos)].sort().join('|')]:[];
  const nameKeys=todayProductNameKeys(item);
  const overviewKeys=nameKeys.filter(key=>todaySeriesOverview(item,key));
- const common=sphProductGroup.identity(item,todayOps.title(item));
- const commonKeys=singleProduct?sphProductGroup.keys(common).map(k=>"common:"+k):[];
- return {post,ids:productIds,variants,overviewKeys,common:singleProduct?common:null,keys:[...new Set([post,...overviewKeys,...commonKeys,...(singleProduct?[...productIds,...photoKeys,...shortKeys,...photoSet,...nameKeys]:[])])]};
+ const common=sphProductGroup.identity(item,display.name==="マスコットコレクション"?display.name:todayOps.title(item));
+ const commonKeys=sphProductGroup.keys(common).filter(k=>singleProduct||k.startsWith("alias:")||k.startsWith("image:")||k.startsWith("short-name:")).map(k=>"common:"+k);
+ return {post,ids:productIds,variants,overviewKeys,singleProduct,common,keys:[...new Set([post,...overviewKeys,...commonKeys,...(singleProduct?[...productIds,...photoKeys,...shortKeys,...photoSet,...nameKeys]:[])])]};
 }
 // Expand only visible groups. Never copy media or affiliate URLs between originals.
 function expandTodayHistory(all,items,groupById,occupied){
@@ -2818,9 +2818,15 @@ function sameTodayIdentity(identity,other){
  if(identity.post===other.post)return true;
  const conflicting=todayConflictingProductIds(identity.ids,other.ids);
  const sameOverview=identity.overviewKeys?.some(key=>other.overviewKeys?.includes(key));
- if(identity.common&&other.common&&!sphProductGroup.compatible(identity.common,other.common))return false;
+ if(identity.common&&other.common){
+  if(!sphProductGroup.compatible(identity.common,other.common))return false;
+  // Confirmed exact collection-level matching must run BEFORE the retailer SKU
+  // gate; still never override different GTINs or an explicit variant.
+  const gtinConflict=todayConflictingProductIds(identity.ids.filter(k=>k.startsWith("gtin:")),other.ids.filter(k=>k.startsWith("gtin:")));
+  if(!gtinConflict&&identity.variants===other.variants&&sphProductGroup.collectionMatch(identity.common,other.common))return true;
+ }
  const originalMatch=identity.keys.some(key=>!key.startsWith("common:")&&other.keys.includes(key));
- return (!conflicting||sameOverview)&&identity.variants===other.variants&&(originalMatch||(identity.common&&other.common&&sphProductGroup.same(identity.common,other.common)));
+ return (!conflicting||sameOverview)&&identity.variants===other.variants&&(originalMatch||(identity.singleProduct&&other.singleProduct&&identity.common&&other.common&&sphProductGroup.same(identity.common,other.common)));
 }
 function groupTodayPosts(items){
  const identities=new Map(),index=new Map(),groups=[];

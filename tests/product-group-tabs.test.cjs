@@ -24,3 +24,22 @@ test('recall actual merge keeps different dates and variant rows separate and re
  const result=c.mergeCandidates([row(a),row(b,'2026-12-28','店舗'),row(other,'2026-12-29')]);
  assert.equal(result.length,2);assert.equal(result[0].originals.length,2);assert.equal(result[0].item.recallArchive.clicks,4731);assert.equal(result[0].item.recallArchive.ctr.toFixed(2),'1.95');assert.equal(result[0].originals[1].item.id,'b');
 });
+
+test('reported screenshot: real title parser, abbreviated heading, different archive filenames and retailer IDs',()=>{
+ const app=read('app.js'),ops=read('today-ops.js');
+ const c=vm.createContext({...ctx,separatedProductIds:new Set(),revenueProductIds:x=>x.productIds||[],singleCandidateCharacter:()=>''});
+ // Use real productName/title extraction, not a stub that hands the grouping code a full name.
+ vm.runInContext(ops.slice(ops.indexOf(' const cleanName='),ops.indexOf(' function weighted('))+'\nthis.todayOps={title,productName};',c);
+ vm.runInContext(app.slice(app.indexOf('function todayProductVariants('),app.indexOf('function compareTodayPosts(')),c);
+ const x={...a,title:'再入荷情報',text:'🎀「マスコットコレクション」\n可愛いデザインのラインナップ\n#ポムポムプリン',images:['https://example.com/media/1/first.jpg'],productIds:['asin:B012345678'],amazon:'https://www.amazon.co.jp/dp/B012345678/'};
+ const y={...b,title:'商品紹介',text:'ポムポムプリン💛\n「マスコットコレクション」\n#サンリオ',images:['https://example.com/media/2/second.jpg'],productIds:['asin:B012345679','asin:B012345670'],amazon:'https://www.amazon.co.jp/dp/B012345679/'};
+ assert.equal(c.todayOps.productName(x).name,'マスコットコレクション');
+ assert.equal(c.todayOps.productName(y).name,'マスコットコレクション');
+ const groups=c.groupTodayPosts([x,y]);
+ assert.equal(groups.length,1);assert.equal(groups[0].length,2);
+ assert.equal(pg.stats(groups[0]).clicks,4731);assert.equal(pg.stats(groups[0]).ctr.toFixed(2),'1.95');
+ assert.equal(groups[0][0],x);assert.equal(groups[0][1],y);
+ for(const other of [{...y,text:y.text.replace('ポムポムプリン','クロミ')},{...y,text:y.text+' 第2弾'},{...y,text:y.text+' 単品'}])assert.equal(c.groupTodayPosts([x,other]).length,2);
+ assert.equal(c.groupTodayPosts([{...x,productIds:['gtin:1234567890128']},{...y,productIds:['gtin:1234567890135']}]).length,2);
+ c.separatedProductIds.add(y.id);assert.equal(c.groupTodayPosts([x,y]).length,2);c.separatedProductIds.delete(y.id);
+});
