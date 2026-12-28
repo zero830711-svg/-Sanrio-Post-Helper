@@ -249,6 +249,7 @@ test('comparison draft pairs each price with its photo and links only to blog',a
  await setup(page,entry(),{daily:{ok:true,checkedAt:now,publishedCount:1,items:[item]}});
  await page.locator('#homeTodayTab').click();
  await page.locator('#todayDailyPipeline').getByRole('button',{name:'SNS投稿準備'}).click();
+ await expect(page.locator('#lovelyPostText')).toHaveValue(new RegExp(blog));
  const body=await page.locator('#lovelyPostText').inputValue();
  expect(body).toContain(blog);expect(body).toContain('4点を比較');expect(body).toContain('1,500円');expect(body).not.toContain('rakuten.co.jp');
  await expect(page.locator('#lovelyCollagePreview img')).toHaveCount(1);
