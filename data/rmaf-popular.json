@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T07:14:39+00:00",
+    "fetchedAt": "2026-12-28T19:32:10+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -29,23 +29,6 @@
                 "variant-98866804": true,
                 "variant-98866805": true,
                 "variant-98866806": true
-            },
-            "prices": {
-                "sku-03": 2750,
-                "sku-02": 2750,
-                "sku-01": 2750
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK2015/",
-            "title": "【サンリオキャラクターズ】ウサハナ マスコットチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/015/sk2015-03_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-98867507": false,
-                "variant-98867508": false,
-                "variant-98867509": false
             },
             "prices": {
                 "sku-03": 2750,

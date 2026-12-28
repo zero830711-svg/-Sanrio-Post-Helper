@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T07:15:16+00:00",
+    "fetchedAt": "2026-12-28T19:32:44+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -234,19 +234,6 @@
             },
             "prices": {
                 "sku-01": 1254
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK8495/",
-            "title": "保冷トートL SANRIO CHARACTERS <Sanrio サンリオ>",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/495/sk8495-01_1.jpg",
-            "price": "2,310円",
-            "preorder": false,
-            "stock": {
-                "variant-98898748": false
-            },
-            "prices": {
-                "sku-01": 2310
             }
         },
         {

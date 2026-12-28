@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T07:22:55+00:00",
+    "fetchedAt": "2026-12-28T19:39:56+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -46,18 +46,56 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6268/",
-            "title": "◆【ポムポムプリン】保冷機能付きスリムケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/268/rj6268-01_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ6269/",
+            "title": "◆【ポムポムプリン】リールパスケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/269/rj6269-01_1.jpg",
+            "price": "2,391円",
+            "preorder": false,
+            "stock": {
+                "variant-97721655": false,
+                "variant-97721656": false,
+                "variant-97721657": false,
+                "variant-97721658": false
+            },
+            "prices": {
+                "sku-01": 2391,
+                "sku-02": 2391,
+                "sku-03": 2391,
+                "sku-04": 2391
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ6265/",
+            "title": "◆【ポムポムプリン】ふわふわフェイスポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/265/rj6265-01_1.jpg",
+            "price": "2,783円",
+            "preorder": false,
+            "stock": {
+                "variant-97720823": false,
+                "variant-97720824": false,
+                "variant-97720825": false
+            },
+            "prices": {
+                "sku-01": 2783,
+                "sku-02": 2783,
+                "sku-03": 2783
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RJ6260/",
+            "title": "◆【ポムポムプリン】ポケッタブルエコバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/260/rj6260-01_1.jpg",
             "price": "1,760円",
             "preorder": false,
             "stock": {
-                "variant-97721152": false,
-                "variant-97721153": false
+                "variant-97721516": false,
+                "variant-97721518": false,
+                "variant-97721520": false
             },
             "prices": {
                 "sku-01": 1760,
-                "sku-02": 1760
+                "sku-02": 1760,
+                "sku-03": 1760
             }
         },
         {
@@ -109,78 +147,6 @@
                 "sku-01": 3983,
                 "sku-02": 3983,
                 "sku-03": 3983
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6269/",
-            "title": "◆【ポムポムプリン】リールパスケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/269/rj6269-01_1.jpg",
-            "price": "2,391円",
-            "preorder": false,
-            "stock": {
-                "variant-97721655": false,
-                "variant-97721656": false,
-                "variant-97721657": false,
-                "variant-97721658": false
-            },
-            "prices": {
-                "sku-01": 2391,
-                "sku-02": 2391,
-                "sku-03": 2391,
-                "sku-04": 2391
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6266/",
-            "title": "【ポムポムプリン】三つ折りウォレット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/266/rj6266-01_1.jpg",
-            "price": "3,582円",
-            "preorder": false,
-            "stock": {
-                "variant-97721413": false,
-                "variant-97721415": false,
-                "variant-97721416": false,
-                "variant-97721417": false
-            },
-            "prices": {
-                "sku-01": 3582,
-                "sku-02": 3582,
-                "sku-03": 3582,
-                "sku-04": 3582
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6265/",
-            "title": "◆【ポムポムプリン】ふわふわフェイスポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/265/rj6265-01_1.jpg",
-            "price": "2,783円",
-            "preorder": false,
-            "stock": {
-                "variant-97720823": false,
-                "variant-97720824": false,
-                "variant-97720825": false
-            },
-            "prices": {
-                "sku-01": 2783,
-                "sku-02": 2783,
-                "sku-03": 2783
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RJ6260/",
-            "title": "◆【ポムポムプリン】ポケッタブルエコバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/260/rj6260-01_1.jpg",
-            "price": "1,760円",
-            "preorder": false,
-            "stock": {
-                "variant-97721516": false,
-                "variant-97721518": false,
-                "variant-97721520": false
-            },
-            "prices": {
-                "sku-01": 1760,
-                "sku-02": 1760,
-                "sku-03": 1760
             }
         }
     ]

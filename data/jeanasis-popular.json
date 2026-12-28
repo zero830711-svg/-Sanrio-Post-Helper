@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T07:01:15+00:00",
+    "fetchedAt": "2026-12-28T19:19:20+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,21 +20,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RK4630/",
-            "title": "【ハローキティ】ラバーバッチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/630/rk4630-02_1.jpg",
-            "price": "660円",
-            "preorder": false,
-            "stock": {
-                "variant-97897921": false,
-                "variant-97897922": false
-            },
-            "prices": {
-                "sku-02": 660,
-                "sku-01": 660
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RK4634/",
             "title": "【ハローキティ】スクエアポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/634/rk4634-02_1.jpg",
@@ -47,6 +32,21 @@
             "prices": {
                 "sku-02": 2475,
                 "sku-01": 2475
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RK4630/",
+            "title": "【ハローキティ】ラバーバッチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/630/rk4630-02_1.jpg",
+            "price": "660円",
+            "preorder": false,
+            "stock": {
+                "variant-97897921": false,
+                "variant-97897922": false
+            },
+            "prices": {
+                "sku-02": 660,
+                "sku-01": 660
             }
         },
         {

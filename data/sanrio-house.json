@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T06:55:19+00:00",
+    "fetchedAt": "2026-12-28T19:13:27+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -35,7 +35,7 @@
             "price": "5,280円",
             "preorder": false,
             "stock": {
-                "variant-100179376": false
+                "variant-100179376": true
             },
             "prices": {
                 "sku-01": 5280
@@ -72,7 +72,7 @@
             "title": "【マイスウィートピアノ  ホワイトコレクション】フェイスポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/660/tq3660-01_1.jpg",
             "price": "4,400円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100179374": true
             },

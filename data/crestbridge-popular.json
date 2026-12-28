@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T07:16:54+00:00",
+    "fetchedAt": "2026-12-28T19:34:12+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -251,32 +251,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SP5513/",
-            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジガーズマンキティワッペンポロシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/513/sp5513-01_1.jpg",
-            "price": "19,800円",
-            "preorder": false,
-            "stock": {
-                "variant-99024608": true,
-                "variant-99024612": true,
-                "variant-99024604": true,
-                "variant-99024609": false,
-                "variant-99024605": true,
-                "variant-99024610": true,
-                "variant-99024613": true,
-                "variant-99024606": true,
-                "variant-99024611": true,
-                "variant-99024614": true,
-                "variant-99024607": true
-            },
-            "prices": {
-                "sku-01": 19800,
-                "sku-04": 19800,
-                "sku-06": 19800,
-                "sku-09": 19800
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SD4877/",
             "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジチェックシルエットキティTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/877/sd4877-01_1.jpg",
@@ -316,6 +290,32 @@
             "prices": {
                 "sku-01": 39600,
                 "sku-05": 39600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SP5513/",
+            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジガーズマンキティワッペンポロシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/513/sp5513-01_1.jpg",
+            "price": "19,800円",
+            "preorder": false,
+            "stock": {
+                "variant-99024608": true,
+                "variant-99024612": true,
+                "variant-99024604": true,
+                "variant-99024609": false,
+                "variant-99024605": true,
+                "variant-99024610": true,
+                "variant-99024613": true,
+                "variant-99024606": true,
+                "variant-99024611": true,
+                "variant-99024614": true,
+                "variant-99024607": true
+            },
+            "prices": {
+                "sku-01": 19800,
+                "sku-04": 19800,
+                "sku-06": 19800,
+                "sku-09": 19800
             }
         },
         {

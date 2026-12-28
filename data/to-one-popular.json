@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T07:12:53+00:00",
+    "fetchedAt": "2026-12-28T19:30:24+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -13,6 +13,19 @@
             },
             "prices": {
                 "sku-01": 3190
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW3294/",
+            "title": "＜Hello Kitty＞ペタル フロート アイパレット[EX13]",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/294/sw3294-01_1.jpg",
+            "price": "4,180円",
+            "preorder": false,
+            "stock": {
+                "variant-99676040": false
+            },
+            "prices": {
+                "sku-01": 4180
             }
         },
         {
@@ -39,19 +52,6 @@
             },
             "prices": {
                 "sku-01": 3850
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW3294/",
-            "title": "＜Hello Kitty＞ペタル フロート アイパレット[EX13]",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/294/sw3294-01_1.jpg",
-            "price": "4,180円",
-            "preorder": false,
-            "stock": {
-                "variant-99676040": true
-            },
-            "prices": {
-                "sku-01": 4180
             }
         },
         {

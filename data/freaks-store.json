@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T06:58:02+00:00",
+    "fetchedAt": "2026-12-28T19:16:13+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -196,21 +196,6 @@
             "prices": {
                 "sku-02": 4196,
                 "sku-01": 4196
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QR1193/",
-            "title": "商品名:\"SANRIO 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/193/qr1193-02_1.jpg",
-            "price": "2,798円",
-            "preorder": false,
-            "stock": {
-                "variant-96931865": false,
-                "variant-96931866": false
-            },
-            "prices": {
-                "sku-02": 2798,
-                "sku-01": 2798
             }
         },
         {
