@@ -2648,7 +2648,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   if(['gourmandise','parade_prize','parade_caps'].includes(item.extraSource))loadOfficialGallery(item,seq,v.photos||[]);
   $('otaEditorStatus').textContent='確認できた情報で本文案を用意しました。投稿前に掲載元をご確認ください。';return;
  }
- if(item.evergreen){$('otaFacts').textContent='販売中の商品紹介候補（発売日は未確認）・'+item.evergreen.shop+' ／ 取得時点で在庫あり。投稿前に商品ページで販売状況を確認してください。';$('otaOfficialAiMake').disabled=true;$('otaPhotoStatus').textContent='通販画像は自動添付しません（掲載元確認専用）。利用許可のある写真だけを手動で添付してください。';$('otaEditorStatus').textContent='商品・紹介リンクを確認して投稿してください。';return;}
+ if(item.evergreen){$('otaFacts').textContent='販売中の商品紹介候補（発売日は未確認）・'+item.evergreen.shop+' ／ 取得時点で在庫あり（柄ごとの在庫は要確認）。'+(item.evergreen.linkMode==='search'?'紹介リンクは楽天の検索結果です。':'')+'投稿前に商品ページで販売状況を確認してください。';$('otaOfficialAiMake').disabled=true;$('otaPhotoStatus').textContent='通販画像は自動添付しません（掲載元確認専用）。利用許可のある写真だけを手動で添付してください。';$('otaEditorStatus').textContent='商品・紹介リンクを確認して投稿してください。';return;}
  if(item.ideaShop){$('otaFacts').textContent='通販検索の候補です。価格や在庫はリンク先で確認してください。';$('otaPhotoStatus').textContent='通販画像は自動添付しません。';$('otaEditorStatus').textContent='商品名と紹介リンクを確認してください。';return;}if(item.manual&&!item.manufacturer){$('otaFacts').textContent='公式ページを開き、発売日や内容をご確認ください。';$('otaPhotoStatus').textContent='公式ページで画像の利用条件を確認してください。';$('otaEditorStatus').textContent='公式ページを見ながら本文を入力してください。この記事はAI生成・画像取得に対応していません。';return;}
  await loadDetail(item,seq,v.photos||[]);}
  async function loadOfficialGallery(item,seq,previous){
@@ -3601,15 +3601,15 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   }else{
    if(u.hostname!=='item.rakuten.co.jp'||!evergreenShops.includes(u.pathname.split('/')[1])||String(row.code||'').split(':')[0]!==u.pathname.split('/')[1])return null;
   }
-  const item={url:u.href,title:row.title,source:provider==='rakuten'?'楽天':'Amazon',manual:true,ideaShop:true,otaTopic:'chiikawa',verifiedJan:validJan({verifiedJan:row.jan}),evergreen:{provider,affiliate,image,shop:String(row.shop||row.seller||''),maker:row.maker,price:Number(row.price)||0,at:Date.now()}};
+  const item={url:u.href,title:row.title,source:provider==='rakuten'?'楽天':'Amazon',manual:true,ideaShop:true,otaTopic:'chiikawa',verifiedJan:validJan({verifiedJan:row.jan}),evergreen:{provider,affiliate,image,linkMode:row.linkMode==='search'?'search':'product',shop:String(row.shop||row.seller||''),maker:row.maker,price:Number(row.price)||0,at:Date.now()}};
   return item;
  }
  function evergreenBody(item){
   const e=item.evergreen;
   let title=item.title;
   // Do not truncate model/variant descriptions into an inaccurate claim.
-  const body=t=>['🎀【ちいかわグッズ】🎀',t,'🛍️ '+item.source,e.affiliate,'#ちいかわ #pr'].join('\n\n');
-  if(weighted(body(title))>280)title='ちいかわの'+evergreenCategory(item)+'をチェック✨';
+  const body=t=>['🎀【ちいかわグッズ】🎀',t,'🛍️ '+item.source+(e.linkMode==='search'?'で検索':''),e.affiliate,'#ちいかわ #pr'].join('\n\n');
+  if(weighted(body(title))>280){title=title.replace(/^【公式】\s*/,'');title=Array.from(title).slice(0,58).join('')+'…';}
   return body(title);
  }
  async function refreshEvergreen(){
@@ -3663,7 +3663,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
    const img=element('img','');img.alt='商品確認用画像';img.loading='lazy';img.src=e.image;img.style.cssText='width:70px;height:70px;object-fit:contain;border-radius:8px';img.onerror=()=>{row.remove();const count=list.querySelectorAll('.chi-evergreen-row').length;$('otaTodayCount').textContent='（'+(picks.length+count)+'件）';$('otaTodayUnpostedCount').textContent='未投稿候補 '+(eligible.length+count)+'件';$('otaTodayStatus').textContent='新作・予定 '+picks.length+'件 ／ 販売中グッズ '+count+'件（画像取得失敗分を除外）';};
    const info=element('div','');info.className='ota-row-info';
    info.append(element('span','販売中のグッズ・'+evergreenCategory(item)),element('strong',item.title));
-   const details=element('span',[e.shop,e.price>0?'取得時 '+e.price.toLocaleString('ja-JP')+'円':'',e.price>0&&e.price<=1000?'1,000円以下':'','在庫あり（取得時）'].filter(Boolean).join(' ・ '));details.className='backup-note';
+   const details=element('span',[e.shop,e.price>0?'取得時 '+e.price.toLocaleString('ja-JP')+'円':'',e.price>0&&e.price<=1000?'1,000円以下':'','在庫あり（取得時）',e.linkMode==='search'?'紹介リンクは検索結果':''].filter(Boolean).join(' ・ '));details.className='backup-note';
    info.append(details);const b=element('button',saved[item.url]?.text?'続きから':'投稿準備');b.className='small-btn';b.type='button';b.onclick=()=>edit(item,evergreenBody(item));
    row.append(img,info,b);list.append(row);
   }

@@ -118,3 +118,13 @@ $chii=['itemCode'=>'casmin:123456','itemUrl'=>$chiiUrl,'itemName'=>'ちいかわ
 pf_check(count(pf_chii_stock_rows(['items'=>[$chii]],'casmin',['affiliateId'=>$aid]))===1,'Verified Chiikawa official shop listing was rejected');
 foreach([['availability'=>0],['itemName'=>'ちいかわ 予約商品'],['itemName'=>'別キャラクター 弁当箱'],['itemCode'=>'other:123456'],['mediumImageUrls'=>[['imageUrl'=>'https://image.rakuten.co.jp/wrong/cabinet/chii.jpg']]],['affiliateUrl'=>'https://hb.afl.rakuten.co.jp/hgc/'.$aid.'/?pc='.rawurlencode('https://item.rakuten.co.jp/casmin/other/')]] as $bad)pf_check(!pf_chii_stock_rows(['items'=>[array_replace($chii,$bad)]],'casmin',['affiliateId'=>$aid]),'Unconfirmed Chiikawa listing accepted');
 echo "Chiikawa Rakuten stock, official shop and exact photo/affiliate validation verified\n";
+$publicUrl='https://item.rakuten.co.jp/casmin/chii/';
+$publicList='<div data-shop-id="206803"></div><script type="application/ld+json">'.json_encode(['@type'=>'ItemList','itemListElement'=>[['item'=>['@type'=>'Product','name'=>'ちいかわ 弁当箱','url'=>$publicUrl.'?variantId=1']],['item'=>['@type'=>'Product','name'=>'ちいかわ 予約','url'=>'https://item.rakuten.co.jp/casmin/other/']],['item'=>['@type'=>'Product','name'=>'ちいかわ 弁当箱','url'=>'https://item.rakuten.co.jp/other/chii/']]]],JSON_UNESCAPED_UNICODE).'</script>';
+pf_check(pf_chii_public_urls($publicList,'casmin')===[$publicUrl],'Manufacturer listing verification failed');
+$publicHtml='<link rel="canonical" href="'.$publicUrl.'"><meta itemprop="name" content="ちいかわ 弁当箱"><meta itemprop="sku" content="casmin:chii"><meta property="og:image" content="https://shop.r10s.jp/casmin/cabinet/chii.jpg"><meta itemprop="availability" content="https://schema.org/InStock"><meta itemprop="price" content="880"><meta itemprop="priceCurrency" content="JPY"><meta itemprop="gtin13" content="'.$jan.'">';
+$publicRow=pf_chii_public_row($publicHtml,$publicUrl,'casmin',['affiliateId'=>$aid]);
+pf_check($publicRow&&$publicRow['url']===$publicUrl&&$publicRow['linkMode']==='search'&&$publicRow['inStock']===true&&$publicRow['affiliate']===pf_affiliate(pf_search_url($jan),$aid),'Exact public product and search affiliate guard failed');
+pf_check(!pf_chii_public_row(str_replace('InStock','OutOfStock',$publicHtml),$publicUrl,'casmin',['affiliateId'=>$aid]),'Sold-out page accepted');
+pf_check(!pf_chii_public_row(str_replace('InStock','PreOrder',$publicHtml),$publicUrl,'casmin',['affiliateId'=>$aid]),'Preorder page accepted');
+pf_check(!pf_chii_public_row(str_replace($publicUrl,'https://item.rakuten.co.jp/casmin/other/',$publicHtml),$publicUrl,'casmin',['affiliateId'=>$aid]),'Different canonical product accepted');
+echo "Chiikawa official store HTML availability and original search affiliate link verified\n";
