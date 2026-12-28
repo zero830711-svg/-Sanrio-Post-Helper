@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aV1cAAAAASUVORK5CYII=','base64');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAIAAADZF8uwAAAAF0lEQVR4nGP8f+A0AyHARFDFqKIBUAQAeUACoqVWA9wAAAAASUVORK5CYII=','base64');
 test('zero news gets verified shop stock with preserved links and a durable posted mark',async({page})=>{
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
  const make=(n,extra={})=>({title:'ちいかわ 弁当箱 '+n,url:'https://item.rakuten.co.jp/casmin/chii'+n+'/',code:'casmin:chii'+n,affiliate:'https://hb.afl.rakuten.co.jp/hgc/test-link123/?pc='+encodeURIComponent('https://item.rakuten.co.jp/casmin/chii'+n+'/'),image:'https://image.rakuten.co.jp/casmin/cabinet/chii'+n+'.jpg',shop:'スケーター 楽天市場店',maker:'スケーター',price:880,inStock:true,...extra});

@@ -153,6 +153,8 @@ test('今日タブに公開記事とSNS投稿準備を最大3件表示し、共�
  await page.locator('#lovelyBack').click();
  for(let i=0;i<2;i++){
   await shelf.getByRole('button',{name:'SNS投稿準備'}).nth(i+1).click();
+  await expect(page.locator('#lovelyBlogLink')).toHaveAttribute('href',other[i].blogUrl);
+  await expect(page.locator('#lovelyPostText')).toHaveValue(new RegExp(other[i].blogUrl));
   expect((await page.locator('#lovelyPostText').inputValue()).match(/https?:\/\/[^\s<>]+/g)).toEqual([other[i].blogUrl]);
   await page.locator('#lovelyBack').click();
  }
@@ -247,6 +249,7 @@ test('comparison draft pairs each price with its photo and links only to blog',a
  await setup(page,entry(),{daily:{ok:true,checkedAt:now,publishedCount:1,items:[item]}});
  await page.locator('#homeTodayTab').click();
  await page.locator('#todayDailyPipeline').getByRole('button',{name:'SNS投稿準備'}).click();
+ await expect(page.locator('#lovelyPostText')).toHaveValue(new RegExp(blog));
  const body=await page.locator('#lovelyPostText').inputValue();
  expect(body).toContain(blog);expect(body).toContain('4点を比較');expect(body).toContain('1,500円');expect(body).not.toContain('rakuten.co.jp');
  await expect(page.locator('#lovelyCollagePreview img')).toHaveCount(1);

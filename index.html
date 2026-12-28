@@ -446,8 +446,9 @@
 #otaEditor #otaImages:not(:empty){scroll-margin:70px 0 100px}
 @media(max-width:760px){
 #otaEditor:not([hidden]){padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-#otaEditor:not([hidden]) #chiDock{position:fixed;bottom:0;left:0;right:0;z-index:22;background:#fff7fb;box-shadow:0 -2px 12px #60244219;padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-#otaEditor:has(textarea:focus,input:focus,dialog[open]) #chiDock{display:none}
+#otaEditor:not([hidden]) #chiDock{position:fixed;bottom:0;left:0;right:0;z-index:22;background:#fff7fb;box-shadow:0 -2px 12px #60244219;padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:5px;visibility:visible;transition:visibility 0s 250ms}
+/* Keep the dock out of the hit path until the tap that blurs a field has completed (iOS/WebKit). */
+#otaEditor:has(textarea:focus,input:focus,dialog[open]) #chiDock{visibility:hidden;pointer-events:none;transition:none}
 #chiDock button{min-height:44px;border:0;border-radius:13px;background:#f6dce8;color:#442335;font-size:13px;font-weight:700;padding:3px}
 #chiDock [data-chi=otaShare]{background:#96385e;color:#fff}
 #chiDock button:disabled{opacity:.45}
@@ -1452,7 +1453,7 @@
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
 <script src="./lovely-watch.js?v=2026.12.28-3793"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
-<script src="./otaota.js?v=2026.12.29-3797"></script>
+<script src="./otaota.js?v=2026.12.29-3798"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
 <script src="./news.js?v=2026.12.28-3793"></script>
 <script src="./sanrio-overseas.js?v=2026.12.28-3793"></script>
