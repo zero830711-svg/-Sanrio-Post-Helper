@@ -47,3 +47,52 @@ test('exact short heading and identical complete photo set can group even if cha
  assert.equal(pg.same(pg.identity(x,title),pg.identity({...y,image:'https://pbs.twimg.com/media/different.jpg'},title)),false);
  assert.equal(pg.same(pg.identity(x,title),pg.identity({...y,images:['https://pbs.twimg.com/media/different.jpg']},title)),false);
 });
+
+test('same unordered four-photo collection and different captions/SKUs match across any product',()=>{
+ const photos=['a','b','c','d'].map(x=>'https://pbs.twimg.com/media/'+x+'.jpg');
+ const a={title:'『はぴだんぶい』 × 『PEZ（ペッツ）』 × 『ear PAPILLONNER』',text:'3ブランドのコラボ情報',images:photos,amazon:'https://www.amazon.co.jp/dp/B012345678/'};
+ const b={title:'はぴだんぶい×PEZ×ear PAPILLONNERのトリプルコラボ',text:'かわいいアイテムが登場',images:[photos[0],photos[1],photos[3],photos[2]],amazon:'https://www.amazon.co.jp/dp/B012345679/'};
+ assert.equal(same(a,b),true);
+ assert.equal(same(a,{...b,images:[...photos.slice(0,3),'https://pbs.twimg.com/media/unrelated.jpg']}),false);
+ assert.equal(same(a,{...b,text:b.text+' 第2弾'}),false);
+ assert.equal(same(a,{...b,text:b.text+' 単品'}),false);
+});
+test('generic multi-product overview with shared complete photos can match without a hand-written product alias',()=>{
+ const images=['e','f','g'].map(x=>'https://pbs.twimg.com/media/'+x+'.jpg');
+ const x={title:'コラボ商品情報',text:'人気グッズの紹介',images,amazon:'https://www.amazon.co.jp/dp/B012345678/'};
+ const y={title:'キャラクターの新作紹介',text:'コレクションをチェック',images:[...images].reverse(),amazon:'https://www.amazon.co.jp/dp/B012345679/'};
+ assert.equal(same(x,y),true);
+ assert.equal(same({...x,title:'キティのポーチ'},{...y,title:'クロミのバッグ'}),false);
+});
+
+test('whole lineup labels are not variant conflicts, but edition, individual color, dates and JAN still are',()=>{
+ const images=['v1','v2','v3'].map(x=>'https://pbs.twimg.com/media/'+x+'.jpg');
+ const x={title:'はぴだんぶい×PEZ×ear PAPILLONNER',text:'種類：全3種\nカラー：ブルー、黒、白',images};
+ const y={title:'はぴだんぶい×PEZ×ear PAPILLONNERのトリプルコラボ',text:'商品紹介',images:images.slice().reverse()};
+ assert.equal(same(x,y),true);
+ assert.equal(same({...x,text:'カラー：ブルー'},{...y,text:'カラー：ブラック'}),false);
+ assert.equal(same({...x,text:'2026/12/28発売'},{...y,text:'2027/1/20発売'}),false);
+ assert.equal(same({...x,jan:'1234567890128'},{...y,jan:'1234567890135'}),false);
+});
+test('reuploaded photos with changed URLs are compared in a bounded scan; all four must match',async()=>{
+ const photos=['a','b','c','d'].map(x=>'https://one.example/reupload/'+x+'.jpg');
+ const moved=['a','b','d','c'].map(x=>'https://two.example/reupload/'+x+'.jpg');
+ const title='はぴだんぶい×PEZ×ear PAPILLONNERのトリプルコラボ';
+ const x={title,images:photos,amazon:'https://www.amazon.co.jp/dp/B012345678/'};
+ const y={title,images:moved,amazon:'https://www.amazon.co.jp/dp/B012345679/'};
+ const identify=x=>pg.identity(x,x.title);
+ const fingerprint=(label,offset=0)=>{const pixels=new Uint8ClampedArray(pg.sampleSize*pg.sampleSize*4);const code=label.charCodeAt(0)-97;
+  for(let i=0;i<pixels.length;i+=4){const col=(i/4)%pg.sampleSize,row=Math.floor(i/4/pg.sampleSize);const v=((Math.floor(col/(2+code))+Math.floor(row/(2+code)))%2?200:40)+offset;pixels.set([v,(v+code*33)%256,v,255],i);}
+  return {aspect:1,pixels};};
+ let requests=0;const loader=async src=>{requests++;return fingerprint(src.match(/([a-z])\.jpg$/)[1],src.includes('two')?2:0);};
+ assert.equal(same(x,y),false);
+ assert.equal(await pg.prepareVisualMatches([x,y],identify,loader),true);
+ assert.equal(requests,8);assert.equal(same(x,y),true);
+ assert.equal(await pg.prepareVisualMatches([x,y],identify,loader),false);
+ assert.equal(requests,8);
+ const z={...y,images:[...moved.slice(0,3),'https://three.example/reupload/z.jpg']};
+ assert.equal(await pg.prepareVisualMatches([x,z],identify,async()=>fingerprint('a')),false);
+ assert.equal(same(x,z),false);
+ const plain={aspect:1,pixels:new Uint8ClampedArray(pg.sampleSize*pg.sampleSize*4).fill(150)};
+ assert.equal(pg.sameFingerprint(plain,plain),false);
+});

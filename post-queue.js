@@ -51,7 +51,7 @@
  }
  function draftGroups(rows){
   const pg=sphProductGroup;
-  return pg.group(rows,d=>pg.identity(d,d.title),(a,b,x,y)=>pg.compatible(a,b)&&((pg.urlKey(x.url)&&x.url===y.url&&a.names.some(n=>b.names.includes(n)))||pg.same(a,b)));
+  return pg.group(rows,d=>pg.identity(d,d.title),(a,b,x,y)=>pg.same(a,b)||(pg.compatible(a,b)&&pg.urlKey(x.url)&&x.url===y.url&&a.names.some(n=>b.names.includes(n))));
  }
  function renderDrafts(){
   const host=el('postQueueDraftList');
@@ -66,7 +66,8 @@
   apply.hidden=!picking;apply.disabled=!selected.size;
   apply.textContent=selected.size+'件を'+(filter==='skip'?'戻す':'見送り');
   el('queueNote').textContent=picking||filter==='skip'?'投稿待ちの見送りを同期します。下書きは残ります。':'';
-  for(const group of draftGroups(visible)){
+  const groups=draftGroups(visible);
+  for(const group of groups){
    const d=[...group].sort((a,b)=>missing(a).length-missing(b).length||Number(b.savedAt||0)-Number(a.savedAt||0))[0];
    const needs=missing(d);
    const state=d.pending?'未準備':needs.map(k=>labels[k]).join('・')||labels.ready;
@@ -95,6 +96,11 @@
    host.append(card);
   }
   if(!visible.length)empty(host,'この条件の下書き・保存候補はありません。');
+  if(!picking&&!document.hidden&&groups.length>1&&typeof todayVisualFingerprint==='function'){
+   sphProductGroup.prepareVisualMatches(groups.map(g=>g[0]),d=>sphProductGroup.identity(d,d.title),todayVisualFingerprint).then(changed=>{
+    if(changed&&!document.hidden&&!el('postQueuePanel').hidden&&mode==='drafts')renderDrafts();
+   }).catch(console.error);
+  }
  }
  el('pickDrafts').onclick=()=>{picking=!picking;selected.clear();renderDrafts();};
  el('olderDrafts').onclick=()=>{drafts.filter(d=>matches(d,filter)&&old(d)).forEach(d=>selected.add(key(d)));renderDrafts();};

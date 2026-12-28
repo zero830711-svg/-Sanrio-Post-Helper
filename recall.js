@@ -512,7 +512,12 @@
    const action=rowMark(r)?button('未投稿に戻す',async()=>{await setRowMark(r,'');render();}):button('投稿準備',()=>open(r));card.append(content,action);host.append(card);}
   if(!visible.length){const p=document.createElement('p');p.className='backup-note';p.textContent='該当する確定日程がありません。ニュース・新着タブの情報を更新すると候補が増えます。';host.append(p);}
  }
- async function load(refresh=false){const run=++loadRun;if(active)return;try{await ready;if(refresh)$('recallStatus').textContent='情報を更新中…';const now=Date.now(),data=await window.sphRecallSource(now,refresh);if(run!==loadRun||active)return;refreshFailed=!!data.refreshFailed;rows=candidates(data,state.manual,now);render();const pending=rows.filter(r=>!rowMark(r)&&!verifiedDetails(r)).slice(0,20);for(let i=0;i<pending.length;i+=3){await Promise.all(pending.slice(i,i+3).map(r=>obtain(r)));if(run!==loadRun||active)return;render();}}catch{$('recallStatus').textContent='日程の読み込みができませんでした。再表示してください。';}}
+ async function load(refresh=false){const run=++loadRun;if(active)return;try{await ready;if(refresh)$('recallStatus').textContent='情報を更新中…';const now=Date.now(),data=await window.sphRecallSource(now,refresh);if(run!==loadRun||active)return;refreshFailed=!!data.refreshFailed;rows=candidates(data,state.manual,now);render();if(!document.hidden&&typeof todayVisualFingerprint==='function'){
+  const visible=rows.filter(r=>!rowMark(r)&&inCategory(r));
+  sphProductGroup.prepareVisualMatches(visible,r=>sphProductGroup.identity({...r.item,title:r.title,url:r.link,image:r.image},r.title),todayVisualFingerprint,(a,b)=>a.date===b.date&&a.phase===b.phase&&family(a)===family(b)).then(changed=>{
+   if(changed&&run===loadRun&&!active&&!panel.hidden){rows=candidates(data,state.manual,now);render();}
+  }).catch(console.error);
+ }const pending=rows.filter(r=>!rowMark(r)&&!verifiedDetails(r)).slice(0,20);for(let i=0;i<pending.length;i+=3){await Promise.all(pending.slice(i,i+3).map(r=>obtain(r)));if(run!==loadRun||active)return;render();}}catch{$('recallStatus').textContent='日程の読み込みができませんでした。再表示してください。';}}
  function copy(){const input=$('recallText');if(navigator.clipboard?.writeText)return navigator.clipboard.writeText(input.value);input.focus();input.select();if(!document.execCommand('copy'))throw Error('copy');return Promise.resolve();}
  $('recallCopy').onclick=async()=>{try{await copy();$('recallEditorStatus').textContent='本文をコピーしました。';}catch{$('recallEditorStatus').textContent='コピーできません。本文を長押ししてコピーしてください。';}};
  async function share(withPhotos){

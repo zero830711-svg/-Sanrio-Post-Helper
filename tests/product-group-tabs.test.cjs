@@ -43,3 +43,33 @@ test('reported screenshot: real title parser, abbreviated heading, different arc
  assert.equal(c.groupTodayPosts([{...x,productIds:['gtin:1234567890128']},{...y,productIds:['gtin:1234567890135']}]).length,2);
  c.separatedProductIds.add(y.id);assert.equal(c.groupTodayPosts([x,y]).length,2);c.separatedProductIds.delete(y.id);
 });
+
+test('screenshot: PEZ collaboration groups 3 original posts with distinct retailer IDs and reordered media',()=>{
+ const app=read('app.js'),ops=read('today-ops.js');
+ const c=vm.createContext({...ctx,separatedProductIds:new Set(),revenueProductIds:x=>x.productIds||[],singleCandidateCharacter:()=>''});
+ vm.runInContext(ops.slice(ops.indexOf(' const cleanName='),ops.indexOf(' function weighted('))+'\nthis.todayOps={title,productName};',c);
+ vm.runInContext(app.slice(app.indexOf('function todayProductVariants('),app.indexOf('function compareTodayPosts(')),c);
+ const photos=['a','b','c','d'].map(x=>'https://pbs.twimg.com/media/'+x+'.jpg');
+ const x={id:'pez-1',title:'『はぴだんぶい』 × 『PEZ（ペッツ）』 × 『ear PAPILLONNER』',text:'トリプルコラボ',images:photos,productIds:['asin:B012345678','asin:B012345670'],urlClicks:500,impressions:40000};
+ const history={...x,id:'pez-2',images:[photos[0]],productIds:['asin:B012345678'],urlClicks:77,impressions:5000};
+ const y={id:'pez-3',title:'はぴだんぶい×PEZ×ear PAPILLONNERのトリプルコラボ',text:'バッグなどのアイテムが登場',images:[photos[0],photos[1],photos[3],photos[2]],productIds:['asin:B012345679'],urlClicks:549,impressions:40368};
+ for(const order of [[x,history,y],[x,y,history],[y,x,history],[y,history,x],[history,x,y],[history,y,x]]){
+  const rows=c.groupTodayPosts(order);assert.equal(rows.length,1);assert.equal(rows[0].length,3);assert.equal(pg.stats(rows[0]).clicks,1126);
+ }
+ assert.equal(c.groupTodayPosts([x,{...y,productIds:['gtin:1234567890135']},{...x,id:'other',productIds:['gtin:1234567890128'],text:x.text+' 第2弾'}]).length,2);
+ c.separatedProductIds.add(y.id);assert.equal(c.groupTodayPosts([x,history,y]).length,2);
+});
+
+test('same photo-set rule also applies to queued drafts and same-day recall; different dates stay separate',()=>{
+ const photos=['h','i','j','k'].map(x=>'https://pbs.twimg.com/media/'+x+'.jpg');
+ const x={id:'p1',title:'『はぴだんぶい』 × 『PEZ（ペッツ）』 × 『ear PAPILLONNER』',images:photos,amazon:'https://www.amazon.co.jp/dp/B012345678/',urlClicks:577,impressions:40000};
+ const y={id:'p2',title:'はぴだんぶい×PEZ×ear PAPILLONNERのトリプルコラボ',images:[...photos].reverse(),amazon:'https://www.amazon.co.jp/dp/B012345679/',urlClicks:549,impressions:40368};
+ const code=read('post-queue.js'),c=vm.createContext({...ctx});
+ vm.runInContext(code.slice(code.indexOf(' function draftGroups('),code.indexOf(' function renderDrafts(')),c);
+ const drafts=c.draftGroups([{...x,open:()=>1},{...y,open:()=>2}]);assert.equal(drafts.length,1);assert.equal(drafts[0][0].open(),1);assert.equal(drafts[0][1].open(),2);
+ const recall=read('recall.js'),r=vm.createContext({...ctx,state:{drafts:{}},launchKinds:['発売','登場','展開開始'],family:r=>r.kind==='発売'?'launch':r.kind,exactTitle:t=>t,keyUrl:v=>v});
+ vm.runInContext(recall.slice(recall.indexOf(' function mergeCandidates('),recall.indexOf(' function priority(')),r);
+ const row=(x,day='2026-12-28')=>({id:x.id,title:x.title,link:'https://example.com/product/'+x.id,date:day,phase:'本日',kind:'発売',source:'公式',image:x.images[0],item:{...x,recallArchive:{posts:[x],links:[]}}});
+ const groups=r.mergeCandidates([row(x),row(y),row({...y,id:'third'},'2026-12-29')]);
+ assert.equal(groups.length,2);assert.equal(groups[0].originals.length,2);assert.equal(groups[0].item.recallArchive.clicks,1126);
+});

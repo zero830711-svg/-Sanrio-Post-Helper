@@ -6,7 +6,7 @@
  const unique=a=>[...new Set(a.filter(Boolean))];
  const overlap=(a,b)=>a.some(x=>b.includes(x));
  const knownName='ポムポムプリンマスコットコレクション',shortCollection='マスコットコレクション';
- const knownCharacters=[['プリン',/ポムポムプリン|pompompurin/iu],['キティ',/ハローキティ|hello\s*kitty/iu],['クロミ',/クロミ|kuromi/iu],['シナモン',/シナモロール|シナモンロール|cinnamoroll/iu],['マイメロ',/マイメロディ|my\s*melody/iu],['ポチャッコ',/ポチャッコ|pochacco/iu],['ハンギョドン',/ハンギョドン|hangyodon/iu],['キキララ',/リトルツインスターズ|キキララ|little\s*twin\s*stars/iu],['タキシードサム',/タキシードサム|tuxedo\s*sam/iu]];
+ const knownCharacters=[['プリン',/ポムポムプリン|pompompurin/iu],['キティ',/ハローキティ|キティ|hello\s*kitty/iu],['クロミ',/クロミ|kuromi/iu],['シナモン',/シナモロール|シナモンロール|cinnamoroll/iu],['マイメロ',/マイメロディ|my\s*melody/iu],['ポチャッコ',/ポチャッコ|pochacco/iu],['ハンギョドン',/ハンギョドン|hangyodon/iu],['キキララ',/リトルツインスターズ|キキララ|little\s*twin\s*stars/iu],['タキシードサム',/タキシードサム|tuxedo\s*sam/iu]];
  // A verified collection-level identity can use its exact short heading plus
  // character context, even if the character occurs in a hashtag or another line.
  function collectionInfo(item,display){
@@ -25,6 +25,39 @@
  }
  function collectionLabel(item,display){return collectionInfo(item,display).alias===knownName?'ポムポムプリン マスコットコレクション':'';}
 
+ // Normalize collaboration partner names independently of quotes, spaces,
+ // Japanese glosses, the caption suffix and retailer links.
+ function campaignInfo(item,display){
+  const heads=[display,item.productName,item.productInfo?.name,item.title].filter(Boolean).map(v=>String(v).normalize('NFKC'));
+  const raw=[...heads,item.text,item.body,item.description].filter(Boolean).join('\n').replace(/https?:\/\/\S+/gi,' ');
+  const keys=[];
+  if(/はぴだんぶい|hapidanbui/iu.test(raw)&&/(?:\bpez\b|ペッツ)/iu.test(raw)&&/(?:ear\s*papillonner|イア[・\s]*パピヨネ|ear[・\s]*パピヨネ)/iu.test(raw))keys.push('hapidanbui|pez|earpapillonner');
+  // A complete chain of named partners is useful for other collaborations too.
+  // Only the first/last partner wrappers and transliteration gloss are stripped.
+  for(const head of heads){
+   if(!head.includes('×'))continue;
+   const suffix=/(?:の)?(?:トリプルコラボ|ダブルコラボ|コラボレーション|コラボ|新商品|新作|商品紹介|発売情報|再入荷)(?:[!！。\s]*)$/u;
+   const chain=head.replace(/^[【「『”"\s]+|[】」』”"\s]+$/gu,'').replace(suffix,'').split('×').map(x=>norm(x.replace(/\([^)]{1,30}\)/g,'').replace(/[【】「」『』]/g,'')));
+   if(chain.length>=2&&chain.length<=4&&chain.every(x=>x.length>=2&&x.length<=30))keys.push(chain.sort().join('|'));
+  }
+  const focus=[];
+  // Product families from the heading, not every accessory listed in the body.
+  for(const head of heads){
+   const h=head.replace(/https?:\/\/\S+/gi,' ');
+   if(/バッグ|リュック|トート|ショルダー|bag/iu.test(h))focus.push('bag');
+   if(/ポーチ|pouch/iu.test(h))focus.push('pouch');
+   if(/ぬいぐるみ|マスコット|ぬい服/iu.test(h))focus.push('plush');
+   if(/キーホルダー|チャーム|keychain/iu.test(h))focus.push('charm');
+   if(/ケース|case/iu.test(h))focus.push('case');
+   if(/フィギュア|ドール|figure/iu.test(h))focus.push('figure');
+   if(/ステッカー|シール|sticker/iu.test(h))focus.push('sticker');
+   if(/スタンド|stand/iu.test(h))focus.push('stand');
+   if(/時計|watch/iu.test(h))focus.push('watch');
+  }
+  const gtins=unique([item.jan,item.janCode,item.gtin,item.productInfo?.jan,...[...raw.matchAll(/(?:JAN(?:コード)?|ISBN(?:-13)?)[\s:：]*((?:[0-9][ -]?){12}[0-9])(?![0-9])/gi)].map(m=>m[1])].map(v=>String(v||'').replace(/[ -]/g,''))).filter(code=>/^\d{13}$/.test(code)&&new Set(code).size>1&&[...code].reduce((n,d,i)=>n+Number(d)*(i%2?3:1),0)%10===0);
+  const releaseDates=unique([...raw.matchAll(/(20\d{2})[年./-](\d{1,2})[月./-](\d{1,2})日?\s*(?:より|から)?\s*(?:発売|予約開始|登場)/gu)].map(m=>m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')));
+  return {keys:unique(keys),focus:unique(focus),gtins,releaseDates};
+ }
  const makers=/グルマンディーズ|バンダイ|タカラトミー|リーメント|粧美堂|サンスター文具|ティーズファクトリー|ナカジマコーポレーション|スケーター|サンアート|エンスカイ|システムサービス|フリュー|エイコー|キタンクラブ|top\s*toy|miniso/giu;
  function photoKey(value){
   try{const u=new URL(value);if(!/^https?:$/.test(u.protocol))return '';
@@ -48,15 +81,30 @@
  function identity(item,display=''){
   const body=clean(item.text||item.body||item.description||''),title=clean(item.title),raw=[title,body,display,item.maker,item.manufacturer].filter(Boolean).join('\n');
   const names=unique([item.productName,item.productInfo?.name,display,title,...[...raw.matchAll(/[「『]([^」』\n]{5,90})[」』]/gu)].map(x=>x[1])].map(norm)).filter(n=>n.length>=9&&!/^(?:サンリオ)?(?:キャラクターズ)?(?:新作|グッズ|マスコットコレクション|商品情報|関連商品)$/.test(n));
-  const collection=collectionInfo(item,display),alias=collection.alias;
+  const collection=collectionInfo(item,display),alias=collection.alias,campaign=campaignInfo(item,display);
   // Retain the short exact collection title as evidence only alongside a
   // matching photo or the reviewed character-specific alias, never by itself.
   const shortNames=unique([display,item.productName,item.productInfo?.name,title].map(norm)).filter(n=>n===shortCollection);
-  const images=unique([...(Array.isArray(item.images)?item.images:[]),item.image,item.thumbnail].map(photoKey));
+  // Use the complete original photo list. A selected thumbnail is only a
+  // fallback, not an extra photo that prevents order-independent comparison.
+  const media=Array.isArray(item.images)&&item.images.some(v=>photoKey(v))?item.images:[item.image||item.thumbnail];
+  const imageSources=[...new Map(media.map(v=>[photoKey(v),v]).filter(([k])=>k)).values()];
+  const photoSet=imageSources.map(photoKey);
+  const images=unique([...photoSet,item.image,item.thumbnail].map(v=>photoSet.includes(v)?v:photoKey(v)));
   const urls=unique([item.url,item.sourceUrl,item.productUrl,item.amazon,item.rakuten,item.affiliateUrl,item.link,...(String(item.text||item.body||'').match(/https?:\/\/[^\s<>"'「」【】、。]+/gu)||[])].map(urlKey));
   const variants=unique((raw.match(/(?:第\s*\d+\s*[巻弾]|\d+\s*巻|(?:vol\.?|ver\.?)\s*\d+|限定版|特装版|(?:タイプ|種類|type)\s*[:：]\s*[a-z0-9ァ-ヶー一-龠.-]+|[a-z0-9]+\s*タイプ|新色|新カラー|改訂版|新版|増補版|電子版|(?:カラー|色|サイズ|型番)\s*[:：]\s*[a-z0-9ァ-ヶー一-龠.-]+|(?:ピンク|ブルー|レッド|ホワイト|ブラック|グリーン|イエロー|パープル)(?:系|色|ver\.))/giu)||[]).map(norm)).sort();
   const brands=unique((raw.match(makers)||[]).map(norm));
-  return {names,alias,collection,shortNames,images,urls,variants,brands,body:norm(body)};
+  // In a collection overview, "種類:全3種" or a multi-color list describes
+  // the whole lineup rather than a single variant. Keep actual edition and
+  // single-variant labels as hard distinctions.
+  const overviewVariants=variants.filter(v=>!/^(?:カラー|色|サイズ|型番|タイプ|種類|type)/u.test(v));
+  for(const m of raw.normalize('NFKC').matchAll(/(?:カラー|色|サイズ|型番|タイプ|種類|type)\s*[:：]\s*([^\n。！!]{1,100})/giu)){
+   const value=m[1].trim();
+   if(/(?:全\s*\d+\s*[種色]|全種類|全色|ラインナップ|[、,／/・])/u.test(value))continue;
+   const direct=value.match(/^[a-z0-9ァ-ヶー一-龠.-]+/i)?.[0];
+   if(direct)overviewVariants.push(norm(m[0].slice(0,m[0].length-m[1].length)+direct));
+  }
+  return {names,alias,collection,campaign,shortNames,images,photoSet,imageSources,urls,variants,overviewVariants:unique(overviewVariants).sort(),brands,body:norm(body)};
  }
  function compatible(a,b){
   const ac=a.collection,bc=b.collection;
@@ -81,6 +129,107 @@
   const exactPhotos=a.images.length>0&&a.images.length===b.images.length&&a.images.every(v=>b.images.includes(v));
   return exactPhotos&&ac.short&&bc.short;
  }
+ // Contradictory editions, explicit single-item posts, distinct characters,
+ // product families, JANs and different dated launches must stay separate.
+ function overviewCompatible(a,b){
+  if(a.overviewVariants.join('|')!==b.overviewVariants.join('|')||(a.brands.length&&b.brands.length&&!overlap(a.brands,b.brands))||a.collection.individual||b.collection.individual)return false;
+  const ac=a.collection.chars,bc=b.collection.chars,ap=a.campaign,bp=b.campaign;
+  if(ac.length&&bc.length&&!overlap(ac,bc))return false;
+  if(ap.focus.length&&bp.focus.length&&!overlap(ap.focus,bp.focus))return false;
+  if(ap.gtins.length&&bp.gtins.length&&!overlap(ap.gtins,bp.gtins))return false;
+  if(ap.releaseDates.length&&bp.releaseDates.length&&!overlap(ap.releaseDates,bp.releaseDates))return false;
+  if(ap.keys.length&&bp.keys.length&&!overlap(ap.keys,bp.keys))return false;
+  return true;
+ }
+ const exactPhotoSet=(a,b)=>a.photoSet.length===b.photoSet.length&&a.photoSet.length>0&&a.photoSet.every(k=>b.photoSet.includes(k));
+ const sameCampaign=(a,b)=>overlap(a.campaign.keys,b.campaign.keys);
+ const sharedName=(a,b)=>overlap(a.names,b.names);
+ // Small image fingerprints supplement URL/hash identity for re-uploaded
+ // pictures. Only explicitly related names/campaigns are eligible, and all
+ // photos must match one-to-one; similar backgrounds alone are insufficient.
+ const fingerprints=new Map(),pendingImages=new Map();
+ const sampleSize=24;
+ function sameFingerprint(a,b){
+  if(!a||!b||!Number.isFinite(a.aspect)||!Number.isFinite(b.aspect)||a.aspect<=0||b.aspect<=0||Math.abs(Math.log(a.aspect/b.aspect))>.055)return false;
+  const x=a.pixels,y=b.pixels;
+  if(!x||!y||x.length!==sampleSize*sampleSize*4||y.length!==x.length)return false;
+  let sum=0,bad=0,center=0,centerN=0,edge=0,edgeN=0,detailA=0,detailB=0;
+  for(let i=0;i<x.length;i+=4){
+   const dx=Math.abs(x[i]-y[i]),dy=Math.abs(x[i+1]-y[i+1]),dz=Math.abs(x[i+2]-y[i+2]),m=(dx+dy+dz)/3;
+   sum+=m;if(Math.max(dx,dy,dz)>28)bad++;
+   const row=Math.floor(i/4/sampleSize),col=(i/4)%sampleSize;
+   if(row>=4&&row<20&&col>=4&&col<20){center+=m;centerN++;}
+   if(col!==sampleSize-1){
+    for(let c=0;c<3;c++){const ex=x[i+c]-x[i+4+c],ey=y[i+c]-y[i+4+c];edge+=Math.abs(ex-ey);detailA+=Math.abs(ex);detailB+=Math.abs(ey);edgeN++;}
+   }
+  }
+  const n=x.length/4;
+  return Math.min(detailA,detailB)/edgeN>=3&&sum/n<=7&&bad/n<=.075&&center/centerN<=9&&edge/edgeN<=9;
+ }
+ function equivalentPhotoSet(a,b){
+  if(exactPhotoSet(a,b))return true;
+  if(a.photoSet.length!==b.photoSet.length||a.photoSet.length<2)return false;
+  const seen=new Set();
+  function match(i){
+   if(i===a.photoSet.length)return true;
+   const k=a.photoSet[i];
+   for(let j=0;j<b.photoSet.length;j++){
+    const other=b.photoSet[j];
+    if(seen.has(j)||!(k===other||sameFingerprint(fingerprints.get(k)?.value,fingerprints.get(other)?.value)))continue;
+    seen.add(j);if(match(i+1))return true;seen.delete(j);
+   }
+   return false;
+  }
+  return match(0);
+ }
+ function cachedPhoto(key){const row=fingerprints.get(key);return row&&(row.value||Date.now()-row.at<300000);}
+ async function loadFingerprint(key,src,loader){
+  if(cachedPhoto(key))return;
+  if(pendingImages.has(key))return pendingImages.get(key);
+  const job=Promise.resolve().then(()=>loader(src)).then(value=>{
+   if(fingerprints.size>=160)fingerprints.delete(fingerprints.keys().next().value);
+   fingerprints.set(key,{value:value||null,at:Date.now()});
+  }).catch(()=>fingerprints.set(key,{value:null,at:Date.now()})).finally(()=>pendingImages.delete(key));
+  pendingImages.set(key,job);
+  return job;
+ }
+ let visualScan=null;
+ async function prepareVisualMatches(items,identify,loader,pairAllowed=()=>true){
+  if(visualScan||typeof loader!=='function')return false;
+  const rows=items.slice(0,30).map(item=>({item,id:identify(item)})).filter(row=>row.id);
+  const pairs=[],needed=new Map();
+  for(let i=0;i<rows.length&&pairs.length<6;i++)for(let j=i+1;j<rows.length&&pairs.length<6;j++){
+   const a=rows[i].id,b=rows[j].id;
+   if(!pairAllowed(rows[i].item,rows[j].item)||!overviewCompatible(a,b)||!(sharedName(a,b)||sameCampaign(a,b))||a.photoSet.length<2||a.photoSet.length!==b.photoSet.length||a.photoSet.length>4||equivalentPhotoSet(a,b))continue;
+   const newKeys=new Map([...a.imageSources,...b.imageSources].map(src=>[photoKey(src),src]).filter(([k])=>k&&!cachedPhoto(k)&&!pendingImages.has(k)));
+   if(!newKeys.size||new Set([...needed.keys(),...newKeys.keys()]).size>24)continue;
+   for(const [k,src] of newKeys)needed.set(k,src);
+   pairs.push([a,b]);
+  }
+  if(!pairs.length)return false;
+  const tasks=[...needed];
+  visualScan=Promise.all(Array.from({length:Math.min(4,tasks.length)},async()=>{
+   while(tasks.length){const [k,src]=tasks.shift();await loadFingerprint(k,src,loader);}
+  }));
+  try{await visualScan;return pairs.some(([a,b])=>fullPhotoMatch(a,b));}
+  finally{visualScan=null;}
+ }
+ // A complete set of at least three identical campaign photographs is strong
+ // evidence, even if the caption, thumbnail order and seller SKU differ.
+ // Two-photo sets need a matching name or explicit collaboration.
+ function fullPhotoMatch(a,b){
+  if(!overviewCompatible(a,b)||a.photoSet.length<2||a.photoSet.length!==b.photoSet.length)return false;
+  const named=sharedName(a,b)||sameCampaign(a,b);
+  return ((a.photoSet.length>=3||named)&&exactPhotoSet(a,b))||(named&&equivalentPhotoSet(a,b));
+ }
+ // Let an explicitly named overview retain its original partial-photo post.
+ // Do not use bare shared stock imagery as a transitive bridge.
+ function partialOverviewMatch(a,b){
+  if(!overviewCompatible(a,b)||!sharedName(a,b)||!sameCampaign(a,b))return false;
+  const [small,large]=a.photoSet.length<=b.photoSet.length?[a,b]:[b,a];
+  return large.photoSet.length>=3&&small.photoSet.length>0&&small.photoSet.length<large.photoSet.length&&small.photoSet.every(k=>large.photoSet.includes(k));
+ }
+ function overviewMatch(a,b){return fullPhotoMatch(a,b)||partialOverviewMatch(a,b);}
  function conflict(a,b){
   for(const ns of ['asin:','rakuten:']){
    const aa=a.urls.filter(x=>x.startsWith(ns)),bb=b.urls.filter(x=>x.startsWith(ns));
@@ -89,6 +238,8 @@
   return false;
  }
  function same(a,b){
+  if(a.campaign.gtins.length&&b.campaign.gtins.length&&!overlap(a.campaign.gtins,b.campaign.gtins))return false;
+  if(overviewMatch(a,b))return true;
   if(!compatible(a,b))return false;
   if(collectionMatch(a,b))return true;
   if(conflict(a,b))return false;
@@ -115,6 +266,6 @@
   const clicks=known.reduce((n,v)=>n+v.clicks,0),impressions=rows.reduce((n,v)=>n+(v.impressions??0),0);
   return {count:rows.length,clicks:known.length?clicks:null,impressions,ctr:paired.length===rows.length&&impressions?clicks/impressions*100:null};
  }
- const keys=id=>[...id.names.map(x=>'name:'+x),...id.shortNames.map(x=>'short-name:'+x),...id.images.map(x=>'image:'+x),...id.urls.map(x=>'url:'+x),...(id.alias?['alias:'+id.alias]:[])];
- const api={identity,same,compatible,collectionMatch,collectionLabel,group,stats,photoKey,urlKey,keys};root.sphProductGroup=api;if(typeof module!=='undefined')module.exports=api;
+ const keys=id=>[...id.names.map(x=>'name:'+x),...id.shortNames.map(x=>'short-name:'+x),...id.campaign.keys.map(x=>'campaign:'+x),...id.images.map(x=>'image:'+x),...id.urls.map(x=>'url:'+x),...(id.alias?['alias:'+id.alias]:[])];
+ const api={identity,same,compatible,collectionMatch,collectionLabel,overviewCompatible,overviewMatch,fullPhotoMatch,prepareVisualMatches,sameFingerprint,sampleSize,group,stats,photoKey,urlKey,keys};root.sphProductGroup=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

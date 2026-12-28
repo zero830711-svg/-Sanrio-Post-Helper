@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.28-3792";
+const APP_VERSION="2026.12.28-3793";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2791,7 +2791,7 @@ function todayProductIdentity(item){
  const nameKeys=todayProductNameKeys(item);
  const overviewKeys=nameKeys.filter(key=>todaySeriesOverview(item,key));
  const common=sphProductGroup.identity(item,display.name==="マスコットコレクション"?display.name:todayOps.title(item));
- const commonKeys=sphProductGroup.keys(common).filter(k=>singleProduct||k.startsWith("alias:")||k.startsWith("image:")||k.startsWith("short-name:")).map(k=>"common:"+k);
+ const commonKeys=sphProductGroup.keys(common).filter(k=>singleProduct||k.startsWith("alias:")||k.startsWith("image:")||k.startsWith("short-name:")||k.startsWith("campaign:")).map(k=>"common:"+k);
  return {post,ids:productIds,variants,overviewKeys,singleProduct,common,keys:[...new Set([post,...overviewKeys,...commonKeys,...(singleProduct?[...productIds,...photoKeys,...shortKeys,...photoSet,...nameKeys]:[])])]};
 }
 // Expand only visible groups. Never copy media or affiliate URLs between originals.
@@ -2805,7 +2805,7 @@ function expandTodayHistory(all,items,groupById,occupied){
  for(const x of all){
   if(occupied.has(String(x.id))||seen.has(canonicalPostKey(x))||isCandidateExcluded(x)||todayOps.checkStatus(x).kind==='ended')continue;
   const id=get(x),matches=new Set(id.keys.flatMap(k=>[...(index.get(k)||[])]));
-  const valid=[...matches].filter(group=>group.every(y=>sameTodayIdentity(id,get(y))));
+  const valid=[...matches].filter(group=>sameTodayGroup(id,group.map(get)));
   if(valid.length!==1)continue;
   valid[0].push(x);seen.add(canonicalPostKey(x));
  }
@@ -2819,27 +2819,55 @@ function sameTodayIdentity(identity,other){
  const conflicting=todayConflictingProductIds(identity.ids,other.ids);
  const sameOverview=identity.overviewKeys?.some(key=>other.overviewKeys?.includes(key));
  if(identity.common&&other.common){
-  if(!sphProductGroup.compatible(identity.common,other.common))return false;
   // Confirmed exact collection-level matching must run BEFORE the retailer SKU
   // gate; still never override different GTINs or an explicit variant.
   const gtinConflict=todayConflictingProductIds(identity.ids.filter(k=>k.startsWith("gtin:")),other.ids.filter(k=>k.startsWith("gtin:")));
+  if(!gtinConflict&&sphProductGroup.overviewMatch(identity.common,other.common))return true;
+  if(!sphProductGroup.compatible(identity.common,other.common))return false;
   if(!gtinConflict&&identity.variants===other.variants&&sphProductGroup.collectionMatch(identity.common,other.common))return true;
  }
- const originalMatch=identity.keys.some(key=>!key.startsWith("common:")&&other.keys.includes(key));
+ const originalMatch=identity.keys.some(key=>!key.startsWith("common:")&&other.keys.includes(key)&&(!key.startsWith("photo-set:")||identity.common&&other.common&&sphProductGroup.overviewCompatible(identity.common,other.common)));
  return (!conflicting||sameOverview)&&identity.variants===other.variants&&(originalMatch||(identity.singleProduct&&other.singleProduct&&identity.common&&other.common&&sphProductGroup.same(identity.common,other.common)));
+}
+// A previously grouped partial-photo post must not block an exact full
+// photo-set duplicate. Require a stable full-set anchor and compatibility
+// with every member; manual splits, variants and GTINs remain hard stops.
+function completeTodayGroup(members){
+ const compatible=(a,b)=>a.common&&b.common&&sphProductGroup.overviewCompatible(a.common,b.common)&&!todayConflictingProductIds(a.ids.filter(k=>k.startsWith("gtin:")),b.ids.filter(k=>k.startsWith("gtin:")));
+ if(members.every((a,i)=>members.slice(i+1).every(b=>sameTodayIdentity(a,b))))return true;
+ if(!members.every((a,i)=>members.slice(i+1).every(b=>compatible(a,b))))return false;
+ // Exactly one stable multi-photo anchor must directly identify every member.
+ // A partial photo can corroborate a campaign, but never bridge two lineups.
+ return members.some(anchor=>members.every(other=>sameTodayIdentity(anchor,other))&&members.some(other=>other!==anchor&&sphProductGroup.fullPhotoMatch(anchor.common,other.common)));
+}
+function sameTodayGroup(id,members){
+ return members.every(other=>sameTodayIdentity(id,other))||completeTodayGroup([id,...members]);
 }
 function groupTodayPosts(items){
  const identities=new Map(),index=new Map(),groups=[];
+ const indexMember=(member,group,previous=null)=>{
+  for(const key of identities.get(member).keys){
+   if(!index.has(key))index.set(key,new Set());
+   if(previous)index.get(key).delete(previous);
+   index.get(key).add(group);
+  }
+ };
  for(const item of items){
   const identity=todayProductIdentity(item);
   identities.set(item,identity);
   const candidates=new Set(identity.keys.flatMap(key=>[...(index.get(key)||[])]));
-  let group=[...candidates].find(candidate=>candidate.every(member=>sameTodayIdentity(identity,identities.get(member))));
+  const matches=[...candidates].filter(candidate=>sameTodayGroup(identity,candidate.map(member=>identities.get(member))));
+  matches.sort((a,b)=>groups.indexOf(a)-groups.indexOf(b));
+  let group=matches[0];
   if(!group){group=[];groups.push(group);}
-  group.push(item);
-  for(const key of identity.keys){
-   if(!index.has(key))index.set(key,new Set());
-   index.get(key).add(group);
+  group.push(item);indexMember(item,group);
+  // A full-photo anchor sometimes arrives after both duplicate rows were
+  // created. Consolidate them now, but only if the resulting group is safe.
+  for(const candidate of matches.slice(1)){
+   if(candidate===group||!groups.includes(candidate))continue;
+   if(!completeTodayGroup([...group,...candidate].map(member=>identities.get(member))))continue;
+   for(const member of candidate){group.push(member);indexMember(member,group,candidate);}
+   groups.splice(groups.indexOf(candidate),1);
   }
  }
  return groups;
@@ -2943,6 +2971,37 @@ async function seedProductMonitor(all){
   const r=await fetch(new URL('restock.php?action=seed',DEFAULT_CLOUD_API_URL),{method:'POST',headers:{Authorization:'Bearer '+cloudSettings().key,'Content-Type':'application/json'},body:JSON.stringify(top),redirect:'error',signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw Error();
  }catch{lastSeedAt=Date.now()-3300000;const box=$('restockMonitor');if(box)box.textContent+=' ／ 自動登録を再試行します'}
+}
+// Read only a tiny thumbnail for potential duplicates already on screen.
+// Keep normal rendering non-blocking; no bulk archive photo downloads.
+async function todayVisualFingerprint(src){
+ const requests=[...new Set([listThumbnailUrl(src),src])].filter(Boolean).map(url=>({url}));
+ try{const config=cloudSettings(),original=new URL(src),endpoint=new URL(archiveMediaApiUrl());
+  if(config.key&&original.origin===endpoint.origin&&/\/media\/\d+\/[a-f0-9]{64}\.[a-z]+$/i.test(original.pathname)){
+   endpoint.searchParams.set("action","file");endpoint.searchParams.set("url",src);
+   requests.push({url:endpoint.href,headers:{Authorization:"Bearer "+config.key}});
+  }
+ }catch{}
+ for(const request of requests){
+  let objectUrl='',img;
+  try{
+   const response=await fetch(request.url,{mode:"cors",cache:request.headers?"no-store":"force-cache",headers:request.headers,redirect:request.headers?"error":"follow",signal:AbortSignal.timeout(3500)});
+   if(!response.ok||!String(response.headers.get("Content-Type")||"").startsWith("image/"))continue;
+   const announced=Number(response.headers.get("Content-Length")||0);if(announced>5000000)continue;
+   const blob=await response.blob();if(!blob.size||blob.size>5000000)continue;
+   objectUrl=URL.createObjectURL(blob);img=new Image();
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error("photo timeout")),2500);
+    img.onload=()=>{clearTimeout(timer);resolve();};img.onerror=()=>{clearTimeout(timer);reject(new Error("photo load"));};img.src=objectUrl;
+   });
+   const width=img.naturalWidth,height=img.naturalHeight;if(!width||!height||width*height>25000000)continue;
+   const size=sphProductGroup.sampleSize,canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
+   const context=canvas.getContext("2d",{willReadFrequently:true});if(!context)continue;
+   context.fillStyle="#fff";context.fillRect(0,0,size,size);context.drawImage(img,0,0,size,size);
+   return {aspect:width/height,pixels:context.getImageData(0,0,size,size).data};
+  }catch{}finally{if(img){img.onload=null;img.onerror=null;}if(objectUrl)URL.revokeObjectURL(objectUrl);}
+ }
+ return null;
 }
 async function renderToday(){
   const root=$("todayList");
@@ -3124,6 +3183,14 @@ async function renderToday(){
       '<button class="small-btn" data-today-action="detail" data-id="'+esc(x.id)+'">投稿準備</button></article>';
 
   }).join("");
+  // Compare image contents only when original URLs differ and title/collab
+  // evidence already relates the visible candidates. Re-render on a confirmed
+  // match; otherwise leave existing cards and timings unchanged.
+  if(!document.hidden&&items.length>1){
+    sphProductGroup.prepareVisualMatches(items,x=>todayProductIdentity(x).common,todayVisualFingerprint).then(changed=>{
+      if(changed&&!document.hidden&&!$("todayHomePanel").hidden)renderToday().catch(console.error);
+    }).catch(console.error);
+  }
   if(feed==='focus'&&firstPlain<0){
     const plain=dailyRanked.filter(x=>!hasPhoto(x));
     if(plain.length){
