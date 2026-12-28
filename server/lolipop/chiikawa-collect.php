@@ -538,22 +538,53 @@ function chii_today(PDO $db,int $now):array {
  return ['asOf'=>$today->format('Y-m-d'),'candidates'=>array_slice($items,0,32),'weekly'=>array_slice(array_values($weekly),0,48)];
 }
 
+// Separate, private Chiikawa journal (never mixed with Sanrio posting records).
+function chii_history_entry(array $e,int $now):bool {
+ if(!is_string($e['id']??null)||strlen($e['id'])>2500||!str_starts_with($e['id'],'https://')||!is_int($e['time']??null)||$e['time']<1||$e['time']>$now*1000+600000||!in_array($e['state']??null,['done','skip','clear'],true))return false;
+ if(!is_array($e['keys']??null)||!array_is_list($e['keys'])||count($e['keys'])>100)return false;
+ foreach($e['keys'] as $key)if(!is_string($key)||strlen($key)>2500)return false;
+ return is_array($e['item']??null)&&is_string($e['item']['url']??null)&&is_string($e['item']['title']??null)&&strlen(chii_json($e))<=16000;
+}
+function chii_history(PDO $db,?array $entries,int $now):array {
+ $db->exec("CREATE TABLE IF NOT EXISTS sph_chii_user_history_v1 (uid CHAR(64) PRIMARY KEY, stamp BIGINT NOT NULL, body TEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ if($entries!==null){
+  if(!array_is_list($entries)||count($entries)>80)throw new InvalidArgumentException();
+  foreach($entries as $e)if(!is_array($e)||!chii_history_entry($e,$now))throw new InvalidArgumentException();
+  $q=$db->prepare("INSERT INTO sph_chii_user_history_v1(uid,stamp,body) VALUES(?,?,?) ON DUPLICATE KEY UPDATE body=IF(VALUES(stamp)>stamp,VALUES(body),body),stamp=GREATEST(stamp,VALUES(stamp))");
+  $db->beginTransaction();
+  try{foreach($entries as $e)$q->execute([hash('sha256',$e['id']),$e['time'],chii_json($e)]);$db->commit();}
+  catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+  return ['ok'=>true,'stored'=>count($entries)];
+ }
+ $q=$db->query('SELECT body FROM sph_chii_user_history_v1 ORDER BY stamp DESC LIMIT 5000');
+ $rows=[];while(($body=$q->fetchColumn())!==false){$e=json_decode($body,true);if(is_array($e))$rows[]=$e;}
+ return ['ok'=>true,'entries'=>$rows];
+}
 if(defined('CHII_COLLECT_TEST'))return;
 header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store');
 function chii_out(array $a,int $status=200):void {http_response_code($status);echo chii_json($a);exit;}
 $config=require __DIR__.'/config.php';
 $source=(string)($_GET['source']??'');$method=$_SERVER['REQUEST_METHOD']??'';$origin=(string)($_SERVER['HTTP_ORIGIN']??'');
-if(in_array($source,['today','feeds','photo','gallery'],true)&&$origin!==''){
+if(in_array($source,['today','feeds','photo','gallery','history'],true)&&$origin!==''){
  if(!in_array($origin,$config['allowed_origins']??[],true))chii_out(['ok'=>false],403);
  header('Access-Control-Allow-Origin: '.$origin);header('Vary: Origin');
- header('Access-Control-Allow-Headers: Authorization');header('Access-Control-Allow-Methods: GET, OPTIONS');
+ header('Access-Control-Allow-Headers: Authorization, Content-Type');header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
  if($method==='OPTIONS'){http_response_code(204);exit;}
 }
 $token='';if(preg_match('/^Bearer\s+(.+)$/i',$_SERVER['HTTP_AUTHORIZATION']??'',$m))$token=trim($m[1]);
 $key=(string)($config['sync_key']??'');if(!$key||!hash_equals($key,$token))chii_out(['ok'=>false],401);
 // Only the read-only shortlist is available to the browser; collection and counters stay server-only.
-if($origin!==''&&(!in_array($source,['today','feeds','photo','gallery'],true)||$method!=='GET'))chii_out(['ok'=>false],403);
+if($origin!==''&&(!in_array($source,['today','feeds','photo','gallery','history'],true)||($method!=='GET'&&!($source==='history'&&$method==='POST'))))chii_out(['ok'=>false],403);
 try{
+ if($source==='history'&&in_array($method,['GET','POST'],true)){
+  $entries=null;
+  if($method==='POST'){
+   if(!in_array($origin,$config['allowed_origins']??[],true))chii_out(['ok'=>false],403);
+   $raw=(string)file_get_contents('php://input',false,null,0,1280001);$entries=json_decode($raw,true);
+   if(strlen($raw)>1280000||!is_array($entries))chii_out(['ok'=>false],400);
+  }
+  try{chii_out(chii_history(chii_db($config),$entries,time()));}catch(InvalidArgumentException){chii_out(['ok'=>false],400);}
+ }
  if($method==='GET'&&$source==='gallery'){
   $feed=(string)($_GET['feed']??'gourmandise');$url=(string)($_GET['url']??'');
   $images=$feed==='gourmandise'?chii_gour_gallery(chii_db($config),$url):chii_parade_gallery(chii_db($config),$feed,$url);

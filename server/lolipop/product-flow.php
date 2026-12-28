@@ -85,16 +85,16 @@ function pf_blocked_shop(array $row):bool{
  foreach($names as $name){$name=preg_replace('/[\s\x{3000}]+/u','',pf_normal((string)$name));if(preg_match('/^(?:tsjショップ|アイテムストア大阪本店|spw)(?:楽天市場店)?$/u',$name))return true;}
  return false;
 }
-function pf_search(string $keyword,array $settings,int $page=1,bool $imageOnly=false):array{
+function pf_search(string $keyword,array $settings,int $page=1,bool $imageOnly=false,string $shopCode=''):array{
  if(mb_strlen($keyword)<2||mb_strlen($keyword)>80)throw new RuntimeException('楽天の検索語を2〜80文字で指定してください。');
  $settings=lw_validate_settings($settings);
- $cache='search-broad-v2-'.hash('sha256',$keyword.'|'.$page.'|'.($imageOnly?'image':'all').json_encode($settings));$saved=pf_read($cache);
+ $cache='search-broad-v2-'.hash('sha256',$keyword.'|'.$page.'|'.$shopCode.'|'.($imageOnly?'image':'all').json_encode($settings));$saved=pf_read($cache);
  if(($saved['at']??0)>time()-1800)return $saved['data'];
  $lock=fopen(pf_dir().'/rakuten-api.lock','c+');if(!$lock||!flock($lock,LOCK_EX))throw new RuntimeException('楽天APIを利用中です。少し待ってください。');
  try{
   chmod(pf_dir().'/rakuten-api.lock',0600);rewind($lock);$last=(float)stream_get_contents($lock);$wait=1.1-(microtime(true)-$last);if($wait>0)usleep((int)($wait*1000000));
   rewind($lock);ftruncate($lock,0);fwrite($lock,(string)microtime(true));fflush($lock);
-  $params=['applicationId'=>$settings['applicationId'],'affiliateId'=>$settings['affiliateId'],'keyword'=>$keyword,'availability'=>1,'field'=>0,'hits'=>30,'page'=>$page,'formatVersion'=>2,'elements'=>'count,itemCode,itemName,itemUrl,itemCaption,itemPrice,mediumImageUrls,affiliateUrl,shopCode,shopName'];if($imageOnly)$params['imageFlag']=1;$url='https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'.http_build_query($params,'','&',PHP_QUERY_RFC3986);
+  $params=['applicationId'=>$settings['applicationId'],'affiliateId'=>$settings['affiliateId'],'keyword'=>$keyword,'availability'=>1,'field'=>0,'hits'=>30,'page'=>$page,'formatVersion'=>2,'elements'=>'count,itemCode,itemName,itemUrl,itemCaption,itemPrice,availability,mediumImageUrls,affiliateUrl,shopCode,shopName'];if($shopCode!=='')$params['shopCode']=$shopCode;if($imageOnly)$params['imageFlag']=1;$url='https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'.http_build_query($params,'','&',PHP_QUERY_RFC3986);
   $c=curl_init($url);$body='';
   curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>20,CURLOPT_HTTPHEADER=>['accessKey: '.$settings['accessKey'],'Origin: https://fan-info.zombie.jp'],CURLOPT_REFERER=>'https://fan-info.zombie.jp/',CURLOPT_WRITEFUNCTION=>static function($c,$bytes)use(&$body){if(strlen($body)+strlen($bytes)>1000000)return 0;$body.=$bytes;return strlen($bytes);}]);
   $ok=curl_exec($c);$status=(int)curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);
@@ -105,6 +105,28 @@ function pf_search(string $keyword,array $settings,int $page=1,bool $imageOnly=f
  }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 
+// Only manufacturer-operated Rakuten shops, checked against their public store pages.
+const PF_CHII_SHOPS=['casmin'=>'スケーター','gourmandise'=>'グルマンディーズ','cocobeaumo'=>'粧美堂','sp-rendez-vous'=>'スモール・プラネット'];
+function pf_chii_stock_rows(array $data,string $shop,array $settings):array{
+ if(!isset(PF_CHII_SHOPS[$shop]))return [];
+ $out=[];
+ foreach($data['items']??[] as $r){
+  if(!is_array($r)||pf_blocked_shop($r)||isset($r['availability'])&&(string)$r['availability']!=='1')continue;
+  $title=trim((string)($r['itemName']??''));$code=(string)($r['itemCode']??'');$p=lw_product((string)($r['itemUrl']??''));
+  if(!preg_match('/ちいかわ|chiikawa/iu',$title)||preg_match('/中古|非公式|非正規|並行輸入|予約|発売予定|取り寄せ|お取り寄せ|受注|在庫切れ|完売|売り切れ|互換|風デザイン|サンリオ|すみっコぐらし|ポケモン|ディズニー|ミッフィー|スヌーピー/iu',$title))continue;
+  if(!$p||$p['store']!=='楽天'||!str_starts_with($p['id'],'rakuten:'.$shop.':')||!preg_match('/^'.preg_quote($shop,'/').':[a-zA-Z0-9_-]+$/D',$code))continue;
+  $image=lw_image_url((string)($r['mediumImageUrls'][0]['imageUrl']??''));
+  if(!$image||!str_starts_with((string)parse_url($image,PHP_URL_PATH),'/'.$shop.'/'))continue;
+  try{$affiliate=lw_affiliate_result(['items'=>[$r]],$code,$settings['affiliateId']??'')['url'];}catch(Throwable){continue;}
+  if(!pf_safe_affiliate($affiliate))continue;
+  $params=[];parse_str((string)parse_url($affiliate,PHP_URL_QUERY),$params);
+  if(isset($params['pc'])&&(!is_string($params['pc'])||(lw_product($params['pc'])['id']??'')!==$p['id']))continue;
+  $price=(int)($r['itemPrice']??0);
+  if($price<1)continue;
+  $out[]=['code'=>$code,'title'=>mb_substr($title,0,500),'url'=>$p['url'],'affiliate'=>$affiliate,'image'=>$image,'shop'=>PF_CHII_SHOPS[$shop].' 楽天市場店','price'=>$price,'inStock'=>true,'maker'=>PF_CHII_SHOPS[$shop]];
+ }
+ return $out;
+}
 function pf_catalog_characters():array{
  return [
   'tuxedo-sam'=>['タキシードサム',['タキシードサム']],
@@ -598,6 +620,14 @@ try{
   $settings=lw_settings();$link=pf_affiliate(pf_search_url(trim($keyword)),(string)($settings['affiliateId']??''));
   if(!$link)pf_out(['ok'=>false,'error'=>'楽天アフィリエイトの設定を確認してください。'],400);
   pf_out(['ok'=>true,'searchAffiliate'=>$link]);
+ }
+ if($action==='chiikawa-stock'){
+  $shop=$input['shop']??'';
+  if(!is_string($shop)||!isset(PF_CHII_SHOPS[$shop]))pf_out(['ok'=>false],400);
+  $settings=lw_settings();
+  // Search filter guarantees available-only results; never reuse a snapshot after API failure.
+  $data=pf_search('ちいかわ',$settings,1,true,$shop);
+  pf_out(['ok'=>true,'items'=>pf_chii_stock_rows($data,$shop,$settings),'checkedAt'=>time(),'maxCacheAgeSeconds'=>1800]);
  }
  if($action==='affiliate-search'){
   $keyword=$input['keywords']??'';$page=$input['page']??1;

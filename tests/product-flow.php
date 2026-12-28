@@ -113,3 +113,8 @@ pf_check(count($inline['items'])===1&&$inline['items'][0]['code']==='shop1:kitty
 pf_check($inline['searchAffiliate']===pf_affiliate(pf_search_url('キティ ポーチ'),$aid)&&$inline['hasMore']===true,'Inline search affiliate URL or pagination changed');
 pf_check(pf_affiliate_search_result(['items'=>[],'count'=>0],'キティ',['affiliateId'=>$aid],1)['hasMore']===false,'Empty inline search has more pages');
 echo "Inline affiliate search offers, seller exclusion, search URL and paging verified\n";
+$chiiUrl='https://item.rakuten.co.jp/casmin/chii/';
+$chii=['itemCode'=>'casmin:123456','itemUrl'=>$chiiUrl,'itemName'=>'ちいかわ 弁当箱','availability'=>1,'itemPrice'=>880,'affiliateUrl'=>'https://hb.afl.rakuten.co.jp/hgc/'.$aid.'/?pc='.rawurlencode($chiiUrl),'mediumImageUrls'=>[['imageUrl'=>'https://thumbnail.image.rakuten.co.jp/@0_mall/casmin/cabinet/chii.jpg?_ex=128x128']]];
+pf_check(count(pf_chii_stock_rows(['items'=>[$chii]],'casmin',['affiliateId'=>$aid]))===1,'Verified Chiikawa official shop listing was rejected');
+foreach([['availability'=>0],['itemName'=>'ちいかわ 予約商品'],['itemName'=>'別キャラクター 弁当箱'],['itemCode'=>'other:123456'],['mediumImageUrls'=>[['imageUrl'=>'https://image.rakuten.co.jp/wrong/cabinet/chii.jpg']]],['affiliateUrl'=>'https://hb.afl.rakuten.co.jp/hgc/'.$aid.'/?pc='.rawurlencode('https://item.rakuten.co.jp/casmin/other/')]] as $bad)pf_check(!pf_chii_stock_rows(['items'=>[array_replace($chii,$bad)]],'casmin',['affiliateId'=>$aid]),'Unconfirmed Chiikawa listing accepted');
+echo "Chiikawa Rakuten stock, official shop and exact photo/affiliate validation verified\n";

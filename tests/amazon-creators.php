@@ -132,3 +132,10 @@ foreach([['9999999999999'],['4550624664301','9999999999999']] as $eans){
 $namedShop=array_replace($listing,['merchantInfo'=>['id'=>'AVALID1234','name'=>'玩具店']]);
 $thirdParty=$verified(array_replace($verifiedItem,['offersV2'=>['listings'=>[$namedShop]]]))[0]??[];
 check_am(($thirdParty['needsSellerReview']??null)===true&&($thirdParty['seller']??null)==='玩具店','Named reseller must require explicit review');
+$chiiRow=['asin'=>'B000000001','detailPageURL'=>'https://www.amazon.co.jp/dp/B000000001?tag=test-22','itemInfo'=>['title'=>['displayValue'=>'スケーター ちいかわ 弁当箱'],'byLineInfo'=>['brand'=>['displayValue'=>'スケーター(Skater)']]],'images'=>['primary'=>['medium'=>['url'=>'https://m.media-amazon.com/images/I/test.jpg']]],'offersV2'=>['listings'=>[['condition'=>['value'=>'New'],'isBuyBoxWinner'=>true,'merchantInfo'=>['id'=>'AN1VRQENFRJN5'],'availability'=>['type'=>'IN_STOCK'],'price'=>['money'=>['currency'=>'JPY','amount'=>880]]]]]];
+$chiiFn=static fn($row)=>am_results(['searchResult'=>['items'=>[$row]]],false,[],'test-22','スケーター',true);
+check_am(count($chiiFn($chiiRow))===1,'Verified Chiikawa Amazon product rejected');
+foreach(['OUTOFSTOCK','PREORDER','LEADTIME','UNKNOWN',''] as $type){$bad=$chiiRow;$bad['offersV2']['listings'][0]['availability']['type']=$type;check_am(!$chiiFn($bad),'Unconfirmed stock accepted');}
+$bad=$chiiRow;$bad['offersV2']['listings'][0]['merchantInfo']['id']='OTHERSELLER';check_am(!$chiiFn($bad),'Non-Amazon seller accepted');
+$bad=$chiiRow;$bad['itemInfo']['byLineInfo']['brand']['displayValue']='Unknown';check_am(!$chiiFn($bad),'Unknown brand accepted');
+echo "Chiikawa Amazon seller, brand and explicit in-stock test passed\n";
