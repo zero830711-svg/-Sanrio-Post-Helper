@@ -68,13 +68,22 @@
    const k=JSON.stringify([hostname,r.source,exactTitle(r.title),r.date,r.phase,family(r)]);
    const g=groups.get(k)||[];g.push(r);groups.set(k,g);
   }
-  return [...groups.entries()].map(([key,group])=>{
+  const initial=[...groups.entries()].map(([key,group])=>({group,key}));
+  const pg=sphProductGroup;
+  const united=pg.group(initial,g=>g.group.map(r=>pg.identity({...r.item,title:r.title,url:r.link,image:r.image},r.title)),(a,b,x,y)=>{
+   const first=x.group[0],other=y.group[0];
+   return first.date===other.date&&first.phase===other.phase&&family(first)===family(other)&&a.every(i=>b.every(j=>pg.same(i,j)));
+  });
+  return united.map(batches=>{
+   const group=batches.flatMap(b=>b.group);
    group.sort((a,b)=>(launchKinds.indexOf(a.kind)-launchKinds.indexOf(b.kind))||Number(!!b.image)-Number(!!a.image)||a.id.localeCompare(b.id));
-   const first=group[0],keys=[...new Set([first.id,...group.map(r=>r.id),'recall-group:'+key,...(family(first)==='launch'?group.flatMap(r=>launchKinds.map(kind=>JSON.stringify([keyUrl(r.link),kind,r.date,r.phase]))):[])])];
+   const keys=[...new Set([...group.map(r=>r.id),...batches.map(b=>'recall-group:'+b.key),...(family(group[0])==='launch'?group.flatMap(r=>launchKinds.map(kind=>JSON.stringify([keyUrl(r.link),kind,r.date,r.phase]))):[])])];
    const saved=keys.filter(k=>state.drafts[k]).sort((a,b)=>Number(!!state.drafts[b].edited)-Number(!!state.drafts[a].edited)||(state.drafts[b].savedAt||0)-(state.drafts[a].savedAt||0))[0];
+   const first=group.find(r=>r.id===saved)||group[0];
    const archives=group.map(r=>r.item.recallArchive).filter(Boolean).sort((a,b)=>b.impressions-a.impressions);
-   const archive=archives[0]?{...archives[0],links:[...new Map(archives.flatMap(a=>a.links||[]).map(l=>[l.kind+'|'+l.url,l])).values()].slice(0,8)}:null;
-   return {...first,id:saved||first.id,keys,item:{...first.item,recallArchive:archive},mergedCount:group.length};
+   const posts=archives.flatMap(a=>a.posts||[]),stats=pg.stats(posts);
+   const archive=archives[0]?{...archives[0],...(posts.length?{posts,impressions:stats.impressions,clicks:stats.clicks,ctr:stats.ctr}:{}),links:[...new Map(archives.flatMap(a=>a.links||[]).map(l=>[l.kind+'|'+l.url,l])).values()].slice(0,8)}:null;
+   return {...first,id:saved||first.id,keys,item:{...first.item,recallArchive:archive},mergedCount:group.length,originals:group};
   });
  }
  function priority(r){return r.offset===0&&r.phase!=='掲載情報'?0:r.offset===1?1:r.phase==='掲載情報'?2:3;}
@@ -492,6 +501,14 @@
   const visible=rows.filter(r=>(filter==='all'||(filter==='pending'?!rowMark(r):rowMark(r)===filter))&&inCategory(r));
   $('recallStatus').textContent=(storageError?'保存できない状態です。 ':'')+visible.length+'件（14日以内・直近の再販情報）'+(refreshFailed?' ／ 更新できず保存済み情報を表示':'');
   for(const r of visible){const card=document.createElement('article');card.className='recall-row';const content=document.createElement('div');const h=document.createElement('h3');h.textContent=titleFor(r,verifiedDetails(r)||reviewedFor(r)||r.item);const p=document.createElement('p');p.className='backup-note';p.textContent=[relativeDate(r),dateLabel(r),r.kind,r.source,rowMark(r)?options[rowMark(r)]:''].filter(Boolean).join(' ／ ');content.append(h,p);const d=verifiedDetails(r),pic=detailImages(d||reviewedFor(r)||r.item)[0]||r.image;if(pic){const img=new Image();img.className='recall-thumb';img.alt='';img.src=pic;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();};content.prepend(img);}const note=document.createElement('p');note.className='backup-note';note.textContent=d?((d.verified||d.reviewed)?(detailImages(d).length?'公式写真 '+detailImages(d).length+'枚':'写真未取得')+'・'+(factsFor(r,d).price||'商品情報あり'):'詳細未取得・元情報確認'):'商品情報・写真確認中';if(r.item.recallArchive){note.textContent+=' ／ 過去投稿一致'+(r.item.recallArchive.impressions?' '+r.item.recallArchive.impressions.toLocaleString('ja-JP')+'表示':'');}content.append(note);
+   const archive=r.item.recallArchive;
+   if(archive?.clicks!=null){const metrics=document.createElement('p');metrics.className='backup-note';metrics.textContent='合計 '+archive.clicks.toLocaleString('ja-JP')+'クリック'+(archive.ctr!=null?' ／ CTR '+archive.ctr.toFixed(2)+'%':'');content.append(metrics);}
+   if(r.originals?.length>1||archive?.posts?.length){
+    const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent='元情報・過去投稿を見る';detail.append(summary);
+    for(const original of r.originals||[]){const a=document.createElement('a');a.href=original.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent=original.title+' ／ '+original.source;const p=document.createElement('p');p.append(a);detail.append(p);}
+    for(const post of archive?.posts||[]){const p=document.createElement('p');p.textContent=[post.date,post.title].filter(Boolean).join(' ／ ');detail.append(p);}
+    content.append(detail);
+   }
    const action=rowMark(r)?button('未投稿に戻す',async()=>{await setRowMark(r,'');render();}):button('投稿準備',()=>open(r));card.append(content,action);host.append(card);}
   if(!visible.length){const p=document.createElement('p');p.className='backup-note';p.textContent='該当する確定日程がありません。ニュース・新着タブの情報を更新すると候補が増えます。';host.append(p);}
  }

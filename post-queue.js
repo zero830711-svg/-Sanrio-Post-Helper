@@ -49,11 +49,15 @@
    b.setAttribute('aria-pressed',String(current===value));return b;
   }));
  }
+ function draftGroups(rows){
+  const pg=sphProductGroup;
+  return pg.group(rows,d=>pg.identity(d,d.title),(a,b,x,y)=>pg.compatible(a,b)&&((pg.urlKey(x.url)&&x.url===y.url&&a.names.some(n=>b.names.includes(n)))||pg.same(a,b)));
+ }
  function renderDrafts(){
   const host=el('postQueueDraftList');
   host.replaceChildren();
   const options={all:'すべて',...labels,old:'30日以上',skip:'見送り'};
-  for(const f in options)options[f]+=' '+drafts.filter(d=>matches(d,f)).length;
+  for(const f in options)options[f]+=' '+draftGroups(drafts.filter(d=>matches(d,f))).length;
   controls('queueFilters',options,filter,f=>{filter=f;selected.clear();renderDrafts();});
   const visible=drafts.filter(d=>matches(d,filter));
   el('pickDrafts').textContent=picking?'選択解除':'複数選択';
@@ -62,7 +66,8 @@
   apply.hidden=!picking;apply.disabled=!selected.size;
   apply.textContent=selected.size+'件を'+(filter==='skip'?'戻す':'見送り');
   el('queueNote').textContent=picking||filter==='skip'?'投稿待ちの見送りを同期します。下書きは残ります。':'';
-  for(const d of visible){
+  for(const group of draftGroups(visible)){
+   const d=[...group].sort((a,b)=>missing(a).length-missing(b).length||Number(b.savedAt||0)-Number(a.savedAt||0))[0];
    const needs=missing(d);
    const state=d.pending?'未準備':needs.map(k=>labels[k]).join('・')||labels.ready;
    const action=button(d.pending?'投稿準備':'開く',d.open);
@@ -70,8 +75,8 @@
    const detail=card.firstChild;
    if(picking){
     const input=document.createElement('input');input.type='checkbox';input.setAttribute('aria-label',d.title);
-    input.checked=selected.has(key(d));
-    input.onchange=()=>{if(input.checked)selected.add(key(d));else selected.delete(key(d));renderDrafts();};
+    input.checked=group.every(x=>selected.has(key(x)));input.indeterminate=!input.checked&&group.some(x=>selected.has(key(x)));
+    input.onchange=()=>{for(const x of group){if(input.checked)selected.add(key(x));else selected.delete(key(x));}renderDrafts();};
     card.prepend(input);
    }else if(/^https:\/\//i.test(d.image)){
     const img=new Image(46,46);img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=d.image;card.prepend(img);
@@ -81,6 +86,11 @@
     for(const [shop,url] of [['Amazon','https://www.amazon.co.jp/s?k='+q],['楽天','https://search.rakuten.co.jp/search/mall/'+q+'/']]){
      const a=document.createElement('a');a.href=url;a.textContent=shop+'検索';a.target='_blank';a.rel='noopener noreferrer';detail.append(a);
     }
+   }
+   if(group.length>1&&!picking){
+    const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='元の下書き '+group.length+'件を見る';details.append(summary);
+    for(const original of group)details.append(button(original.source+' ／ '+original.title,original.open));
+    detail.append(details);
    }
    host.append(card);
   }
@@ -287,7 +297,7 @@
  async function newsDrafts(){
   await Promise.all([newsRestoreDrafts(),newsRestoreMarks()]);
   return [...new Set(newsState.drafts.values())].filter(entry=>entry.item?.title&&!newsState.marks[entry.item.url]).map(entry=>({
-   url:entry.item.url,image:entry.item.images?.[entry.selected?.[0]??0],title:entry.item.title,source:'新作ニュース',
+   url:entry.item.url,images:entry.item.images,image:entry.item.images?.[entry.selected?.[0]??0],title:entry.item.title,source:'新作ニュース',
    body:entry.text,photos:entry.selected,link:entry.affiliateLinks?.amazon||entry.affiliateLinks?.rakuten,
    savedAt:entry.savedAt,open:()=>{setHomeView('news');return newsPrepare(entry.item.url);}
   }));
@@ -310,7 +320,7 @@
   }));
   if(run!==draftRun)return;
   renderDrafts();
-  status.textContent=drafts.length+'件'+(failed.length?' ／ '+failed.join('・')+'の下書きは取得できませんでした。':'');
+  status.textContent=draftGroups(drafts).length+'商品（元の下書き '+drafts.length+'件）'+(failed.length?' ／ '+failed.join('・')+'の下書きは取得できませんでした。':'');
  }
  function calendarNews(){
   const cached=newsReadListCache(newsStorageKey('ListCacheV3'));
@@ -517,8 +527,10 @@
     const k=newsArticleKey(evidence.url);if(!k)continue;
     const date=String(post.lastRepostedAt||post.postedAt||post.date||'').slice(0,10);
     const found=typeof todayAffiliateLinks==='function'?todayAffiliateLinks(post).filter(l=>['amazon','rakuten'].includes(l.kind)&&newsValidAffiliate(l.url,l.kind)).map(l=>({kind:l.kind,url:l.url,date})):[];
-    const v={date,impressions:Math.max(0,Number(post.impressions)||0),links:found};
-    const prior=archive.get(k);if(prior){const links=[...new Map([...prior.links,...found].map(l=>[l.kind+'|'+l.url,l])).values()].slice(0,8);archive.set(k,{...(prior.impressions>=v.impressions?prior:v),links});}else archive.set(k,v);
+    const v={id:canonicalPostKey(post),xUrl:post.xUrl,date,impressions:post.impressions,urlClicks:post.urlClicks??post.clicks,title:post.title,links:found};
+    const prior=archive.get(k),posts=[...(prior?.posts||[]),v],stats=sphProductGroup.stats(posts);
+    const links=[...new Map([...(prior?.links||[]),...found].map(l=>[l.kind+'|'+l.url,l])).values()].slice(0,8);
+    archive.set(k,{date,impressions:stats.impressions,clicks:stats.clicks,ctr:stats.ctr,posts,links});
    }
   }catch{}
   const decorate=item=>{const k=newsArticleKey(item.url);return {...item,...(combined.get(k)||{}),recallArchive:archive.get(k)||null};};
@@ -536,7 +548,9 @@
   for(const [label,match] of groups){
    const list=entries.filter(match);if(!list.length)continue;
    const heading=document.createElement('h3');heading.textContent=label;heading.className='post-queue-date-group';host.append(heading);
-   for(const {item,kind,day,label,fromNews,open} of list){
+   const pg=sphProductGroup,dateGroups=pg.group(list,e=>pg.identity(e.item,e.item.title),(a,b,x,y)=>!!x.day&&x.day===y.day&&x.kind===y.kind&&pg.same(a,b));
+   for(const group of dateGroups){
+    const {item,kind,day,label,fromNews,open}=group[0];
     const link=document.createElement('a');link.className='small-btn link-btn';link.textContent='公式情報';
     link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';
     const schedule=kind+' '+(day?format.format(new Date(day+'T00:00:00Z')):label);
@@ -545,6 +559,11 @@
      actions.append(open?button('投稿準備',open):prepareNews(item),link);
      host.append(row(item.title,[schedule,item.source].filter(Boolean).join(' ／ '),actions));
     }else host.append(row(item.title,[schedule,item.source].filter(Boolean).join(' ／ '),link));
+    if(group.length>1){
+     const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='元情報 '+group.length+'件を見る';details.append(summary);
+     for(const e of group){const a=document.createElement('a');a.href=e.item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=e.item.title+' ／ '+e.item.source;const p=document.createElement('p');p.append(a);if(e.open||e.fromNews)p.append(e.open?button('投稿準備',e.open):prepareNews(e.item));details.append(p);}
+     host.lastElementChild.firstChild.append(details);
+    }
    }
   }
   if(!entries.length)empty(host,'表示できる予約・発売・登場情報はありません。');

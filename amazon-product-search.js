@@ -350,7 +350,7 @@ searchControls();
 async function postQueueDrafts(){
  await draftsReady;
  return rows().filter(row=>row.title&&(!row.status||row.status==='未投稿')&&amazonUrl(row.itemUrl||row.affiliateUrl)).map(row=>({
-  image:row.image,title:row.title,url:row.itemUrl||row.affiliateUrl,source:'Amazon検索',
+  images:row.images,image:row.image,title:row.title,url:row.itemUrl||row.affiliateUrl,source:'Amazon検索',
   body:row.draft||row.body,photos:row.selectedPhotos,link:lovelyWatch.queueAffiliateLink(row.affiliateUrl,'Amazon')||lovelyWatch.queueAffiliateLink(row.ownRakuten,'楽天'),
   savedAt:row.savedAt||Date.parse(row.createdAt),
   open:()=>{$('flowProvider').value='amazon';provider();setHomeView('flow');open(row);}

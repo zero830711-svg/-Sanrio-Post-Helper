@@ -1,0 +1,23 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const pg=require('../product-group.js');
+const a={id:'1',title:'ポムポムプリン マスコットコレクション',text:'ポムポムプリンの「マスコットコレクション」',images:['https://pbs.twimg.com/media/aaa.jpg?name=small'],amazon:'https://link.amazon/aaa',urlClicks:2781,impressions:111687};
+const b={id:'2',title:'再入荷のお知らせ',productName:'ポムポムプリン マスコットコレクション',text:'ポムポムプリン マスコットコレクション が再入荷',images:['https://pbs.twimg.com/media/aaa.png?name=large'],rakuten:'https://a.r10.to/bbb',urlClicks:1950,impressions:130872};
+const same=(x,y)=>pg.same(pg.identity(x,x.productName||x.title),pg.identity(y,y.productName||y.title));
+test('reported mascot series groups with distinct captions and affiliate links; weighted CTR',()=>{
+ assert.equal(same(a,b),true);const stats=pg.stats([a,b]);assert.equal(stats.clicks,4731);assert.equal(stats.count,2);assert.equal(stats.ctr.toFixed(2),'1.95');
+ assert.equal(pg.stats([a,b,{...a,urlClicks:2781}]).count,2);
+ assert.equal(pg.stats([a,b,{id:'3',urlClicks:1}]).ctr,null);
+});
+test('different versions, manufacturers, exact SKU conflicts and unrelated search URLs do not merge',()=>{
+ assert.equal(same(a,{...b,text:b.text+' 限定版'}),false);
+ assert.equal(same({...a,text:a.text+' バンダイ'},{...b,text:b.text+' リーメント'}),false);
+ assert.equal(same({...a,amazon:'https://www.amazon.co.jp/dp/B012345678/'},{...b,amazon:'https://www.amazon.co.jp/dp/B012345679/'}),false);
+ assert.equal(same({title:'ポムポムプリン ぬいぐるみ',link:'https://www.amazon.co.jp/s?k=プリン'},{title:'ポムポムプリン ぬいぐるみ',link:'https://www.amazon.co.jp/s?k=プリン'}),false);
+});
+test('common grouping keeps every original and does not chain through a bridge',()=>{
+ const x={title:'商品名テストマスコット',image:'https://pbs.twimg.com/media/x.jpg'};
+ const y={...x,image:'https://pbs.twimg.com/media/x.jpg',images:['https://pbs.twimg.com/media/y.jpg']};
+ const z={...x,image:'https://pbs.twimg.com/media/y.jpg'};
+ const groups=pg.group([x,y,z],i=>pg.identity(i,i.title));
+ assert.deepEqual(groups,[[x,y],[z]]);
+});

@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.28-3790";
+const APP_VERSION="2026.12.28-3791";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2790,49 +2790,37 @@ function todayProductIdentity(item){
  const photoSet=new Set(photos).size>=2?['photo-set:'+variants+':'+[...new Set(photos)].sort().join('|')]:[];
  const nameKeys=todayProductNameKeys(item);
  const overviewKeys=nameKeys.filter(key=>todaySeriesOverview(item,key));
- return {post,ids:productIds,variants,overviewKeys,keys:[...new Set([post,...overviewKeys,...(singleProduct?[...productIds,...photoKeys,...shortKeys,...photoSet,...nameKeys]:[])])]};
+ const common=sphProductGroup.identity(item,todayOps.title(item));
+ const commonKeys=singleProduct?sphProductGroup.keys(common).map(k=>"common:"+k):[];
+ return {post,ids:productIds,variants,overviewKeys,common:singleProduct?common:null,keys:[...new Set([post,...overviewKeys,...commonKeys,...(singleProduct?[...productIds,...photoKeys,...shortKeys,...photoSet,...nameKeys]:[])])]};
 }
 // Expand only visible groups. Never copy media or affiliate URLs between originals.
 function expandTodayHistory(all,items,groupById,occupied){
- const byKey=new Map(),seen=new Set(),families=[];
- function keys(x){
-  if(separatedProductIds.has(String(x.id)))return [];
-  const ids=new Set(revenueProductIds(x).filter(k=>/^(asin|rakuten|gtin):/.test(k)));
-  const jan=String(x.jan||x.janCode||x.gtin||'').normalize('NFKC').replace(/[ -]/g,'');
-  if(/^\d{13}$/.test(jan)&&new Set(jan).size>1&&[...jan].reduce((n,d,i)=>n+Number(d)*(i%2?3:1),0)%10===0)ids.add('gtin:'+jan);
-  return ids.size===new Set([...ids].map(k=>k.split(':')[0])).size?[...ids]:[];
- }
- for(const x of items){
-  const group=groupById.get(String(x.id))||[x],ids=keys(x);
-  if(!ids.length)continue;
-  const members=group.map(keys);
-  if(members.some(other=>!other.length||todayConflictingProductIds(ids,other)))continue;
-  const union=[...new Set(members.flat())];
-  if(todayConflictingProductIds(union,union))continue;
-  const f={group,ids:union,variants:todayProductVariants(x)};
-  families.push(f);
-  for(const id of union){if(!byKey.has(id))byKey.set(id,[]);byKey.get(id).push(f)}
-  group.forEach(y=>seen.add(canonicalPostKey(y)));
- }
- if(!families.length)return;
+ const families=items.map(x=>groupById.get(String(x.id))||[x]);
+ const seen=new Set(families.flat().map(canonicalPostKey));
+ const index=new Map();
+ const identities=new Map();
+ const get=x=>{if(!identities.has(x))identities.set(x,todayProductIdentity(x));return identities.get(x);};
+ for(const group of families)for(const x of group)for(const k of get(x).keys){if(!index.has(k))index.set(k,new Set());index.get(k).add(group);}
  for(const x of all){
-  if(occupied.has(String(x.id))||seen.has(canonicalPostKey(x)))continue;
-  const ids=keys(x),matches=new Set(ids.flatMap(k=>byKey.get(k)||[]));
-  if(!matches.size||isCandidateExcluded(x)||todayOps.checkStatus(x).kind==='ended')continue;
-  const valid=[...matches].filter(f=>f.variants===todayProductVariants(x)&&!todayConflictingProductIds(f.ids,ids));
+  if(occupied.has(String(x.id))||seen.has(canonicalPostKey(x))||isCandidateExcluded(x)||todayOps.checkStatus(x).kind==='ended')continue;
+  const id=get(x),matches=new Set(id.keys.flatMap(k=>[...(index.get(k)||[])]));
+  const valid=[...matches].filter(group=>group.every(y=>sameTodayIdentity(id,get(y))));
   if(valid.length!==1)continue;
-  const f=valid[0];
-  f.group.push(x);f.ids=[...new Set([...f.ids,...ids])];seen.add(canonicalPostKey(x));
+  valid[0].push(x);seen.add(canonicalPostKey(x));
  }
 }
 function todayHistoryStats(group){
- const clicks=new Map();
- for(const x of group){
-  const key=canonicalPostKey(x);
-  clicks.set(key,Math.max(clicks.get(key)||0,metricNumber(x.urlClicks??x.clicks)));
- }
- const total=[...clicks.values()].reduce((a,b)=>a+b,0);
+ const total=sphProductGroup.stats(group,canonicalPostKey).clicks;
  return total?' ・ 合計'+total.toLocaleString('ja-JP')+'クリック':'';
+}
+function sameTodayIdentity(identity,other){
+ if(identity.post===other.post)return true;
+ const conflicting=todayConflictingProductIds(identity.ids,other.ids);
+ const sameOverview=identity.overviewKeys?.some(key=>other.overviewKeys?.includes(key));
+ if(identity.common&&other.common&&!sphProductGroup.compatible(identity.common,other.common))return false;
+ const originalMatch=identity.keys.some(key=>!key.startsWith("common:")&&other.keys.includes(key));
+ return (!conflicting||sameOverview)&&identity.variants===other.variants&&(originalMatch||(identity.common&&other.common&&sphProductGroup.same(identity.common,other.common)));
 }
 function groupTodayPosts(items){
  const identities=new Map(),index=new Map(),groups=[];
@@ -2840,13 +2828,7 @@ function groupTodayPosts(items){
   const identity=todayProductIdentity(item);
   identities.set(item,identity);
   const candidates=new Set(identity.keys.flatMap(key=>[...(index.get(key)||[])]));
-  let group=[...candidates].find(candidate=>candidate.every(member=>{
-   const other=identities.get(member);
-   if(identity.post===other.post)return true;
-   const conflicting=todayConflictingProductIds(identity.ids,other.ids);
-   const sameOverview=identity.overviewKeys?.some(key=>other.overviewKeys?.includes(key));
-   return (!conflicting||sameOverview)&&identity.variants===other.variants&&identity.keys.some(key=>other.keys.includes(key));
-  }));
+  let group=[...candidates].find(candidate=>candidate.every(member=>sameTodayIdentity(identity,identities.get(member))));
   if(!group){group=[];groups.push(group);}
   group.push(item);
   for(const key of identity.keys){
@@ -3116,8 +3098,8 @@ async function renderToday(){
     const blog=article?'<div class="today-blog-tools"><a href="'+esc(article.url)+'" target="_blank" rel="noopener noreferrer">ブログ記事</a><button type="button" class="small-btn" data-today-action="blog-copy" data-id="'+esc(x.id)+'">ブログ誘導文コピー</button></div>':'';
     const reviewHead=(feed==='focus'&&i===firstPlain?'<h3 class="catalog-divider">写真なし・動画のみ</h3>':'')+
       (availability.kind==='review'&&(i===0||i===firstPlain||todayOps.checkStatus(items[i-1]).kind==='available')?'<p class="today-reuse-review-title">販売状況の確認候補（在庫・価格未確認）</p>':'');
-    const click=metricNullable(x.urlClicks??x.clicks);
-    const rate=metricNumber(x.impressions)&&click!=null?'CTR '+percentText(metricRate(x.urlClicks??x.clicks,x.impressions)):'';
+    const aggregate=sphProductGroup.stats(group,canonicalPostKey),click=aggregate.clicks;
+    const rate=aggregate.ctr!=null?'CTR '+percentText(aggregate.ctr/100):'';
     const date=postedTime(x)?new Date(postedTime(x)).toLocaleDateString('ja-JP'):'';
     const why=plans.get(String(x.id))?.reason||'';
     const label=availability.kind==='available'?availability.label:(x._role==='追加候補'?'':x._role);
@@ -3126,7 +3108,7 @@ async function renderToday(){
     return reviewHead+'<article class="today-item today-news-row'+(!imgs.length&&!vids.length?' catalog-plain':'')+'">'+
       mediaBox+'<div class="today-summary">'+(label?'<div class="today-rank-label">'+esc(label)+'</div>':'')+
       '<h3 title="'+esc(product)+'">'+esc(product)+'</h3>'+
-      '<div class="today-meta">'+[click==null?'':click.toLocaleString('ja-JP')+'クリック',rate].filter(Boolean).map(v=>'<span>'+esc(v)+'</span>').join(' ' )+'</div>'+
+      '<div class="today-meta">'+[click==null?'':click.toLocaleString('ja-JP')+'クリック'+(group.length>1?'（合計）':''),rate].filter(Boolean).map(v=>'<span>'+esc(v)+'</span>').join(' ' )+'</div>'+
       '<details class="catalog-stats"><summary>投稿実績・評価</summary>'+
       (date?'<div>元投稿 '+esc(date)+'</div>':'')+
       (why?'<div>'+esc(why.replace('前回から','商品を最後に紹介してから'))+'</div>':'')+

@@ -145,6 +145,7 @@ jobs:
         run: |
           node tests/news-progress.test.cjs
           node tests/news-skip.test.cjs
+          node --test tests/product-group.test.cjs tests/product-group-tabs.test.cjs
           node --test tests/news-flash.test.cjs
 
       - name: Install locked dependencies

@@ -2442,7 +2442,7 @@ yoshikitty|ヨシキティ
     return Object.values({...saved.characterCandidates,...drafts}).reverse().filter(item=>
       item?.url&&item.title&&!item.overseas&&!saved.hidden?.[item.url]&&item.origin!=='product-search'&&item.origin!=='amazon-search'
     ).map(item=>({
-      image:item.images?.[item.selectedPhotos?.[0]??0]||item.thumbnail,title:item.title,url:item.url,source:item.source||'新着商品',
+      images:item.images,image:item.images?.[item.selectedPhotos?.[0]??0]||item.thumbnail,title:item.title,url:item.url,source:item.source||'新着商品',
       body:item.postText,photos:item.selectedPhotos,
       link:queueAffiliateLink(item.ownAmazon,'Amazon')||queueAffiliateLink(item.ownRakuten,'楽天'),
       pending:!drafts[item.url],savedAt:item.draftSavedAt,open:()=>{
