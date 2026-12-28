@@ -107,22 +107,27 @@ function pf_search(string $keyword,array $settings,int $page=1,bool $imageOnly=f
 
 // Only manufacturer-operated Rakuten shops, checked against their public store pages.
 const PF_CHII_SHOPS=['casmin'=>'スケーター','gourmandise'=>'グルマンディーズ','cocobeaumo'=>'粧美堂','sp-rendez-vous'=>'スモール・プラネット'];
-function pf_chii_stock_rows(array $data,string $shop,array $settings):array{
+function pf_chii_stock_rows(array $data,string $shop,array $settings,array &$reject=[]):array{
  if(!isset(PF_CHII_SHOPS[$shop]))return [];
  $out=[];
  foreach($data['items']??[] as $r){
-  if(!is_array($r)||pf_blocked_shop($r)||isset($r['availability'])&&(string)$r['availability']!=='1')continue;
+  if(!is_array($r)||pf_blocked_shop($r)||isset($r['availability'])&&(string)$r['availability']!=='1'){$reject['availability']=($reject['availability']??0)+1;continue;}
   $title=trim((string)($r['itemName']??''));$code=(string)($r['itemCode']??'');$p=lw_product((string)($r['itemUrl']??''));
-  if(!preg_match('/ちいかわ|chiikawa/iu',$title)||preg_match('/中古|非公式|非正規|並行輸入|予約|発売予定|取り寄せ|お取り寄せ|受注|在庫切れ|完売|売り切れ|互換|風デザイン|サンリオ|すみっコぐらし|ポケモン|ディズニー|ミッフィー|スヌーピー/iu',$title))continue;
-  if(!$p||$p['store']!=='楽天'||!str_starts_with($p['id'],'rakuten:'.$shop.':')||!preg_match('/^'.preg_quote($shop,'/').':[a-zA-Z0-9_-]+$/D',$code))continue;
-  $image=lw_image_url((string)($r['mediumImageUrls'][0]['imageUrl']??''));
-  if(!$image||!str_starts_with((string)parse_url($image,PHP_URL_PATH),'/'.$shop.'/'))continue;
-  try{$affiliate=lw_affiliate_result(['items'=>[$r]],$code,$settings['affiliateId']??'')['url'];}catch(Throwable){continue;}
-  if(!pf_safe_affiliate($affiliate))continue;
+  if(!pf_chii_title($title)){$reject['title']=($reject['title']??0)+1;continue;}
+  if(!$p||$p['store']!=='楽天'||!str_starts_with($p['id'],'rakuten:'.$shop.':')||!preg_match('/^'.preg_quote($shop,'/').':[a-zA-Z0-9_-]+$/D',$code)){$reject['identity']=($reject['identity']??0)+1;continue;}
+  // API image entries can be strings or objects, as the Sanrio daily pipeline handles.
+  $image='';
+  foreach($r['mediumImageUrls']??[] as $raw){
+   $im=pf_image_url((string)(is_array($raw)?($raw['imageUrl']??$raw['url']??''):$raw));
+   if($im&&str_starts_with((string)parse_url($im,PHP_URL_PATH),'/'.$shop.'/')){$image=$im;break;}
+  }
+  if(!$image){$reject['photo']=($reject['photo']??0)+1;continue;}
+  try{$affiliate=lw_affiliate_result(['items'=>[$r]],$code,$settings['affiliateId']??'')['url'];}catch(Throwable){$reject['affiliate']=($reject['affiliate']??0)+1;continue;}
+  if(!pf_safe_affiliate($affiliate)){$reject['affiliate']=($reject['affiliate']??0)+1;continue;}
   $params=[];parse_str((string)parse_url($affiliate,PHP_URL_QUERY),$params);
-  if(isset($params['pc'])&&(!is_string($params['pc'])||(lw_product($params['pc'])['id']??'')!==$p['id']))continue;
+  if(isset($params['pc'])&&(!is_string($params['pc'])||(lw_product($params['pc'])['id']??'')!==$p['id'])){$reject['destination']=($reject['destination']??0)+1;continue;}
   $price=(int)($r['itemPrice']??0);
-  if($price<1)continue;
+  if($price<1){$reject['price']=($reject['price']??0)+1;continue;}
   $out[]=['code'=>$code,'title'=>mb_substr($title,0,500),'url'=>$p['url'],'affiliate'=>$affiliate,'image'=>$image,'shop'=>PF_CHII_SHOPS[$shop].' 楽天市場店','price'=>$price,'inStock'=>true,'maker'=>PF_CHII_SHOPS[$shop]];
  }
  return $out;
@@ -186,6 +191,23 @@ function pf_chii_public_stock(string $shop,array $settings):array{
  $urls=pf_chii_public_urls($pages[$search],$shop);$pages=pf_chii_public_pages(array_slice($urls,0,6));$rows=[];
  foreach($pages as $url=>$html){$row=pf_chii_public_row($html,$url,$shop,$settings);if($row)$rows[]=$row;}
  $result=['at'=>time(),'rows'=>$rows];if($rows)pf_write($key,$result);return $result;
+}
+// A short-lived fallback from the authenticated deployment runner; no credentials or
+// affiliate URLs are stored in the snapshot. Recreate the opted-in search link at request time.
+function pf_chii_snapshot(string $shop,array $settings,int $now):array{
+ $path=__DIR__.'/chiikawa-stock-snapshot.php';if(!is_file($path))return ['at'=>$now,'rows'=>[]];
+ $d=require $path;$at=(int)($d['at']??0);if($at>$now||$at<$now-7200)return ['at'=>$now,'rows'=>[]];
+ $out=[];
+ foreach(($d['shops'][$shop]??[]) as $r){
+  if(!is_array($r)||empty($r['inStock'])||!pf_chii_title((string)($r['title']??''))||!isset(PF_CHII_SHOPS[$shop]))continue;
+  $p=lw_product((string)($r['url']??''));$code=(string)($r['code']??'');$image=pf_image_url((string)($r['image']??''));
+  if(!$p||$p['store']!=='楽天'||!str_starts_with($p['id'],'rakuten:'.$shop.':')||!preg_match('/^'.preg_quote($shop,'/').':[a-zA-Z0-9_-]+$/D',$code)||!$image||!str_starts_with((string)parse_url($image,PHP_URL_PATH),'/'.$shop.'/')||(int)($r['price']??0)<1)continue;
+  $jan=(string)($r['jan']??'');$keyword=pf_jan($jan)?$jan:'ちいかわ '.PF_CHII_SHOPS[$shop].' '.explode(':',$code,2)[1];
+  $affiliate=pf_affiliate(pf_search_url($keyword),(string)($settings['affiliateId']??''));
+  if(!$affiliate)continue;
+  $out[]=array_intersect_key($r,array_flip(['code','title','url','image','shop','price','inStock','maker','jan']))+['affiliate'=>$affiliate,'linkMode'=>'search'];
+ }
+ return ['at'=>$at,'rows'=>$out];
 }
 function pf_catalog_characters():array{
  return [
@@ -686,11 +708,13 @@ try{
   if(!is_string($shop)||!isset(PF_CHII_SHOPS[$shop]))pf_out(['ok'=>false],400);
   $settings=lw_settings();
   // Search filter guarantees available-only results; never reuse a snapshot after API failure.
-  $raw=0;$items=[];
-  try{$data=pf_search('ちいかわ',$settings,1,true,$shop);$raw=count($data['items']??[]);$items=pf_chii_stock_rows($data,$shop,$settings);}catch(Throwable){}
-  if($items)pf_out(['ok'=>true,'items'=>$items,'checkedAt'=>time(),'maxCacheAgeSeconds'=>1800,'method'=>'api','rawCount'=>$raw]);
+  $raw=0;$items=[];$reject=[];
+  try{$data=pf_search('ちいかわ',$settings,1,true,$shop);$raw=count($data['items']??[]);$items=pf_chii_stock_rows($data,$shop,$settings,$reject);}catch(Throwable){}
+  if($items)pf_out(['ok'=>true,'items'=>$items,'checkedAt'=>time(),'maxCacheAgeSeconds'=>1800,'method'=>'api','rawCount'=>$raw,'rejected'=>$reject]);
+  $snapshot=pf_chii_snapshot($shop,$settings,time());
+  if($snapshot['rows'])pf_out(['ok'=>true,'items'=>$snapshot['rows'],'checkedAt'=>$snapshot['at'],'maxCacheAgeSeconds'=>7200,'method'=>'official-store-snapshot','rawCount'=>$raw,'rejected'=>$reject]);
   $fallback=pf_chii_public_stock($shop,$settings);
-  pf_out(['ok'=>true,'items'=>$fallback['rows'],'checkedAt'=>$fallback['at'],'maxCacheAgeSeconds'=>900,'method'=>'official-store-page','rawCount'=>$raw]);
+  pf_out(['ok'=>true,'items'=>$fallback['rows'],'checkedAt'=>$fallback['at'],'maxCacheAgeSeconds'=>900,'method'=>'official-store-page','rawCount'=>$raw,'rejected'=>$reject]);
  }
  if($action==='affiliate-search'){
   $keyword=$input['keywords']??'';$page=$input['page']??1;

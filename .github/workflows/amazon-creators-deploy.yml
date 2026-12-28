@@ -13,6 +13,7 @@ on:
       - .github/workflows/amazon-creators-deploy.yml
       - scripts/verify-amazon-discovery.php
       - scripts/verify-chiikawa-stock.php
+      - scripts/chiikawa-stock-snapshot.php
   schedule:
     - cron: '11,41 * * * *'
   workflow_dispatch:
@@ -63,6 +64,7 @@ jobs:
           cd "$LOLIPOP_TREND_DIR"
           $(if [ "$GITHUB_EVENT_NAME" != schedule ]; then echo "put server/lolipop/amazon-creators.php"; echo "put server/lolipop/product-flow.php"; fi)
           get config.php -o "$am_tmp/config.php"
+          get .rakuten-settings.php -o "$am_tmp/rakuten-settings.php"
           bye
           LFTP
           php -r '
@@ -72,6 +74,25 @@ jobs:
           if($status!==200||empty($d["ok"])||!array_key_exists("configured",$d)||isset($d["secret"])||isset($d["credentialId"])||isset($d["access_token"]))throw new RuntimeException("Private settings endpoint verification failed");
           echo "Protected Amazon settings endpoint verified; credentials withheld\n";
           ' "$am_tmp/config.php"
+          # Refresh a private short-lived stock snapshot on the runner, which can access
+          # public official store pages when the hosting server's route is unavailable.
+          if php scripts/chiikawa-stock-snapshot.php "$am_tmp/rakuten-settings.php" > "$am_tmp/chiikawa-stock-snapshot.php"; then
+            php -l "$am_tmp/chiikawa-stock-snapshot.php"
+            lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          put "$am_tmp/chiikawa-stock-snapshot.php" -o chiikawa-stock-snapshot.php.tmp
+          mv chiikawa-stock-snapshot.php.tmp chiikawa-stock-snapshot.php
+          bye
+          LFTP
+          else
+            echo 'No live official shop product snapshot; retained any unexpired prior file.'
+          fi
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
             php scripts/verify-amazon-discovery.php "$am_tmp/config.php" --output="$RUNNER_TEMP/amazon-candidates.json"
             php scripts/export-rakuten-candidates.php "$am_tmp/config.php" --output="$RUNNER_TEMP/rakuten-candidates.json"

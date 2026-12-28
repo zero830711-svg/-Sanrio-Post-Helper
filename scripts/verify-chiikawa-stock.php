@@ -14,7 +14,7 @@ foreach(['casmin','gourmandise','cocobeaumo','sp-rendez-vous'] as $shop){
  [$status,$d]=chii_stock_probe($base.'product-flow.php?action=chiikawa-stock',['shop'=>$shop],$key);
  if($status===200&&!empty($d['ok'])&&is_array($d['items']??null)){
   $ok++;foreach($d['items'] as $row){if(($row['inStock']??false)!==true||empty($row['image'])||empty($row['affiliate']))throw new RuntimeException('Unverified listing returned');}
-  $total+=count($d['items']);echo "Chiikawa Rakuten ".$shop.": ".count($d['items'])." verified stock candidates (".($d['method']??'api').", API rows ".($d['rawCount']??0).")\n";
+  $total+=count($d['items']);echo "Chiikawa Rakuten ".$shop.": ".count($d['items'])." verified stock candidates (".($d['method']??'api').", API rows ".($d['rawCount']??0).", rejected ".json_encode($d['rejected']??[]).")\n";
  }else echo "Chiikawa Rakuten ".$shop.": unavailable (HTTP ".$status.")\n";
 }
 [$status,$d]=chii_stock_probe($base.'amazon-creators.php?action=chiikawa-stock',['maker'=>'スケーター'],$key);
