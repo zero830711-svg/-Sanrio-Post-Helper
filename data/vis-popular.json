@@ -1,7 +1,24 @@
 {
-    "fetchedAt": "2026-12-27T20:55:53+00:00",
+    "fetchedAt": "2026-12-28T07:06:10+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR3785/",
+            "title": "【HELLO KITTY*VIS】キルティングチェーンバッグ/2WAY",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr3785-02_1.jpg",
+            "price": "7,909円",
+            "preorder": true,
+            "stock": {
+                "variant-100198498": true,
+                "variant-100198499": true,
+                "variant-100198500": true
+            },
+            "prices": {
+                "sku-02": 7909,
+                "sku-01": 7909,
+                "sku-03": 7909
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TR3783/",
             "title": "【HELLO KITTY*VIS】WEB限定リボンチャームミドル2WAYトートバッグ",
@@ -15,23 +32,6 @@
             "prices": {
                 "sku-01": 8459,
                 "sku-02": 8459
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR3785/",
-            "title": "【HELLO KITTY*VIS】キルティングチェーンバッグ/2WAY",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr3785-02_1.jpg",
-            "price": "7,909円",
-            "preorder": false,
-            "stock": {
-                "variant-100198498": true,
-                "variant-100198499": true,
-                "variant-100198500": true
-            },
-            "prices": {
-                "sku-02": 7909,
-                "sku-01": 7909,
-                "sku-03": 7909
             }
         },
         {
@@ -155,10 +155,10 @@
             "price": "7,909円",
             "preorder": false,
             "stock": {
-                "variant-100198638": false,
+                "variant-100198638": true,
                 "variant-100198639": false,
                 "variant-100198640": false,
-                "variant-100198641": false
+                "variant-100198641": true
             },
             "prices": {
                 "sku-02": 7909,

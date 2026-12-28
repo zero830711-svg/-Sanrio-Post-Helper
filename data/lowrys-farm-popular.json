@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T20:48:29+00:00",
+    "fetchedAt": "2026-12-28T06:57:46+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -159,31 +159,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0620/",
-            "title": "【サンリオキャラクターズ】ヘアバンス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/620/rw0620-07_1.jpg",
-            "price": "2,490円",
-            "preorder": false,
-            "stock": {
-                "variant-98315029": false,
-                "variant-98315030": true,
-                "variant-98315031": true,
-                "variant-98315032": true,
-                "variant-98315033": false,
-                "variant-98315034": false,
-                "variant-98315035": true
-            },
-            "prices": {
-                "sku-07": 2490,
-                "sku-06": 2490,
-                "sku-05": 2490,
-                "sku-04": 2490,
-                "sku-03": 2490,
-                "sku-02": 2490,
-                "sku-01": 2490
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RW0619/",
             "title": "【サンリオキャラクターズ】シャカシャカキーチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/619/rw0619-07_1.jpg",
@@ -206,6 +181,31 @@
                 "sku-03": 1690,
                 "sku-02": 1690,
                 "sku-01": 1690
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RW0620/",
+            "title": "【サンリオキャラクターズ】ヘアバンス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/620/rw0620-07_1.jpg",
+            "price": "2,490円",
+            "preorder": false,
+            "stock": {
+                "variant-98315029": false,
+                "variant-98315030": true,
+                "variant-98315031": true,
+                "variant-98315032": true,
+                "variant-98315033": false,
+                "variant-98315034": false,
+                "variant-98315035": true
+            },
+            "prices": {
+                "sku-07": 2490,
+                "sku-06": 2490,
+                "sku-05": 2490,
+                "sku-04": 2490,
+                "sku-03": 2490,
+                "sku-02": 2490,
+                "sku-01": 2490
             }
         },
         {

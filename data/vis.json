@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T20:55:48+00:00",
+    "fetchedAt": "2026-12-28T07:06:04+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -35,7 +35,7 @@
             "title": "【HELLO KITTY*VIS】キルティングチェーンバッグ/2WAY",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr3785-02_1.jpg",
             "price": "7,909円",
-            "preorder": false,
+            "preorder": true,
             "stock": {
                 "variant-100198498": true,
                 "variant-100198499": true,
@@ -69,10 +69,10 @@
             "price": "7,909円",
             "preorder": false,
             "stock": {
-                "variant-100198638": false,
+                "variant-100198638": true,
                 "variant-100198639": false,
                 "variant-100198640": false,
-                "variant-100198641": false
+                "variant-100198641": true
             },
             "prices": {
                 "sku-02": 7909,

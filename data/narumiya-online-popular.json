@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T20:47:46+00:00",
+    "fetchedAt": "2026-12-28T06:57:12+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -136,23 +136,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TP7233/",
-            "title": "【wiggle wiggle|サンリオ】ともだちマフラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/233/tp7233-03_1.jpg",
-            "price": "2,970円",
-            "preorder": false,
-            "stock": {
-                "variant-100128304": false,
-                "variant-100128305": false,
-                "variant-100128306": true
-            },
-            "prices": {
-                "sku-03": 2970,
-                "sku-02": 2970,
-                "sku-01": 2970
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SG0003/",
             "title": "【サンリオキャラクターズ】キラキラテレコTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/003/sg0003-01_1.jpg",
@@ -224,20 +207,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX2983/",
-            "title": "【サンリオキャラクターズ】レッグカバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/983/sx2983-01_1.jpg",
-            "price": "1,584円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7233/",
+            "title": "【wiggle wiggle|サンリオ】ともだちマフラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/233/tp7233-03_1.jpg",
+            "price": "2,970円",
             "preorder": false,
             "stock": {
-                "variant-99392662": true,
-                "variant-99392663": true,
-                "variant-99392664": true
+                "variant-100128304": false,
+                "variant-100128305": false,
+                "variant-100128306": true
             },
             "prices": {
-                "sku-01": 1584,
-                "sku-03": 1584,
-                "sku-02": 1584
+                "sku-03": 2970,
+                "sku-02": 2970,
+                "sku-01": 2970
             }
         },
         {
@@ -288,7 +271,7 @@
             "price": "2,090円",
             "preorder": false,
             "stock": {
-                "variant-100128403": true,
+                "variant-100128403": false,
                 "variant-100128404": false
             },
             "prices": {
@@ -329,6 +312,23 @@
                 "sku-16": 2035,
                 "sku-11": 2035,
                 "sku-06": 2035
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX2983/",
+            "title": "【サンリオキャラクターズ】レッグカバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/983/sx2983-01_1.jpg",
+            "price": "1,584円",
+            "preorder": false,
+            "stock": {
+                "variant-99392662": true,
+                "variant-99392663": true,
+                "variant-99392664": true
+            },
+            "prices": {
+                "sku-01": 1584,
+                "sku-03": 1584,
+                "sku-02": 1584
             }
         },
         {
@@ -397,23 +397,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/PE2731/",
-            "title": "【サンリオ】ユカタニコヌイキーホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/731/pe2731-01_1.jpg",
-            "price": "1,320円",
-            "preorder": false,
-            "stock": {
-                "variant-96054047": false,
-                "variant-96054045": false,
-                "variant-96054046": false
-            },
-            "prices": {
-                "sku-01": 1320,
-                "sku-03": 1320,
-                "sku-02": 1320
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TP7230/",
             "title": "【wiggle wiggle|サンリオ】スカーフ付トレーナー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/230/tp7230-04_1.jpg",
@@ -434,6 +417,23 @@
                 "sku-04": 3520,
                 "sku-07": 3520,
                 "sku-01": 3520
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/PE2731/",
+            "title": "【サンリオ】ユカタニコヌイキーホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/731/pe2731-01_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-96054047": false,
+                "variant-96054045": false,
+                "variant-96054046": false
+            },
+            "prices": {
+                "sku-01": 1320,
+                "sku-03": 1320,
+                "sku-02": 1320
             }
         },
         {
@@ -526,6 +526,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/NF4025/",
+            "title": "【サンリオ】ジャンパースカート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/025/nf4025-04_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-94699931": false,
+                "variant-94699929": false,
+                "variant-94699933": false,
+                "variant-94699932": false,
+                "variant-94699930": false,
+                "variant-94699928": false
+            },
+            "prices": {
+                "sku-05": 1980,
+                "sku-01": 1980
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/ST2805/",
             "title": "【サンリオ】ぷっくりドームシール",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/805/st2805-02_1.jpg",
@@ -577,25 +596,6 @@
                 "sku-19": 2376,
                 "sku-13": 2376,
                 "sku-07": 2376
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NF4025/",
-            "title": "【サンリオ】ジャンパースカート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/025/nf4025-04_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-94699931": false,
-                "variant-94699929": false,
-                "variant-94699933": false,
-                "variant-94699932": false,
-                "variant-94699930": false,
-                "variant-94699928": false
-            },
-            "prices": {
-                "sku-05": 1980,
-                "sku-01": 1980
             }
         },
         {

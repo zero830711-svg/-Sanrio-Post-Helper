@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2026-12-27T20:51:51+00:00",
+    "fetchedAt": "2026-12-28T07:01:38+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG6069/",
-            "title": "(サンリオキャラクターズ)KITTY スリッポン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/069/rg6069-01_1.jpg",
-            "price": "7,040円",
-            "preorder": false,
-            "stock": {
-                "variant-97613043": true,
-                "variant-97613045": false,
-                "variant-97613044": true,
-                "variant-97613046": true
-            },
-            "prices": {
-                "sku-01": 7040,
-                "sku-03": 7040
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ4329/",
             "title": "(HELLO KITTY) アップリケスウェットパンツ",
@@ -36,6 +19,23 @@
                 "sku-05": 6435,
                 "sku-03": 6435,
                 "sku-01": 6435
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG6069/",
+            "title": "(サンリオキャラクターズ)KITTY スリッポン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/069/rg6069-01_1.jpg",
+            "price": "7,040円",
+            "preorder": false,
+            "stock": {
+                "variant-97613043": true,
+                "variant-97613045": false,
+                "variant-97613044": false,
+                "variant-97613046": true
+            },
+            "prices": {
+                "sku-01": 7040,
+                "sku-03": 7040
             }
         },
         {
@@ -86,6 +86,40 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ4326/",
+            "title": "(HELLO KITTY)パターンカーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/326/sj4326-01_1.jpg",
+            "price": "5,940円",
+            "preorder": false,
+            "stock": {
+                "variant-98812726": false,
+                "variant-98812727": true,
+                "variant-99548754": false
+            },
+            "prices": {
+                "sku-01": 5940,
+                "sku-02": 5940,
+                "sku-03": 5940
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU7417/",
+            "title": "(サンリオキャラクターズ)トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/417/su7417-01_1.jpg",
+            "price": "3,762円",
+            "preorder": false,
+            "stock": {
+                "variant-99270835": false,
+                "variant-99270836": false,
+                "variant-99693436": true
+            },
+            "prices": {
+                "sku-01": 3762,
+                "sku-02": 3762,
+                "sku-03": 3762
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RG6073/",
             "title": "(サンリオキャラクターズ) キーホルダーチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/073/rg6073-03_1.jpg",
@@ -127,37 +161,22 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU7417/",
-            "title": "(サンリオキャラクターズ)トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/417/su7417-01_1.jpg",
-            "price": "3,762円",
+            "url": "https://brandavenue.rakuten.co.jp/item/SK5835/",
+            "title": "(サンリオキャラクターズ)サマーマスコットホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/835/sk5835-01_1.jpg",
+            "price": "2,673円",
             "preorder": false,
             "stock": {
-                "variant-99270835": false,
-                "variant-99270836": false,
-                "variant-99693436": true
+                "variant-98885645": false,
+                "variant-98885646": false,
+                "variant-98885647": true,
+                "variant-98885648": true
             },
             "prices": {
-                "sku-01": 3762,
-                "sku-02": 3762,
-                "sku-03": 3762
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ4326/",
-            "title": "(HELLO KITTY)パターンカーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/326/sj4326-01_1.jpg",
-            "price": "5,940円",
-            "preorder": false,
-            "stock": {
-                "variant-98812726": false,
-                "variant-98812727": true,
-                "variant-99548754": false
-            },
-            "prices": {
-                "sku-01": 5940,
-                "sku-02": 5940,
-                "sku-03": 5940
+                "sku-01": 2673,
+                "sku-02": 2673,
+                "sku-03": 2673,
+                "sku-04": 2673
             }
         },
         {
@@ -180,25 +199,6 @@
                 "sku-01": 3960,
                 "sku-02": 3960,
                 "sku-07": 3960
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK5835/",
-            "title": "(サンリオキャラクターズ)サマーマスコットホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/835/sk5835-01_1.jpg",
-            "price": "2,673円",
-            "preorder": false,
-            "stock": {
-                "variant-98885645": false,
-                "variant-98885646": false,
-                "variant-98885647": true,
-                "variant-98885648": true
-            },
-            "prices": {
-                "sku-01": 2673,
-                "sku-02": 2673,
-                "sku-03": 2673,
-                "sku-04": 2673
             }
         },
         {

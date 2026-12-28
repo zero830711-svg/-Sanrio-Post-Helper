@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-27T20:48:56+00:00",
+    "fetchedAt": "2026-12-28T06:58:02+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -238,7 +238,7 @@
             "preorder": false,
             "stock": {
                 "variant-98157596": true,
-                "variant-98157597": false,
+                "variant-98157597": true,
                 "variant-98157598": true
             },
             "prices": {
@@ -300,19 +300,6 @@
                 "sku-03": 3597,
                 "sku-02": 3597,
                 "sku-01": 3597
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RN5104/",
-            "title": "\"HELLO KITTY\"ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/104/rn5104-01_1.jpg",
-            "price": "2,200円",
-            "preorder": false,
-            "stock": {
-                "variant-97957194": false
-            },
-            "prices": {
-                "sku-01": 2200
             }
         },
         {

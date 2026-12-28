@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-27T20:49:25+00:00",
+    "fetchedAt": "2026-12-28T06:58:39+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SY2477/",
+            "title": "<HELLO KITTY * UNITED ARROWS>チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/477/sy2477-01_1.jpg",
+            "price": "3,300円",
+            "preorder": false,
+            "stock": {
+                "variant-99585692": true,
+                "variant-99585691": false
+            },
+            "prices": {
+                "sku-01": 3300,
+                "sku-02": 3300
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TA6561/",
             "title": "<HELLO KITTY * UNITED ARROWS>フェイス バッグ",
@@ -31,21 +46,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SY2477/",
-            "title": "<HELLO KITTY * UNITED ARROWS>チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/477/sy2477-01_1.jpg",
-            "price": "3,300円",
-            "preorder": false,
-            "stock": {
-                "variant-99585692": true,
-                "variant-99585691": false
-            },
-            "prices": {
-                "sku-01": 3300,
-                "sku-02": 3300
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/QH5438/",
             "title": "<HELLO KITTY * UNITED ARROWS>チャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/438/qh5438-02_1.jpg",
@@ -58,21 +58,6 @@
             "prices": {
                 "sku-02": 3300,
                 "sku-01": 3300
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC9965/",
-            "title": "<HELLO KITTY * UNITED ARROWS>エコトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/965/tc9965-01_1.jpg",
-            "price": "6,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99677545": false,
-                "variant-99677546": false
-            },
-            "prices": {
-                "sku-01": 6600,
-                "sku-02": 6600
             }
         },
         {
@@ -147,16 +132,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6591/",
-            "title": "<HELLO KITTY * UNITED ARROWS>リボン 晴雨兼用 折り畳み傘",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/591/ta6591-01_1.jpg",
-            "price": "11,000円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TC9965/",
+            "title": "<HELLO KITTY * UNITED ARROWS>エコトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/965/tc9965-01_1.jpg",
+            "price": "6,600円",
             "preorder": false,
             "stock": {
-                "variant-99585699": true
+                "variant-99677545": false,
+                "variant-99677546": false
             },
             "prices": {
-                "sku-01": 11000
+                "sku-01": 6600,
+                "sku-02": 6600
             }
         },
         {
@@ -180,6 +167,19 @@
             "preorder": false,
             "stock": {
                 "variant-99585686": true
+            },
+            "prices": {
+                "sku-01": 11000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6591/",
+            "title": "<HELLO KITTY * UNITED ARROWS>リボン 晴雨兼用 折り畳み傘",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/591/ta6591-01_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99585699": true
             },
             "prices": {
                 "sku-01": 11000
