@@ -1,23 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T13:13:42+00:00",
+    "fetchedAt": "2026-12-29T22:49:53+00:00",
     "trackingVersion": 2,
-    "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/PR5238/",
-            "title": "【GALFY*KUROMI】クロミちゃんとGALFYの半袖TEE",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/238/pr5238-03_1.jpg",
-            "price": "14,080円",
-            "preorder": false,
-            "stock": {
-                "variant-95861207": false,
-                "variant-95861209": false,
-                "variant-95861208": false,
-                "variant-95861210": false
-            },
-            "prices": {
-                "sku-03": 14080,
-                "sku-01": 14080
-            }
-        }
-    ]
+    "items": []
 }

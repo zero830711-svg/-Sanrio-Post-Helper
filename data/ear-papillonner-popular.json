@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T12:49:21+00:00",
+    "fetchedAt": "2026-12-29T22:20:31+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -29,6 +29,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8057/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】ミニ樹脂パーツトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/rr8057-01_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-98148181": true
+            },
+            "prices": {
+                "sku-01": 11000
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RR8045/",
             "title": "【HELLO KITTY(ハローキティ)×ear】ロングウォレット/長財布",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/045/rr8045-04_1.jpg",
@@ -45,19 +58,6 @@
                 "sku-02": 33000,
                 "sku-03": 33000,
                 "sku-01": 33000
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8057/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】ミニ樹脂パーツトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/rr8057-01_1.jpg",
-            "price": "11,000円",
-            "preorder": false,
-            "stock": {
-                "variant-98148181": true
-            },
-            "prices": {
-                "sku-01": 11000
             }
         },
         {
@@ -143,13 +143,13 @@
             "url": "https://brandavenue.rakuten.co.jp/item/RR8048/",
             "title": "【HELLO KITTY(ハローキティ)×ear】レインコート《2WAY》",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/048/rr8048-01_1.jpg",
-            "price": "19,250円",
+            "price": "17,875円",
             "preorder": false,
             "stock": {
                 "variant-98148198": true
             },
             "prices": {
-                "sku-01": 19250
+                "sku-01": 17875
             }
         },
         {

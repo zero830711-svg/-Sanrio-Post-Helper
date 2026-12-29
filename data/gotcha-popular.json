@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T13:10:31+00:00",
+    "fetchedAt": "2026-12-29T22:47:02+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -301,23 +301,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0924/",
-            "title": "【GOTCHA ガッチャ】 KIDS 日焼け ハローキティ サングラス T",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/924/sj0924-01_1.jpg",
-            "price": "3,990円",
-            "preorder": false,
-            "stock": {
-                "variant-98794606": true,
-                "variant-98794607": false,
-                "variant-98794608": true,
-                "variant-98794609": false,
-                "variant-98794610": true
-            },
-            "prices": {
-                "sku-01": 3990
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RX9898/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ステッカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/898/rx9898-01_1.jpg",
@@ -334,6 +317,23 @@
                 "sku-02": 500,
                 "sku-03": 500,
                 "sku-04": 500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0924/",
+            "title": "【GOTCHA ガッチャ】 KIDS 日焼け ハローキティ サングラス T",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/924/sj0924-01_1.jpg",
+            "price": "3,990円",
+            "preorder": false,
+            "stock": {
+                "variant-98794606": true,
+                "variant-98794607": false,
+                "variant-98794608": true,
+                "variant-98794609": false,
+                "variant-98794610": true
+            },
+            "prices": {
+                "sku-01": 3990
             }
         }
     ]

@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-29T12:51:49+00:00",
+    "fetchedAt": "2026-12-29T22:23:26+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SS8557/",
+            "title": "HELLO KITTY(ハローキティ) スクエアマルチポーチ キルティング KT-P5274",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/557/ss8557-01_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-99174167": true,
+                "variant-99174166": true
+            },
+            "prices": {
+                "sku-01": 4950,
+                "sku-02": 4950
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SS8561/",
             "title": "HELLO KITTY(ハローキティ) 口金ミニ財布 キルティング KT-W5272",
@@ -30,21 +45,6 @@
             "prices": {
                 "sku-01": 4620,
                 "sku-02": 4620
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SS8557/",
-            "title": "HELLO KITTY(ハローキティ) スクエアマルチポーチ キルティング KT-P5274",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/557/ss8557-01_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-99174167": true,
-                "variant-99174166": true
-            },
-            "prices": {
-                "sku-01": 4950,
-                "sku-02": 4950
             }
         },
         {

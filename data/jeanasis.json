@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T12:51:03+00:00",
+    "fetchedAt": "2026-12-29T22:22:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -45,21 +45,6 @@
             },
             "prices": {
                 "sku-01": 1100
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RK4630/",
-            "title": "【ハローキティ】ラバーバッチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/630/rk4630-02_1.jpg",
-            "price": "660円",
-            "preorder": false,
-            "stock": {
-                "variant-97897921": false,
-                "variant-97897922": false
-            },
-            "prices": {
-                "sku-02": 660,
-                "sku-01": 660
             }
         },
         {
