@@ -2266,7 +2266,7 @@
   if(item.market)return marketPhoto(photoUrls[i],i);
   return item.manufacturer?manufacturerImage(item.url,remotePhotoIndex[i]??i):newsRequest('image',item.url,remotePhotoIndex[i]??i);
  }
- function loadPhotos(){if(!selected){photoStatus();return;}const item=selected,seq=detailSeq,files=photoFiles;for(const i of photoOrder){if(photoFiles[i]||photoErrors[i])continue;photoFiles[i]='loading';photoFile(item,i).then(file=>{if(seq===detailSeq&&files===photoFiles){photoFiles[i]=file;photoStatus();}}).catch(()=>{if(seq===detailSeq&&files===photoFiles){delete photoFiles[i];photoErrors[i]=true;photoStatus();}});}photoStatus();}
+ function loadPhotos(){if(!selected){photoStatus();return;}const item=selected,seq=detailSeq,files=photoFiles;for(const i of photoOrder){if(photoFiles[i]||photoErrors[i])continue;photoFiles[i]='loading';photoFile(item,i).then(file=>{if(seq===detailSeq&&files===photoFiles){photoFiles[i]=file;window.sphDiagnostic?.('写真','成功');photoStatus();}}).catch(()=>{if(seq===detailSeq&&files===photoFiles){delete photoFiles[i];photoErrors[i]=true;window.sphDiagnostic?.('写真','失敗');photoStatus();}});}photoStatus();}
  const photoViewer=$('otaPhotoPreview');
  let photoViewerItems=[],photoViewerIndex=0,photoViewerOwner=null;
  function renderPhotoPreview(){
@@ -2882,9 +2882,9 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
    if(item.extraSource==='overseas')d.text=overseasDraft(item).split('\n')[0]+'\n'+d.text;
    if(item.ideaShop){d.text=shopDraftText(d.text);if(!officialAiFits(d.text,item))d.text=shopDraftText('🎀 '+payload.title+'\n#ちいかわ');}
    if(!officialAiFits(d.text,item))throw Error('生成文が長すぎます。本文は変更していません。');
-   currentAiSelection=signature;
+   window.sphDiagnostic?.('AI',d.fallback?'簡易生成':'成功');currentAiSelection=signature;
    $('otaOfficialAiText').value=d.text;$('otaOfficialAiPreview').hidden=false;status.textContent=(d.detailStatus==='official'?'公式詳細確認済み。':d.detailStatus==='listing'?'掲載情報のみ使用。':'')+(d.fallback?'確認済み事実から短文を作成しました。':'')+'本文・写真は変更していません。内容を確認してから使えます。';
-  }catch(e){if(seq===detailSeq){status.textContent=e.message;$('otaEditorStatus').textContent=e.message;}}
+  }catch(e){if(seq===detailSeq){window.sphDiagnostic?.('AI','失敗');status.textContent=e.message;$('otaEditorStatus').textContent=e.message;}}
   finally{if(seq===detailSeq)b.disabled=false;}
  }
  $('otaOfficialAiMake').onclick=()=>makeEditorAi(false);

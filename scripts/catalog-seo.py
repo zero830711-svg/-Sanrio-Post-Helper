@@ -35,6 +35,20 @@ def character_update(raw,current,block,products):
   raise RuntimeError('Concurrent product edit; refresh the catalog plan')
  return replace_block(current,block)
 def describe(name):return f'{name}のグッズを写真付きで探せる非公式ファンガイド。ぬいぐるみ、バッグ・ポーチ、文具、ファッションなどを用途から探し、Amazon・楽天市場で種類やサイズ、最新の価格・在庫を確認できます。'
+def description_saved(page,expected):
+ meta=page.get('aioseo_meta_data') or {}
+ if 'description' in meta:return meta['description']==expected
+ return (page.get('excerpt') or {}).get('raw','').strip()==expected.strip()
+
+def verify_description(wp,page,expected):
+ if description_saved(page,expected):return
+ path='/wp/v2/pages/'+str(page['id'])
+ current=wp.call(path+'?context=edit&_fields=id,excerpt,aioseo_meta_data')
+ if description_saved(current,expected):return
+ wp.call(path,seo_payload(expected))
+ if not description_saved(wp.call(path+'?context=edit&_fields=id,excerpt,aioseo_meta_data'),expected):
+  raise RuntimeError('Description verification failed for page '+str(page['id']))
+
 def seo_payload(description):return {'excerpt':description,'aioseo_meta_data':{'description':description,'og_description':description,'twitter_description':description}}
 def landing(name,key,g,products,related):
  category,label,intro,check=GENRES[g]
@@ -86,11 +100,11 @@ def run(wp=None,index=None):
   old=existing.get(slug)
   if old and MARK not in old['content']['raw']:raise RuntimeError('Unmanaged existing slug: '+slug)
   if old:
-   if landing_equivalent(old['content']['raw'],raw) and old.get('aioseo_meta_data',{}).get('description')==description:published.append((old['id'],slug));continue
+   if landing_equivalent(old['content']['raw'],raw) and description_saved(old,description):published.append((old['id'],slug));continue
    saved=wp.call('/wp/v2/pages/'+str(old['id']),payload)
   else:saved=wp.call('/wp/v2/pages',payload)
   if saved['slug']!=slug or saved['status']!='publish':raise RuntimeError('Landing publish mismatch')
-  if saved.get('aioseo_meta_data',{}).get('description')!=description:raise RuntimeError('Landing description not saved')
+  verify_description(wp,saved,description)
   published.append((saved['id'],slug));print('SEO LANDING',slug,'matched',len(pool),'shown',min(24,len(pool)),flush=True)
  for key,(pid,slug,name) in c.CHARACTERS.items():
   old=byid[pid];raw=old['content']['raw'];products=catalog[key];counts=collections.Counter(x['category'] for x in products)
@@ -101,12 +115,12 @@ def run(wp=None,index=None):
   updated=replace_block(raw,block)
   description=describe(name);payload=seo_payload(description);payload['content']=updated
   # A clean manual excerpt also prevents the theme from deriving descriptions from inline CSS.
-  if updated!=raw or old.get('aioseo_meta_data',{}).get('description')!=description:
+  if updated!=raw or not description_saved(old,description):
    current=wp.call('/wp/v2/pages/'+str(pid)+'?context=edit&_fields=content')
    payload['content']=character_update(raw,current['content']['raw'],block,products)
    saved=wp.call('/wp/v2/pages/'+str(pid),payload)
    if [x['code'] for x in c.extract_existing_cards(saved['content']['raw'])]!=[x['code'] for x in products]:raise RuntimeError('Existing products changed')
-   if saved.get('aioseo_meta_data',{}).get('description')!=description:raise RuntimeError('Character description not saved')
+   verify_description(wp,saved,description)
   print('SEO CHARACTER',slug,'preserved',len(products),flush=True)
  for pid,description in [(805,'サンリオグッズをキャラクターや用途から探せる非公式ファンサイト。写真付きの商品カタログ、バッグ・ぬいぐるみ・ファッションのジャンル別ガイド、韓国カフェの訪問記を掲載しています。'),(804,'サンリオ関連商品をキャラクター・ジャンル・商品名から検索できる写真付きカタログ。バッグ、ぬいぐるみ、文具、ファッションなどを探し、Amazon・楽天市場で最新の価格や在庫をご確認いただけます。')]:
   wp.call('/wp/v2/pages/'+str(pid),seo_payload(description))

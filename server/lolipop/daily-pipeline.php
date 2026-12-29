@@ -24,7 +24,7 @@ if(($_GET['action']??'')==='workspace'){
    $q=$db->prepare("INSERT INTO sph_work_state_v1(uid,stamp,body) VALUES(?,?,?) ON DUPLICATE KEY UPDATE body=IF(VALUES(stamp)>stamp,VALUES(body),body),stamp=GREATEST(stamp,VALUES(stamp))");
    $db->beginTransaction();
    foreach($rows as $r){
-    if(!is_array($r)||!in_array($r['s']??'',['daily','draft','queue','stock','links','watch','flow','posted','recall','news','overseas','used'],true)||!is_string($r['k']??null)||strlen($r['k'])>5000||!is_int($r['t']??null)||$r['t']<1||$r['t']>time()*1000+600000||!array_key_exists('v',$r))throw new InvalidArgumentException();
+    if(!is_array($r)||!in_array($r['s']??'',['daily','draft','queue','stock','grouping','links','watch','flow','posted','recall','news','overseas','used'],true)||!is_string($r['k']??null)||strlen($r['k'])>5000||!is_int($r['t']??null)||$r['t']<1||$r['t']>time()*1000+600000||!array_key_exists('v',$r))throw new InvalidArgumentException();
     $q->execute([hash('sha256',$r['s'].'|'.$r['k']),$r['t'],json_encode($r,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)]);
    }
    $db->commit();echo '{"ok":true}';exit;

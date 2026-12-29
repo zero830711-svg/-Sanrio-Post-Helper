@@ -152,6 +152,13 @@ function pf_chii_public_urls(string $html,string $shop):array{
    if(count($out)>=8)break 2;
   }
  }
+ if(!$out){
+  foreach($x->query('//*[@data-shop-id="'.$sid.'"]//a[@href]') as $a){
+   $link=explode('?',(string)$a->getAttribute('href'),2)[0];
+   if(!preg_match('~^https://item\.rakuten\.co\.jp/'.preg_quote($shop,'~').'/[a-zA-Z0-9_-]+/$~D',$link))continue;
+   $out[$link]=true;if(count($out)>=6)break;
+  }
+ }
  return array_keys($out);
 }
 function pf_chii_public_row(string $html,string $url,string $shop,array $settings):?array{
@@ -175,7 +182,7 @@ function pf_chii_public_pages(array $urls):array{
   $m=curl_multi_init();$handles=[];
   foreach($pair as $url){
    if(!preg_match('~^https://(?:item\.rakuten\.co\.jp/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+/|search\.rakuten\.co\.jp/search/mall/%[a-fA-F0-9%]+/\?sid=[0-9]{6})$~D',$url))continue;
-   $body=(object)['text'=>''];$c=curl_init($url);curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>9,CURLOPT_USERAGENT=>'Mozilla/5.0',CURLOPT_WRITEFUNCTION=>static function($c,$chunk)use($body){if(strlen($body->text)+strlen($chunk)>1800000)return 0;$body->text.=$chunk;return strlen($chunk);}]);
+   $body=(object)['text'=>''];$c=curl_init($url);curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>(defined('SPH_STOCK_RUNNER')?18:9),CURLOPT_ENCODING=>'',CURLOPT_USERAGENT=>'Mozilla/5.0',CURLOPT_WRITEFUNCTION=>static function($c,$chunk)use($body){if(strlen($body->text)+strlen($chunk)>1800000)return 0;$body->text.=$chunk;return strlen($chunk);}]);
    curl_multi_add_handle($m,$c);$handles[]=[$url,$c,$body];
   }
   do{$status=curl_multi_exec($m,$running);if($running)curl_multi_select($m,0.2);}while($running&&$status===CURLM_OK);
@@ -187,10 +194,11 @@ function pf_chii_public_stock(string $shop,array $settings):array{
  $key='chii-public-v1-'.hash('sha256',$shop.'|'.($settings['affiliateId']??''));$cached=pf_read($key);
  if(($cached['at']??0)>time()-900&&is_array($cached['rows']??null))return $cached;
  $search='https://search.rakuten.co.jp/search/mall/'.rawurlencode('ちいかわ').'/?sid='.PF_CHII_SHOP_IDS[$shop];
- $pages=pf_chii_public_pages([$search]);if(!isset($pages[$search]))return ['at'=>time(),'rows'=>[]];
+ $pages=pf_chii_public_pages([$search]);if(!isset($pages[$search])&&defined('SPH_STOCK_RUNNER')){sleep(1);$pages=pf_chii_public_pages([$search]);}
+ if(!isset($pages[$search]))return ['at'=>time(),'rows'=>[],'reason'=>'search fetch failed'];
  $urls=pf_chii_public_urls($pages[$search],$shop);$pages=pf_chii_public_pages(array_slice($urls,0,6));$rows=[];
  foreach($pages as $url=>$html){$row=pf_chii_public_row($html,$url,$shop,$settings);if($row)$rows[]=$row;}
- $result=['at'=>time(),'rows'=>$rows];if($rows)pf_write($key,$result);return $result;
+ $result=['at'=>time(),'rows'=>$rows,'reason'=>$rows?'verified':(!$urls?'no matching links':(!$pages?'detail fetch failed':'stock or identity unconfirmed'))];if($rows)pf_write($key,$result);return $result;
 }
 // A short-lived fallback from the authenticated deployment runner; no credentials or
 // affiliate URLs are stored in the snapshot. Recreate the opted-in search link at request time.

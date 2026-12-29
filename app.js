@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.28-3793";
+const APP_VERSION="2026.12.29-3799";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -4806,7 +4806,8 @@ $("archiveList").addEventListener("click",async e=>{
     const id=String(btn.dataset.id);
     if(btn.dataset.action==="separate-product")separatedProductIds.add(id);else separatedProductIds.delete(id);
     try{localStorage.setItem("sphSeparatedProductIds",JSON.stringify([...separatedProductIds]))}catch(e){}
-    await renderArchive();return;
+    window.sphWork?.put('grouping',id,{separate:separatedProductIds.has(id)});
+    await renderArchive();await renderToday();return;
   }
   if(btn.dataset.action==="more"){
     archiveLimit+=50;
@@ -4948,4 +4949,23 @@ function amazonAppAnchor(anchor,value,label='Amazonアプリで開く'){
   if(ios||/Android/.test(navigator.userAgent||''))anchor.removeAttribute('target');else anchor.target='_blank';
   anchor.rel='noopener noreferrer';return true;
  }catch{return false;}
+}
+
+if(window.sphWork){
+ const legacyChoices=Object.fromEntries([...separatedProductIds].map(id=>[id,{separate:true}]));
+ function restoreChoices(){
+  const choices=sphWork.loadMap('grouping');
+  let changed=false;
+  for(const [id,row] of Object.entries(choices)){
+   if(typeof row?.separate!=='boolean'||row.separate===separatedProductIds.has(id))continue;
+   if(row.separate)separatedProductIds.add(id);else separatedProductIds.delete(id);
+   changed=true;
+  }
+  if(changed){
+   try{localStorage.setItem('sphSeparatedProductIds',JSON.stringify([...separatedProductIds]))}catch{}
+   renderArchive();renderToday();
+  }
+ }
+ document.addEventListener('sph-work-sync',restoreChoices);
+ document.addEventListener('DOMContentLoaded',()=>{sphWork.seed('grouping',legacyChoices);restoreChoices()});
 }

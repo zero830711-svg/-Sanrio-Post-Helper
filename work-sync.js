@@ -1,7 +1,21 @@
 /* Sanrio only. Per-key changes, including explicit clears. */
+window.sphDiagnostic=(()=>{
+ const key='sphOperationLog1',box=document.getElementById('operationRows'),copy=document.getElementById('operationCopy');
+ let rows=[];
+ try{rows=JSON.parse(localStorage.getItem(key)||'[]').filter(s=>typeof s==='string'&&/^[-0-9TZ:.]+ (写真|AI) (成功|失敗|簡易生成)$/.test(s)).slice(0,30)}catch{}
+ function draw(){if(box)box.textContent=rows.join('\n')||'まだ記録がありません'}
+ draw();
+ if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(box.textContent);copy.textContent='コピーしました'}catch{copy.textContent='上の記録を選択してコピーしてください'}};
+ return (kind,state)=>{
+  if(!['写真','AI'].includes(kind)||!['成功','失敗','簡易生成'].includes(state))return;
+  rows.unshift(new Date().toISOString()+' '+kind+' '+state);rows.length=Math.min(rows.length,30);
+  try{localStorage.setItem(key,JSON.stringify(rows))}catch{}
+  draw();
+ };
+})();
 window.sphWork=(()=>{
  const records=new Map(),dirty=new Set(),adapters={},cache=new Map();
- const stores={queue:'sphQueueDeferredV1',stock:'sphTodayAvailabilityV1',links:'sphShortTargetsV1',watch:'sphArchiveWatchByPost1',flow:'sphRakutenFlowShortLinksV1'};
+ const stores={grouping:'sphGroupChoices1',queue:'sphQueueDeferredV1',stock:'sphTodayAvailabilityV1',links:'sphShortTargetsV1',watch:'sphArchiveWatchByPost1',flow:'sphRakutenFlowShortLinksV1'};
  let db,active=false,timer,booted=false,applied=false;
  const code=(s,k)=>s+'|'+k;
  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch{return {}}};
