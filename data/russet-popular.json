@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T19:17:13+00:00",
+    "fetchedAt": "2026-12-29T03:07:08+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -58,21 +58,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TK4253/",
-            "title": "《 Hello Kitty × russet 》リバーシブルビッグトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/253/tk4253-01_1.jpg",
-            "price": "36,300円",
-            "preorder": true,
-            "stock": {
-                "variant-100037383": true,
-                "variant-100037387": false
-            },
-            "prices": {
-                "sku-01": 36300,
-                "sku-02": 36300
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TK4254/",
             "title": "《 Hello Kitty × russet 》フラップポケットマルチポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/254/tk4254-05_1.jpg",
@@ -91,6 +76,21 @@
                 "sku-03": 14300,
                 "sku-01": 14300,
                 "sku-04": 14300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TK4253/",
+            "title": "《 Hello Kitty × russet 》リバーシブルビッグトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/253/tk4253-01_1.jpg",
+            "price": "36,300円",
+            "preorder": true,
+            "stock": {
+                "variant-100037383": true,
+                "variant-100037387": false
+            },
+            "prices": {
+                "sku-01": 36300,
+                "sku-02": 36300
             }
         }
     ]

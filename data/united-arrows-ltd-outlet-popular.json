@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-28T19:26:56+00:00",
+    "fetchedAt": "2026-12-29T03:15:50+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1183/",
+            "title": "<HELLO KITTY * UNITED ARROWS>リボン ショルダーバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/183/tn1183-01_1.jpg",
+            "price": "10,472円",
+            "preorder": false,
+            "stock": {
+                "variant-100046802": true,
+                "variant-100046803": true
+            },
+            "prices": {
+                "sku-01": 10472,
+                "sku-02": 10472
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TA1545/",
             "title": "<HELLO KITTY * UNITED ARROWS>トートバッグ",
@@ -48,18 +63,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1183/",
-            "title": "<HELLO KITTY * UNITED ARROWS>リボン ショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/183/tn1183-01_1.jpg",
-            "price": "10,472円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TC9117/",
+            "title": "<HELLO KITTY*ATTISESSION>ボクサー ショーツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/117/tc9117-02_1.jpg",
+            "price": "4,455円",
             "preorder": false,
             "stock": {
-                "variant-100046802": true,
-                "variant-100046803": true
+                "variant-99661626": true,
+                "variant-99661627": true
             },
             "prices": {
-                "sku-01": 10472,
-                "sku-02": 10472
+                "sku-02": 4455,
+                "sku-01": 4455
             }
         },
         {
@@ -86,21 +101,6 @@
                 "sku-02": 2002,
                 "sku-06": 2002,
                 "sku-01": 2002
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC9117/",
-            "title": "<HELLO KITTY*ATTISESSION>ボクサー ショーツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/117/tc9117-02_1.jpg",
-            "price": "4,455円",
-            "preorder": false,
-            "stock": {
-                "variant-99661626": true,
-                "variant-99661627": true
-            },
-            "prices": {
-                "sku-02": 4455,
-                "sku-01": 4455
             }
         },
         {

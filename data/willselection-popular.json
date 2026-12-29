@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T19:24:24+00:00",
+    "fetchedAt": "2026-12-29T03:13:16+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -12,6 +12,23 @@
                 "variant-99872380": true,
                 "variant-99872381": true,
                 "variant-99872382": true
+            },
+            "prices": {
+                "sku-01": 10890,
+                "sku-02": 10890,
+                "sku-03": 10890
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TH0606/",
+            "title": "WILLSELECTION*HELLO KITTY ジャガードニット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/606/th0606-01_1.jpg",
+            "price": "10,890円",
+            "preorder": false,
+            "stock": {
+                "variant-99872377": false,
+                "variant-99872378": false,
+                "variant-99872379": false
             },
             "prices": {
                 "sku-01": 10890,
@@ -34,23 +51,6 @@
                 "sku-01": 16500,
                 "sku-02": 16500,
                 "sku-03": 16500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TH0606/",
-            "title": "WILLSELECTION*HELLO KITTY ジャガードニット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/606/th0606-01_1.jpg",
-            "price": "10,890円",
-            "preorder": false,
-            "stock": {
-                "variant-99872377": false,
-                "variant-99872378": false,
-                "variant-99872379": false
-            },
-            "prices": {
-                "sku-01": 10890,
-                "sku-02": 10890,
-                "sku-03": 10890
             }
         },
         {

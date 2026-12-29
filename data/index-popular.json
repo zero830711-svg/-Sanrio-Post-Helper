@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T19:40:02+00:00",
+    "fetchedAt": "2026-12-29T03:30:58+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -15,29 +15,6 @@
             "prices": {
                 "sku-01": 2783,
                 "sku-02": 2783
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RQ7004/",
-            "title": "【ポムポムプリン】フリルケーブルニット【洗濯機OK・毛玉軽減】",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/004/rq7004-01_1.jpg",
-            "price": "3,983円",
-            "preorder": false,
-            "stock": {
-                "variant-97963037": false,
-                "variant-97963041": false,
-                "variant-97963038": false,
-                "variant-97963042": false,
-                "variant-97963039": false,
-                "variant-97963043": false,
-                "variant-97963040": false,
-                "variant-97963044": false
-            },
-            "prices": {
-                "sku-01": 3983,
-                "sku-03": 3983,
-                "sku-05": 3983,
-                "sku-07": 3983
             }
         },
         {
@@ -72,6 +49,29 @@
                 "sku-01": 2783,
                 "sku-02": 2783,
                 "sku-03": 2783
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RQ7004/",
+            "title": "【ポムポムプリン】フリルケーブルニット【洗濯機OK・毛玉軽減】",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/004/rq7004-01_1.jpg",
+            "price": "3,983円",
+            "preorder": false,
+            "stock": {
+                "variant-97963037": false,
+                "variant-97963041": false,
+                "variant-97963038": false,
+                "variant-97963042": false,
+                "variant-97963039": false,
+                "variant-97963043": false,
+                "variant-97963040": false,
+                "variant-97963044": false
+            },
+            "prices": {
+                "sku-01": 3983,
+                "sku-03": 3983,
+                "sku-05": 3983,
+                "sku-07": 3983
             }
         },
         {

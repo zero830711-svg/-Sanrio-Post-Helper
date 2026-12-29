@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T19:20:15+00:00",
+    "fetchedAt": "2026-12-29T03:09:24+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -95,21 +95,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5543/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY タテ型マルチポーチ PJKT-P003",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/543/tc5543-01_1.jpg",
-            "price": "5,060円",
-            "preorder": false,
-            "stock": {
-                "variant-99643315": true,
-                "variant-99643316": true
-            },
-            "prices": {
-                "sku-01": 5060,
-                "sku-02": 5060
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TB2427/",
             "title": "Sanrio characters(サンリオキャラクターズ) プリントトートバッグ / ハローキティ KT-5301",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/427/tb2427-03_1.jpg",
@@ -146,18 +131,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5544/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY リールコード付きパスコインケース PJKT-W001",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/544/tc5544-02_1.jpg",
-            "price": "4,070円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5543/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY タテ型マルチポーチ PJKT-P003",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/543/tc5543-01_1.jpg",
+            "price": "5,060円",
             "preorder": false,
             "stock": {
-                "variant-99643428": true,
-                "variant-99643429": true
+                "variant-99643315": true,
+                "variant-99643316": true
             },
             "prices": {
-                "sku-02": 4070,
-                "sku-01": 4070
+                "sku-01": 5060,
+                "sku-02": 5060
             }
         },
         {
@@ -179,6 +164,21 @@
                 "sku-01": 1430,
                 "sku-04": 1430,
                 "sku-03": 1430
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5544/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY リールコード付きパスコインケース PJKT-W001",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/544/tc5544-02_1.jpg",
+            "price": "4,070円",
+            "preorder": false,
+            "stock": {
+                "variant-99643428": true,
+                "variant-99643429": true
+            },
+            "prices": {
+                "sku-02": 4070,
+                "sku-01": 4070
             }
         },
         {
@@ -259,21 +259,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5540/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY ランチトートバッグ サブバッグ PJKT-B004",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/540/tc5540-01_1.jpg",
-            "price": "5,830円",
-            "preorder": false,
-            "stock": {
-                "variant-99643565": true,
-                "variant-99643566": true
-            },
-            "prices": {
-                "sku-01": 5830,
-                "sku-02": 5830
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC5541/",
             "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY 2WAYトートバッグ ショルダーバッグ PJKT-B005",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/541/tc5541-02_1.jpg",
@@ -286,6 +271,21 @@
             "prices": {
                 "sku-02": 9350,
                 "sku-01": 9350
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5540/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY ランチトートバッグ サブバッグ PJKT-B004",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/540/tc5540-01_1.jpg",
+            "price": "5,830円",
+            "preorder": false,
+            "stock": {
+                "variant-99643565": true,
+                "variant-99643566": true
+            },
+            "prices": {
+                "sku-01": 5830,
+                "sku-02": 5830
             }
         },
         {

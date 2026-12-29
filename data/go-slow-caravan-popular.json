@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T19:31:48+00:00",
+    "fetchedAt": "2026-12-29T03:22:18+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -22,21 +22,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RY2230/",
-            "title": "ROOTOTE/ルートート IP.BR.マエカケ.ハローキティー-A",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/230/ry2230-01_1.jpg",
-            "price": "3,300円",
-            "preorder": false,
-            "stock": {
-                "variant-98346057": true,
-                "variant-98346058": true
-            },
-            "prices": {
-                "sku-01": 3300,
-                "sku-02": 3300
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SB2579/",
             "title": "unify/ユニファイ SANRIO ナイロン エンブロイ2WAYショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/579/sb2579-04_1.jpg",
@@ -53,6 +38,21 @@
                 "sku-03": 6050,
                 "sku-02": 6050,
                 "sku-01": 6050
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RY2230/",
+            "title": "ROOTOTE/ルートート IP.BR.マエカケ.ハローキティー-A",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/230/ry2230-01_1.jpg",
+            "price": "3,300円",
+            "preorder": false,
+            "stock": {
+                "variant-98346057": true,
+                "variant-98346058": true
+            },
+            "prices": {
+                "sku-01": 3300,
+                "sku-02": 3300
             }
         },
         {

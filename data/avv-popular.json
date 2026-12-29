@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-28T19:31:14+00:00",
+    "fetchedAt": "2026-12-29T03:21:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -19,6 +19,29 @@
                 "variant-98970997": true,
                 "variant-98970999": true,
                 "variant-98971003": true
+            },
+            "prices": {
+                "sku-01": 2963,
+                "sku-06": 2963
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE8732/",
+            "title": "[110-150]【サンリオ/数量限定】クロミレースアップTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/732/se8732-01_1.jpg",
+            "price": "2,963円",
+            "preorder": false,
+            "stock": {
+                "variant-98971099": true,
+                "variant-98971101": true,
+                "variant-98971103": true,
+                "variant-98971105": true,
+                "variant-98971107": false,
+                "variant-98971100": true,
+                "variant-98971102": true,
+                "variant-98971104": true,
+                "variant-98971106": true,
+                "variant-98971108": true
             },
             "prices": {
                 "sku-01": 2963,
@@ -51,29 +74,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE8732/",
-            "title": "[110-150]【サンリオ/数量限定】クロミレースアップTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/732/se8732-01_1.jpg",
-            "price": "2,963円",
-            "preorder": false,
-            "stock": {
-                "variant-98971099": true,
-                "variant-98971101": true,
-                "variant-98971103": true,
-                "variant-98971105": true,
-                "variant-98971107": false,
-                "variant-98971100": true,
-                "variant-98971102": true,
-                "variant-98971104": true,
-                "variant-98971106": true,
-                "variant-98971108": true
-            },
-            "prices": {
-                "sku-01": 2963,
-                "sku-06": 2963
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/PR6834/",
             "title": "【数量限定】[KIDS][マイメロディ/クロミ]お顔ショルダーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/834/pr6834-01_1.jpg",
@@ -86,6 +86,19 @@
             "prices": {
                 "sku-01": 3457,
                 "sku-02": 3457
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX1120/",
+            "title": "クロミ香り付き保湿リップ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/120/sx1120-01_1.jpg",
+            "price": "550円",
+            "preorder": false,
+            "stock": {
+                "variant-99820197": false
+            },
+            "prices": {
+                "sku-01": 550
             }
         },
         {
@@ -107,19 +120,6 @@
             "prices": {
                 "sku-05": 3072,
                 "sku-01": 3072
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SX1120/",
-            "title": "クロミ香り付き保湿リップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/120/sx1120-01_1.jpg",
-            "price": "550円",
-            "preorder": false,
-            "stock": {
-                "variant-99820197": false
-            },
-            "prices": {
-                "sku-01": 550
             }
         },
         {
@@ -171,9 +171,9 @@
             "stock": {
                 "variant-95990460": true,
                 "variant-95990461": false,
+                "variant-95990464": false,
                 "variant-95990462": false,
-                "variant-95990463": false,
-                "variant-95990464": false
+                "variant-95990463": false
             },
             "prices": {
                 "sku-01": 1919
