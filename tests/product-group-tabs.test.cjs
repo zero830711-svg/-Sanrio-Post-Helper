@@ -73,3 +73,19 @@ test('same photo-set rule also applies to queued drafts and same-day recall; dif
  const groups=r.mergeCandidates([row(x),row(y),row({...y,id:'third'},'2026-12-29')]);
  assert.equal(groups.length,2);assert.equal(groups[0].originals.length,2);assert.equal(groups[0].item.recallArchive.clicks,1126);
 });
+
+test('offline PEZ collaboration groups 3 original posts with distinct retailer IDs and reordered media',()=>{
+ const app=read('app.js'),ops=read('today-ops.js');
+ const c=vm.createContext({...ctx,separatedProductIds:new Set(),revenueProductIds:x=>x.productIds||[],singleCandidateCharacter:()=>''});
+ vm.runInContext(ops.slice(ops.indexOf(' const cleanName='),ops.indexOf(' function weighted('))+'\nthis.todayOps={title,productName};',c);
+ vm.runInContext(app.slice(app.indexOf('function todayProductVariants('),app.indexOf('function compareTodayPosts(')),c);
+ const photos=['a','b','c','d'].map(x=>'https://pbs.twimg.com/media/'+x+'.jpg');
+ const x={id:'pez-1',title:'『はぴだんぶい』 × 『PEZ（ペッツ）』 × 『ear PAPILLONNER』',text:'トリプルコラボ',images:photos,productIds:['asin:B012345678','asin:B012345670'],urlClicks:500,impressions:40000};
+ const history={...x,id:'pez-2',images:[photos[0]],productIds:['asin:B012345678'],urlClicks:77,impressions:5000};
+ const y={id:'pez-3',title:'はぴだんぶい×PEZ×ear PAPILLONNERのトリプルコラボ',text:'バッグなどのアイテムが登場',images:[photos[0],photos[1],photos[3],photos[2]].map(u=>u.replace('/media/','/media/reposted-')),productIds:['asin:B012345679'],urlClicks:549,impressions:40368};
+ for(const order of [[x,history,y],[x,y,history],[y,x,history],[y,history,x],[history,x,y],[history,y,x]]){
+  const rows=c.groupTodayPosts(order);assert.equal(rows.length,1);assert.equal(rows[0].length,3);assert.equal(pg.stats(rows[0]).clicks,1126);
+ }
+ assert.equal(c.groupTodayPosts([x,{...y,productIds:['gtin:1234567890135']},{...x,id:'other',productIds:['gtin:1234567890128'],text:x.text+' 第2弾'}]).length,2);
+ c.separatedProductIds.add(y.id);assert.equal(c.groupTodayPosts([x,history,y]).length,2);
+});

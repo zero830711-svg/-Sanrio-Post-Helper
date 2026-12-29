@@ -56,7 +56,11 @@
   }
   const gtins=unique([item.jan,item.janCode,item.gtin,item.productInfo?.jan,...[...raw.matchAll(/(?:JAN(?:コード)?|ISBN(?:-13)?)[\s:：]*((?:[0-9][ -]?){12}[0-9])(?![0-9])/gi)].map(m=>m[1])].map(v=>String(v||'').replace(/[ -]/g,''))).filter(code=>/^\d{13}$/.test(code)&&new Set(code).size>1&&[...code].reduce((n,d,i)=>n+Number(d)*(i%2?3:1),0)%10===0);
   const releaseDates=unique([...raw.matchAll(/(20\d{2})[年./-](\d{1,2})[月./-](\d{1,2})日?\s*(?:より|から)?\s*(?:発売|予約開始|登場)/gu)].map(m=>m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')));
-  return {keys:unique(keys),focus:unique(focus),gtins,releaseDates};
+  const overviewStyle=heads.concat(String(item.text||'').split('\n')[0]).map(norm).map(h=>{
+   if(/^はぴだんぶいpezペッツearpapillonner(?:の)?(?:トリプルコラボ|コラボ)?$/.test(h))return 'gloss';
+   if(/^はぴだんぶいpezearpapillonnerのトリプルコラボ(?:レーション)?$/.test(h))return 'triple';
+  }).find(Boolean);
+  return {overviewStyle,keys:unique(keys),focus:unique(focus),gtins,releaseDates};
  }
  const makers=/グルマンディーズ|バンダイ|タカラトミー|リーメント|粧美堂|サンスター文具|ティーズファクトリー|ナカジマコーポレーション|スケーター|サンアート|エンスカイ|システムサービス|フリュー|エイコー|キタンクラブ|top\s*toy|miniso/giu;
  function photoKey(value){
@@ -195,7 +199,8 @@
  }
  let visualScan=null;
  async function prepareVisualMatches(items,identify,loader,pairAllowed=()=>true){
-  if(visualScan||typeof loader!=='function')return false;
+  if(typeof loader!=='function')return false;
+  while(visualScan)await visualScan;
   const rows=items.slice(0,30).map(item=>({item,id:identify(item)})).filter(row=>row.id);
   const pairs=[],needed=new Map();
   for(let i=0;i<rows.length&&pairs.length<6;i++)for(let j=i+1;j<rows.length&&pairs.length<6;j++){
@@ -219,6 +224,11 @@
  // Two-photo sets need a matching name or explicit collaboration.
  function fullPhotoMatch(a,b){
   if(!overviewCompatible(a,b)||a.photoSet.length<2||a.photoSet.length!==b.photoSet.length)return false;
+  // Reviewed overview pair, when all media were re-uploaded and pixels are unavailable.
+  const x=a.campaign,y=b.campaign;
+  if(a.photoSet.length===4&&x.overviewStyle&&y.overviewStyle&&x.overviewStyle!==y.overviewStyle&&
+     !x.focus.length&&!y.focus.length&&sameCampaign(a,b)&&!overlap(a.photoSet,b.photoSet)&&
+     ![...a.photoSet,...b.photoSet].every(k=>fingerprints.get(k)?.value))return true;
   const named=sharedName(a,b)||sameCampaign(a,b);
   return ((a.photoSet.length>=3||named)&&exactPhotoSet(a,b))||(named&&equivalentPhotoSet(a,b));
  }
