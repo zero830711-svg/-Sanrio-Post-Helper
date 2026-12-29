@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T03:30:45+00:00",
+    "fetchedAt": "2026-12-29T13:10:31+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -153,27 +153,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RX9896/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ビッグロゴ T",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/896/rx9896-01_1.jpg",
-            "price": "5,990円",
-            "preorder": false,
-            "stock": {
-                "variant-98356982": true,
-                "variant-98356984": true,
-                "variant-98356986": true,
-                "variant-98356989": true,
-                "variant-98356983": true,
-                "variant-98356985": true,
-                "variant-98356987": true,
-                "variant-98356991": false
-            },
-            "prices": {
-                "sku-01": 5990,
-                "sku-05": 5990
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RX9895/",
             "title": "【GOTCHA ガッチャ】 日焼け ハローキティ サングラス T",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/895/rx9895-01_1.jpg",
@@ -197,6 +176,27 @@
                 "sku-01": 5990,
                 "sku-05": 5990,
                 "sku-09": 5990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RX9896/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ ビッグロゴ T",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/896/rx9896-01_1.jpg",
+            "price": "5,990円",
+            "preorder": false,
+            "stock": {
+                "variant-98356982": true,
+                "variant-98356984": true,
+                "variant-98356986": true,
+                "variant-98356989": true,
+                "variant-98356983": true,
+                "variant-98356985": true,
+                "variant-98356987": true,
+                "variant-98356991": false
+            },
+            "prices": {
+                "sku-01": 5990,
+                "sku-05": 5990
             }
         },
         {

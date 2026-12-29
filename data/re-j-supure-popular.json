@@ -1,7 +1,27 @@
 {
-    "fetchedAt": "2026-12-29T03:23:07+00:00",
+    "fetchedAt": "2026-12-29T13:04:01+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SC5751/",
+            "title": "【サンリオキャラクターズ】ハローキティラインストーンスウェットパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/751/sc5751-03_1.jpg",
+            "price": "1,089円",
+            "preorder": false,
+            "stock": {
+                "variant-98541539": false,
+                "variant-98541535": false,
+                "variant-98541541": true,
+                "variant-98541536": false,
+                "variant-98541543": false,
+                "variant-98541538": false
+            },
+            "prices": {
+                "sku-03": 1089,
+                "sku-05": 1089,
+                "sku-01": 1089
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW7784/",
             "title": "【サンリオキャラクターズ】ダンボールゆるプルオーバー",

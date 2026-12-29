@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2026-12-29T03:06:18+00:00",
+    "fetchedAt": "2026-12-29T12:48:45+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
+            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
+            "price": "4,455円",
+            "preorder": false,
+            "stock": {
+                "variant-98917256": true,
+                "variant-98917257": true
+            },
+            "prices": {
+                "sku-02": 4455,
+                "sku-01": 4455
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TF8010/",
             "title": "\"HELLO KITTY / ハローキティ\" CAP 刺繍 ニット 限定展開",
@@ -51,21 +66,6 @@
                 "sku-03": 4197,
                 "sku-02": 4197,
                 "sku-01": 4197
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SM2864/",
-            "title": "\"HELLO KITTY'レザレット マスコット チャーム/マスコット キーホルダー/ハローキティ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sm2864-02_1.jpg",
-            "price": "4,455円",
-            "preorder": false,
-            "stock": {
-                "variant-98917256": true,
-                "variant-98917257": true
-            },
-            "prices": {
-                "sku-02": 4455,
-                "sku-01": 4455
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T03:06:45+00:00",
+    "fetchedAt": "2026-12-29T12:49:07+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -15,6 +15,21 @@
             "prices": {
                 "sku-01": 3300,
                 "sku-02": 3300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6550/",
+            "title": "<HELLO KITTY * UNITED ARROWS>リボン/エンブロイダリー キャップ UV",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/550/ta6550-02_1.jpg",
+            "price": "9,900円",
+            "preorder": false,
+            "stock": {
+                "variant-99585688": true,
+                "variant-99585689": true
+            },
+            "prices": {
+                "sku-02": 9900,
+                "sku-01": 9900
             }
         },
         {
@@ -43,21 +58,6 @@
             "prices": {
                 "sku-02": 17930,
                 "sku-01": 17930
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6550/",
-            "title": "<HELLO KITTY * UNITED ARROWS>リボン/エンブロイダリー キャップ UV",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/550/ta6550-02_1.jpg",
-            "price": "9,900円",
-            "preorder": false,
-            "stock": {
-                "variant-99585688": true,
-                "variant-99585689": true
-            },
-            "prices": {
-                "sku-02": 9900,
-                "sku-01": 9900
             }
         },
         {

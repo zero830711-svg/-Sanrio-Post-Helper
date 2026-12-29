@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T03:10:03+00:00",
+    "fetchedAt": "2026-12-29T12:52:25+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -33,21 +33,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR1107/",
-            "title": "【HELLO KITTYコラボ】カラビナ付きミニウォレット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/107/tr1107-01_1.jpg",
-            "price": "2,998円",
-            "preorder": false,
-            "stock": {
-                "variant-100187510": true,
-                "variant-100187511": true
-            },
-            "prices": {
-                "sku-01": 2998,
-                "sku-02": 2998
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW9135/",
             "title": "【HELLO KITTYコラボ】刺繍ロンT",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/135/sw9135-01_1.jpg",
@@ -76,6 +61,21 @@
                 "sku-05": 2448,
                 "sku-09": 2448,
                 "sku-13": 2448
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR1107/",
+            "title": "【HELLO KITTYコラボ】カラビナ付きミニウォレット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/107/tr1107-01_1.jpg",
+            "price": "2,998円",
+            "preorder": false,
+            "stock": {
+                "variant-100187510": true,
+                "variant-100187511": true
+            },
+            "prices": {
+                "sku-01": 2998,
+                "sku-02": 2998
             }
         },
         {
@@ -141,6 +141,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR1103/",
+            "title": "【HELLO KITTYコラボ】タオルハンカチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/tr1103-01_1.jpg",
+            "price": "1,320円",
+            "preorder": false,
+            "stock": {
+                "variant-100186627": true,
+                "variant-100186628": true
+            },
+            "prices": {
+                "sku-01": 1320,
+                "sku-02": 1320
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/ST0531/",
             "title": "【サンリオ*ラブボート】ぷっくりシール",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/531/st0531-01_1.jpg",
@@ -157,21 +172,6 @@
                 "sku-02": 770,
                 "sku-03": 770,
                 "sku-04": 770
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR1103/",
-            "title": "【HELLO KITTYコラボ】タオルハンカチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/103/tr1103-01_1.jpg",
-            "price": "1,320円",
-            "preorder": false,
-            "stock": {
-                "variant-100186627": true,
-                "variant-100186628": true
-            },
-            "prices": {
-                "sku-01": 1320,
-                "sku-02": 1320
             }
         }
     ]

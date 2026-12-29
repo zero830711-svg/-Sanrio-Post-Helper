@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T03:05:07+00:00",
+    "fetchedAt": "2026-12-29T12:47:43+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -302,6 +302,29 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TP7230/",
+            "title": "【wiggle wiggle|サンリオ】スカーフ付トレーナー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/230/tp7230-04_1.jpg",
+            "price": "2,851円",
+            "preorder": false,
+            "stock": {
+                "variant-100128603": true,
+                "variant-100128599": true,
+                "variant-100128594": true,
+                "variant-100128604": true,
+                "variant-100128601": true,
+                "variant-100128596": true,
+                "variant-100128605": true,
+                "variant-100128602": true,
+                "variant-100128598": true
+            },
+            "prices": {
+                "sku-04": 2851,
+                "sku-07": 2851,
+                "sku-01": 2851
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SX2981/",
             "title": "【サンリオキャラクターズ】レイヤードスウェット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/981/sx2981-05_1.jpg",
@@ -325,29 +348,6 @@
                 "sku-05": 3168,
                 "sku-09": 3168,
                 "sku-01": 3168
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TP7230/",
-            "title": "【wiggle wiggle|サンリオ】スカーフ付トレーナー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/230/tp7230-04_1.jpg",
-            "price": "2,851円",
-            "preorder": false,
-            "stock": {
-                "variant-100128603": true,
-                "variant-100128599": true,
-                "variant-100128594": true,
-                "variant-100128604": true,
-                "variant-100128601": true,
-                "variant-100128596": true,
-                "variant-100128605": true,
-                "variant-100128602": true,
-                "variant-100128598": true
-            },
-            "prices": {
-                "sku-04": 2851,
-                "sku-07": 2851,
-                "sku-01": 2851
             }
         },
         {
@@ -459,21 +459,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/ST2805/",
-            "title": "【サンリオ】ぷっくりドームシール",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/805/st2805-02_1.jpg",
-            "price": "550円",
-            "preorder": false,
-            "stock": {
-                "variant-99195280": true,
-                "variant-99195281": true
-            },
-            "prices": {
-                "sku-02": 550,
-                "sku-01": 550
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SG2615/",
             "title": "【サンリオキャラクターズ/冷感】肩あきグラフィック半袖Tシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/615/sg2615-01_1.jpg",
@@ -510,6 +495,21 @@
                 "sku-19": 2376,
                 "sku-13": 2376,
                 "sku-07": 2376
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/ST2805/",
+            "title": "【サンリオ】ぷっくりドームシール",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/805/st2805-02_1.jpg",
+            "price": "550円",
+            "preorder": false,
+            "stock": {
+                "variant-99195280": true,
+                "variant-99195281": true
+            },
+            "prices": {
+                "sku-02": 550,
+                "sku-01": 550
             }
         },
         {
