@@ -3,7 +3,18 @@ declare(strict_types=1);
 // One cached list and one exact product on deployment; no additional scheduled jobs.
 try{
  $config=require $argv[1];$base='https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/lovely-watch.php?';
- $request=static function(array $query,bool $binary=false)use($config,$base){$c=curl_init($base.http_build_query($query));curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_TIMEOUT=>55,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$config['sync_key']]]);$raw=curl_exec($c);$status=(int)curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);if($status!==200){$error=json_decode((string)$raw,true);throw new RuntimeException('Public API HTTP '.$status.' '.($error['error']??''));}if($binary)return $raw;$data=json_decode((string)$raw,true);if(empty($data['ok']))throw new RuntimeException('Invalid public API response');return $data;};
+ $once=static function(array $query,bool $binary=false)use($config,$base){$c=curl_init($base.http_build_query($query));curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_TIMEOUT=>55,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$config['sync_key']]]);$raw=curl_exec($c);$status=(int)curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);if($status!==200){$error=json_decode((string)$raw,true);throw new RuntimeException('Public API HTTP '.$status.' '.($error['error']??''));}if($binary)return $raw;$data=json_decode((string)$raw,true);if(empty($data['ok']))throw new RuntimeException('Invalid public API response');return $data;};
+ $request=static function(array $query,bool $binary=false)use($once){
+  for($attempt=0;;$attempt++){
+   try{return $once($query,$binary);}
+   catch(RuntimeException $e){
+    if($attempt>=2||!str_contains($e->getMessage(),'HTTP 429'))throw $e;
+    $delay=[20,60][$attempt];
+    fwrite(STDERR,"Rakuten rate limit; retrying the affected request in ".$delay." seconds.\n");
+    sleep($delay);
+   }
+  }
+ };
  $source=$argv[2]??'sanrio';
  $list=$request(['action'=>'list','source'=>$source,'page'=>1]);$rows=$list['items']??[];if(!$rows||count($rows)>30)throw new RuntimeException('Official shop list unavailable');
  $shopCodes=['sanrio'=>'sanrio','thankyou-shop'=>'thank-you-mart'];
