@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.29-3800";
+const APP_VERSION="2026.12.29-3801";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2872,6 +2872,31 @@ function groupTodayPosts(items){
  }
  return groups;
 }
+function distinctTodayCards(rows,groups,photos){
+ const kept=[],byKey=new Map();
+ for(const row of rows){
+  const id=String(row.id),members=groups.get(id)||[row];
+  const title=todayOps.title(row),images=photos(row);
+  if(images.length!==4||members.some(m=>separatedProductIds.has(String(m.id)))){kept.push(row);continue}
+  const info=sphProductGroup.identity({...row,images},title);
+  const keys=['photos:'+JSON.stringify([...info.photoSet].sort()),...info.campaign.keys.map(k=>'partner:'+k)];
+  const candidates=new Set(keys.flatMap(k=>byKey.get(k)||[]));
+  const match=[...candidates].find(g=>g.ids.every(other=>
+   sphProductGroup.fullPhotoMatch(info,other.info)&&
+   !todayConflictingProductIds(other.gtins,revenueProductIds(row).filter(k=>k.startsWith('gtin:')))));
+  const entry={info,gtins:revenueProductIds(row).filter(k=>k.startsWith('gtin:'))};
+  if(match){
+   match.ids.push(entry);
+   const all=[...(groups.get(match.id)||[match.row]),...members];
+   groups.set(match.id,[...new Map(all.map(m=>[String(m.id),m])).values()]);
+  }else{
+   kept.push(row);
+   const group={id,row,ids:[entry]};
+   for(const k of keys){if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(group)}
+  }
+ }
+ return kept;
+}
 function compareTodayPosts(a,b){
  return Number(todayOps.checkStatus(b).kind==='available')-Number(todayOps.checkStatus(a).kind==='available')||Number(!!todayOps.observation(b)?.restocked)-Number(!!todayOps.observation(a)?.restocked)||Number(todayAffiliateLinks(b).length>0)-Number(todayAffiliateLinks(a).length>0)||
   Number(candidateHasPhotos(b))-Number(candidateHasPhotos(a))||recommendationScore(b)-recommendationScore(a);
@@ -3081,7 +3106,9 @@ async function renderToday(){
   }).sort((a,b)=>todayOps.observation(b).at-todayOps.observation(a).at);
   const urgentGroups=groupTodayPosts(freshRestocks);
   const urgentPicks=urgentGroups.map(g=>g[0]);
-  const dailyRanked=feed==='focus'?ranked.filter(x=>!globalThis.sphWork?.match(x)&&!freshRestocks.some(y=>y.id===x.id)&&(!todayOps.oldPromo(x)||todayOps.checkStatus(x).kind==='available')):ranked;
+  let dailyRanked=feed==='focus'?ranked.filter(x=>!globalThis.sphWork?.match(x)&&!freshRestocks.some(y=>y.id===x.id)&&(!todayOps.oldPromo(x)||todayOps.checkStatus(x).kind==='available')):ranked;
+  dailyRanked=distinctTodayCards(dailyRanked,groupById,catalogPhotos);
+  globalThis.sphPlus?.register(groupById);
   if(feed==="focus"){
     const priority=archiveRanking(dailyRanked,revenueIndex,plans);
     archiveWatch=priority.filter(x=>todayAffiliateLinks(x).length&&(revenueProductIds(x).length||archiveLinkMap.watchIds(x).length));

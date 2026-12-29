@@ -57,8 +57,8 @@
   const gtins=unique([item.jan,item.janCode,item.gtin,item.productInfo?.jan,...[...raw.matchAll(/(?:JAN(?:コード)?|ISBN(?:-13)?)[\s:：]*((?:[0-9][ -]?){12}[0-9])(?![0-9])/gi)].map(m=>m[1])].map(v=>String(v||'').replace(/[ -]/g,''))).filter(code=>/^\d{13}$/.test(code)&&new Set(code).size>1&&[...code].reduce((n,d,i)=>n+Number(d)*(i%2?3:1),0)%10===0);
   const releaseDates=unique([...raw.matchAll(/(20\d{2})[年./-](\d{1,2})[月./-](\d{1,2})日?\s*(?:より|から)?\s*(?:発売|予約開始|登場)/gu)].map(m=>m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')));
   const overviewStyle=heads.concat(String(item.text||'').split('\n')[0]).map(norm).map(h=>{
-   if(/^はぴだんぶいpezペッツearpapillonner(?:の)?(?:トリプルコラボ|コラボ)?$/.test(h))return 'gloss';
-   if(/^はぴだんぶいpezearpapillonnerのトリプルコラボ(?:レーション)?$/.test(h))return 'triple';
+   if(/^はぴだんぶいpezペッツearpapillonner(?:の)?(?:トリプルコラボ|コラボ)?(?:レーション)?(?:アイテム|グッズ)?(?:が登場|登場|発売|情報)?$/.test(h))return 'gloss';
+   if(/^はぴだんぶいpezearpapillonnerのトリプルコラボ(?:レーション)?(?:アイテム|グッズ)?(?:が登場|登場|発売|情報)?$/.test(h))return 'triple';
   }).find(Boolean);
   return {overviewStyle,keys:unique(keys),focus:unique(focus),gtins,releaseDates};
  }

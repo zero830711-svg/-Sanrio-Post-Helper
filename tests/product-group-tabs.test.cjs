@@ -89,3 +89,16 @@ test('offline PEZ collaboration groups 3 original posts with distinct retailer I
  assert.equal(c.groupTodayPosts([x,{...y,productIds:['gtin:1234567890135']},{...x,id:'other',productIds:['gtin:1234567890128'],text:x.text+' 第2弾'}]).length,2);
  c.separatedProductIds.add(y.id);assert.equal(c.groupTodayPosts([x,history,y]).length,2);
 });
+test('today final cards compare displayed four photos across independent groups and refill',()=>{
+ const app=read('app.js'),c=vm.createContext({...ctx,separatedProductIds:new Set()});
+ vm.runInContext(app.slice(app.indexOf('function todayProductVariants('),app.indexOf('function compareTodayPosts(')),c);
+ const pics=['a','b','c','d','e'].map(k=>'https://pbs.twimg.com/media/'+k+'.jpg');
+ const first={id:'x',title:'『はぴだんぶい』 × 『PEZ（ペッツ）』 × 『ear PAPILLONNER』',images:pics,urlClicks:500};
+ const third={id:'z',title:'はぴだんぶい×PEZ×ear PAPILLONNERのトリプルコラボアイテムが登場',images:['a','b','d','c'].map(k=>'https://pbs.twimg.com/media/new-'+k+'.jpg'),urlClicks:549};
+ const rows=[first,{id:'h',title:'サンリオ×HORI',images:[]},third,{id:'p',title:'プリン',images:[]}];
+ const groups=new Map([['x',[first,{...first,id:'y',urlClicks:77}]],['z',[third]]]);
+ const result=c.distinctTodayCards(rows,groups,x=>x.images.slice(0,4));
+ assert.equal(result.length,3);assert.equal(result[1].id,'h');assert.equal(pg.stats(groups.get('x')).clicks,1126);
+ for(const text of ['単品','第2弾'])assert.equal(c.distinctTodayCards([first,{...third,text}],new Map(),x=>x.images.slice(0,4)).length,2);
+ c.separatedProductIds.add('z');assert.equal(c.distinctTodayCards(rows,new Map(),x=>x.images.slice(0,4)).length,4);
+});
