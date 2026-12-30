@@ -40,7 +40,7 @@ jobs:
           set ssl:verify-certificate yes
           cd "$LOLIPOP_TREND_DIR"
           put server/lolipop/daily-stock-check.php -o daily-stock-check-next.php
-          mv -f daily-stock-check-next.php daily-stock-check.php
+          mv daily-stock-check-next.php daily-stock-check.php
           get config.php -o "$t/config.php"
           bye
           LFTP
