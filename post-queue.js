@@ -48,17 +48,19 @@
   const panel=el('todayHomePanel');if(panel.dataset.feed!=='focus')return;
   const counts=todayOps.counts();
   const n=(id,kinds)=>[...el(id)?.querySelectorAll('[data-today-card]')||[]].filter(x=>kinds.includes(x.dataset.todayCard)&&x.dataset.todaySecondary!=='true').length;
-  const flash=counts.flash,dates=counts.dates;
+  const flash=counts.flash,dates=counts.dates,amazon=n('sanrioAmazonCards',['amazon']),newCount=n('todayFeed',['new']),immediate=amazon+newCount+(flash&&!flash.label?flash.n:0);
+  const blogState=el('todayDailyPipelineStatus').dataset.dailyState;
   const data={
-   todayNow:flash&&!flash.label?flash.n+n('todayFeed',['new']):null,
-   todayDailyPipeline:el('todayDailyPipelineStatus').textContent.includes('取得：')?n('todayDailyPipelineList',['blog']):null,
+   todayNow:immediate>0||flash&&!flash.label?immediate:null,
+   todayDailyPipeline:blogState==='today'?n('todayDailyPipelineList',['blog']):null,
    todayActionTop:dates?.n??null,
    todaySignals:n('workRestocks',['restock'])+n('workPriceDrops',['price']),
    todayReuseHeading:counts.reuse?n('todayList',['reuse']):null
   };
   for(const b of quick.querySelectorAll('button')){
    const k=b.dataset.workGo,count=data[k],unavailable=k==='todayDailyPipeline'&&/未取得|同期キー|前回結果/.test(el('todayDailyPipelineStatus').textContent)||k==='todayNow'&&flash?.label;
-   const label=quickNames[k]+' '+(count==null?(unavailable?'要確認':'確認中'):count+'件');
+   const pending=k==='todayDailyPipeline'&&blogState==='previous'?'準備待ち':unavailable||k==='todayDailyPipeline'&&blogState==='unavailable'?'要確認':'確認中';
+   const label=quickNames[k]+' '+(count==null?pending:count+'件');
    if(b.textContent!==label)b.textContent=label;
   }
  }
@@ -69,6 +71,7 @@
   e.stopImmediatePropagation();const id=b.dataset.workGo;
   if(feed!=='focus')showFeed('focus');
   if(id==='todayActionTop'&&el(id).hidden){el('todayModeDetails').open=true;showFeed('release');return;}
+  if(id==='todayNow'&&!el('todayFeed').querySelector('[data-today-card=new]')&&!todayOps.counts().flash?.n&&el('sanrioAmazonCards')?.querySelector('[data-today-card=amazon]:not([data-today-secondary=true])')){requestAnimationFrame(()=>el('sanrioAmazonToday').scrollIntoView({block:'start'}));return;}
   if(id==='todayReuseHeading'){showFeed('reuse');requestAnimationFrame(()=>el('todayReuseHeading').scrollIntoView({block:'center'}));return;}
   requestAnimationFrame(()=>{(el(id).hidden?el('todayNow'):el(id)).scrollIntoView({block:'start'});});
  },true);

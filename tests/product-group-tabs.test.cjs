@@ -102,3 +102,26 @@ test('today final cards compare displayed four photos across independent groups 
  for(const text of ['単品','第2弾'])assert.equal(c.distinctTodayCards([first,{...third,text}],new Map(),x=>x.images.slice(0,4)).length,2);
  c.separatedProductIds.add('z');assert.equal(c.distinctTodayCards(rows,new Map(),x=>x.images.slice(0,4)).length,4);
 });
+
+test('PEZ overview presentation folds independent product groups without changing identities or original media',()=>{
+ const app=read('app.js'),ops=read('today-ops.js');
+ const c=vm.createContext({...ctx,separatedProductIds:new Set(),revenueProductIds:x=>x.productIds||[],singleCandidateCharacter:()=>''});
+ vm.runInContext(ops.slice(ops.indexOf(' const cleanName='),ops.indexOf(' function weighted('))+'\nthis.todayOps={title,productName};',c);
+ vm.runInContext(app.slice(app.indexOf('function todayProductVariants('),app.indexOf('function compareTodayPosts(')),c);
+ const imgs=['a','b','c','d','e'].map(k=>'https://pbs.twimg.com/media/'+k+'.jpg');
+ const a={id:'overview1',title:'『はぴだんぶい』 × 『PEZ（ペッツ）』 × 『ear PAPILLONNER』',text:'コラボ商品をご紹介。サイズ：A',images:imgs,productIds:['asin:B012345678'],amazon:'https://amzn.to/old-a',urlClicks:500,impressions:40000};
+ const h={...a,id:'history',images:[imgs[0]],urlClicks:77,impressions:7000};
+ const b={id:'overview2',title:'はぴだんぶい×PEZ×ear PAPILLONNERのトリプルコラボアイテムが登場',text:'コラボ商品。サイズ：B',images:['a','b','d','c'].map(k=>'https://pbs.twimg.com/media/new-'+k+'.jpg'),productIds:['asin:B012345679'],amazon:'https://amzn.to/old-b',urlClicks:549,impressions:40368};
+ const groups=new Map([[a.id,[a,h]],[b.id,[b]]]);
+ assert.equal(c.groupTodayPosts([a,b]).length,2);
+ const result=c.collapseTodaySeries([a,b],groups);
+ assert.equal(result.rows.length,1);
+ assert.equal(pg.stats(result.seriesById.get(a.id)).clicks,1126);
+ assert.equal(groups.get(a.id).length,2);
+ assert.equal(groups.get(b.id)[0].amazon,'https://amzn.to/old-b');
+ assert.equal(groups.get(b.id)[0].images.length,4);
+ const distinct={...b,text:b.text+' 第2弾'};
+ assert.equal(c.collapseTodaySeries([a,distinct],new Map([[a.id,[a]],[distinct.id,[distinct]]])).rows.length,2);
+ c.separatedProductIds.add(b.id);
+ assert.equal(c.collapseTodaySeries([a,b],groups).rows.length,2);
+});

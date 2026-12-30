@@ -129,9 +129,9 @@ window.sphPriceMonitor=(()=>{
    const d=await r.json();
    if(!r.ok||!d.ok||!d.checked)throw Error();
    if(retry!==true&&Date.now()-d.checked*1000>2700000){
-    sphPriceMonitor.set(null);el.textContent='監視の更新遅延を検知・再確認中';last=0;return monitor(true);
+    sphPriceMonitor.set(null);todayOps.setMonitorChecks(null);el.textContent='監視の更新遅延を検知・再確認中';last=0;return monitor(true);
    }
-   sphPriceMonitor.set(d);
+   sphPriceMonitor.set(d);todayOps.setMonitorChecks(d);
    const rows=$('monitorChecks');rows.replaceChildren();
    for(const [key,c] of Object.entries(d.checks||{})){
     const p=document.createElement('p');
@@ -141,7 +141,7 @@ window.sphPriceMonitor=(()=>{
    $('monitorDetails').hidden=!rows.childElementCount;
    const t=new Date(d.checked*1000).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
    el.textContent='再入荷監視 '+(Date.now()-d.checked*1000>2700000?'更新遅延・':'')+t+' 確認時点｜自動候補 '+(d.auto||0)+'件・待ち '+d.waiting+'件・価格監視 '+(d.priceWatch||0)+'件'+(d.manual?'（商品ID・リンク要確認 '+d.manual+'件）':'')+(d.errors?'・確認または通知エラー '+d.errors+'件':'')+(!d.waiting?'｜「在庫切れ → 再入荷待ち」で登録':'')+(!d.devices?'｜通知未登録':'');
-  }catch{sphPriceMonitor.set(null);el.textContent='再入荷監視の状態を取得できませんでした'}
+  }catch{sphPriceMonitor.set(null);todayOps.setMonitorChecks(null);el.textContent='再入荷監視の状態を取得できませんでした'}
  }
  async function openRestock(){
   if($('accountSanrio')?.getAttribute('aria-pressed')==='false')$('accountSanrio').click();
