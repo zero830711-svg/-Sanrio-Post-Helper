@@ -1519,9 +1519,9 @@ yoshikitty|ヨシキティ
     const amazon=ownLink(el('lovelyAmazon').value.trim(),'Amazon'),rakuten=ownLink(el('lovelyRakuten').value.trim(),'楽天');
     if(!amazon&&!rakuten&&!selected.overseas&&!dailyBlogUrl())throw new Error('自分のAmazonか楽天のリンクを入力してください。');
     const context={mode:'product',overseas:!!selected.overseas,region:selected.region||'',title:selected.title,links:[...(amazon?[{kind:'amazon',url:amazon}]:[]),...(rakuten?[{kind:'rakuten',url:rakuten}]:[])]},facts=selected.manufacturerInfo?.facts||{},info=selected.productInfo||{};
-    const rows=[context.title,...(selected.comparison||[]).map(x=>'比較対象商品：'+x.title+'（掲載価格 '+x.price+'円）'),info.title?'販売ページの商品名：'+info.title:'',info.itemCode?'照合用の商品コード：'+info.itemCode:'',info.description?'楽天販売ページの商品説明：'+info.description:'',...(selected.overseas?['海外の公式一覧への掲載地域：'+regionName(selected.region),'日本国内販売・海外限定・価格・在庫・発売日：未確認']:[]),...Object.entries(facts).filter(([key])=>!/素材|価格|在庫|JAN|商品コード|掲載/.test(key)).map(([key,value])=>key+'：'+value),
-      ...Object.entries(info.specs||{}).filter(([key])=>!/素材|価格|在庫|JAN|商品コード/.test(key)).map(([key,value])=>key+'：'+value),
-      (info.contents||[]).length?'セット内容：'+info.contents.join(' / '):''];
+    const rows=[context.title,...(selected.comparison||[]).map(x=>'比較対象商品：'+x.title),info.title?'販売ページの商品名：'+info.title:'',info.itemCode?'照合用の商品コード：'+info.itemCode:'',!selected.comparison&&info.description?'同一商品の販売ページ説明：'+info.description:'',...(!selected.comparison&&Array.isArray(info.snsFacts)?info.snsFacts.slice(0,4).map(x=>'同一商品の販売元記載：'+x):[]),...(selected.overseas?['海外の公式一覧への掲載地域：'+regionName(selected.region),'日本国内販売・海外限定・価格・在庫・発売日：未確認']:[]),...(!selected.comparison?Object.entries(facts).filter(([key])=>!/素材|価格|在庫|JAN|商品コード|掲載/.test(key)).map(([key,value])=>key+'：'+value):[]),
+      ...(!selected.comparison?Object.entries(info.specs||{}).filter(([key])=>!/素材|価格|在庫|JAN|商品コード/.test(key)).map(([key,value])=>key+'：'+value):[]),
+      !selected.comparison&&(info.contents||[]).length?'セット内容：'+info.contents.join(' / '):''];
     const price=Number(info.price),checkedAt=info.checkedAt,age=Date.now()-Date.parse(checkedAt);
     const priceFact=(!selected.comparison&&Number.isInteger(price)&&price>0&&age>=0&&age<=4*3600000&&info.availability===1)?{yen:price,checkedAt}:null;
     return {...context,text:rows.filter(Boolean).join('\n').slice(0,4000),...(priceFact?{priceFact}:{}),...(dailyBlogUrl()?{blogUrl:dailyBlogUrl()}:{}),variantCount:3};
@@ -1535,13 +1535,10 @@ yoshikitty|ヨシキティ
     Array.from(root.querySelectorAll('button')).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===productAiChoice)));
     el('lovelyPostAi').textContent=productAiVariants.length===3?'🎀 AIで再生成':'🎀 AIで投稿文を作る';
   }
-  function productStyleFromHistory(history){
-    // Derive a style hint locally from relative engagement, not actual past copy or private metrics.
-    const rows=(history||[]).filter(x=>Number(x.impressions)>=1000&&(Number(x.urlClicks)>0||Number(x.bookmarks)>0)).map(x=>({text:String(x.text||x.title||'').replace(/https?:\/\/\S+/gu,''),score:(Number(x.urlClicks)||0)/Number(x.impressions)+(Number(x.bookmarks)||0)/Number(x.impressions)})).sort((a,b)=>b.score-a.score).slice(0,12);
-    if(rows.length<4)return '';
-    const counts={detail:0,design:0,shop:0};
-    for(const x of rows){if(/発売日|予約|価格|サイズ|全[0-9０-９]|円/u.test(x.text))counts.detail++;if(/かわいい|可愛い|カラー|デザイン|モチーフ|推し/u.test(x.text))counts.design++;if(/楽天|Amazon|購入|ショップ|お店/u.test(x.text))counts.shop++;}
-    return Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+  function productStyleFromHistory(history,item){
+    // Only an enumerated structure preference, computed on-device with
+    // minimum sample/response thresholds. No archive body or metrics leave.
+    return globalThis.sphProductCopyStyle?.build(history||[])(item)||'';
   }
   async function productAiPhoto(){
     if(!el('lovelyAiPhoto').checked||selected.comparison)return '';
@@ -1556,6 +1553,7 @@ yoshikitty|ヨシキティ
       if(typeof draft.text!=='string'||!draft.text.trim()||(/限定|大人気|再入荷|完売|売り切れ必至/u.test(draft.text)&&! /限定|大人気|再入荷|完売|売り切れ必至/u.test(evidence))||unsupportedProductClaim(draft.text.split(/(?:Amazon：|楽天：|🔎 ブログ)/)[0],evidence))throw new Error('商品情報との一致を確認できませんでした。本文は変更していません。');
       const expected=blog&&raw.length===3?[blog]:context.links.map(l=>l.url);
       if(expected.some(url=>!draft.text.includes(url))||!/#pr\s*$/.test(draft.text))throw new Error('紹介リンク・PR表記を確認できませんでした。');
+      if(raw.length===3){const actual=draft.text.match(/https?:\/\/[^\s<>]+/gu)||[],wanted=[...new Set(expected)];if(actual.length!==wanted.length||wanted.some(url=>actual.filter(v=>v===url).length!==1)||(draft.text.match(/(?:^|\s)#pr\b/giu)||[]).length!==1)throw new Error('余分なリンク・PR表記を検出しました。本文は変更していません。');}
       const text=blog?blogDraftText(draft.text,blog):draft.text;
       if(raw.length===3&&(productCharLength(text)>(i===0?200:500)||(i===0&&postLength(text)>280)))throw new Error('投稿文の文字数を確認してください。');
       return {text};
@@ -1567,8 +1565,8 @@ yoshikitty|ヨシキティ
     try{
       const context=productAiContext();item=selected;sequence=chooseSequence;before=el('lovelyPostText').value;signature=linkSignature();
       postAiPending=true;button.disabled=true;status.textContent='AIで商品情報を確認して投稿案を作成中…';
-      const facts=context.text,note=el('lovelyNote').value.trim(),evidence=[facts,note].filter(Boolean).join('\n');
-      const style=productStyleFromHistory(await dbGetAll().catch(()=>[]));
+      const facts=context.text,evidence=facts; // Hidden legacy notes are stored, not sent to the model.
+      const style=productStyleFromHistory(await dbGetAll().catch(()=>[]),item);
       const requestedPhoto=el('lovelyAiPhoto').checked;let photo='';try{photo=await productAiPhoto();}catch(_){status.textContent='写真の読取準備ができないため、商品資料だけで生成します。';}
       if(selected!==item||chooseSequence!==sequence)return;
       const data=await newsAiPost('product-groq-draft',{...context,extendedProduct:true,text:'商品情報\n資料：'+evidence,style,regenerate:productAiVariants.length===3,...(photo?{photo}:{})});
@@ -1580,7 +1578,7 @@ yoshikitty|ヨシキティ
       productAiVariants=variants.length===3?variants:[];productAiChoice=0;productAiSignature=signature;renderProductAiChoices();
       el('lovelyPostText').value=variants[0].text;postEdited=true;postLinks=signature;postStale=false;el('lovelyConfirmed').checked=false;persist(true);
       el('lovelyAiPhotoRead').textContent=data.photoStatus==='used'?'写真のAI読取（要目視確認）：'+(data.photoObservation||''):requestedPhoto?'写真を確認できなかったため文章資料のみで生成しました。':'';
-      status.textContent='AI生成済み（商品資料との照合済み）。'+(variants.length===3?'3案を切り替えできます。':'')+(data.cached?' 保存済みの案を使用。':'')+(Number.isInteger(data.callsToday)?' 本日AI '+data.callsToday+'/90回（照合含む）。':'')+' 本文・紹介リンクを確認してください。';
+      status.textContent='AI生成済み（商品資料との照合済み）。'+(variants.length===3?'3案を切り替えできます。':'')+(data.cached?' 保存済みの案を使用。':'')+(style&&data.copyQuality==='fan-v3'?' 類似投稿の反応傾向を構成にだけ反映。':'')+(Number.isInteger(data.callsToday)?' 本日AI '+data.callsToday+'/90回（照合含む）。':'')+' 本文・紹介リンクを確認してください。';
     }catch(e){if(!item||(selected===item&&chooseSequence===sequence))status.textContent=e.message;}
     finally{postAiPending=false;button.disabled=false;}
   }
@@ -1692,7 +1690,7 @@ yoshikitty|ヨシキティ
     return [info.title?'販売ページの商品名：'+info.title:'',info.itemCode?'商品コード：'+info.itemCode:'',
       info.jan?'JAN：'+info.jan:'',
       ...Object.entries(info.specs||{}).map(([key,value])=>key+'：'+value),
-      (info.contents||[]).length?'セット内容：'+info.contents.join(' / '):''].filter(Boolean);
+      !selected.comparison&&(info.contents||[]).length?'セット内容：'+info.contents.join(' / '):''].filter(Boolean);
   }
   function renderProduct(item){
     const root=el('lovelyProductInfo');if(!root)return;

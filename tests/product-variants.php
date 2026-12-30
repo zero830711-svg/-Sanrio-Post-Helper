@@ -24,4 +24,12 @@ foreach(['限定','登場','発売中','大人気','99cm','999円','♡','https:
 $bad=$draft;$bad['drafts'][1]['evidence']=['資料にない色'];$rejected=false;try{news_product_variant_validate($bad,$item,$source,$photo,$suffix,$price);}catch(RuntimeException){$rejected=true;}expect_variant($rejected);
 $rejected=false;try{news_product_variant_photo('https://example.org/photo.jpg');}catch(RuntimeException){$rejected=true;}expect_variant($rejected);
 expect_variant(str_contains(news_product_variant_suffix($item,''),$item['links'][0]['url']));
+$bad=$draft;$bad['drafts'][1]['body']=str_replace('💛','💜',$draft['drafts'][0]['body']);$rejected=false;try{news_product_variant_validate($bad,$item,$source,$photo,$suffix,$price);}catch(RuntimeException){$rejected=true;}expect_variant($rejected);
+$bad=$draft;$bad['drafts'][0]['evidence']=[];$rejected=false;try{news_product_variant_validate($bad,$item,$source,$photo,$suffix,$price);}catch(RuntimeException){$rejected=true;}expect_variant($rejected);
+$seo='スケーター リップクリーム ギフト プレゼント かわいい 子供用 コスメ 保湿 ちいかわ うさぎ スティック リップケア';
+expect_variant(news_product_copy_keyword_list('🎀【'.$seo.'】',$seo));
+expect_variant(!news_product_copy_keyword_list('うさぎ好きさんへ、ちいかわのリップクリームをチェック。',$seo));
+expect_variant(news_product_copy_similar('🎀【キティのポーチを紹介】🎀','💖 キティのポーチを紹介 💖'));
+expect_variant(news_product_copy_source('商品 https://example.org 秘密 mail@example.org 03-1234-5678')==='商品  秘密');
+expect_variant(news_product_variant_style('use')==='資料で確認できる使い方を先に伝える');
 echo "Product variants: price, exact links, evidence, unverified phrases, photo checks passed.\n";

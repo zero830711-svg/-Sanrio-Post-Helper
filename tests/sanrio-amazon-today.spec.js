@@ -45,3 +45,26 @@ test('API failure or old stock is never displayed as current offer',async({page}
  await page.goto('/');
  const section=page.locator('#sanrioAmazonToday');await expect(section.locator('#sanrioAmazonStatus')).toContainText('API確認保留中');await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(0);
 });
+test('verified marketplace proof visible, unsupported merchant or expired proof held',async({page})=>{
+ const checkedAt=Math.floor(Date.now()/1000),sellerEvidence='https://www.amiami.jp/top/page/t/fakesite.html';
+ const item=make(7,'ハローキティ 弁当箱',{seller:'あみあみ',sellerId:'A2DEX23KBU434D',sellerEvidence,jan:'',model:'ABC-123',checkedAt,rakutenMatch:{url:'https://item.rakuten.co.jp/casmin/fixture/',shop:'casmin',kind:'型番',value:'ABC-123',checkedAt}});
+ const bad=make(8,'クロミ 弁当箱',{...item,asin:'B000000008',url:'https://www.amazon.co.jp/dp/B000000008?tag=test-22',sellerId:'FAKE'});
+ expect(api.eligible(item,tag)).toBe(true);
+ expect(api.eligible({...item,rakutenMatch:{...item.rakutenMatch,checkedAt:checkedAt-1801}},tag)).toBe(false);
+ expect(api.eligible(bad,tag)).toBe(false);
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/daily-pipeline.php?**',r=>r.fulfill({json:{ok:true,items:[],rows:[]}}));
+ await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,configured:true,partnerTag:tag,makerChecks:[{maker:item.maker,checkedAt,count:1,marketHeld:1}],items:[item,bad],nextAt:0}}));
+ await page.route('https://m.media-amazon.com/**',r=>r.fulfill({status:404}));
+ await page.goto('/');
+ const section=page.locator('#sanrioAmazonToday');
+ await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(1);
+ await expect(section.locator('article')).toContainText('あみあみ');
+ await expect(section.locator('#sanrioAmazonStatus')).toContainText('未照合 1件保留');
+ await expect(section.getByRole('link',{name:'楽天同一型番照合'})).toHaveAttribute('href',item.rakutenMatch.url);
+ await expect(section.getByRole('link',{name:'販売店運営元確認'})).toHaveAttribute('href',sellerEvidence);
+ await section.getByRole('button',{name:'投稿準備'}).click();
+ await expect(section.locator('#sanrioAmazonFinal')).toHaveValue(/amazon.co.jp\/dp\/B000000007\?tag=test-22/);
+ await expect(section.locator('#sanrioAmazonEditor img')).toHaveCount(0);
+});

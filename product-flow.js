@@ -155,6 +155,7 @@ function dailyExistingLocalDraft(item,blog){
 }
 function renderDaily(){
  window.sphDailyMetricsRender?.(dailyFeed);
+ window.sphThemeSet?.(dailyFeed?.theme||null);
  if(!dailyFeed){
   const marks=dailySkipped();
   for(const [hostId,,fromToday] of dailyZones){const host=el(hostId);if(host){host.replaceChildren();window.sphDailyStock?.renderShelf(host,[],marks,item=>openDaily(item,fromToday));}}
@@ -204,7 +205,7 @@ async function openDaily(item,fromToday=false){
  const images=comparison?comparison.map(v=>v.image):[...new Set((Array.isArray(item.images)?item.images:[item.image]).filter(x=>safeURL(x,['image.rakuten.co.jp','r10s.jp'])))].slice(0,3);
  const product={comparison,topic:item.topic,url:item.url,title:item.displayTitle||item.title,source:'楽天の商品情報',origin:'product-search',ownRakuten:item.affiliate,
   products:[{store:'楽天',url:item.url}],selectedPhotos:images.map((_,i)=>i),
-  productInfo:{url:item.url,title:item.title,itemCode:item.code,images,specs:item.specs||{},contents:[],checkedAt:item.checkedAt,price:item.price,availability:1}};
+  productInfo:{url:item.url,title:item.title,itemCode:item.code,images,specs:item.specs||{},snsFacts:comparison?[]:(Array.isArray(item.snsFacts)?item.snsFacts.slice(0,4):[]),contents:[],checkedAt:item.checkedAt,price:item.price,availability:1}};
  const host=el(fromToday?'todayDailyEditor':'flowRakutenArea'),browse=el(fromToday?'todayDailyBrowse':'flowBrowse');
  browse.hidden=true;host.hidden=false;if(!fromToday)el('flowEditor').hidden=true;
  lovelyWatch.openProduct(product,{host,dailyBlogUrl:blog,dailyDraft,dailyItem:item,fetchImage:index=>rakutenImageRequest(images[index],'',comparison?.[index]?.url||item.url),

@@ -54,7 +54,7 @@ def valid(raw,at,check_image):
             date=dt.date(*map(int,match.groups()))
             if 0<=(at.astimezone(JST).date()-date).days<=7:release=match.group(0)
         except ValueError:pass
-    return {**item,'releaseInfo':release,'rating':raw.get('rating'),'topic':raw.get('topic',''),'archivePriority':raw.get('archivePriority',0),'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100],'photoCandidates':photos[:3]}
+    return {**item,'releaseInfo':release,'rating':raw.get('rating'),'topic':raw.get('topic',''),'archivePriority':raw.get('archivePriority',0),'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100],'photoCandidates':photos[:3],'snsFacts':[v for v in raw.get('snsFacts',[])[:4] if isinstance(v,str) and 5<=len(v)<=100] if isinstance(raw.get('snsFacts'),list) else [],'snsStyle':raw.get('snsStyle') if raw.get('snsStyle') in ('design','use','detail','fan') else ''}
 def specs(caption):
     # Extract short factual specification values only, not merchant's marketing prose.
     out={}
@@ -408,6 +408,115 @@ def update_catalog(wp,pages,chosen,planned_codes):
         saved=wp.call('/wp/v2/pages/804',{'content':updated})
         if u.read_index(saved['content']['raw'])!=index:raise RuntimeError('Goods index verification failed')
     return len(prepared),len(new_items)
+# One bounded private roundup per day; no new WordPress articles are created.
+THEME_NAMES={'budget':'1,000円以下のグッズ','practical':'毎日使いたい実用品','adult':'大人の持ち物にも選びたい小物','unexpected':'意外な実用品'}
+THEME_KINDS=tuple(THEME_NAMES)
+THEME_TYPE=re.compile(r'マスコットモバイルスタンド|モバイルスタンド|スマホスタンド|マウスパッド|ACタップ|充電(?:器|ケーブル|スタンド)|USB(?:ケーブル|ハブ)|コードリール|スマホケース|スマートフォンケース|イヤホン(?:ケース)?|ポーチ|財布|ウォレット|パスケース|カードケース|名刺入れ|キーケース|(?:トート|ショルダー|エコ)バッグ|ハンカチ|タオル|水筒|マグ|カップ|弁当箱|ボトル|歯ブラシ|ミラー|鏡|時計|計量(?:カップ|スプーン)|キッチンタイマー|ランチ|ハンドクリーム|リップクリーム|ヘアクリップ|ヘアピン|ボールペン|ペンケース|メモ帳|ノート|シール|ステッカー|キーホルダー|マスコット|ぬいぐるみ|アクリルスタンド|フィギュア|傘|収納(?:ケース)?')
+def theme_type(item):
+    m=THEME_TYPE.search(str(item.get('title','')))
+    return m.group(0) if m else ''
+def theme_matches(kind,item):
+    if not isinstance(item,dict):return False
+    value=str(item.get('title',''))
+    if not item.get('price') or not theme_type(item):return False
+    if re.search(r'中古|非公式|模倣|予約|受注|取り寄せ|完売|在庫切れ|売り切れ|訳あり',value):return False
+    if kind=='budget':return 0<item['price']<=1000
+    # Explicit nouns, not broad generic "雑貨" classification.
+    if kind=='practical':return bool(re.search(r'マウスパッド|スタンド|ACタップ|充電|USB|コードリール|スマホケース|スマートフォンケース|イヤホン|ポーチ|財布|カードケース|パスケース|ハンカチ|タオル|マグ|カップ|水筒|弁当箱|ボトル|歯ブラシ|ミラー|時計|計量|キッチンタイマー|ハンドクリーム|リップクリーム|ボールペン|ペンケース|メモ帳|ノート|傘|収納',value))
+    if kind=='adult':return bool(re.search(r'財布|ウォレット|名刺入れ|パスケース|カードケース|キーケース|ポーチ|トートバッグ|ショルダーバッグ|ハンカチ|ミラー|ヘアクリップ',value)) and not re.search(r'キッズ|子供|子ども|こども|園児|幼児|学童|ランドセル|学生証',value)
+    if kind=='unexpected':return bool(re.search(r'ACタップ|充電(?:器|スタンド|ケーブル)|USB(?:ケーブル|ハブ)|コードリール|モバイルスタンド|スマホスタンド|マウスパッド|キッチンタイマー|計量(?:カップ|スプーン)|(?:掛け|目覚まし)時計',value))
+    return False
+def theme_title(item):
+    t=short_title(item)
+    # Display names never carry merchant's promotion or unsupported currency claims.
+    t=re.sub(r'https?://\S+|#[\w]+|[♡♥☆★✦]|大人気|人気商品|今だけ|最安値?|限定|新作|新発売|登場|再入荷|在庫あり|在庫切れ|完売|[0-9０-９][0-9０-９,，]*\s*円','',t).strip(' 　【】！!')
+    return t[:66].strip()
+def theme_plan(rows,excluded,day,prior=None):
+    exclude_codes={x.get('code') for x in excluded};exclude_urls={x.get('url') for x in excluded}
+    excluded_keys=set().union(*(c.identity_keys(x) for x in excluded if all(x.get(k) for k in ('code','title','image')))) if excluded else set()
+    pool=[x for x in rows if x['code'] not in exclude_codes and x['url'] not in exclude_urls and not c.identity_keys(x)&excluded_keys and theme_title(x)]
+    if isinstance(prior,dict) and prior.get('kind') in THEME_NAMES:
+        kind=prior['kind'];codes=prior.get('codes',[])
+        if not isinstance(codes,list) or not 3<=len(codes)<=4 or len(set(codes))!=len(codes):return None
+        by_code={r['code']:r for r in pool};selected=[by_code.get(k) for k in codes]
+        if any(not x or not theme_matches(kind,x) for x in selected):return None
+        return {'kind':kind,'codes':codes}
+    n=dt.date.fromisoformat(day).toordinal()%len(THEME_KINDS)
+    for kind in THEME_KINDS[n:]+THEME_KINDS[:n]:
+        picked=[];seen=set();types=set();characters=set();shops=set()
+        while len(picked)<4:
+            eligible=[r for r in pool if theme_matches(kind,r) and not c.identity_keys(r)&seen and theme_type(r) not in types]
+            if not eligible:break
+            choice=max(eligible,key=lambda r:(not bool(characters&set(r['characters'])),r['code'].split(':')[0] not in shops,draft_score(r),-r['price'],r['code']))
+            picked.append(choice);seen.update(c.identity_keys(choice));types.add(theme_type(choice));characters.update(choice['characters']);shops.add(choice['code'].split(':')[0])
+        if len(picked)>=3:return {'kind':kind,'codes':[r['code'] for r in picked]}
+    return None
+def theme_blog(wp,item):
+    """Exact published article only (no title similarity/related-card matches)."""
+    fields='id,slug,status,title,content,link'
+    def exact_content(p,content):
+        raw=html.unescape(content)
+        code=bool(re.search(r'source-code:'+re.escape(item['code'])+r'(?![\w-])',raw))
+        url=bool(re.search(re.escape(item['url'].rstrip('/'))+r'/?(?=["\'\s<>&?#]|$)',raw))
+        affiliate=item['affiliate'] in raw
+        heading=normalized(p.get('title',{}).get('raw','').split('｜')[0])
+        return code or ((url or affiliate) and heading==normalized(title(item)))
+    try:
+        by={}
+        for args in ({'slug':slug(item)},{'search':item['code'].split(':',1)[1]},{'search':title(item)[:55]}):
+            for p in query(wp,'posts',{'context':'edit','status':'publish','per_page':12,'_fields':fields,**args}):
+                if p.get('status')=='publish' and exact_content(p,p.get('content',{}).get('raw','')):by[p['id']]=p
+        if len(by)!=1:return None
+        p=next(iter(by.values()));url=p.get('link','');u=urlsplit(url)
+        if u.scheme!='https' or u.netloc!='sanrio-fan.site' or u.query or u.fragment or not re.fullmatch('/[a-z0-9][a-z0-9_-]{1,160}/',u.path):return None
+        with urlopen(Request(url,headers={'User-Agent':'SanrioThemeVerifier/1.0'}),timeout=8) as response:
+            if response.status==200 and response.geturl()==url:
+                raw=response.read(600000).decode('utf-8','replace')
+                if exact_content(p,raw):return url
+    except Exception:pass
+    return None
+def theme_draft(kind,items,checked):
+    label=THEME_NAMES[kind]
+    price_note='掲載価格・在庫は変動します。送料・購入条件は各販売先でご確認ください。'
+    return '\n\n'.join([f'🎀💖【サンリオ {label}{len(items)}選】💖🎀',*[f'💗 {x["displayTitle"]}　{x["price"]:,}円\n{x.get("blogUrl") or x["affiliate"]}' for x in items],f'🗓️ {checked}確認。{price_note}','#サンリオ #pr'])
+def make_theme(wp,rows,excluded,day,at,plan=None,resolve=None):
+    plan=theme_plan(rows,excluded,day,plan)
+    if not plan:return None
+    by={x['code']:x for x in rows}
+    selected=[];seen_links=set()
+    for code in plan['codes']:
+        x=by[code];blog=(resolve or (lambda v:theme_blog(wp,v)))(x)
+        # Existing exact article is optional, never fabricate a URL.
+        if blog in seen_links:blog=None
+        link=blog or x['affiliate']
+        if link in seen_links:return None
+        seen_links.add(link)
+        selected.append({k:x[k] for k in ('code','title','url','affiliate','image','price','checkedAt','shopLabel')}|{'displayTitle':theme_title(x),'blogUrl':blog,'photoUse':'review-only','affiliateVerified':True,'productKind':theme_type(x)})
+    # Record the actual oldest verified stock snapshot, not a guessed launch time.
+    verified=min(dt.datetime.fromisoformat(x['checkedAt']) for x in selected)
+    return {'id':'theme:'+day,'day':day,'kind':plan['kind'],'title':THEME_NAMES[plan['kind']], 'checkedAt':verified.isoformat(),'plan':plan,'items':selected,'draft':theme_draft(plan['kind'],selected,verified.astimezone(JST).strftime('%m/%d %H:%M'))}
+def make_current_theme(wp,raw,feed,at):
+    # Read-only preparation path. Existing blog feed, publication count, catalog
+    # and WordPress state are never altered by the theme-only deployment.
+    if feed.get('mode')!='apply' or feed.get('day')!=at.astimezone(JST).date().isoformat():raise RuntimeError('Current daily feed unavailable')
+    from concurrent.futures import ThreadPoolExecutor
+    buckets={}
+    for x in raw:
+        if isinstance(x,dict):buckets.setdefault(str(x.get('code','')).split(':')[0],[]).append(x)
+    for bucket in buckets.values():bucket.sort(key=lambda x:x.get('archivePriority',0),reverse=True)
+    sample=[]
+    while len(sample)<60 and any(buckets.values()):
+        for bucket in buckets.values():
+            if bucket and len(sample)<60:sample.append(bucket.pop(0))
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        rows=[v for v in executor.map(lambda x:valid(x,at,c.verify_image),sample) if v]
+    excluded=[]
+    for x in feed.get('items',[]):
+        excluded.append(x);excluded.extend(x.get('comparison') or [])
+    previous=feed.get('theme')
+    plan=previous.get('plan') if isinstance(previous,dict) else None
+    theme=make_theme(wp,rows,excluded,feed['day'],at,plan)
+    return {**feed,'theme':theme}
 def prepare(wp,raw,out,apply,metrics=None):
     from concurrent.futures import ThreadPoolExecutor
     at=now();day=at.astimezone(JST).date().isoformat()
@@ -439,7 +548,7 @@ def prepare(wp,raw,out,apply,metrics=None):
         plan=choose(rows,old)
         # Blog/SNS shortlist favors fresh, verified useful facts and actual same-item links.
         shortlist=diverse_shortlist(rows,lambda x:existing_article(wp,x),old_keys=set().union(*(c.identity_keys(o) for o in old)),recent=state.get('editorialCodes',[]),blog_evaluate=blog_evaluate)
-        state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist],'plans':{x['code']:[x['role'],[v['code'] for v in x.get('partners',[])]] for x in shortlist},'blogEvidence':{x['code']:x['blogEvidence'] for x in shortlist if x.get('blogEvidence')}}
+        state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist],'plans':{x['code']:[x['role'],[v['code'] for v in x.get('partners',[])]] for x in shortlist},'blogEvidence':{x['code']:x['blogEvidence'] for x in shortlist if x.get('blogEvidence')},'themePlan':theme_plan(rows,[v for x in shortlist for v in [x,*x.get('partners',[])]],day)}
         if apply:page=save_state(wp,page,state)
     catalog=choose([x for x in rows if x['code'] in state['catalogCodes']],old)
     by_code={x['code']:x for x in rows}
@@ -488,10 +597,20 @@ def prepare(wp,raw,out,apply,metrics=None):
             except Exception as error:
                 print('Editorial withheld or needs verification:',type(error).__name__,str(error)[:140]);withheld+=1
         compare=[{'title':short_title(v),'image':v['image'],'url':v['url'],'price':v['price']} for v in sorted([x,*x['partners']],key=lambda v:v['price'])] if x['partners'] and blog_url else []
-        feed.append({k:x[k] for k in ('code','title','image','images','affiliate','url','checkedAt','price','shopLabel','specs')}|{'comparison':compare,'topic':x.get('topic',''),'displayTitle':compare_title(x) if compare else title(x),'rating':x.get('rating'),'role':x['role'],'blogEvidence':x.get('blogEvidence'),'draftId':d['id'] if d and not blog_url else None,'blogUrl':blog_url})
-    result={'day':day,'checkedAt':at.isoformat(),'verified':len(rows),'catalogPlanned':len(catalog),'catalogStatus':catalog_status,'catalogPages':catalog_pages,'catalogCount':catalog_count,'publishedCount':published,'withheldCount':withheld,'items':feed,'mode':'apply' if apply else 'check','articleMetrics':metrics}
+        feed.append({k:x[k] for k in ('code','title','image','images','affiliate','url','checkedAt','price','shopLabel','specs')}|{'comparison':compare,'topic':x.get('topic',''),'displayTitle':compare_title(x) if compare else title(x),'rating':x.get('rating'),'role':x['role'],'blogEvidence':x.get('blogEvidence'),'snsFacts':x.get('snsFacts',[]) if not compare else [],'snsStyle':x.get('snsStyle','') if not compare else '','draftId':d['id'] if d and not blog_url else None,'blogUrl':blog_url})
+    excluded=[v for x in shortlist for v in [x,*x.get('partners',[])]]
+    for x in feed:
+        excluded.append(x);excluded.extend(x.get('comparison') or [])
+    try:theme=make_theme(wp,rows,excluded,day,at,state.get('themePlan'),resolve=None if apply else lambda _:None)
+    except Exception:theme=None
+    print('Private theme items:',len((theme or {}).get('items',[])),flush=True)
+    result={'theme':theme,'day':day,'checkedAt':at.isoformat(),'verified':len(rows),'catalogPlanned':len(catalog),'catalogStatus':catalog_status,'catalogPages':catalog_pages,'catalogCount':catalog_count,'publishedCount':published,'withheldCount':withheld,'items':feed,'mode':'apply' if apply else 'check','articleMetrics':metrics}
     out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog confirmed:',catalog_count,'catalog status:',catalog_status,'published articles:',published,'withheld:',withheld,'SNS candidates:',len(feed),'mode:',result['mode'])
     return result
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');p.add_argument('--article-metrics',type=Path);a=p.parse_args()
-    prepare(pub.WordPress(),json.loads(a.input.read_text()),a.output,a.apply,blogmetrics.load_snapshot(a.article_metrics))
+    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');p.add_argument('--article-metrics',type=Path);p.add_argument('--theme-only',action='store_true');a=p.parse_args()
+    if a.theme_only:
+        data=make_current_theme(pub.WordPress(),json.loads(a.input.read_text()),json.loads(a.output.read_text()),now())
+        temp=a.output.with_name(a.output.name+'.theme-next');temp.write_text(json.dumps(data,ensure_ascii=False));temp.replace(a.output)
+        print('Theme-only verified items:',len((data.get('theme') or {}).get('items',[])),flush=True)
+    else:prepare(pub.WordPress(),json.loads(a.input.read_text()),a.output,a.apply,blogmetrics.load_snapshot(a.article_metrics))

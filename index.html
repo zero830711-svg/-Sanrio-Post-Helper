@@ -9,8 +9,8 @@
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Sanrio Post Helper</title>
-<link rel="stylesheet" href="./styles.css?v=2026.12.30-3811">
-<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.30-3811">
+<link rel="stylesheet" href="./styles.css?v=2026.12.30-3812">
+<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.30-3812">
 <style>
 #accountApp .home-tabs.candidate-tabs{
   grid-template-columns:repeat(9,minmax(44px,1fr));
@@ -439,7 +439,7 @@
 #lovelyPanel #lovelyList .lovely-preview-row:has(.sph-rating:not([open])) .backup-note:not(:first-child){display:none}
 #lovelyPanel #lovelyList .lovely-preview-row:has(.sph-rating:not([open])) .lovely-row-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;font-size:13px}
 </style><style>
-#todayHomePanel[data-feed="reuse"] :is(#flashBox,#workQuick,#todayDailyPipeline:has(#todayDailyEditor[hidden]),#pushSettings,#archiveBindings,#workStrip){display:none}
+#todayHomePanel[data-feed="reuse"] :is(#todayThemeShelf,#flashBox,#workQuick,#todayDailyPipeline:has(#todayDailyEditor[hidden]),#pushSettings,#archiveBindings,#workStrip){display:none}
 #otaMakerView .ota-maker-catalog .news-filter-button{min-height:44px;height:auto}
 </style><style>#plusBlogBox,#plusPhotos,#plusSources{font-size:14px;line-height:1.55;overflow-wrap:anywhere}#plusBlogBox,#plusPhotos{padding:8px 10px;margin:6px 0;background:#fff4f8;border-radius:12px}#plusBlog>div,#plusSources p{border-top:1px solid #efdae5;padding:8px 0;margin:4px 0}#plusBlog p,#plusPhotos p{margin:4px 0}#plusPhotos button,#plusBlog button{margin:3px}#plusSources{max-height:45vh;overflow:auto}#plusSimilarity:empty{display:none}</style><style>
 #otaPanel .ota-thumb-slot{position:relative}
@@ -678,6 +678,7 @@
 </div>
 <div id="todayDailyEditor" hidden></div>
 </section>
+<section id="todayThemeShelf" class="today-board-section" aria-label="今日の特集" hidden></section>
 <section id="todaySignals" class="today-board-section" aria-labelledby="todaySignalsHeading"><h3 id="todaySignalsHeading" class="today-board-label">再入荷・値下げ情報</h3>
 <div id="workRestocks"></div>
 <div id="workPriceDrops"></div>
@@ -1462,23 +1463,24 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./work-sync.js?v=2026.12.30-3811"></script><script src="./product-group.js?v=2026.12.30-3811"></script><script src="./today-organization.js?v=2026.12.30-3811"></script><script src="./today-ops.js?v=2026.12.30-3811"></script>
+<script src="./work-sync.js?v=2026.12.30-3812"></script><script src="./product-group.js?v=2026.12.30-3812"></script><script src="./today-organization.js?v=2026.12.30-3812"></script><script src="./today-ops.js?v=2026.12.30-3812"></script>
 <script src="./archive-score.js?v=3775"></script>
+<script src="./product-copy-style.js?v=2026.12.30-3812"></script>
 <script src="./today-plus.js?v=3780"></script>
-<script src="./app.js?v=2026.12.30-3811"></script>
-<script src="./candidate-edit.js?v=2026.12.30-3811"></script>
-<script src="./reuse-draft.js?v=2026.12.30-3811"></script>
+<script src="./app.js?v=2026.12.30-3812"></script>
+<script src="./candidate-edit.js?v=2026.12.30-3812"></script>
+<script src="./reuse-draft.js?v=2026.12.30-3812"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
-<script src="./lovely-watch.js?v=2026.12.30-3811"></script>
+<script src="./lovely-watch.js?v=2026.12.30-3812"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
-<script src="./otaota.js?v=2026.12.30-3811"></script>
+<script src="./otaota.js?v=2026.12.30-3812"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
-<script src="./news.js?v=2026.12.30-3811"></script>
-<script src="./sanrio-overseas.js?v=2026.12.30-3811"></script>
-<script defer src="./flash.js?v=2026.12.30-3811"></script>
-<script defer src="./flash-settings.js?v=2026.12.30-3811"></script>
+<script src="./news.js?v=2026.12.30-3812"></script>
+<script src="./sanrio-overseas.js?v=2026.12.30-3812"></script>
+<script defer src="./flash.js?v=2026.12.30-3812"></script>
+<script defer src="./flash-settings.js?v=2026.12.30-3812"></script>
 <script src="./post-ai.js?v=20261005-3451"></script>
 <script>
 window.addEventListener("load",()=>{
@@ -1495,13 +1497,14 @@ window.addEventListener("load",()=>{
 });
 </script>
 <script src="./blog-export.js?v=20261018-catalog2"></script>
-<script src="./sanrio-blog-metrics.js?v=2026.12.30-3811"></script>
-<script src="./product-flow.js?v=2026.12.30-3811"></script>
-<script src="./amazon-product-search.js?v=2026.12.30-3811"></script>
-<script src="./sanrio-amazon-today.js?v=2026.12.30-3811"></script>
+<script src="./sanrio-blog-metrics.js?v=2026.12.30-3812"></script>
+<script src="./product-flow.js?v=2026.12.30-3812"></script>
+<script src="./sanrio-theme.js?v=2026.12.30-3812"></script>
+<script src="./amazon-product-search.js?v=2026.12.30-3812"></script>
+<script src="./sanrio-amazon-today.js?v=2026.12.30-3812"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.30-3811"></script>
-<script src="./recall.js?v=2026.12.30-3811"></script>
+<script src="./post-queue.js?v=2026.12.30-3812"></script>
+<script src="./recall.js?v=2026.12.30-3812"></script>
 <script src="./x-zip-update.js?v=4"></script>
 </body>
 </html>

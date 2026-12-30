@@ -2,6 +2,7 @@
 declare(strict_types=1);
 define('SPH_FLOW_TEST',true);
 require __DIR__.'/../server/lolipop/product-flow.php';
+require_once __DIR__.'/sanrio-copy-evidence.php';
 function daily_candidate(array $row,array $shop,array $names,bool $availabilityFiltered=false,array &$reject=[]):?array {
  $code=(string)($row['itemCode']??'');$p=lw_product((string)($row['itemUrl']??''));
  if((array_key_exists('availability',$row)&&(string)$row['availability']!=='1')||(!array_key_exists('availability',$row)&&!$availabilityFiltered)){ $reject['availability']=($reject['availability']??0)+1;return null;}
@@ -30,7 +31,7 @@ function daily_candidate(array $row,array $shop,array $names,bool $availabilityF
  }
  $item['photoCandidates']=$photos;
  $caption=html_entity_decode(strip_tags(str_ireplace(['<br>','<br/>','<br />'],"\n",(string)($row['itemCaption']??''))),ENT_QUOTES|ENT_HTML5,'UTF-8');
- return $item+['url'=>$p['url'],'shopLabel'=>$shop['name'],'caption'=>mb_substr($caption,0,3000),'price'=>max(0,(int)($row['itemPrice']??0)),'available'=>true,'affiliateConfirmed'=>true,'checkedAt'=>gmdate('c')];
+ return $item+['url'=>$p['url'],'shopLabel'=>$shop['name'],'caption'=>mb_substr($caption,0,3000),'snsFacts'=>sp_copy_facts($caption),'price'=>max(0,(int)($row['itemPrice']??0)),'available'=>true,'affiliateConfirmed'=>true,'checkedAt'=>gmdate('c')];
 }
 function daily_search(array $shop,array $settings):array {
  $params=['applicationId'=>$settings['applicationId'],'affiliateId'=>$settings['affiliateId'],'shopCode'=>$shop['code'],'availability'=>1,'imageFlag'=>1,'hits'=>30,'formatVersion'=>2,'elements'=>'count,itemCode,itemName,itemUrl,itemCaption,itemPrice,availability,mediumImageUrls,affiliateUrl,shopName','sort'=>'-updateTimestamp'];
@@ -63,7 +64,7 @@ function archive_priorities(string $path):array {
 function apply_archive_scores(array &$items,array $posts):void {
  if(!$items)return;
  $input=json_encode(['posts'=>$posts,'items'=>array_map(static fn($r)=>['title'=>$r['title'],'price'=>$r['price']??null],array_values($items))],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
- $proc=proc_open(['node',__DIR__.'/../archive-score.js'],[['pipe','r'],['pipe','w'],['pipe','w']],$pipes);
+ $proc=proc_open(['node',__DIR__.'/score-daily-product-copy.js'],[['pipe','r'],['pipe','w'],['pipe','w']],$pipes);
  if(!is_resource($proc))throw new RuntimeException('Ranking unavailable');
  fwrite($pipes[0],$input);fclose($pipes[0]);
  $out=stream_get_contents($pipes[1]);fclose($pipes[1]);fclose($pipes[2]);
@@ -72,7 +73,7 @@ function apply_archive_scores(array &$items,array $posts):void {
  if(count($scores)!==count($items))throw new RuntimeException('Score count');
  $i=0;
  foreach($items as &$v){
-  $v['rating']=$scores[$i]['rating'];$v['topic']=$scores[$i++]['topic'];
+  $v['rating']=$scores[$i]['rating'];$v['snsStyle']=$scores[$i]['snsStyle']??'';$v['topic']=$scores[$i++]['topic'];
   $v['archivePriority']=isset($v['rating']['score'])?(int)round($v['rating']['score']/10):5;
  }
  unset($v);
