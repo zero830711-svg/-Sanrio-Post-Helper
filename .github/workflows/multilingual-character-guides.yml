@@ -45,4 +45,15 @@ jobs:
           print('PARENTS',collections.Counter(x['parent'] for p,x in by.items() if p in target))
           print('HOME',by.get('/'))
           print('SAMPLE',sorted(target)[:10])
+          c=runpy.run_path('product-detail-pilot.py')['c']
+          def raw(i):
+           return wp.call(f'/wp/v2/pages/{i}?context=edit&_fields=id,status,link,content,slug,parent')
+          home=raw(805)['content']['raw']
+          print('BLOCK',len(home),re.findall(r'<!--.{0,90}?-->|<h2[^>]*>.{0,40}?</h2>',home)[:20])
+          print('CHECK',[(p,p in by,p in urls,p in home) for p in ['/character-pompompurin/','/character-cinnamoroll/','/character-kuromi/','/character-mymelody/','/character-hellokitty/','/en/product-details/']])
+          print('COUNT',len(c.CHARACTERS),by['/en/product-details/'])
+          for i in [by['/en/product-details/']['id'],list(c.CHARACTERS.values())[0][0],805]:
+           r=raw(i)['content']['raw']
+           print('LINKS',i,re.findall('<!-- sf-.*?-->',r)[:14],re.findall(r'href="[^"]*?/(?:en|zh-hant|zh-hans|ko|es)/(?:characters/[^"]*)?"',r)[:10])
+          print('FOREIGN',[(p,x['id']) for p,x in by.items() if x['parent'] in {by[p]['id'] for p in target} and p not in target][:4])
           PY
