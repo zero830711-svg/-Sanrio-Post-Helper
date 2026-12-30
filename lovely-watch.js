@@ -62,6 +62,73 @@ const dailyPostStorage=(()=>{
   }
   return {exportWork,legacyMarks,readMarks,writeMark,readDraft,writeDraft};
 })();
+// Daily blog stock holds are separate from posted/skipped marks. The same durable
+// workspace stock records are monitored by the existing server restock worker.
+window.sphDailyStock=(()=>{
+  const prefix='daily-blog-stock:',validUrl=raw=>{
+    try{const u=new URL(raw);return u.origin==='https://item.rakuten.co.jp'&&!u.username&&!u.password&&!u.search&&!u.hash&&/^\/[\w-]+\/[\w-]{2,80}\/$/.test(u.pathname)?u.href:'';}catch{return '';}
+  };
+  const validBlog=raw=>{try{const u=new URL(raw);return u.origin==='https://sanrio-fan.site'&&!u.username&&!u.password&&!u.search&&!u.hash&&/^\/sf-daily-product-[a-f0-9]{20}\/$/.test(u.pathname)?u.href:'';}catch{return '';};};
+  const key=(blog,url)=>prefix+blog+'|'+url;
+  const identity=url=>JSON.stringify([['rakuten:'+new URL(url).pathname.split('/').slice(1,3).join(':')],[url]]);
+  function targets(item){
+    const rows=Array.isArray(item.comparison)&&item.comparison.length>1?item.comparison:[item];
+    if(rows.length>4)return [];
+    const values=rows.map(row=>({url:validUrl(row.url),code:row.code||((row.url===item.url)?item.code:'')||'',title:row.title,price:Number(row.price)}));
+    return values.every(v=>v.url&&Number.isInteger(v.price)&&v.price>0)&&new Set(values.map(v=>v.url)).size===values.length?values:[];
+  }
+  function recordRows(){return Object.entries(globalThis.sphWork?.values('stock')||{}).filter(([k,v])=>k.startsWith(prefix)&&v?.dailyItem&&validBlog(v.dailyItem.blogUrl)&&validUrl(v.dailyTarget)&&k===key(v.dailyItem.blogUrl,v.dailyTarget));}
+  function waiting(item){return recordRows().some(([,v])=>v.dailyItem.blogUrl===item.blogUrl&&v.state==='waiting');}
+  async function check(item){
+    const expected=targets(item);if(!expected.length)throw new Error('比較対象の商品・価格を特定できませんでした。');
+    const {url,key:token}=cloudSettings();if(!token)throw new Error('同期キーを確認してください。');
+    const endpoint=new URL('daily-stock-check.php',url||DEFAULT_CLOUD_API_URL);
+    const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({items:expected.map(v=>({url:v.url,code:v.code}))}),cache:'no-store',signal:AbortSignal.timeout(50000)});
+    if(!response.ok)throw new Error('在庫確認APIに接続できませんでした。');
+    const d=await response.json(),now=Date.now();
+    if(!d.ok||!Array.isArray(d.items)||d.items.length!==expected.length)throw new Error('全商品の在庫確認ができませんでした。');
+    return expected.map(target=>{
+      const found=d.items.filter(x=>x.url===target.url);
+      if(found.length!==1)return {...target,status:'unknown',checkedAt:now,currentPrice:null};
+      const r=found[0],at=Number(r.checkedAt)*1000,base={...target,checkedAt:at,currentPrice:null};
+      if(!Number.isFinite(at)||at>now+5000||now-at>60000)return {...base,status:'unknown'};
+      if(r.status==='out_of_stock')return {...base,status:'out_of_stock'};
+      if(r.status==='in_stock'&&Number.isInteger(r.price)&&r.price>0)return {...base,status:'in_stock',currentPrice:r.price};
+      return {...base,status:'unknown'};
+    });
+  }
+  function save(item,results){
+    if(!validBlog(item.blogUrl))return;
+    const work=globalThis.sphWork;if(!work)return;
+    const known=work.values('stock');
+    for(const row of results){
+      const k=key(item.blogUrl,row.url),prior=known[k];
+      if(row.status==='unknown'||(row.status==='in_stock'&&!prior))continue;
+      // Keep the original feed row (recommendation inputs, source and affiliate
+      // links), not the edited draft or updated price. The draft is separately saved.
+      work.put('stock',k,{state:row.status==='out_of_stock'?'waiting':'available',source:'楽天API・投稿直前確認',identity:identity(row.url),at:Date.now(),title:String(row.title||item.title).slice(0,48),clicks:Math.max(0,Number(item.rating?.clicks)||0),dailyItem:item,dailyTarget:row.url,...(row.status==='in_stock'?{restocked:true}:{})});
+    }
+    document.dispatchEvent(new Event('sph-daily-stock-change'));
+  }
+  function renderShelf(host,current,marks,open){
+    const groups=new Map(),live=new Set(current.map(x=>x.blogUrl));
+    for(const [,v] of recordRows()){
+      const item=v.dailyItem;if(marks[item.code]||globalThis.sphWork?.match(item))continue;
+      const g=groups.get(item.blogUrl)||{item,rows:[]};g.rows.push(v);groups.set(item.blogUrl,g);
+    }
+    const rows=[...groups.values()].filter(g=>g.rows.some(r=>r.state==='waiting')||!live.has(g.item.blogUrl)).slice(0,30);
+    if(!rows.length)return;
+    const box=document.createElement('details'),head=document.createElement('summary');head.textContent='ブログの再入荷待ち・再確認（'+rows.length+'件）';box.append(head);box.open=rows.some(g=>g.rows.some(r=>r.state==='available'));
+    for(const {item,rows:records} of rows){
+      const card=document.createElement('div');card.className='flow-card';
+      const title=document.createElement('strong');title.textContent=item.displayTitle||item.title;card.append(title);
+      const info=document.createElement('p');info.className='backup-note';info.textContent=records.map(v=>v.title+'：'+(v.state==='waiting'?'在庫切れ・再入荷待ち':'再入荷確認・投稿前に再確認')).join(' ／ ');card.append(info);
+      const retry=document.createElement('button');retry.type='button';retry.className='small-btn';retry.textContent='在庫を再確認・投稿準備';retry.onclick=()=>open(item);card.append(retry);box.append(card);
+    }
+    host.append(box);
+  }
+  return {targets,check,save,waiting,renderShelf};
+})();
 /* Loaded without network activity; discovery starts only when its section opens. */
 const lovelyWatch = (()=>{
   const KEY='sphLovelyDiscoveryV1';
@@ -81,7 +148,7 @@ const lovelyWatch = (()=>{
   const bytes=values=>[...values].reduce((n,f)=>n+f.size,0);
   const detailCache=new Map();let chooseSequence=0,detailLoading=false;
   let postEdited=false,postLinks='',postStale=false,postAiPending=false;
-  let externalEditor=null;
+  let externalEditor=null,dailyStockSession=null;
   const el=id=>document.getElementById(id);
   const affiliateOpen=el('lovelyRakutenAffiliateOpen');
   const iosChrome=/iPad|iPhone|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1284,7 +1351,7 @@ yoshikitty|ヨシキティ
   }
   function releaseExternalEditor(){
     if(!externalEditor)return;
-    const session=externalEditor;externalEditor=null;
+    const session=externalEditor;externalEditor=null;dailyStockSession=null;el('lovelyDailyStockGate')?.remove();
     editorGeneration++;chooseSequence++;detailLoading=false;selected=null;files=[];
     originalImages.clear();bundleOversize.clear();resetPhotoBundle();
     el('lovelyEditor').hidden=true;syncPhotoBundle();
@@ -1312,6 +1379,7 @@ yoshikitty|ヨシキティ
       edits.postText=blogDraftText(edits.postText,blog);edits.postLinks=JSON.stringify([blog]);edits.aiVariants=[];edits.aiSignature='';
     }
     edit({...item,...edits,origin:item.origin||'product-search'});
+    openDailyStockGate(item);
     if(item.origin==='amazon-search'){
       const input=el('lovelyPhotos');input.hidden=false;input.classList.remove('hidden');input.removeAttribute('aria-hidden');
       const label=document.createElement('label');label.id='amazonSharedPhotoLabel';label.textContent='投稿用の写真を選ぶ';input.before(label);label.append(input);
@@ -1522,6 +1590,71 @@ yoshikitty|ヨシキティ
     // Keep manual edits to the current variant if choosing another.
     productAiVariants[productAiChoice]={text:el('lovelyPostText').value};productAiChoice=next;el('lovelyPostText').value=productAiVariants[next].text;postEdited=true;postLinks=linkSignature();postStale=false;el('lovelyConfirmed').checked=false;renderProductAiChoices();persist(true);
   });
+  function openDailyStockGate(item){
+    dailyStockSession=null;el('lovelyDailyStockGate')?.remove();
+    const blog=dailyBlogUrl();if(!blog)return;
+    // product-flow passes the untouched source feed for persistence/reopening.
+    const raw=externalEditor.dailyItem||{url:item.url,code:item.productInfo?.itemCode,title:item.title,price:item.productInfo?.price,image:item.productInfo?.images?.[0],images:item.productInfo?.images,affiliate:item.ownRakuten,specs:item.productInfo?.specs,checkedAt:item.productInfo?.checkedAt,comparison:item.comparison,blogUrl:blog};
+    const session=dailyStockSession={item:structuredClone(raw),rows:[],inFlight:false,at:0,priceReview:false,staleText:'',priceKey:''};
+    const root=document.createElement('section');root.id='lovelyDailyStockGate';root.className='lovely-post-draft';
+    const status=document.createElement('p');status.id='lovelyDailyStockStatus';status.className='backup-note';status.setAttribute('role','status');status.textContent='投稿直前に現在の在庫と価格を確認します。';
+    const check=document.createElement('button');check.type='button';check.className='small-btn';check.id='lovelyDailyStockCheck';check.textContent='在庫・価格を今確認';check.onclick=()=>verifyDailyStock(session);
+    root.append(status,check);el('lovelyPostStatus').after(root);
+    // Start early so the normal iPhone share click can retain native activation.
+    void verifyDailyStock(session);
+  }
+  function freshDailyStock(session){
+    return session?.rows?.length>0&&session.rows.every(r=>r.status==='in_stock')&&Date.now()-session.at<60000;
+  }
+  async function verifyDailyStock(session){
+    if(session!==dailyStockSession||session.inFlight)return;
+    session.inFlight=true;session.at=0;const status=el('lovelyDailyStockStatus'),button=el('lovelyDailyStockCheck');button.disabled=true;status.textContent='現在の在庫・価格を確認中…';
+    try{
+      const rows=await sphDailyStock.check(session.item);
+      // A check completed after switching editors may record a real hold, but
+      // must not modify the newly opened editor's body or status.
+      sphDailyStock.save(session.item,rows);
+      if(session!==dailyStockSession)return;
+      session.rows=rows;
+      const notes=rows.map(row=>row.title+'：'+(row.status==='out_of_stock'?'在庫切れ':row.status==='unknown'?'販売状況を確認できません':Number(row.currentPrice).toLocaleString('ja-JP')+'円・在庫あり')).join(' ／ ');
+      if(rows.some(row=>row.status==='out_of_stock')){
+        status.textContent=notes+'。売り切れの商品は再入荷待ちに記録しました。共有は保留です。';return;
+      }
+      if(rows.some(row=>row.status!=='in_stock')){
+        status.textContent=notes+'。未確認は在庫切れ扱いにしません。再確認してください。';return;
+      }
+      session.at=Math.min(Date.now(),...rows.map(row=>row.checkedAt));
+      const changed=rows.filter(row=>row.currentPrice!==row.price);
+      const currentKey=JSON.stringify(rows.map(r=>r.currentPrice));
+      const changedAgain=!!session.priceKey&&session.priceKey!==currentKey;
+      if((changed.length||changedAgain)&&session.priceKey!==currentKey){
+        session.priceReview=true;session.staleText=el('lovelyPostText').value.trim();el('lovelyConfirmed').checked=false;
+      }
+      session.priceKey=currentKey;
+      // Fresh generation always uses this verification; the original item and
+      // previously edited copy (including historical blog prices) are preserved.
+      if(selected.comparison)selected.comparison=selected.comparison.map(p=>({...p,price:rows.find(r=>r.url===p.url)?.currentPrice??p.price}));
+      else if(selected.productInfo)selected.productInfo={...selected.productInfo,price:rows[0].currentPrice,checkedAt:new Date(rows[0].checkedAt).toISOString(),availability:1};
+      if((changed.length||changedAgain)&&!postEdited)updatePostDraft(true);
+      status.textContent=notes+(session.priceReview?'。価格が変わりました。本文の価格を見直し、確認欄を付け直してください。ブログの掲載時価格は変えていません。':'（直前確認済み）。共有できます。');
+    }catch(e){if(session===dailyStockSession){session.rows=[];status.textContent='在庫・価格を確認できませんでした。再確認してください。共有は保留です。';}}
+    finally{session.inFlight=false;if(session===dailyStockSession)button.disabled=false}
+  }
+  function requireDailyStock(text){
+    if(!dailyBlogUrl())return true;
+    const s=dailyStockSession;
+    if(!freshDailyStock(s)){
+      if(s&&!s.inFlight)void verifyDailyStock(s);
+      throw new Error(s?.inFlight?'在庫・価格の確認中です。結果が表示されたら、もう一度共有を押してください。':'在庫・価格を再確認してください。確認できるまで共有できません。');
+    }
+    if(s.priceReview){
+      const priceNumbers=String(text).normalize('NFKC').matchAll(/([0-9][0-9,]*)\s*円/g);
+      const allowed=new Set(s.rows.map(r=>r.currentPrice));
+      for(const m of priceNumbers)if(!allowed.has(Number(m[1].replace(/,/g,''))))throw new Error('現在と異なる価格が本文にあります。本文を編集するか「作り直す」で更新してください。');
+      if(s.staleText===text&&/\d[\d,]*\s*円/u.test(text.normalize('NFKC')))throw new Error('価格が変わっています。本文の価格を更新するか「作り直す」を押してください。');
+    }
+    return true;
+  }
   function readyPost(){
     if(!selected||detailLoading)throw new Error('商品情報の取得が終わってから操作してください。');
     if(!el('lovelyConfirmed').checked)throw new Error('商品・リンク・写真の確認欄にチェックしてください。');
@@ -1543,6 +1676,7 @@ yoshikitty|ヨシキティ
   function sharePost(){
     const status=el('lovelyPostStatus');try{
       const text=readyPost();
+      requireDailyStock(text);
       if(imageBusy||(imageChoices.size&&files.length!==imageChoices.size))throw new Error('選んだ写真の準備が終わっていません。再試行するか選択を外してください。');
       if(!files.length){
         if(navigator.share){navigator.share({text}).then(()=>{status.textContent='共有先でXを選び、本文を確認して投稿してください。';}).catch(e=>{if(e.name!=='AbortError')status.textContent='共有できませんでした。投稿文をコピーして使ってください。';});}
@@ -2269,6 +2403,7 @@ yoshikitty|ヨシキティ
       if(!blog&&!amazon&&!rakuten&&!selected.overseas)throw new Error('自分のAmazonか楽天のリンクを入力してください。');
       if(!files.length)throw new Error('共有する写真を選んでください。');
       if(!navigator.share||!navigator.canShare||!navigator.canShare({files:outgoing(files)}))throw new Error('このブラウザーでは写真共有に対応していません。iPhoneのSafariで開いてください。');
+      if(blog)requireDailyStock(el('lovelyPostText').value);
       const text=prompt('x',selected,amazon,rakuten,el('lovelyNote').value.trim(),outgoing(files).length);persist();
       // No blocking modal, awaited preparation, disabled button, or fixed body during native handoff.
       navigator.share({files:outgoing(files).slice(),text}).then(()=>{status.textContent='共有画面を閉じました。投稿後は「投稿済み」を押してください。'}).catch(e=>{status.textContent=e.name==='AbortError'?'共有をキャンセルしました。':'共有できませんでした：'+e.message});

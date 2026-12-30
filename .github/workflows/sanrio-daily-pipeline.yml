@@ -4,6 +4,9 @@ on:
     paths:
       - archive-score.js
       - scripts/fetch-daily-sanrio.php
+      - scripts/prepare-sanrio-daily-sns.php
+      - tests/sanrio-daily-sns.php
+      - tests/sanrio-daily-sns.spec.js
       - scripts/daily-sanrio-pipeline.py
       - scripts/sf-daily-product-photo.php
       - scripts/deploy-daily-photo.py
@@ -22,6 +25,9 @@ on:
       - tests/product-flow.spec.js
       - archive-score.js
       - scripts/fetch-daily-sanrio.php
+      - scripts/prepare-sanrio-daily-sns.php
+      - tests/sanrio-daily-sns.php
+      - tests/sanrio-daily-sns.spec.js
       - scripts/daily-sanrio-pipeline.py
       - scripts/sf-daily-product-photo.php
       - scripts/deploy-daily-photo.py
@@ -49,6 +55,8 @@ jobs:
           php -l scripts/fetch-daily-sanrio.php
           php -l server/lolipop/daily-pipeline.php
           php tests/daily-sanrio-pipeline.php
+          php -l scripts/prepare-sanrio-daily-sns.php
+          php tests/sanrio-daily-sns.php
           php -l scripts/sf-daily-product-photo.php
           php tests/daily-product-photo.php
           python3 -m unittest discover -s tests -p test_daily_sanrio_pipeline.py -v
@@ -56,15 +64,16 @@ jobs:
           node --check lovely-watch.js
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test tests/product-flow.spec.js
+      - run: npx playwright test tests/product-flow.spec.js tests/sanrio-daily-sns.spec.js
   prepare:
     if: github.event_name != 'pull_request' && !contains(github.event.head_commit.message, '[catalog-test-only]')
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
       SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+      DAILY_SNS_ONLY: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-sns-only]') }}
       LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
       LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
       LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
@@ -76,6 +85,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install --yes lftp
       - name: Install scoped external-photo thumbnail support
+        if: env.DAILY_SNS_ONLY != 'true'
         run: python3 scripts/deploy-daily-photo.py
       - name: Collect exact available items, append catalog, publish at most three photo-verified articles
         shell: bash
@@ -96,8 +106,15 @@ jobs:
           get config.php -o "$temp/config.php"
           bye
           LFTP
-          php scripts/fetch-daily-sanrio.php "$temp/settings.php" "$temp/candidates.json"
-          python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --apply
+          if [[ "$DAILY_SNS_ONLY" == true ]]; then
+            # Use the already-published current-day private feed; do not invoke
+            # WordPress or catalog updates on a post-preparation deployment.
+            php scripts/prepare-sanrio-daily-sns.php "$temp/config.php" "$temp/feed.json" --current-only
+          else
+            php scripts/fetch-daily-sanrio.php "$temp/settings.php" "$temp/candidates.json"
+            python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --apply
+            php scripts/prepare-sanrio-daily-sns.php "$temp/config.php" "$temp/feed.json" || echo "Daily SNS incomplete; verified blog feed retained."
+          fi
           python3 - "$temp/feed.json" "$temp/daily-pipeline-data.php" <<'PY'
           import base64,sys,json
           data=open(sys.argv[1],'rb').read()

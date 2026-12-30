@@ -7,6 +7,7 @@ function entry(link=true){
  return {id:'test-id',item:{rakuten:true,rakutenService:'market',rakutenCode:'market:shop1:kitty',code:'market:shop1:kitty',url:product,title:'ハローキティのマスコット',source:'楽天市場',images:[],paragraphs:['JAN：4901234567894']},body:'🎀 ハローキティのマスコットが登場',selected:[],identity:{jan:'4901234567894',model:'',keyword:'4901234567894'},match:{link:link?search:'',linkMode:link?'search':'none',searchAffiliate:link?search:'',itemAffiliate:link?affiliate:'',searchUrl:'https://search.rakuten.co.jp/search/mall/4901234567894/',shopCount:link?2:0,matchStatus:link?'JAN・型番で照合済み':'商品一致の確認待ち',candidates:[]},warnings:[],createdAt:1,updatedAt:1,mark:''};
 }
 async function setup(page,row,{candidate=false,daily=null}={}){
+ if(daily)await page.route('**/daily-stock-check.php',r=>r.fulfill({json:{ok:true,items:r.request().postDataJSON().items.map(({url})=>({url,status:'in_stock',price:daily.items.flatMap(i=>i.comparison?.length?i.comparison:[i]).find(i=>i.url===url)?.price||1200,checkedAt:Math.floor(Date.now()/1000)}))}}));
  if(!daily)await page.route('**/daily-pipeline.php',r=>r.fulfill({status:404,json:{ok:false}}));
  else await page.route('**/daily-pipeline.php',r=>r.fulfill({json:daily}));
  const calls=[];let enabled=true,entries=candidate?[]:[row];

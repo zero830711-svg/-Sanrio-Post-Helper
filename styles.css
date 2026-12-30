@@ -796,3 +796,6 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 .chi-morning-row .ota-row-info { min-width: 0; overflow-wrap: anywhere; }
 .chi-morning-row .ota-row-info small { display:block; font-size: .75rem; }
 .chi-morning-row .ota-row-actions button { white-space: nowrap; padding: 8px; min-height: 44px; }
+/* Keep the optional Chiikawa AI photo checkbox inline on narrow phones. */
+#otaEditor #otaShopAiPhoto { width:auto; max-width:100%; margin:0 4px 0 0; vertical-align:middle; }
+#otaEditor #otaReplyDetails label { overflow-wrap:anywhere; min-width:0; font-size:12px; white-space:normal; }
