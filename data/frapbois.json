@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T07:13:51+00:00",
+    "fetchedAt": "2026-12-30T16:43:51+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,6 +20,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TM2283/",
+            "title": "《けろけろけろっぴ コラボ》ベルベットート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/283/tm2283-02_1.jpg",
+            "price": "7,700円",
+            "preorder": false,
+            "stock": {
+                "variant-100117381": false,
+                "variant-100117382": false
+            },
+            "prices": {
+                "sku-02": 7700,
+                "sku-01": 7700
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TM2285/",
             "title": "《けろけろけろっぴ コラボ》ボーダーニット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/285/tm2285-03_1.jpg",
@@ -27,7 +42,7 @@
             "preorder": false,
             "stock": {
                 "variant-100117295": false,
-                "variant-100117291": true,
+                "variant-100117291": false,
                 "variant-100117296": false,
                 "variant-100117293": false
             },
@@ -49,21 +64,6 @@
             "prices": {
                 "sku-02": 4400,
                 "sku-01": 4400
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TM2283/",
-            "title": "《けろけろけろっぴ コラボ》ベルベットート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/283/tm2283-02_1.jpg",
-            "price": "7,700円",
-            "preorder": false,
-            "stock": {
-                "variant-100117381": false,
-                "variant-100117382": false
-            },
-            "prices": {
-                "sku-02": 7700,
-                "sku-01": 7700
             }
         }
     ]

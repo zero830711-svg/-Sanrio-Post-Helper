@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T07:03:15+00:00",
+    "fetchedAt": "2026-12-30T16:33:01+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -29,19 +29,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW3287/",
-            "title": "＜Hello Kitty＞トーン スウィート ブーケ ハンドクリーム a",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/287/sw3287-01_1.jpg",
-            "price": "3,850円",
-            "preorder": false,
-            "stock": {
-                "variant-99676044": false
-            },
-            "prices": {
-                "sku-01": 3850
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW3290/",
             "title": "【to/one×Hello Kitty】ドリーム フローラ ブースター セラム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/290/sw3290-01_1.jpg",
@@ -52,6 +39,19 @@
             },
             "prices": {
                 "sku-01": 4180
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW3287/",
+            "title": "＜Hello Kitty＞トーン スウィート ブーケ ハンドクリーム a",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/287/sw3287-01_1.jpg",
+            "price": "3,850円",
+            "preorder": false,
+            "stock": {
+                "variant-99676044": false
+            },
+            "prices": {
+                "sku-01": 3850
             }
         },
         {

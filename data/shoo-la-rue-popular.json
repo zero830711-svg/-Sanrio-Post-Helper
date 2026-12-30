@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T06:54:00+00:00",
+    "fetchedAt": "2026-12-30T16:24:32+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -18,21 +18,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR1110/",
-            "title": "【HELLO KITTYコラボ】キラキラチャーム付きミニショルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/110/tr1110-01_1.jpg",
-            "price": "3,498円",
-            "preorder": false,
-            "stock": {
-                "variant-100187103": true,
-                "variant-100187104": true
-            },
-            "prices": {
-                "sku-01": 3498,
-                "sku-02": 3498
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TR1107/",
             "title": "【HELLO KITTYコラボ】カラビナ付きミニウォレット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/107/tr1107-01_1.jpg",
@@ -48,10 +33,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR1110/",
+            "title": "【HELLO KITTYコラボ】キラキラチャーム付きミニショルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/110/tr1110-01_1.jpg",
+            "price": "3,498円",
+            "preorder": false,
+            "stock": {
+                "variant-100187103": true,
+                "variant-100187104": true
+            },
+            "prices": {
+                "sku-01": 3498,
+                "sku-02": 3498
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW9135/",
             "title": "【HELLO KITTYコラボ】刺繍ロンT",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/135/sw9135-01_1.jpg",
-            "price": "2,098円",
+            "price": "2,448円",
             "preorder": false,
             "stock": {
                 "variant-99379882": false,
@@ -72,10 +72,10 @@
                 "variant-99379897": false
             },
             "prices": {
-                "sku-01": 2098,
-                "sku-05": 2098,
-                "sku-09": 2098,
-                "sku-13": 2098
+                "sku-01": 2448,
+                "sku-05": 2448,
+                "sku-09": 2448,
+                "sku-13": 2448
             }
         },
         {
@@ -172,6 +172,29 @@
                 "sku-02": 770,
                 "sku-03": 770,
                 "sku-04": 770
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QW0682/",
+            "title": "【HELLO KITTY コラボ】選べる6柄 スウェットライクニット",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/682/qw0682-05_1.jpg",
+            "price": "3,141円",
+            "preorder": false,
+            "stock": {
+                "variant-97304511": false,
+                "variant-97304512": false,
+                "variant-97122684": false,
+                "variant-97122685": true,
+                "variant-97122686": false,
+                "variant-97122687": false
+            },
+            "prices": {
+                "sku-05": 3141,
+                "sku-06": 3141,
+                "sku-01": 3141,
+                "sku-02": 3141,
+                "sku-03": 3141,
+                "sku-04": 3141
             }
         }
     ]

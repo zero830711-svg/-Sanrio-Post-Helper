@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T06:56:04+00:00",
+    "fetchedAt": "2026-12-30T16:26:21+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -48,21 +48,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE1969/",
-            "title": "ハローキティ ボディバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/969/se1969-02_1.jpg",
-            "price": "4,257円",
-            "preorder": false,
-            "stock": {
-                "variant-98859230": true,
-                "variant-98859231": true
-            },
-            "prices": {
-                "sku-02": 4257,
-                "sku-01": 4257
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/PN8276/",
             "title": "サンリオキャラクターズ 総柄トート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/276/pn8276-01_1.jpg",
@@ -77,21 +62,6 @@
                 "sku-01": 2899,
                 "sku-03": 2899,
                 "sku-02": 2899
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE1967/",
-            "title": "ハローキティ リボントートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/967/se1967-01_1.jpg",
-            "price": "4,455円",
-            "preorder": false,
-            "stock": {
-                "variant-98857809": true,
-                "variant-98857808": true
-            },
-            "prices": {
-                "sku-01": 4455,
-                "sku-02": 4455
             }
         },
         {
@@ -110,6 +80,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE1967/",
+            "title": "ハローキティ リボントートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/967/se1967-01_1.jpg",
+            "price": "4,455円",
+            "preorder": false,
+            "stock": {
+                "variant-98857809": true,
+                "variant-98857808": true
+            },
+            "prices": {
+                "sku-01": 4455,
+                "sku-02": 4455
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/QV1507/",
             "title": "ハローキティ クラシカルバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/507/qv1507-02_1.jpg",
@@ -122,6 +107,21 @@
             "prices": {
                 "sku-02": 4851,
                 "sku-01": 4851
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE1969/",
+            "title": "ハローキティ ボディバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/969/se1969-02_1.jpg",
+            "price": "4,257円",
+            "preorder": false,
+            "stock": {
+                "variant-98859230": true,
+                "variant-98859231": true
+            },
+            "prices": {
+                "sku-02": 4257,
+                "sku-01": 4257
             }
         },
         {
