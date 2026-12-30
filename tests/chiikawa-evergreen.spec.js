@@ -123,7 +123,7 @@ test('marketplace AI receives compact product name and real features instead of 
  let payload;
  await page.route('**/otaota.php?**',r=>{if(r.request().url().includes('listing_draft')){
   payload=r.request().postDataJSON();const t=payload.title,f=payload.lines[0];
-  return r.fulfill({json:{ok:true,detailStatus:'listing',fallback:false,drafts:[{text:'🎀【'+t+'】\n💖 '+f+'\n#ちいかわ'},{text:'💖【'+t+'】💖\n✨ '+f+'\n#ちいかわ'},{text:'充電タイムにも推しを💗\n🎀 '+t+'\n💖 '+f+'\n#ちいかわ'}]}});
+  return r.fulfill({json:{ok:true,detailStatus:'listing',fallback:false,drafts:[{text:'🎀【'+t+'】\n💖 '+f+'\n#ちいかわ'},{text:'💖【'+t+'】💖\n✨ '+f+'\n#ちいかわ'},{text:'充電タイムにも推しを♪\n🎀 '+t+'\n💖 '+f+'\n#ちいかわ'}]}});
  }return r.fulfill({json:{ok:true,items:[],failed:[]}})});
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  await page.locator('#otaDraftShelf summary').click();await page.locator('#otaDraftShelfList').getByRole('button',{name:/下書きを開く/}).first().click();
@@ -133,7 +133,7 @@ test('marketplace AI receives compact product name and real features instead of 
  expect(JSON.stringify(payload)).not.toMatch(/TypeCケーブル|モバイル充電|hPwpDW|B03Ie9VDZ|私が保存した本文/);
  await expect(page.locator('#otaText')).toHaveValue(old);
  const texts=[];
- for(let i=0;i<3;i++){await page.locator('[data-chi-ai="'+i+'"]').click();const text=await page.locator('#otaOfficialAiText').inputValue();texts.push(text);expect(text).toContain(rakuten);expect(text).toContain(amazon);expect(text).toContain('PD60W対応');expect(text.match(/#pr/g)).toHaveLength(1);expect(Array.from(text.replace(/https?:\/\/[^\s<>]+/gu,'x'.repeat(23))).length).toBeLessThanOrEqual(145);expect(text).not.toMatch(/TypeCケーブル|モバイル充電|新作|限定/);}
- expect(new Set(texts).size).toBe(3);
+ for(let i=0;i<3;i++){await page.locator('[data-chi-ai="'+i+'"]').click();const text=await page.locator('#otaOfficialAiText').inputValue();texts.push(text);expect(text).toContain(rakuten);expect(text).toContain(amazon);expect(text).toContain('PD60W対応');expect(text.match(/#pr/g)).toHaveLength(1);expect(Array.from(text.replace(/https?:\/\/[^\s<>]+/gu,'x'.repeat(23))).length).toBeLessThanOrEqual(145);expect(text).not.toMatch(/TypeCケーブル|モバイル充電|新作|限定|♪|♡|☆/);}
+ expect(new Set(texts).size).toBe(3);expect(texts[2]).toContain('🎵');
  await page.locator('#otaOfficialAiUse').click();await expect(page.locator('#otaText')).toHaveValue(texts[2]);await expect(page.locator('#otaImages input')).toBeChecked();
 });
