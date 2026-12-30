@@ -257,6 +257,10 @@ def build():
                 else:
                     entries[location] = item
                     root.append(item)
+    # Exclude the retired language guides even while source caches expire.
+    for url in list(entries):
+        if re.fullmatch(r"/(?:(?:ko|es|zh-hans|zh-hant)(?:/[a-z0-9-]+)?|en(?:/characters(?:/(?:hanamaru-obake|hellokitty|mymelody))?)?)/?", unquote(urlsplit(url).path)):
+            root.remove(entries.pop(url))
     restored = recover_page_gaps(root, entries)
     print(f"Restored {restored} verified published URLs omitted by the source sitemap")
     english_product_urls = [
@@ -305,6 +309,18 @@ def build():
     for url in japanese_product_urls:
         root.remove(entries.pop(url))
     print(f"Excluded {len(japanese_product_urls)} Japanese product section URLs")
+    # Taxonomy saves do not reliably correspond to changes in listed posts.
+    for url, row in entries.items():
+        stamp = row.find(TAG + "lastmod")
+        if stamp is None:
+            continue
+        try:
+            dt = datetime.fromisoformat((stamp.text or "").replace("Z", "+00:00"))
+            valid = dt.tzinfo is not None and dt <= datetime.now(timezone.utc)
+        except ValueError:
+            valid = False
+        if not valid or urlsplit(url).path.startswith(("/tag/", "/category/")):
+            row.remove(stamp)
     refresh_latest_lists(entries)
     print(f"Removed {remove_images(root)} image references")
     encoded_locations = encode_page_locations(root)
