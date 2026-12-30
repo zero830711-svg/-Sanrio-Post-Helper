@@ -1,6 +1,11 @@
 name: Sanrio metrics
 on:
   workflow_dispatch:
+    inputs:
+      smart_only:
+        description: Smart Work Lab only
+        type: boolean
+        default: false
   schedule:
     - cron: '17 19 * * *'
 permissions:
@@ -9,7 +14,7 @@ permissions:
 concurrency: sanrio-metrics
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.smart_only
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -126,6 +131,95 @@ jobs:
                       f.storbinary('STOR sanrio-insights.php',reader)
                   payload=b'<?php exit; ?>'+json.dumps([report['at'],terms]).encode()
                   f.storbinary('STOR sanrio-signal.php',io.BytesIO(payload))
+              finally:
+                  f.delete(name)
+          PY
+
+  smart-work-lab:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          create_credentials_file: false
+          token_format: access_token
+          workload_identity_provider: projects/647835668700/locations/global/workloadIdentityPools/sanrio-post-actions/providers/github-actions
+          service_account: gsc-mcp-user@my-project-8167-1726455839707.iam.gserviceaccount.com
+          access_token_scopes: 'https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/webmasters.readonly'
+      - name: Smart Work Lab private daily reports
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+        run: |
+          python3 - <<'PY'
+          import os,datetime as dt,json,urllib.request as u,urllib.error as err,ftplib,ssl,secrets,hashlib,io,gzip
+          from zoneinfo import ZoneInfo
+          env=os.environ
+          def post(url,data,headers):
+              req=u.Request(url,json.dumps(data).encode(),{'Content-Type':'application/json',**headers})
+              class NoRedirect(u.HTTPRedirectHandler):
+                  def redirect_request(self,*args):return None
+              with u.build_opener(NoRedirect).open(req,timeout=45) as res:return json.load(res)
+          headers={'Authorization':'Bearer '+env['TOKEN']}
+          reports=[]
+          def dates(zone):
+              today=dt.datetime.now(ZoneInfo(zone)).date()
+              return dict(startDate=str(today-dt.timedelta(days=28)),endDate=str(today-dt.timedelta(days=1)))
+          def collect(source,dims,rows):
+              groups={}
+              for r in rows:
+                  if source=='ga4':
+                      day=dt.datetime.strptime(r['dimensionValues'][0]['value'],'%Y%m%d').date().isoformat()
+                  else:day=r['keys'][0]
+                  groups.setdefault(day,[]).append(r)
+              for day,items in groups.items():
+                  reports.append([source,day,dict(dimensions=dims,rows=items,**({'metrics':['screenPageViews','sessions']} if source=='ga4' else {}))])
+              print(source,'returned days',len(groups),'rows',len(rows))
+              if source in ('ga4','gsc_total') and not groups:raise RuntimeError(source+' empty')
+          dims=['date','pagePath','sessionSourceMedium']
+          ga=post('https://analyticsdata.googleapis.com/v1beta/properties/558923680:runReport',dict(dateRanges=[dates('Asia/Tokyo')],dimensions=[dict(name=d) for d in dims],metrics=[dict(name=m) for m in ['screenPageViews','sessions']],limit=100000),headers)
+          if ga.get('rowCount',0)>100000:raise RuntimeError('GA4 pagination needed')
+          collect('ga4',dims,ga.get('rows',[]))
+          for source,dims in [('gsc_total',['date']),('gsc_page',['date','page']),('gsc_query',['date','query']),('gsc',['date','page','query'])]:
+              result=post('https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fsmart-worklab.com%2F/searchAnalytics/query',dict(**dates('America/Los_Angeles'),dimensions=dims,dataState='all',rowLimit=25000),headers)
+              if len(result.get('rows',[]))>=25000:raise RuntimeError('GSC pagination needed')
+              collect(source,dims,result.get('rows',[]))
+          key=secrets.token_hex(32)
+          php="""<?php
+          ini_set('display_errors','0');
+          if(time()>EXPIRES || !hash_equals('DIGEST',hash('sha256',$_SERVER['HTTP_X_METRICS']??''))){http_response_code(403);exit;}
+          $c=require __DIR__.'/config.php';
+          $db=new PDO($c['db_dsn'],$c['db_user'],$c['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+          $db->exec('CREATE TABLE IF NOT EXISTS swl_metrics_daily (source varchar(16), report_day date, payload longtext NOT NULL, updated_at timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY(source,report_day)) ENGINE=InnoDB');
+          $rows=json_decode(file_get_contents('php://input'),true,512,JSON_THROW_ON_ERROR);
+          $db->beginTransaction();
+          $q=$db->prepare('INSERT INTO swl_metrics_daily(source,report_day,payload) VALUES(?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)');
+          foreach($rows as $r){$q->execute([$r[0],$r[1],json_encode($r[2],JSON_THROW_ON_ERROR)]);}
+          $db->commit();
+          $check=$db->prepare('SELECT payload FROM swl_metrics_daily WHERE source=? AND report_day=?');
+          foreach($rows as $r){
+              $check->execute([$r[0],$r[1]]);
+              if($check->fetchColumn()!==json_encode($r[2],JSON_THROW_ON_ERROR)){http_response_code(500);exit;}
+          }
+          echo json_encode(count($rows));
+          """.replace('DIGEST',hashlib.sha256(key.encode()).hexdigest()).replace('EXPIRES',str(int(dt.datetime.now().timestamp())+600))
+          name='metrics-'+secrets.token_hex(16)+'.php'
+          with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=40) as f:
+              f.connect(env['HOST'])
+              f.login(env['USER_FTP'],env['PASS_FTP'])
+              f.prot_p()
+              f.cwd(env['DIR'])
+              try:
+                  f.storbinary('STOR '+name,io.BytesIO(php.encode()))
+                  def save(rows):
+                      if post('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/'+name,rows,{'X-Metrics':key})!=len(rows):raise RuntimeError('DB write')
+                  for i in range(0,len(reports),7):save(reports[i:i+7])
+                  print('Smart Work Lab verified daily snapshots',len(reports))
               finally:
                   f.delete(name)
           PY
