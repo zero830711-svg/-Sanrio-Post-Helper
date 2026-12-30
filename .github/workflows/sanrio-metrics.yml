@@ -51,6 +51,15 @@ jobs:
           $db=new PDO($c['db_dsn'],$c['db_user'],$c['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
           $db->exec('CREATE TABLE IF NOT EXISTS sph_metrics_daily (source varchar(16), report_day date, payload longtext NOT NULL, updated_at timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY(source,report_day)) ENGINE=InnoDB');
           $rows=json_decode(file_get_contents('php://input'),true,512,JSON_THROW_ON_ERROR);
+          if(isset($rows['history'])){
+              $query=$db->query("SELECT payload FROM sph_metrics_daily WHERE source='dashboard' ORDER BY report_day DESC LIMIT 29");
+              $result=[];
+              foreach($query as $record){
+                  $snap=json_decode($record['payload'],true,512,JSON_THROW_ON_ERROR);
+                  $result[]=array_intersect_key($snap,array_flip(['at','scanDate','audit','features','attempted']));
+              }
+              echo json_encode($result,JSON_THROW_ON_ERROR);exit;
+          }
           $db->beginTransaction();
           $q=$db->prepare('INSERT INTO sph_metrics_daily(source,report_day,payload) VALUES(?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)');
           foreach($rows as $r){$q->execute([$r[0],$r[1],json_encode($r[2],JSON_THROW_ON_ERROR)]);}

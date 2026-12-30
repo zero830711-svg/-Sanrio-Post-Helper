@@ -41,9 +41,41 @@ function draw(){
    for(const [k,c,i,r,p] of list)row(k==='total'?'Google検索':k.replace('https://sanrio-fan.site/','/'),i+'表示 ／ '+c+'クリック ／ CTR '+r+'% ／ 平均'+p+'位',list===d.search?k:null)
   }
  }else{
-  line('URL検査　直近29回分','h3');line('毎日最大5件を巡回。検査したURLの最新結果のみ表示します。');
-  if(!d.history.length)line('検査結果はまだありません。');
-  for(const [url,v,reason,crawl,canonical,date,prev] of d.history)row(url.replace('https://sanrio-fan.site/','/'),date+'　'+(prev==='PASS'&&v!=='PASS'?'前回登録済み・要確認 ／ ':'')+(v==='PASS'?'登録済み':reason||v)+' ／ 最終クロール '+(crawl?.slice(0,10)||'不明')+(canonical&&canonical!==url?' ／ Google選択 '+canonical:''),url)
+  line('URL検査　直近29回の最新結果','h3');
+  const all=d.history,unknown=a=>/認識されていません|unknown to google/i.test(a[2]),indexed=a=>a[1]==='PASS';
+  const missed=all.filter(unknown),ok=all.filter(indexed);
+  line('登録済み '+ok.length+'件 ／ 未検出 '+missed.length+'件 ／ その他 '+(all.length-ok.length-missed.length)+'件');
+  line((d.scanDate||'')+'　検査成功 '+d.audit.length+'件 ／ 試行 '+(d.attempted?.length||d.audit.length)+'件。最新記事を優先し、残りは未検査・検査の古い順に最大100件。サイト全体の比率ではありません。');
+  line('未検出と登録済みの比較','h4');
+  const share=(items,fn)=>{const known=items.map(fn).filter(x=>x!=null),n=known.filter(Boolean).length;return known.length?Math.round(100*n/known.length)+'%（'+n+'/'+known.length+'）':'対象なし'};
+  const age=a=>a[7]?.[0]?(Date.parse(a[5])-Date.parse(a[7][0]))/86400000:null;
+  for(const [label,fn] of [
+   ['日次商品記事',a=>a[0].includes('/sf-daily-product-')],
+   ['検査時点で公開7日未満',a=>age(a)==null?null:age(a)<7],
+   ['公開30日以上',a=>age(a)==null?null:age(a)>=30],
+   ['サイトマップ情報なし',a=>a[7]?!a[7][1]:null],
+   ['参照元情報なし',a=>a[7]?!a[7][2]:null]
+  ])row(label,'未検出 '+share(missed,fn)+' ／ 登録済み '+share(ok,fn));
+  line('情報なしはGoogleの応答に記載がない状態です。リンクやサイトマップの欠落を断定できません。公開日不明のURLは期間別集計から除外します。');
+  const filters=make('div'),list=make('div');body.append(filters,list);
+  function show(items){
+   list.replaceChildren();let count=0;
+   const more=make('button','さらに20件');more.type='button';
+   function next(){
+    more.remove();
+    for(const a of items.slice(count,count+20)){
+     const [url,v,reason,crawl,canonical,date,prev]=a;
+     row(url.replace('https://sanrio-fan.site/','/'),date+'　'+(prev==='PASS'&&v!=='PASS'?'前回登録済み・要確認 ／ ':'')+(v==='PASS'?'登録済み':reason||v)+(a[7]?.[0]?' ／ 公開 '+a[7][0]:'')+' ／ 最終クロール '+(crawl?.slice(0,10)||'不明')+(canonical&&canonical!==url?' ／ Google選択 '+canonical:''),url);
+     list.append(body.lastElementChild)
+    }
+    count+=20;if(count<items.length)list.append(more)
+   }
+   if(!items.length)list.append(make('p','該当なし'));more.onclick=next;next()
+  }
+  for(const [title,items] of [['未検出',missed],['登録済み',ok],['その他',all.filter(a=>!unknown(a)&&!indexed(a))],['全件',all]]){
+   const b=make('button',title);b.type='button';b.onclick=()=>{for(const el of filters.children)el.setAttribute('aria-pressed',String(el===b));show(items)};filters.append(b)
+  }
+  filters.firstChild.click()
  }
 }
 window.sphClickRows=(rows,dates)=>{articles=[...rows].sort((a,b)=>b.amazon+b.rakuten-a.amazon-a.rakuten).slice(0,15);period=dates;draw()};

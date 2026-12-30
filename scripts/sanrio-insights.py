@@ -28,25 +28,55 @@ for word,_,count,*rest in recent:
 terms=terms[:12]
 report=dict(at=dt.datetime.now(dt.timezone.utc).isoformat(),start=since(28),end=since(1),gaDays=sorted(collected.get('ga4',{})),pages=top(pages),traffic=top(traffic),views=sum(pages.values()),terms=terms,
  total=aggregate(window('gsc_total',since(28),now),0),queries=aggregate(window('gsc_query',since(28),now),1)[:15],search=aggregate(window('gsc_page',since(28),now),1)[:15])
+import concurrent.futures as futures, time, random
 site='https://sanrio-fan.site/'
-targets=[site]
-try:
-    with u.urlopen(site+'wp-json/wp/v2/posts?per_page=30&_fields=link',timeout=10) as response:
-        targets.extend(x['link'] for x in json.load(response) if x['link'].startswith(site))
-except Exception:print('Recent posts unavailable')
-targets.extend(site+k.lstrip('/') for k,_ in pages.most_common(80) if k.startswith('/') and len(k)<400 and '?' not in k)
-targets=list(dict.fromkeys(targets))
-ofs=(end.toordinal()*5)%len(targets)
-audit=[]
-for link in (targets+targets)[ofs:ofs+min(5,len(targets))]:
+day_jp=str(dt.datetime.now(ZoneInfo('Asia/Tokyo')).date())
+history=post('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/'+name,{'history':True},{'X-Metrics':key})
+seen={};audit=[];meta={};attempted=[]
+for snapshot in history:
+    stamp=snapshot.get('scanDate',str(dt.datetime.fromisoformat(snapshot['at']).astimezone(ZoneInfo('Asia/Tokyo')).date()))
+    for item in snapshot.get('audit',[]):seen.setdefault(item[0],stamp)
+    if stamp==day_jp and not attempted:
+        audit=snapshot['audit'];meta=snapshot.get('features',{});attempted=snapshot.get('attempted',[a[0] for a in audit])
+catalog={}
+for page in range(1,16):
+    try:
+        with u.urlopen(site+'wp-json/wp/v2/posts?per_page=100&_fields=link,date&page='+str(page),timeout=12) as response:
+            batch=json.load(response)
+        for item in batch:
+            if item['link'].startswith(site):catalog[item['link']]=item['date'][:10]
+        if len(batch)<100:break
+    except Exception:break
+recent=list(catalog)[:20]
+catalog.setdefault(site,'')
+for k,_ in pages.most_common(100):
+    if k.startswith('/') and len(k)<400 and '?' not in k:catalog.setdefault(site+k.lstrip('/'),'')
+rest=list(catalog);random.Random(day_jp).shuffle(rest)
+rest.sort(key=lambda k:seen.get(k,''))
+queue=[k for k in dict.fromkeys(recent+rest) if k not in attempted][:max(0,100-len(attempted))]
+def inspect(link):
     try:
         info=post('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',dict(inspectionUrl=link,siteUrl=site,languageCode='ja-JP'),{'Authorization':'Bearer '+env['TOKEN']})['inspectionResult']['indexStatusResult']
-        audit.append([link,info.get('verdict','UNKNOWN'),info.get('coverageState',''),info.get('lastCrawlTime',''),info.get('googleCanonical','')])
-    except err.HTTPError as e:
-        print('Inspection HTTP',e.code)
-        if e.code in (403,429):break
-    except Exception:print('Inspection unavailable')
-report['audit']=audit
+        return ([link,info.get('verdict','UNKNOWN'),info.get('coverageState',''),info.get('lastCrawlTime',''),info.get('googleCanonical','')],[catalog[link],bool(info.get('sitemap')),bool(info.get('referringUrls'))])
+    except err.HTTPError as e:return e.code
+    except Exception:return -1
+stop=False
+with futures.ThreadPoolExecutor(max_workers=4) as pool:
+    for i in range(0,len(queue),4):
+        if i and i%20==0:f.voidcmd('NOOP')
+        batch=queue[i:i+4]
+        attempted.extend(batch)
+        for result in pool.map(inspect,batch):
+            if isinstance(result,int):
+                print('Inspection error',result)
+                if result in (401,403,429):stop=True
+            else:
+                item,features=result
+                audit.append(item);meta[item[0]]=features
+        if stop:break
+        time.sleep(.55)
+report.update(audit=audit,features=meta,attempted=attempted,scanDate=day_jp,poolSize=len(catalog))
 save([['dashboard',now,report]])
-print('Dashboard verified; inspected',len(audit))
-if not audit:failed.add('inspection')
+unknown=[a for a in audit if '認識されていません' in a[2] or 'unknown to google' in a[2].lower()]
+print('Inspection totals: pool, attempts, verified, indexed, unknown, daily-unknown, daily-indexed',len(catalog),len(attempted),len(audit),sum(a[1]=='PASS' for a in audit),len(unknown),sum('/sf-daily-product-' in a[0] for a in unknown),sum('/sf-daily-product-' in a[0] and a[1]=='PASS' for a in audit))
+if not audit or stop:failed.add('inspection')

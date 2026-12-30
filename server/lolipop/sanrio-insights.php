@@ -21,7 +21,7 @@ try{
   if(!$out)$out=$v;
   foreach($v['audit'] as $a){
    $url=$a[0];
-   if(!isset($history[$url]))$history[$url]=array_merge($a,[$r['report_day'],'']);
+   if(!isset($history[$url]))$history[$url]=array_merge($a,[$v['scanDate']??$r['report_day'],'',$v['features'][$url]??null]);
    elseif(!$history[$url][6])$history[$url][6]=$a[1];
   }
  }
