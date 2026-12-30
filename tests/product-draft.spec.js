@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAY0lEQVR4nO3PQQ3AIADAQEArslHCayJ4XJb0FLTznj3+bOmAVw1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oH7HbAroYlc+nAAAAAElFTkSuQmCC','base64');
 const link='https://a.r10.to/hPDrWT';
 const item={url:'https://lovely-fancy.net/sanrio/2026/10/',title:'ウサハナ コスメポーチ',date:'2026-10-03',products:[{store:'楽天',url:'https://item.rakuten.co.jp/shop/pouch/'}],productIds:['rakuten:shop:pouch'],productInfo:{title:'販売ページ名',itemCode:'shop:pouch',url:'https://item.rakuten.co.jp/shop/pouch/',price:9999,availability:1,specs:{サイズ:'約200×130×55mm',素材:'ポリエステル'},images:['https://example.com/pouch.png']}};
 async function setup(page){

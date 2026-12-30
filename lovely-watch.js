@@ -1479,7 +1479,7 @@ yoshikitty|ヨシキティ
     if(!el('lovelyAiPhoto').checked||selected.comparison)return '';
     const file=files[0];if(!file)throw new Error('商品と一致する共有写真を1枚選び、準備完了後に実行してください。');
     const url=URL.createObjectURL(file);
-    try{const img=new Image();img.src=url;await img.decode();const ratio=Math.min(1,640/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);for(const q of [.8,.55,.35]){const data=canvas.toDataURL('image/jpeg',q);if(data.length<=235000)return data;}throw new Error('AI用写真を縮小できませんでした。写真を外して再試行できます。');}finally{URL.revokeObjectURL(url);}
+    try{const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});const ratio=Math.min(1,640/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);for(const q of [.8,.55,.35]){const data=canvas.toDataURL('image/jpeg',q);if(data.startsWith('data:image/jpeg;base64,')&&data.length<=235000)return data;}throw new Error('AI用写真を縮小できませんでした。写真を外して再試行できます。');}finally{URL.revokeObjectURL(url);}
   }
   function productAiResult(data,context,evidence){
     const blog=dailyBlogUrl();
@@ -1501,7 +1501,7 @@ yoshikitty|ヨシキティ
       postAiPending=true;button.disabled=true;status.textContent='AIで商品情報を確認して投稿案を作成中…';
       const facts=context.text,note=el('lovelyNote').value.trim(),evidence=[facts,note].filter(Boolean).join('\n');
       const style=productStyleFromHistory(await dbGetAll().catch(()=>[]));
-      const photo=await productAiPhoto();
+      const requestedPhoto=el('lovelyAiPhoto').checked;let photo='';try{photo=await productAiPhoto();}catch(_){status.textContent='写真の読取準備ができないため、商品資料だけで生成します。';}
       if(selected!==item||chooseSequence!==sequence)return;
       const data=await newsAiPost('product-groq-draft',{...context,extendedProduct:true,text:'商品情報\n資料：'+evidence,style,regenerate:productAiVariants.length===3,...(photo?{photo}:{})});
       if(selected!==item||chooseSequence!==sequence)return;
@@ -1511,7 +1511,7 @@ yoshikitty|ヨシキティ
       if(el('lovelyPostText').value!==before||linkSignature()!==signature){status.textContent='編集中の本文・リンクを優先しました。AI文は反映していません。';return;}
       productAiVariants=variants.length===3?variants:[];productAiChoice=0;productAiSignature=signature;renderProductAiChoices();
       el('lovelyPostText').value=variants[0].text;postEdited=true;postLinks=signature;postStale=false;el('lovelyConfirmed').checked=false;persist(true);
-      el('lovelyAiPhotoRead').textContent=data.photoStatus==='used'?'写真のAI読取（要目視確認）：'+(data.photoObservation||''):photo?'写真を確認できなかったため文章資料のみで生成しました。':'';
+      el('lovelyAiPhotoRead').textContent=data.photoStatus==='used'?'写真のAI読取（要目視確認）：'+(data.photoObservation||''):requestedPhoto?'写真を確認できなかったため文章資料のみで生成しました。':'';
       status.textContent='AI生成済み（商品資料との照合済み）。'+(variants.length===3?'3案を切り替えできます。':'')+(data.cached?' 保存済みの案を使用。':'')+(Number.isInteger(data.callsToday)?' 本日AI '+data.callsToday+'/90回（照合含む）。':'')+' 本文・紹介リンクを確認してください。';
     }catch(e){if(!item||(selected===item&&chooseSequence===sequence))status.textContent=e.message;}
     finally{postAiPending=false;button.disabled=false;}
