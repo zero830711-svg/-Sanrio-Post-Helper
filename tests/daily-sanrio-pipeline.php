@@ -13,4 +13,10 @@ foreach(['availability'=>0,'itemCode'=>'different:wrong','itemName'=>'中古 ハ
 $internal=$row;$internal['itemCode']='sanrio:10012345';check_daily(daily_candidate($internal,$shop,['ハローキティ'])!==null,'API item code can differ from public URL slug');
 $missing=$row;unset($missing['availability']);check_daily(daily_candidate($missing,$shop,['ハローキティ'])===null,'Missing availability without filter rejected');
 $reject=[];check_daily(daily_candidate($missing,$shop,['ハローキティ'],true,$reject)!==null,'API availability=1 filter accepted');
+$description="デザイン：キティのリボン柄\nバッグに取り付けられます。\n他の商品を収納できます。\n限定・在庫あり\n素材：ポリエステル\nhttps://example.org デザイン：赤色\n注意：撮影小物は別売です。";
+$described=array_replace($row,['itemCaption'=>$description]);$good=daily_candidate($described,$shop,['ハローキティ']);
+check_daily($good['snsFacts']===['デザイン：キティのリボン柄','バッグに取り付けられます'],'factual same-item snippets only');
+check_daily(sp_copy_exact_facts(['items'=>[$described]],$row['itemCode'],$url)===$good['snsFacts'],'exact product description');
+check_daily(sp_copy_exact_facts(['items'=>[$described]],'sanrio:other',$url)===[],'wrong-code description rejected');
+check_daily(sp_copy_exact_facts(['items'=>[$described]],$row['itemCode'],'https://item.rakuten.co.jp/sanrio/other/')===[],'wrong-URL description rejected');
 echo "Daily stock and exact affiliate validation passed\n";

@@ -24,7 +24,7 @@ try{
  $blog='https://sanrio-fan.site/sf-daily-product-7dc5172ec7a76330ffe9/';
  $fixture='ポムポムプリン ティッシュポーチ。ポムポムプリンとお友だちのイラスト。横14cm×縦10.5cm。サンキューマート。';
  $v=$request('news.php?action=product-groq-draft',['mode'=>'product','title'=>'ポムポムプリン ティッシュポーチ','text'=>$fixture,'extendedProduct'=>true,'variantCount'=>3,'links'=>[['kind'=>'rakuten','url'=>$link]],'blogUrl'=>$blog]);
- if(($v['generation']??'')!=='verified-rewrite'||count($v['drafts']??[])!==3)throw new RuntimeException('Three product drafts were not returned');
+ if(($v['generation']??'')!=='verified-rewrite'||($v['copyQuality']??'')!=='fan-v3'||count($v['drafts']??[])!==3)throw new RuntimeException('Three product drafts were not returned');
  foreach($v['drafts'] as $draft){$body=$draft['text']??'';if(!str_contains($body,$blog)||str_contains($body,$link)||!str_ends_with($body,'#pr')||preg_match('/限定|新発売|登場|大人気|再入荷/u',$body))throw new RuntimeException('Three product drafts failed blog URL or claim verification');}
  echo "Live 3-draft Groq check passed: exact blog URL, PR label and claim guard.\n";
 

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/sanrio-copy-evidence.php';
 // Authenticated, bounded morning preparation for the existing published daily
 // blog feed. The blog publisher and its exact images/affiliate links remain
 // authoritative. No SNS submission or photo bytes are sent to the AI.
@@ -35,15 +36,16 @@ function sd_material(array $r):array{
   foreach($names as $n)$lines[]='比較対象商品：'.$n;
  }else{
   $lines[]='同一商品の掲載名：'.$main;
-  // The current publisher extracts exact dimensions/material only; do not
-  // attach arbitrary seller instructions, promotional claims or descriptions.
+  // Only the exact item's verified description snippets and specs.
+  foreach(array_slice(is_array($r['snsFacts']??null)?$r['snsFacts']:[],0,4) as $v)if(is_string($v))foreach(sp_copy_facts($v) as $f){$lines[]='販売元の商品説明：'.$f;$facts[]=$f;}
   $spec=$r['specs']??[];
-  if(is_array($spec))foreach(['サイズ','素材'] as $label){$v=sd_clean($spec[$label]??'',70);if($v!==''){$lines[]=$label.'：'.$v;$facts[]=$label.'：'.$v;}}
+  if(is_array($spec))foreach(['サイズ'] as $label){$v=sd_clean($spec[$label]??'',70);if($v!==''){$lines[]=$label.'：'.$v;$facts[]=$label.'：'.$v;}}
   $shop=sd_clean($r['shopLabel']??'',65);if($shop!=='')$lines[]='掲載店：'.$shop;
  }
  // No price or stock in the prepared copy. These must be revalidated at share.
  $material=['mode'=>'product','title'=>$title,'text'=>"商品情報\n資料：".implode("\n",$lines),'links'=>[],'blogUrl'=>$r['blogUrl'],'variantCount'=>3,'extendedProduct'=>true];
- $fingerprint=hash('sha256',json_encode(['sanrio-daily-sns:v1',$r['code'],$r['url'],$material],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
+ $style=$names?'':($r['snsStyle']??'');if(in_array($style,['detail','design','use','fan'],true))$material['style']=$style;
+ $fingerprint=hash('sha256',json_encode(['sanrio-daily-sns:fan-v3',$r['code'],$r['url'],$material],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
  return ['input'=>$material,'fingerprint'=>$fingerprint,'names'=>$names,'title'=>$title,'facts'=>$facts];
 }
 function sd_valid_drafts($drafts,string $blog):?array{
@@ -64,7 +66,10 @@ function sd_valid_drafts($drafts,string $blog):?array{
  return $out;
 }
 function sd_fallback(array $m,string $blog):?array{
- $name=mb_substr($m['title'],0,68);
+ $title=preg_replace('/【(?:公式|楽天市場店|PR)】/u','',$m['title']);
+ $parts=preg_split('/\s+/u',trim($title),-1,PREG_SPLIT_NO_EMPTY);$clean=[];$seen=[];
+ foreach($parts as $part){$key=mb_strtolower($part);if(isset($seen[$key])||preg_match('/^(?:ギフト|プレゼント|おすすめ|かわいい|可愛い|グッズ|公式|通販|楽天市場店)$/u',$part))continue;$seen[$key]=true;$clean[]=$part;}
+ $name=mb_substr(implode(' ',$clean)?:$title,0,68);
  if($name==='')return null;
  $suffix="\n\n🔎 ブログで詳細をチェック\n".$blog."\n\n#サンリオ #pr";
  $pair=str_contains($name,'クロミ')?'💜✨':(str_contains($name,'ポムポムプリン')?'💛🧡':'🎀💖');
@@ -73,10 +78,11 @@ function sd_fallback(array $m,string $blog):?array{
   $n=count($names);$list=implode("\n",array_map(static fn($v)=>'💖 '.mb_substr($v,0,65),$names));
   $body=["🌟【サンリオグッズ{$n}点を比較】🌟\n{$name}","{$pair}【サンリオグッズ比較】{$pair}\n{$list}\n気になるグッズの詳細をまとめました。","🎀【{$name}】🎀\n{$n}点のグッズを見比べたい方へ。"];
  }else{
-  $facts=$m['facts'];$single=$facts?"\n💖 ".mb_substr($facts[0],0,40):'';
-  $more=$facts?"\n💖 ".implode("\n✨ ",$facts):'';
-  $shortName=mb_substr($name,0,$facts?45:68);
-  $body=["{$pair}【{$shortName}】{$pair}".$single,"🌸【{$name}】🌸".$more."\n商品の詳細をブログにまとめました。","💖【サンリオグッズ情報】💖\n{$name}\n✨ 気になるグッズはこちら。"];
+  $facts=$m['facts'];$single='';
+  foreach($facts as $f)if(mb_strlen($f)<=40){$single="\n💖 ".$f;break;}
+  $more=$facts?"\n💖 ".implode("\n✨ ",array_slice($facts,0,2)):'';
+  $shortName=mb_substr($name,0,$single?45:68);
+  $body=["{$pair}【{$shortName}】{$pair}".$single,"🌸 {$name} 🌸".$more."\n写真と仕様をブログにまとめました。","💖 サンリオ好きさんへ 💖\n{$name}、お気に入りに加えたくなるグッズですね。"];
  }
  return sd_valid_drafts(array_map(static fn($s)=>['text'=>$s.$suffix],$body),$blog);
 }
@@ -121,7 +127,7 @@ function sd_prepare(array $feed,array $prior,callable $generate,int $now):array{
    ++$attempts;
    try{
     $res=$generate($m['input']);
-    if(($res['ok']??false)===true&&($res['configured']??false)===true&&($res['generation']??'')==='verified-rewrite'){
+    if(($res['ok']??false)===true&&($res['configured']??false)===true&&($res['generation']??'')==='verified-rewrite'&&($res['copyQuality']??'')==='fan-v3'){
      $drafts=sd_valid_drafts($res['drafts']??null,$blog);
      if($drafts)$generation='verified-ai';
     }
@@ -129,7 +135,7 @@ function sd_prepare(array $feed,array $prior,callable $generate,int $now):array{
   }
   if(!$drafts)$drafts=sd_fallback($m,$blog);
   if(!$drafts)continue;
-  $row['snsPreparation']=['generation'=>$generation,'blogUrl'=>$blog,'fingerprint'=>$m['fingerprint'],'generatedAt'=>gmdate('c',$now),'drafts'=>$drafts];
+  $row['snsPreparation']=['generation'=>$generation,'copyQuality'=>'fan-v3','blogUrl'=>$blog,'fingerprint'=>$m['fingerprint'],'generatedAt'=>gmdate('c',$now),'drafts'=>$drafts];
   $counts[$generation]++;
  }
  unset($row);
@@ -140,7 +146,7 @@ function sd_prepare(array $feed,array $prior,callable $generate,int $now):array{
  return $feed;
 }
 function sd_request(string $path,string $key,?array $data=null):array{
- if(!in_array($path,['daily-pipeline.php','news.php?action=product-groq-draft'],true)||$key==='')return [];
+ if(!in_array($path,['daily-pipeline.php','news.php?action=product-groq-draft','news.php?action=product-copy-status'],true)||$key==='')return [];
  $base='https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/';
  $ch=curl_init($base.$path);$raw='';
  curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>false,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>6,CURLOPT_TIMEOUT=>$data===null?12:88,
@@ -149,6 +155,44 @@ function sd_request(string $path,string $key,?array $data=null):array{
  if($data!==null)curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)]);
  $ok=curl_exec($ch);$status=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
  $out=json_decode($raw,true);return $ok!==false&&$status===200&&is_array($out)?$out:[];
+}
+// When deploying on today's existing feed, enrich only missing material and
+// only from the same official Rakuten listing. No WordPress or stock mutation.
+function sd_current_caption(array $item,array $settings):array{
+ $url=(string)($item['url']??'');$code=(string)($item['code']??'');
+ if(!preg_match('~\Ahttps://item\.rakuten\.co\.jp/(sanrio|thank-you-mart|gourmandise)/[a-zA-Z0-9_-]+/\z~D',$url,$m)||!preg_match('/^'.preg_quote($m[1],'/').':[a-zA-Z0-9_-]+$/D',$code))return [];
+ if(empty($settings['applicationId'])||empty($settings['accessKey']))return [];
+ $params=['applicationId'=>$settings['applicationId'],'itemCode'=>$code,'formatVersion'=>2,'availability'=>0,'hits'=>30,'elements'=>'count,itemCode,itemUrl,itemCaption'];
+ $c=curl_init('https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'.http_build_query($params,'','&',PHP_QUERY_RFC3986));$body='';
+ curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>12,CURLOPT_HTTPHEADER=>['accessKey: '.$settings['accessKey'],'Origin: https://fan-info.zombie.jp'],CURLOPT_REFERER=>'https://fan-info.zombie.jp/',CURLOPT_WRITEFUNCTION=>static function($c,$s)use(&$body){if(strlen($body)+strlen($s)>500000)return 0;$body.=$s;return strlen($s);}]);
+ $ok=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);
+ $d=json_decode($body,true);return $ok!==false&&$status===200&&is_array($d)?sp_copy_exact_facts($d,$code,$url):[];
+}
+function sd_enrich_current(array $feed,string $configPath):array{
+ $styleMissing=false;$captionCount=0;
+ $settingsPath=dirname($configPath).'/settings.php';
+ $settings=is_file($settingsPath)?require $settingsPath:[];
+ foreach($feed['items'] as &$item){
+  if(!is_array($item)||!sd_exact_item($item)||count($item['comparison']??[])>1)continue;
+  if(!array_key_exists('snsFacts',$item)){
+   $item['snsFacts']=[];
+   if($captionCount<3&&is_array($settings)){if($captionCount++)usleep(1200000);try{$item['snsFacts']=sd_current_caption($item,$settings);}catch(Throwable $e){}}
+  }
+  if(!array_key_exists('snsStyle',$item))$styleMissing=true;
+ }
+ unset($item);
+ if($styleMissing){
+  try{
+   if(!defined('SPH_DAILY_TEST'))define('SPH_DAILY_TEST',true);
+   require_once __DIR__.'/fetch-daily-sanrio.php';
+   $copy=$feed['items'];apply_archive_scores($copy,archive_priorities($configPath));
+   // Keep every original ranking, metrics and theme field; transfer only the
+   // newly-analyzed, anonymous enum.
+   foreach($feed['items'] as $i=>&$item)if(!array_key_exists('snsStyle',$item))$item['snsStyle']=$copy[$i]['snsStyle']??'';
+   unset($item);
+  }catch(Throwable $e){foreach($feed['items'] as &$item)if(!array_key_exists('snsStyle',$item))$item['snsStyle']='';unset($item);}
+ }
+ return $feed;
 }
 if(realpath($_SERVER['SCRIPT_FILENAME']??'')===__FILE__){
  try{
@@ -159,9 +203,14 @@ if(realpath($_SERVER['SCRIPT_FILENAME']??'')===__FILE__){
   $prior=sd_request('daily-pipeline.php',$key);
   if(($argv[3]??'')==='--current-only'){
    if(($prior['ok']??false)!==true||($prior['mode']??'')!=='apply'||($prior['day']??'')!==(new DateTimeImmutable('now',new DateTimeZone('Asia/Tokyo')))->format('Y-m-d'))throw new RuntimeException('Current verified feed unavailable');
-   $feed=$prior;unset($feed['ok']);
+   $feed=$prior;unset($feed['ok']);$feed=sd_enrich_current($feed,$argv[1]);
   }else $feed=json_decode(file_get_contents($file),true,32,JSON_THROW_ON_ERROR);
-  $next=sd_prepare($feed,$prior,static fn($d)=>sd_request('news.php?action=product-groq-draft',$key,$d),time());
+  // A deployment and daily job can run together. Readiness checks cost no
+  // model call. If the new server is not yet ready, keep the prior feed (on
+  // current-only) or retain the published feed with clearly labeled fallback.
+  $ready=false;for($i=0;$i<6;$i++){if($i) sleep(12);$status=sd_request('news.php?action=product-copy-status',$key);if(($status['copyQuality']??'')==='fan-v3'){$ready=true;break;}}
+  if(!$ready&&($argv[3]??'')==='--current-only')throw new RuntimeException('New product copy endpoint unavailable');
+  $next=sd_prepare($feed,$prior,static fn($d)=>$ready?sd_request('news.php?action=product-groq-draft',$key,$d):[],time());
   if(file_put_contents($file.'.sns-next',json_encode($next,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),LOCK_EX)===false||!rename($file.'.sns-next',$file))throw new RuntimeException('Daily SNS output unavailable');
  }catch(Throwable $e){fwrite(STDERR,"Morning SNS preparation incomplete; verified blog feed kept.\n");exit(1);}
 }

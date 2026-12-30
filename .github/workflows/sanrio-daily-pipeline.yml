@@ -3,11 +3,17 @@ on:
   pull_request:
     paths:
       - archive-score.js
+      - product-copy-style.js
+      - scripts/score-daily-product-copy.js
+      - scripts/sanrio-copy-evidence.php
+      - tests/product-copy-style.spec.js
       - scripts/fetch-daily-sanrio.php
       - scripts/prepare-sanrio-daily-sns.php
       - tests/sanrio-daily-sns.php
       - tests/sanrio-daily-sns.spec.js
       - scripts/daily-sanrio-pipeline.py
+      - sanrio-theme.js
+      - tests/sanrio-theme.spec.js
       - scripts/sanrio-blog-metrics.py
       - scripts/deploy-daily-metrics.py
       - scripts/sf-daily-article-metrics.php
@@ -21,6 +27,7 @@ on:
       - tests/daily-sanrio-pipeline.php
       - tests/daily-product-photo.php
       - tests/test_daily_sanrio_pipeline.py
+      - tests/test_sanrio_theme.py
       - tests/product-flow.spec.js
       - product-flow.js
       - lovely-watch.js
@@ -31,11 +38,17 @@ on:
     paths:
       - tests/product-flow.spec.js
       - archive-score.js
+      - product-copy-style.js
+      - scripts/score-daily-product-copy.js
+      - scripts/sanrio-copy-evidence.php
+      - tests/product-copy-style.spec.js
       - scripts/fetch-daily-sanrio.php
       - scripts/prepare-sanrio-daily-sns.php
       - tests/sanrio-daily-sns.php
       - tests/sanrio-daily-sns.spec.js
       - scripts/daily-sanrio-pipeline.py
+      - sanrio-theme.js
+      - tests/sanrio-theme.spec.js
       - scripts/sanrio-blog-metrics.py
       - scripts/deploy-daily-metrics.py
       - scripts/sf-daily-article-metrics.php
@@ -67,6 +80,9 @@ jobs:
           cache: npm
       - run: |
           php -l scripts/fetch-daily-sanrio.php
+          php -l scripts/sanrio-copy-evidence.php
+          node --check product-copy-style.js
+          node --check scripts/score-daily-product-copy.js
           php -l server/lolipop/daily-pipeline.php
           php tests/daily-sanrio-pipeline.php
           php -l scripts/prepare-sanrio-daily-sns.php
@@ -78,11 +94,13 @@ jobs:
           python3 -m unittest discover -s tests -p test_sanrio_blog_metrics.py -v
           node --check sanrio-blog-metrics.js
           python3 -m unittest discover -s tests -p test_daily_sanrio_pipeline.py -v
+          python3 -m unittest discover -s tests -p test_sanrio_theme.py -v
+          node --check sanrio-theme.js
           node --check product-flow.js
           node --check lovely-watch.js
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test tests/product-flow.spec.js tests/sanrio-daily-sns.spec.js tests/sanrio-blog-metrics.spec.js
+      - run: npx playwright test tests/product-flow.spec.js tests/sanrio-daily-sns.spec.js tests/sanrio-blog-metrics.spec.js tests/sanrio-theme.spec.js tests/product-copy-style.spec.js
   prepare:
     if: github.event_name != 'pull_request' && !contains(github.event.head_commit.message, '[catalog-test-only]')
     needs: test
@@ -133,6 +151,10 @@ jobs:
             # WordPress or catalog updates on a post-preparation deployment.
             php scripts/prepare-sanrio-daily-sns.php "$temp/config.php" "$temp/feed.json" --current-only
             python3 scripts/sanrio-blog-metrics.py --attach-feed "$temp/feed.json" --metrics "$temp/metrics.json"
+            # Fresh read-only theme: never create articles or catalog rows in this deployment.
+            if php scripts/fetch-daily-sanrio.php "$temp/settings.php" "$temp/candidates.json"; then
+              python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --theme-only || echo "Theme held; verified daily feed retained."
+            fi
           else
             php scripts/fetch-daily-sanrio.php "$temp/settings.php" "$temp/candidates.json"
             python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --apply --article-metrics "$temp/metrics.json"
@@ -166,7 +188,10 @@ jobs:
           curl_setopt($c,CURLOPT_HTTPHEADER,["Authorization: Bearer ".$config["sync_key"],"Origin: https://zero830711-svg.github.io"]);$body=curl_exec($c);
           if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==200)throw new RuntimeException("Daily feed not available");
           $d=json_decode($body,true);$wanted=json_decode(file_get_contents($argv[2]),true);
-          if(empty($d["ok"])||count($d["items"]??[])>3||$d["day"]!==$wanted["day"]||$d["items"]!==$wanted["items"]||($d["articleMetrics"]??null)!==($wanted["articleMetrics"]??null))throw new RuntimeException("Daily feed mismatch");
+          if(empty($d["ok"])||count($d["items"]??[])>3||$d["day"]!==$wanted["day"]||$d["items"]!==$wanted["items"]||($d["articleMetrics"]??null)!==($wanted["articleMetrics"]??null)||($d["theme"]??null)!==($wanted["theme"]??null))throw new RuntimeException("Daily feed mismatch");
+          $theme=$d["theme"]??null;
+          if($theme!==null&&(count($theme["items"]??[])<3||count($theme["items"]??[])>4||($theme["day"]??null)!==$d["day"]))throw new RuntimeException("Theme size/date mismatch");
+          echo "Verified private theme: ".count($theme["items"]??[])." items.\n";
           curl_close($c);
           $c=curl_init(str_replace("daily-pipeline.php","daily-pipeline-data.php",$url));curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>20]);$b=curl_exec($c);if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==404||$b!=="")throw new RuntimeException("Direct feed data accessible");curl_close($c);
           echo "Verified private feed: ".count($d["items"])." SNS candidate(s), published ".($d["publishedCount"]??0).", direct data guarded.\n";

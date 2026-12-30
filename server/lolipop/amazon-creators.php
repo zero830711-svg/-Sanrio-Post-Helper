@@ -79,7 +79,9 @@ function am_results(array $data,bool $withEans=false,array $verifiedJans=[],stri
    $asin=am_asin($url);parse_str($p['query']??'',$params);
    if(!$asin||($row['asin']??'')!==$asin||($params['tag']??'')!==$partnerTag||preg_match('/中古|非公式|並行輸入|訳あり/u',$title))continue;
    foreach($row['offersV2']['listings']??[] as $offer){
-    if(($offer['condition']['value']??'')!=='New'||($offer['isBuyBoxWinner']??false)!==true||($offer['merchantInfo']['id']??'')!=='AN1VRQENFRJN5')continue;
+    if(($offer['condition']['value']??'')!=='New'||($offer['isBuyBoxWinner']??false)!==true)continue;
+    $sellerId=(string)($offer['merchantInfo']['id']??'');$retail=$sellerId==='AN1VRQENFRJN5';
+    if(!$retail&&(!$stockOnly||$stockIp!=='sanrio'||!am_san_store($sellerId)))continue;
     if($stockOnly){
      if(!in_array(str_replace('_','',strtoupper((string)($offer['availability']['type']??''))),['INSTOCK','INSTOCKSCARCE'],true)||!am_product_image_url($image))continue;
      if($stockIp==='sanrio'){
@@ -88,7 +90,9 @@ function am_results(array $data,bool $withEans=false,array $verifiedJans=[],stri
     }
     $codes=array_unique($row['itemInfo']['externalIds']['eans']['displayValues']??[]);
     $jan=count($codes)===1&&preg_match('/^[0-9]{13}$/D',(string)reset($codes))?(string)reset($codes):'';
-    $out[]=['title'=>mb_substr($title,0,500),'url'=>$url,'image'=>$image,'maker'=>$maker,'seller'=>'Amazon.co.jp','jan'=>$jan]+($stockOnly?['inStock'=>true,'price'=>(($offer['price']['money']['currency']??'')==='JPY'?(int)($offer['price']['money']['amount']??0):0)]:[]);
+    $model=am_san_model($title);
+    if(!$retail&&!am_san_jan($jan)&&!$model)continue;
+    $out[]=['title'=>mb_substr($title,0,500),'url'=>$url,'image'=>$image,'maker'=>$maker,'seller'=>$retail?'Amazon.co.jp':am_san_store($sellerId)['name'],'jan'=>$jan,'sellerId'=>$sellerId,'model'=>$model]+(!$retail?['marketPending'=>true]:[])+($stockOnly?['inStock'=>true,'price'=>(($offer['price']['money']['currency']??'')==='JPY'?(int)($offer['price']['money']['amount']??0):0)]:[]);
     break;
    }
    continue;
@@ -229,7 +233,89 @@ function am_chii_stock_tick(array $state,array $settings,string $maker,int $now,
 }
 // Sanrio-only shopping candidates. Keep them separate from general discovery and
 // Chiikawa caches. Only exact, new Amazon.co.jp retail Buy Box offers are eligible.
-function am_san_stock_makers():array{return ['スケーター','グルマンディーズ','ナカジマコーポレーション','粧美堂','カミオジャパン','ティーズファクトリー','ケイカンパニー','マリモクラフト','サンアート','サンスター文具','丸眞','エンスカイ','バンダイ','サン・アロー'];}
+function am_san_stock_makers():array{return ['スケーター','グルマンディーズ','ナカジマコーポレーション','粧美堂','カミオジャパン','ティーズファクトリー','ケイカンパニー','マリモクラフト','サンアート','サンスター文具','丸眞','エンスカイ','バンダイ','サン・アロー','サンリオ','タカラトミー','リーメント','ハシートップイン','エフトイズ','アイプランニング','グッドスマイルカンパニー'];}
+// Exact merchant IDs documented by the operator (reviewed 2026-12-30).
+// A brand storefront or matching seller display name is NOT seller verification.
+function am_san_store(string $id):?array{
+ $stores=[
+  'A2DEX23KBU434D'=>['name'=>'あみあみ','evidence'=>'https://www.amiami.jp/top/page/t/fakesite.html','shops'=>['amiami']],
+  'A3M7P37SHEXB2L'=>['name'=>'アキバのエックス','evidence'=>'https://www.x-jpn.co.jp/store/store-18220/','shops'=>[]],
+  'A3D2SCXCVGQNAP'=>['name'=>'アキバホビー','evidence'=>'https://shop.akbh.jp/en/pages/info-fakesite','shops'=>[]],
+ ];
+ return $stores[$id]??null;
+}
+function am_san_jan(string $jan):bool{
+ if(!preg_match('/^\d{13}$/D',$jan))return false;$sum=0;
+ for($i=0;$i<12;$i++)$sum+=(int)$jan[$i]*($i%2?3:1);
+ return (10-$sum%10)%10===(int)$jan[12];
+}
+function am_san_model(string $title):string{
+ preg_match_all('/(?:型番|品番|model)[：:\s]+([A-Z][A-Z0-9-]{3,32})(?![A-Z0-9-])/iu',$title,$m);
+ $codes=array_values(array_unique(array_map('strtoupper',$m[1]??[])));
+ return count($codes)===1&&preg_match('/[0-9]/',$codes[0])?$codes[0]:'';
+}
+function am_san_shops(array $row):array{
+ $official=['スケーター'=>'casmin','グルマンディーズ'=>'gourmandise','粧美堂'=>'cocobeaumo','サンリオ'=>'sanrio'];
+ $shop=$official[$row['maker']??'']??'';
+ return array_values(array_unique(array_filter(array_merge([$shop],am_san_store($row['sellerId']??'')['shops']??[]))));
+}
+function am_san_match(array $row,array $data,string $shop,int $now):?array{
+ $jan=(string)($row['jan']??'');$model=(string)($row['model']??'');$kind=am_san_jan($jan)?'JAN':'型番';$value=$kind==='JAN'?$jan:$model;
+ if(!$value||!in_array($shop,am_san_shops($row),true))return null;
+ $matched=[];
+ foreach($data['items']??$data['Items']??[] as $item){
+  $item=$item['item']??$item['Item']??$item;if(!is_array($item))continue;
+  $url=(string)($item['itemUrl']??'');$p=parse_url($url);
+  if(($p['scheme']??'')!=='https'||($p['host']??'')!=='item.rakuten.co.jp'||isset($p['user'])||isset($p['pass'])||isset($p['port'])||!preg_match('~^/'.preg_quote($shop,'~').'/([a-zA-Z0-9_-]+)/?$~D',$p['path']??'',$m)||($item['itemCode']??'')!==$shop.':'.$m[1])continue;
+  $name=(string)($item['itemName']??'');
+  if(!am_san_stock_title($name)||preg_match('/[0-9０-９]+\s*(?:個|点|箱|本)セット|まとめ買い|ばら売り/u',$name.' '.$row['title']))continue;
+  $caption=html_entity_decode(strip_tags((string)($item['itemCaption']??'')),ENT_QUOTES|ENT_HTML5,'UTF-8');
+  if($kind==='JAN'){
+   preg_match_all('/(?:JAN(?:コード)?|バーコード)[：:\s]*([0-9]{13})(?![0-9])/iu',$name.' '.$caption,$ids);
+   $unique=array_values(array_unique($ids[1]??[]));
+   if(($unique&&$unique!==[$value])||(!$unique&&$m[1]!==$value))continue;
+  }elseif(am_san_model($name.' '.$caption)!==$value||!str_contains($name.' '.$caption,(string)$row['maker']))continue;
+  if((int)($item['availability']??0)!==1||(int)($item['itemPrice']??0)<1)continue;
+  $matched[$item['itemCode']]=['url'=>'https://item.rakuten.co.jp/'.$shop.'/'.$m[1].'/','shop'=>$shop,'kind'=>$kind,'value'=>$value,'checkedAt'=>$now];
+ }
+ return count($matched)===1?reset($matched):null;
+}
+function am_san_rakuten_search(string $shop,string $value):array{
+ $path=__DIR__.'/.rakuten-settings.php';if(!is_file($path))return [];
+ $s=require $path;if(!is_array($s))return [];
+ foreach(['applicationId','affiliateId','accessKey'] as $key)if(!is_string($s[$key]??null)||!$s[$key]||preg_match('/[\r\n]/',$s[$key]))return [];
+ // No affiliate URL is requested or substituted; this is product identity evidence.
+ $params=['applicationId'=>$s['applicationId'],'shopCode'=>$shop,'keyword'=>$value,'availability'=>1,'hits'=>10,'formatVersion'=>2,'elements'=>'itemCode,itemName,itemUrl,itemCaption,itemPrice,availability'];
+ $url='https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'.http_build_query($params,'','&',PHP_QUERY_RFC3986);
+ $c=curl_init($url);$body='';
+ curl_setopt_array($c,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_TIMEOUT=>7,CURLOPT_HTTPHEADER=>['accessKey: '.$s['accessKey'],'Origin: https://fan-info.zombie.jp'],CURLOPT_REFERER=>'https://fan-info.zombie.jp/',CURLOPT_WRITEFUNCTION=>static function($c,$bytes)use(&$body){if(strlen($body)+strlen($bytes)>500000)return 0;$body.=$bytes;return strlen($bytes);}]);
+ $ok=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);
+ if($ok===false||$status!==200)return [];
+ return json_decode($body,true)?:[];
+}
+function am_san_stock_seller(array $row,int $now):bool{
+ if(($row['seller']??'')==='Amazon.co.jp'&&($row['sellerId']??'AN1VRQENFRJN5')==='AN1VRQENFRJN5')return true;
+ $store=am_san_store($row['sellerId']??'');$match=$row['rakutenMatch']??[];
+ if(!$store||($row['seller']??'')!==$store['name']||($row['sellerEvidence']??'')!==$store['evidence']||!empty($row['marketPending'])||!is_array($match))return false;
+ $kind=am_san_jan((string)($row['jan']??''))?'JAN':'型番';$value=$kind==='JAN'?$row['jan']:($row['model']??'');
+ return $value!==''&&($match['kind']??'')===$kind&&($match['value']??'')===$value&&in_array($match['shop']??'',am_san_shops($row),true)&&is_int($match['checkedAt']??null)&&$match['checkedAt']<=$now&&$match['checkedAt']>$now-1800&&preg_match('~^https://item\.rakuten\.co\.jp/'.preg_quote($match['shop'],'~').'/[a-zA-Z0-9_-]+/$~D',$match['url']??'')===1;
+}
+function am_san_verify_market(array $items,int $now,?callable $rakuten=null):array{
+ $out=[];$remaining=2;$held=0;
+ foreach($items as $row){
+  if(empty($row['marketPending'])){if(am_san_stock_seller($row,$now))$out[]=$row;continue;}
+  $store=am_san_store($row['sellerId']??'');$value=am_san_jan((string)($row['jan']??''))?$row['jan']:($row['model']??'');$match=null;
+  if($store&&$value)foreach(am_san_shops($row) as $shop){
+   if($remaining<=0)break;$remaining--;
+   try{$data=($rakuten??'am_san_rakuten_search')($shop,$value);$match=am_san_match($row,$data,$shop,$now);}catch(Throwable $e){$match=null;}
+   if($match)break;
+  }
+  if(!$match){$held++;continue;}
+  unset($row['marketPending']);$row['sellerEvidence']=$store['evidence'];$row['rakutenMatch']=$match;
+  if(am_san_stock_seller($row,$now))$out[]=$row;else $held++;
+ }
+ return [$out,$held];
+}
 function am_san_stock_title(string $title):bool{
  $names=implode('|',array_map(static fn($v)=>preg_quote($v,'/'),am_auto_characters()));
  return preg_match('/サンリオ|sanrio|ハローキティ|hello\s*kitty|キキララ|'.$names.'/iu',$title)===1
@@ -244,9 +330,9 @@ function am_san_stock_public(array $state,array $settings,int $now):array{
  $state=am_san_stock_state($state,$settings,$now);$pool=[];$checks=[];
  foreach($state['makers']??[] as $maker=>$entry){
   if(!in_array($maker,am_san_stock_makers(),true)||empty($entry['ok']))continue;
-  $checks[]=['maker'=>$maker,'checkedAt'=>(int)$entry['checkedAt'],'count'=>count($entry['items']??[])];
+  $checks[]=['maker'=>$maker,'checkedAt'=>(int)$entry['checkedAt'],'count'=>count($entry['items']??[]),'marketHeld'=>(int)($entry['marketHeld']??0)];
   foreach($entry['items']??[] as $row){
-   $asin=am_asin((string)($row['url']??''));if(!$asin||($row['inStock']??false)!==true||($row['seller']??'')!=='Amazon.co.jp'||($row['maker']??'')!==$maker||($row['price']??0)<=0||!am_product_image_url((string)($row['image']??''))||!am_san_stock_title((string)($row['title']??'')))continue;
+   $asin=am_asin((string)($row['url']??''));if(!$asin||($row['inStock']??false)!==true||!am_san_stock_seller($row,$now)||($row['maker']??'')!==$maker||($row['price']??0)<=0||!am_product_image_url((string)($row['image']??''))||!am_san_stock_title((string)($row['title']??'')))continue;
    parse_str(parse_url($row['url'],PHP_URL_QUERY)??'',$params);if(($params['tag']??'')!==$settings['partnerTag'])continue;
    $candidate=$row+['asin'=>$asin,'checkedAt'=>(int)$entry['checkedAt']];
    if(!isset($pool[$asin])||$pool[$asin]['checkedAt']<$candidate['checkedAt'])$pool[$asin]=$candidate;
@@ -254,7 +340,7 @@ function am_san_stock_public(array $state,array $settings,int $now):array{
  }
  return ['ok'=>true,'configured'=>true,'partnerTag'=>$settings['partnerTag'],'items'=>array_values($pool),'makerChecks'=>$checks,'nextAt'=>(int)($state['nextAt']??0),'lastAttemptAt'=>(int)($state['lastAttemptAt']??0),'upstreamStatus'=>(int)($state['upstreamStatus']??0),'lastError'=>(string)($state['lastError']??'')];
 }
-function am_san_stock_tick(array $state,array $settings,string $maker,int $now,?callable $search=null):array{
+function am_san_stock_tick(array $state,array $settings,string $maker,int $now,?callable $search=null,?callable $rakuten=null):array{
  if(!in_array($maker,am_san_stock_makers(),true))throw new RuntimeException('メーカーを確認してください。');
  $state=am_san_stock_state($state,$settings,$now);
  if(($result=am_chii_stock_cached($state,$settings,$maker,$now))!==null)return [$state,$result];
@@ -268,6 +354,7 @@ function am_san_stock_tick(array $state,array $settings,string $maker,int $now,?
  $state['attempts']=(int)($state['attempts']??0)+1;$state['lastAttemptAt']=$now;
  try{
   $result=$search?$search($settings,$maker):am_search($settings,$maker.' サンリオ',null,1,false,[],'',$maker,true,'sanrio');
+  [$result['items'],$result['marketHeld']]=am_san_verify_market($result['items']??[],$now,$rakuten);
   $result+=['ok'=>true,'checkedAt'=>$now];
   $state['makers'][$maker]=$result;$state['nextAt']=0;unset($state['stage'],$state['upstreamStatus'],$state['lastError']);
  }catch(Throwable $e){

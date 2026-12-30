@@ -437,11 +437,13 @@
   })
    .map(x=>[x.source,x])).values()];
  }
+ const openedPrizeStoreLinks=new Set();
  function prizeStoreLinks(item){
   const stores=prizeStores(item);if(stores.length<2)return null;
   const maker=stores.find(s=>s.source===sourceLabels.parade_prize);
   const retailers=stores.filter(s=>s!==maker);
   const detail=element('details','');detail.className='backup-note';
+  const key=prizeIdentity(item);if(key){detail.open=openedPrizeStoreLinks.has(key);detail.addEventListener('toggle',()=>{if(!detail.isConnected)return;if(detail.open){openedPrizeStoreLinks.add(key);if(openedPrizeStoreLinks.size>100)openedPrizeStoreLinks.delete(openedPrizeStoreLinks.values().next().value);}else openedPrizeStoreLinks.delete(key);});}
   detail.append(element('summary','取扱店・登場日（'+retailers.length+'社）'+(maker?'＋メーカー公式':'')));
   const links=element('ul','');
   for(const store of [...retailers,...(maker?[maker]:[])]){

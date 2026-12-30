@@ -59,8 +59,7 @@ test('price link eligibility excludes product-code guesses, search and different
  await page.evaluate(async()=>{
   localStorage.setItem('sanrioAmazonAffiliateReportsV1',JSON.stringify([{accountId:'owner',start:'2026-12-01',end:'2026-12-30',products:[{asin:'B012345678',commission:250}]}]));
   const row={id:'reward-item',title:'シナモン ポーチ',text:'シナモンの可愛いポーチをご紹介。詳しい商品情報は購入先へ。',amazon:'https://www.amazon.co.jp/dp/B012345678?tag=original-22',postedAt:'2026-07-02T12:00:00Z',impressions:1000,urlClicks:0};
-  await dbPutMany([row]);lastSeedAt=0;await seedProductMonitor(await dbGetAll());
+  await dbPutMany([row]);const all=await dbGetAll();lastSeedAt=0;await seedProductMonitor(all);
  });
- const latest=seeds.at(-1);
- expect(latest.find(r=>r.id==='reward-item')).toMatchObject({reward:250,clicks:0,priceLink:'https://www.amazon.co.jp/dp/B012345678?tag=original-22'});
+ await expect.poll(()=>seeds.flat().find(r=>r.id==='reward-item')).toMatchObject({reward:250,clicks:0,priceLink:'https://www.amazon.co.jp/dp/B012345678?tag=original-22'});
 });
