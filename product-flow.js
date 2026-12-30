@@ -106,7 +106,7 @@ const dailyZones=[['dailyPipelineList','dailyPipelineStatus',false],['todayDaily
 let dailyMarkCache={};
 function dailySkipped(){const m={...dailyPostStorage.legacyMarks(),...dailyMarkCache};return globalThis.sphWork?.merge('daily',m)||m;}
 globalThis.document?.addEventListener('sph-work-sync',()=>{renderDaily()});document.addEventListener('sph-work-change',()=>{renderDaily()});
-function dailyHint(text){for(const [,id] of dailyZones)if(el(id))el(id).textContent=text;}
+function dailyHint(text){for(const [,id] of dailyZones)if(el(id)){el(id).textContent=text;el(id).dataset.dailyState='unavailable';}}
 async function loadDaily(force=false){
  const {key}=cloudSettings();
  if(!key){dailyHint('同期キーを設定すると今日の自動準備が表示されます。');return;}
@@ -163,10 +163,16 @@ function renderDaily(){
  }
  const marks=dailySkipped(),when=new Date(dailyFeed.checkedAt),age=Date.now()-when.getTime();
  const fresh=Number.isFinite(age)&&age>=0&&age<24*3600000;
- const status=(fresh?'取得：':'前回結果（再確認が必要）：')+(Number.isFinite(age)?when.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認')+' ・ おすすめ '+dailyFeed.items.slice(0,3).filter(x=>x&&!marks[x.code]&&!globalThis.sphWork?.match(x)&&!window.sphDailyStock?.waiting(x)).length+'件'+(Number.isInteger(dailyFeed.publishedCount)?' ・ ブログ公開 '+dailyFeed.publishedCount+'件':'');
+ const currentDay=Number.isFinite(age)&&new Date(when.getTime()+32400000).toISOString().slice(0,10)===new Date(Date.now()+32400000).toISOString().slice(0,10);
+ const published=dailyFeed.items.slice(0,3).filter(x=>x&&dailyPublishedUrl(x.blogUrl));
+ const active=published.filter(x=>x.code&&safeURL(x.url,['item.rakuten.co.jp'])&&safeURL(x.affiliate,['hb.afl.rakuten.co.jp'])&&!marks[x.code]&&!globalThis.sphWork?.match(x)&&!window.sphDailyStock?.waiting(x)&&!x.retainedPrevious);
+ const publishedCount=Number.isInteger(dailyFeed.publishedCount)?dailyFeed.publishedCount:published.length;
+ const readyCount=fresh&&currentDay?active.length:0;
+ const status=(currentDay&&fresh?'本日分：公開済み '+publishedCount+'件・未投稿 '+readyCount+'件':currentDay?'本日分の取得情報を再確認':'本日分の準備待ち（前回分）')+' ／ 取得：'+(Number.isFinite(age)?when.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認')+(!currentDay?' ・ 前回公開 '+publishedCount+'件':'')+(currentDay&&dailyFeed.withheldCount?' ・ 保留 '+dailyFeed.withheldCount+'件':'');
+
  for(const [hostId,hintId,fromToday] of dailyZones){
   const host=el(hostId),hint=el(hintId);if(!host||!hint)continue;
-  host.replaceChildren();hint.textContent=status;
+  host.replaceChildren();hint.textContent=status;hint.dataset.dailyState=currentDay&&fresh?'today':currentDay?'unavailable':'previous';hint.dataset.dailyReady=String(readyCount);
   window.sphDailyStock?.renderShelf(host,dailyFeed.items.slice(0,3),marks,item=>openDaily(item,fromToday));
   const processed=dailyFeed.items.slice(0,3).filter(i=>i&&(marks[i.code]||globalThis.sphWork?.match(i)));
   if(processed.length){
@@ -179,7 +185,7 @@ function renderDaily(){
    const card=document.createElement('article');card.className='flow-card flow-source-card';
    if(safeURL(item.image,['image.rakuten.co.jp','r10s.jp'])){const img=document.createElement('img');img.src=item.image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';card.classList.add('has-image');card.append(img);}
    const title=document.createElement('h3');title.textContent=item.displayTitle||item.title;card.append(title);
-   const meta=document.createElement('p');meta.className='backup-note';meta.textContent=(fresh&&!item.retainedPrevious?'取得時点で購入可能':'販売状況を再確認')+' ・ '+(item.shopLabel||'楽天')+(item.price?' ・ 取得時 '+Number(item.price).toLocaleString('ja-JP')+'円':'');card.append(meta);
+   const meta=document.createElement('p');meta.className='backup-note';meta.textContent=(fresh&&currentDay&&!item.retainedPrevious?'取得時点で購入可能':'販売状況を再確認')+' ・ '+(item.shopLabel||'楽天')+(item.price?' ・ 取得時 '+Number(item.price).toLocaleString('ja-JP')+'円':'');card.append(meta);
    if(item.comparison?.length>1)meta.textContent=item.comparison.map(v=>Number(v.price).toLocaleString('ja-JP')+'円').join(' ／ ')+'（取得時）';
    if(item.retainedPrevious)meta.textContent+=' ・ 前回の公開済み記事（販売状況は要再確認）';
    if(item.role)meta.textContent=item.role+' ・ '+meta.textContent;
@@ -191,7 +197,7 @@ function renderDaily(){
    actions.append(anchor('商品を確認',item.url));
    if(fresh)actions.append(button('SNS投稿準備',()=>openDaily(item,fromToday)));
    card.append(actions);host.append(card);
-   if(fromToday&&fresh&&dailyPublishedUrl(item.blogUrl)&&!item.retainedPrevious)globalThis.sphTodayBoard?.track(card,item,'blog');
+   if(fromToday&&fresh&&currentDay&&dailyPublishedUrl(item.blogUrl)&&!item.retainedPrevious)globalThis.sphTodayBoard?.track(card,item,'blog');
   }
   if(!host.children.length){const p=document.createElement('p');p.className='backup-note';p.textContent='確認済みの優先候補はありません。';host.append(p);}
  }

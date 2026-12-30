@@ -57,8 +57,8 @@
   const gtins=unique([item.jan,item.janCode,item.gtin,item.productInfo?.jan,...[...raw.matchAll(/(?:JAN(?:コード)?|ISBN(?:-13)?)[\s:：]*((?:[0-9][ -]?){12}[0-9])(?![0-9])/gi)].map(m=>m[1])].map(v=>String(v||'').replace(/[ -]/g,''))).filter(code=>/^\d{13}$/.test(code)&&new Set(code).size>1&&[...code].reduce((n,d,i)=>n+Number(d)*(i%2?3:1),0)%10===0);
   const releaseDates=unique([...raw.matchAll(/(20\d{2})[年./-](\d{1,2})[月./-](\d{1,2})日?\s*(?:より|から)?\s*(?:発売|予約開始|登場)/gu)].map(m=>m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0')));
   const overviewStyle=heads.concat(String(item.text||'').split('\n')[0]).map(norm).map(h=>{
-   if(/^はぴだんぶいpezペッツearpapillonner(?:の)?(?:トリプルコラボ|コラボ)?(?:レーション)?(?:アイテム|グッズ)?(?:が登場|登場|発売|情報)?$/.test(h))return 'gloss';
-   if(/^はぴだんぶいpezearpapillonnerのトリプルコラボ(?:レーション)?(?:アイテム|グッズ)?(?:が登場|登場|発売|情報)?$/.test(h))return 'triple';
+   if(/^(?:サンリオ(?:新作|グッズ|コラボ)?情報)?はぴだんぶいpezペッツearpapillonner(?:の)?(?:トリプルコラボ|コラボ)?(?:レーション)?(?:アイテム|グッズ)?(?:が登場|登場|発売|情報)?$/.test(h))return 'gloss';
+   if(/^(?:サンリオ(?:新作|グッズ|コラボ)?情報)?はぴだんぶいpezearpapillonner(?:の)?トリプルコラボ(?:レーション)?(?:アイテム|グッズ)?(?:が登場|登場|発売|情報)?$/.test(h))return 'triple';
   }).find(Boolean);
   return {overviewStyle,keys:unique(keys),focus:unique(focus),gtins,releaseDates};
  }
@@ -240,6 +240,22 @@
   return large.photoSet.length>=3&&small.photoSet.length>0&&small.photoSet.length<large.photoSet.length&&small.photoSet.every(k=>large.photoSet.includes(k));
  }
  function overviewMatch(a,b){return fullPhotoMatch(a,b)||partialOverviewMatch(a,b);}
+ // A series card is navigation, NOT exact product identity. Two general
+ // descriptions of the same named collaboration can share a card while each
+ // original keeps its own photos, SKU, stock state, draft and links.
+ function seriesPresentationMatch(a,b){
+  if(!a||!b||!sameCampaign(a,b)||a.photoSet.length<3||b.photoSet.length<3||a.collection.individual||b.collection.individual)return false;
+  const x=a.campaign,y=b.campaign;
+  if(x.focus.length||y.focus.length||x.gtins.length&&y.gtins.length&&!overlap(x.gtins,y.gtins)||x.releaseDates.length&&y.releaseDates.length&&!overlap(x.releaseDates,y.releaseDates))return false;
+  const edition=id=>id.overviewVariants.filter(v=>/^(?:第\d+|\d+巻|vol|ver|限定版|特装版|改訂版|新版|増補版|電子版|新色|新カラー)/.test(v)).join('|');
+  if(edition(a)!==edition(b))return false;
+  // Specific reviewed PEZ/ear overview names (including headline decorations)
+  // are safe to group as a *collaboration*, irrespective of resized photo URLs.
+  const known='hapidanbui|pez|earpapillonner';
+  if(x.keys.includes(known)&&y.keys.includes(known)&&x.overviewStyle&&y.overviewStyle)return true;
+  // Generic collaborations still require strong actual photo-set evidence.
+  return fullPhotoMatch(a,b);
+ }
  function conflict(a,b){
   for(const ns of ['asin:','rakuten:']){
    const aa=a.urls.filter(x=>x.startsWith(ns)),bb=b.urls.filter(x=>x.startsWith(ns));
@@ -277,5 +293,5 @@
   return {count:rows.length,clicks:known.length?clicks:null,impressions,ctr:paired.length===rows.length&&impressions?clicks/impressions*100:null};
  }
  const keys=id=>[...id.names.map(x=>'name:'+x),...id.shortNames.map(x=>'short-name:'+x),...id.campaign.keys.map(x=>'campaign:'+x),...id.images.map(x=>'image:'+x),...id.urls.map(x=>'url:'+x),...(id.alias?['alias:'+id.alias]:[])];
- const api={identity,same,compatible,collectionMatch,collectionLabel,overviewCompatible,overviewMatch,fullPhotoMatch,prepareVisualMatches,sameFingerprint,sampleSize,group,stats,photoKey,urlKey,keys};root.sphProductGroup=api;if(typeof module!=='undefined')module.exports=api;
+ const api={identity,same,compatible,collectionMatch,collectionLabel,overviewCompatible,overviewMatch,fullPhotoMatch,seriesPresentationMatch,prepareVisualMatches,sameFingerprint,sampleSize,group,stats,photoKey,urlKey,keys};root.sphProductGroup=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

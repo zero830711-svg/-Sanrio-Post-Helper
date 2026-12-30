@@ -38,6 +38,33 @@ const todayOps=(()=>{
   return false;
  }
  function oldPromo(item){return Date.now()-postedTime(item)>30*DAY&&/セール|特価|割引|値下げ|クーポン/.test(String(item.title||'')+' '+String(item.text||''));}
+ // Reuse the existing authenticated server monitor's exact, recent results.
+ // No extra provider requests, no persistent stock writes, no search-link inference.
+ let monitorChecks={},monitorSignature='';
+ function setMonitorChecks(data){
+  const now=Date.now(),next={};
+  if(data?.ok===true&&Number.isFinite(data.checked)&&data.checked*1000<=now&&now-data.checked*1000<2700000){
+   for(const [k,v] of Object.entries(data.checks||{})){
+    if(!/^(?:asin:[A-Z0-9]{10}|rakuten:[\w-]+:[\w.-]{2,80})$/.test(k)||!Number.isFinite(v?.at)||v.at*1000>now||now-v.at*1000>=3600000||!['在庫あり','在庫なし'].includes(v.result))continue;
+    next[k]={at:v.at*1000,available:v.result==='在庫あり'};
+   }
+  }
+  const signature=JSON.stringify(Object.entries(next).sort());
+  if(signature===monitorSignature)return;monitorSignature=signature;monitorChecks=next;statusCache=new WeakMap();
+  globalThis.document?.dispatchEvent(new Event('sph-today-availability'));
+ }
+ function monitorEvidence(item,now=Date.now()){
+  if(!monitorSignature||monitorSignature==='[]')return [];
+  const evidence=[];
+  for(const kind of ['amazon','rakuten']){
+   const products=exactProducts(item,kind);if(products.length!==1)continue;
+   const k=products[0],link=exactPriceLink(item,k),v=monitorChecks[k];
+   if(!link||!v||v.at>now||now-v.at>=3600000)continue;
+   evidence.push({...v,link,kind,key:k});
+  }
+  return evidence;
+ }
+ const monitorTime=at=>new Date(at).toLocaleString('ja-JP',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'});
  function checkStatus(item){
   read();const stamp=Math.floor(Date.now()/60000),cached=statusCache.get(item);
   if(cached?.stamp===stamp&&cached.amazon===item.amazon&&cached.rakuten===item.rakuten&&cached.text===item.text&&cached.affiliateUrl===item.affiliateUrl)return cached.value;
@@ -45,6 +72,18 @@ const todayOps=(()=>{
   const record=observation(item);
   if(record?.state==='ended'||expiredSale(item))return memo({kind:'ended',label:'終了確認済み・期限経過'});
   if(record?.state==='waiting')return memo({kind:'waiting',label:'在庫切れ・再入荷待ち'});
+  const evidence=monitorEvidence(item);
+  const newer=evidence.filter(v=>!record||record.state==='listed'||v.at>=record.at);
+  const stocked=newer.filter(v=>v.available).sort((a,b)=>b.at-a.at)[0];
+  if(stocked)return memo({kind:'available',label:(stocked.kind==='amazon'?'Amazon':'楽天')+'在庫確認（'+monitorTime(stocked.at)+'）'});
+  const noStock=newer.filter(v=>!v.available);
+  if(noStock.length){
+   const allChecked=links(item).every(l=>noStock.some(v=>v.link===l.url));
+   const newest=noStock.sort((a,b)=>b.at-a.at)[0];
+   if(allChecked)return memo({kind:'unavailable',label:'在庫なし確認（'+monitorTime(newest.at)+'）'});
+   return memo({kind:'review',label:(newest.kind==='amazon'?'Amazon':'楽天')+'在庫なし・他の購入先要確認'});
+  }
+
   if(record?.state==='listed')return memo({kind:'review',label:'Amazon掲載確認・在庫要確認'});
   if(record?.state==='available')return memo({kind:'available',label:(typeof archiveLinkMap!=='undefined'&&archiveLinkMap.watchIds(item).length?'監視商品・':'')+(record.restocked?'再入荷確認済み':record.source==='楽天API'?'楽天購入可能商品掲載':'販売確認済み')+'（'+new Date(record.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'})+'）'});
   return memo({kind:'review',label:oldPromo(item)?'過去のセール・条件を要確認':'販売状況を要確認'});
@@ -95,13 +134,11 @@ const todayOps=(()=>{
   if(checking||Date.now()-lastAuto<120000||document.hidden||!cloudSettings().key)return;
   checking=true;lastAuto=Date.now();let changed=false;
   try{
-   const readyToCheck=x=>exactProducts(x,'rakuten').length===1&&!attempted.has('rk:'+identity(x));
-   const held=waiting.filter(x=>checkStatus(x).kind==='waiting'&&exactProducts(x,'rakuten').length===1&&(!holdAttempts.has(identity(x))||Date.now()-holdAttempts.get(identity(x))>=6*3600000)).slice(0,2);
-   const rk=[...held,...items.filter(x=>checkStatus(x).kind==='review'&&readyToCheck(x))].slice(0,2);
-   for(const item of rk){if(checkStatus(item).kind==='waiting')holdAttempts.set(identity(item),Date.now());else attempted.add('rk:'+identity(item));try{if(await checkRakuten(item))changed=true;}catch{}}
-   const am=items.find(x=>checkStatus(x).kind==='review'&&observation(x)?.state!=='listed'&&exactProducts(x,'amazon').length===1&&!attempted.has('am:'+identity(x)));
+   const readyToCheck=x=>{const k=exactProducts(x,'rakuten');return k.length===1&&!!exactPriceLink(x,k[0])&&!attempted.has('rk:'+identity(x))&&!monitorEvidence(x).some(v=>v.key===k[0]);};
+   const held=waiting.filter(x=>checkStatus(x).kind==='waiting'&&exactProducts(x,'rakuten').length===1&&(!holdAttempts.has(identity(x))||Date.now()-holdAttempts.get(identity(x))>=6*3600000 )).slice(0,2);
+   const rk=[...held,...items.filter(x=>checkStatus(x).kind==='review'&&readyToCheck(x))].slice(0,3);
+   for(const [i,item] of rk.entries()){if(i)await new Promise(resolve=>setTimeout(resolve,1100));if(checkStatus(item).kind==='waiting')holdAttempts.set(identity(item),Date.now());else attempted.add('rk:'+identity(item));try{if(await checkRakuten(item))changed=true;}catch{}}
    if(attempted.size>400)attempted.clear();
-   if(am){attempted.add('am:'+identity(am));try{if(await checkAmazon(am))changed=true;}catch{}}
   }finally{checking=false;if(changed)document.dispatchEvent(new Event('sph-today-availability'));}
  }
  function urlKey(raw){
@@ -247,5 +284,5 @@ const todayOps=(()=>{
   const title=article.title.split('｜')[0].slice(0,65);
   return '🎀💖【サンリオグッズ情報】💖🎀\n'+title+'をご紹介✨\n\n商品情報・購入先はブログでまとめました🛍️\n'+article.url+'\n\n#サンリオ #pr';
  }
- return {observation,save,restore,expiredSale,oldPromo,checkStatus,autoCheck,checkRakuten,checkAmazon,checkBoth,productName,title,weighted,tagLast,draft,reapplyLinks,draftLinks,exactPriceLink,identity,setCount,counts:()=>({...counts}),revenueScore,blog,loadBlog,blogCopy};
+ return {observation,save,restore,expiredSale,oldPromo,checkStatus,autoCheck,checkRakuten,checkAmazon,checkBoth,productName,title,weighted,tagLast,draft,reapplyLinks,draftLinks,exactPriceLink,identity,setMonitorChecks,monitorEvidence,setCount,counts:()=>({...counts}),revenueScore,blog,loadBlog,blogCopy};
 })();

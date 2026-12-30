@@ -39,6 +39,13 @@ function exact(candidate,post,ids){
  return am[0]==='asin:'+candidate.asin||!!candidate.jan&&jans[0]===candidate.jan;
 }
 const num=v=>Number(String(v??'').replace(/,/g,'')),known=v=>v!=null&&String(v).trim()!==''&&Number.isFinite(num(v))&&num(v)>=0;
+const priceBand=p=>p<=1000?'budget':p<=2000?'mid':p<=4000?'premium':'high';
+function productUse(title){
+ const t=String(title||'');
+ if(/充電|ケーブル|ライト|掃除|キッチン|家電|加湿|時計|計量|工具|防災|携帯(?:ゲーム|扇風機)/i.test(t))return '変わり種・実用品';
+ if(/弁当|水筒|マグ|食器|箸|タオル|ペンケース|文具|スマホ|傘|ポーチ|収納|ケース/i.test(t))return '毎日使える実用品';
+ return '';
+}
 function rank(rows,partnerTag,posts,options={}){
  const now=options.now??Date.now(),ids=options.ids??(x=>list(x.productIds)),reward=options.reward??(()=>0),rate=options.rate??(()=>null),features=options.features??(()=>({})),blocked=options.blocked??(()=>false);
  const unique=new Map();
@@ -70,17 +77,26 @@ function rank(rows,partnerTag,posts,options={}){
   if(!reasons.length)reasons.push('反応実績は未評価');
   const score=Math.log1p(commission)*12+Math.log1p(clicks)*6+(imps?Math.min(.2,clicks/imps)*140:0)+(comparable?.n>=3&&Number.isFinite(comparable.score)?comparable.score/5:0);
   // New source rows never overwrite archived product URLs or editable drafts.
-  ranked.push({...row,score,reasons,character:themes.ch||'',category:themes.cat||'',matched});
+  const use=productUse(row.title);
+  if(use)reasons.push(use);
+  ranked.push({...row,score,reasons,character:themes.ch||'',category:themes.cat||'',priceBand:priceBand(row.price),use,matched});
  }
  ranked.sort((a,b)=>b.score-a.score||b.checkedAt-a.checkedAt||a.asin.localeCompare(b.asin));
- const result=[],usedJans=new Set(),chars=new Set(),cats=new Set();
+ const result=[],usedJans=new Set(),chars=new Set(),cats=new Set(),makers=new Set(),bands=new Set(),uses=new Set();
  while(ranked.length){
-  let best=ranked.findIndex(r=>(!r.jan||!usedJans.has(r.jan))&&(!r.character||!chars.has(r.character))&&(!r.category||!cats.has(r.category)));
-  if(best<0)best=ranked.findIndex(r=>(!r.jan||!usedJans.has(r.jan))&&(!r.character||!chars.has(r.character)));
-  if(best<0)best=ranked.findIndex(r=>!r.jan||!usedJans.has(r.jan));
-  if(best<0)break;
-  const r=ranked.splice(best,1)[0];result.push(r);if(r.jan)usedJans.add(r.jan);if(r.character)chars.add(r.character);if(r.category)cats.add(r.category);
+  const allowed=r=>!r.jan||!usedJans.has(r.jan);
+  if(!ranked.some(allowed))break;
+  // Preserve the strongest first pick. The following two visible slots reward
+  // distinct makers, characters, categories and price bands, and reserve one
+  // affordable slot when a verified <=1000-yen candidate actually exists.
+  const candidates=ranked.map((r,i)=>({r,i})).filter(({r})=>allowed(r));
+  let choices=candidates;
+  if(result.length===2&&!bands.has('budget')&&candidates.some(({r})=>r.priceBand==='budget'))choices=candidates.filter(({r})=>r.priceBand==='budget');
+  const diversity=({r})=>Number(!makers.has(r.maker))*12+Number(!!r.character&&!chars.has(r.character))*8+Number(!!r.category&&!cats.has(r.category))*7+Number(!bands.has(r.priceBand))*6+Number(!!r.use&&!uses.has(r.use))*3;
+  const best=result.length===0?choices[0]:choices.sort((a,b)=>(b.r.score+diversity(b))-(a.r.score+diversity(a))||a.i-b.i)[0];
+  const r=ranked.splice(best.i,1)[0];result.push(r);if(r.jan)usedJans.add(r.jan);if(r.character)chars.add(r.character);if(r.category)cats.add(r.category);makers.add(r.maker);bands.add(r.priceBand);if(r.use)uses.add(r.use);
  }
+
  return result;
 }
 function blogUrl(raw){const u=url(raw);return u&&u.hostname==='sanrio-fan.site'&&u.pathname!=='/'&&!u.search&&!u.hash?u.href:'';}
@@ -115,11 +131,12 @@ function compose(body,link){
 function displayTitle(row){
  const full=String(row.title||'').replace(/\s+/g,' ').trim();
  let t=full;
+ if(row.maker==='マリモクラフト')t=t.replace(/^MARIMO\s+CRAFT\s+/i,'');
  if(row.maker&&t.startsWith(row.maker)){
   const rest=t.slice(row.maker.length);
   if(/^[\s(（]/.test(rest))t=rest.replace(/^\s*[(（][A-Za-z][A-Za-z0-9 .&'\-]*[)）]\s*/, '').trim();
  }
- t=t.replace(/^(?:サンリオキャラクターズ|サンリオ|キャラクター)(?:\s+|[　]+)(?:グッズ\s+)?/,'').trim();
+ t=t.replace(/^(?:サンリオキャラクターズ|サンリオsanrio|サンリオ|キャラクター)(?:\s+|[　]+)(?:グッズ\s+)?/,'').trim();
  // Only strip trailing dimensions with an explicit unit, and a structured
  // model code if confirmed by the source; never drop variants/set counts.
  t=t.replace(/\s+[HＨ]\s*\d+(?:\.\d+)?\s*[×xX＊*]\s*[WＷ]\s*\d+(?:\.\d+)?\s*[×xX＊*]\s*[DＤ]\s*\d+(?:\.\d+)?\s*(?:cm|mm)\s*$/i,'').trim();
@@ -234,11 +251,13 @@ async function load(manual=false){
   checked=await apiRequest();
   try{history=await dbGetAll();}catch{history=[];}
   const checks=list(checked.makerChecks),now=Date.now()/1000;
-  if(focus()&&checked.configured&&!(checked.nextAt>now)&&(manual||!checks.some(x=>x.checkedAt>now-TTL))){
+  render(); // Show verified cache immediately, while broadening maker coverage.
+  const freshMakers=new Set(checks.filter(x=>x.checkedAt>now-TTL).map(x=>x.maker));
+  if(focus()&&checked.configured&&!(checked.nextAt>now)&&(manual||freshMakers.size<2)){
    const day=Math.floor((Date.now()+32400000)/DAY);
-   const tried=new Set(checks.filter(x=>x.checkedAt>now-TTL).map(x=>x.maker));
+   const tried=freshMakers;
    const makers=MAKERS.map((_,i)=>MAKERS[(day+rotation+i)%MAKERS.length]);
-   const selected=makers.filter(v=>!tried.has(v)).slice(0,2);
+   const selected=makers.filter(v=>!tried.has(v)).slice(0,manual?2:Math.max(0,2-tried.size));
    for(const [i,maker] of selected.entries()){
     if(i){await new Promise(resolve=>setTimeout(resolve,5500));if(!focus()||checked.nextAt>Date.now()/1000)break;}
     rotation=(MAKERS.indexOf(maker)-day%MAKERS.length+MAKERS.length+1)%MAKERS.length;
