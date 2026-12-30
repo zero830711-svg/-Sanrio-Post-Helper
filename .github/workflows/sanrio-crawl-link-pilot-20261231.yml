@@ -1,0 +1,37 @@
+name: Sanrio crawl link pilot 20261231
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-crawl-link-pilot-20261231.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-wordpress-rest
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: contains(github.event.head_commit.message, '[crawl-link-pilot-20261231]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reversal and isolation tests
+        run: python3 -m unittest discover -s tests -p 'test_sanrio_crawl_links_20261231.py' -v
+      - name: Verify matched public pages and create encrypted backup
+        env:
+          SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: python3 scripts/sanrio-crawl-links-20261231.py prepare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sanrio-crawl-link-pilot-encrypted-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/crawl-links-backup.cms
+          retention-days: 30
+          if-no-files-found: error
+      - name: Add only seven reviewed internal links and verify controls
+        env:
+          SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+          SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+        run: python3 scripts/sanrio-crawl-links-20261231.py apply
