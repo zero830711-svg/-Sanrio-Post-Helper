@@ -1,0 +1,60 @@
+name: Prepare Chiikawa morning posts
+on:
+  push:
+    branches: [main]
+    paths:
+      - server/lolipop/chiikawa-morning.php
+      - scripts/prepare-chiikawa-morning.php
+      - tests/chiikawa-morning.php
+      - .github/workflows/chiikawa-morning.yml
+  schedule:
+    - cron: '5,45 21 * * *'
+    - cron: '25 22 * * *'
+    - cron: '5 23 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chiikawa-morning
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+      LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+      LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+      LOLIPOP_TREND_DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify morning selection and private storage
+        run: |
+          php -l server/lolipop/chiikawa-morning.php
+          php -l scripts/prepare-chiikawa-morning.php
+          php tests/chiikawa-morning.php
+          sudo apt-get update -qq
+          sudo apt-get install -y lftp
+      - name: Deploy authenticated endpoint and prepare drafts
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          d=$(mktemp -d)
+          trap 'rm -rf "$d"' EXIT
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          $(if [ "$GITHUB_EVENT_NAME" != schedule ]; then echo 'put server/lolipop/chiikawa-morning.php -o chiikawa-morning.php.tmp'; echo 'mv chiikawa-morning.php.tmp chiikawa-morning.php'; fi)
+          get config.php -o "$d/config.php"
+          bye
+          LFTP
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 'https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/chiikawa-morning.php')
+          test "$code" = 401
+          echo 'Unauthenticated morning cache access rejected'
+          php scripts/prepare-chiikawa-morning.php "$d/config.php"

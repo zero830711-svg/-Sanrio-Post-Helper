@@ -9,8 +9,8 @@
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Sanrio Post Helper</title>
-<link rel="stylesheet" href="./styles.css?v=2026.12.30-3808">
-<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.30-3808">
+<link rel="stylesheet" href="./styles.css?v=2026.12.30-3809">
+<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.30-3809">
 <style>
 #accountApp .home-tabs.candidate-tabs{
   grid-template-columns:repeat(9,minmax(44px,1fr));
@@ -537,7 +537,7 @@
 <div id="otaSeriesPhotoQuick" hidden><button id="otaSeriesPhotoAdd" class="small-btn" type="button" aria-describedby="otaSeriesPhotoHelp">各商品の代表写真を追加</button><p id="otaSeriesPhotoHelp" class="backup-note"></p><p id="otaSeriesPhotoResult" class="backup-note" role="status"></p></div>
 <div id="otaCollageControls" hidden><div class="news-filter-buttons" role="group" aria-label="写真のまとめ方"><button type="button" class="news-filter-button" data-ota-collage-size="0" aria-pressed="true">個別写真（最大20枚）</button><button type="button" class="news-filter-button" data-ota-collage-size="2" aria-pressed="false">2枚を上下</button><button type="button" class="news-filter-button" data-ota-collage-size="4" aria-pressed="false">4枚ずつ</button><button type="button" class="news-filter-button" data-ota-collage-size="6" aria-pressed="false">6枚ずつ</button><button id="otaCollageCompact" type="button" class="news-filter-button" aria-pressed="false">余白を詰める</button></div><p id="otaCollageNote" class="backup-note"></p></div><div id="otaCollagePreview" class="news-images" hidden></div><button id="otaCollageRetry" class="small-btn" type="button" hidden>まとめ画像を再作成</button><button id="otaDetailRetry" class="small-btn" type="button" hidden>記事情報と写真を再取得</button><button id="otaPhotoRetry" class="small-btn" type="button" hidden>選んだ写真を再取得</button><button id="otaOverseasPhotoRefresh" class="small-btn" type="button" hidden>掲載写真を再確認</button><p id="otaOverseasPhotoRefreshNote" role="status" class="backup-note" hidden></p><p id="otaPhotoStatus" class="backup-note" aria-live="polite"></p><button id="otaPhotoReviewToggle" class="small-btn" type="button" aria-pressed="false" hidden>選んだ写真だけ表示</button><div id="otaQuick" hidden><button type="button" class="small-btn" id="otaRecommendPhotos" hidden>おすすめ4枚を選択</button><button type="button" class="small-btn" id="otaBatch"></button><button type="button" class="small-btn" id="otaClear">選択解除</button></div><p id="otaRecommendNote" class="backup-note" hidden></p><div id="otaImages" class="news-images"></div><dialog id="otaPhotoPreview" aria-labelledby="otaPhotoPreviewTitle"><div class="ota-preview-head"><h3 id="otaPhotoPreviewTitle">写真を確認</h3><button id="otaPreviewClose" class="small-btn" type="button" autofocus>閉じる</button></div><div id="otaPreviewImage"></div><p id="otaPreviewStatus" class="backup-note" role="status"></p><div class="ota-preview-foot"><button id="otaPreviewPrev" class="small-btn" type="button">前の写真</button><button id="otaPreviewNext" class="small-btn" type="button">次の写真</button></div></dialog>
 </section>
-<details id="chiAbroad" hidden><summary>商品だけの文案・参考円換算</summary><p id="chiLocal"></p><label>現地金額<input type="number" inputmode="decimal" id="chiAmount" min="0" step="any"></label><label>現地通貨1単位あたりの円（手入力・端末保存）<input type="number" inputmode="decimal" id="chiRate" min="0" step="any"></label><p id="chiYen"></p><label>商品名（一部の単語のみ日本語に変換。原文と照合してください）<input id="chiName" placeholder="商品名を入力"></label><label>別案（商品名などを変えると再作成）<textarea rows="5" id="chiProduct"></textarea></label><button type="button" class="small-btn" id="chiCopy">別案をコピー</button></details><div id="otaBodyStart" tabindex="-1" role="group" aria-label="投稿文"><label>投稿文<textarea id="otaText" rows="5"></textarea></label><details id="otaShortDraft" hidden><summary>短い速報案</summary><p class="backup-note">取得できた公式日程から作った案です。選ぶまでは本文・写真を変更しません。</p><textarea id="otaShortText" readonly rows="4" aria-label="短い速報の投稿案"></textarea><p id="otaShortCount" class="backup-note"></p><button id="otaShortCopy" class="small-btn" type="button">速報案をコピー</button> <button id="otaShortUse" class="small-btn" type="button">投稿本文に使う</button> <button id="otaShortUndo" class="small-btn" type="button" hidden>元の本文に戻す</button></details><div id="otaDraftActions"><div id="otaFreeDraft"><button type="button" id="otaFreeMake" class="small-btn">無料の投稿案</button><div id="otaFreePreview" hidden><div id="otaFreeKinds" role="group" aria-label="無料投稿案の種類"><button type="button" data-ota-free-variant="flash" aria-pressed="false" class="small-btn">速報</button><button type="button" data-ota-free-variant="cute" aria-pressed="true" class="small-btn">可愛い紹介</button><button type="button" data-ota-free-variant="detail" aria-pressed="false" class="small-btn">詳細情報</button></div><textarea id="otaFreeText" rows="4" readonly aria-label="無料の投稿案"></textarea><p id="otaFreeCount" class="backup-note" role="status"></p><button type="button" id="otaFreeUse" class="small-btn">この案を本文に使う</button></div></div><div id="otaOfficialAi" hidden><button id="otaAi" class="small-btn" type="button">✨ AIで投稿案を作る</button><p id="otaAiNote" class="backup-note"></p><button type="button" class="small-btn" id="otaOfficialAiMake">✨ AIで投稿案を作る</button><details class="ota-ai-help"><summary>AIの送信内容</summary><p class="backup-note">AI生成ボタンを押したときだけ公式ページの公開情報を確認し、必要な商品・日程・特典情報をGroqへ送信します。入力中の本文・返信・写真は送りません。</p></details><p class="backup-note" role="status" id="otaOfficialAiStatus"></p><div id="otaOfficialAiPreview" hidden><div id="otaAiChoices" class="lovely-url-actions" role="group" aria-label="AI投稿案3種類" hidden><button type="button" class="small-btn" data-chi-ai="0" aria-pressed="true">シンプル</button><button type="button" class="small-btn" data-chi-ai="1" aria-pressed="false">華やか</button><button type="button" class="small-btn" data-chi-ai="2" aria-pressed="false">可愛い</button></div><textarea readonly rows="4" id="otaOfficialAiText" aria-label="AIの投稿案"></textarea><button type="button" class="small-btn" id="otaOfficialAiUse">投稿本文に使う</button></div></div></div></div>
+<details id="chiAbroad" hidden><summary>商品だけの文案・参考円換算</summary><p id="chiLocal"></p><label>現地金額<input type="number" inputmode="decimal" id="chiAmount" min="0" step="any"></label><label>現地通貨1単位あたりの円（手入力・端末保存）<input type="number" inputmode="decimal" id="chiRate" min="0" step="any"></label><p id="chiYen"></p><label>商品名（一部の単語のみ日本語に変換。原文と照合してください）<input id="chiName" placeholder="商品名を入力"></label><label>別案（商品名などを変えると再作成）<textarea rows="5" id="chiProduct"></textarea></label><button type="button" class="small-btn" id="chiCopy">別案をコピー</button></details><div id="otaBodyStart" tabindex="-1" role="group" aria-label="投稿文"><label>投稿文<textarea id="otaText" rows="5"></textarea></label><details id="otaShortDraft" hidden><summary>短い速報案</summary><p class="backup-note">取得できた公式日程から作った案です。選ぶまでは本文・写真を変更しません。</p><textarea id="otaShortText" readonly rows="4" aria-label="短い速報の投稿案"></textarea><p id="otaShortCount" class="backup-note"></p><button id="otaShortCopy" class="small-btn" type="button">速報案をコピー</button> <button id="otaShortUse" class="small-btn" type="button">投稿本文に使う</button> <button id="otaShortUndo" class="small-btn" type="button" hidden>元の本文に戻す</button></details><div id="otaDraftActions"><div id="otaFreeDraft"><button type="button" id="otaFreeMake" class="small-btn">無料の投稿案</button><div id="otaFreePreview" hidden><div id="otaFreeKinds" role="group" aria-label="無料投稿案の種類"><button type="button" data-ota-free-variant="flash" aria-pressed="false" class="small-btn">速報</button><button type="button" data-ota-free-variant="cute" aria-pressed="true" class="small-btn">可愛い紹介</button><button type="button" data-ota-free-variant="detail" aria-pressed="false" class="small-btn">詳細情報</button></div><textarea id="otaFreeText" rows="4" readonly aria-label="無料の投稿案"></textarea><p id="otaFreeCount" class="backup-note" role="status"></p><button type="button" id="otaFreeUse" class="small-btn">この案を本文に使う</button></div></div><div id="otaOfficialAi" hidden><button id="otaAi" class="small-btn" type="button">✨ AIで投稿案を作る</button><p id="otaAiNote" class="backup-note"></p><button type="button" class="small-btn" id="otaOfficialAiMake">✨ AIで投稿案を作る</button><details class="ota-ai-help"><summary>AIの送信内容</summary><p class="backup-note">AI生成ボタンを押したときだけ公式ページの公開情報を確認し、必要な商品・日程・特典情報をGroqへ送信します。入力中の本文・返信は送りません。写真は下の項目を選んだ場合のみ送信します。</p></details><label id="otaShopAiPhotoBox" class="backup-note" hidden><input type="checkbox" id="otaShopAiPhoto"> 選択中の先頭写真をGroqに送信して見た目も参考にする（任意）</label><p class="backup-note" role="status" id="otaOfficialAiStatus"></p><div id="otaOfficialAiPreview" hidden><div id="otaAiChoices" class="lovely-url-actions" role="group" aria-label="AI投稿案3種類" hidden><button type="button" class="small-btn" data-chi-ai="0" aria-pressed="true">情報系</button><button type="button" class="small-btn" data-chi-ai="1" aria-pressed="false">可愛い紹介</button><button type="button" class="small-btn" data-chi-ai="2" aria-pressed="false">共感系</button></div><textarea readonly rows="4" id="otaOfficialAiText" aria-label="AIの投稿案"></textarea><button type="button" class="small-btn" id="otaOfficialAiUse">投稿本文に使う</button></div></div></div></div>
 <p id="otaCount" class="backup-note" aria-live="polite"></p><label class="ota-check"><input id="otaIncludeLink" type="checkbox"> <span id="otaSourceIncludeLabel">本文に元記事リンクを含める</span></label>
 
 <section tabindex="-1" id="otaAffiliate" aria-labelledby="otaAffiliateTitle">
@@ -1452,22 +1452,22 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./work-sync.js?v=2026.12.30-3808"></script><script src="./product-group.js?v=2026.12.30-3808"></script><script src="./today-ops.js?v=2026.12.30-3808"></script>
+<script src="./work-sync.js?v=2026.12.30-3809"></script><script src="./product-group.js?v=2026.12.30-3809"></script><script src="./today-ops.js?v=2026.12.30-3809"></script>
 <script src="./archive-score.js?v=3775"></script>
 <script src="./today-plus.js?v=3780"></script>
-<script src="./app.js?v=2026.12.30-3808"></script>
-<script src="./candidate-edit.js?v=2026.12.30-3808"></script>
-<script src="./reuse-draft.js?v=2026.12.30-3808"></script>
+<script src="./app.js?v=2026.12.30-3809"></script>
+<script src="./candidate-edit.js?v=2026.12.30-3809"></script>
+<script src="./reuse-draft.js?v=2026.12.30-3809"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
-<script src="./lovely-watch.js?v=2026.12.30-3808"></script>
+<script src="./lovely-watch.js?v=2026.12.30-3809"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
-<script src="./otaota.js?v=2026.12.30-3808"></script>
+<script src="./otaota.js?v=2026.12.30-3809"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
-<script src="./news.js?v=2026.12.30-3808"></script>
-<script src="./sanrio-overseas.js?v=2026.12.30-3808"></script>
-<script defer src="./flash.js?v=2026.12.30-3808"></script>
+<script src="./news.js?v=2026.12.30-3809"></script>
+<script src="./sanrio-overseas.js?v=2026.12.30-3809"></script>
+<script defer src="./flash.js?v=2026.12.30-3809"></script>
 <script defer src="./flash-settings.js?v=3778"></script>
 <script src="./post-ai.js?v=20261005-3451"></script>
 <script>
@@ -1485,11 +1485,11 @@ window.addEventListener("load",()=>{
 });
 </script>
 <script src="./blog-export.js?v=20261018-catalog2"></script>
-<script src="./product-flow.js?v=2026.12.30-3808"></script>
-<script src="./amazon-product-search.js?v=2026.12.30-3808"></script>
+<script src="./product-flow.js?v=2026.12.30-3809"></script>
+<script src="./amazon-product-search.js?v=2026.12.30-3809"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.30-3808"></script>
-<script src="./recall.js?v=2026.12.30-3808"></script>
+<script src="./post-queue.js?v=2026.12.30-3809"></script>
+<script src="./recall.js?v=2026.12.30-3809"></script>
 <script src="./x-zip-update.js?v=4"></script>
 </body>
 </html>

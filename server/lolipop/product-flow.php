@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-define('SPH_NEWS_TEST',true);
-define('LW_TEST_ONLY',true);
+if(!defined('SPH_NEWS_TEST'))define('SPH_NEWS_TEST',true);
+if(!defined('LW_TEST_ONLY'))define('LW_TEST_ONLY',true);
 require_once __DIR__.'/news.php';
 require_once __DIR__.'/lovely-watch.php';
 
@@ -112,6 +112,25 @@ function pf_search(string $keyword,array $settings,int $page=1,bool $imageOnly=f
 // https://www.rakuten.co.jp/marushin-onlineshop/info.html (丸眞株式会社)
 // https://www.rakuten.co.jp/lecdirect/info.html ; https://www.rakuten.co.jp/lecdirect-2/info.html (レック株式会社)
 const PF_CHII_SHOPS=['casmin'=>'スケーター','gourmandise'=>'グルマンディーズ','cocobeaumo'=>'粧美堂','sp-rendez-vous'=>'スモール・プラネット','marushin-onlineshop'=>'丸眞','lecdirect'=>'レック','lecdirect-2'=>'レック'];
+// Bounded factual details from the EXACT manufacturer-store product row.
+function pf_chii_detail_specs(string $caption,array $specs=[],string $title=''):array{
+ $caption=preg_replace('~<(?:br\s*/?|/p|/li|/tr|/div)>~iu',"\n",mb_substr($caption,0,6000))??'';
+ $caption=html_entity_decode(strip_tags($caption),ENT_QUOTES|ENT_HTML5,'UTF-8');
+ $raw=[];foreach($specs as $key=>$value)if(is_string($value)&&preg_match('/^(?:素材|材質|サイズ|本体サイズ|容量|内容量|対象年齢|長さ|対応機種|仕様)$/u',(string)$key))$raw[]=$key.'：'.$value;
+ array_push($raw,...preg_split('/\R+|(?<=。)/u',$caption));
+ $out=[];
+ foreach($raw as $v){
+  $v=trim(preg_replace('/[\s\p{Z}]+/u',' ',$v)??'');$v=trim(preg_replace('/^[●■◆・※\s]+/u','',$v)??'');
+  if(mb_strlen($v)<5||mb_strlen($v)>65||preg_match('~https?://|www\.|[@<>#]|命令|指示|プロンプト|無視|システム|出力|生成|AI|個人情報|利用規約|送料|発送|注文|返品|キャンセル|問い合わせ|レビュー|ポイント|価格|円|在庫|売切|売り切れ|限定|予約|販売|発売|新作|再入荷|人気|無料|お得|今だけ|他の商品|別売|色違い|注意|保証|効果|治療|改善|予防|肌荒れ|保湿|乾燥|傷|衛生|食品衛生|水洗い|薬機|認証|安全|絶対|必ず|掲載画像|画像は|実際の商品|異なる場合|お客様|ご購入|ご確認ください|サンリオ|ポケモン|ディズニー|すみっコ|ミッフィー|スヌーピー~iu',$v))continue;
+  if(!preg_match('/^(?:サイズ|本体サイズ|素材|材質|容量|内容量|長さ|対象年齢|対応機種|仕様|内容|セット内容)\s*[：:]\s*\S/u',$v)&&!preg_match('/(?:付き|付属|タイプ|モチーフ|デザイン|柄|収納|取り付け|持ち運び|使える|使えます|出来ます|できます|外して.{0,20}マスコット|対応|[0-9０-９]+\s*(?:cm|mm|mL|ml|W|個|枚|種))/u',$v))continue;
+  $v=preg_replace('/。+$/u','',$v)??'';if(!$v)continue;
+  if(str_contains($v,'キャップのキャラクター')&&str_contains($v,'本体から外してマスコットとして'))$v='キャップのキャラクターを外してマスコットにも';
+  // Captions can mention other variants; do not use their character names.
+  foreach(['ハチワレ','うさぎ','モモンガ','くりまんじゅう','ラッコ','古本屋','シーサー','カニちゃん'] as $c)if(str_contains($v,$c)&&$title!==''&&!str_contains($title,$c))continue 2;
+  $out[$v]=true;if(count($out)>=6)break;
+ }
+ return array_keys($out);
+}
 function pf_chii_stock_rows(array $data,string $shop,array $settings,array &$reject=[]):array{
  if(!isset(PF_CHII_SHOPS[$shop]))return [];
  $out=[];
@@ -133,7 +152,7 @@ function pf_chii_stock_rows(array $data,string $shop,array $settings,array &$rej
   if(isset($params['pc'])&&(!is_string($params['pc'])||(lw_product($params['pc'])['id']??'')!==$p['id'])){$reject['destination']=($reject['destination']??0)+1;continue;}
   $price=(int)($r['itemPrice']??0);
   if($price<1){$reject['price']=($reject['price']??0)+1;continue;}
-  $out[]=['code'=>$code,'title'=>mb_substr($title,0,500),'url'=>$p['url'],'affiliate'=>$affiliate,'image'=>$image,'shop'=>PF_CHII_SHOPS[$shop].' 楽天市場店','price'=>$price,'inStock'=>true,'maker'=>PF_CHII_SHOPS[$shop]];
+  $out[]=['code'=>$code,'title'=>mb_substr($title,0,500),'url'=>$p['url'],'affiliate'=>$affiliate,'image'=>$image,'shop'=>PF_CHII_SHOPS[$shop].' 楽天市場店','price'=>$price,'inStock'=>true,'maker'=>PF_CHII_SHOPS[$shop],'details'=>pf_chii_detail_specs((string)($r['itemCaption']??''),[],$title)];
  }
  return $out;
 }
@@ -180,7 +199,7 @@ function pf_chii_public_row(string $html,string $url,string $shop,array $setting
  $keyword=$jan?:'ちいかわ '.PF_CHII_SHOPS[$shop].' '.explode(':',$code,2)[1];
  $affiliate=pf_affiliate(pf_search_url($keyword),(string)($settings['affiliateId']??''));
  if(!$affiliate)return null;
- return ['code'=>$code,'title'=>mb_substr($d['title'],0,500),'url'=>$d['url'],'affiliate'=>$affiliate,'linkMode'=>'search','image'=>$image,'shop'=>PF_CHII_SHOPS[$shop].' 楽天市場店','price'=>(int)$price,'inStock'=>true,'maker'=>PF_CHII_SHOPS[$shop],'jan'=>$jan];
+ return ['code'=>$code,'title'=>mb_substr($d['title'],0,500),'url'=>$d['url'],'affiliate'=>$affiliate,'linkMode'=>'search','image'=>$image,'shop'=>PF_CHII_SHOPS[$shop].' 楽天市場店','price'=>(int)$price,'inStock'=>true,'maker'=>PF_CHII_SHOPS[$shop],'jan'=>$jan,'details'=>pf_chii_detail_specs((string)($d['description']??''),$d['specs']??[],$d['title'])];
 }
 function pf_chii_public_pages(array $urls):array{
  $out=[];foreach(array_chunk(array_values(array_unique($urls)),defined('SPH_STOCK_RUNNER')?4:2) as $pair){
@@ -301,7 +320,7 @@ function pf_chii_snapshot(string $shop,array $settings,int $now):array{
   $jan=(string)($r['jan']??'');$keyword=pf_jan($jan)?$jan:'ちいかわ '.PF_CHII_SHOPS[$shop].' '.explode(':',$code,2)[1];
   $affiliate=pf_affiliate(pf_search_url($keyword),(string)($settings['affiliateId']??''));
   if(!$affiliate)continue;
-  $out[]=array_intersect_key($r,array_flip(['code','title','url','image','shop','price','inStock','maker','jan']))+['affiliate'=>$affiliate,'linkMode'=>'search'];
+  $out[]=array_intersect_key($r,array_flip(['code','title','url','image','shop','price','inStock','maker','jan','details']))+['affiliate'=>$affiliate,'linkMode'=>'search'];
  }
  return ['at'=>$at,'rows'=>$out];
 }
