@@ -3821,7 +3821,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   }else{
    if(u.hostname!=='item.rakuten.co.jp'||!evergreenShops.includes(u.pathname.split('/')[1])||String(row.code||'').split(':')[0]!==u.pathname.split('/')[1])return null;
   }
-  const item={url:u.href,title:row.title,source:provider==='rakuten'?'楽天':'Amazon',manual:true,ideaShop:true,otaTopic:'chiikawa',verifiedJan:validJan({verifiedJan:row.jan}),evergreen:{provider,affiliate,image,linkMode:row.linkMode==='search'?'search':'product',shop:String(row.shop||row.seller||''),maker:row.maker,price:Number(row.price)||0,at:Date.now(),checkedAt:result.checkedAt*1000}};
+  const item={url:u.href,title:row.title,source:provider==='rakuten'?'楽天':'Amazon',manual:true,ideaShop:true,otaTopic:'chiikawa',verifiedJan:validJan({verifiedJan:row.jan}),evergreen:{provider,code:provider==='rakuten'?String(row.code||''):'',affiliate,image,linkMode:row.linkMode==='search'?'search':'product',shop:String(row.shop||row.seller||''),maker:row.maker,price:Number(row.price)||0,at:Date.now(),checkedAt:result.checkedAt*1000}};
   return item;
  }
  function evergreenBody(item){
@@ -3868,7 +3868,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
  async function writeStockWait(item,waiting){
   importLocalPosting();const url=candidateUrl(item);if(!url||!item.evergreen)return false;
   const id=stockWaitId(item),prev=posting[id],e=item.evergreen;
-  const minimal={url,title:item.title,source:item.source,manual:true,otaTopic:'chiikawa',ideaShop:true,evergreen:{provider:e.provider,maker:e.maker,shop:e.shop,image:e.image},verifiedJan:validJan(item)};
+  const minimal={url,title:item.title,source:item.source,manual:true,otaTopic:'chiikawa',ideaShop:true,evergreen:{provider:e.provider,code:e.code||'',maker:e.maker,shop:e.shop,image:e.image},verifiedJan:validJan(item)};
   return !!await storePostingEntries([{id,kind:'stock-wait',item:minimal,keys:['stock-wait:'+url],state:waiting?'skip':'clear',time:Math.max(Date.now(),(prev?.time||0)+1)}]);
  }
  function evergreenLastPost(item){
@@ -3929,7 +3929,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
  }
  async function checkEvergreenStock(item){
   if(item.evergreen?.provider!=='rakuten')return null;
-  try{const d=await affRequest('rakuten','chiikawa-stock-check',{url:item.url},AbortSignal.timeout(18000));
+  try{const d=await affRequest('rakuten','chiikawa-stock-check',{url:item.url,code:item.evergreen.code||''},AbortSignal.timeout(18000));
    if(d.url!==item.url||!Number.isFinite(d.checkedAt)||d.checkedAt*1000<Date.now()-180000||d.checkedAt*1000>Date.now()+10000)return null;
    if(d.status==='out_of_stock')return {status:d.status};
    if(d.status==='in_stock'&&d.item){const valid=evergreenItem('rakuten',d.item,d);if(valid&&valid.url===item.url)return {status:d.status,item:valid};}

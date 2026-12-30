@@ -35,15 +35,15 @@ foreach(['casmin','gourmandise','cocobeaumo','sp-rendez-vous','marushin-onlinesh
  [$status,$d]=chii_stock_probe($base.'product-flow.php?action=chiikawa-stock',['shop'=>$shop],$key);
  if($status===200&&!empty($d['ok'])&&is_array($d['items']??null)){
   $ok++;foreach($d['items'] as $row){if(($row['inStock']??false)!==true||empty($row['image'])||empty($row['affiliate']))throw new RuntimeException('Unverified listing returned');}
-  $first=$first??($d['items'][0]['url']??null);
+  $first=$first??($d['items'][0]??null);
   $total+=count($d['items']);echo "Chiikawa Rakuten ".$shop.": ".count($d['items'])." verified stock candidates (".($d['method']??'api').", API rows ".($d['rawCount']??0).", rejected ".json_encode($d['rejected']??[]).")\n";
  }else echo "Chiikawa Rakuten ".$shop.": unavailable (HTTP ".$status.")\n";
 }
 if($first!==null){
- [$status,$d]=chii_stock_probe($base.'product-flow.php?action=chiikawa-stock-check',['url'=>$first],$key);
- if($status!==200||empty($d['ok'])||($d['url']??'')!==$first||!in_array($d['status']??'',['in_stock','out_of_stock','unknown'],true)||!is_int($d['checkedAt']??null))throw new RuntimeException('Exact stock-check contract invalid');
- if(($d['status']??'')==='in_stock'&&(($d['item']['url']??'')!==$first||($d['item']['inStock']??false)!==true||empty($d['item']['affiliate'])||empty($d['item']['image'])))throw new RuntimeException('Exact stock-check returned mismatched offer');
- echo "Exact same-product stock check response verified: ".$d['status']."\n";
+ [$status,$d]=chii_stock_probe($base.'product-flow.php?action=chiikawa-stock-check',['url'=>$first['url'],'code'=>$first['code']??''],$key);
+ if($status!==200||empty($d['ok'])||($d['url']??'')!==$first['url']||!in_array($d['status']??'',['in_stock','out_of_stock','unknown'],true)||!is_int($d['checkedAt']??null))throw new RuntimeException('Exact stock-check contract invalid');
+ if(($d['status']??'')==='in_stock'&&(($d['item']['url']??'')!==$first['url']||($d['item']['inStock']??false)!==true||empty($d['item']['affiliate'])||empty($d['item']['image'])))throw new RuntimeException('Exact stock-check returned mismatched offer');
+ echo "Exact same-product stock check response verified: ".$d['status']." (".($d['method']??'public page').")\n";
 }
 [$status,$d]=chii_stock_probe($base.'amazon-creators.php?action=chiikawa-stock',['maker'=>'スケーター'],$key);
 if($status===200&&!empty($d['ok'])&&is_array($d['items']??null)){
