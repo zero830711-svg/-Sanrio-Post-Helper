@@ -35,7 +35,7 @@ test('zero news gets verified shop stock with preserved links and a durable post
  await page.locator('#otaImages input').uncheck();
  await expect(page.locator('#otaShare')).toHaveText('本文だけ共有');
  await page.locator('#otaBack').click();
- await target.getByRole('button',{name:'投稿準備'}).click();
+ await target.getByRole('button',{name:'続きから'}).click();
  await expect(page.locator('#otaImages input')).not.toBeChecked();
  await page.locator('#otaImages input').check();
  await expect(page.locator('#otaShare')).toBeEnabled();
