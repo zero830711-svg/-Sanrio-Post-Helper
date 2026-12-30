@@ -22,6 +22,8 @@ async function markReposted(page, count = 1) {
     await expect(button.locator("xpath=ancestor::article").locator(".status-line")).toContainText("最終再投稿：");
   }
   await expect(page.locator("#recentUsedCard")).toBeVisible();
+  await expect(page.locator("#recentUsedSummary")).toContainText(count+"件");
+  if(!await page.locator("#recentUsedCard").evaluate(x=>x.open))await page.locator("#recentUsedSummary").click();
   await expect(page.locator("#recentUsedList .recent-used-item")).toHaveCount(count);
 }
 

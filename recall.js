@@ -555,7 +555,7 @@
   await ready;
   const data=await window.sphRecallSource(now,false);
   const pool=candidates(data,state.manual,now).filter(r=>!rowMark(r)&&
-   (r.offset>=0&&r.offset<=1||r.phase==='掲載情報'&&r.offset>=-3));
+   (r.offset>=0&&r.offset<=1||r.phase==='掲載情報'&&r.offset>=-3)).sort((a,b)=>Number(a.offset<0)-Number(b.offset<0)||a.offset-b.offset||Number(!!b.image)-Number(!!a.image));
   const picks=[],seen=new Set();
   for(const r of pool){
    const k=keyUrl(r.link);if(seen.has(k))continue;seen.add(k);picks.push(r);if(picks.length===3)break;

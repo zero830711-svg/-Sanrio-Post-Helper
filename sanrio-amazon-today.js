@@ -135,7 +135,7 @@ function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.
 function button(text,fn){const n=node('button',text,'small-btn');n.type='button';n.onclick=fn;return n;}
 function anchor(text,href){const a=node('a',text,'small-btn link-btn');a.href=href;a.target='_blank';a.rel='noopener noreferrer'+(blogUrl(href)?'':' sponsored nofollow');return a;}
 let host,notes,cards,editor,refreshBtn,checked=null,queryBusy=false,lastGet=0,rotation=0,openRow=null,history=[];
-const focus=()=>!document.hidden&&!$('todayHomePanel')?.hidden&&$('accountSanrio')?.getAttribute('aria-pressed')==='true'&&(!$('todayHomePanel')?.dataset.feed||$('todayHomePanel').dataset.feed==='focus');
+const focus=()=>!document.hidden&&!$('todayHomePanel')?.hidden&&$('accountSanrio')?.getAttribute('aria-pressed')==='true'&&(!$('todayHomePanel')?.dataset.feed||$('todayHomePanel').dataset.feed==='focus'||$('todayHomePanel').dataset.emptyStock==='true');
 function mount(){
  if(host||!$('todayDailyPipeline'))return;
  host=node('section');host.id='sanrioAmazonToday';host.style.cssText='margin-top:10px;min-width:0';
@@ -146,7 +146,7 @@ function mount(){
  const help=node('details',null,'today-selection-help');help.append(node('summary','Amazon候補の選び方'),node('p','メーカーと販売元を照合したAmazon新品（Amazon直販または運営会社の販売店IDを確認し、楽天同一商品をJAN・型番で照合した店舗）・取得時在庫ありの商品だけ。掲載画像は確認用で投稿に添付しません。購入可能情報は30分まで、価格・在庫は購入先で再確認してください。ブログ既存記事を商品IDで識別できた場合はリンクを活用し、新規記事は自動作成しません。','backup-note'));
  host.append(heading,notes,cards,editor,help);$('todayDailyPipeline').after(host);
  const style=node('style',`
-#todayHomePanel[data-feed]:not([data-feed="focus"]) #sanrioAmazonToday{display:none}
+#todayHomePanel[data-feed]:not([data-feed="focus"]):not([data-empty-stock="true"]) #sanrioAmazonToday{display:none}
 #sanrioAmazonToday textarea{width:100%;box-sizing:border-box;padding:10px;min-height:110px}
 #sanrioAmazonToday h3{overflow-wrap:anywhere}
 #sanrioAmazonCards .san-am-card{display:block;min-width:0;padding:10px 0;margin:0}
@@ -274,6 +274,7 @@ function open(row){
  composeSafe();editor.scrollIntoView({block:'start'});
 }
 document.addEventListener('DOMContentLoaded',()=>{mount();void load();});
+root.sphSanrioAmazonFallback=()=>{if(checked)render();void load();};
 document.addEventListener('sph-today',()=>void load());
 document.addEventListener('sph-ratings-ready',()=>render());
 document.addEventListener('sph-work-sync',()=>render());

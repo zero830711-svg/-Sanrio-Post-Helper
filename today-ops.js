@@ -247,5 +247,5 @@ const todayOps=(()=>{
   const title=article.title.split('｜')[0].slice(0,65);
   return '🎀💖【サンリオグッズ情報】💖🎀\n'+title+'をご紹介✨\n\n商品情報・購入先はブログでまとめました🛍️\n'+article.url+'\n\n#サンリオ #pr';
  }
- return {observation,save,restore,expiredSale,oldPromo,checkStatus,autoCheck,checkRakuten,checkAmazon,checkBoth,productName,title,weighted,tagLast,draft,reapplyLinks,draftLinks,exactPriceLink,identity,setCount,revenueScore,blog,loadBlog,blogCopy};
+ return {observation,save,restore,expiredSale,oldPromo,checkStatus,autoCheck,checkRakuten,checkAmazon,checkBoth,productName,title,weighted,tagLast,draft,reapplyLinks,draftLinks,exactPriceLink,identity,setCount,counts:()=>({...counts}),revenueScore,blog,loadBlog,blogCopy};
 })();

@@ -60,7 +60,7 @@ test('iPhone Today board orders four sections and shows each exact product once;
  }
  // Repost mode deliberately reveals all original candidates, independently of
  // the Today dedup toggle.
- await page.locator('#todayModes').getByRole('button',{name:'再投稿',exact:true}).click();await expect(duplicate).toBeVisible();
+ await page.locator('#workQuick [data-work-go=todayReuseHeading]').click();await expect(duplicate).toBeVisible();
  expect(await page.evaluate(async()=> (await dbGetAll()).map(x=>x.id).sort())).toEqual(['different','exact-match','unknown-search']);
 });
 test('urgent duplicate of published blog retains a compact direct path instead of a full duplicate row',async({page})=>{

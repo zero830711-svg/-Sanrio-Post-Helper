@@ -26,13 +26,53 @@
   }
  }
 
+ // Group only explicit wholesaler color variants with the same base name and
+ // schedule. Keep each model, URL and original preparation control intact.
+ function early(item,now=Date.now()){
+  const m=String(item.schedule||'').match(/(20\d{2})年\s*(\d{1,2})月(?:\s*(\d{1,2})日)?/);
+  if(!m||!/卸|GoodsMart/i.test(item.source||'')||+m[2]<1||+m[2]>12)return false;
+  const date=Date.parse(m[1]+'-'+m[2].padStart(2,'0')+'-'+(m[3]||'01').padStart(2,'0'));
+  return date>Date.parse(jstDay(now))+7*86400000;
+ }
+ function group(items){
+  const groups=new Map();
+  for(const x of items){
+   const m=/^(.*?)\s+(ピンク|赤|青|白|黒|黄色|緑|レッド|ブルー|ホワイト|ブラック|イエロー|グリーン)\s*[（(]型番\s*[:：]\s*([A-Z0-9-]+)[）)]$/i.exec(String(x.title||'').normalize('NFKC'));
+   const k=m&&/GoodsMart/i.test(x.source||'')&&x.schedule?JSON.stringify([x.source,m[1].trim(),x.schedule]):x.url;
+   if(!groups.has(k))groups.set(k,{title:m&&k!==x.url?m[1].trim():x.title,items:[]});
+   groups.get(k).items.push(x);
+  }
+  return [...groups.values()].sort((a,b)=>Number(b.items.some(x=>photo(x)))-Number(a.items.some(x=>photo(x))));
+ }
+ function photo(x){
+  const value=x.image||x.thumbnail||x.images?.[0];
+  try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port?u.href:'';}catch{return '';}
+ }
+ function flashRow(x){
+  const row=document.createElement('div'),link=document.createElement('a'),go=document.createElement('button');
+  row.className='today-action-row today-source-row';
+  link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';
+  link.textContent=sourceLabel(x.source)+'　'+x.title;
+  const info=document.createElement('small');info.className='flash-row-meta';info.textContent=(x.date?(['サンリオ公式','PR TIMES'].includes(x.source)?'掲載 ':'資料日付 ')+String(x.date).slice(0,10)+' ／ ':'')+'検出 '+stamp(x.at)+(x.schedule?' ／ '+x.schedule:'');
+  const caption=document.createElement('div');caption.className='flash-row-copy';caption.append(link,info);
+  go.type='button';go.className='small-btn';go.textContent='投稿準備';go.onclick=()=>{setHomeView('news');newsPrepare(x.url)};
+  if(photo(x)){const image=new Image(64,64);image.alt='商品確認用画像';image.loading='lazy';image.referrerPolicy='no-referrer';image.onerror=()=>image.remove();image.src=photo(x);row.append(image);}
+  row.append(caption,go);return row;
+ }
+ function appendGroup(host,g,tracked){
+  if(g.items.length===1){const x=g.items[0],row=flashRow(x);host.append(row);if(tracked)globalThis.sphTodayBoard?.track(row,x,'flash');return;}
+  const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=g.title+'（'+g.items.length+'種）';detail.append(summary);
+  for(const x of g.items){const row=flashRow(x);detail.append(row);if(tracked)globalThis.sphTodayBoard?.track(row,x,'flash');}
+  host.append(detail);
+ }
  function render(){
   if(!snapshot)return;
   const {checked,active,rows,sourceCount=8}=snapshot;
   const items=rows.filter(x=>Date.now()-x.at<86400000&&!newsState.marks[x.url]&&!globalThis.sphWork?.match(x)&&/^https:\/\//.test(x.url));
   const stale=Date.now()-checked>1200000||failed||!active.length;
-  if(typeof todayOps!=='undefined')todayOps.setCount('flash',stale?0:items.length,stale?'更新待ち':'');
-  status.textContent=(stale?(failed?'取得失敗':'更新遅れ')+'・前回 '+items.length+'件':items.length+'件')+'・最終取得 '+stamp(checked);
+  const immediate=group(items.filter(x=>!early(x))),ahead=group(items.filter(x=>early(x)));
+  if(typeof todayOps!=='undefined')todayOps.setCount('flash',stale?0:immediate.length,stale?'更新待ち':'');
+  status.textContent=(stale?(failed?'取得失敗':'更新遅れ')+'・前回 '+items.length+'件':immediate.length+'件'+(ahead.length?'・先行発見 '+ahead.length+'件':''))+'・最終取得 '+stamp(checked);
   if(stale)button.title='公開済みの速報データを再読み込みします';
   else button.removeAttribute('title');
   $('flashDetail').textContent='5分ごとに確認予定（遅延あり）。直近24時間に初めて検出した記事を表示。時刻は検出時刻です。今回取得できた情報元 '+active.length+'/'+sourceCount+'件　'+active.map(sourceLabel).join('、');
@@ -46,21 +86,19 @@
   const previous=document.createElement('details'),previousLabel=document.createElement('summary');
   if(stale){previous.dataset&&(previous.dataset.flashPrevious='1');previous.open=wasOpen;previousLabel.textContent='前回の速報（'+items.length+'件）';previous.append(previousLabel);list.append(previous);}
   const more=document.createElement('details'),label=document.createElement('summary');
-  label.textContent='残り'+(items.length-3)+'件を見る';more.append(label);
-  items.forEach((x,i)=>{
-   const row=document.createElement('div'),link=document.createElement('a'),go=document.createElement('button');
-   row.style.cssText='display:flex;gap:6px;align-items:center;border-bottom:1px solid #ebdfe6;padding:6px 0;font-size:13px';
-   link.style.cssText='flex:1;color:inherit;overflow-wrap:anywhere';
-   link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';
-   link.textContent=sourceLabel(x.source)+'　'+x.title;
-   const info=document.createElement('small');info.className='flash-row-meta';info.textContent=(x.date?(['サンリオ公式','PR TIMES'].includes(x.source)?'掲載 ':'資料日付 ')+String(x.date).slice(0,10)+' ／ ':'')+'検出 '+stamp(x.at)+(x.schedule?' ／ '+x.schedule:'');
-   const caption=document.createElement('div');caption.className='flash-row-copy';caption.append(link,info);
-   go.type='button';go.className='small-btn';go.textContent='投稿準備';
-   go.onclick=()=>{setHomeView('news');newsPrepare(x.url)};
-   row.append(caption,go);(stale?previous:i<3?list:more).append(row);
-   if(!stale)globalThis.sphTodayBoard?.track(row,x,'flash');
-  });
-  if(!stale&&items.length>3)list.append(more);
+  label.textContent='残り'+Math.max(0,immediate.length-3)+'件を見る';more.append(label);
+  if(stale){for(const g of [...immediate,...ahead])appendGroup(previous,g,false);}
+  else{
+   immediate.forEach((g,i)=>appendGroup(i<3?list:more,g,true));
+   if(immediate.length>3)list.append(more);
+   if(ahead.length){
+    const earlyList=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent='先行発見（卸掲載・7日より先） '+ahead.length+'件';earlyList.append(summary);
+    for(const g of ahead)appendGroup(earlyList,g,false);
+    list.append(earlyList);
+   }
+  }
+
  }
  async function refresh(force=false){
   if(document.hidden||button.disabled||(!force&&Date.now()-last<(failed||snapshot&&Date.now()-snapshot.checked>1200000?30000:60000)))return;

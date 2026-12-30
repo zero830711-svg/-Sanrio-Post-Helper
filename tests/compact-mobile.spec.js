@@ -11,7 +11,7 @@ async function seed(page){
  });
 }
 test('候補を小さく表示し、補助操作を必要な時だけ開ける',async({page})=>{
- await seed(page);await page.locator('#todayModes').getByRole('button',{name:'再投稿',exact:true}).click();const cards=page.locator('.today-news-row');await expect(cards).toHaveCount(2);
+ await seed(page);await page.locator('#workQuick [data-work-go=todayReuseHeading]').click();const cards=page.locator('.today-news-row');await expect(cards).toHaveCount(2);
  for(const c of await cards.all()){expect((await c.boundingBox()).height).toBeLessThan(150);}
  await expect(cards.nth(1).getByRole('button',{name:'投稿準備'})).toBeInViewport();
  await expect(cards.first().getByRole('button')).toHaveCount(1);
@@ -76,8 +76,8 @@ test('ホーム見出しを1行にまとめ、候補を上からすぐ確認で�
   await page.setViewportSize({width,height:844});await seed(page);await page.evaluate(()=>scrollTo(0,0));
   const header=page.locator('.home-header:visible');expect((await header.boundingBox()).height).toBeLessThan(70);
   await expect(header.locator('.badge')).toBeHidden();
-  await expect(page.locator('#todayModes')).toBeInViewport();
-  await page.locator('#todayModes').getByRole('button',{name:'再投稿',exact:true}).click();
+  await expect(page.locator('#workQuick')).toBeInViewport();
+  await page.locator('#workQuick [data-work-go=todayReuseHeading]').click();
   await expect(page.locator('.today-news-row').nth(1).getByRole('button',{name:'投稿準備'})).toBeInViewport();
   await expect(page.locator('#forceLatest')).toBeVisible();
   await header.locator('.home-info>summary').click();await expect(header.locator('#appVersionStatus')).toBeVisible();
@@ -257,6 +257,7 @@ test('本日の切替と下書きの見送り・復元',async({page})=>{
   lovelyWatch.postQueueDrafts=async()=>[{title:'試験商品',source:'テスト',url:'https://example.org/1',savedAt:Date.now()-31*86400000}];
   rakutenProductFlow.postQueueDrafts=amazonProductSearch.postQueueDrafts=async()=>[];
  });
+ await page.locator('#todayModeDetails>summary').click();
  for(const label of ['本日発見','発売間近','予約開始','再入荷情報','再投稿','準備OK'])await page.locator('#todayModes').getByText(label).click();
  await page.locator('#queueFilters').getByText(/^リンク待ち/).click();
  await expect(page.locator('#postQueueDraftList a')).toHaveCount(2);
