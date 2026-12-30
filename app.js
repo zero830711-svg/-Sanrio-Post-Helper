@@ -597,7 +597,7 @@ function explosionScore(x){
   const likeRate=metricRate(x.likes,x.impressions);
   return Math.log10(imp+1)*30 + Math.min(ctr,0.5)*180 + Math.min(saveRate,0.3)*170 + Math.min(repostRate,0.2)*260 + Math.min(likeRate,0.3)*80;
 }
-function recommendationScore(x){return evergreenScore(x)}
+function recommendationScore(x){return evergreenScore(x)+(globalThis.sphSearchBonus?.(x)||0)}
 
 function postedTime(x){
   const raw=x.postedAt||x.savedAt||"";
@@ -787,7 +787,7 @@ async function setCandidateExcluded(item,excluded){
 }
 
 function todayMetricChips(x,role){
-  const chips=[];
+  const chips=[];if(globalThis.sphSearchBonus?.(x))chips.push('検索上昇 +3');
   const imp=metricNumber(x.impressions);
   if(role==="過去最強"){
     if(imp)chips.push("表示 "+imp.toLocaleString());

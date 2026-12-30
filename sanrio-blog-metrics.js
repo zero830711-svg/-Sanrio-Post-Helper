@@ -18,7 +18,7 @@ function mount(){
 }
 const format=v=>Number(v).toLocaleString('ja-JP');
 function render(feed){
- latest=feed||null;mount();if(!body)return;
+ root.sphClickRows?.([], "");latest=feed||null;mount();if(!body)return;
  const m=feed?.articleMetrics,stamp=m?.checkedAt||'';if(stamp!==lastStamp){showCount=10;lastStamp=stamp;}
  body.replaceChildren();
  const explanation='日次自動記事のみ。操作した表示中のページを1回、Amazon・楽天への購入リンククリックを各店につきそのページ内で1回数えます。GA4のPV・購入件数・売上ではありません。計測できない閲覧や通信失敗は含まれず、ボットを完全には除外できません。今日分は集計に入りません。';
@@ -34,6 +34,7 @@ function render(feed){
  if(!['available','incomplete'].includes(m.state)){body.append(n('p','集計状態を確認できません。','backup-note'));return;}
  if(!Array.isArray(m.rows)||m.rows.some(r=>!counts(r))){body.append(n('p','集計内容を確認できません。','backup-note'));return;}
  const rows=m.rows.slice().sort((a,b)=>b.views-a.views||a.url.localeCompare(b.url));
+ root.sphClickRows?.(rows,period);
  if(!rows.length){body.append(n('p','記事単位の計測記録はありません。','backup-note'));return;}
  if(m.state==='incomplete')body.append(n('p','取得範囲が不完全のため、合計・選定順位の評価には使用しません。','backup-note'));
  const total={views:0,amazon:0,rakuten:0};for(const r of rows)for(const k of Object.keys(total))total[k]+=r[k];

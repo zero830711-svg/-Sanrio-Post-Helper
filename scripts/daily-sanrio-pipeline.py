@@ -175,7 +175,23 @@ def comparison_partners(lead,rows,blocked):
         partners.append(x);seen.update(c.identity_keys(x))
         if len(partners)==3:break
     return partners
-def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=(),blog_evaluate=lambda _:None):
+def read_search_signal():
+    import os, ssl, ftplib, io
+    try:
+        b=io.BytesIO()
+        with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=8) as f:
+            f.connect(os.environ['LOLIPOP_FTP_HOST'])
+            f.login(os.environ['LOLIPOP_FTP_USER'],os.environ['LOLIPOP_FTP_PASSWORD'])
+            f.prot_p()
+            f.cwd(os.environ['LOLIPOP_TREND_DIR'])
+            f.retrbinary('RETR sanrio-signal.php',b.write)
+        stamp,terms=json.loads(b.getvalue().split(b'?>',1)[1])
+        if 0<=(now()-dt.datetime.fromisoformat(stamp)).total_seconds()<172800:
+            return [''.join(q.lower().split()) for q,_,_ in terms if 3<=len(q.strip())<=60]
+    except Exception:print('Search boost unavailable')
+    return []
+
+def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=(),blog_evaluate=lambda _:None,search_terms=()):
     picked=[];seen=set();attempted=set()
     while len(picked)<limit and len(attempted)<24:
         slot=len(picked)
@@ -194,6 +210,8 @@ def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=(),blog_e
                 # only in the existing past-performance slot, not a sales claim.
                 evidence=blog_evaluate(x)
                 if evidence:value=(value if value>=0 else 50)+evidence['bonus']
+                if value>=0 and any(q in ''.join(x.get('title','').lower().split()) for q in search_terms):
+                    value+=3
                 goal=(value>=50,value)
             else:goal=(bool(comparison_partners(x,rows,seen)),category)
             return (goal[0],different,goal[1:],category,shop,price,draft_score(x))
@@ -547,7 +565,7 @@ def prepare(wp,raw,out,apply,metrics=None):
     if state.get('day')!=day:
         plan=choose(rows,old)
         # Blog/SNS shortlist favors fresh, verified useful facts and actual same-item links.
-        shortlist=diverse_shortlist(rows,lambda x:existing_article(wp,x),old_keys=set().union(*(c.identity_keys(o) for o in old)),recent=state.get('editorialCodes',[]),blog_evaluate=blog_evaluate)
+        shortlist=diverse_shortlist(rows,lambda x:existing_article(wp,x),old_keys=set().union(*(c.identity_keys(o) for o in old)),recent=state.get('editorialCodes',[]),blog_evaluate=blog_evaluate,search_terms=read_search_signal() if apply else ())
         state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist],'plans':{x['code']:[x['role'],[v['code'] for v in x.get('partners',[])]] for x in shortlist},'blogEvidence':{x['code']:x['blogEvidence'] for x in shortlist if x.get('blogEvidence')},'themePlan':theme_plan(rows,[v for x in shortlist for v in [x,*x.get('partners',[])]],day)}
         if apply:page=save_state(wp,page,state)
     catalog=choose([x for x in rows if x['code'] in state['catalogCodes']],old)

@@ -13,6 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: php -l server/lolipop/sanrio-insights.php && node --check sanrio-insights.js
       - uses: google-github-actions/auth@v3
         id: auth
         with:
@@ -71,6 +75,7 @@ jobs:
                   save([])
                   print('MySQL ready')
                   if not env['TOKEN']:raise SystemExit('No Google token')
+                  collected={}
                   failed=set()
                   gsc_ok=True
                   for source,url,dims in [
@@ -89,6 +94,7 @@ jobs:
                               break
                           if report.get('rows'):
                               save([[source,day,report]])
+                              if source=='ga4':collected.setdefault(source,{})[day]=report['rows']
                               saved+=1
                           print(source,day,len(report.get('rows',[])))
                       print(source,'verified days',saved)
@@ -101,10 +107,16 @@ jobs:
                           groups={}
                           for row in report.get('rows',[]):
                               groups.setdefault(row['keys'][0],[]).append(row)
+                          collected[source]=groups
                           if groups:save([[source,day,dict(rows=items,dimensions=dims)] for day,items in groups.items()])
                           print(source,'verified days',len(groups),'rows',len(report.get('rows',[])))
                           if source=='gsc_total' and groups:failed.discard('gsc')
                   if failed:raise SystemExit('No report data or API error')
+                  exec(compile(open('scripts/sanrio-insights.py').read(),'insights','exec'))
+                  with open('server/lolipop/sanrio-insights.php','rb') as reader:
+                      f.storbinary('STOR sanrio-insights.php',reader)
+                  payload=b'<?php exit; ?>'+json.dumps([report['at'],terms]).encode()
+                  f.storbinary('STOR sanrio-signal.php',io.BytesIO(payload))
               finally:
                   f.delete(name)
           PY
