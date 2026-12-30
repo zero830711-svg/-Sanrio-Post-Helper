@@ -2923,9 +2923,10 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   $('otaText').value=body;save();updateCounts();$('otaEditorStatus').textContent='下書きを作りました。投稿前に日付と受付状況を公式ページで確認してください。';
  };
  function shopDraftLinks(){return ['amazon','rakuten'].flatMap(k=>{const value=affInput(k).value.trim();return affTagged(k,value)?[affBlock(k,value,selected?.evergreen?.provider===k&&selected.evergreen.affiliate===value?selected.evergreen.linkMode:'product')]:[];});}
- function shopDraftText(text){const links=shopDraftLinks();let body=String(text||'').replace(/\s*#pr\b/giu,'').trim();if(!body.includes('#ちいかわ'))body+='\n#ちいかわ';if(links.length)body=addBeforeTags(body,links.join('\n\n'))+' #pr';return body;}
+ function shopDraftText(text){const links=shopDraftLinks();let body=String(text||'').replace(/\s*#pr\b/giu,'').replace(/[♡♥]/gu,'💗').replace(/[☆★✦✧]/gu,'✨').replace(/[♪♫♬♩]/gu,'🎵').trim();if(!body.includes('#ちいかわ'))body+='\n#ちいかわ';if(links.length)body=addBeforeTags(body,links.join('\n\n'))+' #pr';return body;}
  // Marketplace SEO titles are evidence, not publication-ready copy. Extract an
  // exact product type and explicit facts; never infer a new release or variants.
+ const shopCharacterNames=['ハチワレ','うさぎ','モモンガ','くりまんじゅう','ラッコ','古本屋','シーサー','あのこ','オデ','カニちゃん'];
  function shopPresentation(item){
   const raw=cleanChiikawaTitle(item.title,item).normalize('NFKC').replace(/【公式】|【正規品】/gu,'').replace(/[<>@]/gu,'').trim(),facts=[];
   const types=[
@@ -2941,7 +2942,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   // Prefer a specific match (e.g. コードリールケース over generic ケース).
   let hits=types.map(([k,r])=>[k,raw.match(r)?.[0]||'']).filter(x=>x[1]);hits.sort((a,b)=>b[1].length-a[1].length);
   if(hits.length)[theme,core]=hits[0];
-  const chars=['ハチワレ','うさぎ','モモンガ','くりまんじゅう','ラッコ','古本屋','シーサー','あのこ','オデ','カニちゃん'].filter(x=>raw.includes(x));
+  const chars=shopCharacterNames.filter(x=>raw.includes(x));
   if(!core){
    const parts=raw.replace(/^(?:メーカー公式|公式|正規品)\s*/u,'').split(/\s+/u).filter(x=>!/^(?:ギフト|プレゼント|かわいい|可愛い|女子|男子|女の子|男の子|子供用|大人|グッズ|通販|送料無料)$/u.test(x));
    const kept=[];let n=0;
@@ -3050,7 +3051,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
     const fallback=shopFallbackDrafts(item,payload),rows=Array.isArray(d.drafts)?d.drafts:typeof d.text==='string'?[{text:d.text}]:[];
     // Old backend or rejected draft: preserve the URL(s), short name and facts;
     // never silently present the raw SEO product title as generated copy.
-    const valid=(raw)=>{if(typeof raw!=='string'||!raw.includes(payload.title)||/https?:\/\/|#pr\b/iu.test(raw)||Array.from(raw).length>payload.visibleLimit||payload.lines.length&&!payload.lines.some(f=>raw.includes(f)))return '';const text=shopDraftText(raw);return shopFits(text,item)?text:'';};
+    const valid=(raw)=>{if(typeof raw!=='string'||!raw.includes(payload.title)||/https?:\/\/|#pr\b/iu.test(raw)||shopCharacterNames.some(c=>raw.includes(c)&&![payload.title,...payload.lines].join(' ').includes(c))||Array.from(raw).length>payload.visibleLimit||payload.lines.length&&!payload.lines.some(f=>raw.includes(f)))return '';const text=shopDraftText(raw);return shopFits(text,item)?text:'';};
     const mapped=[0,1,2].map(i=>valid(rows[i]?.text)||fallback[i]);if(mapped.some(t=>!shopFits(t,item)))throw Error('紹介リンクを含めると145文字に収まりません。');
     chiAiVariants=mapped;d.text=mapped[0];d.fallback=!!d.fallback||mapped.some((t,i)=>!valid(rows[i]?.text));
     $('otaAiChoices').hidden=false;$('otaAiChoices').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));
