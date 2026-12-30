@@ -137,3 +137,34 @@ test('marketplace AI receives compact product name and real features instead of 
  expect(new Set(texts).size).toBe(3);expect(texts[2]).toContain('🎵');
  await page.locator('#otaOfficialAiUse').click();await expect(page.locator('#otaText')).toHaveValue(texts[2]);await expect(page.locator('#otaImages input')).toBeChecked();
 });
+
+test('exact store specs enrich each draft and photo is sent only after opt-in',async({page})=>{
+ const url='https://item.rakuten.co.jp/casmin/lip/',photo='https://image.rakuten.co.jp/casmin/cabinet/lip.jpg',aff='https://a.r10.to/hPwpDW',title='スケーター ちいかわ うさぎ リップクリーム',old='保存した本文';
+ await page.addInitScript(({url,photo,aff,title,old})=>{localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('otaotaNewsV1',JSON.stringify({[url]:{item:{url,title,source:'楽天',manual:true,ideaShop:true,evergreen:{provider:'rakuten',code:'casmin:lip',affiliate:aff,image:photo,shop:'スケーター 楽天市場店',maker:'スケーター',details:['内容量：4g','キャップのキャラクターを外してマスコットにも'],checkedAt:Date.now()}},text:old,rakuten:aff,touchedAt:Date.now()}}));},{url,photo,aff,title,old});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/chiikawa-collect.php?**',r=>r.fulfill({json:{ok:true,feeds:{},entries:[],candidates:[]}}));
+ await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/product-flow.php?**',r=>r.request().url().includes('action=image')?r.fulfill({body:original,contentType:'image/png'}):r.fulfill({json:{ok:true,items:[]}}));
+ await page.route(photo,r=>r.fulfill({body:original,contentType:'image/png'}));
+ const payloads=[];
+ await page.route('**/otaota.php?**',r=>{
+  if(!r.request().url().includes('listing_draft'))return r.fulfill({json:{ok:true,items:[],failed:[]}});
+  const p=r.request().postDataJSON();payloads.push(p);const t=p.title,f='内容量：4g',obs='写真で見るイエローも可愛い💗';
+  return r.fulfill({json:{ok:true,detailStatus:'official-shop',photoStatus:p.photo?'used':'none',evidence:[f,...(p.photo?[obs]:[])],fallback:false,drafts:[{text:'🎀【'+t+'】\n💖 '+f+'\n#ちいかわ'},{text:'💖【'+t+'】💖\n✨ '+f+'\n'+(p.photo?obs+'\n':'')+'#ちいかわ'},{text:'ポーチに入れておきたい🎀\n🎀 '+t+'\n💖 '+f+'\n#ちいかわ'}]}});
+ });
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
+ await page.locator('#otaDraftShelf summary').click();await page.locator('#otaDraftShelfList').getByRole('button',{name:/下書きを開く/}).first().click();
+ await expect(page.locator('#otaShopAiPhoto')).not.toBeChecked();
+ await expect(page.locator('#otaShare')).toBeEnabled();
+ await page.locator('#otaOfficialAiMake').click();await expect(page.locator('#otaOfficialAiPreview')).toBeVisible();
+ expect(payloads[0]).toMatchObject({shopUrl:url,shopCode:'casmin:lip',shopSourceTitle:title,shopDetails:['内容量：4g','キャップのキャラクターを外してマスコットにも']});
+ expect(payloads[0].photo).toBeUndefined();expect(payloads[0].photoConsent).toBeUndefined();expect(JSON.stringify(payloads[0])).not.toContain(aff);
+ await expect(page.locator('#otaOfficialAiStatus')).toContainText('公式ショップ説明・仕様');
+ await expect(page.locator('#otaText')).toHaveValue(old);
+ await page.locator('#otaShopAiPhoto').check();await page.locator('#otaOfficialAiMake').click();await expect(page.locator('#otaOfficialAiPreview')).toBeVisible();
+ expect(payloads[1].photoConsent).toBe(true);expect(payloads[1].photo).toMatch(/^data:image\/jpeg;base64,/);expect(payloads[1].photo.length).toBeLessThan(235001);
+ await expect(page.locator('#otaOfficialAiStatus')).toContainText('写真で確認した見た目');
+ await page.locator('[data-chi-ai="1"]').click();await expect(page.locator('#otaOfficialAiText')).toHaveValue(/写真で見るイエロー/);
+ await page.locator('#otaOfficialAiUse').click();const text=await page.locator('#otaText').inputValue();expect(text).toContain(aff);expect(text).toContain('内容量：4g');expect(text.match(/#pr/g)).toHaveLength(1);expect(Array.from(text.replace(/https?:\/\/[^\s<>]+/gu,'x'.repeat(23))).length).toBeLessThanOrEqual(145);
+ await page.locator('#otaImages input').uncheck();await page.locator('#otaOfficialAiMake').click();await expect(page.locator('#otaOfficialAiStatus')).toContainText('写真を1枚以上選択');expect(payloads).toHaveLength(2);
+});

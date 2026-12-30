@@ -785,3 +785,14 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 #todayList .catalog-plain .today-summary:has(details[open])+button{grid-column:2}
 @media(max-width:365px){#todayList .today-news-row{gap:5px;--photo:78px}#todayList .today-news-row>button{padding:6px}}
 #todayList details.catalog-divider button{display:block;width:100%;white-space:normal;text-align:left;margin:6px 0}
+
+/* The morning deck contains only unique, current verified candidates. */
+.chi-morning-deck { padding: 10px 12px; border: 1px solid #eac6d7; background: #fff5f8; border-radius: 14px; margin-bottom: 12px; }
+.chi-morning-deck > strong { display: block; font-size: 1rem; color: #85375c; }
+.chi-morning-deck > p { margin: 5px 0; }
+.chi-morning-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 9px 0; }
+.chi-morning-row .ota-thumb-slot { width: 52px; height: 52px; padding: 0; }
+.chi-morning-row .ota-thumb { width: 52px; height: 52px; object-fit: contain; }
+.chi-morning-row .ota-row-info { min-width: 0; overflow-wrap: anywhere; }
+.chi-morning-row .ota-row-info small { display:block; font-size: .75rem; }
+.chi-morning-row .ota-row-actions button { white-space: nowrap; padding: 8px; min-height: 44px; }
