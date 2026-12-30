@@ -85,11 +85,11 @@ function pf_blocked_shop(array $row):bool{
  foreach($names as $name){$name=preg_replace('/[\s\x{3000}]+/u','',pf_normal((string)$name));if(preg_match('/^(?:tsjショップ|アイテムストア大阪本店|spw)(?:楽天市場店)?$/u',$name))return true;}
  return false;
 }
-function pf_search(string $keyword,array $settings,int $page=1,bool $imageOnly=false,string $shopCode=''):array{
+function pf_search(string $keyword,array $settings,int $page=1,bool $imageOnly=false,string $shopCode='',?int &$checkedAt=null):array{
  if(mb_strlen($keyword)<2||mb_strlen($keyword)>80)throw new RuntimeException('楽天の検索語を2〜80文字で指定してください。');
  $settings=lw_validate_settings($settings);
  $cache='search-broad-v2-'.hash('sha256',$keyword.'|'.$page.'|'.$shopCode.'|'.($imageOnly?'image':'all').json_encode($settings));$saved=pf_read($cache);
- if(($saved['at']??0)>time()-1800)return $saved['data'];
+ if(($saved['at']??0)>time()-1800){$checkedAt=(int)$saved['at'];return $saved['data'];}
  $lock=fopen(pf_dir().'/rakuten-api.lock','c+');if(!$lock||!flock($lock,LOCK_EX))throw new RuntimeException('楽天APIを利用中です。少し待ってください。');
  try{
   chmod(pf_dir().'/rakuten-api.lock',0600);rewind($lock);$last=(float)stream_get_contents($lock);$wait=1.1-(microtime(true)-$last);if($wait>0)usleep((int)($wait*1000000));
@@ -101,17 +101,20 @@ function pf_search(string $keyword,array $settings,int $page=1,bool $imageOnly=f
   if($ok===false)throw new RuntimeException('楽天APIの通信が完了しませんでした。');
   if($status!==200)throw new RuntimeException(lw_rakuten_error($status,$body));
   $data=json_decode($body,true);if(!is_array($data))throw new RuntimeException('楽天APIの応答を確認できませんでした。');
-  $data=lw_rakuten_search_data($data);pf_write($cache,['at'=>time(),'data'=>$data]);return $data;
+  $data=lw_rakuten_search_data($data);$checkedAt=time();pf_write($cache,['at'=>$checkedAt,'data'=>$data]);return $data;
  }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 
 // Only manufacturer-operated Rakuten shops, checked against their public store pages.
-const PF_CHII_SHOPS=['casmin'=>'スケーター','gourmandise'=>'グルマンディーズ','cocobeaumo'=>'粧美堂','sp-rendez-vous'=>'スモール・プラネット'];
+// 2026-12-30: store/company pages and the platform shop IDs were checked.
+// https://www.rakuten.co.jp/marushin-onlineshop/info.html (丸眞株式会社)
+// https://www.rakuten.co.jp/lecdirect/info.html ; https://www.rakuten.co.jp/lecdirect-2/info.html (レック株式会社)
+const PF_CHII_SHOPS=['casmin'=>'スケーター','gourmandise'=>'グルマンディーズ','cocobeaumo'=>'粧美堂','sp-rendez-vous'=>'スモール・プラネット','marushin-onlineshop'=>'丸眞','lecdirect'=>'レック','lecdirect-2'=>'レック'];
 function pf_chii_stock_rows(array $data,string $shop,array $settings,array &$reject=[]):array{
  if(!isset(PF_CHII_SHOPS[$shop]))return [];
  $out=[];
  foreach($data['items']??[] as $r){
-  if(!is_array($r)||pf_blocked_shop($r)||isset($r['availability'])&&(string)$r['availability']!=='1'){$reject['availability']=($reject['availability']??0)+1;continue;}
+  if(!is_array($r)||pf_blocked_shop($r)||(string)($r['availability']??'')!=='1'){$reject['availability']=($reject['availability']??0)+1;continue;}
   $title=trim((string)($r['itemName']??''));$code=(string)($r['itemCode']??'');$p=lw_product((string)($r['itemUrl']??''));
   if(!pf_chii_title($title)){$reject['title']=($reject['title']??0)+1;continue;}
   if(!$p||$p['store']!=='楽天'||!str_starts_with($p['id'],'rakuten:'.$shop.':')||!preg_match('/^'.preg_quote($shop,'/').':[a-zA-Z0-9_-]+$/D',$code)){$reject['identity']=($reject['identity']??0)+1;continue;}
@@ -134,7 +137,7 @@ function pf_chii_stock_rows(array $data,string $shop,array $settings,array &$rej
 }
 // If the merchant API produces no matching offers, use only the manufacturer's
 // own Rakuten store search, then check its actual canonical product page.
-const PF_CHII_SHOP_IDS=['casmin'=>'206803','gourmandise'=>'312278','cocobeaumo'=>'341303','sp-rendez-vous'=>'302398'];
+const PF_CHII_SHOP_IDS=['casmin'=>'206803','gourmandise'=>'312278','cocobeaumo'=>'341303','sp-rendez-vous'=>'302398','marushin-onlineshop'=>'412525','lecdirect'=>'206739','lecdirect-2'=>'313323'];
 function pf_chii_title(string $title):bool{
  return preg_match('/ちいかわ|chiikawa/iu',$title)&&!preg_match('/中古|非公式|非正規|並行輸入|予約|発売予定|取り寄せ|受注|在庫切れ|完売|売り切れ|互換|風デザイン|サンリオ|すみっコぐらし|ポケモン|ディズニー|ミッフィー|スヌーピー|コンタクトレンズ|カラコン/iu',$title);
 }
@@ -149,14 +152,14 @@ function pf_chii_public_urls(string $html,string $shop):array{
    $url=explode('?',(string)($row['url']??''),2)[0];$p=lw_product($url);
    if(!$p||$p['store']!=='楽天'||!str_starts_with($p['id'],'rakuten:'.$shop.':'))continue;
    $out[$p['url']]=true;
-   if(count($out)>=8)break 2;
+   if(count($out)>=30)break 2;
   }
  }
  if(!$out){
   foreach($x->query('//*[@data-shop-id="'.$sid.'"]//a[@href]') as $a){
    $link=explode('?',(string)$a->getAttribute('href'),2)[0];
    if(!preg_match('~^https://item\.rakuten\.co\.jp/'.preg_quote($shop,'~').'/[a-zA-Z0-9_-]+/$~D',$link))continue;
-   $out[$link]=true;if(count($out)>=6)break;
+   $out[$link]=true;if(count($out)>=30)break;
   }
  }
  return array_keys($out);
@@ -178,7 +181,7 @@ function pf_chii_public_row(string $html,string $url,string $shop,array $setting
  return ['code'=>$code,'title'=>mb_substr($d['title'],0,500),'url'=>$d['url'],'affiliate'=>$affiliate,'linkMode'=>'search','image'=>$image,'shop'=>PF_CHII_SHOPS[$shop].' 楽天市場店','price'=>(int)$price,'inStock'=>true,'maker'=>PF_CHII_SHOPS[$shop],'jan'=>$jan];
 }
 function pf_chii_public_pages(array $urls):array{
- $out=[];foreach(array_chunk($urls,2) as $pair){
+ $out=[];foreach(array_chunk(array_values(array_unique($urls)),defined('SPH_STOCK_RUNNER')?4:2) as $pair){
   $m=curl_multi_init();$handles=[];
   foreach($pair as $url){
    if(!preg_match('~^https://(?:item\.rakuten\.co\.jp/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+/|search\.rakuten\.co\.jp/search/mall/%[a-fA-F0-9%]+/\?sid=[0-9]{6})$~D',$url))continue;
@@ -190,21 +193,83 @@ function pf_chii_public_pages(array $urls):array{
  }
  return $out;
 }
+// Keep the leading two search results and rotate the remaining inspected pages
+// by half-hour so the bounded snapshot does not repeat only the same top products.
+function pf_chii_sample_urls(array $urls,int $now,int $max=8):array{
+ $urls=array_values(array_unique($urls));if(count($urls)<=$max)return $urls;
+ $head=array_slice($urls,0,2);$tail=array_slice($urls,2);$offset=(intdiv($now,1800)*($max-2))%count($tail);
+ return [...$head,...array_slice([...$tail,...$tail],$offset,$max-2)];
+}
+function pf_chii_public_search_url(string $shop):string{
+ return 'https://search.rakuten.co.jp/search/mall/'.rawurlencode('ちいかわ').'/?sid='.PF_CHII_SHOP_IDS[$shop];
+}
+function pf_chii_public_batch(array $shops,array $settings):array{
+ // The scheduler's bounded cross-store batches avoid one long sequential
+ // search per store. Every included offer still has its own verified page.
+ $searches=[];foreach($shops as $shop)if(isset(PF_CHII_SHOPS[$shop]))$searches[$shop]=pf_chii_public_search_url($shop);
+ $pages=pf_chii_public_pages(array_values($searches));$candidate=[];$all=[];
+ if(defined('SPH_STOCK_RUNNER')){
+  $missing=array_diff(array_values($searches),array_keys($pages));
+  if($missing){sleep(1);$pages+=pf_chii_public_pages(array_values($missing));}
+ }
+ foreach($searches as $shop=>$search){
+  $candidate[$shop]=isset($pages[$search])?pf_chii_sample_urls(pf_chii_public_urls($pages[$search],$shop),time()):[];
+  foreach($candidate[$shop] as $url)$all[]=$url;
+ }
+ $rows=[];$checkedAt=[];$found=[];
+ // Timestamp per successful product-page fetch batch; never label a long
+ // scheduler run's old page as if it had just been obtained.
+ foreach(array_chunk($all,defined('SPH_STOCK_RUNNER')?4:2) as $chunk){
+  $at=time();$details=pf_chii_public_pages($chunk);
+  foreach($details as $url=>$html){
+   $shop=explode('/',(string)parse_url($url,PHP_URL_PATH))[1]??'';
+   if(!isset($candidate[$shop])||!in_array($url,$candidate[$shop],true))continue;
+   $found[$shop]=($found[$shop]??0)+1;
+   $row=pf_chii_public_row($html,$url,$shop,$settings);
+   if($row){$rows[$shop][]=$row;$checkedAt[$shop]=min($checkedAt[$shop]??$at,$at);}
+  }
+ }
+ $out=[];foreach($searches as $shop=>$search){
+  $out[$shop]=['at'=>$checkedAt[$shop]??time(),'rows'=>$rows[$shop]??[],'reason'=>!empty($rows[$shop])?'verified':(!isset($pages[$search])?'search fetch failed':(!$candidate[$shop]?'no matching links':(empty($found[$shop])?'detail fetch failed':'stock or identity unconfirmed')))];
+ }
+ return $out;
+}
 function pf_chii_public_stock(string $shop,array $settings):array{
- $key='chii-public-v1-'.hash('sha256',$shop.'|'.($settings['affiliateId']??''));$cached=pf_read($key);
+ $key='chii-public-v2-'.hash('sha256',$shop.'|'.($settings['affiliateId']??''));$cached=pf_read($key);
  if(($cached['at']??0)>time()-900&&is_array($cached['rows']??null))return $cached;
- $search='https://search.rakuten.co.jp/search/mall/'.rawurlencode('ちいかわ').'/?sid='.PF_CHII_SHOP_IDS[$shop];
- $pages=pf_chii_public_pages([$search]);if(!isset($pages[$search])&&defined('SPH_STOCK_RUNNER')){sleep(1);$pages=pf_chii_public_pages([$search]);}
- if(!isset($pages[$search]))return ['at'=>time(),'rows'=>[],'reason'=>'search fetch failed'];
- $urls=pf_chii_public_urls($pages[$search],$shop);$pages=pf_chii_public_pages(array_slice($urls,0,6));$rows=[];
- foreach($pages as $url=>$html){$row=pf_chii_public_row($html,$url,$shop,$settings);if($row)$rows[]=$row;}
- $result=['at'=>time(),'rows'=>$rows,'reason'=>$rows?'verified':(!$urls?'no matching links':(!$pages?'detail fetch failed':'stock or identity unconfirmed'))];if($rows)pf_write($key,$result);return $result;
+ $result=pf_chii_public_batch([$shop],$settings)[$shop]??['at'=>time(),'rows'=>[],'reason'=>'invalid shop'];
+ if($result['rows'])pf_write($key,$result);return $result;
+}
+function pf_chii_public_status(string $html,string $url,string $shop,array $settings,int $at):array{
+ // Explicit unavailable metadata from the exact canonical product only.
+ // Absence, preorder, ambiguous/variant stock or a different page is unknown.
+ $out=['url'=>$url,'status'=>'unknown','checkedAt'=>$at];
+ try{$d=lw_rakuten($html,$url);$x=lw_doc($html);}catch(Throwable){return $out;}
+ if(!pf_chii_title($d['title'])||!str_starts_with($d['productId'],'rakuten:'.$shop.':'))return $out;
+ $meta=$x->query('//meta[@itemprop="availability"]');
+ if($meta->length!==1)return $out;
+ $state=$meta->item(0)->getAttribute('content');
+ if(in_array($state,['http://schema.org/OutOfStock','https://schema.org/OutOfStock','http://schema.org/SoldOut','https://schema.org/SoldOut'],true))return array_replace($out,['status'=>'out_of_stock']);
+ $row=pf_chii_public_row($html,$url,$shop,$settings);
+ return $row?array_replace($out,['status'=>'in_stock','item'=>$row]):$out;
+}
+function pf_chii_exact_url(string $url):?array{
+ if(!preg_match('~^https://item\.rakuten\.co\.jp/([a-zA-Z0-9_-]+)/[a-zA-Z0-9_-]+/$~D',$url,$m)||!isset(PF_CHII_SHOPS[$m[1]]))return null;
+ return ['url'=>$url,'shop'=>$m[1]];
+}
+function pf_chii_exact_check(array $target,array $settings):array{
+ $url=$target['url'];$key='chii-exact-stock-v1-'.hash('sha256',$url.'|'.($settings['affiliateId']??''));$cached=pf_read($key);
+ $now=time();if(($cached['checkedAt']??0)>$now-300&&($cached['checkedAt']??0)<=$now)return $cached;
+ $html=pf_chii_public_pages([$url])[$url]??'';
+ $result=pf_chii_public_status($html,$url,$target['shop'],$settings,$now);
+ // Cache failures too briefly to keep refreshes bounded, without reporting them as stock.
+ pf_write($key,$result);return $result;
 }
 // A short-lived fallback from the authenticated deployment runner; no credentials or
 // affiliate URLs are stored in the snapshot. Recreate the opted-in search link at request time.
 function pf_chii_snapshot(string $shop,array $settings,int $now):array{
  $path=__DIR__.'/chiikawa-stock-snapshot.php';if(!is_file($path))return ['at'=>$now,'rows'=>[]];
- $d=require $path;$at=(int)($d['at']??0);if($at>$now||$at<$now-7200)return ['at'=>$now,'rows'=>[]];
+ $d=require $path;$at=(int)($d['checkedAt'][$shop]??$d['at']??0);if($at<=0||$at>$now||$at<$now-7200)return ['at'=>$now,'rows'=>[]];
  $out=[];
  foreach(($d['shops'][$shop]??[]) as $r){
   if(!is_array($r)||empty($r['inStock'])||!pf_chii_title((string)($r['title']??''))||!isset(PF_CHII_SHOPS[$shop]))continue;
@@ -711,15 +776,22 @@ try{
   if(!$link)pf_out(['ok'=>false,'error'=>'楽天アフィリエイトの設定を確認してください。'],400);
   pf_out(['ok'=>true,'searchAffiliate'=>$link]);
  }
+ if($action==='chiikawa-stock-check'){
+  $url=$input['url']??null;$target=is_string($url)?pf_chii_exact_url($url):null;
+  if(!$target)pf_out(['ok'=>false,'error'=>'メーカー公式ショップの単品URLを指定してください。'],400);
+  pf_out(['ok'=>true]+pf_chii_exact_check($target,lw_settings()));
+ }
  if($action==='chiikawa-stock'){
   $shop=$input['shop']??'';
   if(!is_string($shop)||!isset(PF_CHII_SHOPS[$shop]))pf_out(['ok'=>false],400);
   $settings=lw_settings();
-  // Search filter guarantees available-only results; never reuse a snapshot after API failure.
-  $raw=0;$items=[];$reject=[];
-  try{$data=pf_search('ちいかわ',$settings,1,true,$shop);$raw=count($data['items']??[]);$items=pf_chii_stock_rows($data,$shop,$settings,$reject);}catch(Throwable){}
-  if($items)pf_out(['ok'=>true,'items'=>$items,'checkedAt'=>time(),'maxCacheAgeSeconds'=>1800,'method'=>'api','rawCount'=>$raw,'rejected'=>$reject]);
+  // Fresh scheduled snapshots are exact product-page confirmations, not search hits.
+  // Prefer them to a burst of provider API calls when the user opens the Today tab.
   $snapshot=pf_chii_snapshot($shop,$settings,time());
+  if($snapshot['rows']&&$snapshot['at']>time()-3600)pf_out(['ok'=>true,'items'=>$snapshot['rows'],'checkedAt'=>$snapshot['at'],'maxCacheAgeSeconds'=>7200,'method'=>'official-store-snapshot','rawCount'=>0,'rejected'=>[]]);
+  $raw=0;$items=[];$reject=[];$checkedAt=0;
+  try{$data=pf_search('ちいかわ',$settings,1,true,$shop,$checkedAt);$raw=count($data['items']??[]);$items=pf_chii_stock_rows($data,$shop,$settings,$reject);}catch(Throwable){}
+  if($items&&$checkedAt>0)pf_out(['ok'=>true,'items'=>$items,'checkedAt'=>$checkedAt,'maxCacheAgeSeconds'=>1800,'method'=>'api','rawCount'=>$raw,'rejected'=>$reject]);
   if($snapshot['rows'])pf_out(['ok'=>true,'items'=>$snapshot['rows'],'checkedAt'=>$snapshot['at'],'maxCacheAgeSeconds'=>7200,'method'=>'official-store-snapshot','rawCount'=>$raw,'rejected'=>$reject]);
   $fallback=pf_chii_public_stock($shop,$settings);
   pf_out(['ok'=>true,'items'=>$fallback['rows'],'checkedAt'=>$fallback['at'],'maxCacheAgeSeconds'=>900,'method'=>'official-store-page','rawCount'=>$raw,'rejected'=>$reject]);
