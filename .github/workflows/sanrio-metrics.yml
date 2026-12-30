@@ -90,7 +90,19 @@ jobs:
                           print(source,day,len(report.get('rows',[])))
                       print(source,'verified days',saved)
                       if not saved:failed.add(source)
-                  if failed:raise SystemExit('Check Google permissions')
+                  if 'gsc' not in failed:
+                      end=dt.datetime.now(ZoneInfo('America/Los_Angeles')).date()
+                      for source,dims in [('gsc_total',['date']),('gsc_page',['date','page']),('gsc_query',['date','query'])]:
+                          body=dict(startDate=str(end-dt.timedelta(days=28)),endDate=str(end),dimensions=dims,dataState='all',rowLimit=25000)
+                          report=post(url,body,{'Authorization':'Bearer '+env['TOKEN']})
+                          groups={}
+                          for row in report.get('rows',[]):
+                              groups.setdefault(row['keys'][0],[]).append(row)
+                          for day,items in groups.items():
+                              save([[source,day,dict(rows=items,dimensions=dims)]])
+                          print(source,'verified days',len(groups),'rows',len(report.get('rows',[])))
+                          if source=='gsc_total' and groups:failed.discard('gsc')
+                  if failed:raise SystemExit('No report data or API error')
               finally:
                   f.delete(name)
           PY
