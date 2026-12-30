@@ -2187,7 +2187,7 @@
  }
  $('otaMore').hidden=results.length<=limit;$('otaMore').textContent='もっと見る（あと'+Math.max(0,results.length-limit)+'枠）';}
 
- function save(write=true){if(!selected)return false;savedMarkIndex=null;const key=seriesKey(selected),v=saved[key]||{};saved[key]={...v,...(selected.seriesId?{seriesPhotoExcluded:[...seriesPhotoExcluded]}:{}),item:selected,touchedAt:v.touchedAt||Date.now(),text:$('otaText').value,reply:$('otaReply').value,rakuten:$('otaRakuten').value,amazon:$('otaAmazon').value,shopProduct:$('otaProductUrl').value,includeLink:$('otaIncludeLink').checked,collageMode:!!collageSize,collageSize,collageCompact,photos:photoSelectionUnresolved&&Array.isArray(v.photos)?v.photos:photoOrder.map(i=>photoUrls[i]).filter(u=>u&&!u.startsWith('blob:'))};const next=saved[key];if(JSON.stringify(v)!==JSON.stringify(next))next.touchedAt=Date.now();return !write||persist();}
+ function save(write=true){if(!selected)return false;savedMarkIndex=null;const key=seriesKey(selected),v=saved[key]||{};saved[key]={...v,...(selected.seriesId?{seriesPhotoExcluded:[...seriesPhotoExcluded]}:{}),item:selected,...(selected.ideaShop&&photoUrls.some(u=>u===shopImageSource(selected))?{shopPhotoInitialized:true}:{}),touchedAt:v.touchedAt||Date.now(),text:$('otaText').value,reply:$('otaReply').value,rakuten:$('otaRakuten').value,amazon:$('otaAmazon').value,shopProduct:$('otaProductUrl').value,includeLink:$('otaIncludeLink').checked,collageMode:!!collageSize,collageSize,collageCompact,photos:photoSelectionUnresolved&&Array.isArray(v.photos)?v.photos:photoOrder.map(i=>photoUrls[i]).filter(u=>u&&!u.startsWith('blob:'))};const next=saved[key];if(JSON.stringify(v)!==JSON.stringify(next))next.touchedAt=Date.now();return !write||persist();}
  function postText(){return withSource($('otaText').value)}
  function addBeforeTags(value,block){
   const lines=String(value||'').trimEnd().split('\n'),tags=[];
@@ -2251,7 +2251,7 @@
   $('otaJumpPhotos').textContent=selectedCount?'写真（'+selectedCount+'）':'写真へ';
   $('otaJumpPhotos').setAttribute('aria-label',selectedCount?'写真へ（'+selectedCount+'枚選択中）':'写真へ');
   $('otaShare').textContent=selectedCount?'本文＋写真を共有':'本文だけ共有';
-  $('otaShare').disabled=!!savedCount||!!count&&(pending||failed||invalid||combining);
+  $('otaShare').disabled=!!savedCount||!!(selected.ideaShop&&photoWaiting)||!!count&&(pending||failed||invalid||combining);
   $('otaReview').disabled=!selected;refreshPostCheck();
   $('otaSharePhotosOnly').hidden=!(selectedCount&&!$('otaShare').disabled&&photoShareFallbackKey===key);
   // Make text-only a deliberate fallback. Never silently omit selected photos.
@@ -2260,7 +2260,7 @@
  }
  async function manufacturerImage(url,index){const a=api('manufacturer_image'),u=new URL(a.url);u.searchParams.set('url',url);u.searchParams.set('index',String(index));const r=await fetch(u,{headers:{Authorization:'Bearer '+a.key},cache:'no-store',signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('写真を取得できませんでした。');const b=await r.blob();if(!/^image\/(?:jpeg|png|webp)$/.test(b.type))throw Error('画像形式が違います。');return new File([b],'photo-'+(index+1)+'.'+(b.type==='image/png'?'png':b.type==='image/webp'?'webp':'jpg'),{type:b.type});}
  function photoFile(item,i){
-  if(item.ideaShop&&photoFiles[i] instanceof File)return Promise.resolve(photoFiles[i]);
+  if(item.ideaShop){if(photoFiles[i] instanceof File)return Promise.resolve(photoFiles[i]);return shopPhotoFile(item,photoUrls[i],i);}
   if(item.seriesMaker){const member=item.seriesMembers.find(x=>itemPhotos(x).includes(photoUrls[i]));return member?member.market?marketPhoto(photoUrls[i],i):extraFile(member,photoUrls[i],i):Promise.reject(Error('写真の掲載元を確認できませんでした。'));}
   if(item.extraSource)return extraFile(item,photoUrls[i],i);
   if(item.market)return marketPhoto(photoUrls[i],i);
@@ -2617,7 +2617,7 @@
  $('otaAi').hidden=!nativeAI;$('otaAiNote').hidden=true;
  // Only new single-item drafts: avoid duplicate requests and preserve edits or restored drafts.
 $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote').hidden=!isMarket||!!item.seriesSummary;
- $('otaGalleryNote').hidden=true;$('otaMarketRightsNote').hidden=false;$('otaPhotosTitle').textContent=isMarket||item.seriesMaker?'公式商品の写真':'記事の写真';
+ $('otaGalleryNote').hidden=true;$('otaMarketRightsNote').hidden=!!item.ideaShop;$('otaPhotosTitle').textContent=isMarket||item.seriesMaker?'公式商品の写真':'記事の写真';
  if(item.seriesId){
   $('otaSource').textContent=item.seriesSummary?'公式発売一覧を確認':'先頭商品の公式ページを確認';$('otaMeta').textContent=(item.seriesMaker?item.source:'ちいかわマーケット')+' ・ '+item.seriesMembers.length+'点を選択中';
   $('otaFacts').textContent='日付や価格は選んだ各商品の公式ページで確認できます。';
@@ -2651,13 +2651,67 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   if(['gourmandise','parade_prize','parade_caps'].includes(item.extraSource))loadOfficialGallery(item,seq,v.photos||[]);
   $('otaEditorStatus').textContent='確認できた情報で本文案を用意しました。投稿前に掲載元をご確認ください。';return;
  }
- if(item.ideaShop){$('otaFacts').textContent=item.evergreen?'販売中の商品紹介候補（発売日は未確認）・'+item.evergreen.shop+' ／ 取得時点で在庫あり。投稿前に販売状況を確認してください。':'通販検索の候補です。価格・在庫・発売日はリンク先で確認してください。';$('otaOfficialAiMake').disabled=false;$('otaPhotosTitle').textContent='商品の写真';$('otaEditorStatus').textContent='商品・紹介リンクを確認して投稿してください。';showShopPhoto(item,seq);return;}if(item.manual&&!item.manufacturer){$('otaFacts').textContent='公式ページを開き、発売日や内容をご確認ください。';$('otaPhotoStatus').textContent='公式ページで画像の利用条件を確認してください。';$('otaEditorStatus').textContent='公式ページを見ながら本文を入力してください。この記事はAI生成・画像取得に対応していません。';return;}
+ if(item.ideaShop){$('otaFacts').textContent=item.evergreen?'販売中の商品紹介候補（発売日は未確認）・'+item.evergreen.shop+' ／ 取得時点で在庫あり。投稿前に販売状況を確認してください。':'通販検索の候補です。価格・在庫・発売日はリンク先で確認してください。';$('otaOfficialAiMake').disabled=false;$('otaPhotosTitle').textContent='商品の写真';$('otaEditorStatus').textContent='商品・紹介リンクを確認して投稿してください。';showShopPhoto(item,seq,v);return;}if(item.manual&&!item.manufacturer){$('otaFacts').textContent='公式ページを開き、発売日や内容をご確認ください。';$('otaPhotoStatus').textContent='公式ページで画像の利用条件を確認してください。';$('otaEditorStatus').textContent='公式ページを見ながら本文を入力してください。この記事はAI生成・画像取得に対応していません。';return;}
  await loadDetail(item,seq,v.photos||[]);}
  let shopPhotoUrls=[];
  function clearShopPhotos(){for(const u of shopPhotoUrls)URL.revokeObjectURL(u);shopPhotoUrls=[];$('otaShopPhotoPreview').replaceChildren();$('otaShopPhotoInput').value='';$('otaShopPhotoUploadNote').textContent='';}
  function retailerIdentity(k,raw){try{const u=new URL(raw);if(k==='amazon'&&['www.amazon.co.jp','amazon.co.jp'].includes(u.hostname)){const m=u.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:\/|$)/i);return m?m[1].toUpperCase():'';}if(k==='rakuten'&&u.hostname==='item.rakuten.co.jp')return u.pathname.replace(/\/$/,'');}catch{}return '';}
- function renderShopImage(item,raw){const box=$('otaShopPhotoPreview'),src=affImage(raw);box.replaceChildren();if(!src){box.textContent='同じ商品の写真を取得できませんでした。';const link=element('a','元の商品ページで確認');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';const retry=element('button','写真を再取得');retry.type='button';retry.className='small-btn';retry.onclick=()=>showShopPhoto(item,detailSeq);box.append(document.createElement('br'),link,document.createElement('br'),retry);return;}const img=element('img','');img.alt='商品確認用写真';img.referrerPolicy='no-referrer';img.style.cssText='display:block;max-width:100%;max-height:320px;object-fit:contain;margin:8px auto';img.onerror=()=>{if(img.isConnected)renderShopImage(item,'');};img.src=src;box.append(img);}
- async function showShopPhoto(item,seq){$('otaShopPhotoPanel').hidden=false;const box=$('otaShopPhotoPreview');$('otaPhotoStatus').textContent='通販画像は確認用です。投稿に使う許可済みの写真は下から追加できます。';const src=affImage(item.evergreen?.image||item.shopImage);if(src){renderShopImage(item,src);return;}const k=item.source==='Amazon'?'amazon':item.source==='楽天'?'rakuten':'',identity=retailerIdentity(k,item.url);if(!identity){renderShopImage(item,'');return;}box.textContent='同じ商品の写真を再確認中…';try{const data=await affRequest(k,k==='amazon'?'search':'affiliate-search',{keywords:k==='amazon'?identity:item.title,page:1},AbortSignal.timeout(25000));if(selected!==item||seq!==detailSeq)return;const exact=offerRows(k,data).find(r=>retailerIdentity(k,r.url)===identity&&affImage(r.image));if(exact){item.shopImage=affImage(exact.image);renderShopImage(item,item.shopImage);save();}else renderShopImage(item,'');}catch{if(selected===item&&seq===detailSeq)renderShopImage(item,'');}}
+ function shopImageSource(item){return shopImageFor(item,item.evergreen?.image)||shopImageFor(item,item.shopImage);}
+ function shopImageProvider(item){return item.evergreen?.provider||item.shopProvider||(item.source==='Amazon'?'amazon':item.source==='楽天'?'rakuten':'');}
+ function shopImageFor(item,raw){
+  const src=affImage(raw),k=shopImageProvider(item);
+  if(!src||!retailerIdentity(k,item.url))return '';
+  const u=new URL(src);
+  if(k==='amazon')return ['m.media-amazon.com','images-na.ssl-images-amazon.com','images-fe.ssl-images-amazon.com'].includes(u.hostname)&&/^\/images\/I\/[A-Za-z0-9_.,%+()-]+\.(?:jpe?g|png|webp)$/i.test(u.pathname)&&!u.search&&!u.hash?src:'';
+  return k==='rakuten'&&['thumbnail.image.rakuten.co.jp','shop.r10s.jp','image.rakuten.co.jp','tshop.r10s.jp'].includes(u.hostname)&&/\.(?:jpe?g|png|webp)$/i.test(u.pathname)&&!u.hash?src:'';
+ }
+ async function shopPhotoFile(item,url,index){
+  const src=shopImageFor(item,url);
+  if(!src||src!==shopImageFor(item,shopImageSource(item)))throw Error('同じ商品の写真を確認できませんでした。');
+  const k=shopImageProvider(item);
+  async function checked(r){
+   if(!r.ok||Number(r.headers.get('Content-Length'))>6000000)throw Error('写真を取得できません。');
+   const b=await r.blob(),ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[b.type];
+   if(!ext||!b.size||b.size>6000000)throw Error('写真形式を確認してください。');
+   const obj=URL.createObjectURL(b);
+   try{const img=new Image();img.src=obj;await img.decode();if(!img.naturalWidth||img.naturalWidth*img.naturalHeight>30000000)throw Error('写真サイズを確認してください。');}
+   finally{URL.revokeObjectURL(obj);}
+   return new File([b],'chiikawa-product-'+(index+1)+'.'+ext,{type:b.type});
+  }
+  try{
+   const a=api('list'),u=new URL(k==='rakuten'?'product-flow.php':'amazon-creators.php',a.url);u.searchParams.set('action','image');
+   return await checked(await fetch(u,{method:'POST',headers:{Authorization:'Bearer '+a.key,'Content-Type':'application/json'},body:JSON.stringify({url:src}),signal:AbortSignal.timeout(32000),cache:'no-store'}));
+  }catch{
+   return checked(await fetch(src,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000),cache:'no-store'}));
+  }
+ }
+ function renderShopImage(item,raw,v){
+  const box=$('otaShopPhotoPreview'),src=shopImageFor(item,raw);box.replaceChildren();photoWaiting=false;
+  if(!src){
+   box.textContent='同じ商品の写真を取得できませんでした。';const link=element('a','元の商品ページで確認');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';
+   const retry=element('button','写真を再取得');retry.type='button';retry.className='small-btn';retry.onclick=()=>showShopPhoto(item,detailSeq,saved[seriesKey(item)]||v);
+   box.append(document.createElement('br'),link,document.createElement('br'),retry);photoStatus();return;
+  }
+  if(!photoUrls.includes(src)){
+   if(photoUrls.length>=20){photoStatus();return;}
+   const i=photoUrls.length;photoUrls.push(src);
+   if((!v.shopPhotoInitialized||v.photos?.includes(src))&&photoOrder.length<collageLimit())photoOrder.push(i);
+  }
+  renderPhotos();loadPhotos();save();
+ }
+ async function showShopPhoto(item,seq,v={}){
+  $('otaShopPhotoPanel').hidden=false;const box=$('otaShopPhotoPreview'),src=shopImageFor(item,shopImageSource(item));
+  if(src){renderShopImage(item,src,v);return;}
+  const k=shopImageProvider(item),identity=retailerIdentity(k,item.url);
+  if(!identity){renderShopImage(item,'',v);return;}
+  photoWaiting=true;box.textContent='同じ商品の写真を再確認中…';photoStatus();
+  try{
+   const data=await affRequest(k,k==='amazon'?'search':'affiliate-search',{keywords:k==='amazon'?identity:item.title,page:1},AbortSignal.timeout(25000));
+   if(selected!==item||seq!==detailSeq)return;
+   const exact=offerRows(k,data).find(r=>retailerIdentity(k,r.url)===identity&&shopImageFor(item,r.image));
+   if(exact){item.shopImage=shopImageFor(item,exact.image);renderShopImage(item,item.shopImage,v);}else renderShopImage(item,'',v);
+  }catch{if(selected===item&&seq===detailSeq)renderShopImage(item,'',v);}
+ }
  $('otaShopPhotoInput').onchange=async()=>{const item=selected,seq=detailSeq,input=$('otaShopPhotoInput'),files=Array.from(input.files||[]);input.value='';if(!item?.ideaShop)return;let added=0;for(const file of files){if(selected!==item||seq!==detailSeq||photoUrls.length>=20)break;if(!/^image\/(?:jpeg|png|webp)$/.test(file.type)||file.size>15000000)continue;const url=URL.createObjectURL(file);try{const image=new Image();image.src=url;await image.decode();if(selected!==item||seq!==detailSeq||!image.naturalWidth||image.naturalWidth*image.naturalHeight>30000000){URL.revokeObjectURL(url);continue;}}catch{URL.revokeObjectURL(url);continue;}const index=photoUrls.length;shopPhotoUrls.push(url);photoUrls.push(url);photoFiles[index]=file;if(photoOrder.length<collageLimit())photoOrder.push(index);added++;}if(selected!==item||seq!==detailSeq)return;renderPhotos();save();$('otaShopPhotoUploadNote').textContent=added?added+'枚追加しました（この編集画面のみ。再度開く場合は追加し直してください）。':'写真を追加できませんでした。JPEG・PNG・WebP（15MB以下）を選んでください。';};
  async function loadOfficialGallery(item,seq,previous){
   const note=$('otaGalleryNote'),current=()=>selected===item&&seq===detailSeq;
@@ -3339,7 +3393,7 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
    ['otaReadyLinks','リンク 本文'+links(body)+'・返信'+links(reply),replyCount>280?'warn':'ok']
   ];
   for(const [id,label,state] of checks){const el=$(id);el.textContent=label;el.dataset.state=state;}
-  const warn=$('otaReadyWarning');warn.textContent=(!body||count>280?'本文を確認してください。':replyCount>280?'返信が280を超えています。':selectedCount?'写真の利用許可を確認してください。':'写真は選択されていません。本文のみの共有もできます。');
+  const warn=$('otaReadyWarning');warn.textContent=(!body||count>280?'本文を確認してください。':replyCount>280?'返信が280を超えています。':selectedCount?'写真・掲載元を確認してから投稿してください。':'写真は選択されていません。本文のみの共有もできます。');
  }
  const review=$('otaPreviewPost');
  let reviewUrls=[],reviewKey='';
