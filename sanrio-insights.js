@@ -4,8 +4,8 @@ let data,articles=[],period='',tab=0,terms=[];
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text??'';return el};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s/g,'');
 window.sphSearchBonus=x=>terms.some(([q])=>norm([x.title,x.name,x.text,x.productName].join(' ')).includes(norm(q)))?3:0;
-const box=make('details'),summary=make('summary','アクセス分析・検索順位・登録状況'),nav=make('div'),body=make('div'),status=make('p'),refresh=make('button','更新');
-box.id='sphInsights';box.append(summary,status,refresh,nav,body);
+const box=make('details'),summary=make('summary','両ブログのSEO・収益分析'),nav=make('div'),body=make('div'),status=make('p'),refresh=make('button','更新');
+box.id='sphInsights';const integrated=make('div'),legacy=make('details'),legacySummary=make('summary','サンリオ詳細（既存のURL検査・日次記事）');legacy.className='ssi-legacy';nav.className='ssi-legacy-nav';legacy.append(legacySummary,status,refresh,nav,body);box.append(summary,integrated,legacy);window.sphSitesDashboard?.mount(integrated,box);
 refresh.type='button';refresh.className='small-btn';
 const labels=['アクセス','検索','購入先','登録状況'];
 labels.forEach((name,i)=>{const b=make('button',name);b.type='button';b.onclick=()=>{tab=i;draw()};nav.append(b)});
@@ -100,7 +100,7 @@ async function load(){
 refresh.onclick=load;
 document.addEventListener('DOMContentLoaded',()=>{
  document.querySelector('#todayHomePanel .today-head')?.after(box);
- document.head.append(make('style','#sphInsights{padding:12px;margin:10px 0;background:#fff8fb;color:#493347;border:1px solid #efcfdf;border-radius:14px;overflow-wrap:anywhere;font-size:14px}#sphInsights summary{font-weight:700;cursor:pointer}#sphInsights>div:first-of-type{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}#sphInsights button{font-size:13px;padding:7px 9px;min-height:38px;width:auto}#sphInsights [aria-pressed=false]{background:white;color:#87365e;border:1px solid #dfb5c7}#sphInsights article{background:white;border-radius:8px;padding:10px;margin:5px 0;line-height:1.65}#sphInsights a{color:#8d295a}'));
+ document.head.append(make('style','#sphInsights{padding:12px;margin:10px 0;background:#fff8fb;color:#493347;border:1px solid #efcfdf;border-radius:14px;overflow-wrap:anywhere;font-size:14px}#sphInsights summary{font-weight:700;cursor:pointer}#sphInsights .ssi-legacy-nav{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}#sphInsights button{font-size:13px;padding:7px 9px;min-height:38px;width:auto}#sphInsights [aria-pressed=false]{background:white;color:#87365e;border:1px solid #dfb5c7}#sphInsights article{background:white;border-radius:8px;padding:10px;margin:5px 0;line-height:1.65}#sphInsights a{color:#8d295a}'));
  load()
 });
 })();
