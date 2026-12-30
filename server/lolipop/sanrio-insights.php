@@ -15,10 +15,13 @@ if(empty($config['sync_key'])||!hash_equals((string)$config['sync_key'],$token))
 try{
  $db=new PDO($config['db_dsn'],$config['db_user'],$config['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
  $rows=$db->query("SELECT report_day,payload FROM sph_metrics_daily WHERE source='dashboard' ORDER BY report_day DESC LIMIT 29");
- $out=null;$history=[];
+ $out=null;$history=[];$scans=[];
  foreach($rows as $r){
   $v=json_decode($r['payload'],true,512,JSON_THROW_ON_ERROR);
   if(!$out)$out=$v;
+  $scan=$v['scanDate']??$r['report_day'];
+  if(isset($scans[$scan]))continue;
+  $scans[$scan]=true;
   foreach($v['audit'] as $a){
    $url=$a[0];
    if(!isset($history[$url]))$history[$url]=array_merge($a,[$v['scanDate']??$r['report_day'],'',$v['features'][$url]??null]);
