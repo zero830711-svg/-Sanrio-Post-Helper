@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-30T16:43:13+00:00",
+    "fetchedAt": "2026-12-30T22:45:07+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QM1733/",
-            "title": "【シナモロール】FWヘッドカバー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/733/qm1733-01_1.jpg",
-            "price": "13,200円",
-            "preorder": false,
-            "stock": {
-                "variant-96733151": false
-            },
-            "prices": {
-                "sku-01": 13200
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QM1734/",
             "title": "【シナモロール】刺繍入りキャップ",

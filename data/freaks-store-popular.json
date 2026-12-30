@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T16:20:05+00:00",
+    "fetchedAt": "2026-12-30T22:19:00+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -277,6 +277,19 @@
             "prices": {
                 "sku-02": 3597,
                 "sku-01": 3597
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NM8928/",
+            "title": "SANRIO 'HELLO KITTY' ラバーキーホルダー 25SS",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/928/nm8928-01_1.jpg",
+            "price": "990円",
+            "preorder": false,
+            "stock": {
+                "variant-94568258": false
+            },
+            "prices": {
+                "sku-01": 990
             }
         },
         {

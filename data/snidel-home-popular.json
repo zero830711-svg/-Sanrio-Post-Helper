@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T16:17:48+00:00",
+    "fetchedAt": "2026-12-30T22:16:44+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -256,21 +256,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SH7699/",
-            "title": "【クロミ】レースリボンぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/699/sh7699-02_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-98978089": true,
-                "variant-98978090": true
-            },
-            "prices": {
-                "sku-02": 4950,
-                "sku-01": 4950
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SH7705/",
             "title": "【クロミ】ニットパーカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/705/sh7705-02_1.jpg",
@@ -283,6 +268,21 @@
             "prices": {
                 "sku-02": 15180,
                 "sku-01": 15180
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7699/",
+            "title": "【クロミ】レースリボンぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/699/sh7699-02_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-98978089": true,
+                "variant-98978090": true
+            },
+            "prices": {
+                "sku-02": 4950,
+                "sku-01": 4950
             }
         },
         {

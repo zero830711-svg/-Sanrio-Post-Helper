@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T16:33:56+00:00",
+    "fetchedAt": "2026-12-30T22:36:18+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -260,21 +260,6 @@
             },
             "prices": {
                 "sku-01": 1919
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/PR6834/",
-            "title": "【数量限定】[KIDS][マイメロディ/クロミ]お顔ショルダーバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/834/pr6834-01_1.jpg",
-            "price": "3,457円",
-            "preorder": false,
-            "stock": {
-                "variant-95990453": false,
-                "variant-95990455": false
-            },
-            "prices": {
-                "sku-01": 3457,
-                "sku-02": 3457
             }
         }
     ]
