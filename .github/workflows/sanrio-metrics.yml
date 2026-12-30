@@ -10,7 +10,7 @@ on:
     - cron: '17 19 * * *'
   push:
     branches: [main]
-    paths: ['.github/workflows/sanrio-metrics.yml', 'scripts/google-metrics-quality.py', 'scripts/sanrio-insights.py', 'server/lolipop/sanrio-insights.php']
+    paths: ['.github/workflows/sanrio-metrics.yml', 'scripts/google-metrics-quality.py', 'scripts/sanrio-insights.py', 'scripts/swl-index-inspection.py', 'server/lolipop/sanrio-insights.php', 'tests/test_google_metrics_quality.py']
 permissions:
   contents: read
   id-token: write
@@ -102,10 +102,10 @@ jobs:
                   if not env['TOKEN']:raise SystemExit('No Google token')
                   import runpy
                   quality=runpy.run_path('scripts/google-metrics-quality.py')
-                  collected,source_health,failed_sources,saved=quality['collect'](post,env['TOKEN'],'https://sanrio-fan.site/',553526547,save,strip_ga_date=True)
+                  collected,source_health,failed_sources,saved=quality['collect'](post,env['TOKEN'],'https://sanrio-fan.site/',553526547,save,strip_ga_date=True,include_extras=True)
                   failed=set(failed_sources)
                   end=dt.datetime.now(ZoneInfo('America/Los_Angeles')).date()
-                  health=dict(at=dt.datetime.now(dt.timezone.utc).isoformat(),sources=source_health,failed=sorted(failed),saved=saved)
+                  health=dict(at=dt.datetime.now(dt.timezone.utc).isoformat(),sources=source_health,failed=sorted(failed),saved=saved,optionalFailures=[k for k in ('ga4_total','ga4_affclick') if source_health[k]['status'] in ('error','partial')])
                   save([['health',str(dt.datetime.now(ZoneInfo('Asia/Tokyo')).date()),health]])
                   exec(compile(open('scripts/sanrio-insights.py').read(),'insights','exec'))
                   with open('server/lolipop/sanrio-insights.php','rb') as reader:
@@ -160,6 +160,11 @@ jobs:
           $db=new PDO($c['db_dsn'],$c['db_user'],$c['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
           $db->exec('CREATE TABLE IF NOT EXISTS swl_metrics_daily (source varchar(16), report_day date, payload longtext NOT NULL, updated_at timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY(source,report_day)) ENGINE=InnoDB');
           $rows=json_decode(file_get_contents('php://input'),true,512,JSON_THROW_ON_ERROR);
+          if(isset($rows['history'])){
+              $q=$db->query("SELECT payload FROM swl_metrics_daily WHERE source='swl_inspect' ORDER BY report_day DESC LIMIT 29");
+              $out=[];foreach($q as $row){$out[]=json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR);}
+              echo json_encode($out,JSON_THROW_ON_ERROR);exit;
+          }
           $db->beginTransaction();
           $q=$db->prepare('INSERT INTO swl_metrics_daily(source,report_day,payload) VALUES(?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)');
           foreach($rows as $r){$q->execute([$r[0],$r[1],json_encode($r[2],JSON_THROW_ON_ERROR)]);}
@@ -185,8 +190,18 @@ jobs:
                   if not env['TOKEN']:raise SystemExit('No Google token')
                   import runpy
                   quality=runpy.run_path('scripts/google-metrics-quality.py')
-                  _,sources,failed,saved=quality['collect'](post,env['TOKEN'],'https://smart-worklab.com/',558923680,save)
-                  health=dict(at=dt.datetime.now(dt.timezone.utc).isoformat(),sources=sources,failed=failed,saved=saved)
+                  _,sources,failed,saved=quality['collect'](post,env['TOKEN'],'https://smart-worklab.com/',558923680,save,include_extras=True)
+                  health=dict(at=dt.datetime.now(dt.timezone.utc).isoformat(),sources=sources,failed=failed,saved=saved,optionalFailures=[k for k in ('ga4_total','ga4_affclick') if sources[k]['status'] in ('error','partial')])
+                  try:
+                      history=post('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/'+name,{'history':True},{'X-Metrics':key})
+                      def catalog_fetch(url):
+                          with u.urlopen(url,timeout=15) as response:return json.load(response)
+                      inspection=runpy.run_path('scripts/swl-index-inspection.py')['run_inspections'](post,env['TOKEN'],history,save,catalog_fetch)
+                      health['inspection']={k:inspection[k] for k in ('scanDate','status','catalogComplete','pool','errors')}
+                      if inspection['status']!='ok':failed.append('swl_inspection')
+                  except Exception:
+                      health['inspection']={'status':'unavailable'};failed.append('swl_inspection')
+                  health['failed']=sorted(set(failed))
                   save([['health',str(dt.datetime.now(ZoneInfo('Asia/Tokyo')).date()),health]])
                   print('Smart Work Lab verified daily snapshots',saved)
                   print('Metrics health smart-work-lab',json.dumps({'status':'degraded' if failed else 'ok','failed':failed,'saved':saved}))

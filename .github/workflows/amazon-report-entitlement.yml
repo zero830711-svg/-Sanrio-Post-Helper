@@ -1,0 +1,32 @@
+name: One-off Amazon reporting entitlement
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/amazon-report-entitlement.yml']
+permissions:
+  contents: read
+concurrency:
+  group: amazon-report-entitlement
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[amazon-report-entitlement]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Syntax and fixture checks
+        run: |
+          php -l tools/amazon-report-entitlement/report_probe.php
+          php tools/amazon-report-entitlement/test_fixture.php
+          python3 -m py_compile tools/amazon-report-entitlement/run_probe.py
+      - name: List report eligibility only
+        env:
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+        run: python3 tools/amazon-report-entitlement/run_probe.py
