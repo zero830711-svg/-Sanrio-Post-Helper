@@ -4,8 +4,8 @@ $config=require $argv[1];
 $key=(string)($config['sync_key']??'');
 if($key==='')throw new RuntimeException('Private configuration unavailable');
 $base='https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/';
-function chii_stock_probe(string $endpoint,array $payload,string $key):array{
- $c=curl_init($endpoint);curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($payload),CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>55,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'Origin: https://zero830711-svg.github.io','Content-Type: application/json']]);
+function chii_stock_probe(string $endpoint,array $payload,string $key,int $timeout=55):array{
+ $c=curl_init($endpoint);curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($payload),CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>$timeout,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'Origin: https://zero830711-svg.github.io','Content-Type: application/json']]);
  $d=json_decode((string)curl_exec($c),true);$status=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);
  return [$status,is_array($d)?$d:[]];
 }
@@ -15,7 +15,16 @@ function chii_stock_probe(string $endpoint,array $payload,string $key):array{
 if(in_array('--prefetch', $argv,true)){
  $local=new DateTimeImmutable('now',new DateTimeZone('Asia/Tokyo'));
  $hour=(int)$local->format('G');
- if($hour<6||$hour>=9){echo "Chiikawa Amazon morning prefetch window closed\n";exit(0);}
+ if($hour<6||$hour>=9){echo "Chiikawa morning prefetch window closed\n";exit(0);}
+ // Warm the seven official Rakuten shop caches on the hosting server as well.
+ // This is especially useful when the public storefront snapshot cannot be fetched.
+ // Each call uses the same validated stock-only endpoint as the app.
+ foreach(['casmin','gourmandise','cocobeaumo','sp-rendez-vous','marushin-onlineshop','lecdirect','lecdirect-2'] as $shop){
+  [$status,$d]=chii_stock_probe($base.'product-flow.php?action=chiikawa-stock',['shop'=>$shop],$key,12);
+  if($status!==200||empty($d['ok'])||!is_array($d['items']??null)){echo "Chiikawa morning Rakuten $shop: unavailable (HTTP $status)\n";continue;}
+  foreach($d['items'] as $row)if(($row['inStock']??false)!==true||empty($row['image'])||empty($row['affiliate']))throw new RuntimeException('Unverified morning Rakuten offer returned');
+  echo "Chiikawa morning Rakuten $shop: ".count($d['items'])." verified candidates\n";
+ }
  $makers=['スケーター','グルマンディーズ','粧美堂','カミオジャパン','マリモクラフト','サンスター文具','丸眞','エンスカイ','バンダイ','サン・アロー'];
  $rotation=intdiv($local->setTime(0,0)->getTimestamp(),86400)*2;
  foreach([0,1] as $offset){
