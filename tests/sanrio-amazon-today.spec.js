@@ -1,0 +1,47 @@
+const {test,expect}=require('@playwright/test');
+const api=require('../sanrio-amazon-today.js');
+const time=Date.now(),tag='test-22';
+const make=(n,title,overrides={})=>({asin:'B'+String(n).padStart(9,'0'),title:'スケーター サンリオ '+title,maker:'スケーター',seller:'Amazon.co.jp',inStock:true,checkedAt:Math.floor(time/1000),price:880,image:'https://m.media-amazon.com/images/I/test.jpg',url:'https://www.amazon.co.jp/dp/B'+String(n).padStart(9,'0')+'?tag='+tag+'&ref_=original',...overrides});
+test('rank exact CTR and ASIN commission, exclude unknown stock/conflicting IDs/duplicates/recent posts, diversify characters',()=>{
+ const a=make(1,'ハローキティ 弁当箱'),b=make(2,'ハローキティ 水筒'),c=make(3,'クロミ ポーチ'),d=make(4,'シナモロール タオル'),bad=make(5,'ポチャッコ バッグ',{inStock:false}),recent=make(6,'ポムポムプリン ポーチ');
+ const posts=[{id:'1',productIds:['asin:'+a.asin],urlClicks:200,impressions:10000,postedAt:'2025-01-01'},{id:'2',productIds:['asin:'+b.asin,'asin:'+c.asin],impressions:10000,urlClicks:9000},{id:'recent',productIds:['asin:'+recent.asin],postedAt:new Date(time-1000).toISOString()}];
+ const result=api.rank([b,c,bad,a,d,a,recent],tag,posts,{now:time,reward:r=>r.asin===a.asin?500:0,features:r=>({ch:r.title.match(/ハローキティ|クロミ|シナモロール/)?.[0]})});
+ expect(result[0].asin).toBe(a.asin);expect(result[0].reasons.join(' ')).toContain('CTR 2.00%');expect(result[0].reasons.join(' ')).toContain('投稿経由は不明');
+ expect(result.slice(0,3).map(r=>r.asin)).toContain(c.asin);expect(result.slice(0,3).map(r=>r.asin)).toContain(d.asin);
+ expect(result).toHaveLength(4);expect(result.find(r=>r.asin===b.asin).reasons.join(' ')).not.toContain('9000');
+ expect(api.eligible({...a,checkedAt:Math.floor(time/1000)-1801},tag,time)).toBe(false);
+ expect(api.eligible({...a,url:a.url.replace('test-22','other-22')},tag,time)).toBe(false);
+ expect(api.linkFor({...a,matched:[posts[0]]},null,()=>[{kind:'amazon',url:'https://www.amazon.co.jp/s?k=キティ&tag=mine-22'}])).toBe('https://www.amazon.co.jp/s?k=キティ&tag=mine-22');
+ expect(api.linkFor(a,{url:'https://sanrio-fan.site/exact-article/'},()=>[])).toBe('https://sanrio-fan.site/exact-article/');
+});
+test('Today shows only fresh stock, exact article link, source-only photo and no auto publication',async({page})=>{
+ const item=make(1,'ハローキティ 弁当箱'),bad=make(2,'クロミ バッグ',{inStock:false});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/daily-pipeline.php?**',r=>r.fulfill({json:{ok:true,items:[],rows:[]}}));
+ await page.route('**/data/today-blog-articles.json',r=>r.fulfill({json:{articles:[{title:'テスト商品情報',url:'https://sanrio-fan.site/exact-article/',sources:[],codes:[item.asin]}]}}));
+ await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,configured:true,partnerTag:tag,makerChecks:[{maker:item.maker,checkedAt:item.checkedAt,count:1}],items:[item,bad],nextAt:0}}));
+ await page.route('https://m.media-amazon.com/**',r=>r.fulfill({status:404}));
+ await page.goto('/');
+ const section=page.locator('#sanrioAmazonToday');
+ await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(1);
+ await expect(section.locator('article')).toContainText('取得時 880円・在庫あり');
+ await expect(section.getByRole('link',{name:'既存ブログ'})).toHaveAttribute('href','https://sanrio-fan.site/exact-article/');
+ await section.getByRole('button',{name:'投稿準備'}).click();
+ await expect(section.locator('#sanrioAmazonFinal')).toHaveValue(/https:\/\/sanrio-fan\.site\/exact-article\//);
+ await expect(section.locator('#sanrioAmazonDraftStatus')).toContainText('写真はAmazonの商品確認用');
+ await expect(section.locator('#sanrioAmazonEditor img')).toHaveCount(0);
+ await section.getByRole('button',{name:'一覧へ戻る'}).click();
+ await section.getByRole('button',{name:'投稿準備'}).click();
+ await section.getByRole('button',{name:'投稿済みにする'}).click();
+ await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(0);
+});
+test('API failure or old stock is never displayed as current offer',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/daily-pipeline.php?**',r=>r.fulfill({json:{ok:true,items:[],rows:[]}}));
+ const old=make(1,'シナモロール バッグ',{checkedAt:Math.floor(time/1000)-1900});
+ await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,configured:true,partnerTag:tag,makerChecks:[],items:[old],nextAt:Math.floor(time/1000)+600,upstreamStatus:429}}));
+ await page.goto('/');
+ const section=page.locator('#sanrioAmazonToday');await expect(section.locator('#sanrioAmazonStatus')).toContainText('API確認保留中');await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(0);
+});

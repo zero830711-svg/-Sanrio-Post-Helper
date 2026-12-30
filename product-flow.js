@@ -105,7 +105,7 @@ let dailyFeed=null,dailyRequest=0,dailyLastFetch=0,dailyPending=false;
 const dailyZones=[['dailyPipelineList','dailyPipelineStatus',false],['todayDailyPipelineList','todayDailyPipelineStatus',true]];
 let dailyMarkCache={};
 function dailySkipped(){const m={...dailyPostStorage.legacyMarks(),...dailyMarkCache};return globalThis.sphWork?.merge('daily',m)||m;}
-globalThis.document?.addEventListener('sph-work-sync',()=>{if(dailyFeed)renderDaily()});document.addEventListener('sph-work-change',()=>{if(dailyFeed)renderDaily()});
+globalThis.document?.addEventListener('sph-work-sync',()=>{renderDaily()});document.addEventListener('sph-work-change',()=>{renderDaily()});
 function dailyHint(text){for(const [,id] of dailyZones)if(el(id))el(id).textContent=text;}
 async function loadDaily(force=false){
  const {key}=cloudSettings();
@@ -119,19 +119,53 @@ async function loadDaily(force=false){
   const d=await r.json();if(serial!==dailyRequest)return;if(!d.ok||!Array.isArray(d.items))throw new Error('未取得');
   dailyMarkCache={...await dailyPostStorage.readMarks(),...dailyMarkCache};
   if(serial!==dailyRequest)return;dailyFeed=d;dailyLastFetch=Date.now();renderDaily();
- }catch(_){if(serial!==dailyRequest)return;dailyFeed=null;for(const [id] of dailyZones)el(id)?.replaceChildren();dailyHint('今日の自動準備は未取得です。通常の検索・下書きは利用できます。');}
+ }catch(_){if(serial!==dailyRequest)return;dailyFeed=null;for(const [id] of dailyZones)el(id)?.replaceChildren();dailyHint('今日の自動準備は未取得です。通常の検索・下書きは利用できます。');renderDaily();}
  finally{dailyPending=false;}
 }
 function dailyPublishedUrl(url){try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='sanrio-fan.site'&&/^\/sf-daily-product-[a-f0-9]{20}\/$/.test(u.pathname)&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash;}catch{return false;}}
 document.addEventListener('sph-ratings-ready',()=>renderDaily());
+document.addEventListener('sph-daily-stock-change',()=>renderDaily());
+// The private morning feed can seed the editor only with its exact public
+// article URL and three distinct, length-checked texts. A user draft always wins.
+function dailyPrepared(item){
+ const prep=item.snsPreparation,blog=item.blogUrl;
+ if(!dailyPublishedUrl(blog)||!prep||prep.blogUrl!==blog||!['verified-ai','safe-fallback'].includes(prep.generation)||!Array.isArray(prep.drafts)||prep.drafts.length!==3)return null;
+ const seen=new Set(),drafts=[];
+ for(const [i,row] of prep.drafts.entries()){
+  const text=typeof row?.text==='string'?row.text.trim():'';
+  const urls=text.match(/https?:\/\/[^\s<>]+/gu)||[],pr=text.match(/(?:^|\s)#pr\b/giu)||[];
+  if(!text||text.length>5000||urls.length!==1||urls[0]!==blog||pr.length!==1||!/#pr$/.test(text)||seen.has(text))return null;
+  const body=text.replace(blog,'');
+  if(/[♡♥☆★✦─━]|売り切れ必至|大人気|人気商品|最安|今だけ|現在販売中|限定|新作|新発売|登場|再入荷|予約受付|発売中|好評発売|在庫あり|完売|割引|無料|先着|残りわずか|[0-9０-９][0-9０-９,，]*\s*円/u.test(body))return null;
+  const n=Array.from(body).length+23;
+  const weight=Array.from(body).reduce((sum,c)=>{const p=c.codePointAt(0);return sum+(p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247)?1:2)},23);
+  if(n>(i===0?200:500)||(i===0&&weight>280))return null;
+  seen.add(text);drafts.push({text});
+ }
+ const signature=JSON.stringify([blog]);
+ return {generation:prep.generation,draft:{postText:drafts[0].text,postEdited:true,postLinks:signature,aiVariants:drafts,aiChoice:0,aiSignature:signature}};
+}
+function dailyExistingLocalDraft(item,blog){
+ // lovelyWatch.openProduct already handles these legacy drafts if no
+ // explicit dailyDraft is provided. Never hide them with a morning seed.
+ try{
+  const old=JSON.parse(localStorage.getItem('sphLovelyDiscoveryV1')||'{}');
+  return !!(old.dailyBlogDrafts?.[blog]||(!item.comparison?.length&&old.drafts?.[item.url]));
+ }catch{return false;}
+}
 function renderDaily(){
- if(!dailyFeed)return;
+ if(!dailyFeed){
+  const marks=dailySkipped();
+  for(const [hostId,,fromToday] of dailyZones){const host=el(hostId);if(host){host.replaceChildren();window.sphDailyStock?.renderShelf(host,[],marks,item=>openDaily(item,fromToday));}}
+  return;
+ }
  const marks=dailySkipped(),when=new Date(dailyFeed.checkedAt),age=Date.now()-when.getTime();
  const fresh=Number.isFinite(age)&&age>=0&&age<24*3600000;
- const status=(fresh?'取得：':'前回結果（再確認が必要）：')+(Number.isFinite(age)?when.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認')+' ・ おすすめ '+dailyFeed.items.slice(0,3).filter(x=>x&&!marks[x.code]&&!globalThis.sphWork?.match(x)).length+'件'+(Number.isInteger(dailyFeed.publishedCount)?' ・ ブログ公開 '+dailyFeed.publishedCount+'件':'');
+ const status=(fresh?'取得：':'前回結果（再確認が必要）：')+(Number.isFinite(age)?when.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認')+' ・ おすすめ '+dailyFeed.items.slice(0,3).filter(x=>x&&!marks[x.code]&&!globalThis.sphWork?.match(x)&&!window.sphDailyStock?.waiting(x)).length+'件'+(Number.isInteger(dailyFeed.publishedCount)?' ・ ブログ公開 '+dailyFeed.publishedCount+'件':'');
  for(const [hostId,hintId,fromToday] of dailyZones){
   const host=el(hostId),hint=el(hintId);if(!host||!hint)continue;
   host.replaceChildren();hint.textContent=status;
+  window.sphDailyStock?.renderShelf(host,dailyFeed.items.slice(0,3),marks,item=>openDaily(item,fromToday));
   const processed=dailyFeed.items.slice(0,3).filter(i=>i&&(marks[i.code]||globalThis.sphWork?.match(i)));
   if(processed.length){
    const fold=document.createElement('details'),head=document.createElement('summary');head.textContent='対応済み '+processed.length+'件';fold.append(head);
@@ -139,13 +173,15 @@ function renderDaily(){
    host.append(fold);
   }
   for(const item of dailyFeed.items.slice(0,3)){
-   if(!item||!item.code||marks[item.code]||globalThis.sphWork?.match(item)||!safeURL(item.url,['item.rakuten.co.jp'])||!safeURL(item.affiliate,['hb.afl.rakuten.co.jp']))continue;
+   if(!item||!item.code||marks[item.code]||globalThis.sphWork?.match(item)||window.sphDailyStock?.waiting(item)||!safeURL(item.url,['item.rakuten.co.jp'])||!safeURL(item.affiliate,['hb.afl.rakuten.co.jp']))continue;
    const card=document.createElement('article');card.className='flow-card flow-source-card';
    if(safeURL(item.image,['image.rakuten.co.jp','r10s.jp'])){const img=document.createElement('img');img.src=item.image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';card.classList.add('has-image');card.append(img);}
    const title=document.createElement('h3');title.textContent=item.displayTitle||item.title;card.append(title);
-   const meta=document.createElement('p');meta.className='backup-note';meta.textContent=(fresh?'取得時点で購入可能':'販売状況を再確認')+' ・ '+(item.shopLabel||'楽天')+(item.price?' ・ 取得時 '+Number(item.price).toLocaleString('ja-JP')+'円':'');card.append(meta);
+   const meta=document.createElement('p');meta.className='backup-note';meta.textContent=(fresh&&!item.retainedPrevious?'取得時点で購入可能':'販売状況を再確認')+' ・ '+(item.shopLabel||'楽天')+(item.price?' ・ 取得時 '+Number(item.price).toLocaleString('ja-JP')+'円':'');card.append(meta);
    if(item.comparison?.length>1)meta.textContent=item.comparison.map(v=>Number(v.price).toLocaleString('ja-JP')+'円').join(' ／ ')+'（取得時）';
+   if(item.retainedPrevious)meta.textContent+=' ・ 前回の公開済み記事（販売状況は要再確認）';
    if(item.role)meta.textContent=item.role+' ・ '+meta.textContent;
+   const prepared=dailyPrepared(item);if(fresh&&prepared)meta.textContent+=' ・ '+(prepared.generation==='verified-ai'?'朝のAI3案準備済み':'確認情報の簡易3案準備済み（AI未取得）');
    if(globalThis.sphRating)card.insertAdjacentHTML('beforeend',globalThis.sphRating.html(item));
    const actions=document.createElement('div');actions.className='flow-source-actions';
    if(dailyPublishedUrl(item.blogUrl))actions.append(anchor('公開ブログ',item.blogUrl));
@@ -159,7 +195,9 @@ function renderDaily(){
 }
 async function openDaily(item,fromToday=false){
  const scroll=window.scrollY,blog=dailyPublishedUrl(item.blogUrl)?item.blogUrl:'';
- const dailyDraft=blog?await dailyPostStorage.readDraft(blog):null;
+ const storedDraft=blog?await dailyPostStorage.readDraft(blog):null;
+ const prepared=dailyPrepared(item);
+ const dailyDraft=storedDraft||(!dailyExistingLocalDraft(item,blog)?prepared?.draft:null)||null;
  const comparison=blog&&Array.isArray(item.comparison)&&item.comparison.length>=2&&item.comparison.length<=4&&item.comparison.every(v=>v&&safeURL(v.url,['item.rakuten.co.jp'])&&safeURL(v.image,['image.rakuten.co.jp','r10s.jp'])&&v.price>0&&v.title)?item.comparison:null;
  const images=comparison?comparison.map(v=>v.image):[...new Set((Array.isArray(item.images)?item.images:[item.image]).filter(x=>safeURL(x,['image.rakuten.co.jp','r10s.jp'])))].slice(0,3);
  const product={comparison,topic:item.topic,url:item.url,title:item.displayTitle||item.title,source:'楽天の商品情報',origin:'product-search',ownRakuten:item.affiliate,
@@ -167,10 +205,14 @@ async function openDaily(item,fromToday=false){
   productInfo:{url:item.url,title:item.title,itemCode:item.code,images,specs:item.specs||{},contents:[],checkedAt:item.checkedAt,price:item.price,availability:1}};
  const host=el(fromToday?'todayDailyEditor':'flowRakutenArea'),browse=el(fromToday?'todayDailyBrowse':'flowBrowse');
  browse.hidden=true;host.hidden=false;if(!fromToday)el('flowEditor').hidden=true;
- lovelyWatch.openProduct(product,{host,dailyBlogUrl:blog,dailyDraft,fetchImage:index=>rakutenImageRequest(images[index],'',comparison?.[index]?.url||item.url),
+ lovelyWatch.openProduct(product,{host,dailyBlogUrl:blog,dailyDraft,dailyItem:item,fetchImage:index=>rakutenImageRequest(images[index],'',comparison?.[index]?.url||item.url),
   onBack:blog?async draft=>{if(draft)await dailyPostStorage.writeDraft(blog,draft);}:undefined,
   onMark:async reason=>{dailyMarkCache[item.code]=await dailyPostStorage.writeMark(item.code,reason);globalThis.sphWork?.mark(item,reason,"editor");},
   onClose:()=>{browse.hidden=false;if(fromToday)host.hidden=true;renderDaily();window.scrollTo({top:scroll,behavior:'instant'});}});
+ if(prepared&&dailyDraft===prepared.draft){
+  const fallback=prepared.generation==='safe-fallback';
+  el('lovelyPostAiStatus').textContent=fallback?'朝の確認情報から簡易3案を準備しました（AI未取得）。AIで再作成できます。':'朝のAI3案を商品資料と照合済みです。3案を切り替えできます。';
+ }
 }
 async function load(forceSources=false){
  if(busy||el('flowProvider')?.value==='amazon')return;

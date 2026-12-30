@@ -13,6 +13,8 @@ on:
       - .github/workflows/amazon-creators-deploy.yml
       - scripts/verify-amazon-discovery.php
       - scripts/verify-chiikawa-stock.php
+      - scripts/verify-sanrio-stock.php
+      - tests/sanrio-amazon-stock.php
       - scripts/chiikawa-stock-snapshot.php
   schedule:
     - cron: '11,41 * * * *'
@@ -40,6 +42,8 @@ jobs:
           php -l server/lolipop/amazon-creators.php
           php -l server/lolipop/product-flow.php
           php tests/amazon-creators.php
+          php tests/sanrio-amazon-stock.php
+          php -l scripts/verify-sanrio-stock.php
           php tests/product-flow.php
           python3 -m py_compile scripts/build-product-directory.py
           python3 tests/test_catalog_candidates.py
@@ -74,6 +78,11 @@ jobs:
           if($status!==200||empty($d["ok"])||!array_key_exists("configured",$d)||isset($d["secret"])||isset($d["credentialId"])||isset($d["access_token"]))throw new RuntimeException("Private settings endpoint verification failed");
           echo "Protected Amazon settings endpoint verified; credentials withheld\n";
           ' "$am_tmp/config.php"
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            php scripts/verify-sanrio-stock.php "$am_tmp/config.php" --prefetch
+          else
+            php scripts/verify-sanrio-stock.php "$am_tmp/config.php"
+          fi
           # Refresh a private short-lived stock snapshot on the runner, which can access
           # public official store pages when the hosting server's route is unavailable.
           if php scripts/chiikawa-stock-snapshot.php "$am_tmp/rakuten-settings.php" > "$am_tmp/chiikawa-stock-snapshot.php"; then
@@ -94,11 +103,13 @@ jobs:
             echo 'No live official shop product snapshot; retained any unexpired prior file.'
           fi
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            sleep 6
             php scripts/verify-amazon-discovery.php "$am_tmp/config.php" --output="$RUNNER_TEMP/amazon-candidates.json"
             php scripts/export-rakuten-candidates.php "$am_tmp/config.php" --output="$RUNNER_TEMP/rakuten-candidates.json"
             # Bounded morning prefetch aligns with the two makers on the Today tab.
             php scripts/verify-chiikawa-stock.php "$am_tmp/config.php" --prefetch
           else
+            sleep 6
             php scripts/verify-chiikawa-stock.php "$am_tmp/config.php"
             sleep 5
             php scripts/verify-amazon-discovery.php "$am_tmp/config.php" --search-pages

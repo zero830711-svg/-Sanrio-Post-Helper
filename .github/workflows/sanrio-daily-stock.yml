@@ -1,0 +1,65 @@
+name: Sanrio daily exact stock check
+on:
+  push:
+    branches: [main]
+    paths: ['server/lolipop/daily-stock-check.php', 'tests/daily-stock-check.php', '.github/workflows/sanrio-daily-stock.yml']
+  pull_request:
+    paths: ['server/lolipop/daily-stock-check.php', 'tests/daily-stock-check.php', '.github/workflows/sanrio-daily-stock.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-daily-stock-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+      - run: php -l server/lolipop/daily-stock-check.php && php tests/daily-stock-check.php
+      - if: github.event_name != 'pull_request'
+        env:
+          LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+          LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          LOLIPOP_TREND_DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+        run: |
+          set -eu
+          umask 077
+          t=$(mktemp -d)
+          trap 'rm -rf "$t"' EXIT
+          sudo apt-get update -qq
+          sudo apt-get install --yes lftp
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          put server/lolipop/daily-stock-check.php -o daily-stock-check-next.php
+          mv -f daily-stock-check-next.php daily-stock-check.php
+          get config.php -o "$t/config.php"
+          bye
+          LFTP
+          php -r '
+          $config=require $argv[1];
+          $url="https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/";
+          $c=curl_init($url."daily-stock-check.php");
+          curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>55]);
+          curl_exec($c);
+          if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==401)throw new RuntimeException("Stock API not protected");
+          $headers=["Authorization: Bearer ".$config["sync_key"],"Origin: https://zero830711-svg.github.io","Content-Type: application/json"];
+          curl_setopt_array($c,[CURLOPT_URL=>$url."daily-pipeline.php",CURLOPT_HTTPHEADER=>$headers]);
+          $feed=json_decode((string)curl_exec($c),true);
+          $item=$feed["items"][0]??null;
+          if(!$item){echo "Authorized feed has no items; stock API authorization verified.\n";exit;}
+          curl_setopt_array($c,[CURLOPT_URL=>$url."daily-stock-check.php",CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode(["items"=>[["url"=>$item["url"],"code"=>$item["code"]]]])]);
+          $d=json_decode((string)curl_exec($c),true);
+          $r=$d["items"][0]??[];
+          if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==200||!($d["ok"]??false)||($r["url"]??"")!==$item["url"]||!in_array($r["status"]??"",["in_stock","out_of_stock","unknown"],true))throw new RuntimeException("Stock API mismatch");
+          if($r["status"]==="in_stock"&&(!is_int($r["price"]??null)||$r["price"]<1))throw new RuntimeException("Stock price missing");
+          echo "Stock API authorized response: ".$r["status"]."\n";
+          ' "$t/config.php"
