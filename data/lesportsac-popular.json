@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T22:18:58+00:00",
+    "fetchedAt": "2026-12-30T06:50:03+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -29,19 +29,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF0465/",
-            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 7507HJ42 LeSportsac",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/tf0465-01_1.jpg",
-            "price": "28,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99896334": false
-            },
-            "prices": {
-                "sku-01": 28600
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TF0433/",
             "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 1010HJ42 LeSportsac",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/433/tf0433-01_1.jpg",
@@ -52,6 +39,19 @@
             },
             "prices": {
                 "sku-01": 20900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF0465/",
+            "title": "【公式】[LeSportsac×Hello Kitty] レスポートサック ショルダーバッグ 7507HJ42 LeSportsac",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/465/tf0465-01_1.jpg",
+            "price": "28,600円",
+            "preorder": false,
+            "stock": {
+                "variant-99896334": false
+            },
+            "prices": {
+                "sku-01": 28600
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T12:49:26+00:00",
+    "fetchedAt": "2026-12-30T06:50:57+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -24,7 +24,7 @@
             "title": "《 Hello Kitty × russet 》リバーシブルトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/249/tk4249-05_1.jpg",
             "price": "34,100円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100037380": true,
                 "variant-100037382": true,
@@ -85,7 +85,7 @@
             "price": "36,300円",
             "preorder": false,
             "stock": {
-                "variant-100037383": true,
+                "variant-100037383": false,
                 "variant-100037387": false
             },
             "prices": {

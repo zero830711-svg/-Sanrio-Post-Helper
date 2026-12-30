@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-29T22:28:55+00:00",
+    "fetchedAt": "2026-12-30T06:57:10+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -35,23 +35,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR3785/",
-            "title": "【HELLO KITTY*VIS】キルティングチェーンバッグ/2WAY",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr3785-02_1.jpg",
-            "price": "7,909円",
-            "preorder": false,
-            "stock": {
-                "variant-100198498": true,
-                "variant-100198499": true,
-                "variant-100198500": true
-            },
-            "prices": {
-                "sku-02": 7909,
-                "sku-01": 7909,
-                "sku-03": 7909
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TR3783/",
             "title": "【HELLO KITTY*VIS】WEB限定リボンチャームミドル2WAYトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/783/tr3783-01_1.jpg",
@@ -82,16 +65,20 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK7939/",
-            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/939/sk7939-01_1.jpg",
-            "price": "2,171円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TR3785/",
+            "title": "【HELLO KITTY*VIS】キルティングチェーンバッグ/2WAY",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr3785-02_1.jpg",
+            "price": "7,909円",
             "preorder": false,
             "stock": {
-                "variant-98896827": true
+                "variant-100198498": true,
+                "variant-100198499": true,
+                "variant-100198500": true
             },
             "prices": {
-                "sku-01": 2171
+                "sku-02": 7909,
+                "sku-01": 7909,
+                "sku-03": 7909
             }
         },
         {
@@ -107,6 +94,19 @@
             "prices": {
                 "sku-02": 3949,
                 "sku-01": 3949
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK7939/",
+            "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/939/sk7939-01_1.jpg",
+            "price": "2,171円",
+            "preorder": false,
+            "stock": {
+                "variant-98896827": true
+            },
+            "prices": {
+                "sku-01": 2171
             }
         },
         {
