@@ -16,8 +16,17 @@ permissions:
   id-token: write
 concurrency: sanrio-metrics
 jobs:
+  quality-test:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: php -l server/lolipop/sanrio-insights.php && node --check sanrio-insights.js && python3 -m unittest discover -s tests -p 'test_google_metrics_quality.py'
   sync:
-    if: github.ref == 'refs/heads/main' && !inputs.smart_only
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.smart_only
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -110,7 +119,7 @@ jobs:
           PY
 
   smart-work-lab:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
