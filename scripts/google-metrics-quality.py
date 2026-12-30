@@ -105,3 +105,34 @@ def collect(post, token, site, property_id, save, *, strip_ga_date=False, now=No
                 info['status']='stale';failed.append(source)
         print('Metrics source',source,info['status'],'days',info['days'],'rows',info['rows'],'latest',info['latest'], 'reason',info.get('error','-'),flush=True)
     return collected, sources, sorted(set(failed)), count
+
+
+def study_groups(day, manifest):
+    """Only the three planned dates; fourteen fixed public URLs inside the existing daily cap."""
+    from urllib.parse import urlsplit
+    if day not in manifest['days']:return {}
+    groups=manifest['groups'];seen=set()
+    if set(groups)!={'target','control'}:raise ValueError('study schema')
+    for urls in groups.values():
+        if not isinstance(urls,list) or len(urls)!=7:raise ValueError('study size')
+        for url in urls:
+            p=urlsplit(url)
+            if p.scheme!='https' or p.netloc!='sanrio-fan.site' or p.query or p.fragment or not p.path.endswith('/') or url in seen:raise ValueError('study URL')
+            seen.add(url)
+    return groups
+
+def study_summary(groups,audit,intervention_at=None):
+    """Count inspected rows, not failed/missing URLs, with actual Google-reported crawl timestamps."""
+    result={}
+    rows={x[0]:x for x in audit}
+    def since_change(value):
+        if not value or not intervention_at:return False
+        try:return dt.datetime.fromisoformat(value.replace('Z','+00:00'))>=dt.datetime.fromisoformat(intervention_at.replace('Z','+00:00'))
+        except (ValueError,TypeError):return False
+    for group,urls in groups.items():
+        available=[rows[u] for u in urls if u in rows]
+        result[group]={'planned':len(urls),'verified':len(available),'unavailable':len(urls)-len(available),
+          'indexed':sum(a[1]=='PASS' for a in available),'unknown_to_google':sum('unknown to google' in a[2].lower() or '認識されていません' in a[2] for a in available),
+          'last_crawl_reported':sum(bool(a[3]) for a in available),
+          'crawled_since_intervention':sum(since_change(a[3]) for a in available) if intervention_at else None}
+    return result

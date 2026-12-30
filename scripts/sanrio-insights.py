@@ -55,12 +55,18 @@ for page in range(1,16):
     except Exception:
         catalog_status='unavailable';break
 recent=list(catalog)[:20]
+# The controlled link study uses the existing daily URL-inspection allowance.
+import pathlib
+study_manifest=json.loads(pathlib.Path('scripts/sanrio-crawl-study-cohort.json').read_text()) if 'quality' in globals() else {}
+study=quality['study_groups'](day_jp,study_manifest) if study_manifest else {}
+study_urls=[url for urls in study.values() for url in urls]
+for url in study_urls:catalog.setdefault(url,'')
 catalog.setdefault(site,'')
 for k,_ in pages.most_common(100):
     if k.startswith('/') and len(k)<400 and '?' not in k:catalog.setdefault(site+k.lstrip('/'),'')
 rest=list(catalog);random.Random(day_jp).shuffle(rest)
 rest.sort(key=lambda k:seen.get(k,''))
-queue=[k for k in dict.fromkeys(recent+rest) if k not in reserved][:max(0,100-len(reserved))]
+queue=[k for k in dict.fromkeys(study_urls+recent+rest) if k not in reserved][:max(0,100-len(reserved))]
 # Reserve the day's entire bounded batch in the same private DB before sending requests.
 # An interrupted run is intentionally not re-issued on the same day.
 if queue:
@@ -96,6 +102,11 @@ if not audit or stop or errors or catalog_status!='complete' or len(attempted)<t
 inspection_health=dict(pool=len(catalog),catalogStatus=catalog_status,target=target,reserved=len(reserved),attempted=len(attempted),verified=len(audit),errors=errors,status='degraded' if 'inspection' in failed else 'ok')
 health.update(inspection=inspection_health,failed=sorted(failed))
 report.update(audit=audit,features=meta,attempted=attempted,reserved=reserved,scanDate=day_jp,poolSize=len(catalog),inspectionHealth=inspection_health,health=health)
+if study:
+    study_result=quality['study_summary'](study,audit,study_manifest.get('interventionAt'))
+    report['crawlStudy']=dict(day=day_jp,groups=study_result)
+    health['crawlStudy']=report['crawlStudy']
+    print('Crawl study inspection',json.dumps(study_result,ensure_ascii=False),flush=True)
 if failed:terms=[];report['terms']=[]
 save([['dashboard',day_jp,report],['health',day_jp,health]])
 unknown=[a for a in audit if '認識されていません' in a[2] or 'unknown to google' in a[2].lower()]
