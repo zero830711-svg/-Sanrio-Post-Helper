@@ -139,3 +139,19 @@ foreach(['OUTOFSTOCK','PREORDER','LEADTIME','UNKNOWN',''] as $type){$bad=$chiiRo
 $bad=$chiiRow;$bad['offersV2']['listings'][0]['merchantInfo']['id']='OTHERSELLER';check_am(!$chiiFn($bad),'Non-Amazon seller accepted');
 $bad=$chiiRow;$bad['itemInfo']['byLineInfo']['brand']['displayValue']='Unknown';check_am(!$chiiFn($bad),'Unknown brand accepted');
 echo "Chiikawa Amazon seller, brand and explicit in-stock test passed\n";
+
+$at=1800000000;$calls=[];
+$search=static function($s,$maker)use(&$calls){$calls[]=$maker;return ['items'=>[['title'=>'ちいかわ テスト商品','maker'=>$maker,'url'=>'https://www.amazon.co.jp/dp/B000000001?tag=test-22','image'=>'https://m.media-amazon.com/images/I/test.jpg','seller'=>'Amazon.co.jp','inStock'=>true]],'partnerTag'=>$s['partnerTag']];};
+[$chiState,$chiResult]=am_chii_stock_tick([],$settings,'スケーター',$at,$search);
+check_am(count($calls)===1&&$chiResult['checkedAt']===$at&&$chiResult['ok']===true,'Chiikawa stock fetch missing evidence timestamp');
+[$chiState,$cached]=am_chii_stock_tick($chiState,$settings,'スケーター',$at+1799,$search);
+check_am(count($calls)===1&&$cached['checkedAt']===$at&&!empty($cached['cached']),'Cached stock claimed a fresh check or made duplicate call');
+[$chiState,$second]=am_chii_stock_tick($chiState,$settings,'グルマンディーズ',$at+1799,$search);
+check_am($calls===['スケーター','グルマンディーズ']&&$second['checkedAt']===$at+1799,'Second maker did not receive independent evidence');
+check_am(am_chii_stock_cached($chiState,$settings,'スケーター',$at+1800)===null,'Stale stock cache not expired');
+check_am(am_chii_stock_cached($chiState,array_replace($settings,['partnerTag'=>'different-22']),'グルマンディーズ',$at+1799)===null,'Different credentials reused old affiliate data');
+[$chiState,$bad]=am_chii_stock_tick($chiState,$settings,'粧美堂',$at+1800,static function(){throw new AmConnectionException(429,false);});
+check_am(!$bad['ok']&&$chiState['nextAt']===$at+1800+21600&&$bad['upstreamStatus']===429,'Provider backoff missing');
+[$chiState,$paused]=am_chii_stock_tick($chiState,$settings,'バンダイ',$at+1801,$search);
+check_am(!$paused['ok']&&count($calls)===2&&$paused['items']===[],'Unverified stock returned or retry bypassed provider cooldown');
+echo "Independent Chiikawa maker cache, true timestamps, expiry and provider backoff verified\n";

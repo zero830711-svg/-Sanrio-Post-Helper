@@ -9,8 +9,8 @@
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Sanrio Post Helper</title>
-<link rel="stylesheet" href="./styles.css?v=2026.12.30-3806">
-<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.30-3806">
+<link rel="stylesheet" href="./styles.css?v=2026.12.30-3807">
+<link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.30-3807">
 <style>
 #accountApp .home-tabs.candidate-tabs{
   grid-template-columns:repeat(9,minmax(44px,1fr));
@@ -321,6 +321,13 @@
 #otaPanel #otaToday .ota-row-info strong{font-size:13px;line-height:1.28}
 #otaPanel #otaToday .ota-row-info .backup-note{font-size:11px;line-height:1.3;margin:1px 0}
 #otaPanel #otaToday .ota-row-actions button{min-height:44px;font-size:11px;line-height:1.2;padding:5px 3px;white-space:normal;overflow-wrap:anywhere}
+#otaPanel #otaToday .chi-evergreen-row .ota-thumb-slot,#otaPanel #otaToday .chi-evergreen-row .ota-thumb{max-width:100%;object-fit:contain}
+#otaPanel #otaToday .chi-evergreen-row .ota-row-actions button{white-space:nowrap;overflow-wrap:normal;min-width:0;padding:5px 2px;font-size:11px}
+#otaToday .chi-stock-label{font-size:11px;font-weight:700;color:#a74367;display:block;margin-bottom:2px}
+#otaToday .chi-stock-variants{grid-column:1/-1;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:5px;min-width:0}
+#otaToday .chi-stock-variant{display:grid;grid-template-columns:42px minmax(0,1fr) 66px;gap:5px;align-items:center;padding:4px 0;min-height:44px}
+#otaToday .chi-stock-variant img{width:42px;height:42px;object-fit:contain}#otaToday .chi-stock-variant button{font-size:11px;padding:5px;margin:0;white-space:nowrap}
+#chiEvergreenNext{width:100%;min-height:44px;margin-top:6px}#otaToday .chi-stock-waits{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:12px}#otaToday .chi-stock-wait-row{display:flex;gap:5px;align-items:center;margin:4px 0;flex-wrap:wrap}#otaToday .chi-stock-wait-row a{flex:1;min-width:100px;overflow-wrap:anywhere}#otaStockWait[hidden],#otaStockCheck[hidden]{display:none!important}
 #otaToday .ota-today-badges{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin:2px 0;font-size:11px;line-height:1.25}
 #otaToday .ota-today-price{font-weight:700;color:#68465e;white-space:nowrap}
 #otaToday .ota-today-route{background:#f4eaf0;color:#72556a;border-radius:4px;padding:2px 4px;font-weight:700}
@@ -565,7 +572,7 @@
 <details><summary>記事の情報を確認</summary><p id="otaFacts" class="backup-note"></p></details>
 <dialog id="otaPreviewPost" aria-label="共有前の確認"><div class="ota-review-head"><strong>ちいかわfan info</strong><button type="button" class="small-btn" id="otaReviewClose">閉じる</button></div><p id="otaReviewSummary" class="ota-review-summary"></p><p id="otaReviewWarning" class="backup-note"></p><p id="otaReviewBody"></p><div id="otaReviewPhotos"></div><details><summary>投稿後の返信</summary><p id="otaReviewReply"></p></details><button type="button" id="otaReviewShare" class="small-btn">共有する</button></dialog>
 <div id="otaShareStart" tabindex="-1" role="group" aria-label="共有とコピー"><div id="otaPostCheck" aria-label="投稿前の確認"><div class="ota-check-chips"><span id="otaReadyText"></span><span id="otaReadyPhotos"></span><span id="otaReadyLinks"></span><span id="otaReadySave"></span></div><p id="otaReadyWarning" class="backup-note"></p></div><button id="otaShare" class="small-btn primary" type="button">本文＋写真を共有</button> <button id="otaSharePhotosOnly" class="small-btn" type="button" hidden>写真だけ共有</button> <button id="otaShareTextOnly" class="small-btn" type="button" hidden>選んだ写真を残して本文だけ共有</button><button type="button" class="small-btn" id="otaReview">投稿前確認</button><button id="otaCopy" class="small-btn" type="button">本文コピー</button><div id="otaSaveNotice" style="flex-basis:100%;font-size:12px" role="status"></div><p id="otaEditorStatus" class="backup-note" aria-live="polite"></p></div>
-<div class="cloud-sync-actions prepare-finish-actions"><button id="otaDone" class="small-btn" type="button">投稿済み</button><button id="otaSkip" class="small-btn" type="button">見送る</button><button id="otaBackBottom" class="small-btn" type="button">一覧へ戻る</button></div></section>
+<div class="cloud-sync-actions prepare-finish-actions"><button id="otaDone" class="small-btn" type="button">投稿済み</button><button id="otaStockCheck" class="small-btn" type="button" hidden>在庫を再確認</button><button id="otaStockWait" class="small-btn" type="button" hidden>在庫切れ確認・再入荷待ち</button><button id="otaSkip" class="small-btn" type="button">見送る</button><button id="otaBackBottom" class="small-btn" type="button">一覧へ戻る</button></div></section>
 </section>
 <header class="home-header">
 <div class="home-heading"><div class="badge">Sanrio fan info</div>
@@ -1445,22 +1452,22 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./work-sync.js?v=2026.12.30-3806"></script><script src="./product-group.js?v=2026.12.30-3806"></script><script src="./today-ops.js?v=2026.12.30-3806"></script>
+<script src="./work-sync.js?v=2026.12.30-3807"></script><script src="./product-group.js?v=2026.12.30-3807"></script><script src="./today-ops.js?v=2026.12.30-3807"></script>
 <script src="./archive-score.js?v=3775"></script>
 <script src="./today-plus.js?v=3780"></script>
-<script src="./app.js?v=2026.12.30-3806"></script>
-<script src="./candidate-edit.js?v=2026.12.30-3806"></script>
-<script src="./reuse-draft.js?v=2026.12.30-3806"></script>
+<script src="./app.js?v=2026.12.30-3807"></script>
+<script src="./candidate-edit.js?v=2026.12.30-3807"></script>
+<script src="./reuse-draft.js?v=2026.12.30-3807"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
 <script src="./new-product-ranking.js?v=20261005-3451"></script>
-<script src="./lovely-watch.js?v=2026.12.30-3806"></script>
+<script src="./lovely-watch.js?v=2026.12.30-3807"></script>
 <style>#lovelyPanel .lovely-row{padding:14px 0;border-bottom:1px solid #eadde5;display:flex;gap:12px;align-items:center}#lovelyPanel .lovely-row>div{flex:1;min-width:0}#lovelyPanel .lovely-row button{flex-shrink:0}#lovelyEditor label{display:block;margin:16px 0}#lovelyEditor input:not([type=checkbox]),#lovelyEditor textarea,#lovelyEditor select{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid #eadde5;border-radius:12px;font:inherit}#lovelyEditor[hidden]{display:none}#lovelyEditor{border-top:1px solid #eadde5;margin-top:16px;padding-top:16px}#lovelyPanel summary{cursor:pointer}#lovelyPanel a{overflow-wrap:anywhere}.lovely-product-images{display:flex;flex-wrap:wrap;gap:12px}.lovely-product-images>div{flex:1 1 140px;max-width:240px}.lovely-product-images img{width:100%;height:180px;object-fit:contain;border:1px solid #eadde5;border-radius:12px}.lovely-product-images button{margin-top:8px}#lovelyProductInfo ul{padding-left:22px;overflow-wrap:anywhere}</style>
-<script src="./otaota.js?v=2026.12.30-3806"></script>
+<script src="./otaota.js?v=2026.12.30-3807"></script>
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
-<script src="./news.js?v=2026.12.30-3806"></script>
-<script src="./sanrio-overseas.js?v=2026.12.30-3806"></script>
-<script defer src="./flash.js?v=2026.12.30-3806"></script>
+<script src="./news.js?v=2026.12.30-3807"></script>
+<script src="./sanrio-overseas.js?v=2026.12.30-3807"></script>
+<script defer src="./flash.js?v=2026.12.30-3807"></script>
 <script defer src="./flash-settings.js?v=3778"></script>
 <script src="./post-ai.js?v=20261005-3451"></script>
 <script>
@@ -1478,11 +1485,11 @@ window.addEventListener("load",()=>{
 });
 </script>
 <script src="./blog-export.js?v=20261018-catalog2"></script>
-<script src="./product-flow.js?v=2026.12.30-3806"></script>
-<script src="./amazon-product-search.js?v=2026.12.30-3806"></script>
+<script src="./product-flow.js?v=2026.12.30-3807"></script>
+<script src="./amazon-product-search.js?v=2026.12.30-3807"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.30-3806"></script>
-<script src="./recall.js?v=2026.12.30-3806"></script>
+<script src="./post-queue.js?v=2026.12.30-3807"></script>
+<script src="./recall.js?v=2026.12.30-3807"></script>
 <script src="./x-zip-update.js?v=4"></script>
 </body>
 </html>

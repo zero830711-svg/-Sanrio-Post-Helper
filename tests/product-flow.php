@@ -130,3 +130,19 @@ pf_check(!pf_chii_public_row(str_replace($publicUrl,'https://item.rakuten.co.jp/
 echo "Chiikawa official store HTML availability and original search affiliate link verified\n";
 $flatImage=$chii;$flatImage['mediumImageUrls']=['https://thumbnail.image.rakuten.co.jp/@0_mall/casmin/cabinet/chii.jpg?_ex=128x128'];
 pf_check(count(pf_chii_stock_rows(['items'=>[$flatImage]],'casmin',['affiliateId'=>$aid]))===1,'String-form image from stock API rejected');
+
+pf_check(count(PF_CHII_SHOPS)===7&&PF_CHII_SHOP_IDS['marushin-onlineshop']==='412525'&&PF_CHII_SHOP_IDS['lecdirect']==='206739'&&PF_CHII_SHOP_IDS['lecdirect-2']==='313323','Expanded official stores or store IDs missing');
+pf_check(!pf_chii_stock_rows(['items'=>[array_diff_key($chii,['availability'=>true])]],'casmin',['affiliateId'=>$aid]),'Missing stock evidence accepted');
+$all=array_map(static fn($i)=>'https://item.rakuten.co.jp/casmin/chii'.$i.'/',range(1,30));
+$sample1=pf_chii_sample_urls($all,1800);
+$sample2=pf_chii_sample_urls($all,3600);
+pf_check(count($sample1)===8&&count(array_unique($sample1))===8&&array_slice($sample1,0,2)===array_slice($all,0,2)&&$sample1!==$sample2,'Bounded product search rotation failed');
+pf_check(pf_chii_exact_url($publicUrl)===['url'=>$publicUrl,'shop'=>'casmin']&&pf_chii_exact_url('https://item.rakuten.co.jp/lecdirect-2/chii/')!==null,'Exact official product URL rejected');
+foreach(['https://item.rakuten.co.jp/casmin/chii/?foo=bar','https://item.rakuten.co.jp/casmin/','https://item.rakuten.co.jp/other/chii/','https://item.rakuten.co.jp.evil.test/casmin/chii/','https://search.rakuten.co.jp/search/mall/chiikawa/'] as $url)pf_check(!pf_chii_exact_url($url),'Non-exact or unverified shop URL accepted');
+$at=1800000000;
+$in=pf_chii_public_status($publicHtml,$publicUrl,'casmin',['affiliateId'=>$aid],$at);
+pf_check($in['status']==='in_stock'&&$in['checkedAt']===$at&&$in['item']===$publicRow,'Exact checked stock did not retain the matching product/affiliate');
+$out=pf_chii_public_status(str_replace('InStock','OutOfStock',$publicHtml),$publicUrl,'casmin',['affiliateId'=>$aid],$at);
+pf_check($out['status']==='out_of_stock'&&!isset($out['item']),'Confirmed sold out may not be a postable offer');
+foreach(['',str_replace('InStock','PreOrder',$publicHtml),str_replace($publicUrl,'https://item.rakuten.co.jp/casmin/other/',$publicHtml),$publicHtml.'<meta itemprop="availability" content="https://schema.org/OutOfStock">'] as $bad)pf_check(pf_chii_public_status($bad,$publicUrl,'casmin',['affiliateId'=>$aid],$at)['status']==='unknown','Failed, ambiguous, or wrong product page falsely confirmed');
+echo "Official store coverage, rotating discovery, and exact tri-state confirmation verified\n";

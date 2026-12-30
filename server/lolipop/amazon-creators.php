@@ -80,7 +80,7 @@ function am_results(array $data,bool $withEans=false,array $verifiedJans=[],stri
    if(!$asin||($row['asin']??'')!==$asin||($params['tag']??'')!==$partnerTag||preg_match('/中古|非公式|並行輸入|訳あり/u',$title))continue;
    foreach($row['offersV2']['listings']??[] as $offer){
     if(($offer['condition']['value']??'')!=='New'||($offer['isBuyBoxWinner']??false)!==true||($offer['merchantInfo']['id']??'')!=='AN1VRQENFRJN5')continue;
-    if($stockOnly&&(!in_array(str_replace('_','',strtoupper((string)($offer['availability']['type']??''))),['INSTOCK','INSTOCKSCARCE'],true)||!$image||!preg_match('/ちいかわ|chiikawa/iu',$title)||preg_match('/予約|発売予定|取り寄せ|受注|非正規|在庫切れ|完売|サンリオ|すみっコぐらし|ポケモン|ディズニー|スヌーピー|ミッフィー/iu',$title)))continue;
+    if($stockOnly&&(!in_array(str_replace('_','',strtoupper((string)($offer['availability']['type']??''))),['INSTOCK','INSTOCKSCARCE'],true)||!am_product_image_url($image)||!preg_match('/ちいかわ|chiikawa/iu',$title)||preg_match('/予約|発売予定|取り寄せ|受注|非正規|在庫切れ|完売|サンリオ|すみっコぐらし|ポケモン|ディズニー|スヌーピー|ミッフィー/iu',$title)))continue;
     $codes=array_unique($row['itemInfo']['externalIds']['eans']['displayValues']??[]);
     $jan=count($codes)===1&&preg_match('/^[0-9]{13}$/D',(string)reset($codes))?(string)reset($codes):'';
     $out[]=['title'=>mb_substr($title,0,500),'url'=>$url,'image'=>$image,'maker'=>$maker,'seller'=>'Amazon.co.jp','jan'=>$jan]+($stockOnly?['inStock'=>true,'price'=>(($offer['price']['money']['currency']??'')==='JPY'?(int)($offer['price']['money']['amount']??0):0)]:[]);
@@ -187,6 +187,41 @@ function am_auto_tick(array $state,array $settings,int $now,?callable $search=nu
  }
  return $state;
 }
+// A distinct private stock cache: scheduled maker searches and user requests
+// share short-lived evidence and provider backoff, without rewriting any
+// existing account settings or Sanrio discovery state.
+function am_chii_makers():array{return ['スケーター','グルマンディーズ','粧美堂','カミオジャパン','マリモクラフト','サンスター文具','丸眞','エンスカイ','バンダイ','サン・アロー'];}
+function am_chii_stock_state(array $state,array $settings,int $now):array{
+ $fingerprint=hash('sha256',json_encode(am_validate($settings),JSON_THROW_ON_ERROR));
+ if(($state['fingerprint']??'')!==$fingerprint)return ['fingerprint'=>$fingerprint,'makers'=>[],'nextAt'=>0];
+ $state['makers']=array_filter($state['makers']??[],static fn($entry)=>is_array($entry)&&($entry['checkedAt']??0)>$now-1800&&($entry['checkedAt']??0)<=$now);
+ return $state;
+}
+function am_chii_stock_cached(array $state,array $settings,string $maker,int $now):?array{
+ $state=am_chii_stock_state($state,$settings,$now);
+ if(isset($state['makers'][$maker]))return $state['makers'][$maker]+['cached'=>true];
+ if(($state['nextAt']??0)>$now)return ['ok'=>false,'items'=>[],'error'=>'Amazonへの確認を保留しています。時間をおいて再試行してください。','stage'=>$state['stage']??'unknown','upstreamStatus'=>$state['upstreamStatus']??0];
+ return null;
+}
+function am_chii_stock_tick(array $state,array $settings,string $maker,int $now,?callable $search=null):array{
+ if(!in_array($maker,am_chii_makers(),true))throw new RuntimeException('メーカーを確認してください。');
+ $state=am_chii_stock_state($state,$settings,$now);
+ if(($result=am_chii_stock_cached($state,$settings,$maker,$now))!==null)return [$state,$result];
+ try{
+  $result=$search?$search($settings,$maker):am_search($settings,$maker.' ちいかわ',null,1,false,[],'',$maker,true);
+  $result+=['ok'=>true,'checkedAt'=>$now];
+  // Fresh result timestamp is the start of the actual provider request, not
+  // a later cache read. An empty successful search can also be cached.
+  $state['makers'][$maker]=$result;$state['nextAt']=0;unset($state['stage'],$state['upstreamStatus']);
+ }catch(Throwable $e){
+  $state['nextAt']=$now+300;
+  $state['stage']=$e instanceof AmConnectionException?$e->stage:'unknown';
+  $state['upstreamStatus']=$e instanceof AmConnectionException?$e->upstreamStatus:0;
+  if(in_array($state['upstreamStatus'],[401,403,429],true))$state['nextAt']=$now+21600;
+  $result=['ok'=>false,'items'=>[],'error'=>$e instanceof AmConnectionException?$e->getMessage():'Amazonの商品確認に失敗しました。','stage'=>$state['stage'],'upstreamStatus'=>$state['upstreamStatus']];
+ }
+ return [$state,$result];
+}
 if(defined('SPH_AMAZON_TEST'))return;
 function am_out(array $d,int $status=200):void{http_response_code($status);header('Content-Type: application/json; charset=utf-8');echo json_encode($d,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);exit;}
 $config=require __DIR__.'/config.php';$origin=$_SERVER['HTTP_ORIGIN']??'';header('Cache-Control: no-store');header('X-Content-Type-Options: nosniff');
@@ -207,7 +242,7 @@ try{
   if(!is_string($url)||!am_product_image_url($url))am_out(['ok'=>false,'error'=>'Amazonの商品画像URLを確認してください。'],400);
   am_send_image($url);
  }
- if($action==='settings'){$s=am_validate($d);am_write($path,$s);am_write(am_dir().'/auto.php',[]);$tokenPath=am_dir().'/token.php';if(is_file($tokenPath))unlink($tokenPath);am_out(['ok'=>true]+am_public($s));}
+ if($action==='settings'){$s=am_validate($d);am_write($path,$s);am_write(am_dir().'/auto.php',[]);am_write(am_dir().'/chiikawa-stock.php',[]);$tokenPath=am_dir().'/token.php';if(is_file($tokenPath))unlink($tokenPath);am_out(['ok'=>true]+am_public($s));}
  if(!in_array($action,['search','discover','verified-character','chiikawa-stock'],true))am_out(['ok'=>false,'error'=>'操作を確認してください。'],400);
  $page=$d['page']??1;if($action!=='discover'&&(!is_int($page)||$page<1||$page>10))am_out(['ok'=>false,'error'=>'検索ページは1〜10で指定してください。'],400);
  $sortBy=$action==='search'?($d['sortBy']??''):'';
@@ -215,7 +250,7 @@ try{
  $verifiedJans=[];$stockMaker='';
  if($action==='chiikawa-stock'){
   $stockMaker=$d['maker']??'';
-  if(!is_string($stockMaker)||!in_array($stockMaker,['スケーター','グルマンディーズ','粧美堂','カミオジャパン','マリモクラフト','サンスター文具','丸眞','エンスカイ','バンダイ','サン・アロー'],true))am_out(['ok'=>false],400);
+  if(!is_string($stockMaker)||!in_array($stockMaker,am_chii_makers(),true))am_out(['ok'=>false],400);
  }
  if($action==='verified-character'){
   $verifiedJans=$d['jans']??null;
@@ -224,6 +259,8 @@ try{
    am_out(['ok'=>false,'error'=>'照合用の商品JANを確認してください。'],400);
  }
  $s=am_read($path);if(!am_public($s)['configured'])am_out(['ok'=>false,'error'=>'先に認証情報を保存してください。'],400);
+ $stockPath=am_dir().'/chiikawa-stock.php';
+ if($stockMaker!==''&&$page===1){$hit=am_chii_stock_cached(am_read($stockPath),$s,$stockMaker,time());if($hit!==null)am_out($hit,empty($hit['ok'])?502:200);}
  $lock=fopen(am_dir().'/search.lock.php','c+');chmod(am_dir().'/search.lock.php',0600);if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))throw new RuntimeException('Amazonを確認中です。少し待ってください。');
  try{
   if($action==='discover'){
@@ -233,6 +270,13 @@ try{
     $last=(int)stream_get_contents($lock);if(time()-$last<5)throw new RuntimeException('5秒以上間隔をあけてください。');rewind($lock);ftruncate($lock,0);fwrite($lock,(string)time());fflush($lock);
     $state=am_auto_tick($state,$s,time());am_write(am_dir().'/auto.php',$state);$result=['ok'=>($state['autoState']??'')!=='error']+am_auto_public($state,time());
     if(!$result['ok'])$result+=['error'=>$state['autoError'],'stage'=>$state['failureStage']??'unknown','upstreamStatus'=>$state['upstreamStatus']??0];
+   }
+  }elseif($stockMaker!==''&&$page===1){
+   $state=am_read($stockPath);$result=am_chii_stock_cached($state,$s,$stockMaker,time());
+   if($result===null){
+    rewind($lock);$last=(int)stream_get_contents($lock);if(time()-$last<5)throw new RuntimeException('5秒以上間隔をあけてください。');
+    rewind($lock);ftruncate($lock,0);fwrite($lock,(string)time());fflush($lock);
+    [$state,$result]=am_chii_stock_tick($state,$s,$stockMaker,time());am_write($stockPath,$state);
    }
   }else{$last=(int)stream_get_contents($lock);if(time()-$last<5)throw new RuntimeException('5秒以上間隔をあけてください。');rewind($lock);ftruncate($lock,0);fwrite($lock,(string)time());fflush($lock);$result=am_search($s,$stockMaker!==''?$stockMaker.' ちいかわ':(string)($d['keywords']??'サンリオ'),null,$page,false,$verifiedJans,$sortBy,$stockMaker,$stockMaker!=='');if($stockMaker!=='')$result['checkedAt']=time();}
  }
