@@ -1,0 +1,27 @@
+<?php
+define('SPH_NEWS_TEST',true);
+require __DIR__.'/../server/lolipop/news.php';
+function expect_variant($v){if(!$v)throw new RuntimeException('Product variants regression failed');}
+$item=['mode'=>'product','title'=>'ポムポムプリン ティッシュポーチ','links'=>[['kind'=>'rakuten','url'=>'https://a.r10.to/example?x=1&y=2']]];
+$source=$item['title']."\nサイズ：横14cm×縦10.5cm\nサンキューマート";
+$photo='イエローにポムポムプリンの柄';
+$blog='https://sanrio-fan.site/sf-daily-product-7dc5172ec7a76330ffe9/';
+$suffix=news_product_variant_suffix($item,$blog);
+$draft=['identityMatch'=>true,'drafts'=>[
+ ['body'=>'💛🎀【ポムポムプリンのティッシュポーチ】🎀💛'."\n横14cm×縦10.5cm",'evidence'=>['横14cm×縦10.5cm']],
+ ['body'=>'🎀 ポムポムプリンのティッシュポーチ！'."\nイエローにポムポムプリンの柄が可愛い💛",'evidence'=>[$photo]],
+ ['body'=>'🍮 ポムポムプリン好きに気になるティッシュポーチ💛','evidence'=>[$item['title']]]
+]];
+$price=news_product_variant_price(['yen'=>429,'checkedAt'=>gmdate('c')]);
+expect_variant(str_contains($price,'429円'));
+expect_variant(news_product_variant_price(['yen'=>429,'checkedAt'=>'2000-01-01T00:00:00Z'])==='');
+$rows=news_product_variant_validate($draft,$item,$source,$photo,$suffix,$price);
+expect_variant(count($rows)===3&&str_contains($rows[0]['text'],$blog)&&!str_contains($rows[0]['text'],'a.r10.to'));
+expect_variant(str_contains($rows[0]['text'],'429円')&&str_ends_with($rows[0]['text'],'#pr')&&post_ai_weight($rows[0]['text'])<=280);
+foreach(['限定','登場','発売中','大人気','99cm','999円','♡','https://example.org','先着'] as $claim){
+ $bad=$draft;$bad['drafts'][0]['body'].=$claim;$rejected=false;try{news_product_variant_validate($bad,$item,$source,$photo,$suffix,$price);}catch(RuntimeException){$rejected=true;}expect_variant($rejected);
+}
+$bad=$draft;$bad['drafts'][1]['evidence']=['資料にない色'];$rejected=false;try{news_product_variant_validate($bad,$item,$source,$photo,$suffix,$price);}catch(RuntimeException){$rejected=true;}expect_variant($rejected);
+$rejected=false;try{news_product_variant_photo('https://example.org/photo.jpg');}catch(RuntimeException){$rejected=true;}expect_variant($rejected);
+expect_variant(str_contains(news_product_variant_suffix($item,''),$item['links'][0]['url']));
+echo "Product variants: price, exact links, evidence, unverified phrases, photo checks passed.\n";

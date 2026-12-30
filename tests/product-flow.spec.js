@@ -260,3 +260,21 @@ test('score separates shop, blog and posts without outbound links',()=>{
  const r=api.build(posts)({title:'ポーチ'});
  expect([r.metrics.shop.count,r.metrics.blog.count,r.metrics.ctr.count,r.metrics.spread.count,r.clicks]).toEqual([3,4,7,15,40]);
 });
+
+test('今日のブログ用の3案は対応記事だけをリンクし、確認価格を渡す',async({page})=>{
+ const blog='https://sanrio-fan.site/sf-daily-product-7dc5172ec7a76330ffe9/',now=new Date().toISOString();
+ const item={code:'shop1:pouch',title:'ポムポムプリン ティッシュポーチ',image:'https://image.rakuten.co.jp/shop1/pouch.jpg',images:['https://image.rakuten.co.jp/shop1/pouch.jpg'],affiliate,url:product,price:429,checkedAt:now,blogUrl:blog,specs:{サイズ:'横14cm×縦10.5cm'}};
+ await setup(page,entry(),{daily:{ok:true,checkedAt:now,publishedCount:1,items:[item]}});
+ let calls=0;
+ await page.route('**/news.php?**',r=>{
+  if(new URL(r.request().url()).searchParams.get('action')!=='product-groq-draft')return r.fulfill({json:{ok:true,items:[]}});
+  calls++;const input=r.request().postDataJSON();
+  expect(input.blogUrl).toBe(blog);expect(input.priceFact.yen).toBe(429);expect(input.photo).toBeUndefined();expect(input.variantCount).toBe(3);
+  const drafts=['🎀 プリンのポーチ','💛 ポムポムプリンのティッシュポーチ','🍮 お出かけにも可愛いポーチ'].map(t=>({text:t+'\n\n🔎 ブログで詳細をチェック\n'+blog+'\n\n#サンリオ #pr'}));
+  return r.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',text:drafts[0].text,drafts}});
+ });
+ await page.locator('#homeTodayTab').click();await page.locator('#todayDailyPipeline').getByRole('button',{name:'SNS投稿準備'}).click();
+ await page.locator('#lovelyPostAi').click();await expect(page.locator('#lovelyPostAiStatus')).toContainText('AI生成済み');await expect(page.locator('#lovelyAiChoices')).toBeVisible();
+ for(let i=0;i<3;i++){await page.locator('#lovelyAiChoices [data-ai-choice="'+i+'"]').click();expect((await page.locator('#lovelyPostText').inputValue()).match(/https?:\/\/[^\s<>]+/g)).toEqual([blog]);}
+ expect(calls).toBe(1);
+});

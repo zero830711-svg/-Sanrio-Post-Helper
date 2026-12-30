@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64');
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAY0lEQVR4nO3PQQ3AIADAQEArslHCayJ4XJb0FLTznj3+bOmAVw1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oDWgNaA1oH7HbAroYlc+nAAAAAElFTkSuQmCC','base64');
 const link='https://a.r10.to/hPDrWT';
 const item={url:'https://lovely-fancy.net/sanrio/2026/10/',title:'ウサハナ コスメポーチ',date:'2026-10-03',products:[{store:'楽天',url:'https://item.rakuten.co.jp/shop/pouch/'}],productIds:['rakuten:shop:pouch'],productInfo:{title:'販売ページ名',itemCode:'shop:pouch',url:'https://item.rakuten.co.jp/shop/pouch/',price:9999,availability:1,specs:{サイズ:'約200×130×55mm',素材:'ポリエステル'},images:['https://example.com/pouch.png']}};
 async function setup(page){
@@ -133,3 +133,27 @@ for(const [button,mark] of [['lovelyDone','used'],['lovelySkip','skip']]){
   }
  });
 }
+
+test('AIの3案は一度の生成で切り替え、写真は任意で1枚、手直しと紹介リンクを保持',async({page})=>{
+ await setup(page);let calls=0;let payload;
+ const body=['🎀 ウサハナ コスメポーチ','💖 ウサハナのコスメポーチをチェック','✨ ウサハナのポーチが可愛い'];
+ await page.route('**/news.php?**',r=>{
+  if(new URL(r.request().url()).searchParams.get('action')!=='product-groq-draft')return r.fulfill({json:{ok:true,items:[]}});
+  calls++;payload=r.request().postDataJSON();
+  return r.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',text:body[0]+'\n楽天：'+link+'\n#pr',drafts:body.map(t=>({text:t+'\n楽天：'+link+'\n#pr'})),photoStatus:'used',photoObservation:'白い柄',callsToday:3}});
+ });
+ await page.locator('[data-lovely-image="0"]').check();await expect(page.locator('#lovelyPhotoCount')).toContainText('1枚準備済み');
+ await page.locator('#lovelyAiPhoto').check();
+ await page.locator('#lovelyPostAi').click();
+ await expect(page.locator('#lovelyPostAiStatus')).toContainText('AI生成済み');await expect(page.locator('#lovelyAiChoices')).toBeVisible();
+ expect(calls).toBe(1);expect(payload.variantCount).toBe(3);expect(payload.photo).toMatch(/^data:image\/jpeg;base64,/);
+ await expect(page.locator('#lovelyAiPhotoRead')).toContainText('要目視確認');
+ await page.locator('#lovelyAiChoices [data-ai-choice="1"]').click();await expect(page.locator('#lovelyPostText')).toHaveValue(new RegExp(body[1]));
+ await page.locator('#lovelyPostText').fill('手で調整した投稿\n'+link+'\n#pr');
+ await page.locator('#lovelyAiChoices [data-ai-choice="2"]').click();
+ await page.locator('#lovelyAiChoices [data-ai-choice="1"]').click();await expect(page.locator('#lovelyPostText')).toHaveValue('手で調整した投稿\n'+link+'\n#pr');
+ expect(calls).toBe(1);
+ await page.reload();await page.getByRole('tab',{name:'新着商品',exact:true}).click();await page.locator('#lovelyList button').click();
+ await expect(page.locator('#lovelyPostText')).toHaveValue('手で調整した投稿\n'+link+'\n#pr');
+ await expect(page.locator('#lovelyAiChoices')).toBeVisible();
+});
