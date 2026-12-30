@@ -72,6 +72,7 @@ jobs:
                   print('MySQL ready')
                   if not env['TOKEN']:raise SystemExit('No Google token')
                   failed=set()
+                  gsc_ok=True
                   for source,url,dims in [
                     ('ga4','https://analyticsdata.googleapis.com/v1beta/properties/553526547:runReport',['pagePath','sessionSourceMedium']),
                     ('gsc','https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fsanrio-fan.site%2F/searchAnalytics/query',['page','query'])]:
@@ -83,14 +84,16 @@ jobs:
                           try:
                               report=post(url,body,{'Authorization':'Bearer '+env['TOKEN']})
                           except err.HTTPError as e:
-                              print(source,e.code);failed.add(source);break
+                              print(source,e.code);failed.add(source)
+                              if source=='gsc':gsc_ok=False
+                              break
                           if report.get('rows'):
                               save([[source,day,report]])
                               saved+=1
                           print(source,day,len(report.get('rows',[])))
                       print(source,'verified days',saved)
                       if not saved:failed.add(source)
-                  if 'gsc' not in failed:
+                  if gsc_ok:
                       end=dt.datetime.now(ZoneInfo('America/Los_Angeles')).date()
                       for source,dims in [('gsc_total',['date']),('gsc_page',['date','page']),('gsc_query',['date','query'])]:
                           body=dict(startDate=str(end-dt.timedelta(days=28)),endDate=str(end),dimensions=dims,dataState='all',rowLimit=25000)
@@ -98,8 +101,7 @@ jobs:
                           groups={}
                           for row in report.get('rows',[]):
                               groups.setdefault(row['keys'][0],[]).append(row)
-                          for day,items in groups.items():
-                              save([[source,day,dict(rows=items,dimensions=dims)]])
+                          if groups:save([[source,day,dict(rows=items,dimensions=dims)] for day,items in groups.items()])
                           print(source,'verified days',len(groups),'rows',len(report.get('rows',[])))
                           if source=='gsc_total' and groups:failed.discard('gsc')
                   if failed:raise SystemExit('No report data or API error')
