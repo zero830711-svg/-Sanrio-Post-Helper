@@ -799,3 +799,32 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 /* Keep the optional Chiikawa AI photo checkbox inline on narrow phones. */
 #otaEditor #otaShopAiPhoto { width:auto; max-width:100%; margin:0 4px 0 0; vertical-align:middle; }
 #otaEditor #otaReplyDetails label { overflow-wrap:anywhere; min-width:0; font-size:12px; white-space:normal; }
+/* Today board: action-first, compact iPhone navigation; all old controls remain. */
+#todayHomePanel .today-board-section{min-width:0;scroll-margin-top:12px;padding:9px 0 3px;border-top:1px solid var(--line)}
+#todayHomePanel .today-board-label{font-size:15px;font-weight:750;margin:0 0 5px;line-height:1.35;color:#78445e}
+#todayHomePanel[data-feed]:not([data-feed=focus]) #todayNowHeading{display:none}
+#todayHomePanel[data-feed]:not([data-feed=focus]) #todayNow{border:0;padding:0}
+#todayHomePanel[data-feed]:not([data-feed=focus]):not([data-feed=stock]) #todaySignals{display:none}
+#todayHomePanel[data-feed=stock] #todaySignals :is(#workRestocks,#workPriceDrops,#restockMonitor,#monitorDetails){display:none}
+#todayHomePanel[data-feed]:not([data-feed=focus]) #todayDailyPipeline:has(#todayDailyEditor[hidden]){display:none}
+#todayHomePanel[data-feed]:not([data-feed=focus]):not([data-feed=reuse]) #todaySupport{display:none}
+#todayHomePanel #workQuick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:5px 0}
+#todayHomePanel[data-feed]:not([data-feed=focus]) #workQuick{display:none}
+#todayHomePanel #workQuick button{font-size:clamp(10px,2.85vw,13px);min-width:0;white-space:normal;line-height:1.2;padding:4px 2px;min-height:44px}
+#todayHomePanel #todayModes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#todayHomePanel #todayModes button{min-width:0;font-size:clamp(10px,2.8vw,13px);white-space:normal;padding:4px 2px;min-height:44px}
+#todayHomePanel #todayDuplicateToggle{font-size:12px;min-height:44px;width:100%;margin:3px 0;padding:4px}
+#todayHomePanel #todayDuplicateToggle[hidden]{display:none!important}
+#todayHomePanel[data-feed=focus]:not(.today-show-secondary) [data-today-secondary=true]{display:none!important}
+#todayHomePanel :is(#todayDailyPipeline,#todayReuseHeading,#todaySignals){scroll-margin-top:12px}
+#todayHomePanel #todayReuseHeading,#todayHomePanel #todayDailyPipeline{border-top:1px solid var(--line);padding-top:8px}
+#todayHomePanel .today-same-reference{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+#todayHomePanel .today-same-reference .small-btn{min-height:44px;font-size:11px;padding:4px 6px}
+#todayHomePanel .today-duplicate-note{font-size:11px;color:#79546b;margin:1px 0}
+#todayHomePanel .today-duplicate-note button{min-height:44px;font-size:11px;padding:4px 7px}
+#todayHomePanel.today-show-secondary .today-duplicate-note,#todayHomePanel[data-feed]:not([data-feed=focus]) .today-duplicate-note{display:none}
+#todayHomePanel #todaySupport{margin-top:8px}
+#todayHomePanel #todaySupport>summary{cursor:pointer;font-size:13px;font-weight:bold;padding:4px 0}
+#todayHomePanel #todaySignals #workPriceDrops:empty,#todayHomePanel #todaySignals #workRestocks:empty{display:none}
+#todayHomePanel #todayDailyPipelineList .flow-source-actions>*{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#todayHomePanel #todayFeed .small-btn{min-height:44px}

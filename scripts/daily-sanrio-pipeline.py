@@ -12,6 +12,7 @@ def load(name,file):
     spec=importlib.util.spec_from_file_location(name,ROOT/file);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 c=load('daily_catalog','import-rakuten-character-catalog.py')
 pub=load('daily_wp','publish-editorial-article.py')
+blogmetrics=load('daily_blog_metrics','sanrio-blog-metrics.py')
 MARK='<!-- sf-daily-sanrio-pipeline:v1 -->'
 STATE_SLUG='sf-daily-sanrio-pipeline-state-v1'
 CATALOG_LIMIT=12
@@ -174,7 +175,7 @@ def comparison_partners(lead,rows,blocked):
         partners.append(x);seen.update(c.identity_keys(x))
         if len(partners)==3:break
     return partners
-def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=()):
+def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=(),blog_evaluate=lambda _:None):
     picked=[];seen=set();attempted=set()
     while len(picked)<limit and len(attempted)<24:
         slot=len(picked)
@@ -189,6 +190,10 @@ def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=()):
             elif slot==1:
                 blog=(x.get('rating') or {}).get('metrics',{}).get('blog',{}).get('score')
                 value=score if blog is None else .7*blog+.3*score
+                # First-party article response is a bounded theme-level signal
+                # only in the existing past-performance slot, not a sales claim.
+                evidence=blog_evaluate(x)
+                if evidence:value=(value if value>=0 else 50)+evidence['bonus']
                 goal=(value>=50,value)
             else:goal=(bool(comparison_partners(x,rows,seen)),category)
             return (goal[0],different,goal[1:],category,shop,price,draft_score(x))
@@ -198,7 +203,12 @@ def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=()):
         if exists(x):continue
         x['role']='商品紹介'
         if slot==0:x['role']='発売情報' if x.get('releaseInfo') else ('カタログ初掲載候補' if not set(old_keys)&c.identity_keys(x) else '注目商品')
-        elif slot==1:x['role']='過去実績で選定' if x.get('rating') else '別テーマ'
+        elif slot==1:
+            evidence=blog_evaluate(x)
+            if evidence:
+                x['role']='ブログ反応を参考'
+                x['blogEvidence']=evidence
+            else:x['role']='過去実績で選定' if x.get('rating') else '別テーマ'
         elif slot==2:
             x['partners']=comparison_partners(x,rows,seen)
             if x['partners']:x['role']='比較記事'
@@ -398,9 +408,11 @@ def update_catalog(wp,pages,chosen,planned_codes):
         saved=wp.call('/wp/v2/pages/804',{'content':updated})
         if u.read_index(saved['content']['raw'])!=index:raise RuntimeError('Goods index verification failed')
     return len(prepared),len(new_items)
-def prepare(wp,raw,out,apply):
+def prepare(wp,raw,out,apply,metrics=None):
     from concurrent.futures import ThreadPoolExecutor
     at=now();day=at.astimezone(JST).date().isoformat()
+    metrics=metrics if metrics is not None else blogmetrics.unavailable(at)
+    blog_evaluate=blogmetrics.make_evaluator(metrics,c.infer_category)
     # Only inspect bounded API results and verify photos via direct retailer CDN.
     buckets={}
     for x in raw:
@@ -413,7 +425,7 @@ def prepare(wp,raw,out,apply):
     with ThreadPoolExecutor(max_workers=2) as executor:
         rows=[v for v in executor.map(lambda x:valid(x,at,c.verify_image),sample) if v]
     if not rows:
-        result={'day':day,'checkedAt':at.isoformat(),'verified':0,'catalogPlanned':0,'catalogStatus':'not_needed','catalogPages':0,'catalogCount':0,'items':[],'mode':'apply' if apply else 'check'}
+        result={'day':day,'checkedAt':at.isoformat(),'verified':0,'catalogPlanned':0,'catalogStatus':'not_needed','catalogPages':0,'catalogCount':0,'items':[],'mode':'apply' if apply else 'check','articleMetrics':metrics}
         out.write_text(json.dumps(result));print('Daily verified: 0; existing catalog and drafts unchanged.');return result
     ids=','.join(str(v[0]) for v in c.CHARACTERS.values())
     pages=query(wp,'pages',{'context':'edit','per_page':100,'include':ids,'_fields':'id,slug,content'})
@@ -426,8 +438,8 @@ def prepare(wp,raw,out,apply):
     if state.get('day')!=day:
         plan=choose(rows,old)
         # Blog/SNS shortlist favors fresh, verified useful facts and actual same-item links.
-        shortlist=diverse_shortlist(rows,lambda x:existing_article(wp,x),old_keys=set().union(*(c.identity_keys(o) for o in old)),recent=state.get('editorialCodes',[]))
-        state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist],'plans':{x['code']:[x['role'],[v['code'] for v in x.get('partners',[])]] for x in shortlist}}
+        shortlist=diverse_shortlist(rows,lambda x:existing_article(wp,x),old_keys=set().union(*(c.identity_keys(o) for o in old)),recent=state.get('editorialCodes',[]),blog_evaluate=blog_evaluate)
+        state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist],'plans':{x['code']:[x['role'],[v['code'] for v in x.get('partners',[])]] for x in shortlist},'blogEvidence':{x['code']:x['blogEvidence'] for x in shortlist if x.get('blogEvidence')}}
         if apply:page=save_state(wp,page,state)
     catalog=choose([x for x in rows if x['code'] in state['catalogCodes']],old)
     by_code={x['code']:x for x in rows}
@@ -439,6 +451,7 @@ def prepare(wp,raw,out,apply):
         if any(k not in by_code for k in partners):continue
         if partners and any(not by_code[k]['price'] or not by_code[k]['specs'] for k in [code,*partners]):continue
         x['role']=role;x['partners']=[by_code[k] for k in partners]
+        if code in state.get('blogEvidence',{}):x['blogEvidence']=state['blogEvidence'][code]
         shortlist.append(x)
     print('Editorial roles:',[(x['role'],len(x['partners']), (x.get('rating') or {}).get('score')) for x in shortlist])
     # The checkpoint fixes the day’s limits even on a rerun; never create substitute drafts.
@@ -475,10 +488,10 @@ def prepare(wp,raw,out,apply):
             except Exception as error:
                 print('Editorial withheld or needs verification:',type(error).__name__,str(error)[:140]);withheld+=1
         compare=[{'title':short_title(v),'image':v['image'],'url':v['url'],'price':v['price']} for v in sorted([x,*x['partners']],key=lambda v:v['price'])] if x['partners'] and blog_url else []
-        feed.append({k:x[k] for k in ('code','title','image','images','affiliate','url','checkedAt','price','shopLabel','specs')}|{'comparison':compare,'topic':x.get('topic',''),'displayTitle':compare_title(x) if compare else title(x),'rating':x.get('rating'),'role':x['role'],'draftId':d['id'] if d and not blog_url else None,'blogUrl':blog_url})
-    result={'day':day,'checkedAt':at.isoformat(),'verified':len(rows),'catalogPlanned':len(catalog),'catalogStatus':catalog_status,'catalogPages':catalog_pages,'catalogCount':catalog_count,'publishedCount':published,'withheldCount':withheld,'items':feed,'mode':'apply' if apply else 'check'}
+        feed.append({k:x[k] for k in ('code','title','image','images','affiliate','url','checkedAt','price','shopLabel','specs')}|{'comparison':compare,'topic':x.get('topic',''),'displayTitle':compare_title(x) if compare else title(x),'rating':x.get('rating'),'role':x['role'],'blogEvidence':x.get('blogEvidence'),'draftId':d['id'] if d and not blog_url else None,'blogUrl':blog_url})
+    result={'day':day,'checkedAt':at.isoformat(),'verified':len(rows),'catalogPlanned':len(catalog),'catalogStatus':catalog_status,'catalogPages':catalog_pages,'catalogCount':catalog_count,'publishedCount':published,'withheldCount':withheld,'items':feed,'mode':'apply' if apply else 'check','articleMetrics':metrics}
     out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog confirmed:',catalog_count,'catalog status:',catalog_status,'published articles:',published,'withheld:',withheld,'SNS candidates:',len(feed),'mode:',result['mode'])
     return result
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');a=p.parse_args()
-    prepare(pub.WordPress(),json.loads(a.input.read_text()),a.output,a.apply)
+    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');p.add_argument('--article-metrics',type=Path);a=p.parse_args()
+    prepare(pub.WordPress(),json.loads(a.input.read_text()),a.output,a.apply,blogmetrics.load_snapshot(a.article_metrics))

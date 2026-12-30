@@ -10,6 +10,7 @@ async function setup(page,{legacy=false,error=false,automatic=false,due=false,au
  await page.route('**/product-flow.php?**',r=>r.fulfill({json:{ok:true,entries:[],sources:[],sourceUpdatedAt:Math.floor(Date.now()/1000),rakutenConfigured:true}}));
  await page.route('**/amazon-creators.php?**',r=>{
   const action=new URL(r.request().url()).searchParams.get('action');
+  if(action==='sanrio-stock')return r.fulfill({json:{ok:true,configured:false,items:[],makerChecks:[]}});
   const cached={ok:true,configured:true,partnerTag:'test-22',updatedAt:Math.floor(Date.now()/1000),nextAt:Math.floor(Date.now()/1000)+1800,autoState:'ok',lastQuery:'サンリオ',nextQuery:'ハローキティ ぬいぐるみ',items:automatic?[{...item,fetchedAt:Math.floor(Date.now()/1000)},{...item,fetchedAt:Math.floor(Date.now()/1000),url:url+'&duplicate=1'}]:[]};
   if(action==='candidates'){autoCalls.push(action);return r.fulfill({json:{...cached,nextAt:due?0:cached.nextAt}});}
   if(action==='discover'){autoCalls.push(action);return autoError?r.fulfill({status:502,json:{ok:false,error:'利用上限です。',stage:'product-search',upstreamStatus:429}}):r.fulfill({json:cached});}

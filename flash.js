@@ -22,7 +22,7 @@
    const row=document.createElement('div');row.className='today-action-row';
    const content=document.createElement('div'),title=document.createElement('h3'),meta=document.createElement('p'),go=document.createElement('button');
    title.textContent=x.title;meta.className='backup-note';meta.textContent='掲載 '+String(x.date).slice(0,10)+' ／ サンリオ公式';content.append(title,meta);
-   go.type='button';go.className='small-btn';go.textContent='投稿準備';go.onclick=()=>{setHomeView('news');newsPrepare(x.url);};row.append(content,go);list.append(row);
+   go.type='button';go.className='small-btn';go.textContent='投稿準備';go.onclick=()=>{setHomeView('news');newsPrepare(x.url);};row.append(content,go);list.append(row);globalThis.sphTodayBoard?.track(row,x,'flash');
   }
  }
 
@@ -58,6 +58,7 @@
    go.type='button';go.className='small-btn';go.textContent='投稿準備';
    go.onclick=()=>{setHomeView('news');newsPrepare(x.url)};
    row.append(caption,go);(stale?previous:i<3?list:more).append(row);
+   if(!stale)globalThis.sphTodayBoard?.track(row,x,'flash');
   });
   if(!stale&&items.length>3)list.append(more);
  }
