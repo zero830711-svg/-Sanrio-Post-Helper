@@ -110,7 +110,24 @@ function compose(body,link){
  // inside a generated draft or silently rewrite the selected destination.
  return body.trim()+'\n\n'+label+'\n'+link+'\n\n#サンリオ #pr';
 }
-const api={eligible,exact,rank,linkFor,compose,defaultBody};
+// Presentation only: preserve the seller's complete name in the editor,
+// identity, ranking, draft, and the title attribute on the compact card.
+function displayTitle(row){
+ const full=String(row.title||'').replace(/\s+/g,' ').trim();
+ let t=full;
+ if(row.maker&&t.startsWith(row.maker)){
+  const rest=t.slice(row.maker.length);
+  if(/^[\s(（]/.test(rest))t=rest.replace(/^\s*[(（][A-Za-z][A-Za-z0-9 .&'\-]*[)）]\s*/, '').trim();
+ }
+ t=t.replace(/^(?:サンリオキャラクターズ|サンリオ|キャラクター)(?:\s+|[　]+)(?:グッズ\s+)?/,'').trim();
+ // Only strip trailing dimensions with an explicit unit, and a structured
+ // model code if confirmed by the source; never drop variants/set counts.
+ t=t.replace(/\s+[HＨ]\s*\d+(?:\.\d+)?\s*[×xX＊*]\s*[WＷ]\s*\d+(?:\.\d+)?\s*[×xX＊*]\s*[DＤ]\s*\d+(?:\.\d+)?\s*(?:cm|mm)\s*$/i,'').trim();
+ const model=String(row.model||'').trim();
+ if(model&&t.endsWith(' '+model))t=t.slice(0,-model.length-1).trim();
+ return t.length>=3?t:full;
+}
+const api={eligible,exact,rank,linkFor,compose,defaultBody,displayTitle};
 if(typeof module==='object'&&module.exports){module.exports=api;return;}
 root.sphSanrioAmazon=api;
 const $=id=>document.getElementById(id);
@@ -128,7 +145,31 @@ function mount(){
  cards=node('div');cards.id='sanrioAmazonCards';editor=node('div');editor.id='sanrioAmazonEditor';editor.hidden=true;
  const help=node('details',null,'today-selection-help');help.append(node('summary','Amazon候補の選び方'),node('p','メーカーと販売元を照合したAmazon新品（Amazon直販または運営会社の販売店IDを確認し、楽天同一商品をJAN・型番で照合した店舗）・取得時在庫ありの商品だけ。掲載画像は確認用で投稿に添付しません。購入可能情報は30分まで、価格・在庫は購入先で再確認してください。ブログ既存記事を商品IDで識別できた場合はリンクを活用し、新規記事は自動作成しません。','backup-note'));
  host.append(heading,notes,cards,editor,help);$('todayDailyPipeline').after(host);
- const style=node('style','#todayHomePanel[data-feed]:not([data-feed="focus"]) #sanrioAmazonToday{display:none} #sanrioAmazonToday .flow-source-actions{flex-wrap:wrap} #sanrioAmazonToday textarea{width:100%;box-sizing:border-box;padding:10px;min-height:110px} #sanrioAmazonToday .san-am-note{grid-column:1/-1;overflow-wrap:anywhere} #sanrioAmazonToday h3{overflow-wrap:anywhere}');
+ const style=node('style',`
+#todayHomePanel[data-feed]:not([data-feed="focus"]) #sanrioAmazonToday{display:none}
+#sanrioAmazonToday textarea{width:100%;box-sizing:border-box;padding:10px;min-height:110px}
+#sanrioAmazonToday h3{overflow-wrap:anywhere}
+#sanrioAmazonCards .san-am-card{display:block;min-width:0;padding:10px 0;margin:0}
+#sanrioAmazonCards .san-am-overview{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+#sanrioAmazonCards .san-am-photo{display:block;width:100%;aspect-ratio:1;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;background:#fff}
+#sanrioAmazonCards .san-am-photo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;box-sizing:border-box}
+#sanrioAmazonCards .san-am-info{min-width:0;display:grid;gap:4px}
+#sanrioAmazonCards .san-am-title{font-size:15px;line-height:1.35;margin:0;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#sanrioAmazonCards .san-am-seller{margin:0;font-size:11px;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+#sanrioAmazonCards .san-am-state{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;min-width:0;font-size:11px;margin:0;line-height:1.3}
+#sanrioAmazonCards .san-am-chip{display:inline-block;border-radius:6px;padding:3px 5px;max-width:100%;overflow-wrap:anywhere;background:#f5eff2;color:#765966}
+#sanrioAmazonCards .san-am-price{font-size:13px;font-weight:800;color:var(--text)}
+#sanrioAmazonCards .san-am-stock{color:#30694c;background:#eaf4ed;font-weight:700}
+#sanrioAmazonCards .san-am-time{color:var(--muted);font-size:11px}
+#sanrioAmazonCards .san-am-reasons{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0;min-width:0;font-size:11px;line-height:1.35}
+#sanrioAmazonCards .san-am-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+#sanrioAmazonCards .san-am-primary>*,
+#sanrioAmazonCards .san-am-extra>*{box-sizing:border-box;min-width:0;min-height:44px;padding:6px 4px;font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;text-align:center;margin:0;border-radius:12px}
+#sanrioAmazonCards .san-am-primary button{background:#903e64;color:white;border-color:#903e64}
+#sanrioAmazonCards .san-am-extra{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+#sanrioAmazonCards .san-am-extra>*{flex:1 1 100px}
+@media(max-width:360px){#sanrioAmazonCards .san-am-overview{grid-template-columns:74px minmax(0,1fr);gap:8px}}
+`);
  document.head.append(style);
 }
 async function apiRequest(payload){
@@ -160,14 +201,26 @@ function render(){
  const held=checks.reduce((n,x)=>n+Number(x.marketHeld||0),0);if(held)notes.textContent+=' ／ 同一商品未照合 '+held+'件保留';
  if(checks.length===0&&!errors&&lastGet)notes.textContent+=' 次のメーカーを確認できます。';
  for(const row of ranked.slice(0,3)){
-  const article=dailyArticle(row),card=node('article',null,'flow-card flow-source-card has-image');card.dataset.asin=row.asin;
-  const preview=anchor('',row.url),img=node('img');img.src=row.image;img.alt='Amazon商品確認用画像';img.loading='lazy';img.referrerPolicy='no-referrer';preview.style.cssText='grid-row:1/3;display:block;padding:0;background:none;border:0';preview.append(img);card.append(preview);
-  card.append(node('h3',row.title));
-  card.append(node('p',row.maker+' ／ '+row.seller+' ／ 取得時 '+row.price.toLocaleString('ja-JP')+'円・在庫あり（'+new Date(row.checkedAt*1000).toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'})+'確認）','backup-note'));
-  card.append(node('small',row.reasons.join(' ／ '),'backup-note san-am-note'));
-  const actions=node('div',null,'flow-source-actions');actions.append(button('投稿準備',()=>open(row)));
-  if(article&&blogUrl(article.url))actions.append(anchor('既存ブログ',article.url));
-  actions.append(anchor('Amazonで確認',row.url));if(row.rakutenMatch){actions.append(anchor('楽天同一'+row.rakutenMatch.kind+'照合',row.rakutenMatch.url),anchor('販売店運営元確認',row.sellerEvidence));}card.append(actions);cards.append(card);globalThis.sphTodayBoard?.track(card,row,'amazon');
+  const article=dailyArticle(row),card=node('article',null,'flow-card san-am-card');card.dataset.asin=row.asin;
+  const overview=node('div',null,'san-am-overview'),preview=anchor('',row.url),img=node('img');
+  preview.className='san-am-photo';preview.setAttribute('aria-label','Amazonの商品確認用画像を開く');
+  img.src=row.image;img.alt='Amazon商品確認用画像';img.loading='lazy';img.referrerPolicy='no-referrer';preview.append(img);
+  const info=node('div',null,'san-am-info'),title=node('h3',displayTitle(row),'san-am-title');title.title=row.title;
+  const seller=node('p',row.maker+' ／ '+row.seller,'san-am-seller'),state=node('div',null,'san-am-state');
+  state.append(node('span','取得時 '+row.price.toLocaleString('ja-JP')+'円','san-am-chip san-am-price'),
+   node('span','在庫あり','san-am-chip san-am-stock'),
+   node('span',new Date(row.checkedAt*1000).toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'})+'確認','san-am-time'));
+  info.append(title,seller,state);overview.append(preview,info);card.append(overview);
+  const reasons=node('div',null,'san-am-reasons');
+  if(row.price<=1000)reasons.append(node('span','1,000円以下','san-am-chip'));
+  for(const reason of row.reasons)reasons.append(node('span',reason,'san-am-chip'));
+  card.append(reasons);
+  const actions=node('div',null,'san-am-primary');actions.append(button('投稿準備',()=>open(row)),anchor('Amazonで確認',row.url));card.append(actions);
+  const extra=node('div',null,'san-am-extra');
+  if(article&&blogUrl(article.url))extra.append(anchor('既存ブログ',article.url));
+  if(row.rakutenMatch)extra.append(anchor('楽天同一'+row.rakutenMatch.kind+'照合',row.rakutenMatch.url),anchor('販売店運営元確認',row.sellerEvidence));
+  if(extra.childElementCount)card.append(extra);
+  cards.append(card);globalThis.sphTodayBoard?.track(card,row,'amazon');
  }
 }
 async function load(manual=false){

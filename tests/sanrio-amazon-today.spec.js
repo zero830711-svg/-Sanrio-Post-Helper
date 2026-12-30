@@ -25,7 +25,8 @@ test('Today shows only fresh stock, exact article link, source-only photo and no
  await page.goto('/');
  const section=page.locator('#sanrioAmazonToday');
  await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(1);
- await expect(section.locator('article')).toContainText('取得時 880円・在庫あり');
+ await expect(section.locator('article .san-am-price')).toHaveText('取得時 880円');
+ await expect(section.locator('article .san-am-stock')).toHaveText('在庫あり');
  await expect(section.getByRole('link',{name:'既存ブログ'})).toHaveAttribute('href','https://sanrio-fan.site/exact-article/');
  await section.getByRole('button',{name:'投稿準備'}).click();
  await expect(section.locator('#sanrioAmazonFinal')).toHaveValue(/https:\/\/sanrio-fan\.site\/exact-article\//);
@@ -67,4 +68,51 @@ test('verified marketplace proof visible, unsupported merchant or expired proof 
  await section.getByRole('button',{name:'投稿準備'}).click();
  await expect(section.locator('#sanrioAmazonFinal')).toHaveValue(/amazon.co.jp\/dp\/B000000007\?tag=test-22/);
  await expect(section.locator('#sanrioAmazonEditor img')).toHaveCount(0);
+});
+test('iPhone Amazon cards keep large photos inside the left column, compact names and accessible actions',async({page})=>{
+ const items=[
+  make(101,'',{title:'サンアート キャラクター 汁椀茶碗セット ミニサイズ お椀セット マイメロディ',maker:'サンアート',price:1996}),
+  make(102,'',{title:'ケイカンパニー(K Company) サンリオキャラクターズ PVCペアキーホルダー マイメロディ・マイスウィートピアノ SAC-PK-MMP H2.6×W1.9×D1.6cm',maker:'ケイカンパニー',model:'SAC-PK-MMP',price:636}),
+  make(103,'',{title:'サンスター文具(Sun-Star Stationery) サンリオキャラクターズ グッズ ボンボンドロップシール ミニ 8枚セット',maker:'サンスター文具',price:4400})
+ ];
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/daily-pipeline.php?**',r=>r.fulfill({json:{ok:true,items:[],rows:[]}}));
+ await page.route('**/data/today-blog-articles.json',r=>r.fulfill({json:{articles:[]}}));
+ await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,configured:true,partnerTag:tag,makerChecks:items.map(i=>({maker:i.maker,checkedAt:i.checkedAt,count:1})),items,nextAt:0}}));
+ // A large-source-sized photo must not render at its intrinsic width.
+ await page.route('https://m.media-amazon.com/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000"><rect width="1400" height="1000" fill="pink"/></svg>'}));
+ await page.goto('/');
+ const cards=page.locator('#sanrioAmazonCards article');
+ await expect(cards).toHaveCount(3);
+ await expect(cards.first().locator('img')).toHaveJSProperty('complete',true);
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  const readBoxes=()=>cards.evaluateAll(nodes=>nodes.map(card=>{
+   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height}};
+   const img=card.querySelector('img'),title=card.querySelector('h3'),actions=[...card.querySelectorAll('.san-am-primary > *')];
+   return {card:rect(card),img:rect(img),title:rect(title),actions:actions.map(rect),text:card.textContent}
+  }));
+  await expect.poll(async()=>(await readBoxes()).filter(b=>b.card.w>0&&b.img.w>0&&b.actions.every(a=>a.h>0)).length).toBe(3);
+  const boxes=await readBoxes();
+  for(const b of boxes){
+   expect(b.img.w).toBeLessThanOrEqual(91);
+   expect(b.img.r).toBeLessThanOrEqual(b.title.x);
+   expect(b.title.r).toBeLessThanOrEqual(b.card.r+1);
+   expect(b.actions).toHaveLength(2);
+   expect(b.actions[0].h).toBeGreaterThanOrEqual(44);
+   expect(b.actions[1].h).toBeGreaterThanOrEqual(44);
+   expect(b.actions[0].r).toBeLessThanOrEqual(b.actions[1].x);
+   expect(b.actions[0].y).toBeGreaterThanOrEqual(Math.max(b.img.b,b.title.b));
+   expect(b.actions[1].r).toBeLessThanOrEqual(b.card.r+1);
+  }
+ }
+ const pair=cards.filter({has:page.locator('h3[title*="SAC-PK-MMP"]')});
+ await expect(pair.locator('h3')).toHaveText('PVCペアキーホルダー マイメロディ・マイスウィートピアノ');
+ await expect(pair).toContainText('1,000円以下');
+ await expect(cards.filter({has:page.locator('h3[title*="8枚セット"]')}).locator('h3')).toHaveText('ボンボンドロップシール ミニ 8枚セット');
+ await expect(pair.getByRole('link',{name:'Amazonで確認'})).toHaveAttribute('href',items[1].url);
+ await pair.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#sanrioAmazonEditor h3')).toHaveText(items[1].title);
+ await expect(page.locator('#sanrioAmazonFinal')).toHaveValue(new RegExp(items[1].asin));
 });
