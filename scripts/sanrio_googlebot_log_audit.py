@@ -120,7 +120,7 @@ def classify_path(path, query, catalog):
 
 
 def aggregate(lines, nets, catalog, start, end, expected_days=None):
-    parsed=Counter(); counts=Counter(); statuses=Counter(); by_type=Counter(); cohort=Counter(); device=Counter(); by_day=defaultdict(Counter); paths=set(); seen_by_cohort=defaultdict(set); first_seen_by_cohort=Counter(); known_first=set(); dates=set(); all_dates=set()
+    parsed=Counter(); counts=Counter(); statuses=Counter(); by_type=Counter(); cohort=Counter(); device=Counter(); by_day=defaultdict(Counter); paths=set(); seen_by_cohort=defaultdict(set); first_seen_by_cohort=Counter(); first_seen={}; dates=set()
     for line in lines:
         if isinstance(line,bytes):line=line.decode('utf-8','replace')
         m=LOG.match(line)
@@ -129,7 +129,7 @@ def aggregate(lines, nets, catalog, start, end, expected_days=None):
         d=m.groupdict(); stamp=get_date(d['stamp'])
         if stamp is None:
             parsed['unparsed']+=1;continue
-        day=stamp.date(); parsed['parsed_any_day']+=1; all_dates.add(day)
+        day=stamp.date(); parsed['parsed_any_day']+=1
         if d['vhost'] and d['vhost'].split(':',1)[0].lower() not in ALLOWED_HOSTS:
             parsed['other_vhost']+=1;continue
         if not start<=day<=end:continue
@@ -154,9 +154,12 @@ def aggregate(lines, nets, catalog, start, end, expected_days=None):
         if kind=='registered_wordpress_post':
             bucket=age_bucket(catalog[path],day);cohort[bucket]+=1;seen_by_cohort[bucket].add(path)
             paths.add(path)
-            if path not in known_first:
-                first_seen_by_cohort[bucket]+=1;known_first.add(path)
+            if path not in first_seen or stamp<first_seen[path]:first_seen[path]=stamp
+    for path,stamp in first_seen.items():first_seen_by_cohort[age_bucket(catalog[path],stamp.date())]+=1
     denominator=Counter(age_bucket(p,end) for p in catalog.values() if p<=end)
+    unique_by_end_age=Counter(age_bucket(catalog[p],end) for p in paths if catalog[p]<=end)
+    for k in ('verified_search_bot','verified_get_head','unverified_search_ua','excluded_special_or_test_ua'):
+        if parsed['in_window']:counts.setdefault(k,0)
     expected=set(expected_days or []) if expected_days is not None else None
     return {'state':'observed' if parsed['in_window'] else 'no_parseable_rows_in_window',
             'timezone':'Asia/Tokyo','from':str(start),'through':str(end),
@@ -167,7 +170,8 @@ def aggregate(lines, nets, catalog, start, end, expected_days=None):
             'request_types':dict(by_type),'device_ua_heuristic':dict(device),'daily':dict(by_day),
             'known_post_request_age':dict(cohort),'unique_known_posts_total':len(paths),
             'unique_known_posts_by_age_at_access':{k:len(v) for k,v in seen_by_cohort.items()},
-            'first_observed_in_input_order_by_age_at_access':dict(first_seen_by_cohort),
+            'first_observed_in_window_by_age_at_access':dict(first_seen_by_cohort),
+            'unique_known_posts_by_age_at_window_end':dict(unique_by_end_age),
             'catalog_posts_by_age_at_window_end':dict(denominator),
             'warning':'Observed server requests, not Google Search indexed pages. First observed is not first discovery; assets, query URLs and unknown WordPress URLs are not posts. Missing days/cache/proxy/rotated logs can hide visits. Current IP ranges may differ from past ranges.'}
 
