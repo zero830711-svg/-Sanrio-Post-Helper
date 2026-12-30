@@ -58,7 +58,7 @@ jobs:
       - run: npx playwright install --with-deps webkit
       - run: npx playwright test tests/product-flow.spec.js
   prepare:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && !contains(github.event.head_commit.message, '[catalog-test-only]')
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
