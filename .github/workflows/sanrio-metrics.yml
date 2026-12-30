@@ -19,7 +19,7 @@ jobs:
           create_credentials_file: false
           token_format: access_token
           workload_identity_provider: projects/647835668700/locations/global/workloadIdentityPools/sanrio-post-actions/providers/github-actions
-          service_account: sanrio-post-reader@my-project-8167-1726455839707.iam.gserviceaccount.com
+          service_account: gsc-mcp-user@my-project-8167-1726455839707.iam.gserviceaccount.com
           access_token_scopes: 'https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/webmasters.readonly'
       - name: Read reports and store private daily snapshots
         if: success() || (failure() && github.event_name == 'workflow_dispatch')
@@ -51,6 +51,11 @@ jobs:
           $q=$db->prepare('INSERT INTO sph_metrics_daily(source,report_day,payload) VALUES(?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)');
           foreach($rows as $r){$q->execute([$r[0],$r[1],json_encode($r[2],JSON_THROW_ON_ERROR)]);}
           $db->commit();
+          $check=$db->prepare('SELECT payload FROM sph_metrics_daily WHERE source=? AND report_day=?');
+          foreach($rows as $r){
+              $check->execute([$r[0],$r[1]]);
+              if($check->fetchColumn()!==json_encode($r[2],JSON_THROW_ON_ERROR)){http_response_code(500);exit;}
+          }
           echo json_encode(count($rows));
           """.replace('DIGEST',hashlib.sha256(key.encode()).hexdigest()).replace('EXPIRES',str(int(dt.datetime.now().timestamp())+600))
           name='metrics-'+secrets.token_hex(16)+'.php'
@@ -70,6 +75,7 @@ jobs:
                   for source,url,dims in [
                     ('ga4','https://analyticsdata.googleapis.com/v1beta/properties/553526547:runReport',['pagePath','sessionSourceMedium']),
                     ('gsc','https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fsanrio-fan.site%2F/searchAnalytics/query',['page','query'])]:
+                      saved=0
                       for offset in range(1,8):
                           day=str(dt.datetime.now(ZoneInfo('Asia/Tokyo' if source=='ga4' else 'America/Los_Angeles')).date()-dt.timedelta(days=offset))
                           dates=dict(startDate=day,endDate=day)
@@ -78,8 +84,12 @@ jobs:
                               report=post(url,body,{'Authorization':'Bearer '+env['TOKEN']})
                           except err.HTTPError as e:
                               print(source,e.code);failed.add(source);break
-                          if report.get('rows'):save([[source,day,report]])
+                          if report.get('rows'):
+                              save([[source,day,report]])
+                              saved+=1
                           print(source,day,len(report.get('rows',[])))
+                      print(source,'verified days',saved)
+                      if not saved:failed.add(source)
                   if failed:raise SystemExit('Check Google permissions')
               finally:
                   f.delete(name)
