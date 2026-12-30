@@ -1,0 +1,84 @@
+name: Sanrio metrics
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 19 * * *'
+permissions:
+  contents: read
+  id-token: write
+concurrency: sanrio-metrics
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          create_credentials_file: false
+          token_format: access_token
+          workload_identity_provider: projects/647835668700/locations/global/workloadIdentityPools/sanrio-post-actions/providers/github-actions
+          service_account: sanrio-post-reader@my-project-8167-1726455839707.iam.gserviceaccount.com
+          access_token_scopes: 'https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/webmasters.readonly'
+      - name: Read reports and store private daily snapshots
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+        run: |
+          python3 - <<'PY'
+          import os,datetime as dt,json,urllib.request as u,urllib.error as err,ftplib,ssl,secrets,hashlib,io,gzip
+          from zoneinfo import ZoneInfo
+          env=os.environ
+          def post(url,data,headers):
+              req=u.Request(url,json.dumps(data).encode(),{'Content-Type':'application/json',**headers})
+              class NoRedirect(u.HTTPRedirectHandler):
+                  def redirect_request(self,*args):return None
+              with u.build_opener(NoRedirect).open(req,timeout=45) as res:return json.load(res)
+          key=secrets.token_hex(32)
+          php="""<?php
+          ini_set('display_errors','0');
+          if(time()>EXPIRES || !hash_equals('DIGEST',hash('sha256',$_SERVER['HTTP_X_METRICS']??''))){http_response_code(403);exit;}
+          $c=require __DIR__.'/config.php';
+          $db=new PDO($c['db_dsn'],$c['db_user'],$c['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+          $db->exec('CREATE TABLE IF NOT EXISTS sph_metrics_daily (source varchar(16), report_day date, payload longtext NOT NULL, updated_at timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY(source,report_day)) ENGINE=InnoDB');
+          $rows=json_decode(file_get_contents('php://input'),true,512,JSON_THROW_ON_ERROR);
+          $db->beginTransaction();
+          $q=$db->prepare('INSERT INTO sph_metrics_daily(source,report_day,payload) VALUES(?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)');
+          foreach($rows as $r){$q->execute([$r[0],$r[1],json_encode($r[2],JSON_THROW_ON_ERROR)]);}
+          $db->commit();
+          echo json_encode(count($rows));
+          """.replace('DIGEST',hashlib.sha256(key.encode()).hexdigest()).replace('EXPIRES',str(int(dt.datetime.now().timestamp())+600))
+          name='metrics-'+secrets.token_hex(16)+'.php'
+          with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=40) as f:
+              f.connect(env['HOST'])
+              f.login(env['USER_FTP'],env['PASS_FTP'])
+              f.prot_p()
+              f.cwd(env['DIR'])
+              try:
+                  f.storbinary('STOR '+name,io.BytesIO(php.encode()))
+                  def save(rows):
+                      if post('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/'+name,rows,{'X-Metrics':key})!=len(rows):raise RuntimeError('DB write')
+                  save([])
+                  print('MySQL ready')
+                  failed=set()
+                  for source,url,dims in [
+                    ('ga4','https://analyticsdata.googleapis.com/v1beta/properties/553526547:runReport',['pagePath','sessionSourceMedium']),
+                    ('gsc','https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fsanrio-fan.site%2F/searchAnalytics/query',['page','query'])]:
+                      for offset in range(1,8):
+                          day=str(dt.datetime.now(ZoneInfo('Asia/Tokyo' if source=='ga4' else 'America/Los_Angeles')).date()-dt.timedelta(days=offset))
+                          dates=dict(startDate=day,endDate=day)
+                          body=dict(dateRanges=[dates],dimensions=[dict(name=d) for d in dims],metrics=[dict(name=m) for m in ['screenPageViews','sessions']],limit=2000) if source=='ga4' else dict(**dates,dimensions=dims,rowLimit=2000)
+                          try:
+                              report=post(url,body,{'Authorization':'Bearer '+env['TOKEN']})
+                          except err.HTTPError as e:
+                              print(source,e.code);failed.add(source);break
+                          if report.get('rows'):save([[source,day,report]])
+                          print(source,day,len(report.get('rows',[])))
+                  if failed:raise SystemExit('Check Google permissions')
+              finally:
+                  f.delete(name)
+          PY
