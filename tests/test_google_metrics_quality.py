@@ -113,4 +113,18 @@ class InspectionTest(unittest.TestCase):
         result,saved,calls=self.run_fixture([old]);self.assertEqual(calls,[])
         self.assertIn('inspection',result['failed']);self.assertEqual(result['report']['inspectionHealth']['reserved'],5)
 
+class StudyTest(unittest.TestCase):
+    def test_fixed_days_and_missing_distinct(self):
+        manifest=json.loads(P.with_name('sanrio-crawl-study-cohort.json').read_text())
+        self.assertEqual(q.study_groups('2026-12-31',manifest),{})
+        groups=q.study_groups('2027-01-07',manifest)
+        self.assertEqual(len(set(groups['target']+groups['control'])),14)
+        rows=[[groups['target'][0],'PASS','Submitted and indexed','2027-01-04T12:00:00Z',''],[groups['control'][0],'NEUTRAL','URL is unknown to Google','','']]
+        got=q.study_summary(groups,rows,'2026-12-30T23:00:00Z')
+        self.assertEqual(got['target']['indexed'],1);self.assertEqual(got['target']['unavailable'],6);self.assertEqual(got['target']['crawled_since_intervention'],1)
+        self.assertEqual(got['control']['unknown_to_google'],1);self.assertEqual(got['control']['unavailable'],6)
+    def test_bad_url_or_overlap_rejected(self):
+        manifest=json.loads(P.with_name('sanrio-crawl-study-cohort.json').read_text());manifest['groups']['target'][0]=manifest['groups']['control'][0]
+        with self.assertRaises(ValueError):q.study_groups('2027-01-14',manifest)
+
 if __name__=='__main__':unittest.main()
