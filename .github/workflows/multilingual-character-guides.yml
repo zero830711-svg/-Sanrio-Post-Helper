@@ -1,36 +1,48 @@
-name: Publish multilingual Sanrio character guides
+name: Retire Sanrio language guides
 on:
   push:
     branches: [main]
-    paths:
-      - scripts/multilingual-character-guides.py
-      - tests/test_multilingual_character_guides.py
-      - .github/workflows/multilingual-character-guides.yml
-  workflow_dispatch:
+    paths: [.github/workflows/multilingual-character-guides.yml]
 permissions:
   contents: read
-concurrency:
-  group: sanrio-multilingual-character-guides
-  cancel-in-progress: false
+concurrency: sanrio-multilingual-character-guides
 jobs:
-  publish:
+  review:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 25
     env:
       SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
       SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: main
-      - name: Check script syntax and behavior
+          persist-credentials: false
+      - name: Inventory
         run: |
-          python3 -m py_compile scripts/multilingual-character-guides.py scripts/product-detail-pilot.py scripts/product-detail-english.py
-          python3 -m unittest discover -s tests -p test_multilingual_character_guides.py -v
-      - name: Publish multilingual character pages through WordPress REST
-        run: python3 -u scripts/multilingual-character-guides.py
-      - uses: actions/upload-artifact@v5
-        if: always()
-        with:
-          name: multilingual-character-guides-report
-          path: multilingual-character-guides-report.json
+          ls .github/workflows | grep -Ei 'english|biling|sitemap|international|multiling'
+          git grep -lE 'product-detail-english|multilingual-character|publish-unified-sitemap' -- .github/workflows || true
+          cd scripts
+          python3 -u - <<'PY'
+          import runpy,re,collections,urllib.parse as u
+          m=runpy.run_path('publish-unified-sitemap.py')
+          wp=runpy.run_path('product-detail-pilot.py')['c'].WordPress()
+          path=lambda url:u.unquote(u.urlsplit(url).path)
+          langs=('en','es','zh-hans','zh-hant','ko')
+          def lang(p):return p.split('/')[1] in langs
+          def sitemap():
+           return [path(n.text) for n in m['ET'].fromstring(m['fetch'](m['BASE']+'sitemap.xml')).iter(m['TAG']+'loc')]
+          urls=set(sitemap())
+          target={p for p in urls if lang(p)}
+          print('MAP',len(urls),collections.Counter(x.split('/')[1] for x in target),sorted(x for x in target if x.startswith('/en/')))
+          pages=[]
+          for i in range(1,60):
+           rows=wp.call(f'/wp/v2/pages?status=publish&per_page=100&page={i}&orderby=id&order=asc&_fields=id,link,parent,slug')
+           pages.extend(rows)
+           if len(rows)<100:break
+          by={path(x['link']):x for x in pages}
+          print('PAGES',len(pages),len(target-set(by)),collections.Counter(p.split('/')[1] for p in by if lang(p)))
+          print('EXTRA',list(p for p in by if lang(p) and p not in target)[:6])
+          print('PARENTS',collections.Counter(x['parent'] for p,x in by.items() if p in target))
+          print('HOME',by.get('/'))
+          print('SAMPLE',sorted(target)[:10])
+          PY
