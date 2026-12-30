@@ -23,81 +23,31 @@ jobs:
           git grep -lE 'product-detail-english|multilingual-character|publish-unified-sitemap' -- .github/workflows || true
           cd scripts
           python3 -u - <<'PY'
-          import runpy,re,collections,urllib.parse as u
+          import runpy,re,collections,urllib.parse as u,json
           m=runpy.run_path('publish-unified-sitemap.py')
           wp=runpy.run_path('product-detail-pilot.py')['c'].WordPress()
           path=lambda url:u.unquote(u.urlsplit(url).path)
-          langs=('en','es','zh-hans','zh-hant','ko')
-          def lang(p):return p.split('/')[1] in langs
-          def sitemap():
-           return [path(n.text) for n in m['ET'].fromstring(m['fetch'](m['BASE']+'sitemap.xml')).iter(m['TAG']+'loc')]
-          urls=set(sitemap())
-          target={p for p in urls if lang(p)}
-          print('MAP',len(urls),collections.Counter(x.split('/')[1] for x in target),sorted(x for x in target if x.startswith('/en/')))
-          pages=[]
-          for i in range(1,60):
-           rows=wp.call(f'/wp/v2/pages?status=publish&per_page=100&page={i}&orderby=id&order=asc&_fields=id,link,parent,slug')
-           pages.extend(rows)
-           if len(rows)<100:break
-          by={path(x['link']):x for x in pages}
-          print('PAGES',len(pages),len(target-set(by)),collections.Counter(p.split('/')[1] for p in by if lang(p)))
-          print('EXTRA',list(p for p in by if lang(p) and p not in target)[:6])
-          print('PARENTS',collections.Counter(x['parent'] for p,x in by.items() if p in target))
-          print('HOME',by.get('/'))
-          print('SAMPLE',sorted(target)[:10])
-          import urllib.request as rq,json,time
-          from concurrent.futures import ThreadPoolExecutor
-          c=runpy.run_path('product-detail-pilot.py')['c']
           def raw(i):
            return wp.call(f'/wp/v2/pages/{i}?context=edit&_fields=id,status,link,content,slug,parent')
-          en={'/en/','/en/characters/','/en/characters/hanamaru-obake/','/en/characters/hellokitty/','/en/characters/mymelody/'}
-          allowed=lambda p:p in en or bool(re.fullmatch('/(es|ko|zh-hant|zh-hans)/([a-z0-9-]+/)?',p))
-          assert len(target)==153 and all(allowed(p) for p in target)
-          assert by['/en/']['id']==5147 and by['/']['id']==805
-          ids={by[p]['id'] for p in target if p in by}
-          assert all(p in target or p=='/en/product-details/' for p,x in by.items() if x['parent'] in ids)
-          def retire(p):
-           if p not in by:return
-           i=by[p]['id']
-           r=raw(i)
-           assert path(r['link'])==p and r['status']=='publish' and allowed(p)
-           if p=='/en/':
-            assert wp.call('/wp/v2/pages/5147',{'status':'draft'})['status']=='draft'
-            try:
-             assert path(raw(by['/en/product-details/']['id'])['link'])=='/en/product-details/'
-             assert len(m['fetch'](m['BASE']+'en/product-details/'))>500
-            except Exception:
-             wp.call('/wp/v2/pages/5147',{'status':'publish'})
-             raise
-           else:
-            req=rq.Request(m['BASE']+f'wp-json/wp/v2/pages/{i}?force=false&_fields=id,status',method='DELETE',headers={'Authorization':wp.auth,'User-Agent':'SanrioCatalogMaintenance/1.0'})
-            with rq.urlopen(req,timeout=75) as res: saved=json.load(res)
-            assert saved['id']==i and saved['status']=='trash'
-           print('RETIRED',i,p,flush=True)
-          def clean(i):
-           r=raw(i)
-           assert r['status']=='publish'
-           old=r['content']['raw']
-           new=old
-           for key in ['multilingual-ja-links','bilingual-ja-character-link','bilingual-hub-nav','bilingual-en-guide-link']:
-            new=re.sub(r'<!-- sf-'+key+r':start -->.*?<!-- sf-'+key+r':end -->','',new,flags=re.S)
-           if i==805:
-            choices=[('/pompompurin-new-goods/','ポムポムプリンの発売日・取扱店'),('/sanrio-plush-clothes-measurement-guide/','ぬい服のサイズの測り方'),('/monchhichi-pompompurin-kiddyland-2026/','モンチッチとポムポムプリンのコラボ'),('/takaratomy-punirunes-sanrio-characters/','ぷにるんずの本体と仕様'),('/hatakeyama-sanrio-corduroy-bags/','コーデュロイバッグとポーチのサイズ比較')]
-            links=[f'<li><a href="{p}">{title}</a></li>' for p,title in choices if p in urls and p not in old][:3]
-            before='<h2>推し活ガイド</h2>'
-            if links and before in old and 'sf-feature-links' not in old:
-             new=new.replace(before,before+'<ul class="sf-feature-links">'+''.join(links)+'</ul>',1)
-            print('HOME added',links)
-           if new!=old:
-            assert len(new)>len(old)*0.45 and raw(i)['content']['raw']==old
-            saved=wp.call(f'/wp/v2/pages/{i}',{'content':new})
-            assert saved['content']['raw']==new
-            print('CLEAN',i)
-          def batch(fn,items):
-           with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(fn,items))
-          batch(clean,[805,5148]+[v[0] for v in c.CHARACTERS.values()])
-          for depth in [4,3,2]:
-           batch(retire,sorted(p for p in target if p.count('/')==depth and p!='/en/'))
-          retire('/en/')
-          print('DONE')
+          def search(q):
+           return wp.call('/wp/v2/pages?context=edit&status=publish&per_page=100&_fields=id,link&search='+u.quote(q))
+          for key in ['sf-bilingual-en-guide-link:start','sf-multilingual-ja-links:start','sf-bilingual-ja-character-link:start']:
+           rows=search(key)
+           if key=='sf-bilingual-en-guide-link:start':
+            for x in rows:
+             if not path(x['link']).startswith('/en/product-details/'): continue
+             i=x['id']
+             old=raw(i)['content']['raw']
+             new=re.sub(r'<!-- sf-bilingual-en-guide-link:start -->.*?<!-- sf-bilingual-en-guide-link:end -->','',old,flags=re.S)
+             if old!=new and len(new)>len(old)*0.6:
+              assert raw(i)['content']['raw']==old
+              assert wp.call(f'/wp/v2/pages/{i}',{'content':new})['content']['raw']==new
+              print('REMOVED LINK',i)
+           print('LINKS',key,len(rows),[x['id'] for x in rows[:10]])
+          print('HOME',re.findall(r'<ul class="sf-feature-links">.*?</ul>',raw(805)['content']['raw']))
+          print('CHECK',raw(5147)['status'],raw(5148)['link'])
+          locs=[path(n.text) for n in m['ET'].fromstring(m['fetch'](m['BASE']+'sitemap.xml')).iter(m['TAG']+'loc')]
+          print('RESULT MAP',len(locs),collections.Counter(p.split('/')[1] for p in locs if p.split('/')[1] in ('en','zh-hans','zh-hant','es','ko')))
+          home=m['fetch'](m['BASE']).decode()
+          print('RESULT LIVE',re.findall(r'<ul class="sf-feature-links">.*?</ul>',home))
           PY
