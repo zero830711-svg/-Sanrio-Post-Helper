@@ -111,3 +111,12 @@ $lf=ota_rich_prepare($lec,$richNow,static fn($u)=>$lecHtml);
 ota_check($lf['detailStatus']==='official'&&$lf['postKind']==='product'&&str_contains(implode(' ',$lf['evidence']),'15cm')&&str_contains(ota_rich_fallback($lf),'1,100円'));
 ota_check(ota_rich_explicit_dates(['2026年12月23日発売予定','予約開始：2026/12/24'])===['release'=>'2026-12-23','reservation'=>'2026-12-24']);
 echo "Chiikawa rich AI official details, deadline, bounded and grounded fallback checks passed\n";
+
+$shop=ota_rich_prepare(ota_rich_ai_input(['kind'=>'single','title'=>'ちいかわ マスコットマグネットケーブル','lines'=>['PD60W対応・USB2.0 Type-C','デザイン：ハチワレ・うさぎ・モモンガ'],'shop'=>true,'shopTheme'=>'cable','visibleLimit'=>105,'limit'=>190]),$richNow);
+ota_check($shop['shop']&&$shop['visibleLimit']===105&&$shop['detailStatus']==='listing');
+$shopDraft=ota_shop_compose($shop,'充電タイムも推しと一緒に💗',[2,1],2);
+ota_check(ota_rich_validate($shop,$shopDraft)&&str_contains($shopDraft,'充電タイムも推しと一緒に')&&str_contains($shopDraft,'PD60W対応・USB2.0 Type-C'));
+ota_check(!ota_rich_validate($shop,str_replace('PD60W','PD100W',$shopDraft)));
+ota_check(!ota_shop_hook_valid('急速充電対応で便利💖')&&!ota_shop_hook_valid('今日発売だよ✨'));
+$shopFallbacks=ota_shop_fallbacks($shop);ota_check(count(array_unique($shopFallbacks))===3);
+foreach($shopFallbacks as $copy)ota_check(ota_rich_validate($shop,$copy));

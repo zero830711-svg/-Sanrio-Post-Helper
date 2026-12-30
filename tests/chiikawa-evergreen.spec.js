@@ -110,3 +110,30 @@ test('only a tiny source image is available: keeps the original bytes and labels
  await page.locator('#otaPreviewClose').click();await page.locator('#otaShare').click();
  expect(await page.evaluate(()=>window.shared)).toEqual([png.length]);
 });
+
+test('marketplace AI receives compact product name and real features instead of an SEO keyword list',async({page})=>{
+ const url='https://item.rakuten.co.jp/gourmandise/cable/',title='【公式】 ちいかわ PD60W 対応 USB2.0 Type-C マスコットマグネットケーブル ハチワレ うさぎ モモンガ TypeCケーブル Type-Cケーブル スマホ充電 モバイル充電 充電コード マグネット';
+ const rakuten='https://a.r10.to/hPwpDW',amazon='https://link.amazon/B03Ie9VDZ',old='私が保存した本文',photo='https://image.rakuten.co.jp/gourmandise/cabinet/cable.jpg';
+ await page.addInitScript(({url,title,rakuten,amazon,old,photo})=>{localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('otaotaNewsV1',JSON.stringify({[url]:{item:{url,title,source:'楽天',manual:true,ideaShop:true,shopProvider:'rakuten',shopImage:photo},text:old,amazon,rakuten,touchedAt:Date.now()}}));},{url,title,rakuten,amazon,old,photo});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/chiikawa-collect.php?**',r=>r.fulfill({json:{ok:true,feeds:{},entries:[],candidates:[]}}));
+ await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/product-flow.php?**',r=>r.request().url().includes('action=image')?r.fulfill({body:original,contentType:'image/png'}):r.fulfill({json:{ok:true,items:[]}}));
+ await page.route(photo,r=>r.fulfill({body:original,contentType:'image/png'}));
+ let payload;
+ await page.route('**/otaota.php?**',r=>{if(r.request().url().includes('listing_draft')){
+  payload=r.request().postDataJSON();const t=payload.title,f=payload.lines[0];
+  return r.fulfill({json:{ok:true,detailStatus:'listing',fallback:false,drafts:[{text:'🎀【'+t+'】\n💖 '+f+'\n#ちいかわ'},{text:'💖【'+t+'】💖\n✨ '+f+'\n#ちいかわ'},{text:'充電タイムにも推しを💗\n🎀 '+t+'\n💖 '+f+'\n#ちいかわ'}]}});
+ }return r.fulfill({json:{ok:true,items:[],failed:[]}})});
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
+ await page.locator('#otaDraftShelf summary').click();await page.locator('#otaDraftShelfList').getByRole('button',{name:/下書きを開く/}).first().click();
+ await page.locator('#otaOfficialAiMake').click();await expect(page.locator('#otaAiChoices')).toBeVisible();
+ expect(payload.title).toBe('ちいかわ マスコットマグネットケーブル');
+ expect(payload.lines).toContain('PD60W対応・USB2.0 Type-C');expect(payload.shop).toBe(true);expect(payload.variantCount).toBe(3);
+ expect(JSON.stringify(payload)).not.toMatch(/TypeCケーブル|モバイル充電|hPwpDW|B03Ie9VDZ|私が保存した本文/);
+ await expect(page.locator('#otaText')).toHaveValue(old);
+ const texts=[];
+ for(let i=0;i<3;i++){await page.locator('[data-chi-ai="'+i+'"]').click();const text=await page.locator('#otaOfficialAiText').inputValue();texts.push(text);expect(text).toContain(rakuten);expect(text).toContain(amazon);expect(text).toContain('PD60W対応');expect(text.match(/#pr/g)).toHaveLength(1);expect(Array.from(text.replace(/https?:\/\/[^\s<>]+/gu,'x'.repeat(23))).length).toBeLessThanOrEqual(145);expect(text).not.toMatch(/TypeCケーブル|モバイル充電|新作|限定/);}
+ expect(new Set(texts).size).toBe(3);
+ await page.locator('#otaOfficialAiUse').click();await expect(page.locator('#otaText')).toHaveValue(texts[2]);await expect(page.locator('#otaImages input')).toBeChecked();
+});

@@ -2514,7 +2514,7 @@
  $('otaText').addEventListener('input',()=>{if(shortDraftUndo&&$('otaText').value!==shortDraftUndo.after)shortDraftUndo=null;displayShortDraft();});
  let freeVariants={};
  function freeDraftVariants(item){
-  if(item.ideaShop){const title=cleanChiikawaTitle(item.title,item),hook=naturalProductHook(item),base=shopDraftText('🎀 '+title+'\n#ちいかわ'),cute=shopDraftText((hook?hook+'\n':'')+'🎀 '+title+'\n#ちいかわ');return {detail:base,flash:base,cute:officialAiFits(cute,item)?cute:base};}
+  if(item.ideaShop){const drafts=shopFallbackDrafts(item,listingAiPayload(item));return {flash:drafts[0],detail:drafts[1],cute:drafts[2]};}
   if(item.extraSource==='overseas'){
    const budget=280-($('otaIncludeLink').checked?weighted('\n\n出典：'+item.source+'\n'+item.url):0);
    return {detail:overseasDraft(item,'detail',budget),flash:overseasDraft(item,'flash',budget),cute:overseasDraft(item,'cute',budget)};
@@ -2924,9 +2924,71 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
  };
  function shopDraftLinks(){return ['amazon','rakuten'].flatMap(k=>{const value=affInput(k).value.trim();return affTagged(k,value)?[affBlock(k,value,selected?.evergreen?.provider===k&&selected.evergreen.affiliate===value?selected.evergreen.linkMode:'product')]:[];});}
  function shopDraftText(text){const links=shopDraftLinks();let body=String(text||'').replace(/\s*#pr\b/giu,'').trim();if(!body.includes('#ちいかわ'))body+='\n#ちいかわ';if(links.length)body=addBeforeTags(body,links.join('\n\n'))+' #pr';return body;}
+ // Marketplace SEO titles are evidence, not publication-ready copy. Extract an
+ // exact product type and explicit facts; never infer a new release or variants.
+ function shopPresentation(item){
+  const raw=cleanChiikawaTitle(item.title,item).normalize('NFKC').replace(/【公式】|【正規品】/gu,'').replace(/[<>@]/gu,'').trim(),facts=[];
+  const types=[
+   ['cable',/マスコットマグネットケーブル|マグネットケーブル|Type[- ]?Cケーブル|USBケーブル|充電ケーブル/iu],
+   ['lip',/リップクリーム|リップスティック|リップバーム/u],
+   ['sticker',/フロッキーぷにぷにステッカー|ボンボンドロップシール|フロッキーステッカー|ぷにぷにステッカー|ステッカー|シール/u],
+   ['keychain',/マスコットホルダー|バッグチャーム|キーホルダー|チャーム|ストラップ/u],
+   ['plush',/ぬいぐるみ|ぬいポーチ|マスコット/u],
+   ['pouch',/ショルダー付きマルチポケット|マルチポケット|ティッシュポーチ|ミニポーチ|ポーチ|バッグ|ケース/u],
+   ['stationery',/ロングヘアクリップ|ヘアクリップ|ヘアバンド|シュシュ|コードリールケース|メモ帳|ボールペン|シャープペン|ペンケース|弁当箱|ランチボックス|水筒|タンブラー|マグカップ|ハンカチ|タオル|クリアファイル|ノート|消しゴム/u]
+  ];
+  let theme='general',core='';
+  // Prefer a specific match (e.g. コードリールケース over generic ケース).
+  let hits=types.map(([k,r])=>[k,raw.match(r)?.[0]||'']).filter(x=>x[1]);hits.sort((a,b)=>b[1].length-a[1].length);
+  if(hits.length)[theme,core]=hits[0];
+  const chars=['ハチワレ','うさぎ','モモンガ','くりまんじゅう','ラッコ','古本屋','シーサー','あのこ','オデ','カニちゃん'].filter(x=>raw.includes(x));
+  if(!core){
+   const parts=raw.replace(/^(?:メーカー公式|公式|正規品)\s*/u,'').split(/\s+/u).filter(x=>!/^(?:ギフト|プレゼント|かわいい|可愛い|女子|男子|女の子|男の子|子供用|大人|グッズ|通販|送料無料)$/u.test(x));
+   const kept=[];let n=0;
+   for(const p of [...new Set(parts)]){if(n+p.length>40)break;kept.push(p);n+=p.length+1;}
+   core=kept.join(' ')||Array.from(raw).slice(0,37).join('')+'…';
+  }
+  const title=(core.includes('ちいかわ')?'':'ちいかわ ')+(chars.length===1&&!core.includes(chars[0])?chars[0]+' ':'')+core;
+  if(theme==='cable'){
+   const specs=[];
+   const pd=raw.match(/PD\s*(\d{1,3})\s*W\s*対応/iu);if(pd)specs.push('PD'+pd[1]+'W対応');
+   const usb=raw.match(/USB\s*([0-9]+(?:\.[0-9]+)?)\s*Type[- ]?C/iu);if(usb)specs.push('USB'+usb[1]+' Type-C');else if(/Type[- ]?C/iu.test(raw)&&!/Type[- ]?C/iu.test(core))specs.push('Type-C');
+   if(specs.length)facts.push(specs.join('・'));
+   if(/スマホ充電/u.test(raw)&&!specs.length)facts.push('スマホ充電用');
+  }
+  if(theme==='lip'&&/ワセリン\s*配合/u.test(raw))facts.push('ワセリン配合');
+  if(theme==='lip'&&/シアバター\s*配合/u.test(raw))facts.push('シアバター配合');
+  if(chars.length>1)facts.push('デザイン：'+chars.join('・'));
+  const size=raw.match(/(?:サイズ|本体サイズ)\s*[:：]?\s*([0-9]+(?:\.[0-9]+)?\s*(?:mm|cm)(?:\s*[×x]\s*[0-9]+(?:\.[0-9]+)?\s*(?:mm|cm))?)/iu);
+  if(size)facts.push('サイズ：'+size[1].replace(/\s+/g,''));
+  const maker=String(item.evergreen?.maker||raw.match(/グルマンディーズ|サンスター文具|スケーター|粧美堂|カミオジャパン|マリモクラフト|エンスカイ|タカラトミーアーツ/u)?.[0]||'').trim();
+  if(maker&&maker.length<=25&&!/[<>@\r\n]|https?:/u.test(maker)&&!title.includes(maker))facts.push('メーカー：'+maker);
+  const e=item.evergreen,age=Date.now()-Number(e?.checkedAt);
+  if(e&&Number.isInteger(e.price)&&e.price>0&&age>=0&&age<4*3600000)facts.push('取得時価格：'+e.price.toLocaleString('ja-JP')+'円');
+  return {title:Array.from(title.replace(/\s+/gu,' ').trim()).slice(0,48).join(''),facts:[...new Set(facts)],theme};
+ }
+ const shopHooks={cable:['充電タイムにも推しを💗','推しと充電タイムを楽しみたい✨'],lip:['毎日のリップケアも可愛く💗','ポーチに入れておきたい🎀'],sticker:['手帳や小物に使いたくなる💗','どこに貼ろうか迷いそう✨'],keychain:['お出かけのお供に💗','推しと一緒にお出かけ🎀'],plush:['そばに置きたくなる可愛さ💗','推しを眺める時間も楽しく✨'],pouch:['お出かけのお供に💗','推しと一緒の小物選び🎀'],stationery:['毎日使う小物にも推しを💗','気になるちいかわグッズ✨'],general:['気になるちいかわグッズ💗','推しのグッズをチェック🎀']};
+ function shopVisible(t){return Array.from(String(t).replace(/https?:\/\/[^\s<>]+/gu,'x'.repeat(23))).length;}
+ function shopFits(t,item){return officialAiFits(t,item)&&shopVisible(withSource(t))<=145;}
+ function shopFallbackDrafts(item,payload){
+  const title=payload.title,hooks=shopHooks[payload.shopTheme]||shopHooks.general;
+  return [0,1,2].map(i=>{
+   const header=i===0?'🎀【'+title+'】':i===1?'💖【'+title+'】💖':hooks[0]+'\n🎀 '+title;
+   const lines=[header];const fits=rows=>shopFits(shopDraftText([...rows,'#ちいかわ'].join('\n')),item);
+   if(!fits(lines))lines[0]='🎀 '+title;
+   // Put a useful fact before a subjective hook, within the actual link budget.
+   for(const fact of payload.lines){const next=(i===1?'✨ ':'💖 ')+fact;if(fits([...lines,next]))lines.push(next);if(lines.length>=3)break;}
+   if(i===1&&fits([...lines,hooks[1]]))lines.push(hooks[1]);
+   return shopDraftText([...lines,'#ちいかわ'].join('\n'));
+  });
+ }
  function shopAiSignature(payload,item){return JSON.stringify([payload,item.ideaShop?shopDraftLinks():[]]);}
  function listingAiPayload(item){
-  if(item.ideaShop){const title=cleanChiikawaTitle(item.title,item).replace(/[<>@]/gu,'').slice(0,105);return {kind:'single',title,lines:[],rich:true,limit:Math.max(100,280-weighted(shopDraftText('#ちいかわ'))+weighted('#ちいかわ')-8)};}
+  if(item.ideaShop){
+   const {title,facts,theme}=shopPresentation(item),base=withSource(shopDraftText('#ちいかわ')),visibleLimit=Math.max(40,145-shopVisible(base)+shopVisible('#ちいかわ')-2),limit=Math.max(80,280-weighted(base)+weighted('#ちいかわ')-2),lines=[];
+   for(const f of facts){const sample=['🎀 '+title,...lines,f,'#ちいかわ'].join('\n');if(shopVisible(sample)<=visibleLimit-6&&weighted(sample)<=limit-8)lines.push(f);if(lines.length>=3)break;}
+   return {kind:'single',title,lines,rich:true,shop:true,shopTheme:theme,visibleLimit,limit};
+  }
   if(item.extraSource==='overseas'){
    const title=[...cleanChiikawaTitle(item.title,item)].slice(0,65).join(''),lines=[];
    const header=overseasDraft(item).split('\n')[0];
@@ -2984,17 +3046,25 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
    const d=await request(native||live?'draft':'listing_draft',{...payload,variantCount:3});
    if(seq!==detailSeq||selected!==item)return;
    if(signature!==shopAiSignature(listingAiPayload(item),item))throw Error('掲載内容や選んだ商品が変わりました。もう一度作ってください。');
-   if(typeof d.text!=='string'||!d.text.trim())throw Error('投稿案を取得できませんでした。');
-   if(item.extraSource==='overseas')d.text=overseasDraft(item).split('\n')[0]+'\n'+d.text;
-   if(item.ideaShop){d.text=shopDraftText(d.text);if(!officialAiFits(d.text,item))d.text=shopDraftText('🎀 '+payload.title+'\n#ちいかわ');}
-   if(!officialAiFits(d.text,item))throw Error('生成文が長すぎます。本文は変更していません。');
-   if(Array.isArray(d.drafts)&&d.drafts.length===3){
-    const visible=t=>Array.from(t.replace(/https?:\/\/[^\s<>]+/gu,'x'.repeat(23))).length;
-    const variants=d.drafts.map(v=>typeof v.text==='string'?item.ideaShop?shopDraftText(v.text):v.text:'').filter(v=>v&&officialAiFits(v,item)&&visible(v)<=145);
-    if(variants.length===3){chiAiVariants=variants;d.text=variants[0];$('otaAiChoices').hidden=false;$('otaAiChoices').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));}
+   if(item.ideaShop){
+    const fallback=shopFallbackDrafts(item,payload),rows=Array.isArray(d.drafts)?d.drafts:typeof d.text==='string'?[{text:d.text}]:[];
+    // Old backend or rejected draft: preserve the URL(s), short name and facts;
+    // never silently present the raw SEO product title as generated copy.
+    const valid=(raw)=>{if(typeof raw!=='string'||!raw.includes(payload.title)||/https?:\/\/|#pr\b/iu.test(raw)||Array.from(raw).length>payload.visibleLimit||payload.lines.length&&!payload.lines.some(f=>raw.includes(f)))return '';const text=shopDraftText(raw);return shopFits(text,item)?text:'';};
+    const mapped=[0,1,2].map(i=>valid(rows[i]?.text)||fallback[i]);if(mapped.some(t=>!shopFits(t,item)))throw Error('紹介リンクを含めると145文字に収まりません。');
+    chiAiVariants=mapped;d.text=mapped[0];d.fallback=!!d.fallback||mapped.some((t,i)=>!valid(rows[i]?.text));
+    $('otaAiChoices').hidden=false;$('otaAiChoices').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));
+   }else{
+    if(typeof d.text!=='string'||!d.text.trim())throw Error('投稿案を取得できませんでした。');
+    if(item.extraSource==='overseas')d.text=overseasDraft(item).split('\n')[0]+'\n'+d.text;
+    if(!officialAiFits(d.text,item))throw Error('生成文が長すぎます。本文は変更していません。');
+    if(Array.isArray(d.drafts)&&d.drafts.length===3){
+     const variants=d.drafts.map(v=>typeof v.text==='string'?v.text:'').filter(v=>v&&officialAiFits(v,item)&&shopVisible(v)<=145);
+     if(variants.length===3){chiAiVariants=variants;d.text=variants[0];$('otaAiChoices').hidden=false;$('otaAiChoices').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));}
+    }
    }
    window.sphDiagnostic?.('AI',d.fallback?'簡易生成':'成功');currentAiSelection=signature;
-   $('otaOfficialAiText').value=d.text;$('otaOfficialAiPreview').hidden=false;status.textContent=(d.detailStatus==='official'?'公式詳細確認済み。':d.detailStatus==='listing'?'掲載情報のみ使用。':'')+(d.fallback?'確認済み事実から短文を作成しました。':'')+'本文・写真は変更していません。内容を確認してから使えます。';
+   $('otaOfficialAiText').value=d.text;$('otaOfficialAiPreview').hidden=false;status.textContent=(d.detailStatus==='official'?'公式詳細確認済み。':d.detailStatus==='listing'?'掲載情報のみ使用。':'')+(d.fallback?(item.ideaShop?'一部または全部は確認済み情報から作った無料案です。':'確認済み事実から短文を作成しました。'):'')+'本文・写真は変更していません。内容を確認してから使えます。';
   }catch(e){if(seq===detailSeq){window.sphDiagnostic?.('AI','失敗');status.textContent=e.message;$('otaEditorStatus').textContent=e.message;}}
   finally{if(seq===detailSeq)b.disabled=false;}
  }
@@ -3729,12 +3799,10 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   return item;
  }
  function evergreenBody(item){
-  const e=item.evergreen;
-  let title=item.title;
-  // Do not truncate model/variant descriptions into an inaccurate claim.
-  const body=t=>['🎀【ちいかわグッズ】🎀',t,'🛍️ '+item.source+(e.linkMode==='search'?'で検索':''),e.affiliate,'#ちいかわ #pr'].join('\n\n');
-  if(weighted(body(title))>280){title=title.replace(/^【公式】\s*/,'');title=Array.from(title).slice(0,58).join('')+'…';}
-  return body(title);
+  const e=item.evergreen,{title,facts}=shopPresentation(item);
+  const body=lines=>['🎀【'+title+'】🎀',...lines,'🛍️ '+item.source+(e.linkMode==='search'?'で検索':''),e.affiliate,'#ちいかわ #pr'].join('\n\n');
+  const lines=[];for(const f of facts){if(shopVisible(body([...lines,'💖 '+f]))<=145&&weighted(body([...lines,'💖 '+f]))<=280)lines.push('💖 '+f);if(lines.length>=2)break;}
+  return body(lines);
  }
  async function refreshEvergreen(){
   if(evergreenBusy||!cloudSettings().key)return;
