@@ -358,7 +358,8 @@ def update_catalog(wp,pages,chosen,planned_codes):
         pid=c.CHARACTERS[x['characters'][0]][0];plans.setdefault(pid,[]).append(x)
     prepared=[]
     for pid,items in plans.items():
-        p=byid[pid];raw=p['content']['raw'];prepared.append((pid,raw,append_section(raw,items)))
+        p=byid[pid];raw=p['content']['raw'];updated=append_section(raw,items)
+        if updated!=raw:prepared.append((pid,raw,updated))
     u=load('daily_unified','unify-product-search.py')
     goods=wp.call('/wp/v2/pages/804?context=edit&_fields=id,slug,content')
     if goods['slug']!='goods':raise RuntimeError('Goods identity mismatch')
@@ -393,6 +394,7 @@ def update_catalog(wp,pages,chosen,planned_codes):
     if index!=previous:
         updated=u.externalize(raw,u.publish_asset(wp,index))
         if wp.call('/wp/v2/pages/804?context=edit&_fields=content')['content']['raw']!=raw:raise RuntimeError('Concurrent goods edit')
+        if updated==raw:raise RuntimeError('Refusing unchanged catalog write for changed index')
         saved=wp.call('/wp/v2/pages/804',{'content':updated})
         if u.read_index(saved['content']['raw'])!=index:raise RuntimeError('Goods index verification failed')
     return len(prepared),len(new_items)
