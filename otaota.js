@@ -2867,21 +2867,27 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
    offerButtons.set(b,item);b.dataset.offerItem='';scheduleOffers();
   }
  }
- let currentAiSelection='';
+ let currentAiSelection='',chiAiVariants=[];
+ $('otaAiChoices')?.addEventListener('click',e=>{const b=e.target.closest('button[data-chi-ai]');if(!b)return;const v=chiAiVariants[Number(b.dataset.chiAi)];if(!v)return;$('otaOfficialAiText').value=v;for(const button of $('otaAiChoices').querySelectorAll('button'))button.setAttribute('aria-pressed',String(button===b));});
  async function makeEditorAi(native){
   const item=selected,seq=detailSeq,b=$(native?'otaAi':'otaOfficialAiMake'),status=$('otaOfficialAiStatus');
   if(!item||$('otaOfficialAi').hidden||b.disabled)return;
   const live=!item.seriesId&&['gigo','mogumogu'].includes(item.extraSource);
   const payload=listingAiPayload(item),signature=shopAiSignature(payload,item);
-  b.disabled=true;$('otaOfficialAiPreview').hidden=true;$('otaOfficialAiText').value='';status.textContent=item.ideaShop?'確認済みの商品名から投稿案を作成中…':'公式ページの詳細と日程から投稿案を作成中…';
+  b.disabled=true;chiAiVariants=[];$('otaAiChoices').hidden=true;$('otaOfficialAiPreview').hidden=true;$('otaOfficialAiText').value='';status.textContent=item.ideaShop?'確認済みの商品名から投稿案を作成中…':'公式ページの詳細と日程から投稿案を作成中…';
   try{
-   const d=await request(native||live?'draft':'listing_draft',payload);
+   const d=await request(native||live?'draft':'listing_draft',{...payload,variantCount:3});
    if(seq!==detailSeq||selected!==item)return;
    if(signature!==shopAiSignature(listingAiPayload(item),item))throw Error('掲載内容や選んだ商品が変わりました。もう一度作ってください。');
    if(typeof d.text!=='string'||!d.text.trim())throw Error('投稿案を取得できませんでした。');
    if(item.extraSource==='overseas')d.text=overseasDraft(item).split('\n')[0]+'\n'+d.text;
    if(item.ideaShop){d.text=shopDraftText(d.text);if(!officialAiFits(d.text,item))d.text=shopDraftText('🎀 '+payload.title+'\n#ちいかわ');}
    if(!officialAiFits(d.text,item))throw Error('生成文が長すぎます。本文は変更していません。');
+   if(Array.isArray(d.drafts)&&d.drafts.length===3){
+    const visible=t=>Array.from(t.replace(/https?:\/\/[^\s<>]+/gu,'x'.repeat(23))).length;
+    const variants=d.drafts.map(v=>typeof v.text==='string'?item.ideaShop?shopDraftText(v.text):v.text:'').filter(v=>v&&officialAiFits(v,item)&&visible(v)<=145);
+    if(variants.length===3){chiAiVariants=variants;d.text=variants[0];$('otaAiChoices').hidden=false;$('otaAiChoices').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));}
+   }
    window.sphDiagnostic?.('AI',d.fallback?'簡易生成':'成功');currentAiSelection=signature;
    $('otaOfficialAiText').value=d.text;$('otaOfficialAiPreview').hidden=false;status.textContent=(d.detailStatus==='official'?'公式詳細確認済み。':d.detailStatus==='listing'?'掲載情報のみ使用。':'')+(d.fallback?'確認済み事実から短文を作成しました。':'')+'本文・写真は変更していません。内容を確認してから使えます。';
   }catch(e){if(seq===detailSeq){window.sphDiagnostic?.('AI','失敗');status.textContent=e.message;$('otaEditorStatus').textContent=e.message;}}
