@@ -1,5 +1,51 @@
-undefined
-assert(stockRows(['count'=>0])===[]);
-assert(stockRows(['error'=>'error'])===null);
-assert(stockRows(['Items'=>[['Item'=>$i]]])===[$i]);
-assert(stockRows(['items'=>[$i]])===[$i]);
+<?php
+declare(strict_types=1);
+define('RESTOCK_TEST',true);require __DIR__.'/../server/lolipop/restock.php';
+function check($v,$label){if(!$v)throw new RuntimeException($label);}
+$key='rakuten:sanrio:kitty';$url='https://item.rakuten.co.jp/sanrio/kitty/';
+$seed=['id'=>'post-123','title'=>'キティ ポーチ','identity'=>json_encode([[$key],[$url]]),'priceLink'=>$url,'clicks'=>100,'reward'=>50];
+check(watchTargets($seed)===[$key]&&watchPriceLink($seed,$key),'exact product seed');
+foreach(['https://search.rakuten.co.jp/search/mall/kitty/','https://item.rakuten.co.jp/sanrio/other/',$url.'?variantId=2'] as $bad){
+ $v=array_replace($seed,['identity'=>json_encode([[$key],[$bad]]),'priceLink'=>$bad]);
+ check(!watchPriceLink($v,$key),'wrong/search/variant URL rejected');
+}
+$short='https://a.r10.to/AbcdEF';$v=array_replace($seed,['identity'=>json_encode([[$key],[$short]]),'priceLink'=>$short]);
+check(watchPriceLink($v,$key),'authenticated mapped short link');
+$rk=['availability'=>1,'itemCode'=>'sanrio:1234','itemName'=>'キティ ポーチ','itemUrl'=>$url,'itemPrice'=>1000];
+$price=watchRakutenObservation([$rk],'sanrio','kitty');
+check($price===['stock'=>true,'price'=>1000,'offer'=>'rakuten:sanrio:1234'],'exact available price');
+check(watchRakutenHit([$rk],'sanrio','kitty'),'legacy stock hit');
+check(watchRakutenObservation([array_replace($rk,['availability'=>0])],'sanrio','kitty')['stock']===false,'explicit OOS');
+check(watchRakutenObservation([array_replace($rk,['itemUrl'=>'https://item.rakuten.co.jp/sanrio/other/'])],'sanrio','kitty')['stock']===null,'other goods no match');
+check(watchRakutenObservation([array_replace($rk,['itemName'=>'予約ポーチ'])],'sanrio','kitty')['stock']===null,'reservation unknown');
+check(watchRakutenObservation([$rk,$rk],'sanrio','kitty')['stock']===null,'conflicting match unknown');
+check(stockRows(['count'=>0])===[]&&stockRows(['error'=>'error'])===null&&stockRows(['Items'=>[['Item'=>$rk]]])===[$rk]&&stockRows(['items'=>[$rk]])===[$rk],'provider response shape');
+$asin='B0ABC12345';$offer=['isBuyBoxWinner'=>true,'condition'=>['value'=>'New'],'availability'=>['type'=>'IN_STOCK'],'merchantInfo'=>['id'=>'AN1VRQENFRJN5'],'price'=>['money'=>['amount'=>1499,'currency'=>'JPY']]];
+$am=['asin'=>$asin,'offersV2'=>['listings'=>[$offer]]];
+$a=watchAmazonObservation([$am],$asin);
+check($a===['stock'=>true,'price'=>1499,'offer'=>'amazon:AN1VRQENFRJN5'],'Amazon exact same-seller JPY');
+check(watchAmazonObservation([$am],'B0XYZ12345')['stock']===null,'Amazon mismatched ASIN unknown');
+$am['offersV2']['listings'][0]['availability']['type']='OUT_OF_STOCK';
+check(watchAmazonObservation([$am],$asin)['stock']===false,'Amazon exact OOS');
+$am['offersV2']['listings'][0]['availability']['type']='IN_STOCK';$am['offersV2']['listings'][0]['price']['money']['currency']='USD';
+check(watchAmazonObservation([$am],$asin)['price']===null,'foreign currency not comparable');
+$now=1798620000;
+[$b,$d]=watchPriceUpdate(null,null,$price,$seed,$key,$now);
+check($b['price']===1000&&$d===null,'first observation no alert');
+[$b1,$d1]=watchPriceUpdate($b,null,array_replace($price,['price'=>990]),$seed,$key,$now+60);
+check($d1===null,'trivial price change withheld');
+[$b2,$d2]=watchPriceUpdate($b,null,array_replace($price,['price'=>900]),$seed,$key,$now+60);
+check($d2['price']===900&&$d2['oldPrice']===1000,'actual price drop');
+[$b3,$d3]=watchPriceUpdate($b2,$d2,array_replace($price,['price'=>900]),$seed,$key,$now+120);
+check($d3['at']===$d2['at']&&$d3['checkedAt']===$now+120,'refresh same drop no new event');
+[, $d4]=watchPriceUpdate($b2,$d2,array_replace($price,['price'=>950]),$seed,$key,$now+120);
+check($d4===null,'price rebound hides drop');
+[, $d5]=watchPriceUpdate($b2,$d2,['stock'=>null,'price'=>null,'offer'=>''],$seed,$key,$now+120);
+check($d5===null,'API unknown hides drop');
+[, $d6]=watchPriceUpdate($b,null,array_replace($price,['price'=>700,'offer'=>'rakuten:sanrio:5678']),$seed,$key,$now+120);
+check($d6===null,'different offer not comparable');
+[, $d7]=watchPriceUpdate($b,null,array_replace($price,['price'=>700]),$seed,$key,$now+86401);
+check($d7===null,'expired baseline cannot trigger');
+check(count(watchPublicPriceDrops([$key=>$d2],$now+120,[$key=>$seed]))===1,'current private event');
+check(!watchPublicPriceDrops([$key=>$d2],$now+21800,[$key=>$seed]),'stale event excluded from response');
+echo "Exact stock and price-monitor tests passed.\n";

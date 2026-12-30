@@ -151,6 +151,7 @@
     card.classList.add('today-action-row');
     if(/^https:\/\//.test(r.image||'')){const image=new Image(54,54);image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';image.onerror=()=>image.remove();image.src=r.image;card.prepend(image);}
     (index<limit?top:remaining).append(card);
+    globalThis.sphTodayBoard?.track(card,r,'recall');
    }
    if(rows.length>limit)top.append(remaining);
 
@@ -217,6 +218,7 @@
      detail.querySelector('.sph-rating')?.remove();
      if(globalThis.sphRating)detail.insertAdjacentHTML('beforeend',globalThis.sphRating.html(item));
      (index<5?host:more).append(card);
+     globalThis.sphTodayBoard?.track(card,item,'new');
     });
     if(ready.length>5)host.append(more);
    };

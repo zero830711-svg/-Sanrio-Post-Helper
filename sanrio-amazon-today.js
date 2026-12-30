@@ -153,7 +153,7 @@ function render(){
   card.append(node('small',row.reasons.join(' ／ '),'backup-note san-am-note'));
   const actions=node('div',null,'flow-source-actions');actions.append(button('投稿準備',()=>open(row)));
   if(article&&blogUrl(article.url))actions.append(anchor('既存ブログ',article.url));
-  actions.append(anchor('Amazonで確認',row.url));card.append(actions);cards.append(card);
+  actions.append(anchor('Amazonで確認',row.url));card.append(actions);cards.append(card);globalThis.sphTodayBoard?.track(card,row,'amazon');
  }
 }
 async function load(manual=false){
@@ -163,10 +163,11 @@ async function load(manual=false){
  queryBusy=true;refreshBtn.disabled=true;lastGet=Date.now();
  try{
   await todayOps.loadBlog();
+  if(!focus())return;
   checked=await apiRequest();
   try{history=await dbGetAll();}catch{history=[];}
   const checks=list(checked.makerChecks),now=Date.now()/1000;
-  if(checked.configured&&!(checked.nextAt>now)&&(manual||!checks.some(x=>x.checkedAt>now-TTL))){
+  if(focus()&&checked.configured&&!(checked.nextAt>now)&&(manual||!checks.some(x=>x.checkedAt>now-TTL))){
    const day=Math.floor((Date.now()+32400000)/DAY);
    const tried=new Set(checks.filter(x=>x.checkedAt>now-TTL).map(x=>x.maker));
    const makers=MAKERS.map((_,i)=>MAKERS[(day+rotation+i)%MAKERS.length]);

@@ -179,6 +179,35 @@ const todayOps=(()=>{
   if(pr)ordinary.push('#pr');
   return body+'\n\n'+ordinary.join(' ');
  }
+ function exactPriceLink(item,key){
+  const amazon=key.startsWith('asin:');
+  for(const l of links(item)){
+   if(l.kind!==(amazon?'amazon':'rakuten'))continue;
+   try{
+    let u=new URL(l.url);
+    if(u.protocol!=='https:'||u.username||u.password||u.port)continue;
+    const shortHosts=amazon?['amzn.to','amzn.asia','a.co','link.amazon']:['a.r10.to','r10.to'];
+    if(shortHosts.includes(u.hostname)){
+     // Watch-only targets intentionally attached to search/summary links
+     // are not evidence of an affiliate link pointing to that exact product.
+     if(archiveLinkMap.id(l.url)===key&&!archiveLinkMap.ignored(l.url))return l.url;
+     continue;
+    }
+    if(!amazon&&['hb.afl.rakuten.co.jp','hbb.afl.rakuten.co.jp'].includes(u.hostname)){
+     const pc=u.searchParams.get('pc');if(!pc)continue;u=new URL(pc);
+    }
+    if(u.protocol!=='https:'||u.username||u.password||u.port)continue;
+    if(amazon&&['amazon.co.jp','www.amazon.co.jp','m.amazon.co.jp'].includes(u.hostname)){
+     const m=u.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:\/|$)/i);
+     if(m&&key==='asin:'+m[1].toUpperCase())return l.url;
+    }else if(!amazon&&u.hostname==='item.rakuten.co.jp'&&!u.searchParams.has('variantId')&&!u.searchParams.has('sku')){
+     const m=u.pathname.match(/^\/([\w-]+)\/([\w-]+)\/?$/);
+     if(m&&key==='rakuten:'+m[1]+':'+m[2])return l.url;
+    }
+   }catch{}
+  }
+  return '';
+ }
  const draftLinks=item=>links(item).filter(l=>candidateLinkKind(l.url)===l.kind);
  function linkLines(item){return [...new Map(draftLinks(item).map(l=>[l.url,l])).values()].map(l=>'🛍️ '+(l.kind==='amazon'?'Amazon':'楽天')+'\n'+l.url);}
  function draft(item){
@@ -218,5 +247,5 @@ const todayOps=(()=>{
   const title=article.title.split('｜')[0].slice(0,65);
   return '🎀💖【サンリオグッズ情報】💖🎀\n'+title+'をご紹介✨\n\n商品情報・購入先はブログでまとめました🛍️\n'+article.url+'\n\n#サンリオ #pr';
  }
- return {observation,save,restore,expiredSale,oldPromo,checkStatus,autoCheck,checkRakuten,checkAmazon,checkBoth,productName,title,weighted,tagLast,draft,reapplyLinks,draftLinks,identity,setCount,revenueScore,blog,loadBlog,blogCopy};
+ return {observation,save,restore,expiredSale,oldPromo,checkStatus,autoCheck,checkRakuten,checkAmazon,checkBoth,productName,title,weighted,tagLast,draft,reapplyLinks,draftLinks,exactPriceLink,identity,setCount,revenueScore,blog,loadBlog,blogCopy};
 })();

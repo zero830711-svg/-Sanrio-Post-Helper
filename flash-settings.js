@@ -56,6 +56,67 @@
  test.onclick=()=>work(async()=>{await api('test',subscription);hint.textContent='テスト送信を受け付けました。端末で通知を確認してください。'});
 })();
 
+// Private observation feed: price candidates are based on same product and offer,
+// not on old X post prices. No notifications are sent for price-only changes.
+window.sphPriceMonitor=(()=>{
+ let events=[],renderRun=0;
+ const valid=(e,now=Date.now())=>e&&typeof e.id==='string'&&/^(?:asin:[A-Z0-9]{10}|rakuten:[\w-]+:[\w.-]{2,80})$/.test(e.key||'')&&Number.isInteger(e.price)&&e.price>0&&Number.isInteger(e.oldPrice)&&e.oldPrice>e.price&&Number.isInteger(e.at)&&Number.isInteger(e.checkedAt)&&e.at<=e.checkedAt&&e.checkedAt*1000<=now+5000&&now-e.checkedAt*1000<6*3600000&&now-e.at*1000<86400000;
+ const yen=n=>Number(n).toLocaleString('ja-JP')+'円';
+ const store=e=>e.key.startsWith('asin:')?'Amazon':'楽天';
+ const checked=e=>new Date(e.checkedAt*1000).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ function rows(all,now=Date.now()){
+  const byId=new Map((all||[]).map(x=>[String(x.id),x])),out=[],seen=new Set();
+  for(const event of events){
+   if(!valid(event,now)||seen.has(event.key)||seen.has(event.id))continue;
+   const item=byId.get(event.id);
+   if(!item||isCandidateExcluded(item)||todayOps.expiredSale(item)||['ended','waiting'].includes(todayOps.checkStatus(item).kind)||Date.parse(item.lastRepostedAt||'')>=event.at*1000||globalThis.sphWork?.match(item,event.at*1000))continue;
+   const link=todayOps.exactPriceLink(item,event.key);
+   if(!link)continue;
+   seen.add(event.key);seen.add(event.id);
+   out.push({item,event,link,label:store(event)+' '+yen(event.oldPrice)+' → '+yen(event.price)+'（'+checked(event)+'確認）'});
+  }
+  return out.slice(0,5);
+ }
+ function set(data){
+  events=(Array.isArray(data?.priceDrops)?data.priceDrops:[]).filter(e=>valid(e)).sort((a,b)=>b.at-a.at||(b.oldPrice-b.price)-(a.oldPrice-a.price));
+  void render();
+ }
+ function priceCopy(row){
+  // The latest check time is explicit; readers still verify availability/price.
+  let name=Array.from(todayOps.title(row.item).replace(/価格|セール|値下げ|[0-9,]+円|再入荷|新発売|大人気|好評|完売|限定|発売中/gu,'').trim().slice(0,48)||'サンリオグッズ');
+  const draft=()=>['🎀💖 【サンリオグッズ 値下げ情報】 💖🎀',name.join(''),'🛍️ '+store(row.event)+'確認価格 '+yen(row.event.oldPrice)+' → '+yen(row.event.price),'🗓️ '+checked(row.event)+'確認・価格や在庫は変動します',row.link,'#サンリオ #pr'].join('\n\n');
+  while(name.length>8&&todayOps.weighted(draft())>280)name.pop();
+  return draft();
+ }
+ async function render(){
+  const token=++renderRun;
+  let box=document.getElementById('workPriceDrops');
+  if(!box){const target=document.getElementById('workRestocks');if(!target)return;box=document.createElement('div');box.id='workPriceDrops';target.after(box);}
+  if(!events.length){box.replaceChildren();box.hidden=true;document.getElementById('todayActionTop')?.reflow?.();return;}
+  const all=await dbGetAll().catch(()=>[]);
+  if(token!==renderRun)return;
+  box.replaceChildren();const list=rows(all);box.hidden=!list.length;
+  if(list.length){
+   const heading=document.createElement('strong');heading.textContent='値下げ確認 '+list.length+'件';box.append(heading);
+   for(const row of list){
+    sphWork.row(box,todayOps.title(row.item),row.label+'・送料や条件は購入先で確認',()=>showTodayDetail(row.item));
+    const card=box.lastElementChild;
+    if(!card)continue;
+    const copy=document.createElement('button');copy.type='button';copy.className='small-btn';copy.textContent='値下げ案をコピー';
+    copy.onclick=e=>{
+     if(!valid(row.event)||!events.some(x=>x.key===row.event.key&&x.price===row.event.price&&x.checkedAt===row.event.checkedAt)||todayOps.exactPriceLink(row.item,row.event.key)!==row.link){copy.textContent='情報を再確認してください';return;}
+     copyTextFromClick(priceCopy(row),e.currentTarget,'値下げ案をコピーしました');
+    };
+    card.append(copy);
+    globalThis.sphTodayBoard?.track(card,row.item,'price',{group:[row.item]});
+   }
+  }
+  document.getElementById('todayActionTop')?.reflow?.();
+ }
+ document.addEventListener('sph-work-change',render);document.addEventListener('sph-work-sync',render);
+ document.addEventListener('sph-today',render);
+ return {set,rows,render};
+})();
 (()=>{
  let last=0;
  async function monitor(retry=false){
@@ -68,8 +129,9 @@
    const d=await r.json();
    if(!r.ok||!d.ok||!d.checked)throw Error();
    if(retry!==true&&Date.now()-d.checked*1000>2700000){
-    el.textContent='監視の更新遅延を検知・再確認中';last=0;return monitor(true);
+    sphPriceMonitor.set(null);el.textContent='監視の更新遅延を検知・再確認中';last=0;return monitor(true);
    }
+   sphPriceMonitor.set(d);
    const rows=$('monitorChecks');rows.replaceChildren();
    for(const [key,c] of Object.entries(d.checks||{})){
     const p=document.createElement('p');
@@ -78,8 +140,8 @@
    }
    $('monitorDetails').hidden=!rows.childElementCount;
    const t=new Date(d.checked*1000).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-   el.textContent='再入荷監視 '+(Date.now()-d.checked*1000>2700000?'更新遅延・':'')+t+' 確認時点｜自動候補 '+(d.auto||0)+'件・待ち '+d.waiting+'件'+(d.manual?'（商品ID・リンク要確認 '+d.manual+'件）':'')+(d.errors?'・確認または通知エラー '+d.errors+'件':'')+(!d.waiting?'｜「在庫切れ → 再入荷待ち」で登録':'')+(!d.devices?'｜通知未登録':'');
-  }catch{el.textContent='再入荷監視の状態を取得できませんでした'}
+   el.textContent='再入荷監視 '+(Date.now()-d.checked*1000>2700000?'更新遅延・':'')+t+' 確認時点｜自動候補 '+(d.auto||0)+'件・待ち '+d.waiting+'件・価格監視 '+(d.priceWatch||0)+'件'+(d.manual?'（商品ID・リンク要確認 '+d.manual+'件）':'')+(d.errors?'・確認または通知エラー '+d.errors+'件':'')+(!d.waiting?'｜「在庫切れ → 再入荷待ち」で登録':'')+(!d.devices?'｜通知未登録':'');
+  }catch{sphPriceMonitor.set(null);el.textContent='再入荷監視の状態を取得できませんでした'}
  }
  async function openRestock(){
   if($('accountSanrio')?.getAttribute('aria-pressed')==='false')$('accountSanrio').click();

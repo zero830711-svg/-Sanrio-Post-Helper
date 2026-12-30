@@ -8,6 +8,13 @@ on:
       - tests/sanrio-daily-sns.php
       - tests/sanrio-daily-sns.spec.js
       - scripts/daily-sanrio-pipeline.py
+      - scripts/sanrio-blog-metrics.py
+      - scripts/deploy-daily-metrics.py
+      - scripts/sf-daily-article-metrics.php
+      - tests/sanrio-blog-metrics.php
+      - tests/test_sanrio_blog_metrics.py
+      - sanrio-blog-metrics.js
+      - tests/sanrio-blog-metrics.spec.js
       - scripts/sf-daily-product-photo.php
       - scripts/deploy-daily-photo.py
       - server/lolipop/daily-pipeline.php
@@ -29,6 +36,13 @@ on:
       - tests/sanrio-daily-sns.php
       - tests/sanrio-daily-sns.spec.js
       - scripts/daily-sanrio-pipeline.py
+      - scripts/sanrio-blog-metrics.py
+      - scripts/deploy-daily-metrics.py
+      - scripts/sf-daily-article-metrics.php
+      - tests/sanrio-blog-metrics.php
+      - tests/test_sanrio_blog_metrics.py
+      - sanrio-blog-metrics.js
+      - tests/sanrio-blog-metrics.spec.js
       - scripts/sf-daily-product-photo.php
       - scripts/deploy-daily-photo.py
       - server/lolipop/daily-pipeline.php
@@ -59,12 +73,16 @@ jobs:
           php tests/sanrio-daily-sns.php
           php -l scripts/sf-daily-product-photo.php
           php tests/daily-product-photo.php
+          php -l scripts/sf-daily-article-metrics.php
+          php tests/sanrio-blog-metrics.php
+          python3 -m unittest discover -s tests -p test_sanrio_blog_metrics.py -v
+          node --check sanrio-blog-metrics.js
           python3 -m unittest discover -s tests -p test_daily_sanrio_pipeline.py -v
           node --check product-flow.js
           node --check lovely-watch.js
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test tests/product-flow.spec.js tests/sanrio-daily-sns.spec.js
+      - run: npx playwright test tests/product-flow.spec.js tests/sanrio-daily-sns.spec.js tests/sanrio-blog-metrics.spec.js
   prepare:
     if: github.event_name != 'pull_request' && !contains(github.event.head_commit.message, '[catalog-test-only]')
     needs: test
@@ -87,6 +105,9 @@ jobs:
       - name: Install scoped external-photo thumbnail support
         if: env.DAILY_SNS_ONLY != 'true'
         run: python3 scripts/deploy-daily-photo.py
+      - name: Install only scoped daily article aggregate module
+        continue-on-error: true
+        run: python3 scripts/deploy-daily-metrics.py
       - name: Collect exact available items, append catalog, publish at most three photo-verified articles
         shell: bash
         run: |
@@ -106,13 +127,15 @@ jobs:
           get config.php -o "$temp/config.php"
           bye
           LFTP
+          python3 scripts/sanrio-blog-metrics.py --read "$temp/metrics.json"
           if [[ "$DAILY_SNS_ONLY" == true ]]; then
             # Use the already-published current-day private feed; do not invoke
             # WordPress or catalog updates on a post-preparation deployment.
             php scripts/prepare-sanrio-daily-sns.php "$temp/config.php" "$temp/feed.json" --current-only
+            python3 scripts/sanrio-blog-metrics.py --attach-feed "$temp/feed.json" --metrics "$temp/metrics.json"
           else
             php scripts/fetch-daily-sanrio.php "$temp/settings.php" "$temp/candidates.json"
-            python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --apply
+            python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --apply --article-metrics "$temp/metrics.json"
             php scripts/prepare-sanrio-daily-sns.php "$temp/config.php" "$temp/feed.json" || echo "Daily SNS incomplete; verified blog feed retained."
           fi
           python3 - "$temp/feed.json" "$temp/daily-pipeline-data.php" <<'PY'
@@ -143,7 +166,7 @@ jobs:
           curl_setopt($c,CURLOPT_HTTPHEADER,["Authorization: Bearer ".$config["sync_key"],"Origin: https://zero830711-svg.github.io"]);$body=curl_exec($c);
           if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==200)throw new RuntimeException("Daily feed not available");
           $d=json_decode($body,true);$wanted=json_decode(file_get_contents($argv[2]),true);
-          if(empty($d["ok"])||count($d["items"]??[])>3||$d["day"]!==$wanted["day"]||$d["items"]!==$wanted["items"])throw new RuntimeException("Daily feed mismatch");
+          if(empty($d["ok"])||count($d["items"]??[])>3||$d["day"]!==$wanted["day"]||$d["items"]!==$wanted["items"]||($d["articleMetrics"]??null)!==($wanted["articleMetrics"]??null))throw new RuntimeException("Daily feed mismatch");
           curl_close($c);
           $c=curl_init(str_replace("daily-pipeline.php","daily-pipeline-data.php",$url));curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>20]);$b=curl_exec($c);if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==404||$b!=="")throw new RuntimeException("Direct feed data accessible");curl_close($c);
           echo "Verified private feed: ".count($d["items"])." SNS candidate(s), published ".($d["publishedCount"]??0).", direct data guarded.\n";

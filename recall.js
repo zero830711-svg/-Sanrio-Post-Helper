@@ -566,7 +566,8 @@
   const d=verifiedDetails(r)||reviewedFor(r)||r.item;
   return {title:titleFor(r,d),image:detailImages(d)[0]||r.image,price:factsFor(r,d).price,
    date:dateLabel(r),label:relativeDate(r)+' '+r.kind,source:r.source,
-   url:r.link,open:()=>{setHomeView('recall');open(r);}};
+   url:r.link,productUrl:d.productUrl||r.item?.productUrl,asin:d.asin||r.item?.asin,jan:d.jan||r.item?.jan,
+   productInfo:d.productInfo||r.item?.productInfo,products:d.products||r.item?.products,open:()=>{setHomeView('recall');open(r);}};
  }
  if(globalThis.sphWork){ready.then(()=>sphWork.seed('recall',state.marks));sphWork.adapters.recall=async()=>{await ready;state.marks=sphWork.merge('recall',state.marks);if(!panel.hidden&&!active)render()}}
  window.sphRecallToday=async(now,render)=>{

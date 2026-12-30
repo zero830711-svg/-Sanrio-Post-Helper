@@ -154,6 +154,7 @@ function dailyExistingLocalDraft(item,blog){
  }catch{return false;}
 }
 function renderDaily(){
+ window.sphDailyMetricsRender?.(dailyFeed);
  if(!dailyFeed){
   const marks=dailySkipped();
   for(const [hostId,,fromToday] of dailyZones){const host=el(hostId);if(host){host.replaceChildren();window.sphDailyStock?.renderShelf(host,[],marks,item=>openDaily(item,fromToday));}}
@@ -189,6 +190,7 @@ function renderDaily(){
    actions.append(anchor('商品を確認',item.url));
    if(fresh)actions.append(button('SNS投稿準備',()=>openDaily(item,fromToday)));
    card.append(actions);host.append(card);
+   if(fromToday&&fresh&&dailyPublishedUrl(item.blogUrl)&&!item.retainedPrevious)globalThis.sphTodayBoard?.track(card,item,'blog');
   }
   if(!host.children.length){const p=document.createElement('p');p.className='backup-note';p.textContent='確認済みの優先候補はありません。';host.append(p);}
  }

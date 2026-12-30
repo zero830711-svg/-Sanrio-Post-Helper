@@ -60,7 +60,7 @@ test('comparison verifies each URL and stale price cannot be shared without edit
  await page.locator('#lovelyPostReset').click();
  await expect(page.locator('#lovelyPostText')).toHaveValue(/1,300円/);
  await page.locator('#lovelyConfirmed').check();
- await expect(page.locator('#lovelyPhotoCount')).toContainText('準備済み');
+ await expect(page.locator('#lovelyPhotoCount')).toContainText('2枚選択 ／ 2枚準備済み');
  await page.locator('#lovelyPostShare').click();
  await expect.poll(()=>page.evaluate(()=>window.__shared)).toContain(blog);
 });

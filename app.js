@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.30-3810";
+const APP_VERSION="2026.12.30-3811";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -2976,22 +2976,28 @@ async function seedProductMonitor(all){
  if(!cloudConfigured()||!all.length||Date.now()-lastSeedAt<3600000)return;
  lastSeedAt=Date.now();
  try{
-  const buckets=new Map(),seen=new Set();
+  const buckets=new Map(),seen=new Set(),revenue=productRevenueIndex();
   for(const x of all){
    const clicks=metricNumber(x.urlClicks??x.clicks);
-   if(!x.id||clicks<=0||seen.has(canonicalPostKey(x))||isCandidateExcluded(x)||todayOps.expiredSale(x)||todayOps.observation(x)?.state==='ended')continue;
+   if(!x.id||seen.has(canonicalPostKey(x))||isCandidateExcluded(x)||todayOps.expiredSale(x)||todayOps.observation(x)?.state==='ended')continue;
    const identity=todayOps.identity(x),[ids,links]=JSON.parse(identity);
    const keys=ids.filter(k=>/^(asin|rakuten):/.test(k));
    if(!links.length)continue;
    for(const key of keys){
+   const reward=Math.max(0,Number(revenue.get(key))||0);
+   if(clicks<=0&&reward<=0)continue;
    if(keys.filter(k=>k.split(":")[0]===key.split(":")[0]).length!==1||!links.some(l=>key.startsWith('asin:')?/^https:\/\/(?:amzn\.(?:to|asia)|a\.co|link\.amazon|(?:[\w-]+\.)*amazon\.co\.jp)\//i.test(l):/^https:\/\/(?:(?:a\.)?r10\.to|(?:[\w-]+\.)*rakuten\.co\.jp)\//i.test(l)))continue;
    seen.add(canonicalPostKey(x));
    const old=buckets.get(key);
-   const value=old&&old.at>=postedTime(x)?old:{id:String(x.id),at:postedTime(x),title:todayOps.title(x).slice(0,48),identity};
-   value.clicks=(old?.clicks||0)+clicks;value.key=key;buckets.set(key,value);
+   const priceLink=todayOps.exactPriceLink(x,key);
+   // Prefer an actual exact purchase link over a watch-only search binding.
+   const replace=!old||(!old.priceLink&&priceLink)||(!!old.priceLink===!!priceLink&&old.at<postedTime(x));
+   const value=replace?{id:String(x.id),at:postedTime(x),title:todayOps.title(x).slice(0,48),identity,priceLink}:old;
+   value.clicks=(old?.clicks||0)+clicks;value.reward=reward;value.key=key;buckets.set(key,value);
    }
   }
-  const top=[...buckets.values()].filter(x=>x.clicks>=50).sort((a,b)=>b.clicks-a.clicks).slice(0,12);
+  const score=x=>Math.log1p(x.clicks)+2*Math.log1p(x.reward);
+  const top=[...buckets.values()].filter(x=>x.clicks>=50||x.reward>0).sort((a,b)=>score(b)-score(a)||b.clicks-a.clicks).slice(0,12);
   if(!top.length)return;
   const r=await fetch(new URL('restock.php?action=seed',DEFAULT_CLOUD_API_URL),{method:'POST',headers:{Authorization:'Bearer '+cloudSettings().key,'Content-Type':'application/json'},body:JSON.stringify(top),redirect:'error',signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw Error();
@@ -3125,6 +3131,7 @@ async function renderToday(){
      box.replaceChildren();
      for(const x of list.filter(x=>!seen.has(String(x.id))).slice(0,max)){
       seen.add(String(x.id));sphWork.row(box,todayOps.title(x),metricNumber(x.urlClicks)+'クリック ／ '+todayOps.checkStatus(x).label,()=>showTodayDetail(x));
+      globalThis.sphTodayBoard?.track(box.lastElementChild,x,'extra',{group:groupById.get(String(x.id))||[x]});
      }
      if(id!=='workRestocks')box.parentElement.hidden=!box.childElementCount;
     };
@@ -3135,6 +3142,7 @@ async function renderToday(){
      for(const group of urgentGroups){
        const x=group[0];
        sphWork.row(urgent,todayOps.title(x),'再入荷確認',()=>showTodayDetail(x));
+       globalThis.sphTodayBoard?.track(urgent.lastElementChild,x,'restock',{group});
        if(group.length>1){
         const details=document.createElement('details'),summary=document.createElement('summary');
         summary.textContent='元投稿'+group.length+'件を見る'+todayHistoryStats(group);
@@ -3210,6 +3218,10 @@ async function renderToday(){
       '<button class="small-btn" data-today-action="detail" data-id="'+esc(x.id)+'">投稿準備</button></article>';
 
   }).join("");
+  for(const card of root.querySelectorAll('article.today-news-row')){
+    const id=card.querySelector(':scope > button[data-today-action="detail"]')?.dataset.id,x=todayPicksById.get(id);
+    if(x)globalThis.sphTodayBoard?.track(card,x,'reuse',{group:groupById.get(String(x.id))||[x]});
+  }
   // Compare image contents only when original URLs differ and title/collab
   // evidence already relates the visible candidates. Re-render on a confirmed
   // match; otherwise leave existing cards and timings unchanged.
