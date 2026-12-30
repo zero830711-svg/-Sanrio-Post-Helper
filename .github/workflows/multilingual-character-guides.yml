@@ -45,15 +45,59 @@ jobs:
           print('PARENTS',collections.Counter(x['parent'] for p,x in by.items() if p in target))
           print('HOME',by.get('/'))
           print('SAMPLE',sorted(target)[:10])
+          import urllib.request as rq,json,time
+          from concurrent.futures import ThreadPoolExecutor
           c=runpy.run_path('product-detail-pilot.py')['c']
           def raw(i):
            return wp.call(f'/wp/v2/pages/{i}?context=edit&_fields=id,status,link,content,slug,parent')
-          home=raw(805)['content']['raw']
-          print('BLOCK',len(home),re.findall(r'<!--.{0,90}?-->|<h2[^>]*>.{0,40}?</h2>',home)[:20])
-          print('CHECK',[(p,p in by,p in urls,p in home) for p in ['/character-pompompurin/','/character-cinnamoroll/','/character-kuromi/','/character-mymelody/','/character-hellokitty/','/en/product-details/']])
-          print('COUNT',len(c.CHARACTERS),by['/en/product-details/'])
-          for i in [by['/en/product-details/']['id'],list(c.CHARACTERS.values())[0][0],805]:
-           r=raw(i)['content']['raw']
-           print('LINKS',i,re.findall('<!-- sf-.*?-->',r)[:14],re.findall(r'href="[^"]*?/(?:en|zh-hant|zh-hans|ko|es)/(?:characters/[^"]*)?"',r)[:10])
-          print('FOREIGN',[(p,x['id']) for p,x in by.items() if x['parent'] in {by[p]['id'] for p in target} and p not in target][:4])
+          en={'/en/','/en/characters/','/en/characters/hanamaru-obake/','/en/characters/hellokitty/','/en/characters/mymelody/'}
+          allowed=lambda p:p in en or bool(re.fullmatch('/(es|ko|zh-hant|zh-hans)/([a-z0-9-]+/)?',p))
+          assert len(target)==153 and all(allowed(p) for p in target)
+          assert by['/en/']['id']==5147 and by['/']['id']==805
+          ids={by[p]['id'] for p in target if p in by}
+          assert all(p in target or p=='/en/product-details/' for p,x in by.items() if x['parent'] in ids)
+          def retire(p):
+           if p not in by:return
+           i=by[p]['id']
+           r=raw(i)
+           assert path(r['link'])==p and r['status']=='publish' and allowed(p)
+           if p=='/en/':
+            assert wp.call('/wp/v2/pages/5147',{'status':'draft'})['status']=='draft'
+            try:
+             assert path(raw(by['/en/product-details/']['id'])['link'])=='/en/product-details/'
+             assert len(m['fetch'](m['BASE']+'en/product-details/'))>500
+            except Exception:
+             wp.call('/wp/v2/pages/5147',{'status':'publish'})
+             raise
+           else:
+            req=rq.Request(m['BASE']+f'wp-json/wp/v2/pages/{i}?force=false&_fields=id,status',method='DELETE',headers={'Authorization':wp.auth,'User-Agent':'SanrioCatalogMaintenance/1.0'})
+            with rq.urlopen(req,timeout=75) as res: saved=json.load(res)
+            assert saved['id']==i and saved['status']=='trash'
+           print('RETIRED',i,p,flush=True)
+          def clean(i):
+           r=raw(i)
+           assert r['status']=='publish'
+           old=r['content']['raw']
+           new=old
+           for key in ['multilingual-ja-links','bilingual-ja-character-link','bilingual-hub-nav','bilingual-en-guide-link']:
+            new=re.sub(r'<!-- sf-'+key+r':start -->.*?<!-- sf-'+key+r':end -->','',new,flags=re.S)
+           if i==805:
+            choices=[('/pompompurin-new-goods/','ポムポムプリンの発売日・取扱店'),('/sanrio-plush-clothes-measurement-guide/','ぬい服のサイズの測り方'),('/monchhichi-pompompurin-kiddyland-2026/','モンチッチとポムポムプリンのコラボ'),('/takaratomy-punirunes-sanrio-characters/','ぷにるんずの本体と仕様'),('/hatakeyama-sanrio-corduroy-bags/','コーデュロイバッグとポーチのサイズ比較')]
+            links=[f'<li><a href="{p}">{title}</a></li>' for p,title in choices if p in urls and p not in old][:3]
+            before='<h2>推し活ガイド</h2>'
+            if links and before in old and 'sf-feature-links' not in old:
+             new=new.replace(before,before+'<ul class="sf-feature-links">'+''.join(links)+'</ul>',1)
+            print('HOME added',links)
+           if new!=old:
+            assert len(new)>len(old)*0.45 and raw(i)['content']['raw']==old
+            saved=wp.call(f'/wp/v2/pages/{i}',{'content':new})
+            assert saved['content']['raw']==new
+            print('CLEAN',i)
+          def batch(fn,items):
+           with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(fn,items))
+          batch(clean,[805,5148]+[v[0] for v in c.CHARACTERS.values()])
+          for depth in [4,3,2]:
+           batch(retire,sorted(p for p in target if p.count('/')==depth and p!='/en/'))
+          retire('/en/')
+          print('DONE')
           PY
