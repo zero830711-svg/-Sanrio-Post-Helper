@@ -31,11 +31,19 @@ jobs:
            return wp.call(f'/wp/v2/pages/{i}?context=edit&_fields=id,status,link,content,slug,parent')
           def search(q):
            return wp.call('/wp/v2/pages?context=edit&status=publish&per_page=100&_fields=id,link&search='+u.quote(q))
-          for key in ['sf-bilingual-en-guide-link:start','sf-multilingual-ja-links:start','sf-bilingual-ja-character-link:start']:
+          ids=[6184,6187,6188,6715,6716,6183,6733,6736,6734,6571,6729,6717,6735,6728,6730,6720,6530,6724,6529,6723,6731,6726,6719,6572,6725,6741,6739,6737,6738,6740,6528,6722,6727,6573,6574,6742,6732,6714,6718,6721,6678,6679,6699,6696,6697,6680,6692,6566,6698,6691,6693,6683,6526,6687,6525,6694,6686,6682,6689,6567,6704,6688,6702,6700,6701,6703,6685,6524,6690,6569,6568,6705,6695,6677,6681,6684,6604,6605,6625,6622,6623,6554,6606,6618,6624,6609,6617,6619,6613,6518,6517,6620,6608,6612,6615,6630,6555,6614,6626,6628,6627,6611,6629,6516,6557,6616,6631,6621,6556,6603,6607,6610,6641,6642,6662,6659,6660,6560,6643,6655,6661,6654,6656,6646,6522,6650,6521,6657,6649,6645,6652,6561,6667,6651,6665,6663,6664,6666,6648,6520,6653,6563,6668,6562,6658,6640,6644,6647,6527,6523,6515,6519]
+          trashed=set()
+          for j in range(0,len(ids),50):
+           rows=wp.call('/wp/v2/pages?context=edit&status=trash&per_page=100&_fields=id,status&include='+','.join(map(str,ids[j:j+50])))
+           trashed.update(x['id'] for x in rows if x['status']=='trash')
+          print('CHECK trashed',len(trashed))
+          assert trashed==set(ids)
+          for key in ['sf-bilingual-en-guide-link:start']*6+['sf-multilingual-ja-links:start','sf-bilingual-ja-character-link:start']:
            rows=search(key)
            if key=='sf-bilingual-en-guide-link:start':
-            for x in rows:
-             if not path(x['link']).startswith('/en/product-details/'): continue
+            if not rows:continue
+            def cleanup(x):
+             if not path(x['link']).startswith('/en/product-details/'): return
              i=x['id']
              old=raw(i)['content']['raw']
              new=re.sub(r'<!-- sf-bilingual-en-guide-link:start -->.*?<!-- sf-bilingual-en-guide-link:end -->','',old,flags=re.S)
@@ -43,6 +51,8 @@ jobs:
               assert raw(i)['content']['raw']==old
               assert wp.call(f'/wp/v2/pages/{i}',{'content':new})['content']['raw']==new
               print('REMOVED LINK',i)
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(cleanup,rows))
            print('LINKS',key,len(rows),[x['id'] for x in rows[:10]])
           print('HOME',re.findall(r'<ul class="sf-feature-links">.*?</ul>',raw(805)['content']['raw']))
           print('CHECK',raw(5147)['status'],raw(5148)['link'])
@@ -50,4 +60,5 @@ jobs:
           print('RESULT MAP',len(locs),collections.Counter(p.split('/')[1] for p in locs if p.split('/')[1] in ('en','zh-hans','zh-hant','es','ko')))
           home=m['fetch'](m['BASE']).decode()
           print('RESULT LIVE',re.findall(r'<ul class="sf-feature-links">.*?</ul>',home))
+          print('RESULT remaining',len(search('sf-bilingual-en-guide-link:start')))
           PY
