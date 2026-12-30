@@ -251,6 +251,22 @@ jobs:
             }
             ' "$ota_tmp/config.php"
           fi
+          if [[ "${{ contains(github.event.head_commit.message, '[verify-chiikawa-shop-ai]') }}" == true ]]; then
+            php -r '
+            $cfg=require $argv[1];
+            $payload=["kind"=>"single","title"=>"ちいかわ マスコットマグネットケーブル","lines"=>["PD60W対応・USB2.0 Type-C","デザイン：ハチワレ・うさぎ・モモンガ"],"rich"=>true,"shop"=>true,"shopTheme"=>"cable","visibleLimit"=>105,"limit"=>190,"variantCount"=>3];
+            $c=curl_init("https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/otaota.php?action=listing_draft");
+            curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($payload),CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>78,CURLOPT_HTTPHEADER=>["Authorization: Bearer ".$cfg["sync_key"],"Content-Type: application/json","Origin: https://zero830711-svg.github.io"]]);
+            $d=json_decode((string)curl_exec($c),true);$status=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);
+            if($status!==200||empty($d["ok"])||count($d["drafts"]??[])!==3||!isset($d["aiCount"]))throw new RuntimeException("Chiikawa shop AI API HTTP ".$status);
+            $texts=array_column($d["drafts"],"text");
+            if(count(array_unique($texts))!==3)throw new RuntimeException("Three distinct drafts required");
+            foreach($texts as $t){if(!str_contains($t,$payload["title"])||!str_contains($t,$payload["lines"][0])||mb_strlen($t)>105||preg_match("/限定|新発売|在庫|URL|https?:/u",$t))throw new RuntimeException("Ungrounded shop draft");}
+            echo "Chiikawa shop AI: ".$d["aiCount"]."/3 model-generated, three concise grounded drafts verified\n";
+            foreach($d["drafts"] as $i=>$row)echo ($i+1).": ".$row["generated"]."\n".$row["text"]."\n";
+            if($d["aiCount"]<1)throw new RuntimeException("Model returned only validated fallback drafts");
+            ' "$ota_tmp/config.php"
+          fi
           if [[ "${{ contains(github.event.head_commit.message, '[verify-parade-gallery]') }}" == true ]]; then
             php -r '
             $cfg=require $argv[1];
