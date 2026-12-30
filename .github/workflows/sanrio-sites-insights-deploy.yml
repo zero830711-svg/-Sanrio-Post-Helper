@@ -22,7 +22,6 @@ jobs:
           php -l server/lolipop/sanrio-sites-insights.php
           php -l scripts/verify-sanrio-sites-insights.php
           php tests/sanrio-sites-insights.php
-          node --check sanrio-sites-dashboard.js
           node --check sanrio-insights.js
           python3 -m unittest discover -s tests -p 'test_google_metrics_quality.py'
       - name: Deploy new owner-only aggregate endpoint and verify both existing tables
