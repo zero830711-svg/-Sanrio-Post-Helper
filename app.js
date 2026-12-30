@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2026.12.30-3813";
+const APP_VERSION="2026.12.31-3814";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -3254,15 +3254,15 @@ async function renderRecentUsed(){
       const t=new Date(x.lastRepostedAt||"").getTime();
       return Number.isFinite(t)&&t>=cutoff;
     })
-    .sort((a,b)=>new Date(b.lastRepostedAt)-new Date(a.lastRepostedAt))
-    .slice(0,3);
+    .sort((a,b)=>new Date(b.lastRepostedAt)-new Date(a.lastRepostedAt));
+  $("recentUsedSummary").textContent="今週使った投稿（"+items.length+"件）";
   if(!items.length){
     root.innerHTML="";
     card?.classList.add("hidden");
     return;
   }
   card?.classList.remove("hidden");
-  root.innerHTML=items.map(x=>
+  root.innerHTML=items.slice(0,3).map(x=>
     '<article class="recent-used-item">'+
       '<div class="recent-used-main"><strong>'+esc(x.title)+'</strong>'+
       '<div class="today-meta">'+esc(new Date(x.lastRepostedAt).toLocaleDateString("ja-JP"))+' に再投稿</div>'+repostComparisonHtml(x)+'</div>'+

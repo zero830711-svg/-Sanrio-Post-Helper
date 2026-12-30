@@ -828,3 +828,17 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 #todayHomePanel #todaySignals #workPriceDrops:empty,#todayHomePanel #todaySignals #workRestocks:empty{display:none}
 #todayHomePanel #todayDailyPipelineList .flow-source-actions>*{min-height:44px;white-space:normal;overflow-wrap:anywhere}
 #todayHomePanel #todayFeed .small-btn{min-height:44px}
+/* Compact morning navigation and source-backed candidate cards. */
+#todayHomePanel #workQuick{grid-template-columns:repeat(3,minmax(0,1fr));display:grid;gap:5px}
+#todayHomePanel[data-feed]:not([data-feed=focus]) #workQuick{display:grid}
+#todayHomePanel #workQuick button{min-height:44px;padding:5px 4px;font-size:12px}
+#todayModeDetails{margin:4px 0 8px;padding:2px 0;border-bottom:1px solid var(--line)}
+#todayModeDetails>summary{min-height:30px;font-weight:600;font-size:12px;color:var(--muted);cursor:pointer;padding:6px 0}
+#todayHomePanel .today-source-row{display:flex;gap:8px;align-items:center;min-width:0}
+#todayHomePanel .today-source-row>div{min-width:0;flex:1}
+#todayHomePanel .today-source-row>img{display:block;flex:0 0 64px;width:64px;height:64px;max-width:64px;object-fit:contain;border-radius:6px}
+#todayHomePanel .today-source-row>button,#todayHomePanel .today-source-row>a{min-height:44px;flex:0 0 auto;max-width:95px;white-space:normal}
+#flashRows details{margin:5px 0;padding:5px;border:1px solid var(--line);border-radius:8px}
+#flashRows details>summary{cursor:pointer;font-size:12px;font-weight:650;padding:7px 2px;overflow-wrap:anywhere}
+#todayHomePanel[data-empty-stock=true] :is(#todayList,#todayMore,#todayMoreStatus,#plusBlogBox,#archiveInsights,#workExtras,#todayThemeShelf){display:none}
+#recentUsedSummary{cursor:pointer;font-weight:750;min-height:32px;line-height:32px}
