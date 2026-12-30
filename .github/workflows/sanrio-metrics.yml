@@ -8,6 +8,9 @@ on:
         default: false
   schedule:
     - cron: '17 19 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-metrics.yml', 'scripts/google-metrics-quality.py', 'scripts/sanrio-insights.py', 'server/lolipop/sanrio-insights.php']
 permissions:
   contents: read
   id-token: write
@@ -21,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: php -l server/lolipop/sanrio-insights.php && node --check sanrio-insights.js
+      - run: php -l server/lolipop/sanrio-insights.php && node --check sanrio-insights.js && python3 -m unittest discover -s tests -p 'test_google_metrics_quality.py'
       - uses: google-github-actions/auth@v3
         id: auth
         with:
@@ -31,7 +34,6 @@ jobs:
           service_account: gsc-mcp-user@my-project-8167-1726455839707.iam.gserviceaccount.com
           access_token_scopes: 'https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/webmasters.readonly'
       - name: Read reports and store private daily snapshots
-        if: success() || (failure() && github.event_name == 'workflow_dispatch')
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
           HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
@@ -61,7 +63,7 @@ jobs:
               $result=[];
               foreach($query as $record){
                   $snap=json_decode($record['payload'],true,512,JSON_THROW_ON_ERROR);
-                  $result[]=array_intersect_key($snap,array_flip(['at','scanDate','audit','features','attempted']));
+                  $result[]=array_intersect_key($snap,array_flip(['at','scanDate','audit','features','attempted','reserved']));
               }
               echo json_encode($result,JSON_THROW_ON_ERROR);exit;
           }
@@ -89,48 +91,20 @@ jobs:
                   save([])
                   print('MySQL ready')
                   if not env['TOKEN']:raise SystemExit('No Google token')
-                  collected={}
-                  failed=set()
-                  gsc_ok=True
-                  for source,url,dims in [
-                    ('ga4','https://analyticsdata.googleapis.com/v1beta/properties/553526547:runReport',['pagePath','sessionSourceMedium']),
-                    ('gsc','https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fsanrio-fan.site%2F/searchAnalytics/query',['page','query'])]:
-                      saved=0
-                      for offset in range(1,8):
-                          day=str(dt.datetime.now(ZoneInfo('Asia/Tokyo' if source=='ga4' else 'America/Los_Angeles')).date()-dt.timedelta(days=offset))
-                          dates=dict(startDate=day,endDate=day)
-                          body=dict(dateRanges=[dates],dimensions=[dict(name=d) for d in dims],metrics=[dict(name=m) for m in ['screenPageViews','sessions']],limit=2000) if source=='ga4' else dict(**dates,dimensions=dims,rowLimit=2000)
-                          try:
-                              report=post(url,body,{'Authorization':'Bearer '+env['TOKEN']})
-                          except err.HTTPError as e:
-                              print(source,e.code);failed.add(source)
-                              if source=='gsc':gsc_ok=False
-                              break
-                          if report.get('rows'):
-                              save([[source,day,report]])
-                              if source=='ga4':collected.setdefault(source,{})[day]=report['rows']
-                              saved+=1
-                          print(source,day,len(report.get('rows',[])))
-                      print(source,'verified days',saved)
-                      if not saved:failed.add(source)
-                  if gsc_ok:
-                      end=dt.datetime.now(ZoneInfo('America/Los_Angeles')).date()
-                      for source,dims in [('gsc_total',['date']),('gsc_page',['date','page']),('gsc_query',['date','query'])]:
-                          body=dict(startDate=str(end-dt.timedelta(days=28)),endDate=str(end),dimensions=dims,dataState='all',rowLimit=25000)
-                          report=post(url,body,{'Authorization':'Bearer '+env['TOKEN']})
-                          groups={}
-                          for row in report.get('rows',[]):
-                              groups.setdefault(row['keys'][0],[]).append(row)
-                          collected[source]=groups
-                          if groups:save([[source,day,dict(rows=items,dimensions=dims)] for day,items in groups.items()])
-                          print(source,'verified days',len(groups),'rows',len(report.get('rows',[])))
-                          if source=='gsc_total' and groups:failed.discard('gsc')
-                  if failed:raise SystemExit('No report data or API error')
+                  import runpy
+                  quality=runpy.run_path('scripts/google-metrics-quality.py')
+                  collected,source_health,failed_sources,saved=quality['collect'](post,env['TOKEN'],'https://sanrio-fan.site/',553526547,save,strip_ga_date=True)
+                  failed=set(failed_sources)
+                  end=dt.datetime.now(ZoneInfo('America/Los_Angeles')).date()
+                  health=dict(at=dt.datetime.now(dt.timezone.utc).isoformat(),sources=source_health,failed=sorted(failed),saved=saved)
+                  save([['health',str(dt.datetime.now(ZoneInfo('Asia/Tokyo')).date()),health]])
                   exec(compile(open('scripts/sanrio-insights.py').read(),'insights','exec'))
                   with open('server/lolipop/sanrio-insights.php','rb') as reader:
                       f.storbinary('STOR sanrio-insights.php',reader)
-                  payload=b'<?php exit; ?>'+json.dumps([report['at'],terms]).encode()
+                  payload=b'<?php exit; ?>'+json.dumps([report['at'],terms if not failed else []]).encode()
                   f.storbinary('STOR sanrio-signal.php',io.BytesIO(payload))
+                  print('Metrics health sanrio',json.dumps({'status':'degraded' if failed else 'ok','failed':sorted(failed),'saved':saved,'inspection':report['inspectionHealth']},ensure_ascii=False))
+                  if failed:raise SystemExit('Metrics health degraded: '+','.join(sorted(failed)))
               finally:
                   f.delete(name)
           PY
@@ -140,6 +114,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_google_metrics_quality.py'
       - uses: google-github-actions/auth@v3
         id: auth
         with:
@@ -165,30 +143,6 @@ jobs:
               class NoRedirect(u.HTTPRedirectHandler):
                   def redirect_request(self,*args):return None
               with u.build_opener(NoRedirect).open(req,timeout=45) as res:return json.load(res)
-          headers={'Authorization':'Bearer '+env['TOKEN']}
-          reports=[]
-          def dates(zone):
-              today=dt.datetime.now(ZoneInfo(zone)).date()
-              return dict(startDate=str(today-dt.timedelta(days=28)),endDate=str(today-dt.timedelta(days=1)))
-          def collect(source,dims,rows):
-              groups={}
-              for r in rows:
-                  if source=='ga4':
-                      day=dt.datetime.strptime(r['dimensionValues'][0]['value'],'%Y%m%d').date().isoformat()
-                  else:day=r['keys'][0]
-                  groups.setdefault(day,[]).append(r)
-              for day,items in groups.items():
-                  reports.append([source,day,dict(dimensions=dims,rows=items,**({'metrics':['screenPageViews','sessions']} if source=='ga4' else {}))])
-              print(source,'returned days',len(groups),'rows',len(rows))
-              if source in ('ga4','gsc_total') and not groups:raise RuntimeError(source+' empty')
-          dims=['date','pagePath','sessionSourceMedium']
-          ga=post('https://analyticsdata.googleapis.com/v1beta/properties/558923680:runReport',dict(dateRanges=[dates('Asia/Tokyo')],dimensions=[dict(name=d) for d in dims],metrics=[dict(name=m) for m in ['screenPageViews','sessions']],limit=100000),headers)
-          if ga.get('rowCount',0)>100000:raise RuntimeError('GA4 pagination needed')
-          collect('ga4',dims,ga.get('rows',[]))
-          for source,dims in [('gsc_total',['date']),('gsc_page',['date','page']),('gsc_query',['date','query']),('gsc',['date','page','query'])]:
-              result=post('https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fsmart-worklab.com%2F/searchAnalytics/query',dict(**dates('America/Los_Angeles'),dimensions=dims,dataState='all',rowLimit=25000),headers)
-              if len(result.get('rows',[]))>=25000:raise RuntimeError('GSC pagination needed')
-              collect(source,dims,result.get('rows',[]))
           key=secrets.token_hex(32)
           php="""<?php
           ini_set('display_errors','0');
@@ -218,8 +172,16 @@ jobs:
                   f.storbinary('STOR '+name,io.BytesIO(php.encode()))
                   def save(rows):
                       if post('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/'+name,rows,{'X-Metrics':key})!=len(rows):raise RuntimeError('DB write')
-                  for i in range(0,len(reports),7):save(reports[i:i+7])
-                  print('Smart Work Lab verified daily snapshots',len(reports))
+                  save([])
+                  if not env['TOKEN']:raise SystemExit('No Google token')
+                  import runpy
+                  quality=runpy.run_path('scripts/google-metrics-quality.py')
+                  _,sources,failed,saved=quality['collect'](post,env['TOKEN'],'https://smart-worklab.com/',558923680,save)
+                  health=dict(at=dt.datetime.now(dt.timezone.utc).isoformat(),sources=sources,failed=failed,saved=saved)
+                  save([['health',str(dt.datetime.now(ZoneInfo('Asia/Tokyo')).date()),health]])
+                  print('Smart Work Lab verified daily snapshots',saved)
+                  print('Metrics health smart-work-lab',json.dumps({'status':'degraded' if failed else 'ok','failed':failed,'saved':saved}))
+                  if failed:raise SystemExit('Metrics health degraded: '+','.join(failed))
               finally:
                   f.delete(name)
           PY

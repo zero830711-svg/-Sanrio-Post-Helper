@@ -27,12 +27,12 @@ function draw(){
  if(!data)return;
  const d=data;
  if(!tab){
-  line('GA4　'+d.views.toLocaleString()+' PV','h3');
-  line(d.gaDays[0]+' ～ '+d.gaDays.at(-1)+'（'+d.gaDays.length+'日分・取得行の合計）');
+  line(d.gaDays?.length?'GA4　'+d.views.toLocaleString()+' PV':'GA4　取得できたデータなし','h3');
+  if(d.gaDays?.length)line(d.gaDays[0]+' ～ '+d.gaDays.at(-1)+'（'+d.gaDays.length+'日分・取得行の合計。未取得日は0として扱いません）');
   line('流入元別の表示回数','h4');for(const [key,v] of d.traffic)row(key,v+' PV');
   line('よく読まれたページ','h4');for(const [path,v] of d.pages)row(path,v+' PV',path.startsWith('/')?'https://sanrio-fan.site'+path:null)
  }else if(tab===1){
-  line(d.start+' ～ '+d.end+'（米国太平洋時間・速報値を含む）');
+  line(d.health?.sources?.gsc_total?.latest?'最終取得可能日 '+d.health.sources.gsc_total.latest+'（米国太平洋時間・確定データ）':d.health?'検索データ未取得／取得状態を確認してください。':d.start+' ～ '+d.end+'（米国太平洋時間・速報値を含む）');
   line('急上昇した検索語','h3');line('直近7日間の表示が10回以上で前週の2倍以上。両週に記録がある語を対象にします。');
   if(!d.terms.length)line('該当なし。検索による加点はありません。');
   for(const [q,v,b] of d.terms)row(q,b+'回 → '+v+'回');
@@ -45,6 +45,7 @@ function draw(){
   const all=d.history,unknown=a=>/認識されていません|unknown to google/i.test(a[2]),indexed=a=>a[1]==='PASS';
   const missed=all.filter(unknown),ok=all.filter(indexed);
   line('登録済み '+ok.length+'件 ／ 未検出 '+missed.length+'件 ／ その他 '+(all.length-ok.length-missed.length)+'件');
+  if(d.inspectionHealth?.status==='degraded')line('一部検査失敗・未確認。予約 '+(d.inspectionHealth.reserved??d.inspectionHealth.attempted)+'件・実行 '+d.inspectionHealth.attempted+'件・取得失敗 '+d.inspectionHealth.errors+'件。登録状態の分母に含めません。');
   line((d.scanDate||'')+'　検査成功 '+d.audit.length+'件 ／ 試行 '+(d.attempted?.length||d.audit.length)+'件。最新記事を優先し、残りは未検査・検査の古い順に最大100件。サイト全体の比率ではありません。');
   line('未検出と登録済みの比較','h4');
   const share=(items,fn)=>{const known=items.map(fn).filter(x=>x!=null),n=known.filter(Boolean).length;return known.length?Math.round(100*n/known.length)+'%（'+n+'/'+known.length+'）':'対象なし'};
@@ -88,8 +89,10 @@ async function load(){
  if(!r.ok)throw Error();
  const d=await r.json();if(!d.at||!Array.isArray(d.history)||localStorage.getItem('sanrioCloudSyncKey')?.trim()!==key)throw Error();
  data=d;const fresh=Date.now()-Date.parse(d.at)<48*3600000;
- terms=fresh?d.terms:[];
- status.textContent='同期 '+new Date(d.at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+(fresh?'':' ／ 更新待ち・加点停止');
+ const healthy=!d.health||!d.health.failed?.length;
+ terms=fresh&&healthy?d.terms:[];
+ status.textContent='同期 '+new Date(d.at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+(fresh?'':' ／ 更新待ち・加点停止')+(healthy?'':' ／ 一部取得異常・加点停止');
+ if(d.health?.sources){const m=d.health.sources;status.textContent+=' ／ GA4 '+(m.ga4?.latest||'未取得')+'・検索 '+(m.gsc_total?.latest||'未取得');}
  draw();if(terms.length&&typeof renderToday==='function')renderToday().catch(()=>{})
  }catch{status.textContent='分析を取得できません。同期キーと通信状況をご確認ください。'}
  finally{refresh.disabled=false}

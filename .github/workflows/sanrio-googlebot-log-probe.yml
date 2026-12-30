@@ -1,0 +1,28 @@
+name: Sanrio Googlebot access-log availability (read only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-googlebot-log-probe.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-googlebot-log-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline verification and privacy tests
+        run: python3 -m unittest discover -s tests -p 'test_sanrio_googlebot_log_audit.py' -v
+      - name: Probe existing FTPS account for domain-scoped raw log names only (no download)
+        env:
+          LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+          LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+        run: python3 scripts/sanrio_googlebot_log_audit.py --ftp-probe
