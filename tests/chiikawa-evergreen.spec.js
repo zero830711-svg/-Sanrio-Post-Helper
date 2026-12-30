@@ -1,11 +1,12 @@
 const {test,expect}=require('@playwright/test');
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAIAAADZF8uwAAAAF0lEQVR4nGP8f+A0AyHARFDFqKIBUAQAeUACoqVWA9wAAAAASUVORK5CYII=','base64');
+const original=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAA+gAAAPoAQAAAABl2OlJAAABx0lEQVR42u3NAQ0AAAgDoGv/zhrDzUEBanKoY7fb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa73W632+12u91ut9vtdrvdbrfb7Xa7/f++WAIIzwQxafcAAAAASUVORK5CYII=','base64');
 test('zero news gets verified shop stock with preserved links and a durable posted mark',async({page})=>{
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
- const make=(n,extra={})=>({title:'ちいかわ 弁当箱 '+n,url:'https://item.rakuten.co.jp/casmin/chii'+n+'/',code:'casmin:chii'+n,affiliate:'https://hb.afl.rakuten.co.jp/hgc/test-link123/?pc='+encodeURIComponent('https://item.rakuten.co.jp/casmin/chii'+n+'/'),image:'https://image.rakuten.co.jp/casmin/cabinet/chii'+n+'.jpg',shop:'スケーター 楽天市場店',maker:'スケーター',price:880,inStock:true,...extra});
+ const make=(n,extra={})=>({title:'ちいかわ 弁当箱 '+n,url:'https://item.rakuten.co.jp/casmin/chii'+n+'/',code:'casmin:chii'+n,affiliate:'https://hb.afl.rakuten.co.jp/hgc/test-link123/?pc='+encodeURIComponent('https://item.rakuten.co.jp/casmin/chii'+n+'/'),image:'https://thumbnail.image.rakuten.co.jp/@0_mall/casmin/cabinet/chii'+n+'.jpg?_ex=128x128',shop:'スケーター 楽天市場店',maker:'スケーター',price:880,inStock:true,...extra});
  let writes=[],history=[],aiPayload,photoRequest;
  await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');Object.defineProperty(navigator,'canShare',{value:()=>true});Object.defineProperty(navigator,'share',{value:async({text,files})=>{window.shared={text,files:files?.map(f=>({name:f.name,size:f.size,type:f.type}))};}});});
- await page.route('**/product-flow.php?action=image',r=>{photoRequest=r.request().postDataJSON();return r.fulfill({body:png,contentType:'image/png'});});
+ await page.route('**/product-flow.php?action=image',r=>{photoRequest=r.request().postDataJSON();return r.fulfill({body:original,contentType:'image/png'});});
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>{if(r.request().url().includes('listing_draft')){aiPayload=r.request().postDataJSON();return r.fulfill({json:{ok:true,text:'🎀 '+aiPayload.title+'\n気になるグッズをチェック✨\n#ちいかわ',detailStatus:'listing'}})}return r.fulfill({json:{ok:true,items:[],failed:[]}})});
  await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
@@ -13,7 +14,7 @@ test('zero news gets verified shop stock with preserved links and a durable post
  await page.route('**/chiikawa-collect.php?source=history',r=>{if(r.request().method()==='POST'){writes.push(...r.request().postDataJSON());history=writes;return r.fulfill({json:{ok:true,stored:writes.length}})}return r.fulfill({json:{ok:true,entries:history}})});
  await page.route('**/product-flow.php?action=chiikawa-stock',r=>r.fulfill({json:{ok:true,checkedAt:Math.floor(Date.now()/1000),items:r.request().postDataJSON().shop==='casmin'?[make(1),make(2),make(3,{inStock:false}),make(4,{title:'ちいかわ 予約商品'})]:[]}}));
  await page.route('**/amazon-creators.php?action=chiikawa-stock',r=>r.fulfill({json:{ok:true,checkedAt:Math.floor(Date.now()/1000),partnerTag:'test-22',items:[{title:'ちいかわ ペン',url:'https://www.amazon.co.jp/dp/B000000001?tag=test-22',image:'https://m.media-amazon.com/images/I/test.jpg',seller:'Amazon.co.jp',maker:'カミオジャパン',price:550,inStock:true}]}}));
- await page.route('https://image.rakuten.co.jp/casmin/cabinet/**',r=>r.fulfill({body:png,contentType:'image/png'}));
+ await page.route('https://thumbnail.image.rakuten.co.jp/@0_mall/casmin/cabinet/**',r=>r.fulfill({body:png,contentType:'image/png'}));
  await page.route('https://m.media-amazon.com/images/I/test.jpg',r=>r.fulfill({body:png,contentType:'image/png'}));
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  const cards=page.locator('#otaTodayList .chi-evergreen-row');
@@ -29,9 +30,14 @@ test('zero news gets verified shop stock with preserved links and a durable post
  await expect(page.locator('#otaImages input')).toBeChecked();
  await expect(page.locator('#otaShare')).toBeEnabled();
  await expect(page.locator('#otaShare')).toHaveText('本文＋写真を共有');
- expect(photoRequest.url).toBe(make(1).image);
+ expect(photoRequest.url).toBe('https://image.rakuten.co.jp/casmin/cabinet/chii1.jpg');
+ await page.getByRole('button',{name:'写真1を拡大'}).click();
+ await expect(page.locator('#otaPreviewStatus')).toContainText('1000 × 1000 px');
+ await expect.poll(()=>page.locator('#otaPreviewImage img').evaluate(i=>[i.naturalWidth,i.naturalHeight])).toEqual([1000,1000]);
+ await expect(page.locator('#otaPreviewImage img')).toHaveAttribute('src',/^blob:/);
+ await page.locator('#otaPreviewClose').click();
  await page.locator('#otaShare').click();
- expect(await page.evaluate(()=>window.shared)).toMatchObject({text:expect.stringContaining('test-link123'),files:[{name:'chiikawa-product-1.png',size:png.length,type:'image/png'}]});
+ expect(await page.evaluate(()=>window.shared)).toMatchObject({text:expect.stringContaining('test-link123'),files:[{name:'chiikawa-product-1.png',size:original.length,type:'image/png'}]});
  await page.locator('#otaImages input').uncheck();
  await expect(page.locator('#otaShare')).toHaveText('本文だけ共有');
  await page.locator('#otaBack').click();
@@ -57,22 +63,50 @@ test('zero news gets verified shop stock with preserved links and a durable post
 });
 
 test('saved Amazon search candidate restores only exact ASIN preview and enables AI',async({page})=>{
- const url='https://www.amazon.co.jp/dp/B0HV378DRM?tag=test-22', title='サンスター文具 ちいかわ グッズ フロッキーぷにぷにステッカー S8824355';
+ let amazonPhoto;const url='https://www.amazon.co.jp/dp/B0HV378DRM?tag=test-22', title='サンスター文具 ちいかわ グッズ フロッキーぷにぷにステッカー S8824355';
  await page.addInitScript(({url,title})=>{localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('otaotaNewsV1',JSON.stringify({[url]:{item:{url,title,source:'Amazon',manual:true,ideaShop:true},text:title+'\n'+url,amazon:'https://link.amazon/B03Ie9VDZ',rakuten:'https://a.r10.to/hPOU9Z',touchedAt:Date.now()}}))},{url,title});
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
  await page.route('**/chiikawa-collect.php?**',r=>r.fulfill({json:{ok:true,feeds:{},entries:[],candidates:[]}}));
  await page.route('**/product-flow.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
- await page.route('**/amazon-creators.php?**',r=>r.request().url().includes('action=image')?r.fulfill({body:png,contentType:'image/png'}):r.fulfill({json:{ok:true,partnerTag:'test-22',items:r.request().url().includes('action=search')?[{title,url:'https://www.amazon.co.jp/dp/B000000001?tag=test-22',image:'https://m.media-amazon.com/images/I/wrong.jpg'},{title,url,image:'https://m.media-amazon.com/images/I/exact.jpg'}]:[]}}));
+ await page.route('**/amazon-creators.php?**',r=>r.request().url().includes('action=image')?(amazonPhoto=r.request().postDataJSON().url,r.fulfill({body:original,contentType:'image/png'})):r.fulfill({json:{ok:true,partnerTag:'test-22',items:r.request().url().includes('action=search')?[{title,url:'https://www.amazon.co.jp/dp/B000000001?tag=test-22',image:'https://m.media-amazon.com/images/I/wrong.jpg'},{title,url,image:'https://m.media-amazon.com/images/I/exact._AC_SL160_.jpg'}]:[]}}));
  await page.route('https://m.media-amazon.com/images/I/**',r=>r.fulfill({body:png,contentType:'image/png'}));
  await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
  await page.locator('#otaDraftShelf summary').click();
  await page.locator('#otaDraftShelfList').getByRole('button',{name:/下書きを開く/}).first().click();
- await expect(page.locator('#otaImages img')).toHaveAttribute('src','https://m.media-amazon.com/images/I/exact.jpg');
+ await expect(page.locator('#otaImages img')).toHaveAttribute('src','https://m.media-amazon.com/images/I/exact._AC_SL160_.jpg');
  await expect(page.locator('#otaImages input')).toBeChecked();
  await expect(page.locator('#otaShare')).toBeEnabled();
  await expect(page.locator('#otaShare')).toHaveText('本文＋写真を共有');
+ expect(amazonPhoto).toBe('https://m.media-amazon.com/images/I/exact.jpg');
+ await page.getByRole('button',{name:'写真1を拡大'}).click();
+ await expect(page.locator('#otaPreviewStatus')).toContainText('1000 × 1000 px');
+ await page.locator('#otaPreviewClose').click();
  await expect(page.locator('#otaOfficialAiMake')).toBeEnabled();
  await expect(page.locator('#otaAmazon')).toHaveValue('https://link.amazon/B03Ie9VDZ');
  await expect(page.locator('#otaRakuten')).toHaveValue('https://a.r10.to/hPOU9Z');
+});
+
+test('only a tiny source image is available: keeps the original bytes and labels the quality',async({page})=>{
+ const url='https://item.rakuten.co.jp/casmin/lip/',title='ちいかわ リップクリーム',thumb='https://thumbnail.image.rakuten.co.jp/@0_mall/casmin/cabinet/lip.jpg?_ex=128x128',full='https://image.rakuten.co.jp/casmin/cabinet/lip.jpg';
+ await page.addInitScript(({url,title,thumb})=>{localStorage.setItem('sanrioCloudSyncKey','test-key');localStorage.setItem('otaotaNewsV1',JSON.stringify({[url]:{item:{url,title,source:'楽天',manual:true,ideaShop:true,shopProvider:'rakuten',shopImage:thumb},text:title,touchedAt:Date.now()}}));Object.defineProperty(navigator,'canShare',{value:()=>true});Object.defineProperty(navigator,'share',{value:async({files})=>{window.shared=files?.map(f=>f.size);}});},{url,title,thumb});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?**',r=>r.fulfill({json:{ok:true,feeds:{},entries:[],candidates:[]}}));
+ await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ const requested=[];
+ await page.route('**/product-flow.php?**',r=>{if(!r.request().url().includes('action=image'))return r.fulfill({json:{ok:true,items:[]}});const u=r.request().postDataJSON().url;requested.push(u);return u===thumb?r.fulfill({body:png,contentType:'image/png'}):r.fulfill({status:404,body:''});});
+ await page.route(full,r=>r.fulfill({status:404,body:''}));
+ await page.route(thumb,r=>r.fulfill({body:png,contentType:'image/png'}));
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
+ await page.locator('#otaDraftShelf summary').click();
+ await page.locator('#otaDraftShelfList').getByRole('button',{name:/下書きを開く/}).first().click();
+ await expect(page.locator('#otaShare')).toBeEnabled();
+ expect(requested).toEqual([full,thumb]);
+ await expect(page.locator('#otaPhotoStatus')).toContainText('小さい元画像あり');
+ await page.getByRole('button',{name:'写真1を拡大'}).click();
+ await expect(page.locator('#otaPreviewStatus')).toContainText('12 × 12 px（元画像が小さいです）');
+ await expect.poll(()=>page.locator('#otaPreviewImage img').evaluate(i=>i.getBoundingClientRect().width)).toBeLessThanOrEqual(12);
+ await page.locator('#otaPreviewClose').click();await page.locator('#otaShare').click();
+ expect(await page.evaluate(()=>window.shared)).toEqual([png.length]);
 });
