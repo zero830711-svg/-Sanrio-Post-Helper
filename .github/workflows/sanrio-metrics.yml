@@ -22,6 +22,7 @@ jobs:
           service_account: sanrio-post-reader@my-project-8167-1726455839707.iam.gserviceaccount.com
           access_token_scopes: 'https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/webmasters.readonly'
       - name: Read reports and store private daily snapshots
+        if: success() || (failure() && github.event_name == 'workflow_dispatch')
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
           HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
@@ -64,6 +65,7 @@ jobs:
                       if post('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/'+name,rows,{'X-Metrics':key})!=len(rows):raise RuntimeError('DB write')
                   save([])
                   print('MySQL ready')
+                  if not env['TOKEN']:raise SystemExit('No Google token')
                   failed=set()
                   for source,url,dims in [
                     ('ga4','https://analyticsdata.googleapis.com/v1beta/properties/553526547:runReport',['pagePath','sessionSourceMedium']),
