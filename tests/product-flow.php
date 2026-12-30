@@ -146,3 +146,11 @@ $out=pf_chii_public_status(str_replace('InStock','OutOfStock',$publicHtml),$publ
 pf_check($out['status']==='out_of_stock'&&!isset($out['item']),'Confirmed sold out may not be a postable offer');
 foreach(['',str_replace('InStock','PreOrder',$publicHtml),str_replace($publicUrl,'https://item.rakuten.co.jp/casmin/other/',$publicHtml),$publicHtml.'<meta itemprop="availability" content="https://schema.org/OutOfStock">'] as $bad)pf_check(pf_chii_public_status($bad,$publicUrl,'casmin',['affiliateId'=>$aid],$at)['status']==='unknown','Failed, ambiguous, or wrong product page falsely confirmed');
 echo "Official store coverage, rotating discovery, and exact tri-state confirmation verified\n";
+
+$target=['url'=>$chiiUrl,'shop'=>'casmin'];$settings=['affiliateId'=>$aid];
+$exact=pf_chii_api_exact_status(['items'=>[$chii]],$target,$settings,$at,'casmin:123456');
+pf_check($exact['status']==='in_stock'&&$exact['item']['url']===$chiiUrl&&$exact['checkedAt']===$at,'Exact API stock false negative');
+pf_check(pf_chii_api_exact_status(['items'=>[array_replace($chii,['availability'=>0])]],$target,$settings,$at,'casmin:123456')['status']==='out_of_stock','Exact unavailable API status not detected');
+foreach([[],[array_replace($chii,['itemUrl'=>'https://item.rakuten.co.jp/casmin/other/'])],[array_diff_key($chii,['availability'=>true])],[$chii,$chii]] as $rows)pf_check(pf_chii_api_exact_status(['items'=>$rows],$target,$settings,$at,'casmin:123456')['status']==='unknown','Absent or ambiguous API response treated as availability');
+pf_check(pf_chii_api_exact_status(['items'=>[$chii]],$target,$settings,$at,'casmin:wrong')['status']==='unknown','Different item code accepted');
+echo "Exact API availability 1/0 and canonical identity guards verified\n";
