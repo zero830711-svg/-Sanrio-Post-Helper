@@ -41,12 +41,12 @@ def _fetch(post, url, auth, body, ga):
     raise OverflowError('pagination bound reached')
 
 
-def _groups(rows,dims,dates,ga,strip_date):
+def _groups(rows,dims,dates,ga,strip_date,metric_count=2):
     groups={};seen=set()
     for row in rows:
         if ga:
             vals=row['dimensionValues'];metrics=row['metricValues']
-            if len(vals)!=len(dims) or len(metrics)!=2:raise ValueError('GA4 dimensions')
+            if len(vals)!=len(dims) or len(metrics)!=metric_count:raise ValueError('GA4 dimensions')
             raw=[v['value'] for v in vals]
             day=dt.datetime.strptime(raw[0],'%Y%m%d').date().isoformat()
             if any(int(v['value'])<0 for v in metrics):raise ValueError('GA4 metric')
@@ -62,7 +62,7 @@ def _groups(rows,dims,dates,ga,strip_date):
     return groups
 
 
-def collect(post, token, site, property_id, save, *, strip_ga_date=False, now=None):
+def collect(post, token, site, property_id, save, *, strip_ga_date=False, include_extras=False, now=None):
     """Collect independent sources. Save verified nonempty rows; empty != unavailable != zero.
     Final Search Console data only, respecting its Pacific-time dates. GA4 dates are JST.
     """
@@ -72,14 +72,20 @@ def collect(post, token, site, property_id, save, *, strip_ga_date=False, now=No
     gsc_url='https://www.googleapis.com/webmasters/v3/sites/'+quote(site,safe='')+'/searchAnalytics/query'
     ga_dates=range_dates('Asia/Tokyo',now);gsc_dates=range_dates('America/Los_Angeles',now)
     collected={};sources={};failed=[];count=0
-    for source,dims,ga in [('ga4',['date','pagePath','sessionSourceMedium'],True),('gsc_total',['date'],False),('gsc_page',['date','page'],False),('gsc_query',['date','query'],False),('gsc',['date','page','query'],False)]:
+    plans=[('ga4',['date','pagePath','sessionSourceMedium'],True),('gsc_total',['date'],False),('gsc_page',['date','page'],False),('gsc_query',['date','query'],False),('gsc',['date','page','query'],False)]
+    if include_extras:plans.extend([('ga4_total',['date'],True),('ga4_affclick',['date','eventName','pagePath'],True)])
+    for source,dims,ga in plans:
         dates=ga_dates if ga else gsc_dates
         info={'requested':dates,'timezone':'Asia/Tokyo' if ga else 'America/Los_Angeles','dataState':'recent_may_change' if ga else 'final','status':'error','scope':'report_rows_only','days':None,'rows':None,'latest':None,'earliest':None}
         sources[source]=info
-        body=dict(dateRanges=[dates],dimensions=[dict(name=d) for d in dims],metrics=[dict(name=m) for m in ('screenPageViews','sessions')]) if ga else dict(**dates,dimensions=dims,dataState='final')
+        metrics=['eventCount'] if source=='ga4_affclick' else ['screenPageViews','sessions']
+        body=dict(dateRanges=[dates],dimensions=[dict(name=d) for d in dims],metrics=[dict(name=m) for m in metrics]) if ga else dict(**dates,dimensions=dims,dataState='final')
+        if source=='ga4_affclick':body['dimensionFilter']={'filter':{'fieldName':'eventName','inListFilter':{'values':['amazon_affiliate_click','rakuten_affiliate_click'],'caseSensitive':True}}}
+        strip=ga and source=='ga4' and strip_ga_date
         try:
             rows,metadata=_fetch(post,ga_url if ga else gsc_url,auth,body,ga)
-            groups=_groups(rows,dims,dates,ga,strip_ga_date)
+            groups=_groups(rows,dims,dates,ga,strip,len(metrics))
+            if source=='ga4_affclick' and any(r['dimensionValues'][1]['value'] not in ('amazon_affiliate_click','rakuten_affiliate_click') for r in rows):raise ValueError('unexpected event')
         except HTTPError as e:
             info['error']='http_'+str(e.code)
         except OverflowError:
@@ -91,12 +97,12 @@ def collect(post, token, site, property_id, save, *, strip_ga_date=False, now=No
         else:
             info.update(status='ok' if groups else 'empty',rows=len(rows),days=len(groups),latest=max(groups,default=None),earliest=min(groups,default=None),returnedDates=sorted(groups))
             if ga and metadata.get('subjectToThresholding') is True:info['thresholded']=True
-            stored_dims=dims[1:] if ga and strip_ga_date else dims
-            records=[[source,day,dict(dimensions=stored_dims,rows=items,**({'metrics':['screenPageViews','sessions']} if ga else {'dataState':'final'}))] for day,items in groups.items()]
+            stored_dims=dims[1:] if strip else dims
+            records=[[source,day,dict(dimensions=stored_dims,rows=items,**({'metrics':metrics} if ga else {'dataState':'final'}))] for day,items in groups.items()]
             # Database write/readback errors must abort the job, not be called API errors.
             for i in range(0,len(records),7):save(records[i:i+7])
             count+=len(records);collected[source]=groups
-        if info['status'] in ('error','partial') or (source in ('ga4','gsc_total') and info['status']=='empty'):
+        if source not in ('ga4_total','ga4_affclick') and (info['status'] in ('error','partial') or (source in ('ga4','gsc_total') and info['status']=='empty')):
             failed.append(source)
         if source in ('ga4','gsc_total') and info['latest']:
             age=(dt.date.fromisoformat(dates['endDate'])-dt.date.fromisoformat(info['latest'])).days

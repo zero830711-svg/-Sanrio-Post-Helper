@@ -1,0 +1,20 @@
+<?php
+define('SSI_DASHBOARD_TEST',true);require __DIR__.'/../server/lolipop/sanrio-sites-insights.php';
+function check($v,$m){if(!$v){fwrite(STDERR,"FAIL $m\n");exit(1);}echo "PASS $m\n";}
+function row($d,$m){return ['dimensionValues'=>array_map(fn($v)=>['value'=>$v],$d),'metricValues'=>array_map(fn($v)=>['value'=>(string)$v],$m)];}
+$site='https://sanrio-fan.site';
+$legacy=['records'=>['2026-12-30'=>['dimensionHeaders'=>[['name'=>'pagePath'],['name'=>'sessionSourceMedium']],'metricHeaders'=>[['name'=>'screenPageViews'],['name'=>'sessions']],'rows'=>[row(['/a/','t.co / referral'],[7,3]),row(['/b/','www.pinterest.com / referral'],[4,2]),row(['/c/','google / organic'],[9,2]),row(['/a/','not-x.com / referral'],[2,1])]]]];
+$details=ssi_ga($legacy,$site)['days'];check($details['2026-12-30']['pv']===22.0,'legacy Sanrio GA4 rows compatible');
+$smart=['records'=>['2026-12-30'=>['dimensions'=>['date','pagePath','sessionSourceMedium'],'metrics'=>['screenPageViews','sessions'],'rows'=>[row(['20261230','/excel/','threads.net / referral'],[10,4])]]]];
+check(ssi_ga($smart,'https://smart-worklab.com')['days']['2026-12-30']['pv']===10.0,'legacy Smart GA4 date dimensions compatible');
+$aff=['records'=>['2026-12-30'=>['dimensions'=>['date','eventName','pagePath'],'metrics'=>['eventCount'],'rows'=>[row(['20261230','amazon_affiliate_click','/a/'],[2])]]]];
+$clicks=ssi_ga($aff,$site,false,true)['days'];$w=ssi_ga_window($details,$details,$clicks,'2026-12-30',7,false);
+check($w['observed']===1&&$w['expected']===7&&$w['pv']===22.0&&$w['sessions']===null&&$w['weekChange']===null,'missing dates not zero; no summed page sessions');
+check($w['affiliate']['amazon']===2.0&&$w['affiliate']['rakuten']===null,'only observed event counts; absent other event unknown');
+check($w['social'][0]['key']==='Google検索' && in_array('X',array_column($w['social'],'key'),true),'explicit SNS sources');
+check(ssi_traffic_group('not-x.com / referral')==='その他'&&ssi_traffic_group('threads.net / referral')==='Threads','no substring false attribution');
+$d=[];foreach(ssi_days('2026-12-30',14) as $i=>$date)$d[$date]=['pv'=>$i<7?5:10,'sessions'=>2];$w=ssi_ga_window($d,[],[],'2026-12-30',7,true);check($w['pv']===70.0&&$w['sessions']===14.0&&$w['weekChange']===100.0,'complete-week comparable site-level totals');
+$g=['records'=>['2026-12-27'=>['dimensions'=>['date'],'rows'=>[['keys'=>['2026-12-27'],'clicks'=>3,'impressions'=>20,'position'=>7.0]]]]];$gsc=ssi_gsc($g,'total',$site)['days'];
+$page=['records'=>['2026-12-27'=>['dimensions'=>['date','page'],'rows'=>[['keys'=>['2026-12-27',$site.'/a/'],'clicks'=>1,'impressions'=>10,'position'=>12.0],['keys'=>['2026-12-27','https://evil.test/a/'],'clicks'=>2,'impressions'=>10,'position'=>5]]]]];$pages=ssi_gsc($page,'page',$site)['days'];$sw=ssi_search_window($gsc,$pages,[],'2026-12-27',28);check($sw['clicks']===3.0&&$sw['ctr']===15.0&&$sw['observed']===1&&count($sw['improve'])===1,'GSC totals weighted, valid-host candidate only');
+check(ssi_search_window([],[],[],null,7)['clicks']===null&&ssi_ga_window([],[],[],null,28,false)['pv']===null,'unavailable does not fabricate zero');
+check(ssi_url($site,'javascript:alert(1)')===null&&ssi_url($site,'https://sanrio-fan.site.evil.test/a/')===null&&ssi_url($site,'//evil.test/a')===null,'safe article hyperlink domain');

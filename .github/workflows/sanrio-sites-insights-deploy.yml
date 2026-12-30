@@ -1,0 +1,34 @@
+name: Sanrio two-site private analytics dashboard
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sanrio-sites-insights-deploy.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-sites-insights-deploy
+  cancel-in-progress: false
+jobs:
+  dashboard:
+    if: contains(github.event.head_commit.message, '[sites-insights-deploy]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check private analytics transformations and scripts
+        run: |
+          php -l server/lolipop/sanrio-sites-insights.php
+          php -l scripts/verify-sanrio-sites-insights.php
+          php tests/sanrio-sites-insights.php
+          node --check sanrio-sites-dashboard.js
+          node --check sanrio-insights.js
+          python3 -m unittest discover -s tests -p 'test_google_metrics_quality.py'
+      - name: Deploy new owner-only aggregate endpoint and verify both existing tables
+        env:
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+        run: python3 scripts/deploy-sanrio-sites-insights.py

@@ -127,4 +127,41 @@ class StudyTest(unittest.TestCase):
         manifest=json.loads(P.with_name('sanrio-crawl-study-cohort.json').read_text());manifest['groups']['target'][0]=manifest['groups']['control'][0]
         with self.assertRaises(ValueError):q.study_groups('2027-01-14',manifest)
 
+class DashboardCollectionTest(unittest.TestCase):
+    def test_extra_ga_site_totals_and_exact_event_names(self):
+        calls=[];saved=[]
+        def post(url,b,h):
+            if 'analyticsdata' not in url:return {'rows':[gsc_row(dims=b['dimensions'])]}
+            dims=[x['name'] for x in b['dimensions']];calls.append(dims)
+            if dims==['date']:return {'rowCount':1,'rows':[{'dimensionValues':[{'value':'20261230'}],'metricValues':[{'value':'17'},{'value':'4'}]}]}
+            if dims==['date','eventName','pagePath']:
+                self.assertEqual(b['dimensionFilter']['filter']['inListFilter']['values'],['amazon_affiliate_click','rakuten_affiliate_click'])
+                return {'rowCount':1,'rows':[{'dimensionValues':[{'value':'20261230'},{'value':'amazon_affiliate_click'},{'value':'/sample/'}],'metricValues':[{'value':'2'}]}]}
+            return {'rowCount':1,'rows':[ga_row()]}
+        _,h,failed,count=q.collect(post,'fake','https://sanrio-fan.site/',1,saved.extend,strip_ga_date=True,include_extras=True,now=NOW)
+        self.assertEqual(count,7);self.assertFalse(failed);self.assertEqual(h['ga4_affclick']['status'],'ok')
+        out=[r for r in saved if r[0]=='ga4_affclick'][0][2];self.assertEqual(out['metrics'],['eventCount']);self.assertEqual(out['dimensions'],['date','eventName','pagePath'])
+    def test_optional_missing_not_core_failure(self):
+        def post(url,b,h):
+            if 'analyticsdata' not in url:return {'rows':[gsc_row(dims=b['dimensions'])]}
+            dims=[x['name'] for x in b['dimensions']]
+            if dims==['date']:raise HTTPError(url,403,'denied',None,None)
+            if 'eventName' in dims:return {'rowCount':0}
+            return {'rowCount':1,'rows':[ga_row()]}
+        _,health,failed,count=q.collect(post,'fake','https://smart-worklab.com/',2,lambda _:None,include_extras=True,now=NOW)
+        self.assertFalse(failed);self.assertEqual(health['ga4_total']['status'],'error');self.assertEqual(health['ga4_affclick']['status'],'empty')
+    def test_swl_cap_and_reservation_before_request(self):
+        module=runpy.run_path(str(P.with_name('swl-index-inspection.py')))
+        saved=[];calls=[];urls=['https://smart-worklab.com/a'+str(i)+'/' for i in range(25)]
+        def save(rows):
+            import copy
+            saved.extend(copy.deepcopy(rows))
+        def post(url,body,h):
+            self.assertIn(body['inspectionUrl'],saved[0][2]['reserved']);calls.append(body['inspectionUrl']);return {'inspectionResult':{'indexStatusResult':{'verdict':'PASS','coverageState':'Submitted and indexed'}}}
+        with patch('time.sleep',lambda *_:None):
+            out=module['run_inspections'](post,'fake',[],save,lambda u:[{'link':x,'date':'2026-12-30'} for x in urls],now=NOW)
+            self.assertEqual(len(calls),20);self.assertEqual(len(out['audit']),20)
+            module['run_inspections'](post,'fake',[out],save,lambda u:[{'link':x,'date':'2026-12-30'} for x in urls],now=NOW)
+        self.assertEqual(len(calls),20)
+
 if __name__=='__main__':unittest.main()
