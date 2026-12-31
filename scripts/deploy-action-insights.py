@@ -3,7 +3,7 @@ Deploy only from the expected base or identical bytes; restore on failed live va
 """
 import ftplib, hashlib, io, os, pathlib, secrets, ssl, subprocess, tempfile, urllib.parse
 NAME='sanrio-sites-insights.php'
-EXPECTED='c7961abf9ed2d72f1953e0e966fadcbb2e795911e9c8ce1730870cc0725008f2'
+EXPECTED='2eb50a6cc6ff4e1835aa8f7c7dfad3aaffb685c2b4cb314ebcb12bdfadf05398'
 def main():
     data=pathlib.Path('server/lolipop/'+NAME).read_bytes()
     settings=os.environ
@@ -30,7 +30,7 @@ def main():
                 if read(f,NAME)!=data:raise RuntimeError('Readback mismatch')
             with tempfile.NamedTemporaryFile(suffix='.php') as c:
                 c.write(read(f,'config.php'));c.flush()
-                subprocess.run(['php','scripts/verify-sanrio-sites-insights.php',c.name,'--expect-compare'],check=True,timeout=100)
+                subprocess.run(['php','scripts/verify-sanrio-sites-insights.php',c.name,'--expect-compare','--expect-lifecycle'],check=True,timeout=100)
             print('Action dashboard endpoint exact bytes; authorized readback and unauthenticated denial verified',flush=True)
         except Exception:
             if installed and read(f,NAME)==data:

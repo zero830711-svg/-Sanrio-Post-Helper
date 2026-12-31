@@ -7,9 +7,9 @@ function ssi_day($s): bool { return is_string($s) && preg_match('/^\d{4}-\d{2}-\
 function ssi_days(string $end,int $n): array { $d=new DateTimeImmutable($end,new DateTimeZone('UTC'));$out=[];for($i=$n-1;$i>=0;$i--)$out[]=$d->modify('-'.$i.' day')->format('Y-m-d');return $out; }
 function ssi_headers(array $p,string $key): array { if(isset($p[$key])&&is_array($p[$key]))return $p[$key];$alt=$key==='dimensions'?'dimensionHeaders':'metricHeaders';return array_map(static function($x){return $x['name']??'';},$p[$alt]??[]); }
 function ssi_url(string $site,string $value): ?string { if(strpos($value,'/')===0 && strpos($value,'//')!==0)$value=$site.$value;$x=parse_url($value);$expected=parse_url($site,PHP_URL_HOST);if(!is_array($x)||($x['scheme']??'')!=='https'||($x['host']??'')!==$expected||isset($x['user'])||isset($x['pass'])||isset($x['port'])||isset($x['query'])||isset($x['fragment']))return null;return $site.($x['path']??'/'); }
-function ssi_source(PDO $db,string $table,string $source,?array $health): array {
+function ssi_source(PDO $db,string $table,string $source,?array $health,int $limit=35): array {
  $allowed=['sph_metrics_daily','swl_metrics_daily'];if(!in_array($table,$allowed,true))throw new RuntimeException('table');
- $q=$db->prepare("SELECT report_day,payload,updated_at FROM `$table` WHERE source=? ORDER BY report_day DESC LIMIT 35");$q->execute([$source]);$out=[];$invalid=0;$updated=null;$bytes=0;
+ $q=$db->prepare("SELECT report_day,payload,updated_at FROM `$table` WHERE source=? ORDER BY report_day DESC LIMIT ".min(65,max(1,$limit)));$q->execute([$source]);$out=[];$invalid=0;$updated=null;$bytes=0;
  $h=$health['sources'][$source]??null;$returned=is_array($h['returnedDates']??null)?array_fill_keys($h['returnedDates'],true):null;
  foreach($q as $r){$day=$r['report_day'];if(!ssi_day($day)){$invalid++;continue;}if($returned!==null&&!isset($returned[$day]))continue;
   $bytes+=strlen($r['payload']);if($bytes>12*1024*1024){$invalid++;break;}
@@ -73,8 +73,9 @@ function ssi_index(PDO $db,string $table,string $source): array {
  foreach($q as $r){try{$p=json_decode($r['payload'],true,512,JSON_THROW_ON_ERROR);if(!is_array($p['audit']??null))continue;$day=$p['scanDate']??$r['report_day'];if(isset($scans[$day]))continue;$scans[$day]=true;if($latest===null){$latest=$day;$status=$p['inspectionHealth']['status']??$p['status']??'legacy';$lastAudit=['attempted'=>count($p['attempted']??$p['audit']),'verified'=>count($p['audit']),'reserved'=>count($p['reserved']??$p['attempted']??$p['audit']),'errors'=>max(0,count($p['attempted']??$p['audit'])-count($p['audit']))];}if(!$study&&isset($p['crawlStudy']))$study=$p['crawlStudy'];foreach($p['audit'] as $a){if(is_array($a)&&count($a)>=3&&!isset($seen[$a[0]])){
    $seen[$a[0]]=$a;
    $site=$table==='sph_metrics_daily'?'https://sanrio-fan.site':'https://smart-worklab.com';
-   if(count($entries)<140&&is_string($a[0])&&ssi_url($site,$a[0])===$a[0])
-    $entries[]=['url'=>$a[0],'verdict'=>(string)$a[1],'coverage'=>ssi_short((string)$a[2],150),'crawl'=>is_string($a[3]??null)?$a[3]:null,'scan'=>$day];
+   if(count($entries)<140&&is_string($a[0])&&ssi_url($site,$a[0])===$a[0]){
+    $features=$p['features'][$a[0]]??[];$published=$features[0]??($a[5]??null);
+    $entries[]=['url'=>$a[0],'verdict'=>(string)$a[1],'coverage'=>ssi_short((string)$a[2],150),'crawl'=>is_string($a[3]??null)?$a[3]:null,'scan'=>$day,'published'=>ssi_day($published)?$published:null,'sitemapReported'=>is_bool($features[1]??null)?$features[1]:null,'referringReported'=>is_bool($features[2]??null)?$features[2]:null];}
   }}}catch(Throwable $e){$status='partial';}}
  $indexed=0;$unknown=0;foreach($seen as $a){if($a[1]==='PASS')$indexed++;elseif(stripos((string)$a[2],'unknown to google')!==false||strpos((string)$a[2],'認識されていません')!==false)$unknown++;}
  return ['status'=>$status,'latest'=>$latest,'latestAudit'=>$lastAudit,'sample'=>count($seen),'indexed'=>$seen?$indexed:null,'unknown'=>$seen?$unknown:null,'other'=>$seen?count($seen)-$indexed-$unknown:null,'study'=>$study,'entries'=>$entries];
@@ -89,6 +90,89 @@ function ssi_site(PDO $db,string $key): array {
  foreach([7,28] as $n)$periods[(string)$n]=['ga'=>ssi_ga_window($ga,$detail['days'],$click['days'],$gaEnd,$n,$official),'search'=>ssi_search_window($gsc['days'],$p['days'],$qq['days'],$gscEnd,$n)];
  return ['domain'=>$site,'status'=>'ok','healthAt'=>$health['at']??null,'sources'=>$meta,'periods'=>$periods,'index'=>ssi_index($db,$table,$key==='sanrio'?'dashboard':'swl_inspect'),'commission'=>['amazon'=>'not_connected','rakuten'=>'not_connected']];
 }
+/* Article lifecycle: exact canonical URLs, separate GA/GSC time zones, first full
+ * local calendar day after publication. Historic daily rows are accepted only
+ * when the latest health record reporting that date confirmed that source. */
+function ssi_life_dates(array $healths,string $source): array {
+ $seen=[];$ok=[];
+ foreach($healths as $h){$s=$h['sources'][$source]??null;if(!is_array($s))continue;
+  foreach($s['returnedDates']??[] as $d){if(!ssi_day($d)||isset($seen[$d]))continue;$seen[$d]=true;
+   if(($s['status']??'')==='ok'&&empty($s['thresholded'])&&($source!=='gsc_page'||($s['dataState']??'')==='final'))$ok[]=$d;
+  }
+ }return $ok;
+}
+function ssi_life_history(PDO $db,string $table,string $site): array {
+ $healths=[];foreach($db->query("SELECT payload FROM `$table` WHERE source='health' ORDER BY report_day DESC LIMIT 65") as $r){
+  $v=json_decode($r['payload'],true);if(is_array($v))$healths[]=$v;
+ }
+ $out=[];foreach(['ga4','ga4_affclick','gsc_page'] as $s){
+  $days=ssi_life_dates($healths,$s);
+  $raw=ssi_source($db,$table,$s,['sources'=>[$s=>['returnedDates'=>$days,'status'=>'ok']]],65);
+  $p=$s==='gsc_page'?ssi_gsc($raw,'page',$site):ssi_ga($raw,$site,false,$s==='ga4_affclick');
+  // Parser-invalid results cannot become scoring evidence.
+  $out[$s]=(!empty($p['invalid'])||($raw['meta']['status']??'')==='partial')?[]:$p['days'];
+ }return $out;
+}
+function ssi_life_stamp($v): ?DateTimeImmutable {
+ if(!is_string($v)||!preg_match('/^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|\+00:00)$/D',$v))return null;
+ try{return new DateTimeImmutable($v);}catch(Throwable $e){return null;}
+}
+function ssi_life_metric(array $days,string $url,string $source,DateTimeImmutable $event,int $n,bool $before=false): array {
+ $zone=new DateTimeZone($source==='gsc_page'?'America/Los_Angeles':'Asia/Tokyo');
+ $local=$event->setTimezone($zone)->setTime(0,0);$end=$local->modify(($before?'-1':'+'.$n).' day')->format('Y-m-d');
+ $dates=ssi_days($end,$n);$observed=0;$matched=0;$values=$source==='gsc_page'?['impressions'=>null,'clicks'=>null,'weighted'=>null]:($source==='ga4'?['pv'=>null]:['amazon'=>null,'rakuten'=>null]);
+ foreach($dates as $date){if(!isset($days[$date]))continue;$observed++;$row=$days[$date];
+  $metric=$source==='gsc_page'?($row['items'][$url]??null):($source==='ga4'?(isset($row['pages'][$url])?['pv'=>$row['pages'][$url]]:null):($row['clickPages'][$url]??null));
+  if(!$metric)continue;$matched++;
+  foreach($values as $k=>$v)if(isset($metric[$k])&&is_numeric($metric[$k]))$values[$k]=($v??0)+(float)$metric[$k];
+ }
+ if($source==='gsc_page'){$values['position']=$values['impressions']>0?round($values['weighted']/$values['impressions'],1):null;$values['ctr']=$values['impressions']>0?round($values['clicks']/$values['impressions']*100,2):null;unset($values['weighted']);}
+ return array_merge(['start'=>$dates[0],'end'=>$end,'observed'=>$observed,'matched'=>$matched,'expected'=>$n],$values);
+}
+function ssi_life_window(array $history,string $url,DateTimeImmutable $event,int $n,bool $before=false): array {
+ $out=[];foreach(['ga4'=>'ga','ga4_affclick'=>'affiliate','gsc_page'=>'search'] as $k=>$label)$out[$label]=ssi_life_metric($history[$k]??[],$url,$k,$event,$n,$before);return $out;
+}
+function ssi_life_article(array $r,array $history,string $site,DateTimeImmutable $now): ?array {
+ $u=$r['url']??null;$pub=ssi_life_stamp($r['published']??null);$mod=ssi_life_stamp($r['modified']??null);
+ if(!is_string($u)||ssi_url($site,$u)!==$u||$u===$site.'/'||!$pub||!$mod||$pub>$now||$mod<$pub||$mod>$now||!is_string($r['title']??null))return null;
+ $age=(int)$pub->diff($now)->format('%a');$modifiedAge=(int)$mod->diff($now)->format('%a');
+ $a=['url'=>$u,'title'=>ssi_short($r['title'],180),'published'=>$pub->format(DATE_ATOM),'age'=>$age,'modified'=>$mod->format(DATE_ATOM),'modifiedAge'=>$modifiedAge];
+ if($age<=60){$a['windows']=[];foreach([3,7,14,28] as $n)$a['windows'][(string)$n]=ssi_life_window($history,$u,$pub,$n);}
+ // A modified timestamp is an observed WordPress update, NOT proof of any SEO action.
+ if($mod->getTimestamp()-$pub->getTimestamp()>=86400&&$modifiedAge<=35&&$age>=8){
+  $a['change']=['basis'=>'wordpress_modified','before'=>ssi_life_window($history,$u,$mod,7,true),'after'=>ssi_life_window($history,$u,$mod,7)];
+ }return $a;
+}
+function ssi_lifecycle(PDO $db,string $table,string $site): array {
+ $q=$db->query("SELECT report_day,payload FROM `$table` WHERE source='article_life' ORDER BY report_day DESC LIMIT 1");$r=$q->fetch(PDO::FETCH_ASSOC);
+ if(!$r)return ['state'=>'unavailable','articles'=>[],'updates'=>[],'inventoryCount'=>0,'at'=>null];
+ $v=json_decode($r['payload'],true);$now=new DateTimeImmutable('now',new DateTimeZone('UTC'));$at=ssi_life_stamp($v['at']??null);
+ $state=$v['state']??'unavailable';if(!in_array($state,['ok','partial','unavailable'],true))$state='unavailable';
+ if(!$at||$at>$now||$now->getTimestamp()-$at->getTimestamp()>3*86400)$state='stale';
+ $meta=['state'=>$state,'at'=>$at?$at->format(DATE_ATOM):null,'inventoryCount'=>count($v['rows']??[]),'articles'=>[],'updates'=>[],'recentUpdates'=>[]];
+ if($state!=='ok')return $meta;
+ $history=ssi_life_history($db,$table,$site);$all=[];
+ foreach(array_slice($v['rows']??[],0,200) as $item){$a=ssi_life_article($item,$history,$site,$now);if($a)$all[$a['url']]=$a;}
+ // Keep exact article bindings for the 60-day cohort, bounded by age groups so
+ // recent publications cannot crowd out 28-day comparisons.
+ $byAge=[[],[],[],[],[]];$updates=[];
+ foreach($all as $a){
+  if(isset($a['windows'])){$g=$a['age']<3?0:($a['age']<7?1:($a['age']<14?2:($a['age']<28?3:4)));$byAge[$g][]=$a;}
+  if(isset($a['change'])){$updates[]=$a;if($a['modifiedAge']<14)$meta['recentUpdates'][]=$a['url'];}
+ }
+ foreach($byAge as $group){usort($group,fn($a,$b)=>strcmp($b['published'],$a['published']));foreach(array_slice($group,0,12) as $a){unset($a['change']);$meta['articles'][]=$a;}}
+ usort($updates,fn($a,$b)=>strcmp($b['modified'],$a['modified']));
+ foreach(array_slice($updates,0,15) as $a){unset($a['windows']);$meta['updates'][]=$a;}
+ // Score evidence includes exact URL rows only, never publication cohorts with
+ // missing/partial evidence. Frontend applies max rather than adding overlapping scores.
+ $meta['learning']=[];
+ foreach($all as $a){if(!isset($a['windows'])||$a['age']>45)continue;$w=$a['windows']['7'];$g=$w['search'];$f=$w['affiliate'];
+  if($g['observed']===7&&$g['matched']>=5&&$g['impressions']>=20||$f['observed']>=5&&$f['matched']>=3&&(($f['amazon']??0)+($f['rakuten']??0))>=3)
+   $meta['learning'][]=['url'=>$a['url'],'search'=>$g,'affiliate'=>$f];
+ }
+ return $meta;
+}
+
 // Fixture tests load the pure functions without touching configuration or a database.
 if(defined('SSI_DASHBOARD_TEST'))return;
 ini_set('display_errors','0');header('Cache-Control: no-store, private');header('X-Content-Type-Options: nosniff');header('Content-Type: application/json; charset=utf-8');
@@ -116,6 +200,7 @@ try{
  }
  foreach(['sanrio','smart'] as $k){try{$out[$k]=ssi_site($db,$k);}catch(Throwable $e){$out[$k]=['status'=>'unavailable'];}}
  foreach(['sanrio'=>'sph_metrics_daily','smart'=>'swl_metrics_daily'] as $key=>$table){
+  try{$out[$key]['lifecycle']=ssi_lifecycle($db,$table,$key==='sanrio'?'https://sanrio-fan.site':'https://smart-worklab.com');}catch(Throwable $ignored){$out[$key]['lifecycle']=['state'=>'unavailable','articles'=>[],'updates'=>[],'inventoryCount'=>0,'at'=>null];}
   try{foreach($db->query("SELECT payload FROM $table WHERE source='bot_verified' ORDER BY report_day DESC LIMIT 28") as $r)$out[$key]['bot'][]=json_decode($r['payload'],true);}catch(Throwable $ignored){}
   foreach(['ext_search','ext_speed','bing_url_info'] as $src){
    try{

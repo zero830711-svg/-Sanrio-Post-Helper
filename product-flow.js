@@ -170,7 +170,7 @@ function renderDaily(){
  const publishedCount=Number.isInteger(dailyFeed.publishedCount)?dailyFeed.publishedCount:published.length;
  const readyCount=fresh&&currentDay?active.length:0;
  const morning=fresh&&currentDay?active.filter(i=>safeURL(i.image,['image.rakuten.co.jp','r10s.jp'])&&dailyPrepared(i)).slice(0,3):[];
- globalThis.sphActionInsights?.setDaily(morning.map(item=>({id:'blog:'+item.blogUrl,title:item.displayTitle||item.title,reason:'公開済み・投稿案3種準備済み（取得時購入可能、投稿前に再確認）',productKeys:globalThis.sphTodayBoard?.identities(item)?.keys||[],open:()=>openDaily(item,true)})));
+ globalThis.sphActionInsights?.setDaily(morning.map(item=>({id:'blog:'+item.blogUrl,item,title:item.displayTitle||item.title,available:true,photos:true,hasLink:true,done:false,expires:when.getTime()+24*3600000,reason:'公開済み・投稿案3種準備済み（取得時購入可能、投稿前に再確認）',productKeys:globalThis.sphTodayBoard?.identities(item)?.keys||[],open:()=>openDaily(item,true)})));
 
  const status=(currentDay&&fresh?'本日分：公開済み '+publishedCount+'件・未投稿 '+readyCount+'件':currentDay?'本日分の取得情報を再確認':'本日分の準備待ち（前回分）')+' ／ 取得：'+(Number.isFinite(age)?when.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認')+(!currentDay?' ・ 前回公開 '+publishedCount+'件':'')+(currentDay&&dailyFeed.withheldCount?' ・ 保留 '+dailyFeed.withheldCount+'件':'');
 

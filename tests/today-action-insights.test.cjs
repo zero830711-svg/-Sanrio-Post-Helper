@@ -34,3 +34,26 @@ test('one SEO suggestion per URL, exact domain only',()=>{
  const d=data();d.sites.sanrio.periods[7].search.improve.push({key:'https://evil.test/stand/',impressions:1000,position:5});
  const candidates=a.seoCandidates(d,now);assert.equal(candidates.length,1);assert.equal(candidates[0].url,url);assert.match(candidates[0].reason,/Bing/);
 });
+test('publication metrics only for exact URL and not double-counted with rolling metrics',()=>{
+ const d=data(),s=d.sites.sanrio;
+ s.periods[7].ga.affiliate.pages[0].amazon=4;s.lifecycle={state:'ok',at:'2026-12-31T00:00:00Z',learning:[{url,search:{observed:7,matched:5,impressions:120},affiliate:{observed:5,matched:3,amazon:30,rakuten:null}}]};
+ const v=a.score({title:'無関係の商品'},a.signals(d,now),url);
+ assert.equal(v.bonus,7);assert.match(v.reasons[0],/公開後7日/);
+ assert.equal(a.score({title:'無関係の商品'},a.signals(d,now),domain+'/other/').bonus,0);
+ s.lifecycle.learning[0].affiliate.matched=1;s.lifecycle.learning[0].search.matched=1;
+ assert.equal(a.signals(d,now).life.size,0);
+});
+test('SEO queue respects actual modification warmup and known trial',()=>{
+ const d=data(),s=d.sites.sanrio;s.lifecycle={state:'ok',at:'2026-12-31T00:00:00Z',recentUpdates:[url]};
+ s.index.entries.push({url:domain+'/older/',published:'2026-10-01',coverage:'Google に認識されていません',scan:'2026-12-30',verdict:'NEUTRAL',sitemapReported:false});
+ s.index.entries.push({url:domain+'/sanrio-nui-bags/',published:'2026-09-01',coverage:'検出 - インデックス未登録',scan:'2026-12-30',verdict:'NEUTRAL'});
+ const q=a.seoQueue(d,now);
+ assert.equal(q.ready.length,1);assert.match(q.ready[0].reason,/公開[0-9]+日/);
+ assert.equal(q.hold.length,2);assert.ok(q.hold.some(v=>v.url===url));
+});
+test('themes require available exact product, duplicates and expired offers rejected',()=>{
+ const mk=(id,keys,x={})=>({id,title:'ハンギョドン スマホスタンド',available:true,photos:true,hasLink:true,productKeys:keys,open(){},...x});
+ const rows=[mk('a',['asin:A']),mk('duplicate',['asin:A']),mk('article-only',['article:'+url]),mk('b',['gtin:B']),mk('expired',['asin:C'],{expires:now-1}),mk('sold',['asin:D'],{available:false})];
+ const t=a.demandThemes(rows,a.signals(data(),now).terms,now);
+ assert.equal(t.length,1);assert.deepEqual(Array.from(t[0].products,r=>r.id),['a','b']);
+});
