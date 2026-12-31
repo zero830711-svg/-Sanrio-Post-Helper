@@ -14,7 +14,7 @@ function mount(root,parent){
  const header=el('div',null,'ssi-head'),title=el('h3','両ブログのSEO・収益分析'),refresh=el('button','更新','ssi-refresh');refresh.type='button';header.append(title,refresh);
  const statuses=el('p','開くと読み込みます。','ssi-muted');const sites=el('div',null,'ssi-buttons'),periods=el('div',null,'ssi-buttons'),tabs=el('div',null,'ssi-buttons'),body=el('div',null,'ssi-body');
  const groups=[sites,periods,tabs];root.append(header,statuses,...groups,body);
- const siteNames=[['all','両サイト'],['sanrio','サンリオ'],['smart','Smart Work Lab'],['x','X検索']];
+ const siteNames=[['all','両サイト'],['sanrio','サンリオ'],['smart','Smart Work Lab'],['x','X検索'],['threads','Threads']];
  function buttons(container,choices,active,choose){container.replaceChildren();for(const [id,name] of choices){const b=el('button',name);b.type='button';b.dataset.value=id;b.setAttribute('aria-pressed',String(active===id));b.onclick=()=>{choose(id);render()};container.append(b)}}
  function section(name){const h=el('h4',name,'ssi-subhead');body.append(h);return h;}
  function text(s,cls='ssi-muted'){body.append(el('p',s,cls))}
@@ -29,8 +29,24 @@ function mount(root,parent){
  const b=el('button','詳しい分析');b.type='button';b.onclick=()=>{current=key;tab='access';render()};c.append(b);body.append(c);}
  function render(){
   buttons(sites,siteNames,current,id=>{current=id;tab='access'});buttons(periods,[['7','7日間'],['28','28日間']],period,id=>{period=id});
-  tabs.hidden=current==='all'||current==='x';if(!tabs.hidden)buttons(tabs,[['access','アクセス'],['search','検索'],['affiliate','購入先'],['lifecycle','成果・改善'],['index','登録状況'],['ai','AI検索'],['bing','Bing'],['speed','速度'],['bot','巡回']],tab,id=>{tab=id});
+  tabs.hidden=current==='all'||current==='x'||current==='threads';if(!tabs.hidden)buttons(tabs,[['access','アクセス'],['search','検索'],['affiliate','購入先'],['lifecycle','成果・改善'],['index','登録状況'],['ai','AI検索'],['bing','Bing'],['speed','速度'],['bot','巡回']],tab,id=>{tab=id});
   body.replaceChildren();if(loading&&!data){text('集計中…');return}if(!data){text('「更新」で取得してください。');return}
+  if(current==='threads'){
+   section('Threads　@fansanrio_jp');
+   const t=data.threads;
+   if(!t?.posts){text('初回同期待ち');return}
+   const start=new Date(Date.parse(t.at)+32400000-(Number(period)-1)*86400000).toISOString().slice(0,10);
+   text(start+' 以降に公開した直近50件までの累計値・閲覧順 ／ 同期 '+new Date(t.at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}));
+   const posts=t.posts.filter(p=>p.day>=start).sort((a,b)=>(b.views??-1)-(a.views??-1));
+   if(!posts.length)text('期間内の投稿はありません');
+   for(const p of posts){
+    const a=el('a',p.day+' '+p.title);
+    if(/^https:\/\/(www\.)?threads\.(net|com)\//i.test(p.url)){a.href=p.url;a.target='_blank';a.rel='noopener noreferrer'}
+    body.append(a);
+    text(['閲覧','いいね','返信','再投稿','引用'].map((k,i)=>k+' '+(p[['views','likes','replies','reposts','quotes'][i]]??'未取得')).join(' ／ '));
+   }
+   return
+  }
   if(current==='x'){
    const x=data.xSearch;
    section('Google検索でのX投稿の実績');
