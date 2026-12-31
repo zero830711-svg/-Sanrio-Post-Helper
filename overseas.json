@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2026-12-30T22:15:16.253446+00:00",
+  "fetchedAt": "2026-12-31T06:48:32.982985+00:00",
   "sources": [
     {
       "id": "tw_sanrio",
@@ -240,6 +240,108 @@
     }
   ],
   "items": [
+    {
+      "identity": "giftgate:b1284b5e92c79fe92cf5aafb",
+      "sourceId": "giftgate",
+      "source": "Sanrio Gift Gate",
+      "region": "HK",
+      "url": "https://www.sanriogiftgate.com.hk/en/products/hello-kitty-bb-secret-mini-mascot-distributed-randomly-",
+      "originalTitle": "HELLO KITTY (BB) SECRET MINI MASCOT (DISTRIBUTED RANDOMLY)",
+      "title": "ハローキティ (BB) SECRET MINI MASCOT （ランダム）",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "香港公式ショップ掲載",
+        "掲載価格：HK$169.00"
+      ],
+      "images": [
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b35e1123dac041c05798b8e/400x.jpg",
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b35e112bab65043dd1dbe82/750x.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-31",
+      "photoState": "listed"
+    },
+    {
+      "identity": "giftgate:8fa5d0a2f8ec5fe7bdaa17f3",
+      "sourceId": "giftgate",
+      "source": "Sanrio Gift Gate",
+      "region": "HK",
+      "url": "https://www.sanriogiftgate.com.hk/en/products/kuromi-hair-clip-2p--1",
+      "originalTitle": "KUROMI HAIR CLIP 2P",
+      "title": "クロミ HAIR CLIP 2P",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "香港公式ショップ掲載",
+        "掲載価格：HK$65.00"
+      ],
+      "images": [
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b35e0fb6c953e46a032da1d/400x.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-31",
+      "photoState": "listed"
+    },
+    {
+      "identity": "giftgate:696e9ef7ff8dca756e404228",
+      "sourceId": "giftgate",
+      "source": "Sanrio Gift Gate",
+      "region": "HK",
+      "url": "https://www.sanriogiftgate.com.hk/en/products/hello-kitty-bb-little-ranch-series-plush-distributed-randomly",
+      "originalTitle": "HELLO KITTY (BB) LITTLE RANCH SERIES PLUSH (DISTRIBUTED RANDOMLY)",
+      "title": "ハローキティ (BB) LITTLE RANCH SERIES PLUSH （ランダム）",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "香港公式ショップ掲載",
+        "掲載価格：HK$89.90"
+      ],
+      "images": [
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b35e106ec4478554a927772/400x.jpg",
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b35e1068761333a97991413/750x.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-31",
+      "photoState": "listed"
+    },
+    {
+      "identity": "giftgate:1b594176bfa0b9570beaf185",
+      "sourceId": "giftgate",
+      "source": "Sanrio Gift Gate",
+      "region": "HK",
+      "url": "https://www.sanriogiftgate.com.hk/en/products/usahana-hair-clip-2p-",
+      "originalTitle": "USAHANA HAIR CLIP 2P",
+      "title": "ウサハナ HAIR CLIP 2P",
+      "kind": "goods",
+      "date": "",
+      "dateFacts": {},
+      "details": [
+        "香港公式ショップ掲載",
+        "掲載価格：HK$65.00"
+      ],
+      "images": [
+        "https://shoplineimg.com/5cc813ba527c4b0001a31e32/6b35e0febd24372c284817f0/400x.jpg"
+      ],
+      "verification": "official",
+      "needsTranslation": false,
+      "listing": true,
+      "manualVerified": false,
+      "firstSeen": "2026-12-31",
+      "photoState": "listed"
+    },
     {
       "identity": "toytron:76bfb81eda970ac514221091",
       "sourceId": "toytron",
@@ -607,7 +709,8 @@
       "listing": true,
       "manualVerified": false,
       "firstSeen": "2026-12-26",
-      "photoState": "listed"
+      "photoState": "listed",
+      "previous": true
     },
     {
       "identity": "giftgate:cf50c3ba966706da796a6219",
@@ -632,7 +735,8 @@
       "listing": true,
       "manualVerified": false,
       "firstSeen": "2026-12-26",
-      "photoState": "listed"
+      "photoState": "listed",
+      "previous": true
     },
     {
       "identity": "giftgate:908c8eab6b345cb9600fa1b9",
@@ -658,7 +762,8 @@
       "listing": true,
       "manualVerified": false,
       "firstSeen": "2026-12-26",
-      "photoState": "listed"
+      "photoState": "listed",
+      "previous": true
     },
     {
       "identity": "giftgate:5c3a5432f155ff0c75949582",
@@ -683,7 +788,8 @@
       "listing": true,
       "manualVerified": false,
       "firstSeen": "2026-12-26",
-      "photoState": "listed"
+      "photoState": "listed",
+      "previous": true
     },
     {
       "identity": "cn_weibo:c2a09dc756beb337a2b47918",
