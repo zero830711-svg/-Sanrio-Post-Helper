@@ -51,6 +51,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ !contains(github.event.head_commit.message, '[ai-reliability]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -531,3 +532,89 @@ jobs:
           fi
 
 
+
+  ai-reliability:
+    if: ${{ contains(github.event.head_commit.message, '[ai-reliability]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+      LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+      LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+      LOLIPOP_TREND_DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - name: Validate news endpoint and evidence IDs
+        run: |
+          php -l server/lolipop/news.php
+          php tests/product-variants.php
+          php tests/product-short-rewrite.php
+          php tests/news-parser.php
+          php -l scripts/verify-product-ai-reliability.php
+      - name: Install secure transfer client
+        run: sudo apt-get update -qq && sudo apt-get install --yes lftp
+      - name: Update only news.php after checking the last deployed revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          git show HEAD^:server/lolipop/news.php > "$work/previous.php"
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          get news.php -o "$work/live.php"
+          get config.php -o "$work/config.php"
+          bye
+          LFTP
+          if ! cmp -s "$work/previous.php" "$work/live.php" && ! cmp -s server/lolipop/news.php "$work/live.php"; then
+            echo 'Concurrent or different server version; did not overwrite.'
+            exit 1
+          fi
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          put server/lolipop/news.php -o news.php.ai-${GITHUB_RUN_ID}.tmp
+          get news.php.ai-${GITHUB_RUN_ID}.tmp -o "$work/staged.php"
+          bye
+          LFTP
+          cmp -s server/lolipop/news.php "$work/staged.php"
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          get news.php -o "$work/recheck.php"
+          bye
+          LFTP
+          cmp -s "$work/live.php" "$work/recheck.php"
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          mv news.php.ai-${GITHUB_RUN_ID}.tmp news.php
+          get news.php -o "$work/deployed.php"
+          bye
+          LFTP
+          cmp -s server/lolipop/news.php "$work/deployed.php"
+          php scripts/verify-product-ai-reliability.php "$work/config.php"

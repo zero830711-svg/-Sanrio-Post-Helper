@@ -33,3 +33,25 @@ expect_variant(news_product_copy_similar('🎀【キティのポーチを紹介�
 expect_variant(news_product_copy_source('商品 https://example.org 秘密 mail@example.org 03-1234-5678')==='商品  秘密');
 expect_variant(news_product_variant_style('use')==='資料で確認できる使い方を先に伝える');
 echo "Product variants: price, exact links, evidence, unverified phrases, photo checks passed.\n";
+// Evidence IDs survive normal writing differences without accepting invented quotes.
+// The screenshot case: the item is sold as a four-variant set, not a single capsule.
+$set=['mode'=>'product','title'=>'サンリオキャラクターズ ぬいぐるみポーチ ～ふわふわくまバージョン～ ★全4種セット','links'=>[['kind'=>'rakuten','url'=>'https://a.r10.to/h8wRyT']]];
+$setSource=$set['title']."\n全４種セット\nふわふわくまバージョン";
+$setSuffix=news_product_variant_suffix($set,'');
+$ids=news_product_evidence_ids($setSource,'白いくまのモチーフ');
+expect_variant($ids['S1']===$set['title']&&$ids['S2']==='全４種セット'&&$ids['P1']==='白いくまのモチーフ');
+$setDraft=['identityMatch'=>true,'drafts'=>[
+ ['body'=>'🎀 サンリオのふわふわくま ぬいぐるみポーチ 全4種セット','evidenceIds'=>['S1','S2']],
+ ['body'=>'🧸 限定のくまポーチセット','evidenceIds'=>['S3']],
+ ['body'=>'💖 くまバージョンのサンリオキャラクターズ ぬいぐるみポーチ、4種セットが気になりますね。','evidenceIds'=>['S1','S2','S3']],
+]];
+$valid=news_product_variants_supported($setDraft,$set,$setSource,'白いくまのモチーフ',$setSuffix,'');
+expect_variant(array_column($valid,'slot')===[0,2]);
+expect_variant($valid[0]['evidence'][1]==='全４種セット'&&str_contains($valid[0]['text'],$set['links'][0]['url']));
+expect_variant(array_column(news_product_audit_supported(['approvedSlots'=>[2]],$valid),'slot')===[2]);
+expect_variant(news_product_audit_supported(['approvedSlots'=>[1]],$valid)===[]);
+$setDraft['drafts'][0]['evidenceIds']=['S99'];$setDraft['drafts'][2]['evidenceIds']=['P1'];
+expect_variant(news_product_variants_supported($setDraft,$set,$setSource,'',$setSuffix,'')===[]);
+$setDraft['drafts'][0]['evidenceIds']=['S1'];$setDraft['drafts'][0]['body'].=' 全8種';
+expect_variant(news_product_variants_supported($setDraft,$set,$setSource,'',$setSuffix,'')===[]);
+echo "Evidence ID and partial approval regression passed.\n";

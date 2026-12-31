@@ -157,3 +157,23 @@ test('AIの3案は一度の生成で切り替え、写真は任意で1枚、手�
  await expect(page.locator('#lovelyPostText')).toHaveValue('手で調整した投稿\n'+link+'\n#pr');
  await expect(page.locator('#lovelyAiChoices')).toBeVisible();
 });
+
+test('根拠照合を通過した2案だけを残し、種類・リンク・手直しを保存する',async({page})=>{
+ await setup(page);
+ const body=['🎀 ウサハナのコスメポーチ','✨ ウサハナ好きさん、コスメポーチも可愛いですね'];
+ await page.route('**/news.php?**',r=>{
+  if(new URL(r.request().url()).searchParams.get('action')!=='product-groq-draft')return r.fulfill({json:{ok:true,items:[]}});
+  return r.fulfill({json:{ok:true,configured:true,generation:'verified-rewrite',reliability:'evidence-id-v1',drafts:[{slot:0,text:body[0]+'\n楽天：'+link+'\n#pr'},{slot:2,text:body[1]+'\n楽天：'+link+'\n#pr'}]}});
+ });
+ await page.locator('#lovelyPostAi').click();
+ await expect(page.locator('#lovelyPostAiStatus')).toContainText('照合を通過した2案');
+ await expect(page.locator('#lovelyAiChoices')).toBeVisible();
+ await expect(page.locator('#lovelyAiChoices [data-ai-choice="1"]')).toHaveText('可愛い');
+ await expect(page.locator('#lovelyAiChoices [data-ai-choice="2"]')).toBeHidden();
+ await page.locator('#lovelyAiChoices [data-ai-choice="1"]').click();
+ await expect(page.locator('#lovelyPostText')).toHaveValue(body[1]+'\n楽天：'+link+'\n#pr');
+ await page.locator('#lovelyPostText').fill('手動で調整\n'+link+'\n#pr');
+ await page.locator('#lovelyAiChoices [data-ai-choice="0"]').click();
+ await page.locator('#lovelyAiChoices [data-ai-choice="1"]').click();
+ await expect(page.locator('#lovelyPostText')).toHaveValue('手動で調整\n'+link+'\n#pr');
+});
