@@ -60,7 +60,7 @@ try {
  [$http,$snapshot,$cors]=iga_probe($endpoint,$origin,(string)$c['sync_key']);
  if($http!==200||$cors!==$origin||($snapshot['ok']??false)!==true||($snapshot['account']??'')!=='sanriogiftgatehk'||!is_array($snapshot['rows']??null))throw new Exception();
  foreach($payload['rows'] as $r){if(!in_array($r['url'],array_column($snapshot['rows'],'url'),true))throw new Exception();}
- $ai='not_requested';
+ $ai='not_requested';$aiReason='none';
  if(($v['verifyAI']??false)===true){
   // Smoke test only on one of the public posts Work already checked on the profile.
   $verifiedSources=[
@@ -73,10 +73,27 @@ try {
    if(!in_array($url,array_column($snapshot['rows'],'url'),true))continue;
    [$status,$response,$aiCors]=iga_probe($endpoint,$origin,(string)$c['sync_key'],['url'=>$url,'title'=>'','memo'=>$memo,'confirmed'=>true]);
    $ai=$status===200&&$aiCors===$origin&&($response['ok']??false)===true&&($response['configured']??false)===true&&is_array($response['draft']??null)?'verified':($status===200&&($response['configured']??null)===false?'not_configured':'failed_http_'.(int)$status);
+   if($ai!=='verified'){
+    $reasons=[
+     '監視候補と投稿者・原文を確認してください。'=>'candidate',
+     '確認した原文・メモを入力してください。'=>'memo',
+     'AIが処理中です。少し待ってください。'=>'busy',
+     '今日の既存AI利用上限です。ChatGPT用依頼文をご利用ください。'=>'daily_limit',
+     'Groqの利用上限です。ChatGPT用依頼文をご利用ください。'=>'provider_limit',
+     '文章AIを取得できませんでした。ChatGPT用依頼文をご利用ください。'=>'provider_error',
+     'AI生成が完了しませんでした。'=>'incomplete',
+     '生成文を確認できませんでした。'=>'json',
+     '生成文の形式・文字数を確認できませんでした。'=>'format',
+     '海外情報の表示を確認できませんでした。'=>'prefix',
+     '紹介リンクのない広告表記を検出しました。'=>'pr',
+     '資料にない数値を検出しました。'=>'unsupported_number'
+    ];
+    $aiReason=$reasons[$response['error']??'']??'other';
+   }
    break;
   }
  }
- echo json_encode(['ok'=>true,'count'=>count($payload['rows']),'readerCount'=>count($snapshot['rows']),'ai'=>$ai]);
+ echo json_encode(['ok'=>true,'count'=>count($payload['rows']),'readerCount'=>count($snapshot['rows']),'ai'=>$ai,'aiReason'=>$aiReason]);
 } catch(Throwable $e){http_response_code(500);echo '{"ok":false}';}
 '''
 def request(url, data=None, headers=None, timeout=25):
@@ -132,7 +149,9 @@ def persist(state, rows):
             print("[instagram-alert-sync] private MySQL readback verified; state="+state+" candidates="+str(result["count"])+" authenticated_reader="+str(result["readerCount"]),flush=True)
             ai=result.get("ai","unknown")
             if ai in {"verified","not_configured","not_requested","no_verified_sample"} or isinstance(ai,str) and ai.startswith("failed_http_") and ai[12:].isdigit():
-                print("[instagram-alert-sync] AI smoke="+ai,flush=True)
+                reason=result.get("aiReason","other")
+                if reason not in {"none","candidate","memo","busy","daily_limit","provider_limit","provider_error","incomplete","json","format","prefix","pr","unsupported_number","other"}:reason="other"
+                print("[instagram-alert-sync] AI smoke="+ai+" reason="+reason,flush=True)
         finally:
             f.delete(name)
 if __name__=="__main__":

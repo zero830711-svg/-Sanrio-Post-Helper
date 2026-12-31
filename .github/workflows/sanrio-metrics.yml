@@ -26,7 +26,7 @@ on:
     - cron: '17 19 * * *'
   push:
     branches: [main]
-    paths: ['scripts/article-lifecycle-inventory.py', 'tests/test_article_lifecycle_inventory.py', 'scripts/bing-url-comparison.py', 'tests/test_bing_url_comparison.py', 'scripts/x-search-metrics.py', '.github/workflows/sanrio-metrics.yml', 'server/lolipop/sanrio-sites-insights.php', 'scripts/blog-extra-metrics.py', 'scripts/google-metrics-quality.py', 'scripts/sanrio-insights.py', 'scripts/swl-index-inspection.py', 'server/lolipop/sanrio-insights.php', 'tests/test_google_metrics_quality.py']
+    paths: ['scripts/instagram-alert-sync.py', 'scripts/article-lifecycle-inventory.py', 'tests/test_article_lifecycle_inventory.py', 'scripts/bing-url-comparison.py', 'tests/test_bing_url_comparison.py', 'scripts/x-search-metrics.py', '.github/workflows/sanrio-metrics.yml', 'server/lolipop/sanrio-sites-insights.php', 'scripts/blog-extra-metrics.py', 'scripts/google-metrics-quality.py', 'scripts/sanrio-insights.py', 'scripts/swl-index-inspection.py', 'server/lolipop/sanrio-insights.php', 'tests/test_google_metrics_quality.py']
 permissions:
   contents: read
   id-token: write
