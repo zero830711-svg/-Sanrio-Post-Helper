@@ -120,5 +120,7 @@ try{
    }catch(Throwable $ignored){}
   }
  }
- echo json_encode(['ok'=>true,'schema'=>1,'sites'=>$out],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
+ $xs=null;
+ try{$raw=$db->query("SELECT payload FROM sph_metrics_daily WHERE source='x_search' ORDER BY report_day DESC LIMIT 1")->fetchColumn();if($raw)$xs=json_decode($raw,true);}catch(Throwable $ignored){}
+ echo json_encode(['ok'=>true,'schema'=>1,'sites'=>$out,'xSearch'=>$xs],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
 }catch(Throwable $e){http_response_code(503);echo '{"ok":false}';}

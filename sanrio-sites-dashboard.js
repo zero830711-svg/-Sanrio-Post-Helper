@@ -14,7 +14,7 @@ function mount(root,parent){
  const header=el('div',null,'ssi-head'),title=el('h3','両ブログのSEO・収益分析'),refresh=el('button','更新','ssi-refresh');refresh.type='button';header.append(title,refresh);
  const statuses=el('p','開くと読み込みます。','ssi-muted');const sites=el('div',null,'ssi-buttons'),periods=el('div',null,'ssi-buttons'),tabs=el('div',null,'ssi-buttons'),body=el('div',null,'ssi-body');
  const groups=[sites,periods,tabs];root.append(header,statuses,...groups,body);
- const siteNames=[['all','両サイト'],['sanrio','サンリオ'],['smart','Smart Work Lab']];
+ const siteNames=[['all','両サイト'],['sanrio','サンリオ'],['smart','Smart Work Lab'],['x','X検索']];
  function buttons(container,choices,active,choose){container.replaceChildren();for(const [id,name] of choices){const b=el('button',name);b.type='button';b.dataset.value=id;b.setAttribute('aria-pressed',String(active===id));b.onclick=()=>{choose(id);render()};container.append(b)}}
  function section(name){const h=el('h4',name,'ssi-subhead');body.append(h);return h;}
  function text(s,cls='ssi-muted'){body.append(el('p',s,cls))}
@@ -29,8 +29,38 @@ function mount(root,parent){
  const b=el('button','詳しい分析');b.type='button';b.onclick=()=>{current=key;tab='access';render()};c.append(b);body.append(c);}
  function render(){
   buttons(sites,siteNames,current,id=>{current=id;tab='access'});buttons(periods,[['7','7日間'],['28','28日間']],period,id=>{period=id});
-  tabs.hidden=current==='all';if(current!=='all')buttons(tabs,[['access','アクセス'],['search','検索'],['affiliate','購入先'],['index','登録状況'],['ai','AI検索'],['bing','Bing'],['speed','速度'],['bot','巡回']],tab,id=>{tab=id});
+  tabs.hidden=current==='all'||current==='x';if(!tabs.hidden)buttons(tabs,[['access','アクセス'],['search','検索'],['affiliate','購入先'],['index','登録状況'],['ai','AI検索'],['bing','Bing'],['speed','速度'],['bot','巡回']],tab,id=>{tab=id});
   body.replaceChildren();if(loading&&!data){text('集計中…');return}if(!data){text('「更新」で取得してください。');return}
+  if(current==='x'){
+   const x=data.xSearch;
+   section('Google検索でのX投稿の実績');
+   text('X内の閲覧や購入成果は含みません。AI検索は全体の内数です。登録直後は表示まで約48時間かかる場合があります。');
+   if(!x?.profiles){text('初回同期待ち');return}
+   const start=new Date(Date.parse(x.end)-(Number(period)-1)*86400000).toISOString().slice(0,10);
+   text(start+' ～ '+x.end+'（米国太平洋時間・速報含む）／ 同期 '+new Date(x.at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}));
+   const rate=([c,i])=>i+'表示 ／ '+c+'クリック ／ CTR '+(i?(100*c/i).toFixed(2)+'%':'算出不可');
+   for(const [name,title] of [['sanrio_fan_jp','Sanrio fan info JP'],['otarhythm','ちいかわ fan info']]){
+    section(title+'　@'+name);
+    const p=x.profiles[name];
+    if(!p?.verified){text('APIでプロパティを確認できません');continue}
+    text('プロパティ確認済み');
+    for(const [key,label] of [['total','検索全体'],['ai','AI検索'],['posts','投稿・プロフィール別'],['queries','検索語'],['postQueries','投稿別の検索語'],['aiPosts','AI検索に表示された投稿']]){
+     const r=p[key];
+     if(!r||!['ok','empty'].includes(r.state)){text(label+'　未取得 '+(r?.state||''));continue}
+     const items=r.rows.filter(a=>a[0]>=start&&a[0]<=x.end);
+     if(!items.length){text(label+'　期間内のデータ待ち');continue}
+     const group=new Map();
+     for(const a of items){const k=JSON.stringify(a.slice(1,-2)),v=group.get(k)||[0,0];v[0]+=a.at(-2);v[1]+=a.at(-1);group.set(k,v)}
+     if(['total','ai'].includes(key)){row(label,rate(group.get('[]'))+' ／ '+items.length+'日分');continue}
+     text(label+(r.limited?'（取得上限）':''));
+     for(const [keyText,values] of [...group].sort((a,b)=>b[1][1]-a[1][1]).slice(0,10)){
+      const [first,query]=JSON.parse(keyText);
+      const url=key!=='queries'&&/^https:\/\/(?:www\.)?(?:twitter|x)\.com\//i.test(first)?first:null;
+      row(query?query+'　'+first:first,rate(values),url,url||'https://x.com/')
+     }
+    }
+   }return
+  }
   if(current==='all'){summaryCard('sanrio',data.sites.sanrio);summaryCard('smart',data.sites.smart);text('GA4とSearch Consoleの集計日は異なります。数値は確認できた取得行の集計で、未取得日は0に含めません。');return}
   const s=data.sites[current];if(s?.status!=='ok'){text('このサイトは読み取れませんでした。もう一度更新してください。');return}
   const w=s.periods?.[period],ga=w?.ga||{},g=w?.search||{},ix=s.index||{};
