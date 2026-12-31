@@ -1,0 +1,22 @@
+/* Scoped, mobile-first manual Instagram inbox. */
+.sph-ig-launch {margin:4px 0 8px;min-height:44px;max-width:100%;}
+#sphIgImportDialog {width:min(640px,calc(100% - 22px));max-width:none;max-height:90vh;max-height:90dvh;overflow:auto;box-sizing:border-box;border:1px solid #e8d5e0;border-radius:16px;padding:14px;color:var(--text,#432635);background:var(--card,#fff);font:inherit}
+#sphIgImportDialog::backdrop {background:#27162480}
+#sphIgImportDialog [hidden] {display:none!important}
+#sphIgImportDialog h2,#sphIgImportDialog h3 {margin:0;font-size:17px;line-height:1.4}
+#sphIgImportDialog .sph-ig-heading {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#sphIgImportDialog .sph-ig-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0}
+#sphIgImportDialog .small-btn {min-height:44px;min-width:0;white-space:normal}
+#sphIgImportDialog label {display:block;font-size:13px;font-weight:600;margin:8px 0}
+#sphIgImportDialog input,#sphIgImportDialog textarea {display:block;box-sizing:border-box;width:100%;min-width:0;margin-top:4px;padding:9px;border:1px solid #dccad5;border-radius:10px;background:#fff;color:#38232f;font:inherit;font-size:16px}
+#sphIgImportDialog p {overflow-wrap:anywhere;margin:6px 0}
+#sphIgImportSelected {border:1px solid #eadce4;border-radius:12px;margin:10px 0;padding:10px}
+#sphIgImportPreview {margin:8px 0;overflow:hidden;border:1px solid #eadce4;border-radius:10px}
+#sphIgImportPreview iframe {border:0;display:block;width:100%;height:560px;background:#fff}
+#sphIgImportList {display:grid;gap:4px;margin-top:8px}
+#sphIgImportList .sph-ig-saved {text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;border:1px solid #e8d5e0;border-radius:10px;padding:8px;background:#fff;color:#432635;font:inherit;font-size:13px}
+#sphIgImportList .sph-ig-saved[aria-pressed=true] {background:#f9e9f2;border-color:#a75a81}
+#sphIgImportList .sph-ig-saved strong {overflow-wrap:anywhere;min-width:0}
+#sphIgImportList .sph-ig-saved span {flex-shrink:0;font-size:11px;color:#76576b}
+#sphIgImportSelectedUrl {font-size:12px;word-break:break-all}
+
