@@ -97,5 +97,14 @@ try{
  if(empty($config['sync_key'])||!hash_equals((string)$config['sync_key'],$token)){http_response_code(401);echo '{"ok":false}';exit;}
  $db=new PDO($config['db_dsn'],$config['db_user'],$config['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$out=[];
  foreach(['sanrio','smart'] as $k){try{$out[$k]=ssi_site($db,$k);}catch(Throwable $e){$out[$k]=['status'=>'unavailable'];}}
+ foreach(['sanrio'=>'sph_metrics_daily','smart'=>'swl_metrics_daily'] as $key=>$table){
+  foreach(['ext_search','ext_speed'] as $src){
+   try{
+    $q=$db->prepare("SELECT report_day,payload FROM $table WHERE source=? ORDER BY report_day DESC LIMIT 1");
+    $q->execute([$src]);$v=$q->fetch(PDO::FETCH_ASSOC);
+    if($v)$out[$key][$src]=['day'=>$v['report_day'],'data'=>json_decode($v['payload'],true)];
+   }catch(Throwable $ignored){}
+  }
+ }
  echo json_encode(['ok'=>true,'schema'=>1,'sites'=>$out],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
 }catch(Throwable $e){http_response_code(503);echo '{"ok":false}';}

@@ -2,6 +2,10 @@ name: Sanrio metrics
 on:
   workflow_dispatch:
     inputs:
+      extras_only:
+        description: Search and speed only
+        type: boolean
+        default: false
       smart_only:
         description: Smart Work Lab only
         type: boolean
@@ -26,7 +30,7 @@ jobs:
           persist-credentials: false
       - run: php -l server/lolipop/sanrio-insights.php && node --check sanrio-insights.js && python3 -m unittest discover -s tests -p 'test_google_metrics_quality.py'
   sync:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.smart_only
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.extras_only && !inputs.smart_only
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -119,7 +123,7 @@ jobs:
           PY
 
   smart-work-lab:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.extras_only
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -209,3 +213,32 @@ jobs:
               finally:
                   f.delete(name)
           PY
+
+  search-speed:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.smart_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: php -l server/lolipop/sanrio-sites-insights.php && node --check sanrio-sites-dashboard.js
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          create_credentials_file: false
+          token_format: access_token
+          workload_identity_provider: projects/647835668700/locations/global/workloadIdentityPools/sanrio-post-actions/providers/github-actions
+          service_account: gsc-mcp-user@my-project-8167-1726455839707.iam.gserviceaccount.com
+          access_token_scopes: 'https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/webmasters.readonly'
+      - name: Collect search and mobile metrics
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          BING: ${{ secrets.BING_WEBMASTER_KEY }}
+          SPEED: ${{ secrets.BLOG_SPEED_KEY }}
+        run: python3 scripts/blog-extra-metrics.py
