@@ -52,9 +52,9 @@ function iga_validate_drafts($d,string $source):array{
    if(preg_match('/^[\\s\\p{So}\\p{Sk}\\p{Mn}【\\[（(]*(海外(?:グッズ情報|イベント情報|サンリオ情報))[】\\]）)]*[\\s\\p{So}\\p{Sk}\\p{Mn}]*/u',$s,$label)){
     $body=trim(substr($s,strlen($label[0])));
     if($body==='')throw new RuntimeException('生成文の形式・文字数を確認できませんでした。');
-    $s=$label[1]."\\n".$body;
+    $s=$label[1]."\n".$body;
    }else{
-    $s="海外サンリオ情報\\n".$s;
+    $s="海外サンリオ情報\n".$s;
    }
    if(mb_strlen($s)>$max)throw new RuntimeException('生成文の形式・文字数を確認できませんでした。');
   }
