@@ -29,7 +29,7 @@ function mount(root,parent){
  const b=el('button','詳しい分析');b.type='button';b.onclick=()=>{current=key;tab='access';render()};c.append(b);body.append(c);}
  function render(){
   buttons(sites,siteNames,current,id=>{current=id;tab='access'});buttons(periods,[['7','7日間'],['28','28日間']],period,id=>{period=id});
-  tabs.hidden=current==='all'||current==='x';if(!tabs.hidden)buttons(tabs,[['access','アクセス'],['search','検索'],['affiliate','購入先'],['index','登録状況'],['ai','AI検索'],['bing','Bing'],['speed','速度'],['bot','巡回']],tab,id=>{tab=id});
+  tabs.hidden=current==='all'||current==='x';if(!tabs.hidden)buttons(tabs,[['access','アクセス'],['search','検索'],['affiliate','購入先'],['lifecycle','成果・改善'],['index','登録状況'],['ai','AI検索'],['bing','Bing'],['speed','速度'],['bot','巡回']],tab,id=>{tab=id});
   body.replaceChildren();if(loading&&!data){text('集計中…');return}if(!data){text('「更新」で取得してください。');return}
   if(current==='x'){
    const x=data.xSearch;
@@ -70,6 +70,40 @@ function mount(root,parent){
   const descState=x=>x?.state==='empty'?'該当行なし':x?.state==='http404'?'データなし（404）':'未取得 '+(x?.state||'');
   const sum=(rows,k)=>rows.reduce((v,a)=>v+Number(a[k]||0),0);
   const rates=(c,i)=>i+'表示 ／ '+c+'クリック ／ CTR '+(i?(100*c/i).toFixed(2)+'%':'算出不可');
+  if(tab==='lifecycle'){
+   const life=s.lifecycle,stamp=life?.at?new Date(life.at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未取得';
+   section('記事の公開後3・7・14・28日');
+   text('公開翌日からの各固定期間。GA4は日本時間、検索は米国太平洋時間。取得日と記事に実際の記録があった日を区別します。購入先クリックは報酬ではありません。');
+   text('記事情報 '+stamp+' ／ '+(life?.state==='ok'?'取得 '+life.inventoryCount+'記事':'取得待ち・一部未取得')+'（最新100件＋更新100件を重複除外）');
+   const metricRow=(label,x,key)=>{if(!x)return label+' 未取得';const c=v=>v==null?'記録なし':fmt(v);let val=key==='ga'?c(x.pv)+' PV':key==='affiliate'?'Amazon '+c(x.amazon)+'・楽天 '+c(x.rakuten)+'回':c(x.impressions)+'表示・'+c(x.clicks)+'クリック'+(x.position==null?'':'・平均'+x.position+'位');return label+' '+val+' ／ 取得 '+x.observed+'/'+x.expected+'日・記事記録 '+x.matched+'日 ('+x.start+'〜'+x.end+')';};
+   const windowRows=(host,x)=>{for(const [key,label] of [['ga','閲覧'],['affiliate','購入先'],['search','Google検索']])host.append(el('small',metricRow(label,x?.[key],key),'ssi-life-metric'));};
+   function articleHeader(a){const h=el('a',a.title||shortUrl(a.url,s.domain));const u=linkSafe(a.url,s.domain);if(u){h.href=u;h.target='_blank';h.rel='noopener noreferrer'}return h;}
+   const cohort=el('details',null,'ssi-life-cohort');cohort.append(el('summary','公開後の実績（'+(life?.articles?.length||0)+'記事）'));
+   if(life?.state==='ok')for(const a of (life.articles||[])){
+    const box=el('details',null,'ssi-life-card'),summary=el('summary',(a.title||shortUrl(a.url,s.domain))+' ／ 公開'+a.age+'日');box.append(summary,articleHeader(a));
+    for(const n of [3,7,14,28]){const item=el('div',null,'ssi-life-window');item.append(el('strong',n+'日間'));windowRows(item,a.windows?.[n]);box.append(item);}
+    cohort.append(box);
+   }
+   if(life?.articles?.length)body.append(cohort);
+   if(!life?.articles?.length)text('公開日照合済みの記事データがまだありません。');
+   section('SEO改善候補（確認・リライト）');
+   const queue=window.sphActionInsights?.seoQueue(data)||{ready:[],hold:[]};
+   const queueRows=queue.ready.filter(x=>x.key===current);
+   for(const a of queueRows)row(a.type+' ｜ '+shortUrl(a.url,s.domain),a.reason,a.url,s.domain);
+   if(!queueRows.length)text('確認基準を満たす候補なし、または取得データ不足。');
+   if(queue.hold.some(x=>x.key===current)){section('再変更せず効果測定中');for(const a of queue.hold.filter(x=>x.key===current))row(shortUrl(a.url,s.domain),a.reason+' ／ 更新直後または既存比較試験中',a.url,s.domain);}
+   section('記事更新前後の比較（各7日）');
+   text('WordPress更新日時を基準にした観測です。更新内容やSEOの因果関係を自動判定しません。更新当日は除外し、欠けたデータを0扱いしません。');
+   const changes=el('details',null,'ssi-life-cohort');changes.append(el('summary','更新比較（'+(life?.updates?.length||0)+'記事）'));
+   for(const a of life?.updates||[]){
+    const box=el('details',null,'ssi-life-card');box.append(el('summary',(a.title||shortUrl(a.url,s.domain))+' ／ 更新 '+a.modified.slice(0,10)),articleHeader(a));
+    for(const [k,label] of [['before','更新前7日'],['after','更新後7日']]){const item=el('div',null,'ssi-life-window');item.append(el('strong',label));windowRows(item,a.change?.[k]);box.append(item);}changes.append(box);
+   }
+   if(life?.updates?.length)body.append(changes);
+   if(!life?.updates?.length)text('比較対象のWordPress更新記録なし。');
+   if(current==='sanrio'){section('既存SEO比較試験');text('12/31：内部リンク試験（対象7・比較7 URL）とCSS軽量化試験（対象2記事）。1/1・1/7・1/14の確認までは再変更を優先しません。登録状況タブの既存試験結果と併せてご確認ください。');}
+   return;
+  }
   if(tab==='ai'){
    section('Google生成AI検索');text('ウェブ検索全体の内数です。速報値を含みます。平均順位と検索語は対象外です。');
    if(ext.ai?.state!=='ok'){text(descState(ext.ai));return}

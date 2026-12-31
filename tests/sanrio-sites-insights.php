@@ -18,3 +18,17 @@ $g=['records'=>['2026-12-27'=>['dimensions'=>['date'],'rows'=>[['keys'=>['2026-1
 $page=['records'=>['2026-12-27'=>['dimensions'=>['date','page'],'rows'=>[['keys'=>['2026-12-27',$site.'/a/'],'clicks'=>1,'impressions'=>10,'position'=>12.0],['keys'=>['2026-12-27','https://evil.test/a/'],'clicks'=>2,'impressions'=>10,'position'=>5]]]]];$pages=ssi_gsc($page,'page',$site)['days'];$sw=ssi_search_window($gsc,$pages,[],'2026-12-27',28);check($sw['clicks']===3.0&&$sw['ctr']===15.0&&$sw['observed']===1&&count($sw['improve'])===1,'GSC totals weighted, valid-host candidate only');
 check(ssi_search_window([],[],[],null,7)['clicks']===null&&ssi_ga_window([],[],[],null,28,false)['pv']===null,'unavailable does not fabricate zero');
 check(ssi_url($site,'javascript:alert(1)')===null&&ssi_url($site,'https://sanrio-fan.site.evil.test/a/')===null&&ssi_url($site,'//evil.test/a')===null,'safe article hyperlink domain');
+$stamp=new DateTimeImmutable('2026-12-25T00:30:00Z');$u=$site.'/a/';
+$life=ssi_life_window(['ga4'=>['2026-12-26'=>['pages'=>[$u=>3]],'2026-12-27'=>['pages'=>[$site.'/other/'=>9]]],'ga4_affclick'=>['2026-12-26'=>['clickPages'=>[$u=>['amazon'=>2]]]],'gsc_page'=>['2026-12-25'=>['items'=>[$u=>['impressions'=>20,'clicks'=>2,'weighted'=>160]]]]],$u,$stamp,3);
+check($life['ga']['start']==='2026-12-26'&&$life['search']['start']==='2026-12-25','publication window begins next full day per source timezone');
+check($life['ga']['observed']===2&&$life['ga']['matched']===1&&$life['ga']['pv']===3.0,'site days and exact article days differ');
+check($life['affiliate']['amazon']===2.0&&$life['affiliate']['rakuten']===null&&$life['search']['ctr']===10.0&&$life['search']['position']===8.0,'click sources distinct and weighted');
+$before=ssi_life_window([],$u,$stamp,7,true);
+check($before['ga']['end']==='2026-12-24'&&$before['search']['end']==='2026-12-23'&&$before['ga']['pv']===null,'previous window excludes update day and missing stays unknown');
+$health1=['sources'=>['ga4'=>['status'=>'ok','returnedDates'=>['2026-12-25'],'thresholded'=>true]]];$health2=['sources'=>['ga4'=>['status'=>'ok','returnedDates'=>['2026-12-25','2026-12-24']]]];
+check(ssi_life_dates([$health1,$health2],'ga4')===['2026-12-24'],'latest thresholded data does not borrow prior validity');
+check(ssi_life_dates([['sources'=>['gsc_page'=>['status'=>'ok','dataState'=>'legacy','returnedDates'=>['2026-12-24']]]]],'gsc_page')===[],'non-final Search Console not used for lifecycle learning');
+$rec=['url'=>$u,'title'=>'ポーチ','published'=>'2026-12-15T00:00:00+00:00','modified'=>'2026-12-29T00:00:00+00:00'];
+$a=ssi_life_article($rec,[],$site,new DateTimeImmutable('2026-12-31T02:00:00Z'));
+check(isset($a['windows']['3'],$a['windows']['7'],$a['windows']['14'],$a['windows']['28'],$a['change'])&&$a['change']['basis']==='wordpress_modified','milestones and observed modification comparison');
+$rec['url']='https://example.org/a/';check(ssi_life_article($rec,[],$site,new DateTimeImmutable('2026-12-31T02:00:00Z'))===null,'foreign article denied');

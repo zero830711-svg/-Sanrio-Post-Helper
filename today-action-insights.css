@@ -11,3 +11,6 @@
 #todayPriorityActions .small-btn{min-height:44px;font-size:12px;max-width:100%;white-space:normal;padding:6px 9px;text-align:center}
 #todayPriorityActions .tai-inside>.small-btn{margin-bottom:5px}
 @media(max-width:360px){#todayPriorityActions{padding:7px}#todayPriorityActions .tai-row{gap:5px}}
+#todayPriorityActions .tai-theme-box{margin-top:8px;border-top:1px solid #ead2df;padding-top:4px}
+#todayPriorityActions .tai-theme{margin:7px 0;padding:6px;background:#fff;border-radius:8px;overflow-wrap:anywhere}
+#todayPriorityActions .tai-theme>.tai-row{border-top:1px solid #f2e5ed}

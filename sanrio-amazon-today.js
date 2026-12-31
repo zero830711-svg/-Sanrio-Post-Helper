@@ -47,7 +47,7 @@ function productUse(title){
  return '';
 }
 function rank(rows,partnerTag,posts,options={}){
- const now=options.now??Date.now(),ids=options.ids??(x=>list(x.productIds)),reward=options.reward??(()=>0),rate=options.rate??(()=>null),features=options.features??(()=>({})),blocked=options.blocked??(()=>false);
+ const now=options.now??Date.now(),ids=options.ids??(x=>list(x.productIds)),reward=options.reward??(()=>0),rate=options.rate??(()=>null),features=options.features??(()=>({})),demand=options.demand??(()=>null),blocked=options.blocked??(()=>false);
  const unique=new Map();
  for(const row of rows){
   if(!eligible(row,partnerTag,now)||blocked(row))continue;
@@ -75,7 +75,8 @@ function rank(rows,partnerTag,posts,options={}){
   if(commission>0)reasons.push('同一ASINの報酬実績あり（投稿経由は不明）');
   if(comparable?.n>=3&&Number.isFinite(comparable.score))reasons.push('類似テーマ '+comparable.n+'件・おすすめ '+comparable.score+'点');
   if(!reasons.length)reasons.push('反応実績は未評価');
-  const score=Math.log1p(commission)*12+Math.log1p(clicks)*6+(imps?Math.min(.2,clicks/imps)*140:0)+(comparable?.n>=3&&Number.isFinite(comparable.score)?comparable.score/5:0);
+  const signal=demand(row);const demandBonus=signal?.query?Math.min(4,Math.max(0,Number(signal.bonus)||0)):0;if(demandBonus)reasons.push(...(signal.reasons||[]).filter(x=>/検索「/.test(x)));
+  const score=demandBonus+Math.log1p(commission)*12+Math.log1p(clicks)*6+(imps?Math.min(.2,clicks/imps)*140:0)+(comparable?.n>=3&&Number.isFinite(comparable.score)?comparable.score/5:0);
   // New source rows never overwrite archived product URLs or editable drafts.
   const use=productUse(row.title);
   if(use)reasons.push(use);
@@ -195,6 +196,7 @@ async function apiRequest(payload){
  let r=await fetch(endpoint,{method:payload?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:payload?JSON.stringify(payload):undefined,cache:'no-store',signal:AbortSignal.timeout(50000)});
  const d=await r.json();if(!r.ok||!d.ok){const e=Error('Amazon API確認できず（HTTP '+r.status+'）');e.upstreamStatus=d.upstreamStatus;throw e;}return d;
 }
+document.addEventListener('sph-action-evidence',()=>{if(focus())render()});
 function dailyArticle(row){
  // Only product identifiers or a validated source URL establish equality.
  return todayOps.blog({...row,productUrl:row.url,affiliateUrl:row.url});
@@ -207,11 +209,12 @@ function blocked(row){
 }
 function render(){
  mount();if(!host||openRow)return;
- cards.replaceChildren();if(!checked)return;
+ cards.replaceChildren();if(!checked){root.sphActionInsights?.setCommerce([]);return;}
  const now=Date.now(),pool=list(checked.items),checks=list(checked.makerChecks).filter(v=>v.checkedAt>now/1000-TTL);
- if(!checked.configured){notes.textContent='Amazon APIの設定が確認できません。楽天・通常の投稿候補は利用できます。';return;}
+ if(!checked.configured){root.sphActionInsights?.setCommerce([]);notes.textContent='Amazon APIの設定が確認できません。楽天・通常の投稿候補は利用できます。';return;}
  let idx;try{idx=productRevenueIndex();}catch{idx=new Map();}
- const ranked=rank(pool,checked.partnerTag,history,{now,ids:postIds,reward:r=>idx.get('asin:'+r.asin)||0,rate:r=>root.sphRating?.rate(r),features:r=>root.sphRating?.features(r),blocked});
+ const ranked=rank(pool,checked.partnerTag,history,{now,ids:postIds,reward:r=>idx.get('asin:'+r.asin)||0,rate:r=>root.sphRating?.rate(r),features:r=>root.sphRating?.features(r),demand:r=>root.sphActionInsights?.bonus(r),blocked});
+ root.sphActionInsights?.setCommerce(ranked.slice(0,30).map(r=>({id:'amazon:'+r.asin,item:r,title:displayTitle(r),reason:'Amazon・取得時在庫確認・'+r.price.toLocaleString('ja-JP')+'円'+(r.reasons?.length?' ／ '+r.reasons.join(' ／ '):''),available:true,photos:true,hasLink:true,done:false,expires:(r.checkedAt+TTL)*1000,productKeys:['asin:'+r.asin,...(r.jan?['gtin:'+r.jan]:[])],open:()=>open(r)})));
  const count=pool.filter(r=>eligible(r,checked.partnerTag,now)).length;
  const errors=checked.nextAt>now/1000;
  notes.textContent=checks.length?'取得時在庫確認 '+count+'件 ／ '+checks.length+'メーカー ／ 推薦 '+Math.min(3,ranked.length)+'件'+(errors?'（一部API確認保留）':''):errors?'Amazon API確認保留中。未確認商品は表示しません。':'在庫確認済みのAmazon商品はありません。';
