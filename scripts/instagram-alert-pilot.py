@@ -12,6 +12,11 @@ ATOM = "{http://www.w3.org/2005/Atom}"
 MAX_BYTES = 512 * 1024
 ACCOUNT = "sanriogiftgatehk"
 BASELINE = {"DhnBBv0BFQr", "DhmzS0Mxdal", "Dhk0VDJBlw7"}
+# Seven links checked against the public profile in the first manual trial.
+REFERENCE = BASELINE | {"DhmNh34BMq0", "Dhl_0DDlX6I", "DhkNT0kSeun", "DhkIL2YPJ5I"}
+# Date labels observed on the profile, as calendar dates (not exact timestamps).
+# Alerts days are JST; profile date/time-zone may differ by one day.
+BASELINE_POST_DAYS = {"DhnBBv0BFQr": "2026-12-31", "DhmzS0Mxdal": "2026-12-31", "Dhk0VDJBlw7": "2026-12-30"}
 
 def clean_https(url):
     try:
@@ -42,21 +47,59 @@ def candidate_code(url):
     m = re.fullmatch(r"/(?:[A-Za-z0-9_.]+/)?(?:p|reel)/([A-Za-z0-9_-]{5,30})/?", a.path)
     return m.group(1) if m else None
 
-def parse_feed(raw):
+def inspect_feed(raw):
     if len(raw) > MAX_BYTES or re.search(rb"<!\s*(?:DOCTYPE|ENTITY)", raw, re.I):
         raise ValueError("unsafe feed")
     root = ET.fromstring(raw)
     if root.tag != ATOM + "feed" or ACCOUNT not in (root.findtext(ATOM + "title") or "").lower():
         raise ValueError("unexpected feed")
     codes = set()
+    alert_days = {}
+    candidate_entries = 0
     entries = root.findall(ATOM + "entry")
     for entry in entries:
+        entry_codes = set()
         for link in entry.findall(ATOM + "link"):
             code = candidate_code(link.get("href", ""))
             if code:
-                codes.add(code)
+                entry_codes.add(code)
+        if not entry_codes:
+            continue
+        candidate_entries += 1
+        codes.update(entry_codes)
+        # Atom dates reflect Google Alerts, NOT publication dates on Instagram.
+        date = parse_alert_day(entry.findtext(ATOM + "published")) or parse_alert_day(entry.findtext(ATOM + "updated"))
+        for code in entry_codes:
+            if date and (code not in alert_days or date < alert_days[code]):
+                alert_days[code] = date
     digest = hashlib.sha256("\n".join(sorted(codes)).encode()).hexdigest()[:16]
-    return (len(entries), len(codes), len(codes & BASELINE), digest)
+    return {
+        "entries": len(entries), "unique": len(codes), "baseline": len(codes & BASELINE),
+        "reference": len(codes & REFERENCE), "reference_total": len(REFERENCE),
+        "non_candidate_entries": len(entries) - candidate_entries,
+        "fingerprint": digest,
+        # Compare across daily logs without logging post URLs or raw identifiers.
+        "candidate_tokens": sorted(hashlib.sha256(code.encode()).hexdigest()[:20] for code in codes),
+        "alert_days": sorted(set(alert_days.values())),
+        "dated_candidates": len(alert_days),
+        "baseline_calendar_offsets": sorted((dt.date.fromisoformat(alert_days[code]) - dt.date.fromisoformat(BASELINE_POST_DAYS[code])).days
+                                            for code in BASELINE & alert_days.keys()),
+    }
+
+def parse_alert_day(value):
+    if not value:
+        return None
+    try:
+        stamp = dt.datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        if stamp.tzinfo is None:
+            return None
+        return stamp.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+    except ValueError:
+        return None
+
+def parse_feed(raw):
+    result = inspect_feed(raw)
+    return (result["entries"], result["unique"], result["baseline"], result["fingerprint"])
 
 class NoRedirect(u.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -78,19 +121,26 @@ def main():
         req = u.Request(url, headers={"Accept": "application/atom+xml, application/xml", "User-Agent": "SanrioPostHelperAlertsPilot/1.0"})
         with u.build_opener(NoRedirect()).open(req, timeout=20) as response:
             raw = response.read(MAX_BYTES + 1)
-        entries, unique, baseline, fingerprint = parse_feed(raw)
+        observation = inspect_feed(raw)
     except Exception:
         # Do not print exception details: URL contains private feed identifiers.
         print("[instagram-alert-pilot] failed: feed unavailable or invalid response")
         return 1
-    result = (f"[instagram-alert-pilot] JST={today} entries={entries} "
-              f"unique_candidates={unique} baseline_matches={baseline}/3 "
-              f"fingerprint={fingerprint} owner=unverified")
+    result = (f"[instagram-alert-pilot] JST={today} entries={observation['entries']} "
+              f"unique_candidates={observation['unique']} baseline_matches={observation['baseline']}/3 "
+              f"reference_matches={observation['reference']}/{observation['reference_total']} "
+              f"non_candidate_entries={observation['non_candidate_entries']} "
+              f"fingerprint={observation['fingerprint']} owner=unverified")
+    details = ("[instagram-alert-pilot] candidate_tokens=" + ",".join(observation["candidate_tokens"])
+               + " alert_days_JST=" + ",".join(observation["alert_days"])
+               + " dated_candidates=" + str(observation["dated_candidates"])
+               + " baseline_calendar_offsets=" + ",".join(map(str, observation["baseline_calendar_offsets"])))
     print(result)
+    print(details)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-            f.write("### Instagram URL discovery pilot\n\n" + result + "\n\n"
-                    "Successful read, not a verified Instagram post date or author. Zero candidates is distinct from a failed read.\n")
+            f.write("### Instagram URL discovery pilot\n\n" + result + "\n\n" + details + "\n\n"
+                    "Successful read, not a verified Instagram post date or author. Zero candidates is distinct from a failed read. Candidate tokens allow set comparison across runs; alert days are Google Alerts timestamps, not publication dates. Baseline calendar offsets compare observed profile date labels with RSS alert days; not measured elapsed time.\n")
     return 0
 
 if __name__ == "__main__":

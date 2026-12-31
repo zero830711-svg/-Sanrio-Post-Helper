@@ -22,6 +22,22 @@ class PilotTest(unittest.TestCase):
         entries, unique, baseline, digest = pilot.parse_feed(raw)
         self.assertEqual((entries, unique, baseline), (4, 2, 2))
         self.assertEqual(len(digest), 16)
+    def test_comparable_tokens_and_alert_days(self):
+        first = b"""<feed xmlns="http://www.w3.org/2005/Atom"><title>sanriogiftgatehk</title>
+        <entry><link href="https://www.instagram.com/p/DhmNh34BMq0/"/><published>2026-12-31T17:00:00Z</published></entry>
+        <entry><link href="https://www.instagram.com/p/DhnBBv0BFQr/"/></entry>
+        </feed>"""
+        second = b"""<feed xmlns="http://www.w3.org/2005/Atom"><title>sanriogiftgatehk</title>
+        <entry><link href="https://www.instagram.com/p/DhnBBv0BFQr/?utm_source=x"/></entry>
+        <entry><link href="https://www.instagram.com/p/Dhk0VDJBlw7/"/><updated>invalid</updated></entry></feed>"""
+        a, b = pilot.inspect_feed(first), pilot.inspect_feed(second)
+        self.assertEqual((a["reference"], a["reference_total"]), (2, 7))
+        self.assertEqual(a["alert_days"], ["2027-01-01"])
+        self.assertEqual(a["dated_candidates"], 1)
+        self.assertEqual(b["dated_candidates"], 0)
+        self.assertEqual(len(set(a["candidate_tokens"]) & set(b["candidate_tokens"])), 1)
+        self.assertEqual(len(set(b["candidate_tokens"]) - set(a["candidate_tokens"])), 1)
+        self.assertNotIn("DhnBBv0BFQr", str(a))
     def test_empty_and_invalid(self):
         self.assertEqual(pilot.parse_feed(b'<feed xmlns="http://www.w3.org/2005/Atom"><title>sanriogiftgatehk</title></feed>')[:3], (0, 0, 0))
         for raw in [b"<html/>", b"<!DOCTYPE a><a/>", b"<broken"]:
