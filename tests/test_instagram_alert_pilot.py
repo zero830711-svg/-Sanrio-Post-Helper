@@ -1,0 +1,36 @@
+import importlib.util
+from pathlib import Path
+import unittest
+
+spec = importlib.util.spec_from_file_location("pilot", Path(__file__).resolve().parents[1] / "scripts" / "instagram-alert-pilot.py")
+pilot = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pilot)
+
+class PilotTest(unittest.TestCase):
+    def test_urls(self):
+        self.assertEqual(pilot.candidate_code("https://www.instagram.com/p/DhnBBv0BFQr/?igsh=ignored"), "DhnBBv0BFQr")
+        self.assertEqual(pilot.candidate_code("https://www.google.com/url?url=https%3A%2F%2Fwww.instagram.com%2Fp%2FDhmzS0Mxdal%2F"), "DhmzS0Mxdal")
+        self.assertEqual(pilot.candidate_code("https://www.instagram.com/sanriogiftgatehk/reel/abcde/"), "abcde")
+        for url in ["https://instagram.com.evil.example/p/abcde/", "http://instagram.com/p/abcde/", "https://instagram.com/sanriogiftgatehk/", "https://www.google.com/url?url=https://evil.example/p/abcde/"]:
+            self.assertIsNone(pilot.candidate_code(url))
+    def test_feed(self):
+        raw = b"""<feed xmlns="http://www.w3.org/2005/Atom"><title>Google Alert - sanriogiftgatehk</title>
+        <entry><link href="https://www.instagram.com/p/DhnBBv0BFQr/"/></entry>
+        <entry><link href="https://www.instagram.com/p/DhnBBv0BFQr/?igsh=x"/></entry>
+        <entry><link href="https://www.instagram.com/p/DhmzS0Mxdal/"/></entry>
+        <entry><link href="https://evil.example/p/abcde/"/></entry></feed>"""
+        entries, unique, baseline, digest = pilot.parse_feed(raw)
+        self.assertEqual((entries, unique, baseline), (4, 2, 2))
+        self.assertEqual(len(digest), 16)
+    def test_empty_and_invalid(self):
+        self.assertEqual(pilot.parse_feed(b'<feed xmlns="http://www.w3.org/2005/Atom"><title>sanriogiftgatehk</title></feed>')[:3], (0, 0, 0))
+        for raw in [b"<html/>", b"<!DOCTYPE a><a/>", b"<broken"]:
+            with self.assertRaises(Exception):
+                pilot.parse_feed(raw)
+    def test_secret_url(self):
+        self.assertTrue(pilot.valid_feed("https://www.google.com/alerts/feeds/123/abc"))
+        self.assertFalse(pilot.valid_feed("https://www.google.com.evil/alerts/feeds/123/abc"))
+        self.assertFalse(pilot.valid_feed("https://www.google.com/alerts/feeds/123/abc?leak=1"))
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2,6 +2,10 @@ name: Sanrio metrics
 on:
   workflow_dispatch:
     inputs:
+      instagram_alert_only:
+        description: Instagram Alerts RSS pilot only
+        type: boolean
+        default: false
       threads_only:
         description: Threads insights only
         type: boolean
@@ -29,7 +33,7 @@ permissions:
 concurrency: sanrio-metrics
 jobs:
   quality-test:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[instagram-alert-pilot]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -73,7 +77,7 @@ jobs:
           DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
         run: python3 scripts/deploy-action-insights.py
   sync:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.threads_only && !inputs.x_only && !inputs.extras_only && !inputs.smart_only
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.threads_only && !inputs.x_only && !inputs.extras_only && !inputs.smart_only && !inputs.instagram_alert_only
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -166,7 +170,7 @@ jobs:
           PY
 
   smart-work-lab:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.threads_only && !inputs.x_only && !inputs.extras_only
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.threads_only && !inputs.x_only && !inputs.extras_only && !inputs.instagram_alert_only
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -258,7 +262,7 @@ jobs:
           PY
 
   search-speed:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.threads_only && !inputs.x_only && !inputs.smart_only
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.threads_only && !inputs.x_only && !inputs.smart_only && !inputs.instagram_alert_only
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -287,7 +291,7 @@ jobs:
         run: python3 scripts/blog-extra-metrics.py
 
   x-search:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.threads_only && !inputs.smart_only && !inputs.extras_only
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.threads_only && !inputs.smart_only && !inputs.extras_only && !inputs.instagram_alert_only
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -314,7 +318,7 @@ jobs:
 
   bing-compare:
     # Same existing daily run. Bounded read-only comparison; independent failures.
-    if: github.ref == 'refs/heads/main' && ((github.event_name != 'push' && !inputs.threads_only && !inputs.x_only) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[bing-compare]')))
+    if: github.ref == 'refs/heads/main' && ((github.event_name != 'push' && !inputs.threads_only && !inputs.x_only) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[bing-compare]'))) && !inputs.instagram_alert_only
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -333,7 +337,7 @@ jobs:
 
   article-life:
     # Reuse the existing 04:17 JST schedule; no new automation.
-    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.threads_only && !inputs.x_only && !inputs.extras_only && !inputs.smart_only
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.threads_only && !inputs.x_only && !inputs.extras_only && !inputs.smart_only && !inputs.instagram_alert_only
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -350,7 +354,7 @@ jobs:
         run: python3 scripts/article-lifecycle-inventory.py
 
   threads:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.threads_only)
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.threads_only) && !inputs.instagram_alert_only
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -367,3 +371,19 @@ jobs:
           PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
           DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
         run: python3 scripts/threads-insights.py
+
+  instagram-alert-pilot:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.instagram_alert_only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_instagram_alert_pilot.py
+      - name: Check Google Alerts RSS (candidate URLs only)
+        env:
+          SANRIO_HK_INSTAGRAM_ALERT_RSS_URL: ${{ secrets.SANRIO_HK_INSTAGRAM_ALERT_RSS_URL }}
+        run: python3 scripts/instagram-alert-pilot.py
