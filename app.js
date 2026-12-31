@@ -597,7 +597,7 @@ function explosionScore(x){
   const likeRate=metricRate(x.likes,x.impressions);
   return Math.log10(imp+1)*30 + Math.min(ctr,0.5)*180 + Math.min(saveRate,0.3)*170 + Math.min(repostRate,0.2)*260 + Math.min(likeRate,0.3)*80;
 }
-function recommendationScore(x){return evergreenScore(x)+(globalThis.sphSearchBonus?.(x)||0)}
+function recommendationScore(x){return evergreenScore(x)+Math.max(globalThis.sphSearchBonus?.(x)||0,globalThis.sphActionInsights?.bonus(x).bonus||0)}
 
 function postedTime(x){
   const raw=x.postedAt||x.savedAt||"";
@@ -787,7 +787,7 @@ async function setCandidateExcluded(item,excluded){
 }
 
 function todayMetricChips(x,role){
-  const chips=[];if(globalThis.sphSearchBonus?.(x))chips.push('検索上昇 +3');
+  const chips=[];const extra=globalThis.sphActionInsights?.bonus(x).bonus||0;if(extra)chips.push('分析加点 +'+extra);else if(globalThis.sphSearchBonus?.(x))chips.push('検索上昇 +3');
   const imp=metricNumber(x.impressions);
   if(role==="過去最強"){
     if(imp)chips.push("表示 "+imp.toLocaleString());
@@ -908,6 +908,7 @@ function recommendationReasons(x){
   if(x._seasonReason)reasons.push(x._seasonReason);
   const intervalReason=reuseIntervalReason(x);if(intervalReason)reasons.push(intervalReason);
   if(x._revenueReason)reasons.push(x._revenueReason);
+  const signal=globalThis.sphActionInsights?.bonus(x);if(signal?.bonus)reasons.push(...signal.reasons);
   if(todayAffiliateLinks(x).length)reasons.push("アフィリエイトリンクあり");
   const age=Math.max(0,Math.floor((Date.now()-lastUseTime(x))/(24*60*60*1000)));
   const impressions=metricNumber(x.impressions);
@@ -2692,7 +2693,7 @@ async function getRevenuePick(){
       const at=revenueRecommendedDay(a)===today?1:0;
       const bt=revenueRecommendedDay(b)===today?1:0;
       if(at!==bt)return bt-at;
-      return explosionScore(b)-explosionScore(a);
+      return (explosionScore(b)+(globalThis.sphActionInsights?.bonus(b).bonus||0))-(explosionScore(a)+(globalThis.sphActionInsights?.bonus(a).bonus||0));
     })[0]||null;
 }
 
@@ -2975,6 +2976,7 @@ function productPlan(x,group,index,now=Date.now()){
  const reward=Math.max(0,...posts.map(y=>Number(matchedProductRevenue(y,index))||0));
  let score=Math.log1p(total)*2+Math.log1p(average)*4+Math.min(.2,rate)*140+Math.log1p(reward)*12;
  const reason=[],day=86400000,today=Math.floor((now+32400000)/day);
+ const signal=globalThis.sphActionInsights?.bonus(x);if(signal?.bonus){score+=signal.bonus;reason.push(...signal.reasons)}
  const last=Math.max(...posts.map(y=>Math.max(postedTime(y),Date.parse(y.lastRepostedAt)||0)));
  const age=last?today-Math.floor((last+32400000)/day):0;
  if(age>=30&&total){score+=Math.min(8,age/10);reason.push('前回から'+age+'日')}
@@ -3155,6 +3157,15 @@ async function renderToday(){
   dailyRanked=distinctTodayCards(dailyRanked,groupById,catalogPhotos);
   const presentation=collapseTodaySeries(dailyRanked,groupById);dailyRanked=presentation.rows;
   const visibleGroup=x=>presentation.seriesById.get(String(x.id))||groupById.get(String(x.id))||[x];
+  if(feed==='focus'&&globalThis.sphActionInsights){
+    const actionRows=[...new Map([...urgentPicks,...dailyRanked].map(x=>[String(x.id),x])).values()].slice(0,80);
+    globalThis.sphActionInsights.setArchive(actionRows.map(x=>{
+      const a=todayOps.checkStatus(x),plan=plans.get(String(x.id)),reason=[a.label,metricNumber(x.urlClicks)>0?metricNumber(x.urlClicks).toLocaleString('ja-JP')+'過去クリック':'',matchedProductRevenue(x,revenueIndex)>0?'商品ID一致の過去報酬実績（投稿経由不明）':'',plan?.reason].filter(Boolean).join(' ／ ');
+      return {id:String(x.id),item:x,title:todayOps.title(x),reason,character:singleCandidateCharacter(x),productKeys:globalThis.sphTodayBoard?.identities(x)?.keys||[],available:a.kind==='available',review:a.kind==='review',urgent:urgentPicks.some(y=>y.id===x.id),photos:hasPhoto(x),hasLink:todayAffiliateLinks(x).length>0,done:!!globalThis.sphWork?.match(x),open:()=>showTodayDetail(x)};
+    }));
+    globalThis.sphActionInsights.loadIfNeeded();
+  }
+
   globalThis.sphPlus?.register(groupById);
   if(feed==="focus"){
     const priority=archiveRanking(dailyRanked,revenueIndex,plans);

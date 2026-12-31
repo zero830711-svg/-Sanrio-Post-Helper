@@ -139,14 +139,23 @@ function mount(root,parent){
    text('クリックは購入・成果報酬ではありません。未取得または記録のないイベントを0とは扱いません。');section('購入先クリックの記録がある記事');for(const r of a.pages||[])row(shortUrl(r.url,s.domain),`Amazon ${count(r.amazon)} ／ 楽天 ${count(r.rakuten)}`,r.url,s.domain);if(!a.pages?.length)text('記事別イベントの取得待ち');section('実際の成果報酬');text('Amazon・楽天の報酬データは未取得。自動取得が確認できた場合のみ追加します。CSVの手動入力は不要です。');
   }else{
    text('URL検査：'+date(ix.latest)+' ／ '+sourceText({status:ix.status}));const grid=el('div',null,'ssi-grid');metric(grid,'登録済み',ix.indexed==null?'未検査':fmt(ix.indexed)+'件');metric(grid,'未検出',ix.unknown==null?'未検査':fmt(ix.unknown)+'件');metric(grid,'その他',ix.other==null?'未検査':fmt(ix.other)+'件');metric(grid,'直近検査のユニークURL',ix.latest?fmt(ix.sample)+'件':'未検査');body.append(grid);if(ix.latestAudit)text(`今回 実行${ix.latestAudit.attempted}件・取得成功${ix.latestAudit.verified}件・失敗${ix.latestAudit.errors}件`);text('サンプルの検査結果であり、サイト全体のインデックス登録率ではありません。');if(ix.study?.groups){section('内部リンク比較検証 '+ix.study.day);for(const [k,v] of Object.entries(ix.study.groups))row(k==='target'?'改善対象':'比較対象',`取得 ${v.verified}/${v.planned}件 ／ 登録 ${v.indexed}件 ／ 変更後の巡回 ${v.crawled_since_intervention??'未確認'}件`);}
+   section('Google・Bing 同一URL比較');
+   text('同じURLのGoogle検査とBingの検索表示・巡回情報を照合。Bingの表示実績や巡回日は現在の登録確定ではありません。記録なしと未登録を区別します。');
+   const cmp=window.sphActionInsights?.comparisons(s,period)||[];
+   if(!cmp.length)text('比較用データの取得待ち');
+   for(const r of cmp.slice(0,10)){
+    const detail=[(r.opportunity?'改善候補 ／ ':'')+'Google '+r.google+'（検査 '+r.scan+'）','Google 最終巡回 '+date(r.googleCrawl)+' ／ 検索 '+(r.googleImpressions==null?'記録なし':fmt(r.googleImpressions)+'表示'),'Bing検索 '+(r.bingImpressions==null?'記録なし':fmt(r.bingImpressions)+'表示')+' ／ 最終巡回 '+date(r.bingCrawl),r.bingState==='ok'?'Bing URL情報取得済み（登録確定は未確認）':'Bing URL情報未取得'].join(' ／ ');
+    row(shortUrl(r.url,s.domain),detail,r.url,s.domain);
+   }
+
   }
  }
- async function load(){const key=localStorage.getItem('sanrioCloudSyncKey')?.trim(),request=++seq;data=null;loaded=false;if(!key){loading=false;statuses.textContent='管理で同期キーを設定すると表示されます。';render();return;}loading=true;refresh.disabled=true;statuses.textContent='集計を取得中…';render();
-  try{const r=await fetch(ENDPOINT,{headers:{Authorization:'Bearer '+key},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();const j=await r.json();if(request!==seq)return;if(localStorage.getItem('sanrioCloudSyncKey')?.trim()!==key||j.ok!==true||j.schema!==1||!j.sites)throw Error();data=j;loaded=true;statuses.textContent='ロリポップの保存データを表示中';}
-  catch{if(request===seq)statuses.textContent='統合データを取得できません。再更新してください。';}
+ async function load(){if(loading)return;const key=localStorage.getItem('sanrioCloudSyncKey')?.trim(),request=++seq;data=null;loaded=false;if(!key){loading=false;statuses.textContent='管理で同期キーを設定すると表示されます。';window.sphActionInsights?.setData(null,'');render();return;}loading=true;refresh.disabled=true;statuses.textContent='集計を取得中…';render();
+  try{const r=await fetch(ENDPOINT,{headers:{Authorization:'Bearer '+key},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();const j=await r.json();if(request!==seq)return;if(localStorage.getItem('sanrioCloudSyncKey')?.trim()!==key||j.ok!==true||j.schema!==1||!j.sites)throw Error();data=j;loaded=true;statuses.textContent='ロリポップの保存データを表示中';window.sphActionInsights?.setData(j,key);}
+  catch{if(request===seq){statuses.textContent='統合データを取得できません。再更新してください。';window.sphActionInsights?.setData(null,key)}}
   finally{if(request===seq){loading=false;refresh.disabled=false;render();}}
  }
- refresh.onclick=load;parent.addEventListener('toggle',()=>{if(parent.open&&!loaded&&!loading)load()});render();if(parent.open)load();
+ window.sphActionInsights?.attachLoader(load);refresh.onclick=load;parent.addEventListener('toggle',()=>{if(parent.open&&!loaded&&!loading)load()});render();if(parent.open)load();
 }
 window.sphSitesDashboard={mount};
 })();

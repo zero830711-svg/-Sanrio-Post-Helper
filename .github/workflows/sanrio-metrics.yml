@@ -18,7 +18,7 @@ on:
     - cron: '17 19 * * *'
   push:
     branches: [main]
-    paths: ['scripts/x-search-metrics.py', '.github/workflows/sanrio-metrics.yml', 'server/lolipop/sanrio-sites-insights.php', 'scripts/blog-extra-metrics.py', 'scripts/google-metrics-quality.py', 'scripts/sanrio-insights.py', 'scripts/swl-index-inspection.py', 'server/lolipop/sanrio-insights.php', 'tests/test_google_metrics_quality.py']
+    paths: ['scripts/bing-url-comparison.py', 'tests/test_bing_url_comparison.py', 'scripts/x-search-metrics.py', '.github/workflows/sanrio-metrics.yml', 'server/lolipop/sanrio-sites-insights.php', 'scripts/blog-extra-metrics.py', 'scripts/google-metrics-quality.py', 'scripts/sanrio-insights.py', 'scripts/swl-index-inspection.py', 'server/lolipop/sanrio-insights.php', 'tests/test_google_metrics_quality.py']
 permissions:
   contents: read
   id-token: write
@@ -33,9 +33,9 @@ jobs:
         with:
           persist-credentials: false
       - run: php -l server/lolipop/sanrio-insights.php && node --check sanrio-insights.js && python3 -m unittest discover -s tests -p 'test_google_metrics_quality.py'
-      - run: php -l server/lolipop/sanrio-sites-insights.php && node --check sanrio-sites-dashboard.js && python3 -m py_compile scripts/blog-extra-metrics.py scripts/x-search-metrics.py
+      - run: php -l server/lolipop/sanrio-sites-insights.php && node --check sanrio-sites-dashboard.js && python3 -m py_compile scripts/blog-extra-metrics.py scripts/x-search-metrics.py scripts/bing-url-comparison.py && python3 -m unittest discover -s tests -p test_bing_url_comparison.py && node --check today-action-insights.js && node --test tests/today-action-insights.test.cjs && php tests/sanrio-sites-insights.php
       - name: Publish verified dashboard reader
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[bing-compare]')
         env:
           HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
           USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
@@ -52,6 +52,14 @@ jobs:
               with open('server/lolipop/sanrio-sites-insights.php','rb') as reader:
                   f.storbinary('STOR sanrio-sites-insights.php',reader)
           PY
+      - name: Guarded deployment and production comparison schema verification
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[bing-compare]')
+        env:
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+        run: python3 scripts/deploy-action-insights.py
   sync:
     if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.x_only && !inputs.extras_only && !inputs.smart_only
     runs-on: ubuntu-latest
@@ -291,3 +299,22 @@ jobs:
           PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
           DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
         run: python3 scripts/x-search-metrics.py
+
+  bing-compare:
+    # Same existing daily run. Bounded read-only comparison; independent failures.
+    if: github.ref == 'refs/heads/main' && ((github.event_name != 'push' && !inputs.x_only) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[bing-compare]')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_bing_url_comparison.py
+      - name: Compare existing inspected URLs with Bing URL information
+        env:
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+          BING: ${{ secrets.BING_WEBMASTER_KEY }}
+        run: python3 scripts/bing-url-comparison.py

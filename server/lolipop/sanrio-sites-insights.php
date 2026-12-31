@@ -69,10 +69,15 @@ function ssi_search_window(array $base,array $page,array $query,?string $end,int
  return array_merge(['start'=>$a['start'],'end'=>$a['end'],'expected'=>$n,'observed'=>$a['observed'],'weekChange'=>$n===7?ssi_percent($baseSum['clicks'],ssi_sum($previous['rows'],'clicks'),$a['observed'],$previous['observed']):null,'pageObserved'=>$pages['observed'],'queryObserved'=>$queries['observed'],'pages'=>array_slice($p,0,10),'queries'=>array_slice($q,0,10),'improve'=>array_slice($improve,0,8),'trend'=>$trend],ssi_rate($baseSum));
 }
 function ssi_index(PDO $db,string $table,string $source): array {
- $q=$db->prepare("SELECT report_day,payload FROM `$table` WHERE source=? ORDER BY report_day DESC LIMIT 29");$q->execute([$source]);$seen=[];$scans=[];$latest=null;$status='unavailable';$lastAudit=null;$study=null;
- foreach($q as $r){try{$p=json_decode($r['payload'],true,512,JSON_THROW_ON_ERROR);if(!is_array($p['audit']??null))continue;$day=$p['scanDate']??$r['report_day'];if(isset($scans[$day]))continue;$scans[$day]=true;if($latest===null){$latest=$day;$status=$p['inspectionHealth']['status']??$p['status']??'legacy';$lastAudit=['attempted'=>count($p['attempted']??$p['audit']),'verified'=>count($p['audit']),'reserved'=>count($p['reserved']??$p['attempted']??$p['audit']),'errors'=>max(0,count($p['attempted']??$p['audit'])-count($p['audit']))];}if(!$study&&isset($p['crawlStudy']))$study=$p['crawlStudy'];foreach($p['audit'] as $a){if(is_array($a)&&count($a)>=3&&!isset($seen[$a[0]]))$seen[$a[0]]=$a;}}catch(Throwable $e){$status='partial';}}
+ $q=$db->prepare("SELECT report_day,payload FROM `$table` WHERE source=? ORDER BY report_day DESC LIMIT 29");$q->execute([$source]);$seen=[];$entries=[];$scans=[];$latest=null;$status='unavailable';$lastAudit=null;$study=null;
+ foreach($q as $r){try{$p=json_decode($r['payload'],true,512,JSON_THROW_ON_ERROR);if(!is_array($p['audit']??null))continue;$day=$p['scanDate']??$r['report_day'];if(isset($scans[$day]))continue;$scans[$day]=true;if($latest===null){$latest=$day;$status=$p['inspectionHealth']['status']??$p['status']??'legacy';$lastAudit=['attempted'=>count($p['attempted']??$p['audit']),'verified'=>count($p['audit']),'reserved'=>count($p['reserved']??$p['attempted']??$p['audit']),'errors'=>max(0,count($p['attempted']??$p['audit'])-count($p['audit']))];}if(!$study&&isset($p['crawlStudy']))$study=$p['crawlStudy'];foreach($p['audit'] as $a){if(is_array($a)&&count($a)>=3&&!isset($seen[$a[0]])){
+   $seen[$a[0]]=$a;
+   $site=$table==='sph_metrics_daily'?'https://sanrio-fan.site':'https://smart-worklab.com';
+   if(count($entries)<140&&is_string($a[0])&&ssi_url($site,$a[0])===$a[0])
+    $entries[]=['url'=>$a[0],'verdict'=>(string)$a[1],'coverage'=>ssi_short((string)$a[2],150),'crawl'=>is_string($a[3]??null)?$a[3]:null,'scan'=>$day];
+  }}}catch(Throwable $e){$status='partial';}}
  $indexed=0;$unknown=0;foreach($seen as $a){if($a[1]==='PASS')$indexed++;elseif(stripos((string)$a[2],'unknown to google')!==false||strpos((string)$a[2],'認識されていません')!==false)$unknown++;}
- return ['status'=>$status,'latest'=>$latest,'latestAudit'=>$lastAudit,'sample'=>count($seen),'indexed'=>$seen?$indexed:null,'unknown'=>$seen?$unknown:null,'other'=>$seen?count($seen)-$indexed-$unknown:null,'study'=>$study];
+ return ['status'=>$status,'latest'=>$latest,'latestAudit'=>$lastAudit,'sample'=>count($seen),'indexed'=>$seen?$indexed:null,'unknown'=>$seen?$unknown:null,'other'=>$seen?count($seen)-$indexed-$unknown:null,'study'=>$study,'entries'=>$entries];
 }
 function ssi_site(PDO $db,string $key): array {
  $table=$key==='sanrio'?'sph_metrics_daily':'swl_metrics_daily';$site=$key==='sanrio'?'https://sanrio-fan.site':'https://smart-worklab.com';$health=null;
@@ -112,7 +117,7 @@ try{
  foreach(['sanrio','smart'] as $k){try{$out[$k]=ssi_site($db,$k);}catch(Throwable $e){$out[$k]=['status'=>'unavailable'];}}
  foreach(['sanrio'=>'sph_metrics_daily','smart'=>'swl_metrics_daily'] as $key=>$table){
   try{foreach($db->query("SELECT payload FROM $table WHERE source='bot_verified' ORDER BY report_day DESC LIMIT 28") as $r)$out[$key]['bot'][]=json_decode($r['payload'],true);}catch(Throwable $ignored){}
-  foreach(['ext_search','ext_speed'] as $src){
+  foreach(['ext_search','ext_speed','bing_url_info'] as $src){
    try{
     $q=$db->prepare("SELECT report_day,payload FROM $table WHERE source=? ORDER BY report_day DESC LIMIT 1");
     $q->execute([$src]);$v=$q->fetch(PDO::FETCH_ASSOC);

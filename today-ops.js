@@ -278,7 +278,7 @@ const todayOps=(()=>{
   const clicks=metricNumber(item.urlClicks??item.clicks),imps=metricNumber(item.impressions);
   const rate=imps>=1000?Math.min(clicks/imps,.2):0;
   const reward=index?matchedProductRevenue(item,index):0;
-  return Math.log1p(clicks)*6+rate*140+Math.log1p(reward)*12;
+  return Math.log1p(clicks)*6+rate*140+Math.log1p(reward)*12+(globalThis.sphActionInsights?.bonus(item).bonus||0);
  }
  function blogCopy(article){
   const title=article.title.split('｜')[0].slice(0,65);

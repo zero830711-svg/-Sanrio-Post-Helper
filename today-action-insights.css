@@ -1,0 +1,13 @@
+#todayPriorityActions{margin:8px 0 12px;padding:10px 12px;border:1px solid #ead2df;border-radius:12px;background:#fff6fa;color:#493347;min-width:0}
+#todayHomePanel:not([data-feed="focus"]) #todayPriorityActions{display:none}
+#todayPriorityActions summary{cursor:pointer;min-height:34px;align-content:center;line-height:1.35}
+#todayPriorityActions .tai-inside{min-width:0}
+#todayPriorityActions .tai-rows{min-width:0;display:grid;gap:5px}
+#todayPriorityActions .tai-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:#fff;padding:8px;border-radius:8px;min-width:0;overflow-wrap:anywhere}
+#todayPriorityActions .tai-row>div{min-width:0}
+#todayPriorityActions .tai-row strong{display:block;line-height:1.35;font-size:14px}
+#todayPriorityActions .tai-label{display:block;color:#8d365d;font-size:12px;font-weight:700}
+#todayPriorityActions .tai-reason,#todayPriorityActions .tai-status{display:block;font-size:12px;color:#776673;line-height:1.4;margin:5px 0}
+#todayPriorityActions .small-btn{min-height:44px;font-size:12px;max-width:100%;white-space:normal;padding:6px 9px;text-align:center}
+#todayPriorityActions .tai-inside>.small-btn{margin-bottom:5px}
+@media(max-width:360px){#todayPriorityActions{padding:7px}#todayPriorityActions .tai-row{gap:5px}}
