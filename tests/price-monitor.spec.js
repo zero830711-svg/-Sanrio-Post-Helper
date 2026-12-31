@@ -7,7 +7,7 @@ const affiliate='https://hb.afl.rakuten.co.jp/hgc/12345678.12345678.12345678.123
 const key='rakuten:sanrio:kitty',id='exact-article';
 const item={id,title:'ハローキティ ポーチ',text:'ハローキティ ポーチをご紹介します。可愛いアイテムのサイズを購入先でご確認ください。\n'+affiliate+'\n#pr',rakuten:affiliate,postedAt:'2026-07-02T12:00:00Z',impressions:2000,urlClicks:100};
 const event={key,id,title:item.title,oldPrice:1500,price:1200,at:sec-60,checkedAt:sec-30};
-async function setup(page){
+async function setup(page,priceDrops=[]){
  await page.clock.setFixedTime(new Date(now));
  await page.addInitScript(()=>{
   localStorage.setItem('sanrioCloudSyncKey','test-key');
@@ -22,7 +22,7 @@ async function setup(page){
   }
   if(u.pathname.endsWith('/restock.php')){
    if(u.searchParams.get('action')==='seed'){seeds.push(r.request().postDataJSON());return r.fulfill({json:{ok:true}});}
-   return r.fulfill({json:{ok:true,checked:sec,waiting:0,checks:{},priceWatch:1,priceDrops:[]}});
+   return r.fulfill({json:{ok:true,checked:sec,waiting:0,checks:{},priceWatch:1,priceDrops}});
   }
   if(u.pathname.endsWith('/daily-pipeline.php'))return r.fulfill({json:{ok:true,rows:[],items:[]}});
   if(u.pathname.endsWith('/api2580.php'))return r.fulfill({json:{ok:true,items:[]}});
@@ -34,10 +34,15 @@ async function setup(page){
  return seeds;
 }
 test('confirmed price candidate uses exact original affiliate, suppresses stale/search or posted and preserves archive',async({page})=>{
- await setup(page);
- await page.evaluate(e=>sphPriceMonitor.set({priceDrops:[e]}),event);
+ // Seed the actual monitor response so its initial asynchronous request
+ // cannot replace a synthetic event after the test begins.
+ await setup(page,[event]);
+ await expect(page.locator('#restockMonitor')).toContainText('確認時点');
  const box=page.locator('#workPriceDrops');
  await expect(box).toContainText('1,500円 → 1,200円');
+ const originalButton=await box.getByRole('button',{name:'値下げ案をコピー'}).elementHandle();
+ await page.evaluate(async()=>{await sphPriceMonitor.render();await sphPriceMonitor.render();});
+ expect(await originalButton.evaluate(el=>el.isConnected)).toBe(true);
  await box.getByRole('button',{name:'値下げ案をコピー'}).click();
  const copy=await page.evaluate(()=>window.__priceCopy);
  expect(copy).toContain(affiliate);expect(copy).toContain('#pr');expect(copy).not.toContain('https://item.rakuten.co.jp/sanrio/kitty/\n');

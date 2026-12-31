@@ -3187,12 +3187,12 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   const item=selected,seq=detailSeq,b=$(native?'otaAi':'otaOfficialAiMake'),status=$('otaOfficialAiStatus');
   if(!item||$('otaOfficialAi').hidden||b.disabled)return;
   const live=!item.seriesId&&['gigo','mogumogu'].includes(item.extraSource);
-  const payload=listingAiPayload(item),signature=shopAiSignature(payload,item);
+  const payload=listingAiPayload(item),signature=shopAiSignature(payload,item);let requested=false;
   b.disabled=true;chiAiVariants=[];$('otaAiChoices').hidden=true;$('otaOfficialAiPreview').hidden=true;$('otaOfficialAiText').value='';status.textContent=item.ideaShop?'同一商品の公開説明・仕様から投稿案を作成中…':'公式ページの詳細と日程から投稿案を作成中…';
   try{
    const consent=!!(item.ideaShop&&$('otaShopAiPhoto').checked),photo=consent?await shopSelectedAiPhoto(item):'';
    if(seq!==detailSeq||selected!==item||signature!==shopAiSignature(listingAiPayload(item),item))return;
-   const d=await request(native||live?'draft':'listing_draft',{...payload,variantCount:3,...(consent?{photoConsent:true,photo}:{})});
+   requested=true;const d=await request(native||live?'draft':'listing_draft',{...payload,variantCount:3,...(consent?{photoConsent:true,photo}:{})});
    if(seq!==detailSeq||selected!==item)return;
    if(signature!==shopAiSignature(listingAiPayload(item),item))throw Error('掲載内容や選んだ商品が変わりました。もう一度作ってください。');
    if(item.ideaShop){
@@ -3213,9 +3213,9 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
      if(variants.length===3){chiAiVariants=variants;d.text=variants[0];$('otaAiChoices').hidden=false;$('otaAiChoices').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0)));}
     }
    }
-   window.sphDiagnostic?.('AI',d.fallback?'簡易生成':'成功');currentAiSelection=signature;
+   window.sphDiagnostic?.('AI',d.fallback?'簡易生成':'成功');window.sphAiProductResult?.('chiikawa',item.title,!d.fallback||(Number(d.aiCount)>0));requested=false;currentAiSelection=signature;
    $('otaOfficialAiText').value=d.text;$('otaOfficialAiPreview').hidden=false;status.textContent=(d.detailStatus==='official'?'公式詳細確認済み。':d.detailStatus==='official-shop'?'同一商品の公式ショップ説明・仕様を確認済み。':d.detailStatus==='listing'?'掲載情報のみ使用。':'')+(d.photoStatus==='used'?'写真で確認した見た目も参考にしました。':d.photoStatus==='not_used'?'写真の特徴は確認・反映できませんでした。':'')+(d.fallback?(item.ideaShop?'一部または全部は確認済み情報から作った無料案です。':'確認済み事実から短文を作成しました。'):'')+'本文・写真は変更していません。内容を確認してから使えます。';
-  }catch(e){if(seq===detailSeq){window.sphDiagnostic?.('AI','失敗');status.textContent=e.message;$('otaEditorStatus').textContent=e.message;}}
+  }catch(e){if(requested&&item)window.sphAiProductResult?.('chiikawa',item.title,false);if(seq===detailSeq){window.sphDiagnostic?.('AI','失敗');status.textContent=e.message;$('otaEditorStatus').textContent=e.message;}}
   finally{if(seq===detailSeq)b.disabled=false;}
  }
  $('otaOfficialAiMake').onclick=()=>makeEditorAi(false);

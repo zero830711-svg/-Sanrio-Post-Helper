@@ -36,8 +36,11 @@ test('もっと見るでも先頭枠とリンク優先を保持し件数を表�
   const rows=[base,make('no-link',{images:['data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>'],impressions:999999}),...Array.from({length:7},(_,i)=>make('linked-'+i,{amazon:'https://amzn.to/item'+i,impressions:100+i}))];
   await dbPutMany(rows);getRoleBasedPicks=async()=>[{...base,_role:'久しぶり'}];stampRecommendations=async()=>{};todayAdditionalLimit=0;await renderToday();
  });
- await expect(page.locator('#todayMore')).toContainText('あと8件');
- await page.locator('#todayMore').click();await expect(page.locator('.today-news-row')).toHaveCount(6);
+ // The Today focus intentionally shows up to five; the first tap enters the
+ // full reuse shelf, where the selected base and pagination still apply.
+ await expect(page.locator('.today-news-row')).toHaveCount(5);
+ await expect(page.locator('#todayMore')).toContainText('あと4件');
+ await page.locator('#todayMore').click();await expect(page.locator('#todayHomePanel')).toHaveAttribute('data-feed','reuse');await expect(page.locator('.today-news-row')).toHaveCount(6);
  expect(await page.locator('.today-news-row').evaluateAll(rows=>rows.map(r=>r.querySelector(':scope > button[data-today-action=detail]').dataset.id))).toEqual(['base','linked-6','linked-5','linked-4','linked-3','linked-2']);
  await expect(page.locator('#todayCountsSummary')).toContainText('保存 9件 ／ 候補 9件');
  await page.locator('#todayCountsSummary').click();await expect(page.locator('#todayCounts')).toContainText('リンクあり：8件');

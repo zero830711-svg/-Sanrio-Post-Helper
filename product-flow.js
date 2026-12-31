@@ -119,7 +119,7 @@ async function loadDaily(force=false){
   const d=await r.json();if(serial!==dailyRequest)return;if(!d.ok||!Array.isArray(d.items))throw new Error('未取得');
   dailyMarkCache={...await dailyPostStorage.readMarks(),...dailyMarkCache};
   if(serial!==dailyRequest)return;dailyFeed=d;dailyLastFetch=Date.now();renderDaily();
- }catch(_){if(serial!==dailyRequest)return;dailyFeed=null;for(const [id] of dailyZones)el(id)?.replaceChildren();dailyHint('今日の自動準備は未取得です。通常の検索・下書きは利用できます。');renderDaily();}
+ }catch(_){if(serial!==dailyRequest)return;dailyFeed=null;dailyHint('今日の自動準備は未取得です。通常の検索・下書きは利用できます。');renderDaily();}
  finally{dailyPending=false;}
 }
 function dailyPublishedUrl(url){try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='sanrio-fan.site'&&/^\/sf-daily-product-[a-f0-9]{20}\/$/.test(u.pathname)&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash;}catch{return false;}}
@@ -153,13 +153,23 @@ function dailyExistingLocalDraft(item,blog){
   return !!(old.dailyBlogDrafts?.[blog]||(!item.comparison?.length&&old.drafts?.[item.url]));
  }catch{return false;}
 }
+// Stock shelves are rebuilt after background sync/ratings refresh. Keep a
+// manually expanded recovery shelf open across those paints.
+function redrawDailyStockShelf(host,current,marks,fromToday){
+ const previous=[...host.querySelectorAll(':scope > details')].find(box=>box.querySelector('summary')?.textContent.startsWith('ブログの再入荷待ち・再確認'));
+ const wasOpen=previous?.open;
+ host.replaceChildren();
+ window.sphDailyStock?.renderShelf(host,current,marks,item=>openDaily(item,fromToday));
+ const next=[...host.querySelectorAll(':scope > details')].find(box=>box.querySelector('summary')?.textContent.startsWith('ブログの再入荷待ち・再確認'));
+ if(next&&typeof wasOpen==='boolean')next.open=wasOpen;
+}
 function renderDaily(){
  window.sphDailyMetricsRender?.(dailyFeed);
  window.sphThemeSet?.(dailyFeed?.theme||null);
  if(!dailyFeed){
   globalThis.sphActionInsights?.setDaily([]);
   const marks=dailySkipped();
-  for(const [hostId,,fromToday] of dailyZones){const host=el(hostId);if(host){host.replaceChildren();window.sphDailyStock?.renderShelf(host,[],marks,item=>openDaily(item,fromToday));}}
+  for(const [hostId,,fromToday] of dailyZones){const host=el(hostId);if(host)redrawDailyStockShelf(host,[],marks,fromToday);}
   return;
  }
  const marks=dailySkipped(),when=new Date(dailyFeed.checkedAt),age=Date.now()-when.getTime();
@@ -176,8 +186,8 @@ function renderDaily(){
 
  for(const [hostId,hintId,fromToday] of dailyZones){
   const host=el(hostId),hint=el(hintId);if(!host||!hint)continue;
-  host.replaceChildren();hint.textContent=status;hint.dataset.dailyState=currentDay&&fresh?'today':currentDay?'unavailable':'previous';hint.dataset.dailyReady=String(readyCount);
-  window.sphDailyStock?.renderShelf(host,dailyFeed.items.slice(0,3),marks,item=>openDaily(item,fromToday));
+  hint.textContent=status;hint.dataset.dailyState=currentDay&&fresh?'today':currentDay?'unavailable':'previous';hint.dataset.dailyReady=String(readyCount);
+  redrawDailyStockShelf(host,dailyFeed.items.slice(0,3),marks,fromToday);
   const processed=dailyFeed.items.slice(0,3).filter(i=>i&&(marks[i.code]||globalThis.sphWork?.match(i)));
   if(processed.length){
    const fold=document.createElement('details'),head=document.createElement('summary');head.textContent='対応済み '+processed.length+'件';fold.append(head);
