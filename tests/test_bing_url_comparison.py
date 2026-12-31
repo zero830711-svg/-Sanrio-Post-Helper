@@ -17,7 +17,7 @@ class Compare(unittest.TestCase):
   url=SITE+'a/'
   def fetch(raw):
    q=parse_qs(urlsplit(raw).query)
-   self.assertEqual(json.loads(q['url'][0]),url)
+   self.assertEqual(q['url'][0],url)
    return {'d':{'Url':url,'LastCrawledDate':'/Date(1798588800000-0800)/','DiscoveryDate':'/Date(-62135596800000+0000)/','HttpStatus':200,'IsPage':True}}
   row=b.collect(SITE,[{'audit':[[url,'FAIL','x']]}],'key',fetch,now=NOW)['rows'][0]
   self.assertEqual(row['state'],'ok');self.assertIsNotNone(row['crawl']);self.assertIsNone(row['discovery']);self.assertNotIn('indexed',row)

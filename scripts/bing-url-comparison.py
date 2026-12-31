@@ -63,7 +63,7 @@ def collect(site, history, api_key, fetch=request, *, now=None):
             continue
         try:
             endpoint='https://ssl.bing.com/webmaster/api.svc/json/GetUrlInfo?'+urlencode({
-                'siteUrl':site,'url':json.dumps(url,ensure_ascii=False),'apikey':api_key})
+                'siteUrl':site,'url':url,'apikey':api_key})
             d=fetch(endpoint)['d']
             if not isinstance(d,dict) or d.get('Url')!=url:
                 rows.append({'url':url,'state':'unverified_url'});continue
@@ -76,7 +76,7 @@ def collect(site, history, api_key, fetch=request, *, now=None):
                          'isPage':d.get('IsPage') if type(d.get('IsPage')) is bool else None})
         except urllib.error.HTTPError as e:
             rows.append({'url':url,'state':'http'+str(e.code)})
-            stop=e.code in (401,403,429)
+            stop=e.code in (400,401,403,429)
         except Exception:
             rows.append({'url':url,'state':'unavailable'})
     return {'at':now.isoformat(),'planned':len(queue),'rows':rows}
@@ -120,7 +120,7 @@ if($q->fetchColumn()!==$payload){http_response_code(500);exit;}echo '{"ok":true}
                     counts={}
                     for r in data['rows']:counts[r['state']]=counts.get(r['state'],0)+1
                     print('Bing URL comparison',site,'planned',data['planned'],'states',counts,'MySQL verified',flush=True)
-                    if any(k in counts for k in ['http401','http403','http429']) or (data['planned'] and counts.get('unavailable')==data['planned']):failed=True
+                    if any(k in counts for k in ['http400','http401','http403','http429']) or (data['planned'] and counts.get('unavailable')==data['planned']):failed=True
                 finally:
                     f.delete(name)
         except Exception as e:
