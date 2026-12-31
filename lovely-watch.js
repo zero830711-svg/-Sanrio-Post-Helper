@@ -1473,7 +1473,7 @@ yoshikitty|ヨシキティ
     setBrowserSearch(el('lovelyRakutenBrowserSearch'),el('lovelyRakutenSearch').href);
     postEdited=!!item.postEdited;postLinks=item.postLinks||linkSignature();postStale=false;
     el('lovelyPostText').value=postEdited?String(item.postText||''):'';el('lovelyPostStatus').textContent='';el('lovelyPostAiStatus').textContent='';
-    productAiVariants=Array.isArray(item.aiVariants)&&item.aiVariants.length===3?item.aiVariants.filter(v=>typeof v.text==='string'):[];productAiChoice=Number.isInteger(item.aiChoice)&&item.aiChoice>=0&&item.aiChoice<3?item.aiChoice:0;productAiSignature=item.aiSignature||'';el('lovelyAiPhoto').checked=false;el('lovelyAiPhoto').disabled=!!item.comparison;el('lovelyAiPhotoRead').textContent='';renderProductAiChoices();
+    productAiVariants=Array.isArray(item.aiVariants)&&item.aiVariants.length<=3?item.aiVariants.filter(v=>typeof v.text==='string'):[];productAiChoice=Number.isInteger(item.aiChoice)&&item.aiChoice>=0&&item.aiChoice<productAiVariants.length?item.aiChoice:0;productAiSignature=item.aiSignature||'';el('lovelyAiPhoto').checked=false;el('lovelyAiPhoto').disabled=!!item.comparison;el('lovelyAiPhotoRead').textContent='';renderProductAiChoices();
     el('lovelyShareStatus').textContent='';restorePreparation(item);persist();el('lovelyLinkTools').open=!blog;
   }
   function linkSignature(){const blog=dailyBlogUrl();return JSON.stringify(blog?[blog]:[el('lovelyAmazon').value.trim(),el('lovelyRakuten').value.trim()]);}
@@ -1531,9 +1531,9 @@ yoshikitty|ヨシキティ
     return claims.some(([claim,evidence])=>claim.test(body)&&!evidence.test(facts));
   }
   function renderProductAiChoices(){
-    const root=el('lovelyAiChoices');root.hidden=productAiVariants.length!==3;
-    Array.from(root.querySelectorAll('button')).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===productAiChoice)));
-    el('lovelyPostAi').textContent=productAiVariants.length===3?'🎀 AIで再生成':'🎀 AIで投稿文を作る';
+    const root=el('lovelyAiChoices');root.hidden=productAiVariants.length<2;
+    Array.from(root.querySelectorAll('button')).forEach((b,i)=>{b.hidden=!productAiVariants[i];b.textContent=['シンプル','華やか','可愛い'][productAiVariants[i]?.slot??i];b.setAttribute('aria-pressed',String(i===productAiChoice));});
+    el('lovelyPostAi').textContent=productAiVariants.length?'🎀 AIで再生成':'🎀 AIで投稿文を作る';
   }
   function productStyleFromHistory(history,item){
     // Only an enumerated structure preference, computed on-device with
@@ -1548,16 +1548,22 @@ yoshikitty|ヨシキティ
   }
   function productAiResult(data,context,evidence){
     const blog=dailyBlogUrl();
-    const raw=Array.isArray(data.drafts)&&data.drafts.length===3?data.drafts:[{text:data.text}];
-    return raw.map((draft,i)=>{
-      if(typeof draft.text!=='string'||!draft.text.trim()||(/限定|大人気|再入荷|完売|売り切れ必至/u.test(draft.text)&&! /限定|大人気|再入荷|完売|売り切れ必至/u.test(evidence))||unsupportedProductClaim(draft.text.split(/(?:Amazon：|楽天：|🔎 ブログ)/)[0],evidence))throw new Error('商品情報との一致を確認できませんでした。本文は変更していません。');
-      const expected=blog&&raw.length===3?[blog]:context.links.map(l=>l.url);
-      if(expected.some(url=>!draft.text.includes(url))||!/#pr\s*$/.test(draft.text))throw new Error('紹介リンク・PR表記を確認できませんでした。');
-      if(raw.length===3){const actual=draft.text.match(/https?:\/\/[^\s<>]+/gu)||[],wanted=[...new Set(expected)];if(actual.length!==wanted.length||wanted.some(url=>actual.filter(v=>v===url).length!==1)||(draft.text.match(/(?:^|\s)#pr\b/giu)||[]).length!==1)throw new Error('余分なリンク・PR表記を検出しました。本文は変更していません。');}
+    const hasDrafts=Array.isArray(data.drafts)&&data.drafts.length>=1&&data.drafts.length<=3;
+    const raw=hasDrafts?data.drafts:[{text:data.text}];
+    const accepted=[];
+    for(const [i,draft] of raw.entries()){
+      const slot=Number.isInteger(draft.slot)&&draft.slot>=0&&draft.slot<=2?draft.slot:i;
+      if(typeof draft.text!=='string'||!draft.text.trim()||(/限定|大人気|再入荷|完売|売り切れ必至/u.test(draft.text)&&! /限定|大人気|再入荷|完売|売り切れ必至/u.test(evidence))||unsupportedProductClaim(draft.text.split(/(?:Amazon：|楽天：|🔎 ブログ)/)[0],evidence))continue;
+      const expected=blog&&hasDrafts?[blog]:context.links.map(l=>l.url);
+      if(expected.some(url=>!draft.text.includes(url))||!/#pr\s*$/.test(draft.text))continue;
+      if(hasDrafts){const actual=draft.text.match(/https?:\/\/[^\s<>]+/gu)||[],wanted=[...new Set(expected)];if(actual.length!==wanted.length||wanted.some(url=>actual.filter(v=>v===url).length!==1)||(draft.text.match(/(?:^|\s)#pr\b/giu)||[]).length!==1)continue;}
       const text=blog?blogDraftText(draft.text,blog):draft.text;
-      if(raw.length===3&&(productCharLength(text)>(i===0?200:500)||(i===0&&postLength(text)>280)))throw new Error('投稿文の文字数を確認してください。');
-      return {text};
-    });
+      if(hasDrafts&&(productCharLength(text)>(slot===0?200:500)||(slot===0&&postLength(text)>280)))continue;
+      if(accepted.some(v=>v.slot===slot))continue;
+      accepted.push({text,slot});
+    }
+    if(!accepted.length)throw new Error('商品情報・紹介リンクとの一致を確認できませんでした。本文は変更していません。');
+    return accepted;
   }
   async function generateProductAi(){
     const button=el('lovelyPostAi'),status=el('lovelyPostAiStatus');if(postAiPending)return;
@@ -1569,16 +1575,16 @@ yoshikitty|ヨシキティ
       const style=productStyleFromHistory(await dbGetAll().catch(()=>[]),item);
       const requestedPhoto=el('lovelyAiPhoto').checked;let photo='';try{photo=await productAiPhoto();}catch(_){status.textContent='写真の読取準備ができないため、商品資料だけで生成します。';}
       if(selected!==item||chooseSequence!==sequence)return;
-      const data=await newsAiPost('product-groq-draft',{...context,extendedProduct:true,text:'商品情報\n資料：'+evidence,style,regenerate:productAiVariants.length===3,...(photo?{photo}:{})});
+      const data=await newsAiPost('product-groq-draft',{...context,extendedProduct:true,text:'商品情報\n資料：'+evidence,style,regenerate:productAiVariants.length>0,...(photo?{photo}:{})});
       if(selected!==item||chooseSequence!==sequence)return;
       if(!data.configured)throw new Error('ニュースの「AI設定」にGroqのキーを保存してください。');
       if(data.generation!=='verified-rewrite')throw new Error('商品情報との一致を確認できませんでした。本文は変更していません。');
       const variants=productAiResult(data,context,evidence);
       if(el('lovelyPostText').value!==before||linkSignature()!==signature){status.textContent='編集中の本文・リンクを優先しました。AI文は反映していません。';return;}
-      productAiVariants=variants.length===3?variants:[];productAiChoice=0;productAiSignature=signature;renderProductAiChoices();
+      productAiVariants=variants;productAiChoice=0;productAiSignature=signature;renderProductAiChoices();
       el('lovelyPostText').value=variants[0].text;postEdited=true;postLinks=signature;postStale=false;el('lovelyConfirmed').checked=false;persist(true);
       el('lovelyAiPhotoRead').textContent=data.photoStatus==='used'?'写真のAI読取（要目視確認）：'+(data.photoObservation||''):requestedPhoto?'写真を確認できなかったため文章資料のみで生成しました。':'';
-      status.textContent='AI生成済み（商品資料との照合済み）。'+(variants.length===3?'3案を切り替えできます。':'')+(data.cached?' 保存済みの案を使用。':'')+(style&&data.copyQuality==='fan-v3'?' 類似投稿の反応傾向を構成にだけ反映。':'')+(Number.isInteger(data.callsToday)?' 本日AI '+data.callsToday+'/90回（照合含む）。':'')+' 本文・紹介リンクを確認してください。';
+      status.textContent='AI生成済み（商品資料との照合済み）。'+(variants.length===3?'3案を切り替えできます。':('照合を通過した'+variants.length+'案を表示（未確認の案は除外）。'))+(data.repaired?' 資料のみで自動再生成しました。':'')+(data.cached?' 保存済みの案を使用。':'')+(style&&data.copyQuality==='fan-v3'?' 類似投稿の反応傾向を構成にだけ反映。':'')+(Number.isInteger(data.callsToday)?' 本日AI '+data.callsToday+'/90回（照合含む）。':'')+' 本文・紹介リンクを確認してください。';
     }catch(e){if(!item||(selected===item&&chooseSequence===sequence))status.textContent=e.message;}
     finally{postAiPending=false;button.disabled=false;}
   }
@@ -1586,7 +1592,7 @@ yoshikitty|ヨシキティ
     const b=e.target.closest('button[data-ai-choice]');if(!b||postAiPending)return;
     const next=Number(b.dataset.aiChoice);if(!productAiVariants[next]||productAiSignature!==linkSignature()){el('lovelyPostAiStatus').textContent='紹介リンクが変わったため、AIで再生成してください。';return;}
     // Keep manual edits to the current variant if choosing another.
-    productAiVariants[productAiChoice]={text:el('lovelyPostText').value};productAiChoice=next;el('lovelyPostText').value=productAiVariants[next].text;postEdited=true;postLinks=linkSignature();postStale=false;el('lovelyConfirmed').checked=false;renderProductAiChoices();persist(true);
+    productAiVariants[productAiChoice]={...productAiVariants[productAiChoice],text:el('lovelyPostText').value};productAiChoice=next;el('lovelyPostText').value=productAiVariants[next].text;postEdited=true;postLinks=linkSignature();postStale=false;el('lovelyConfirmed').checked=false;renderProductAiChoices();persist(true);
   });
   function openDailyStockGate(item){
     dailyStockSession=null;el('lovelyDailyStockGate')?.remove();
