@@ -373,7 +373,7 @@ jobs:
         run: python3 scripts/threads-insights.py
 
   instagram-alert-pilot:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.instagram_alert_only)
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.instagram_alert_only || (github.event_name == 'push' && contains(github.event.head_commit.message, '[instagram-alert-pilot]') && contains(github.event.head_commit.message, '[verify-ig-alert]')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -386,6 +386,7 @@ jobs:
       - name: Check Google Alerts RSS and save private candidates
         env:
           SANRIO_HK_INSTAGRAM_ALERT_RSS_URL: ${{ secrets.SANRIO_HK_INSTAGRAM_ALERT_RSS_URL }}
+          IG_ALERT_VERIFY_AI: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[verify-ig-alert]') }}
           HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
           USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
           PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}

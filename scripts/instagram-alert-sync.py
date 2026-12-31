@@ -46,13 +46,43 @@ try {
  $q=$db->prepare("INSERT INTO sph_metrics_daily(source,report_day,payload) VALUES('ig_alert_hk',?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)");$q->execute([$day,$encoded]);
  $get->execute([$day]);if($get->fetchColumn()!==$encoded)throw new Exception();
  $db->commit();
- echo json_encode(['ok'=>true,'count'=>count($payload['rows'])]);
+ // Verify the actual authenticated GET reader over HTTPS, with the same key used by the app.
+ // The sync key and response contents never leave this temporary server-side probe.
+ $endpoint='https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/sanrio-ig-alert-candidates.php';
+ $origin='https://zero830711-svg.github.io';
+ function iga_probe($endpoint,$origin,$token,$data=null){
+  $c=curl_init($endpoint);$body='';$allowed='';
+  $opts=[CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$token,'Origin: '.$origin,'Content-Type: application/json'],CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>$data===null?15:60,CURLOPT_WRITEFUNCTION=>static function($c,$chunk)use(&$body){if(strlen($body)+strlen($chunk)>100000)return 0;$body.=$chunk;return strlen($chunk);},CURLOPT_HEADERFUNCTION=>static function($c,$line)use(&$allowed){if(stripos($line,'Access-Control-Allow-Origin:')===0)$allowed=trim(substr($line,strlen('Access-Control-Allow-Origin:')));return strlen($line);}];
+  if($data!==null){$opts[CURLOPT_POST]=true;$opts[CURLOPT_POSTFIELDS]=json_encode($data,JSON_THROW_ON_ERROR);}
+  curl_setopt_array($c,$opts);$ok=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);
+  return [$ok===false?0:$status,json_decode($body,true),$allowed];
+ }
+ [$http,$snapshot,$cors]=iga_probe($endpoint,$origin,(string)$c['sync_key']);
+ if($http!==200||$cors!==$origin||($snapshot['ok']??false)!==true||($snapshot['account']??'')!=='sanriogiftgatehk'||!is_array($snapshot['rows']??null))throw new Exception();
+ foreach($payload['rows'] as $r){if(!in_array($r['url'],array_column($snapshot['rows'],'url'),true))throw new Exception();}
+ $ai='not_requested';
+ if(($v['verifyAI']??false)===true){
+  // Smoke test only on one of the public posts Work already checked on the profile.
+  $verifiedSources=[
+   'https://www.instagram.com/p/DhnBBv0BFQr/'=>'香港の荃灣千色の新年テーマ売場の案内。',
+   'https://www.instagram.com/p/DhmzS0Mxdal/'=>'香港のAPITA太古城店の新年テーマ売場の案内。',
+   'https://www.instagram.com/p/Dhk0VDJBlw7/'=>'サンリオの旧正月DIY飾りセットの紹介。'
+  ];
+  $ai='no_verified_sample';
+  foreach($verifiedSources as $url=>$memo){
+   if(!in_array($url,array_column($snapshot['rows'],'url'),true))continue;
+   [$status,$response,$aiCors]=iga_probe($endpoint,$origin,(string)$c['sync_key'],['url'=>$url,'title'=>'','memo'=>$memo,'confirmed'=>true]);
+   $ai=$status===200&&$aiCors===$origin&&($response['ok']??false)===true&&($response['configured']??false)===true&&is_array($response['draft']??null)?'verified':($status===200&&($response['configured']??null)===false?'not_configured':'failed_http_'.(int)$status);
+   break;
+  }
+ }
+ echo json_encode(['ok'=>true,'count'=>count($payload['rows']),'readerCount'=>count($snapshot['rows']),'ai'=>$ai]);
 } catch(Throwable $e){http_response_code(500);echo '{"ok":false}';}
 '''
-def request(url, data=None, headers=None):
+def request(url, data=None, headers=None, timeout=25):
     req=urllib.request.Request(url, None if data is None else json.dumps(data).encode(),
         {"Content-Type":"application/json",**(headers or {})})
-    with urllib.request.build_opener(pilot.NoRedirect()).open(req, timeout=25) as response:
+    with urllib.request.build_opener(pilot.NoRedirect()).open(req, timeout=timeout) as response:
         return json.load(response)
 
 def persist(state, rows):
@@ -96,9 +126,13 @@ def persist(state, rows):
         php=WRITER.replace("EXPIRY",str(int(now.timestamp())+600)).replace("DIGEST",hashlib.sha256(key.encode()).hexdigest())
         try:
             f.storbinary("STOR "+name,io.BytesIO(php.encode()))
-            result=request(HOST_URL+name,{"day":now.date().isoformat(),"at":now.isoformat(),"state":state,"rows":rows},{"X-Metrics":key})
-            if result.get("ok") is not True or not isinstance(result.get("count"),int):raise RuntimeError("snapshot write")
-            print("[instagram-alert-sync] private MySQL readback verified; state="+state+" candidates="+str(result["count"]),flush=True)
+            verify_ai=env.get("IG_ALERT_VERIFY_AI")=="true" and state=="ok"
+            result=request(HOST_URL+name,{"day":now.date().isoformat(),"at":now.isoformat(),"state":state,"rows":rows,"verifyAI":verify_ai},{"X-Metrics":key},timeout=100 if verify_ai else 40)
+            if result.get("ok") is not True or not isinstance(result.get("count"),int) or not isinstance(result.get("readerCount"),int):raise RuntimeError("snapshot write or authenticated reader")
+            print("[instagram-alert-sync] private MySQL readback verified; state="+state+" candidates="+str(result["count"])+" authenticated_reader="+str(result["readerCount"]),flush=True)
+            ai=result.get("ai","unknown")
+            if ai in {"verified","not_configured","not_requested","no_verified_sample"} or isinstance(ai,str) and ai.startswith("failed_http_") and ai[12:].isdigit():
+                print("[instagram-alert-sync] AI smoke="+ai,flush=True)
         finally:
             f.delete(name)
 if __name__=="__main__":
