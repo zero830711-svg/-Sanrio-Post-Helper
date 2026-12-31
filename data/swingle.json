@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T07:04:17+00:00",
+    "fetchedAt": "2026-12-31T16:48:12+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -38,7 +38,7 @@
             "url": "https://brandavenue.rakuten.co.jp/item/TJ9092/",
             "title": "Hello Kitty ハローキティ 刺繍シャギーニットカーディガン",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/092/tj9092-01_1.jpg",
-            "price": "11,990円",
+            "price": "8,393円",
             "preorder": false,
             "stock": {
                 "variant-99963320": true,
@@ -46,9 +46,9 @@
                 "variant-99963322": true
             },
             "prices": {
-                "sku-01": 11990,
-                "sku-02": 11990,
-                "sku-03": 11990
+                "sku-01": 8393,
+                "sku-02": 8393,
+                "sku-03": 8393
             }
         },
         {

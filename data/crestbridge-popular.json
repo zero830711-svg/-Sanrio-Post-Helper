@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T07:08:18+00:00",
+    "fetchedAt": "2026-12-31T16:52:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -96,9 +96,9 @@
                 "variant-99361566": true,
                 "variant-99361564": true,
                 "variant-99361570": true,
-                "variant-99361565": true,
                 "variant-99361573": false,
-                "variant-99361567": true
+                "variant-99361567": true,
+                "variant-99361565": true
             },
             "prices": {
                 "sku-01": 33000,
@@ -277,33 +277,12 @@
             "price": "16,500円",
             "preorder": false,
             "stock": {
-                "variant-98270188": false,
+                "variant-98270188": true,
                 "variant-98270189": false
             },
             "prices": {
                 "sku-01": 16500,
                 "sku-02": 16500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SD4874/",
-            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジデニムキティTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/874/sd4874-01_1.jpg",
-            "price": "16,500円",
-            "preorder": false,
-            "stock": {
-                "variant-98577616": true,
-                "variant-98577618": true,
-                "variant-98577614": true,
-                "variant-98577612": false,
-                "variant-98577617": false,
-                "variant-98577619": false,
-                "variant-98577615": false,
-                "variant-98577613": false
-            },
-            "prices": {
-                "sku-01": 16500,
-                "sku-05": 16500
             }
         },
         {
@@ -323,6 +302,27 @@
                 "sku-02": 16500,
                 "sku-03": 16500,
                 "sku-04": 16500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SD4874/",
+            "title": "【WEB・一部店舗限定】【ハローキティコラボ】クレストブリッジデニムキティTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/874/sd4874-01_1.jpg",
+            "price": "16,500円",
+            "preorder": false,
+            "stock": {
+                "variant-98577616": true,
+                "variant-98577618": true,
+                "variant-98577614": true,
+                "variant-98577612": false,
+                "variant-98577617": false,
+                "variant-98577619": true,
+                "variant-98577615": false,
+                "variant-98577613": false
+            },
+            "prices": {
+                "sku-01": 16500,
+                "sku-05": 16500
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T06:53:05+00:00",
+    "fetchedAt": "2026-12-31T16:37:26+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -123,6 +123,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK5835/",
+            "title": "(サンリオキャラクターズ)サマーマスコットホルダー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/835/sk5835-01_1.jpg",
+            "price": "2,673円",
+            "preorder": false,
+            "stock": {
+                "variant-98885645": false,
+                "variant-98885646": false,
+                "variant-98885647": true,
+                "variant-98885648": true
+            },
+            "prices": {
+                "sku-01": 2673,
+                "sku-02": 2673,
+                "sku-03": 2673,
+                "sku-04": 2673
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RG6073/",
             "title": "(サンリオキャラクターズ) キーホルダーチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/073/rg6073-03_1.jpg",
@@ -141,25 +160,6 @@
                 "sku-01": 2640,
                 "sku-02": 2640,
                 "sku-05": 2640
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK5835/",
-            "title": "(サンリオキャラクターズ)サマーマスコットホルダー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/835/sk5835-01_1.jpg",
-            "price": "2,673円",
-            "preorder": false,
-            "stock": {
-                "variant-98885645": false,
-                "variant-98885646": false,
-                "variant-98885647": true,
-                "variant-98885648": true
-            },
-            "prices": {
-                "sku-01": 2673,
-                "sku-02": 2673,
-                "sku-03": 2673,
-                "sku-04": 2673
             }
         },
         {

@@ -1,12 +1,12 @@
 {
-    "fetchedAt": "2026-12-31T06:47:20+00:00",
+    "fetchedAt": "2026-12-31T16:31:59+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0574/",
             "title": "【ハンギョドン】【HOMME】ジャガードプルオーバー&ハーフパンツセット",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/574/sj0574-05_1.jpg",
-            "price": "17,490円",
+            "price": "12,243円",
             "preorder": false,
             "stock": {
                 "variant-98977928": true,
@@ -17,42 +17,42 @@
                 "variant-98977927": true
             },
             "prices": {
-                "sku-05": 17490,
-                "sku-03": 17490,
-                "sku-01": 17490
+                "sku-05": 12243,
+                "sku-03": 12243,
+                "sku-01": 12243
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0573/",
             "title": "【ハンギョドン】【HOMME】ルームシューズ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/573/sj0573-01_1.jpg",
-            "price": "7,590円",
+            "price": "5,313円",
             "preorder": false,
             "stock": {
                 "variant-98978011": false
             },
             "prices": {
-                "sku-01": 7590
+                "sku-01": 5313
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0572/",
             "title": "【ハンギョドン】【HOMME】ベア付きチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/572/sj0572-01_1.jpg",
-            "price": "5,940円",
+            "price": "4,158円",
             "preorder": false,
             "stock": {
                 "variant-98977966": false
             },
             "prices": {
-                "sku-01": 5940
+                "sku-01": 4158
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0571/",
             "title": "【ハンギョドン】【HOMME】トートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/571/sj0571-03_1.jpg",
-            "price": "4,950円",
+            "price": "3,465円",
             "preorder": false,
             "stock": {
                 "variant-98978115": true,
@@ -60,16 +60,16 @@
                 "variant-98978117": true
             },
             "prices": {
-                "sku-03": 4950,
-                "sku-02": 4950,
-                "sku-01": 4950
+                "sku-03": 3465,
+                "sku-02": 3465,
+                "sku-01": 3465
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0570/",
             "title": "【ハンギョドン】【HOMME】ワンポイントTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/570/sj0570-05_1.jpg",
-            "price": "6,490円",
+            "price": "4,543円",
             "preorder": false,
             "stock": {
                 "variant-98977941": true,
@@ -80,16 +80,16 @@
                 "variant-98977940": true
             },
             "prices": {
-                "sku-05": 6490,
-                "sku-03": 6490,
-                "sku-01": 6490
+                "sku-05": 4543,
+                "sku-03": 4543,
+                "sku-01": 4543
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0569/",
             "title": "【ハンギョドン】【HOMME】総柄ハーフパンツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/569/sj0569-05_1.jpg",
-            "price": "6,930円",
+            "price": "4,851円",
             "preorder": false,
             "stock": {
                 "variant-98977914": true,
@@ -100,9 +100,9 @@
                 "variant-98977913": true
             },
             "prices": {
-                "sku-05": 6930,
-                "sku-03": 6930,
-                "sku-01": 6930
+                "sku-05": 4851,
+                "sku-03": 4851,
+                "sku-01": 4851
             }
         }
     ]

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T06:58:14+00:00",
+    "fetchedAt": "2026-12-31T16:42:07+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -19,15 +19,15 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SA9180/",
             "title": "Hello Kitty * SHIPS any: ハローキティ プリント トートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/180/sa9180-02_1.jpg",
-            "price": "3,300円",
+            "price": "2,310円",
             "preorder": false,
             "stock": {
                 "variant-98469107": false,
                 "variant-98469108": false
             },
             "prices": {
-                "sku-02": 3300,
-                "sku-01": 3300
+                "sku-02": 2310,
+                "sku-01": 2310
             }
         },
         {

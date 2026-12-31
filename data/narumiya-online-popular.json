@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T06:48:13+00:00",
+    "fetchedAt": "2026-12-31T16:32:49+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -59,25 +59,6 @@
                 "sku-13": 2524,
                 "sku-07": 2524,
                 "sku-01": 2524
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TQ8496/",
-            "title": "【wiggle wiggle|サンリオ】2WAY BIGエコバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/496/tq8496-04_1.jpg",
-            "price": "2,692円",
-            "preorder": false,
-            "stock": {
-                "variant-100173651": true,
-                "variant-100173652": true,
-                "variant-100173653": true,
-                "variant-100173654": true
-            },
-            "prices": {
-                "sku-04": 2692,
-                "sku-03": 2692,
-                "sku-02": 2692,
-                "sku-01": 2692
             }
         },
         {
@@ -162,22 +143,22 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TQ8495/",
-            "title": "【wiggle wiggle|サンリオ】ポケットエコバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/495/tq8495-01_1.jpg",
-            "price": "1,504円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TQ8496/",
+            "title": "【wiggle wiggle|サンリオ】2WAY BIGエコバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/496/tq8496-04_1.jpg",
+            "price": "2,692円",
             "preorder": false,
             "stock": {
-                "variant-100173828": true,
-                "variant-100173829": true,
-                "variant-100173830": true,
-                "variant-100173831": true
+                "variant-100173651": true,
+                "variant-100173652": true,
+                "variant-100173653": true,
+                "variant-100173654": true
             },
             "prices": {
-                "sku-01": 1504,
-                "sku-04": 1504,
-                "sku-03": 1504,
-                "sku-02": 1504
+                "sku-04": 2692,
+                "sku-03": 2692,
+                "sku-02": 2692,
+                "sku-01": 2692
             }
         },
         {
@@ -201,6 +182,25 @@
                 "sku-04": 2851,
                 "sku-07": 2851,
                 "sku-01": 2851
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TQ8495/",
+            "title": "【wiggle wiggle|サンリオ】ポケットエコバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/495/tq8495-01_1.jpg",
+            "price": "1,504円",
+            "preorder": false,
+            "stock": {
+                "variant-100173828": true,
+                "variant-100173829": true,
+                "variant-100173830": true,
+                "variant-100173831": true
+            },
+            "prices": {
+                "sku-01": 1504,
+                "sku-04": 1504,
+                "sku-03": 1504,
+                "sku-02": 1504
             }
         },
         {

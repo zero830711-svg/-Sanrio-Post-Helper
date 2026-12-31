@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T07:14:37+00:00",
+    "fetchedAt": "2026-12-31T16:59:01+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -21,21 +21,6 @@
             "prices": {
                 "sku-01": 5990,
                 "sku-05": 5990
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RX9901/",
-            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ 折りたたみミラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/901/rx9901-01_1.jpg",
-            "price": "1,400円",
-            "preorder": false,
-            "stock": {
-                "variant-98357601": true,
-                "variant-98357602": true
-            },
-            "prices": {
-                "sku-01": 1400,
-                "sku-02": 1400
             }
         },
         {
@@ -127,6 +112,21 @@
             },
             "prices": {
                 "sku-01": 3990
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RX9901/",
+            "title": "【GOTCHA ガッチャ】 日焼け ハローキティ 折りたたみミラー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/901/rx9901-01_1.jpg",
+            "price": "1,400円",
+            "preorder": false,
+            "stock": {
+                "variant-98357601": true,
+                "variant-98357602": true
+            },
+            "prices": {
+                "sku-01": 1400,
+                "sku-02": 1400
             }
         },
         {

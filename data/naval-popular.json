@@ -1,26 +1,7 @@
 {
-    "fetchedAt": "2026-12-31T07:02:30+00:00",
+    "fetchedAt": "2026-12-31T16:46:10+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN9493/",
-            "title": "ハローキティ*ワッペンジップパーカー / sqnzU HK thermal applique zip p/k / ハローキティ ユニセックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/493/tn9493-01_1.jpg",
-            "price": "8,800円",
-            "preorder": false,
-            "stock": {
-                "variant-100096580": true,
-                "variant-100096582": true,
-                "variant-100096585": true,
-                "variant-100096581": true,
-                "variant-100096583": false,
-                "variant-100096587": true
-            },
-            "prices": {
-                "sku-01": 8800,
-                "sku-04": 8800
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TF8041/",
             "title": "ハローキティ*レーススウェットパンツ / sqnzU HK lace kitty sweat pants / ハローキティ 刺繍 ユニセックス",
@@ -65,6 +46,25 @@
                 "sku-01": 8800,
                 "sku-04": 8800,
                 "sku-07": 8800
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN9493/",
+            "title": "ハローキティ*ワッペンジップパーカー / sqnzU HK thermal applique zip p/k / ハローキティ ユニセックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/493/tn9493-01_1.jpg",
+            "price": "8,800円",
+            "preorder": false,
+            "stock": {
+                "variant-100096580": true,
+                "variant-100096582": true,
+                "variant-100096585": true,
+                "variant-100096581": true,
+                "variant-100096583": false,
+                "variant-100096587": true
+            },
+            "prices": {
+                "sku-01": 8800,
+                "sku-04": 8800
             }
         },
         {

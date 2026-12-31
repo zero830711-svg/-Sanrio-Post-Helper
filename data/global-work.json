@@ -1,12 +1,12 @@
 {
-    "fetchedAt": "2026-12-31T06:52:39+00:00",
+    "fetchedAt": "2026-12-31T16:37:07+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QJ5287/",
             "title": "HELLO KITTY/アクリルセットチャーム/595372",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/287/qj5287-01_1.jpg",
-            "price": "1,493円",
+            "price": "1,344円",
             "preorder": false,
             "stock": {
                 "variant-96700562": true,
@@ -14,16 +14,16 @@
                 "variant-96700564": true
             },
             "prices": {
-                "sku-01": 1493,
-                "sku-02": 1493,
-                "sku-03": 1493
+                "sku-01": 1344,
+                "sku-02": 1344,
+                "sku-03": 1344
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QJ9984/",
             "title": "HELLO KITTY/スライドミラー/595369",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/984/qj9984-01_1.jpg",
-            "price": "1,188円",
+            "price": "1,069円",
             "preorder": false,
             "stock": {
                 "variant-96700852": false,
@@ -31,9 +31,9 @@
                 "variant-96700854": false
             },
             "prices": {
-                "sku-01": 1188,
-                "sku-02": 1188,
-                "sku-03": 1188
+                "sku-01": 1069,
+                "sku-02": 1069,
+                "sku-03": 1069
             }
         },
         {

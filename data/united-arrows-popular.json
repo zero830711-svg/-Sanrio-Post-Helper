@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T06:49:48+00:00",
+    "fetchedAt": "2026-12-31T16:34:41+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -31,21 +31,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA6561/",
-            "title": "<HELLO KITTY * UNITED ARROWS>フェイス バッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/561/ta6561-02_1.jpg",
-            "price": "17,930円",
-            "preorder": false,
-            "stock": {
-                "variant-99585683": true,
-                "variant-99585684": true
-            },
-            "prices": {
-                "sku-02": 17930,
-                "sku-01": 17930
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA6550/",
             "title": "<HELLO KITTY * UNITED ARROWS>リボン/エンブロイダリー キャップ UV",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/550/ta6550-02_1.jpg",
@@ -58,6 +43,21 @@
             "prices": {
                 "sku-02": 9900,
                 "sku-01": 9900
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA6561/",
+            "title": "<HELLO KITTY * UNITED ARROWS>フェイス バッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/561/ta6561-02_1.jpg",
+            "price": "17,930円",
+            "preorder": false,
+            "stock": {
+                "variant-99585683": true,
+                "variant-99585684": true
+            },
+            "prices": {
+                "sku-02": 17930,
+                "sku-01": 17930
             }
         },
         {
@@ -86,19 +86,6 @@
             },
             "prices": {
                 "sku-01": 10450
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC9964/",
-            "title": "<HELLO KITTY * UNITED ARROWS>扇子",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/964/tc9964-01_1.jpg",
-            "price": "7,700円",
-            "preorder": false,
-            "stock": {
-                "variant-99677995": false
-            },
-            "prices": {
-                "sku-01": 7700
             }
         },
         {
@@ -170,6 +157,19 @@
             },
             "prices": {
                 "sku-01": 11000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC9964/",
+            "title": "<HELLO KITTY * UNITED ARROWS>扇子",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/964/tc9964-01_1.jpg",
+            "price": "7,700円",
+            "preorder": false,
+            "stock": {
+                "variant-99677995": false
+            },
+            "prices": {
+                "sku-01": 7700
             }
         },
         {
