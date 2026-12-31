@@ -20,6 +20,8 @@ async function setup(page,rows,history=[],check=()=>({status:'unknown'})){
 test('paid-stock deck groups explicit variants, offers next five, does not overlap thumbnails',async({page})=>{
  const rows=[...Array.from({length:8},(_,i)=>make('food'+(i+1),'ちいかわ 弁当箱 '+(i+1))),make('stick1','ちいかわ フロッキーぷにぷにステッカー うさぎ S8824371','cocobeaumo','粧美堂'),make('stick2','ちいかわ フロッキーぷにぷにステッカー ハチワレ S8824355','cocobeaumo','粧美堂'),make('towel1','ちいかわ タオル 丸眞','marushin-onlineshop','丸眞')];
  await setup(page,rows);
+ await expect(page.locator('#otaTodayList .chi-evergreen-row')).toHaveCount(1);await expect(page.locator('#chiEvergreenNext')).toHaveCount(0);
+ await page.locator('[data-ota-today-mode=affiliate]').click();
  const cards=page.locator('#otaTodayList .chi-evergreen-row');await expect(cards).toHaveCount(5);await expect(page.locator('#chiEvergreenNext')).toBeVisible();
  await expect(page.locator('#otaTodayList .chi-stock-variants')).toHaveCount(1);await page.locator('#otaTodayList .chi-stock-variants summary').click();
  await expect(page.locator('#otaTodayList .chi-stock-variant')).toHaveCount(2);

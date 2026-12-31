@@ -9,9 +9,10 @@ function cm_public_url(mixed $url):bool{
 }
 function cm_validate(array $d,int $now):bool{
  if(($d['asOf']??'')!==cm_day($now)||!is_int($d['preparedAt']??null)||$d['preparedAt']>$now+60||$d['preparedAt']<$now-86400||!is_array($d['items']??null)||!array_is_list($d['items'])||count($d['items'])>5)return false;
- $seen=[];
+ $seen=[];$oldStock=0;
  foreach($d['items'] as $r){
   if(!is_array($r)||!in_array($r['kind']??'',['official','stock'],true)||!cm_public_url($r['url']??null)||!cm_public_url($r['image']??null)||isset($seen[$r['url']])||!is_string($r['title']??null)||mb_strlen($r['title'])<2||mb_strlen($r['title'])>500||!preg_match('/ちいかわ|chiikawa/iu',$r['title'])||!is_int($r['width']??null)||!is_int($r['height']??null)||max($r['width'],$r['height'])<640||min($r['width'],$r['height'])<1||$r['width']*$r['height']>30000000||!is_array($r['drafts']??null)||!array_is_list($r['drafts'])||count($r['drafts'])<1||count($r['drafts'])>3||!in_array($r['generation']??'', ['ai','mixed','fallback'],true))return false;
+  if($r['kind']==='stock'&&++$oldStock>1)return false;
   if($r['kind']==='stock'&&(!in_array($r['provider']??'',['amazon','rakuten'],true)||!is_int($r['price']??null)||$r['price']<0||!is_int($r['checkedAt']??null)||$r['checkedAt']>$now+60||$r['checkedAt']<$now-7200||!cm_public_url($r['affiliate']??null)))return false;
   foreach($r['drafts'] as $t)if(!is_string($t)||!str_contains($t,'#ちいかわ')||mb_strlen($t)>145||preg_match('~https?://|#pr\b|[\x00-\x08\x0b\x0c\x0e-\x1f<>]~iu',$t))return false;
   $seen[$r['url']]=true;
@@ -38,7 +39,7 @@ $token='';if(preg_match('/^Bearer\s+(.+)$/i',$_SERVER['HTTP_AUTHORIZATION']??'',
 if($origin!==''&&!$allowed)cm_out(['ok'=>false],403);
 $now=time();
 try{
- if($method==='GET'){$d=cm_cache_read();if(($d['asOf']??'')!==cm_day($now))$d=['asOf'=>cm_day($now),'preparedAt'=>null,'items'=>[]];cm_out(['ok'=>true]+$d);}
+ if($method==='GET'){$d=cm_cache_read();if(($d['asOf']??'')!==cm_day($now))$d=['asOf'=>cm_day($now),'preparedAt'=>null,'items'=>[]];else{$stock=0;$d['items']=array_values(array_filter($d['items']??[],static function($r)use(&$stock){return ($r['kind']??'')!=='stock'||++$stock===1;}));}cm_out(['ok'=>true]+$d);}
  // Only the scheduled runner (no website Origin) writes this cache.
  if($method!=='POST'||$origin!=='')cm_out(['ok'=>false],403);
  $raw=file_get_contents('php://input',false,null,0,128001);$d=json_decode((string)$raw,true);

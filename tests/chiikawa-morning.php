@@ -22,3 +22,13 @@ $d=['asOf'=>$day,'preparedAt'=>$now,'items'=>[array_intersect_key($rows[0],array
 cm_test(cm_validate($d,$now),'valid prepared cache');
 $d['items'][0]['width']=100;$d['items'][0]['height']=100;cm_test(!cm_validate($d,$now),'small photos not ready');
 echo "Chiikawa morning tests passed\n";
+$day2=(new DateTimeImmutable($day))->modify('+8 days')->format('Y-m-d');
+$url2='https://chiikawamarket.jp/products/coming-soon';
+$soon=['item'=>['url'=>$url2,'title'=>'ちいかわ 新作マスコット','image'=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/test.jpg','market'=>true,'releaseCollection'=>'https://chiikawamarket.jp/collections/'.str_replace('-','',$day2),'source'=>'ちいかわマーケット'],'facts'=>['release'=>$day2,'offerAvailable'=>false]];
+cm_test(count(cm_official_rows(['candidates'=>[$soon]],[],$day))===1,'future pre-sale official news is not rejected as sold out');
+$soon['item']['releaseCollection']='https://example.com';cm_test(cm_official_rows(['candidates'=>[$soon]],[],$day)===[],'unverified unavailable item excluded');
+$d=['asOf'=>$day,'preparedAt'=>$now,'items'=>[$d['items'][0]+[]]];$d['items'][0]['width']=1000;
+$second=$d['items'][0];$second['url']='https://item.rakuten.co.jp/casmin/second/';$d['items'][]=$second;
+cm_test(!cm_validate($d,$now),'multiple old stock drafts rejected');
+cm_test(cm_old_stock_used(cm_state([['item'=>['url'=>$url,'evergreen'=>['maker'=>'test']],'state'=>'done','time'=>$now*1000]]),$day),'old stock already posted today stops further prep');
+cm_test(!cm_old_stock_used(cm_state([['item'=>['url'=>$url,'evergreen'=>['maker'=>'test'],'shopRestock'=>true],'state'=>'done','time'=>$now*1000,'postType'=>'restock']]),$day),'confirmed restock not counted as ordinary old goods');

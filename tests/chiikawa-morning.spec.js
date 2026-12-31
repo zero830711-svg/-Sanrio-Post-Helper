@@ -20,7 +20,7 @@ test('ready section uses fresh exact stock and existing affiliate, opens cached 
  await setup(page,[item,other],[prepare(item)]);
  await expect(page.locator('#chiMorningDeck')).toBeVisible();
  await expect(page.locator('.chi-morning-row')).toHaveCount(1);
- await expect(page.locator('.chi-evergreen-row')).toHaveCount(1);
+ await expect(page.locator('.chi-evergreen-row')).toHaveCount(0);
  await page.locator('#chiMorningDeck').getByRole('button',{name:'準備済み'}).click();
  await expect(page.locator('#otaText')).toHaveValue(/推しの小物をチェック/);
  await expect(page.locator('#otaRakuten')).toHaveValue(item.affiliate);

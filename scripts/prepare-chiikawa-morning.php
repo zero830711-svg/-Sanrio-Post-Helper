@@ -7,6 +7,7 @@ function cm_canonical(string $u):string{
  if(preg_match('~^https://www\.amazon\.co\.jp/(?:dp|gp/product)/([A-Z0-9]{10})(?:[/?#]|$)~i',$u,$m))return 'https://www.amazon.co.jp/dp/'.strtoupper($m[1]);
  if(preg_match('~^https://item\.rakuten\.co\.jp/([A-Za-z0-9_-]+/[A-Za-z0-9_-]+)(?:[/?#]|$)~',$u,$m))return 'https://item.rakuten.co.jp/'.$m[1].'/';
  if(!cm_public_url($u))return '';
+ if(preg_match('~^https://chiikawa\.toho-movie\.jp/specialitem\.html#item(?:0[1-9]|[1-9][0-9])$~D',$u))return $u;
  return preg_replace('/#.*$/','',$u)??'';
 }
 function cm_state(array $history):array{
@@ -34,14 +35,21 @@ function cm_stock_presentation(string $raw):array{
  if(count($chars)>1)$lines[]='デザイン：'.implode('・',$chars);
  return ['title'=>$title,'theme'=>$theme,'lines'=>$lines,'family'=>$theme==='general'?$title:$core];
 }
-function cm_official_rows(array $daily,array $state):array{
+function cm_official_rows(array $daily,array $state,?string $today=null):array{
+ $today??=cm_day(time());
  $out=[];$seen=[];
  foreach($daily['candidates']??[] as $entry){
   $item=$entry['item']??[];$u=cm_canonical((string)($item['url']??''));$title=cm_title((string)($item['title']??''));$dayKey=(string)($item['dailyKey']??'');
   $image='';foreach(array_merge(is_array($item['images']??null)?$item['images']:[],[$item['image']??'',$item['thumbnail']??'']) as $im)if(cm_public_url($im)){$image=$im;break;}
-  if(!$u||isset($seen[$u])||cm_excluded($state,$u,$dayKey)||!$image||!preg_match('/ちいかわ|chiikawa/iu',$title)||mb_strlen($title)>90||($entry['facts']['offerAvailable']??null)===false)continue;
+  if(!$u||isset($seen[$u])||cm_excluded($state,$u,$dayKey)||!$image||!preg_match('/ちいかわ|chiikawa/iu',$title)||mb_strlen($title)>90)continue;
+  // A verified, exact dated collection that is not yet on sale is valid news.
+  // An unavailable undated item is not a stock opportunity.
+  $release=(string)($entry['facts']['release']??'');
+  if(($entry['facts']['offerAvailable']??null)===false&&!(($item['market']??false)===true&&$release>$today&&$release<=(new DateTimeImmutable($today))->modify('+14 days')->format('Y-m-d')&&($item['releaseCollection']??'')==='https://chiikawamarket.jp/collections/'.str_replace('-','',$release)))continue;
   $seen[$u]=true;$facts=$entry['facts']??[];$lines=[];$dates=[];
-  foreach(['reservation'=>'予約開始','admission'=>'受付開始','booking_deadline'=>'受付締切','release'=>'発売日','appearance'=>'登場予定','first_sale'=>'先行販売','event_start'=>'開催開始','event_end'=>'開催終了'] as $k=>$label)if(preg_match('/^20\d\d-\d\d-\d\d$/D',(string)($facts[$k]??''))){$dates[$k]=$facts[$k];$lines[]=$label.'：'.$facts[$k];}
+  $stamp=$u==='https://www.sej.co.jp/cmp/ck2612/stamp/';$movie=($item['extraSource']??'')==='movie';
+  foreach(['reservation'=>'予約開始','admission'=>'受付開始','booking_deadline'=>'受付締切','release'=>'発売日','appearance'=>'登場予定','first_sale'=>'先行販売','event_start'=>'開催開始','event_end'=>'開催終了'] as $k=>$label)if(preg_match('/^20\d\d-\d\d-\d\d$/D',(string)($facts[$k]??''))){$dates[$k]=$facts[$k];if($movie&&$k==='event_start')$label='特典配布開始予定';if($movie&&$k==='event_end')$label='配布予定最終日';if($stamp&&$k==='event_start')$label='おみくじ券開封開始';if($stamp&&$k==='event_end')$label='おみくじ券開封締切';$lines[]=$label.'：'.$facts[$k];}
+  if(($movie||$stamp)&&is_string($item['schedule']??null)&&mb_strlen($item['schedule'])<=90)$lines[]=$item['schedule'];
   if(preg_match('/^[0-9,]+円$/u',(string)($facts['price']??$item['price']??'')))$lines[]='掲載価格：'.($facts['price']??$item['price']);
   $src=(string)($item['extraSource']??(!empty($item['market'])?'market':(match($item['source']??''){'バンダイ'=>'bandai','タカラトミーアーツ'=>'takara',default=>'list'})));
   $short=[];foreach($lines as $l){if(mb_strlen(implode("\n",[$title,...$short,$l]))>118)break;$short[]=$l;}
@@ -63,17 +71,20 @@ function cm_stock_rows(string $provider,array $d,array $state,int $now):array{
  return $out;
 }
 function cm_order(array $official,array $stock):array{
- // Keep today/tomorrow items at the head, then rotate makers and categories.
+ // Preserve the collector's urgency ordering, but avoid filling with similar
+ // variants or a single publisher. No ordinary stock before official news.
  $result=[];$seen=[];$makers=[];$topics=[];
  $take=static function($r)use(&$result,&$seen,&$makers,&$topics){$seen[$r['url']]=true;$makers[$r['maker']]=true;$topics[$r['family']]=true;$result[]=$r;};
- foreach($official as $r){if(isset($seen[$r['url']])||isset($topics[$r['family']])||isset($makers[$r['maker']]))continue;$take($r);if(count($result)>=3)break;}
+ foreach($official as $r){if(isset($seen[$r['url']])||isset($topics[$r['family']])||isset($makers[$r['maker']]))continue;$take($r);if(count($result)>=5)break;}
+ foreach($official as $r){if(count($result)>=9)break;if(!isset($seen[$r['url']])&&!isset($topics[$r['family']]))$take($r);}
  usort($stock,static fn($a,$b)=>[($a['price']>0&&$a['price']<=1000)?0:1,$a['maker'],$a['url']]<=>[($b['price']>0&&$b['price']<=1000)?0:1,$b['maker'],$b['url']]);
- while($stock){$stock=array_values(array_filter($stock,static fn($r)=>!isset($seen[$r['url']])));if(!$stock)break;$i=0;
-  foreach($stock as $j=>$r)if(!isset($makers[$r['maker']])&&!isset($topics[$r['family']])){$i=$j;break;}
-  $take($stock[$i]);if(count($result)>=14)break;
- }
- foreach($official as $r)if(!isset($seen[$r['url']])&&count($result)<18)$take($r);
+ foreach($stock as $r){if(!isset($seen[$r['url']]))$take($r);if(count($result)>=14)break;}
  return $result;
+}
+function cm_old_stock_used(array $state,string $day):bool{
+ foreach($state as $r){$t=(int)($r['time']??0);$item=$r['item']??[];
+  if(($r['state']??'')==='done'&&$t>0&&cm_day((int)floor($t/1000))===$day&&(!empty($item['evergreen'])||!empty($item['ideaShop']))&&empty($item['shopRestock'])&&($r['postType']??'')!=='restock')return true;
+ }return false;
 }
 function cm_original(string $provider,string $url):string{
  if($provider==='rakuten'){
@@ -122,26 +133,27 @@ if(defined('CM_RUNNER_TEST'))return;
 $config=require $argv[1];$key=(string)($config['sync_key']??'');if(!$key)throw new RuntimeException('Private configuration unavailable');
 $base='https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/';$day=cm_day(time());
 $existing=cm_json_call($base.'chiikawa-morning.php',$key);
-if(($existing['asOf']??'')===$day&&count($existing['items']??[])>=3){echo 'Morning preparation already complete: '.count($existing['items'])." items\n";exit(0);}
+if(($existing['asOf']??'')===$day&&($existing['policy']??'')==='news-first-v1'&&count(array_filter($existing['items']??[],fn($r)=>$r['kind']==='official'))>=3){echo 'Morning preparation already complete: '.count($existing['items'])." items\n";exit(0);}
 $history=cm_json_call($base.'chiikawa-collect.php?source=history',$key);if(!isset($history['entries']))throw new RuntimeException('Private posting journal unavailable');
 $state=cm_state($history['entries']);$daily=cm_json_call($base.'chiikawa-collect.php?source=today',$key);
-$official=($daily['asOf']??'')===$day?cm_official_rows($daily,$state):[];
-$stock=[];foreach(['casmin','gourmandise','cocobeaumo','sp-rendez-vous','marushin-onlineshop','lecdirect','lecdirect-2'] as $shop){$d=cm_json_call($base.'product-flow.php?action=chiikawa-stock',$key,['shop'=>$shop],20);$stock=array_merge($stock,cm_stock_rows('rakuten',$d,$state,time()));}
+$official=($daily['asOf']??'')===$day?cm_official_rows($daily,$state,$day):[];
+$stock=[];if(!cm_old_stock_used($state,$day)){foreach(['casmin','gourmandise','cocobeaumo','sp-rendez-vous','marushin-onlineshop','lecdirect','lecdirect-2'] as $shop){$d=cm_json_call($base.'product-flow.php?action=chiikawa-stock',$key,['shop'=>$shop],20);$stock=array_merge($stock,cm_stock_rows('rakuten',$d,$state,time()));}
 $makers=['スケーター','グルマンディーズ','粧美堂','カミオジャパン','マリモクラフト','サンスター文具','丸眞','エンスカイ','バンダイ','サン・アロー'];
 $tz=new DateTimeZone('Asia/Tokyo');$rotation=intdiv((new DateTimeImmutable('today',$tz))->getTimestamp(),86400)*2;
-foreach([0,1] as $off){if($off)sleep(6);$d=cm_json_call($base.'amazon-creators.php?action=chiikawa-stock',$key,['maker'=>$makers[($rotation+$off)%count($makers)]],30);$stock=array_merge($stock,cm_stock_rows('amazon',$d,$state,time()));}
+foreach([0,1] as $off){if($off)sleep(6);$d=cm_json_call($base.'amazon-creators.php?action=chiikawa-stock',$key,['maker'=>$makers[($rotation+$off)%count($makers)]],30);$stock=array_merge($stock,cm_stock_rows('amazon',$d,$state,time()));}}
 $prepared=[];$existingByUrl=array_column($existing['items']??[],null,'url');$calls=0;$tried=0;
 foreach(cm_order($official,$stock) as $r){
- if(count($prepared)>=5||$tried>=10||$calls>=5)break;$tried++;
+ if(count($prepared)>=5||$tried>=12||$calls>=5)break;
+ if($r['kind']==='stock'&&count(array_filter($prepared,fn($a)=>$a['kind']==='stock'))>=1)continue;$tried++;
  $photo=cm_photo($r,$base,$key);if(!$photo)continue;
  $prev=$existingByUrl[$r['url']]??null;
- if($prev&&$prev['title']===$r['title']&&$prev['image']===$r['image']&&($prev['price']??null)===($r['price']??null))$text=['drafts'=>$prev['drafts'],'generation'=>$prev['generation']];
+ if($prev&&$prev['title']===$r['title']&&$prev['image']===$r['image']&&($prev['price']??null)===($r['price']??null)&&($prev['facts']??null)===($r['facts']??null))$text=['drafts'=>$prev['drafts'],'generation'=>$prev['generation']];
  else{$calls++;$d=cm_json_call($base.'otaota.php?action=listing_draft',$key,$r['payload'],80);$text=cm_drafts($r,$d);}
  if(!$text['drafts'])continue;
  $prepared[]=array_intersect_key($r,array_flip(['kind','provider','code','url','title','image','affiliate','price','checkedAt','dayKey','facts']))+$photo+$text;
 }
-if(!$prepared){echo "No photo-backed verified morning drafts; retained earlier result\n";exit(0);}
-$d=['asOf'=>$day,'preparedAt'=>time(),'items'=>$prepared];if(!cm_validate($d,time()))throw new RuntimeException('Morning cache validation failed');
+if(!$prepared)echo "No photo-backed verified morning drafts; leaving candidate count empty rather than reusing old stock\n";
+$d=['asOf'=>$day,'policy'=>'news-first-v1','preparedAt'=>time(),'items'=>$prepared];if(!cm_validate($d,time()))throw new RuntimeException('Morning cache validation failed');
 $save=cm_json_call($base.'chiikawa-morning.php',$key,$d,25,false);
 if(($save['count']??-1)!==count($prepared))throw new RuntimeException('Morning cache save failed');
 $read=cm_json_call($base.'chiikawa-morning.php',$key);

@@ -15,7 +15,7 @@ async function setup(page,rows,history=[],check=()=>({status:'unknown'})){
  await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,checkedAt:stamp(),items:[],partnerTag:'test-22'}}));
  await page.route('https://thumbnail.image.rakuten.co.jp/**',r=>r.fulfill({body:png,contentType:'image/png'}));
  await page.route('https://image.rakuten.co.jp/**',r=>r.fulfill({body:png,contentType:'image/png'}));
- await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();return {writes,calls};
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();await page.locator('[data-ota-today-mode=affiliate]').click();return {writes,calls};
 }
 
 test('exact post CTR and adequately sampled category/character data outrank price, unknown stock and weak evidence never claimed',async({page})=>{
