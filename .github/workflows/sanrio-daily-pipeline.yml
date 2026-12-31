@@ -62,6 +62,8 @@ on:
       - .github/workflows/sanrio-daily-pipeline.yml
   schedule:
     - cron: '35 21 * * *'
+  # Recovery: run current main when a scheduled run is delayed. The live
+  # concurrency group and daily WordPress checkpoint preserve publication limits.
   workflow_dispatch:
 permissions:
   contents: read
