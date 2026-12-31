@@ -375,15 +375,19 @@ jobs:
   instagram-alert-pilot:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.instagram_alert_only)
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s tests -p test_instagram_alert_pilot.py
-      - name: Check Google Alerts RSS (candidate URLs only)
+      - run: python3 -m unittest discover -s tests -p test_instagram_alert_pilot.py && php -l server/lolipop/sanrio-ig-alert-candidates.php && php tests/instagram-alert-reader.php && node --test tests/instagram-alert-inbox.test.cjs
+      - name: Check Google Alerts RSS and save private candidates
         env:
           SANRIO_HK_INSTAGRAM_ALERT_RSS_URL: ${{ secrets.SANRIO_HK_INSTAGRAM_ALERT_RSS_URL }}
-        run: python3 scripts/instagram-alert-pilot.py
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+        run: python3 scripts/instagram-alert-sync.py

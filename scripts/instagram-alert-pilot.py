@@ -32,7 +32,7 @@ def valid_feed(url):
     return bool(a and a.hostname == "www.google.com" and not a.query and not a.fragment
                 and re.fullmatch(r"/alerts/feeds/[A-Za-z0-9_-]{1,200}/[A-Za-z0-9_-]{1,200}/?", a.path))
 
-def candidate_code(url):
+def candidate_post(url):
     a = clean_https(url)
     if not a:
         return None
@@ -44,8 +44,12 @@ def candidate_code(url):
         a = clean_https(targets[0])
     if not a or a.hostname not in {"instagram.com", "www.instagram.com"}:
         return None
-    m = re.fullmatch(r"/(?:[A-Za-z0-9_.]+/)?(?:p|reel)/([A-Za-z0-9_-]{5,30})/?", a.path)
-    return m.group(1) if m else None
+    m = re.fullmatch(r"/(?:[A-Za-z0-9_.]+/)?(p|reel)/([A-Za-z0-9_-]{5,30})/?", a.path)
+    return (m.group(2), 'https://www.instagram.com/'+m.group(1)+'/'+m.group(2)+'/') if m else None
+
+def candidate_code(url):
+    post = candidate_post(url)
+    return post[0] if post else None
 
 def inspect_feed(raw):
     if len(raw) > MAX_BYTES or re.search(rb"<!\s*(?:DOCTYPE|ENTITY)", raw, re.I):
@@ -54,15 +58,18 @@ def inspect_feed(raw):
     if root.tag != ATOM + "feed" or ACCOUNT not in (root.findtext(ATOM + "title") or "").lower():
         raise ValueError("unexpected feed")
     codes = set()
+    urls = {}
     alert_days = {}
     candidate_entries = 0
     entries = root.findall(ATOM + "entry")
     for entry in entries:
         entry_codes = set()
         for link in entry.findall(ATOM + "link"):
-            code = candidate_code(link.get("href", ""))
-            if code:
+            post = candidate_post(link.get("href", ""))
+            if post:
+                code, canonical = post
                 entry_codes.add(code)
+                urls.setdefault(code, canonical)
         if not entry_codes:
             continue
         candidate_entries += 1
@@ -74,6 +81,7 @@ def inspect_feed(raw):
                 alert_days[code] = date
     digest = hashlib.sha256("\n".join(sorted(codes)).encode()).hexdigest()[:16]
     return {
+        "candidates": [{"url": urls[code], "alertDay": alert_days.get(code)} for code in sorted(codes)[:100]],
         "entries": len(entries), "unique": len(codes), "baseline": len(codes & BASELINE),
         "reference": len(codes & REFERENCE), "reference_total": len(REFERENCE),
         "non_candidate_entries": len(entries) - candidate_entries,
@@ -105,7 +113,16 @@ class NoRedirect(u.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
 
-def main():
+def fetch_observation():
+    url = os.environ.get('SANRIO_HK_INSTAGRAM_ALERT_RSS_URL', '')
+    if not valid_feed(url):
+        raise ValueError('missing or invalid configuration')
+    req = u.Request(url, headers={'Accept':'application/atom+xml, application/xml','User-Agent':'SanrioPostHelperAlertsPilot/1.0'})
+    with u.build_opener(NoRedirect()).open(req, timeout=20) as response:
+        raw = response.read(MAX_BYTES+1)
+    return inspect_feed(raw)
+
+def main(persist=None):
     # Pilot runs at most seven scheduled JST calendar days. Manual runs always work.
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and not (
@@ -113,19 +130,15 @@ def main():
     ):
         print("[instagram-alert-pilot] scheduled trial ended; no request")
         return 0
-    url = os.environ.get("SANRIO_HK_INSTAGRAM_ALERT_RSS_URL", "")
-    if not valid_feed(url):
-        print("[instagram-alert-pilot] failed: missing or invalid feed configuration")
-        return 1
     try:
-        req = u.Request(url, headers={"Accept": "application/atom+xml, application/xml", "User-Agent": "SanrioPostHelperAlertsPilot/1.0"})
-        with u.build_opener(NoRedirect()).open(req, timeout=20) as response:
-            raw = response.read(MAX_BYTES + 1)
-        observation = inspect_feed(raw)
+        observation = fetch_observation()
     except Exception:
-        # Do not print exception details: URL contains private feed identifiers.
         print("[instagram-alert-pilot] failed: feed unavailable or invalid response")
+        if persist:
+            persist("error", [])
         return 1
+    if persist:
+        persist("ok", observation["candidates"])
     result = (f"[instagram-alert-pilot] JST={today} entries={observation['entries']} "
               f"unique_candidates={observation['unique']} baseline_matches={observation['baseline']}/3 "
               f"reference_matches={observation['reference']}/{observation['reference_total']} "

@@ -37,7 +37,22 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(b["dated_candidates"], 0)
         self.assertEqual(len(set(a["candidate_tokens"]) & set(b["candidate_tokens"])), 1)
         self.assertEqual(len(set(b["candidate_tokens"]) - set(a["candidate_tokens"])), 1)
-        self.assertNotIn("DhnBBv0BFQr", str(a))
+        self.assertNotIn("DhnBBv0BFQr", str(a["candidate_tokens"]))
+        self.assertIn({"url":"https://www.instagram.com/p/DhmNh34BMq0/","alertDay":"2027-01-01"},a["candidates"])
+    def test_reel_and_persist_without_log_urls(self):
+        from unittest.mock import patch
+        import io
+        from contextlib import redirect_stdout
+        raw=b'<feed xmlns="http://www.w3.org/2005/Atom"><title>sanriogiftgatehk</title><entry><link href="https://www.instagram.com/reel/abcde/?x=1"/></entry></feed>'
+        observation=pilot.inspect_feed(raw)
+        self.assertEqual(observation["candidates"], [{"url":"https://www.instagram.com/reel/abcde/","alertDay":None}])
+        records=[]
+        output=io.StringIO()
+        with patch.object(pilot,"fetch_observation",return_value=observation), patch.dict(pilot.os.environ,{"GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_STEP_SUMMARY":""}), redirect_stdout(output):
+            self.assertEqual(pilot.main(lambda state,rows: records.append((state,rows))),0)
+        self.assertEqual(records,[("ok",observation["candidates"])])
+        self.assertNotIn("https://",output.getvalue())
+        self.assertNotIn("abcde",output.getvalue())
     def test_empty_and_invalid(self):
         self.assertEqual(pilot.parse_feed(b'<feed xmlns="http://www.w3.org/2005/Atom"><title>sanriogiftgatehk</title></feed>')[:3], (0, 0, 0))
         for raw in [b"<html/>", b"<!DOCTYPE a><a/>", b"<broken"]:

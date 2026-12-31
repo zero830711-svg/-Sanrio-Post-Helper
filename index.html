@@ -611,7 +611,14 @@
 <div id="soBrowse">
  <details id="soShelf" hidden><summary id="soShelfSummary">下書きの続き</summary><div id="soShelfList"></div></details>
  <div class="today-head"><h2 class="section-title">海外のサンリオ情報</h2><button class="small-btn" type="button" id="soRefresh">更新</button></div>
- <button type="button" class="small-btn sph-ig-launch" data-sph-ig-account="sanrio">Instagram URL取り込み</button>
+ <button id="sphIgAlertsLauncher" type="button" class="small-btn sph-ig-launch" data-sph-ig-account="sanrio">Instagram URL取り込み</button>
+ <section id="sphIgAlerts" aria-labelledby="sphIgAlertsTitle">
+   <div class="sph-ig-alert-head"><div><h3 id="sphIgAlertsTitle">Instagram 新着候補</h3><small>香港 · @sanriogiftgatehk</small></div><button id="sphIgAlertsRefresh" class="small-btn" type="button">更新</button></div>
+   <p id="sphIgAlertsStatus" class="backup-note" role="status">開くと取得します。</p>
+   <div id="sphIgAlertsList"></div>
+   <button id="sphIgAlertsMore" type="button" class="small-btn" hidden>もっと見る</button>
+   <p class="backup-note">Google Alertsによる検証中の候補です。投稿日・投稿者・全件取得は保証されません。</p>
+ </section>
  <p id="soStatus" class="backup-note" aria-live="polite">公式情報を確認中…</p>
  <div class="so-buttons so-regions" role="group" aria-label="地域">
   <button type="button" data-so-region="all" aria-pressed="true">すべて</button><button type="button" data-so-region="TW">台湾</button><button type="button" data-so-region="KR">韓国</button><button type="button" data-so-region="CN">中国</button><button type="button" data-so-region="HK">香港</button>
@@ -1468,7 +1475,7 @@
 <script src="./archive-score.js?v=3775"></script>
 <script src="./product-copy-style.js?v=2026.12.31-3816"></script>
 <script src="./today-plus.js?v=3780"></script>
-<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=3818"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=4"></script><script src="./app.js?v=2027.01.01-3823"></script>
+<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=3818"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=4"></script><script src="./app.js?v=2027.01.01-3824"></script>
 <script src="./candidate-edit.js?v=2026.12.31-3816"></script>
 <script src="./reuse-draft.js?v=2026.12.31-3816"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
@@ -1508,7 +1515,7 @@ window.addEventListener("load",()=>{
 <link rel="stylesheet" href="./post-quick.css?v=3821"><script src="./post-quick.js?v=3821"></script><script src="./ai-quality-view.js?v=3821"></script>
 <script src="./recall.js?v=2026.12.31-3816"></script>
 <script src="./x-zip-update.js?v=4"></script>
-<link rel="stylesheet" href="./instagram-import.css?v=2027.01.01-3823">
+<link rel="stylesheet" href="./instagram-import.css?v=2027.01.01-3824">
 <dialog id="sphIgImportDialog" aria-labelledby="sphIgImportHeading">
   <div class="sph-ig-heading"><h2 id="sphIgImportHeading">Instagram URL取り込み</h2><button id="sphIgImportClose" class="small-btn" type="button" autofocus>閉じる</button></div>
   <p id="sphIgImportAccount" class="backup-note"></p>
@@ -1525,13 +1532,26 @@ window.addEventListener("load",()=>{
     <label>商品名・テーマ（任意）<input id="sphIgImportTitle" maxlength="160" placeholder="商品名・キャラクターなど"></label>
     <label>原文で確認した情報・メモ（任意）<textarea id="sphIgImportMemo" rows="4" maxlength="6000" placeholder="発売日・価格・地域など、確認済み情報"></textarea></label>
     <div class="sph-ig-actions"><button id="sphIgImportSaveMemo" class="small-btn" type="button">メモを保存</button><button id="sphIgImportCopy" class="small-btn primary" type="button">ChatGPT依頼文をコピー</button><button id="sphIgImportRemove" class="small-btn" type="button">候補を削除</button></div>
+    <section id="sphIgAlertAi" aria-label="香港候補の翻訳・投稿文" hidden>
+      <h3>翻訳・AI投稿文</h3>
+      <p class="backup-note">公式表示を確認し、上のメモに原文を貼り付けてください。本文・メモのみ既存のGroq文章AIに送信します。画像や認証情報は送信しません。</p>
+      <label class="sph-ig-confirm"><input type="checkbox" id="sphIgAlertConfirmed"> @sanriogiftgatehk 本人の投稿・原文を確認しました</label>
+      <button id="sphIgAlertGenerate" class="small-btn primary" type="button">日本語翻訳＋投稿文3案</button>
+      <p id="sphIgAlertAiStatus" class="backup-note" role="status"></p>
+      <div id="sphIgAlertOutputs" hidden>
+        <label>日本語訳<textarea data-ig-draft="translation" rows="4"></textarea></label><button class="small-btn" type="button" data-ig-copy="translation">訳をコピー</button>
+        <label>X 簡潔（145文字以内）<textarea data-ig-draft="xShort" rows="4"></textarea></label><button class="small-btn" type="button" data-ig-copy="xShort">X短文をコピー</button>
+        <label>X 詳細（500文字以内）<textarea data-ig-draft="xLong" rows="6"></textarea></label><button class="small-btn" type="button" data-ig-copy="xLong">X詳細をコピー</button>
+        <label>Threads（150文字以内）<textarea data-ig-draft="threads" rows="4"></textarea></label><button class="small-btn" type="button" data-ig-copy="threads">Threads文をコピー</button>
+      </div>
+    </section>
     <textarea id="sphIgImportPromptText" aria-label="コピー用の依頼文" readonly rows="5" hidden></textarea>
   </section>
   <h3 id="sphIgImportCount">保存済み 0件</h3>
   <p class="backup-note">この端末だけに保存します。Instagramのログイン・画像ダウンロード・自動投稿は行いません。</p>
   <div id="sphIgImportList" aria-label="保存済みのInstagram投稿"></div>
 </dialog>
-<script src="./instagram-import.js?v=2027.01.01-3823"></script>
+<script src="./instagram-import.js?v=2027.01.01-3824"></script>
 </body>
 </html>
 
