@@ -29,11 +29,68 @@ function mount(root,parent){
  const b=el('button','詳しい分析');b.type='button';b.onclick=()=>{current=key;tab='access';render()};c.append(b);body.append(c);}
  function render(){
   buttons(sites,siteNames,current,id=>{current=id;tab='access'});buttons(periods,[['7','7日間'],['28','28日間']],period,id=>{period=id});
-  tabs.hidden=current==='all';if(current!=='all')buttons(tabs,[['access','アクセス'],['search','検索'],['affiliate','購入先'],['index','登録状況']],tab,id=>{tab=id});
+  tabs.hidden=current==='all';if(current!=='all')buttons(tabs,[['access','アクセス'],['search','検索'],['affiliate','購入先'],['index','登録状況'],['ai','AI検索'],['bing','Bing'],['speed','速度'],['bot','巡回']],tab,id=>{tab=id});
   body.replaceChildren();if(loading&&!data){text('集計中…');return}if(!data){text('「更新」で取得してください。');return}
   if(current==='all'){summaryCard('sanrio',data.sites.sanrio);summaryCard('smart',data.sites.smart);text('GA4とSearch Consoleの集計日は異なります。数値は確認できた取得行の集計で、未取得日は0に含めません。');return}
   const s=data.sites[current];if(s?.status!=='ok'){text('このサイトは読み取れませんでした。もう一度更新してください。');return}
   const w=s.periods?.[period],ga=w?.ga||{},g=w?.search||{},ix=s.index||{};
+  const ext=s.ext_search?.data||{},end=ext.end,days=Number(period);
+  const after=end?new Date(Date.parse(end)-(days-1)*86400000).toISOString().slice(0,10):'';
+  const within=d=>d>=after&&d<=end;
+  const descState=x=>x?.state==='empty'?'該当行なし':x?.state==='http404'?'データなし（404）':'未取得 '+(x?.state||'');
+  const sum=(rows,k)=>rows.reduce((v,a)=>v+Number(a[k]||0),0);
+  const rates=(c,i)=>i+'表示 ／ '+c+'クリック ／ CTR '+(i?(100*c/i).toFixed(2)+'%':'算出不可');
+  if(tab==='ai'){
+   section('Google生成AI検索');text('ウェブ検索全体の内数です。速報値を含みます。平均順位と検索語は対象外です。');
+   if(ext.ai?.state!=='ok'){text(descState(ext.ai));return}
+   const rows=ext.ai.rows.filter(a=>within(a[0])).sort((a,b)=>a[0].localeCompare(b[0]));
+   text(after+' ～ '+end+' ／ 記録 '+rows.length+'日');
+   if(rows.length)row('期間合計',rates(sum(rows,1),sum(rows,2)));else text('期間内の記録なし');
+   chart(rows.map(([date,c,i])=>({date,i})),'i','日別表示回数');
+   section('表示された記事');
+   const by=new Map();
+   for(const [day,url,c,i] of ext.ai_pages?.rows||[])if(within(day)){const v=by.get(url)||[0,0];by.set(url,[v[0]+c,v[1]+i])}
+   if(!by.size)text(ext.ai_pages?.state==='ok'?'期間内の記録なし':descState(ext.ai_pages));
+   for(const [url,[c,i]] of [...by].sort((a,b)=>b[1][1]-a[1][1]).slice(0,15))row(shortUrl(url,s.domain),rates(c,i),url,s.domain);
+   section('日別の表示とクリック');for(const [date,c,i] of rows.reverse())row(date,rates(c,i));return
+  }
+  if(tab==='bing'){
+   section('Bing 検索');text('取得 '+date(s.ext_search?.day)+' ／ Googleとは別集計');
+   for(const [key,label] of [['GetRankAndTrafficStats','サイト全体'],['GetCrawlStats','クロール'],['GetQueryStats','検索語'],['GetPageStats','ページ']]){
+    const v=ext[key];section(label);
+    if(v?.state!=='ok'){text(descState(v));continue}
+    const last=v.rows[0].day,cut=new Date(Date.parse(last)-(days-1)*86400000).toISOString().slice(0,10),rs=v.rows.filter(x=>x.day>=cut);
+    text('最終記録 '+last+' ／ API返却分');
+    if(key==='GetCrawlStats'){for(const a of rs.slice(0,5))row(a.day,'クロール '+fmt(a.CrawledPages)+' ／ エラー '+fmt(a.CrawlErrors)+' ／ 登録 '+fmt(a.InIndex));continue}
+    if(key==='GetRankAndTrafficStats'){row('期間合計',rates(sum(rs,'Clicks'),sum(rs,'Impressions')));continue}
+    const by=new Map();for(const a of rs){const k=a.Page||a.Query;if(k)by.set(k,[...(by.get(k)||[]),a])}
+    for(const [k,items] of [...by].sort((a,b)=>sum(b[1],'Impressions')-sum(a[1],'Impressions')).slice(0,10))row(k,rates(sum(items,'Clicks'),sum(items,'Impressions')),key==='GetPageStats'?k:null,s.domain)
+   }return
+  }
+  if(tab==='speed'){
+   section('モバイル速度　'+date(s.ext_speed?.day));text('最新測定。ラボは単発、CrUXは実利用の75パーセンタイル。時間はミリ秒、CLSは単位なし。');
+   const val=v=>v==null?'未取得':String(Math.round(Number(v)*1000)/1000);
+   const field=x=>x?.state==='ok'?['LCP','CLS','INP'].map((k,i)=>k+' '+val(x.rows.values[i])).join(' ／ '):descState(x);
+   for(const x of s.ext_speed?.data||[]){
+    row(shortUrl(x.url,s.domain)||'トップ',x.lab.state==='ok'?'ラボ '+['LCP','CLS','TBT','初期応答'].map((k,i)=>k+' '+val(x.lab.rows.values[i])).join(' ／ '):descState(x.lab),x.url,s.domain);
+    text('CrUX ページ '+field(x.field));if(x.origin)text('CrUX サイト全体 '+field(x.origin));
+    for(const tip of x.lab.rows?.tips||[])text('改善候補　'+tip)
+   }return
+  }
+  if(tab==='bot'){
+   section('Googlebot 生ログ');text('ロリポップの取得済み日だけを表示。DNSの逆引き・正引きで確認したリクエスト数です。');
+   if(!s.bot?.length)text('未取込');
+   for(const [day,n,paths,e4,e5,other] of (s.bot||[]).slice(0,days))row(day,n+'回 ／ '+paths+'パス ／ 4xx '+e4+'件 ／ 5xx '+e5+'件 ／ 未確認 '+other+'件');
+   const details=el('details'),a=el('textarea'),b=el('button','集計を保存'),msg=el('p');
+   a.placeholder='集計済みの数値JSONのみ';a.setAttribute('aria-label','ログ集計JSON');b.type='button';
+   details.append(el('summary','集計データ取込'),a,b,msg);body.append(details);
+   b.onclick=async()=>{b.disabled=true;try{
+    const values=JSON.parse(a.value);
+    if(!Array.isArray(values)||!values.every(v=>Array.isArray(v)&&v.length===7&&['smart','sanrio'].includes(v[0])&&/^\d{4}-\d\d-\d\d$/.test(v[1])&&v.slice(2).every(Number.isSafeInteger)))throw Error();
+    const r=await fetch(ENDPOINT,{method:'POST',headers:{Authorization:'Bearer '+localStorage.getItem('sanrioCloudSyncKey').trim(),'Content-Type':'application/json'},body:JSON.stringify(values),redirect:'error'});
+    if(!r.ok||!(await r.json()).ok)throw Error();await load()
+   }catch{msg.textContent='保存できませんでした。入力形式と接続を確認してください。'}finally{b.disabled=false}};return
+  }
   if(tab==='access'){
    text('GA4：'+coverage(ga)+' ／ 日本時間');text(sourceText(s.sources?.ga4_total?.parsedDays?s.sources.ga4_total:s.sources?.ga4));
    const grid=el('div',null,'ssi-grid');metric(grid,'ページ閲覧',fmt(ga.pv)+' PV',ga.basis==='page_rows_only'?'取得行の合計':'サイト全体の日別集計');metric(grid,'セッション',fmt(ga.sessions),ga.basis==='page_rows_only'?'サイト全体の計測待ち':'');body.append(grid);if(period==='7')text(delta(ga.weekChange));

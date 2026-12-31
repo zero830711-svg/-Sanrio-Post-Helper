@@ -39,8 +39,8 @@ def psi(url):
     values=[a.get(k,{}).get('numericValue') for k in ['largest-contentful-paint','cumulative-layout-shift','total-blocking-time','server-response-time']]
     tips=[x['title'] for x in a.values() if x.get('score') is not None and x['score']<.9 and x.get('scoreDisplayMode')=='metricSavings' and x.get('title')]
     return dict(values=values,tips=tips[:4])
-def crux(url):
-    record=request('https://chromeuxreport.googleapis.com/v1/records:queryRecord?key='+env['SPEED'],{'url':url,'formFactor':'PHONE'})['record']
+def crux(url,kind="url"):
+    record=request('https://chromeuxreport.googleapis.com/v1/records:queryRecord?key='+env['SPEED'],{kind:url,'formFactor':'PHONE'})['record']
     return dict(period=record['collectionPeriod'],values=[record['metrics'].get(k,{}).get('percentiles',{}).get('p75') for k in ['largest_contentful_paint','cumulative_layout_shift','interaction_to_next_paint']])
 def get(site):
     data=dict(end=str(end),at=dt.datetime.now(dt.timezone.utc).isoformat())
@@ -59,6 +59,8 @@ def get(site):
         def measure(url):
             return dict(url=url,field=attempt(lambda:crux(url)),lab=attempt(lambda:psi(url)))
         with ThreadPoolExecutor(3) as pool:speed=list(pool.map(measure,dict.fromkeys(targets)))
+        speed[0]['origin']=attempt(lambda:crux(site.rstrip('/'),'origin'))
+        print(site,'Origin CrUX',speed[0]['origin']['state'])
     print(site,{k:v['state'] for k,v in data.items() if isinstance(v,dict)},[(v['lab']['state'],v['field']['state']) for v in speed],flush=True)
     return data,speed
 for site,table in [('https://sanrio-fan.site/','sph_metrics_daily'),('https://smart-worklab.com/','swl_metrics_daily')]:

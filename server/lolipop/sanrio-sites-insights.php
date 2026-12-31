@@ -90,14 +90,28 @@ ini_set('display_errors','0');header('Cache-Control: no-store, private');header(
 try{
  $config=require __DIR__.'/config.php';$origin=$_SERVER['HTTP_ORIGIN']??'';
  if($origin!==''&&in_array($origin,$config['allowed_origins']??[],true)){header('Access-Control-Allow-Origin: '.$origin);header('Vary: Origin');}
- header('Access-Control-Allow-Headers: Authorization');header('Access-Control-Allow-Methods: GET, OPTIONS');
+ header('Access-Control-Allow-Headers: Authorization, Content-Type');header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
  if(($_SERVER['REQUEST_METHOD']??'')==='OPTIONS'){http_response_code(204);exit;}
- if(($_SERVER['REQUEST_METHOD']??'')!=='GET'){http_response_code(405);echo '{"ok":false}';exit;}
+ if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','POST'],true)){http_response_code(405);echo '{"ok":false}';exit;}
  $token=preg_match('/^Bearer (.+)$/D',$_SERVER['HTTP_AUTHORIZATION']??'',$m)?$m[1]:'';
  if(empty($config['sync_key'])||!hash_equals((string)$config['sync_key'],$token)){http_response_code(401);echo '{"ok":false}';exit;}
  $db=new PDO($config['db_dsn'],$config['db_user'],$config['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$out=[];
+ if($_SERVER['REQUEST_METHOD']==='POST'){
+  $rows=json_decode(file_get_contents('php://input',false,null,0,32768),true);
+  if(!is_array($rows)||!$rows||count($rows)>180){http_response_code(400);exit;}
+  $db->beginTransaction();
+  foreach($rows as $r){
+   if(!is_array($r)||array_keys($r)!==range(0,6)||!in_array($r[0],['smart','sanrio'],true)||!is_string($r[1])||!preg_match('/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/D',$r[1])||date('Y-m-d',strtotime($r[1]))!==$r[1])throw new Exception();
+   foreach(array_slice($r,2) as $v)if(!is_int($v)||$v<0||$v>100000000)throw new Exception();
+   if($r[3]>$r[2]||$r[4]+$r[5]>$r[2])throw new Exception();
+   $t=$r[0]==='smart'?'swl_metrics_daily':'sph_metrics_daily';
+   $db->prepare("INSERT INTO $t(source,report_day,payload) VALUES('bot_verified',?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)")->execute([$r[1],json_encode(array_slice($r,1))]);
+  }
+  $db->commit();echo '{"ok":true}';exit;
+ }
  foreach(['sanrio','smart'] as $k){try{$out[$k]=ssi_site($db,$k);}catch(Throwable $e){$out[$k]=['status'=>'unavailable'];}}
  foreach(['sanrio'=>'sph_metrics_daily','smart'=>'swl_metrics_daily'] as $key=>$table){
+  try{foreach($db->query("SELECT payload FROM $table WHERE source='bot_verified' ORDER BY report_day DESC LIMIT 28") as $r)$out[$key]['bot'][]=json_decode($r['payload'],true);}catch(Throwable $ignored){}
   foreach(['ext_search','ext_speed'] as $src){
    try{
     $q=$db->prepare("SELECT report_day,payload FROM $table WHERE source=? ORDER BY report_day DESC LIMIT 1");
