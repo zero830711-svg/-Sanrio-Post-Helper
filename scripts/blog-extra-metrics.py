@@ -96,8 +96,5 @@ for site,table in [('https://sanrio-fan.site/','sph_metrics_daily'),('https://sm
                 if request('https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/'+name,rows,{'X-Metrics':key})!=len(rows):raise RuntimeError('DB write')
             save([['ext_search',str(today),data]]+([['ext_speed',str(today),speed]] if speed else []))
             print(site,'MySQL verified',flush=True)
-            if table=='swl_metrics_daily':
-                with open('server/lolipop/sanrio-sites-insights.php','rb') as reader:
-                    f.storbinary('STOR sanrio-sites-insights.php',reader)
         finally:
             f.delete(name)

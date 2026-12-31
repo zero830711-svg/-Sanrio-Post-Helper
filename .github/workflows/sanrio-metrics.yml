@@ -14,7 +14,7 @@ on:
     - cron: '17 19 * * *'
   push:
     branches: [main]
-    paths: ['.github/workflows/sanrio-metrics.yml', 'scripts/google-metrics-quality.py', 'scripts/sanrio-insights.py', 'scripts/swl-index-inspection.py', 'server/lolipop/sanrio-insights.php', 'tests/test_google_metrics_quality.py']
+    paths: ['.github/workflows/sanrio-metrics.yml', 'server/lolipop/sanrio-sites-insights.php', 'scripts/blog-extra-metrics.py', 'scripts/google-metrics-quality.py', 'scripts/sanrio-insights.py', 'scripts/swl-index-inspection.py', 'server/lolipop/sanrio-insights.php', 'tests/test_google_metrics_quality.py']
 permissions:
   contents: read
   id-token: write
@@ -29,6 +29,25 @@ jobs:
         with:
           persist-credentials: false
       - run: php -l server/lolipop/sanrio-insights.php && node --check sanrio-insights.js && python3 -m unittest discover -s tests -p 'test_google_metrics_quality.py'
+      - run: php -l server/lolipop/sanrio-sites-insights.php && node --check sanrio-sites-dashboard.js && python3 -m py_compile scripts/blog-extra-metrics.py
+      - name: Publish verified dashboard reader
+        if: github.ref == 'refs/heads/main'
+        env:
+          HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+          USER_FTP: ${{ secrets.LOLIPOP_FTP_USER }}
+          PASS_FTP: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+        run: |
+          python3 - <<'PY'
+          import os,ftplib,ssl
+          with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=40) as f:
+              f.connect(os.environ['HOST'])
+              f.login(os.environ['USER_FTP'],os.environ['PASS_FTP'])
+              f.prot_p()
+              f.cwd(os.environ['DIR'])
+              with open('server/lolipop/sanrio-sites-insights.php','rb') as reader:
+                  f.storbinary('STOR sanrio-sites-insights.php',reader)
+          PY
   sync:
     if: github.ref == 'refs/heads/main' && github.event_name != 'push' && !inputs.extras_only && !inputs.smart_only
     runs-on: ubuntu-latest
