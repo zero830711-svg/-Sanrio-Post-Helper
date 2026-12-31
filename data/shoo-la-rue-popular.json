@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T22:24:41+00:00",
+    "fetchedAt": "2026-12-31T06:54:15+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -59,8 +59,8 @@
                 "variant-99379890": true,
                 "variant-99379894": true,
                 "variant-99379883": false,
-                "variant-99379891": false,
                 "variant-99379887": false,
+                "variant-99379891": false,
                 "variant-99379895": false,
                 "variant-99379884": false,
                 "variant-99379888": true,
@@ -79,21 +79,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR1105/",
-            "title": "【HELLO KITTYコラボ】カラビナ付きポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/105/tr1105-01_1.jpg",
-            "price": "2,798円",
-            "preorder": false,
-            "stock": {
-                "variant-100187516": true,
-                "variant-100187517": true
-            },
-            "prices": {
-                "sku-01": 2798,
-                "sku-02": 2798
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW9130/",
             "title": "【HELLO KITTY コラボ】バイカラーニットトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/130/sw9130-01_1.jpg",
@@ -109,18 +94,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW9128/",
-            "title": "【HELLO KITTY コラボ】ストラップ付カードケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/128/sw9128-01_1.jpg",
-            "price": "2,998円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TR1105/",
+            "title": "【HELLO KITTYコラボ】カラビナ付きポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/105/tr1105-01_1.jpg",
+            "price": "2,798円",
             "preorder": false,
             "stock": {
-                "variant-99380061": false,
-                "variant-99380062": true
+                "variant-100187516": true,
+                "variant-100187517": true
             },
             "prices": {
-                "sku-01": 2998,
-                "sku-02": 2998
+                "sku-01": 2798,
+                "sku-02": 2798
             }
         },
         {
@@ -136,6 +121,21 @@
             "prices": {
                 "sku-01": 1320,
                 "sku-02": 1320
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW9128/",
+            "title": "【HELLO KITTY コラボ】ストラップ付カードケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/128/sw9128-01_1.jpg",
+            "price": "2,998円",
+            "preorder": false,
+            "stock": {
+                "variant-99380061": false,
+                "variant-99380062": true
+            },
+            "prices": {
+                "sku-01": 2998,
+                "sku-02": 2998
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T22:28:09+00:00",
+    "fetchedAt": "2026-12-31T06:57:33+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -12,6 +12,23 @@
                 "variant-98814141": true,
                 "variant-98814142": true,
                 "variant-98814143": true
+            },
+            "prices": {
+                "sku-03": 2772,
+                "sku-02": 2772,
+                "sku-01": 2772
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ4952/",
+            "title": "MILKFED. x HELLO KITTY F2F DRAWSTRING POUCH",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/952/sj4952-03_1.jpg",
+            "price": "2,772円",
+            "preorder": false,
+            "stock": {
+                "variant-98814248": true,
+                "variant-98814249": false,
+                "variant-98814250": true
             },
             "prices": {
                 "sku-03": 2772,
@@ -34,23 +51,6 @@
                 "sku-03": 1386,
                 "sku-02": 1386,
                 "sku-01": 1386
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ4952/",
-            "title": "MILKFED. x HELLO KITTY F2F DRAWSTRING POUCH",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/952/sj4952-03_1.jpg",
-            "price": "2,772円",
-            "preorder": false,
-            "stock": {
-                "variant-98814248": true,
-                "variant-98814249": true,
-                "variant-98814250": true
-            },
-            "prices": {
-                "sku-03": 2772,
-                "sku-02": 2772,
-                "sku-01": 2772
             }
         },
         {

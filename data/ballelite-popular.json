@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T22:31:59+00:00",
+    "fetchedAt": "2026-12-31T07:00:57+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -63,7 +63,7 @@
             "title": "ポムポムプリンもこもこ腹巻付きパンツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/375/tb3375-01_1.jpg",
             "price": "3,630円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-99575034": true,
                 "variant-99575033": true

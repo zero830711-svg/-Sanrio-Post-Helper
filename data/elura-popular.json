@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T22:21:17+00:00",
+    "fetchedAt": "2026-12-31T06:51:31+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -54,21 +54,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TM4267/",
-            "title": "【HELLO KITTY】レオパードニットカーディガン/1115962",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/267/tm4267-02_1.jpg",
-            "price": "9,900円",
-            "preorder": false,
-            "stock": {
-                "variant-100120940": true,
-                "variant-100120941": true
-            },
-            "prices": {
-                "sku-02": 9900,
-                "sku-01": 9900
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SS1308/",
             "title": "【HELLO KITTY】シースルーマルチケース/1043843",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/308/ss1308-04_1.jpg",
@@ -105,6 +90,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR7997/",
+            "title": "【HELLO KITTY】フードパーカー/657939",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/997/sr7997-01_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-99130109": true,
+                "variant-99130110": false
+            },
+            "prices": {
+                "sku-01": 11000,
+                "sku-02": 11000
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN5376/",
             "title": "【HELLO KITTY】ファーポーチ/1121359",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/376/tn5376-02_1.jpg",
@@ -122,33 +122,18 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR7997/",
-            "title": "【HELLO KITTY】フードパーカー/657939",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/997/sr7997-01_1.jpg",
-            "price": "11,000円",
+            "url": "https://brandavenue.rakuten.co.jp/item/TM4267/",
+            "title": "【HELLO KITTY】レオパードニットカーディガン/1115962",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/267/tm4267-02_1.jpg",
+            "price": "7,920円",
             "preorder": false,
             "stock": {
-                "variant-99130109": true,
-                "variant-99130110": false
+                "variant-100120940": true,
+                "variant-100120941": true
             },
             "prices": {
-                "sku-01": 11000,
-                "sku-02": 11000
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR5638/",
-            "title": "【HELLO KITTY】マスコットパールチャーム/607789",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/638/sr5638-01_1.jpg",
-            "price": "3,850円",
-            "preorder": false,
-            "stock": {
-                "variant-99112745": true,
-                "variant-99139335": true
-            },
-            "prices": {
-                "sku-01": 3850,
-                "sku-02": 3850
+                "sku-02": 7920,
+                "sku-01": 7920
             }
         },
         {
@@ -170,6 +155,21 @@
                 "sku-03": 3850,
                 "sku-04": 3850,
                 "sku-05": 3850
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR5638/",
+            "title": "【HELLO KITTY】マスコットパールチャーム/607789",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/638/sr5638-01_1.jpg",
+            "price": "3,850円",
+            "preorder": false,
+            "stock": {
+                "variant-99112745": true,
+                "variant-99139335": true
+            },
+            "prices": {
+                "sku-01": 3850,
+                "sku-02": 3850
             }
         },
         {

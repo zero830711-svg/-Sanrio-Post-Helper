@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T22:36:36+00:00",
+    "fetchedAt": "2026-12-31T07:05:08+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -85,11 +85,24 @@
             "stock": {
                 "variant-99397668": false,
                 "variant-99397670": true,
-                "variant-99397669": false,
-                "variant-99397671": false
+                "variant-99397671": false,
+                "variant-99397669": false
             },
             "prices": {
                 "sku-01": 25300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5610/",
+            "title": "【My Melody】 マイメロディ チャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/610/sw5610-01_1.jpg",
+            "price": "6,930円",
+            "preorder": false,
+            "stock": {
+                "variant-99398082": true
+            },
+            "prices": {
+                "sku-01": 6930
             }
         },
         {
@@ -123,19 +136,6 @@
             },
             "prices": {
                 "sku-01": 6600
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW5610/",
-            "title": "【My Melody】 マイメロディ チャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/610/sw5610-01_1.jpg",
-            "price": "6,930円",
-            "preorder": false,
-            "stock": {
-                "variant-99398082": true
-            },
-            "prices": {
-                "sku-01": 6930
             }
         }
     ]

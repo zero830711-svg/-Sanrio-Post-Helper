@@ -1,20 +1,7 @@
 {
-    "fetchedAt": "2026-12-30T22:42:21+00:00",
+    "fetchedAt": "2026-12-31T07:11:46+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/NV6596/",
-            "title": "サンリオキャラクターズコレクション トートバッグ「マイメロディ」",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/596/nv6596-01_1.jpg",
-            "price": "17,600円",
-            "preorder": false,
-            "stock": {
-                "variant-94878946": true
-            },
-            "prices": {
-                "sku-01": 17600
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/NV6611/",
             "title": "サンリオキャラクターズコレクション ショルダーバッグ「マイメロディ」",
@@ -26,6 +13,19 @@
             },
             "prices": {
                 "sku-01": 14300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/NV6596/",
+            "title": "サンリオキャラクターズコレクション トートバッグ「マイメロディ」",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/596/nv6596-01_1.jpg",
+            "price": "17,600円",
+            "preorder": false,
+            "stock": {
+                "variant-94878946": true
+            },
+            "prices": {
+                "sku-01": 17600
             }
         }
     ]

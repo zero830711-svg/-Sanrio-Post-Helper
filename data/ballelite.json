@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T22:31:54+00:00",
+    "fetchedAt": "2026-12-31T07:00:51+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -31,20 +31,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB3374/",
-            "title": "クロミもこもこ着圧ナイトオーバーニーソックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/374/tb3374-01_1.jpg",
-            "price": "3,630円",
-            "preorder": false,
-            "stock": {
-                "variant-99576009": true,
-                "variant-99576008": true
-            },
-            "prices": {
-                "sku-01": 3630
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TB3376/",
             "title": "クロミもこもこ腹巻付きパンツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/376/tb3376-01_1.jpg",
@@ -59,11 +45,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB3374/",
+            "title": "クロミもこもこ着圧ナイトオーバーニーソックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/374/tb3374-01_1.jpg",
+            "price": "3,630円",
+            "preorder": false,
+            "stock": {
+                "variant-99576009": true,
+                "variant-99576008": true
+            },
+            "prices": {
+                "sku-01": 3630
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TB3375/",
             "title": "ポムポムプリンもこもこ腹巻付きパンツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/375/tb3375-01_1.jpg",
             "price": "3,630円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-99575034": true,
                 "variant-99575033": true

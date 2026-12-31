@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T22:36:30+00:00",
+    "fetchedAt": "2026-12-31T07:05:02+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -48,25 +48,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW5615/",
-            "title": "【HELLO KITTY】 ハローキティ サガラ刺繍ロングスリーブカットソー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/615/sw5615-04_1.jpg",
-            "price": "17,600円",
-            "preorder": false,
-            "stock": {
-                "variant-99396443": false,
-                "variant-99396445": true,
-                "variant-99396447": false,
-                "variant-99396444": false,
-                "variant-99396446": true,
-                "variant-99396448": true
-            },
-            "prices": {
-                "sku-04": 17600,
-                "sku-01": 17600
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW5613/",
             "title": "【HELLO KITTY】 ハローキティ コラボ刺繍ブラウス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/613/sw5613-01_1.jpg",
@@ -98,11 +79,30 @@
             "stock": {
                 "variant-99397668": false,
                 "variant-99397670": true,
-                "variant-99397669": false,
-                "variant-99397671": false
+                "variant-99397671": false,
+                "variant-99397669": false
             },
             "prices": {
                 "sku-01": 25300
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW5615/",
+            "title": "【HELLO KITTY】 ハローキティ サガラ刺繍ロングスリーブカットソー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/615/sw5615-04_1.jpg",
+            "price": "17,600円",
+            "preorder": false,
+            "stock": {
+                "variant-99396443": false,
+                "variant-99396445": true,
+                "variant-99396447": false,
+                "variant-99396444": false,
+                "variant-99396446": true,
+                "variant-99396448": true
+            },
+            "prices": {
+                "sku-04": 17600,
+                "sku-01": 17600
             }
         },
         {

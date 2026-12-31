@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-30T22:19:48+00:00",
+    "fetchedAt": "2026-12-31T06:50:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -13,19 +13,6 @@
             },
             "prices": {
                 "sku-01": 17600
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8124/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグLサイズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/124/rr8124-01_1.jpg",
-            "price": "18,700円",
-            "preorder": false,
-            "stock": {
-                "variant-98143581": true
-            },
-            "prices": {
-                "sku-01": 18700
             }
         },
         {
@@ -48,6 +35,32 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8057/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】ミニ樹脂パーツトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/rr8057-01_1.jpg",
+            "price": "11,000円",
+            "preorder": false,
+            "stock": {
+                "variant-98148181": true
+            },
+            "prices": {
+                "sku-01": 11000
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8124/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグLサイズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/124/rr8124-01_1.jpg",
+            "price": "18,700円",
+            "preorder": false,
+            "stock": {
+                "variant-98143581": true
+            },
+            "prices": {
+                "sku-01": 18700
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RR8044/",
             "title": "【HELLO KITTY(ハローキティ)×ear】フラグメントケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/044/rr8044-04_1.jpg",
@@ -67,19 +80,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8057/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】ミニ樹脂パーツトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/057/rr8057-01_1.jpg",
-            "price": "11,000円",
-            "preorder": false,
-            "stock": {
-                "variant-98148181": true
-            },
-            "prices": {
-                "sku-01": 11000
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RR8055/",
             "title": "【HELLO KITTY(ハローキティ)×ear】樹脂パーツトートバッグSサイズ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/055/rr8055-01_1.jpg",
@@ -90,6 +90,23 @@
             },
             "prices": {
                 "sku-01": 16500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB1942/",
+            "title": "マルチケース サンリオキャラクターズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/942/tb1942-03_1.jpg",
+            "price": "8,800円",
+            "preorder": false,
+            "stock": {
+                "variant-99745320": true,
+                "variant-99745321": true,
+                "variant-99745322": false
+            },
+            "prices": {
+                "sku-03": 8800,
+                "sku-02": 8800,
+                "sku-01": 8800
             }
         },
         {
@@ -133,23 +150,6 @@
                 "sku-01": 11440,
                 "sku-02": 11440,
                 "sku-03": 11440
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB1942/",
-            "title": "マルチケース サンリオキャラクターズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/942/tb1942-03_1.jpg",
-            "price": "8,800円",
-            "preorder": false,
-            "stock": {
-                "variant-99745320": true,
-                "variant-99745321": true,
-                "variant-99745322": false
-            },
-            "prices": {
-                "sku-03": 8800,
-                "sku-02": 8800,
-                "sku-01": 8800
             }
         },
         {
