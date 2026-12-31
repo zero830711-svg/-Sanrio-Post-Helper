@@ -418,3 +418,57 @@ test('prize editor collapses affiliate tools and gives three free preview varian
  await page.locator('#otaReviewClose').click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('loaded today photos stay mounted while unchanged feeds refresh; changed source photo is never reused',async({page})=>{
+ const today='2026-12-31',tomorrow='2027-01-01';
+ const photo=id=>'https://cdn.shopify.com/s/files/1/0626/7142/1681/files/refresh-'+id+'.png';
+ const make=(id,date)=>({item:{url:'https://chiikawamarket.jp/products/refresh-'+id,title:'ちいかわ 更新写真 '+id,source:'ちいかわマーケット',market:true,manual:true,otaTopic:'chiikawa',image:photo(id)},reason:date===today?'release_today':'release_soon',date,facts:{release:date}});
+ const candidates=[make(1,today),make(2,tomorrow),make(3,'2027-01-02')];
+ let pause=false,refreshStarted=false,releaseRefresh;
+ let gate=new Promise(resolve=>{releaseRefresh=resolve});
+ let changedImageRequested=false,releaseImage;
+ const imageGate=new Promise(resolve=>{releaseImage=resolve});
+ await page.clock.setFixedTime(new Date(today+'T19:00:00+09:00'));
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{}}}));
+ await page.route('**/chiikawa-collect.php?source=history',r=>r.fulfill({json:{ok:true,entries:[]}}));
+ await page.route('**/chiikawa-morning.php',r=>r.fulfill({json:{ok:true,asOf:today,items:[]}}));
+ await page.route('**/chiikawa-collect.php?source=today',async r=>{if(pause){refreshStarted=true;await gate;}return r.fulfill({json:{ok:true,asOf:today,candidates,weekly:[]}});});
+ await page.route('**/refresh-*.png',async r=>{
+  if(r.request().url()===photo('updated')){changedImageRequested=true;await imageGate;}
+  return r.fulfill({contentType:'image/png',body:png});
+ });
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
+ const cards=page.locator('#otaTodayList > .ota-row');
+ await expect(cards).toHaveCount(3);
+ for(const card of await cards.all())await card.scrollIntoViewIfNeeded();
+ await expect.poll(()=>cards.evaluateAll(xs=>xs.every(x=>{const img=x.querySelector('img');return img?.complete&&img.naturalWidth>0}))).toBe(true);
+ await expect(cards.first()).toContainText('掲載元の写真あり');
+ await page.evaluate(()=>{
+  const list=document.querySelector('#otaTodayList');
+  window.originalTodayCards=[...list.querySelectorAll(':scope > .ota-row')];
+  window.originalTodayPhotos=window.originalTodayCards.map(x=>x.querySelector('img'));
+  window.removedTodayCards=0;
+  new MutationObserver(records=>{for(const record of records)for(const node of record.removedNodes)if(window.originalTodayCards.includes(node))window.removedTodayCards++}).observe(list,{childList:true});
+ });
+ pause=true;await page.locator('#otaTodayRefresh').click();await expect.poll(()=>refreshStarted).toBe(true);
+ const unchanged=()=>page.evaluate(()=>window.removedTodayCards===0&&window.originalTodayCards.every((row,i)=>row.isConnected&&row.querySelector('img')===window.originalTodayPhotos[i]&&window.originalTodayPhotos[i].naturalWidth>0));
+ expect(await unchanged()).toBe(true);
+ releaseRefresh();pause=false;await page.waitForTimeout(350);
+ expect(await unchanged()).toBe(true);
+ candidates[1].item={...candidates[1].item,image:photo('updated')};
+ await page.locator('#otaTodayRefresh').click();
+ await expect(cards.nth(1).locator('img')).toHaveAttribute('src',photo('updated'));
+ await cards.nth(1).scrollIntoViewIfNeeded();await expect.poll(()=>changedImageRequested).toBe(true);
+ // While the exact new image is pending, only that row changes and must
+ // not claim the old image is still a confirmed one.
+ await expect(cards.nth(1)).toContainText('写真は要確認');
+ expect(await page.evaluate(()=>window.originalTodayCards[0].isConnected&&window.originalTodayCards[2].isConnected&&!window.originalTodayCards[1].isConnected)).toBe(true);
+ releaseImage();await expect(cards.nth(1)).toContainText('写真あり（利用要確認）');
+ await expect(cards.first()).toContainText('掲載元の写真あり');
+ await cards.nth(1).getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaSource')).toHaveAttribute('href',candidates[1].item.url);
+});
