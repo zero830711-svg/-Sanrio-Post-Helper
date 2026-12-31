@@ -16,10 +16,10 @@ test('zero news gets verified shop stock with preserved links and a durable post
  await page.route('**/amazon-creators.php?action=chiikawa-stock',r=>r.fulfill({json:{ok:true,checkedAt:Math.floor(Date.now()/1000),partnerTag:'test-22',items:[{title:'ちいかわ ペン',url:'https://www.amazon.co.jp/dp/B000000001?tag=test-22',image:'https://m.media-amazon.com/images/I/test.jpg',seller:'Amazon.co.jp',maker:'カミオジャパン',price:550,inStock:true}]}}));
  await page.route('https://thumbnail.image.rakuten.co.jp/@0_mall/casmin/cabinet/**',r=>r.fulfill({body:png,contentType:'image/png'}));
  await page.route('https://m.media-amazon.com/images/I/test.jpg',r=>r.fulfill({body:png,contentType:'image/png'}));
- await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();await page.locator('[data-ota-today-mode=affiliate]').click();
  const cards=page.locator('#otaTodayList .chi-evergreen-row');
  await expect(cards).toHaveCount(3);
- await expect(page.locator('#otaTodayStatus')).toContainText('販売中グッズ 3件');
+ await expect(page.locator('#otaTodayStatus')).toContainText('通販補助 3件');
  const target=cards.filter({hasText:'ちいかわ 弁当箱 1'});
  await target.getByRole('button',{name:'投稿準備'}).click();
  await expect(page.locator('#otaText')).toHaveValue(new RegExp('test-link123'));
@@ -59,7 +59,7 @@ test('zero news gets verified shop stock with preserved links and a durable post
  await page.locator('#otaDone').click();
  await expect(cards).toHaveCount(2);
  await expect.poll(()=>writes.some(x=>x.id===make(1).url&&x.state==='done')).toBe(true);
- await page.reload();await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();await expect(cards).toHaveCount(2);
+ await page.reload();await page.locator('#accountOta').click();await page.locator('#otaTodayTab').click();await page.locator('[data-ota-today-mode=affiliate]').click();await expect(cards).toHaveCount(2);
 });
 
 test('saved Amazon search candidate restores only exact ASIN preview and enables AI',async({page})=>{

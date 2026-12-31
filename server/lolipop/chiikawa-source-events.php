@@ -171,11 +171,13 @@ function chii_sej_ehomaki_row(string $html,DateTimeImmutable $now):?array{
 }
 function chii_extra_seven_list():array{
  $failed=[];$rows=[];$now=new DateTimeImmutable('now',new DateTimeZone('Asia/Tokyo'));
- $sources=news_fetch_feeds([['url'=>'https://www.sej.co.jp/cmp/','kind'=>'html'],['url'=>CHII_SEJ_EHOMAKI,'kind'=>'html']]);
+ $sources=news_fetch_feeds([['url'=>'https://www.sej.co.jp/cmp/','kind'=>'html'],['url'=>CHII_SEJ_EHOMAKI,'kind'=>'html'],['url'=>CHII_SEJ_STAMP,'kind'=>'html']]);
  try{
   if(!is_string($sources[1]??null))throw new RuntimeException('unavailable');
   $season=chii_sej_ehomaki_row($sources[1],$now);if($season)$rows[]=$season;
  }catch(RuntimeException $e){$failed[]='ehomaki';}
+ // Narrow 2026/27 campaign; after its end it must not cause feed failures.
+ if($now->format('Y-m-d')<='2027-01-06'){try{if(!is_string($sources[2]??null))throw new RuntimeException('unavailable');$stamp=chii_sej_stamp_row($sources[2],$now);if($stamp)$rows[]=$stamp;}catch(RuntimeException $e){$failed[]='stamp';}}
  try{
   $index=$sources[0]??null;
   if(!is_string($index))throw new RuntimeException('unavailable');
@@ -187,4 +189,78 @@ function chii_extra_seven_list():array{
   catch(RuntimeException $e){$failed[]=basename($url);}
  }
  return ['items'=>$rows,'failed'=>$failed,'fetchedAt'=>gmdate('c')];
+}
+
+// Event-specific subpage: the draw opening is a separate milestone from the
+// stamp collection window. Only dates and exact prize images on this page.
+const CHII_SEJ_STAMP='https://www.sej.co.jp/cmp/ck2612/stamp/';
+function chii_sej_stamp_row(string $html,DateTimeImmutable $now):?array {
+ $x=news_doc($html);$title=news_text($x->query('//title')->item(0));
+ if(!str_contains($title,'ちいかわ')||!str_contains($title,'スタンプラリー'))throw new RuntimeException('Stamp page mismatch');
+ $facts=[];
+ foreach(['実施期間','おみくじ券開封期間'] as $label){
+  $ranges=[];
+  foreach($x->query('//dt[normalize-space(.)="'.$label.'"]/following-sibling::dd[1]') as $node){
+   $f=chii_event_dates(news_text($node));if(isset($f['event_start'],$f['event_end']))$ranges[json_encode($f)]=$f;
+  }
+  if(count($ranges)!==1)throw new RuntimeException('Stamp date range unavailable');
+  $facts[$label]=array_values($ranges)[0];
+ }
+ $stamp=$facts['実施期間'];$draw=$facts['おみくじ券開封期間'];$day=$now->format('Y-m-d');
+ if($draw['event_end']<$day||$draw['event_start']<$stamp['event_start']||$draw['event_start']>$stamp['event_end'])return null;
+ $photos=[];foreach($x->query('//img[@src]') as $img){
+  $src=$img->getAttribute('src');if(!preg_match('~^/library/contents/cmp/ck2612/stamp/img/img_(?:daikichi|chukichi)\.png$~D',$src))continue;
+  if(!str_contains($img->getAttribute('alt'),'ちいかわ')||!str_contains($img->getAttribute('alt'),'賞品'))continue;
+  $photos[]='https://www.sej.co.jp'.$src;
+ }
+ $photos=array_values(array_unique($photos));
+ $schedule='おみくじ券開封：'.str_replace('-','/',$draw['event_start']).'〜'.str_replace('-','/',$draw['event_end']).'／スタンプ収集は'.str_replace('-','/',$stamp['event_end']).'まで';
+ return ['url'=>CHII_SEJ_STAMP,'title'=>'セブン×ちいかわ スタンプラリー おみくじ券開封','source'=>'セブン‐イレブン','otaTopic'=>'chiikawa','manual'=>true,'dateFacts'=>$draw,'schedule'=>$schedule,'images'=>$photos,'image'=>$photos[0]??''];
+}
+
+// The movie's dated headings omit the year. Accept only a unique
+// calendar date in the bounded proximity of today with the printed weekday.
+// No guessed years or a neighboring round's image; each actual anchor is its own record.
+const CHII_MOVIE_SPECIAL='https://chiikawa.toho-movie.jp/specialitem.html';
+function chii_movie_date(int $month,int $day,string $weekday,DateTimeImmutable $today):?DateTimeImmutable {
+ $dates=[];$y=(int)$today->format('Y');$week=['日','月','火','水','木','金','土'];
+ for($year=$y-1;$year<=$y+1;$year++){
+  if(!checkdate($month,$day,$year))continue;
+  $d=$today->setDate($year,$month,$day)->setTime(0,0);
+  if($d<$today->modify('-45 days')||$d>$today->modify('+100 days')||$week[(int)$d->format('w')]!==$weekday)continue;
+  $dates[]=$d;
+ }return count($dates)===1?$dates[0]:null;
+}
+function chii_movie_rows(string $html,DateTimeImmutable $now):array {
+ $x=news_doc($html);$title=news_text($x->query('//title')->item(0));
+ if(!str_contains($title,'映画ちいかわ')||!str_contains($title,'入場者特典'))throw new RuntimeException('Movie page mismatch');
+ $today=$now->setTimezone(new DateTimeZone('Asia/Tokyo'))->setTime(0,0);$rows=[];$found=0;
+ foreach($x->query('//section[contains(concat(" ",normalize-space(@class)," ")," spitem__Box ")]') as $section){
+  $heading=$x->query('./h3',$section)->item(0);if(!$heading)continue;
+  $h=mb_convert_kana(news_text($heading),'n','UTF-8');
+  if(!preg_match('/^第(\d{1,2})弾\s*(.+?)\s*［配布期間］\s*(\d{1,2})月(\d{1,2})日\s*[（(]([月火水木金土日])[）)]\s*[～〜]\s*(\d{1,2})月(\d{1,2})日\s*[（(]([月火水木金土日])[）)]$/u',$h,$m))continue;
+  $num=(int)$m[1];$anchor='item'.str_pad((string)$num,2,'0',STR_PAD_LEFT);
+  $prev=$x->query('preceding-sibling::*[1]',$section)->item(0);
+  if(!$prev instanceof DOMElement||$prev->getAttribute('id')!==$anchor)continue;
+  $found++;
+  $start=chii_movie_date((int)$m[3],(int)$m[4],$m[5],$today);$end=chii_movie_date((int)$m[6],(int)$m[7],$m[8],$today);
+  if(!$start||!$end||$end<$today||$start>$end||$start>$today->modify('+30 days')||preg_match('/未解禁|後日発表|中止|延期/u',$m[2]))continue;
+  $url=CHII_MOVIE_SPECIAL.'#'.$anchor;$photos=[];
+  foreach($x->query('.//*[contains(concat(" ",normalize-space(@class)," ")," item_photo ")]//img',$section) as $img){
+   $src=$img->getAttribute('data-src')?:$img->getAttribute('src');
+   if(!preg_match('~^assets/img2/spitem/chi_nyupure-'.str_pad((string)$num,2,'0',STR_PAD_LEFT).'\.(?:png|jpe?g|webp)$~iD',$src))continue;
+   $photos[]='https://chiikawa.toho-movie.jp/'.$src;
+  }
+  $f=['event_start'=>$start->format('Y-m-d'),'event_end'=>$end->format('Y-m-d')];
+  $name='映画ちいかわ 入場者特典第'.$num.'弾 '.$m[2];
+  $schedule='配布予定：'.$start->format('Y/m/d').'〜'.$end->format('Y/m/d').'／劇場ごとに数量限定・なくなり次第終了';
+  $rows[$url]=['url'=>$url,'title'=>$name,'source'=>'映画ちいかわ公式','otaTopic'=>'chiikawa','manual'=>true,'dateFacts'=>$f,'schedule'=>$schedule,'images'=>$photos,'image'=>$photos[0]??''];
+ }
+ if(!$found)throw new RuntimeException('Movie benefit sections unavailable');
+ return array_values($rows);
+}
+function chii_extra_movie_list():array{
+ $html=news_fetch_feeds([['url'=>CHII_MOVIE_SPECIAL,'kind'=>'html']])[0]??null;
+ if(!is_string($html))return ['items'=>[],'failed'=>['movie'],'fetchedAt'=>gmdate('c')];
+ try{return ['items'=>chii_movie_rows($html,new DateTimeImmutable('now',new DateTimeZone('Asia/Tokyo'))),'failed'=>[],'fetchedAt'=>gmdate('c')];}catch(Throwable){return ['items'=>[],'failed'=>['movie'],'fetchedAt'=>gmdate('c')];}
 }

@@ -21,6 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[chii-news-first]')
     runs-on: ubuntu-latest
     timeout-minutes: 16
     env:

@@ -19,6 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[chii-news-first]')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -306,3 +307,77 @@ jobs:
         env:
           CI: true
           BASE_URL: http://127.0.0.1:4173
+
+  growth-pilot:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[chii-news-first]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+      LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+      LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+      LOLIPOP_TREND_DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Test new official event sources and old-goods ceiling
+        run: |
+          php -l server/lolipop/chiikawa-source-events.php
+          php -l server/lolipop/chiikawa-collect.php
+          php -l server/lolipop/otaota.php
+          php -l server/lolipop/chiikawa-morning.php
+          php -l scripts/prepare-chiikawa-morning.php
+          php -l scripts/verify-chiikawa-news-first.php
+          php tests/otaota.php
+          php tests/chiikawa-collect.php
+          php tests/chiikawa-source-events.php
+          php tests/chiikawa-source-seven-seasonal.php
+          php tests/chiikawa-source-news-first.php
+          php tests/chiikawa-morning.php
+          node --check otaota.js
+          sudo apt-get update -qq
+          sudo apt-get install -y lftp
+      - name: Guarded deployment, official source refresh and morning readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          d=$(mktemp -d)
+          trap 'rm -rf "$d"' EXIT
+          files=(chiikawa-source-events.php chiikawa-collect.php otaota.php chiikawa-morning.php)
+          function ftp() {
+            lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 25
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          $1
+          bye
+          LFTP
+          }
+          for f in "${files[@]}"; do
+            ftp "get $f -o $d/$f"
+            git show HEAD^:server/lolipop/"$f" > "$d/$f.base"
+            if ! cmp -s "$d/$f" "$d/$f.base" && ! cmp -s "$d/$f" "server/lolipop/$f"; then echo "Concurrent server edit: $f; no changes deployed"; exit 1; fi
+          done
+          ftp "get config.php -o $d/config.php"
+          for f in "${files[@]}"; do
+            ftp "get $f -o $d/$f.check"
+            cmp -s "$d/$f" "$d/$f.check" || { echo "Concurrent server edit during deploy"; exit 1; }
+            ftp "put server/lolipop/$f -o $f.newsfirst.tmp
+          mv $f.newsfirst.tmp $f
+          get $f -o $d/$f.live"
+            cmp -s "$d/$f.live" "server/lolipop/$f"
+          done
+          for endpoint in 'chiikawa-collect.php?source=today' 'chiikawa-morning.php'; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/$endpoint")
+            test "$code" = 401
+          done
+          echo 'Verified four exact backend files and unauthenticated rejection'
+          php scripts/verify-chiikawa-news-first.php "$d/config.php"
+          php scripts/prepare-chiikawa-morning.php "$d/config.php"

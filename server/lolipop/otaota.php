@@ -141,7 +141,7 @@ function ota_market_live():array {
  return ['items'=>ota_market_merge_dated($base,$dated),'failed'=>$failed,'partial'=>!!$failed,'fetchedAt'=>gmdate('c')];
 }
 function ota_market_list():array {
- $cache=sys_get_temp_dir().'/ota-market-v5-'.hash('sha256',__DIR__).'.json';
+ $cache=sys_get_temp_dir().'/ota-market-v6-'.hash('sha256',__DIR__).'.json';
  if(is_file($cache)&&filemtime($cache)>time()-600){$d=json_decode((string)file_get_contents($cache),true);if(is_array($d)&&isset($d['items']))return $d;}
  try{$result=ota_market_live();}
  catch(Throwable $e){
@@ -448,6 +448,15 @@ function ota_rich_product_lines(array $json,string $title):array{
 }
 function ota_rich_extract(array $facts,string $body,DateTimeImmutable $now):array{
  $s=$facts['source'];$title=$facts['title'];$x=news_doc($body);$lines=[];$priority=[];$dates=[];
+ if($s==='movie'||($s==='seven'&&$facts['url']==='https://www.sej.co.jp/cmp/ck2612/stamp/')){
+  // These two sources have several phases on one page. Use only this
+  // registered round/phase, never a neighboring title or date.
+  $rows=$s==='movie'?chii_movie_rows($body,$now):array_filter([chii_sej_stamp_row($body,$now)]);
+  foreach($rows as $row)if($row['url']===$facts['url']&&ota_rich_title_match($title,$row['title'])){
+   $priority=['🗓️ '.$row['schedule']];return ['lines'=>[],'priority'=>$priority,'dates'=>$row['dateFacts']];
+  }
+  throw new RuntimeException('different or expired campaign phase');
+ }
  if($s==='tokyo_bangai'){
   $root=$x->query('//div[contains(concat(" ",normalize-space(@class)," ")," event-detail-block ")]')->item(0);
   if(!$root||!ota_rich_title_match($title,news_text($x->query('.//h1',$root)->item(0))))throw new RuntimeException('different event');
@@ -536,6 +545,8 @@ function ota_rich_prepare(array $facts,DateTimeImmutable $now,?callable $fetch=n
  $dates=array_replace($facts['dates'],ota_rich_explicit_dates(array_merge($detail['priority'],$detail['lines'])),$detail['dates']);
  // Explicit live event dates replace cached range; a failed detail read does not fabricate facts.
  $head=ota_rich_headline($dates,$now);
+ if($facts['source']==='movie')$head=str_replace('開催開始','配布開始',$head);
+ if($facts['source']==='seven'&&$facts['url']==='https://www.sej.co.jp/cmp/ck2612/stamp/')$head=str_replace('開催開始','開封開始',$head);
  $kind=$facts['kind']!=='single'?$facts['kind']:(isset($dates['event_start'])||isset($dates['event_end'])||isset($dates['booking_deadline'])||preg_match('/イベント|スタンプラリー|催事|入店予約/u',$facts['title'])?'event':(in_array($facts['source'],['bandai_capsule','parade_caps','gashaonline','stale','shindaikin','kitan'],true)||preg_match('/ガチャ|カプセル|ガシャポン/u',$facts['title'])?'capsule':(preg_match('/再入荷|再販/u',$facts['title'])?'restock':(in_array($facts['source'],['gigo','namco','taito','furyu','parade_prize','sega'],true)?'prize':'product'))));
  if($status==='official'&&$facts['source']==='lec'&&str_contains($facts['title'],'ステップアップ箸')){
   $raw=implode("\n",$detail['lines']);
