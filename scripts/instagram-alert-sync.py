@@ -20,6 +20,8 @@ pilot = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(pilot)
 HOST_URL = "https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/"
 READER = "sanrio-ig-alert-candidates.php"
+# Only the exact 3824 reader previously deployed by this pilot may be replaced.
+PREVIOUS_READER_SHA256 = "8e714cf6daae0758d344fa19ee643b33b464a9415bc7dff8ceb5e2712b8e5918"
 # Temporary writer: one-time random authorization, expiration, strict source and row validation.
 WRITER = r'''<?php
 ini_set('display_errors','0');
@@ -119,16 +121,19 @@ def persist(state, rows):
         except ftplib.error_perm as e:
             if not str(e).startswith("550"):raise
             previous=None
-        if previous is None:
+        if previous is not None and previous != reader and hashlib.sha256(previous).hexdigest()!=PREVIOUS_READER_SHA256:
+            raise RuntimeError("reader differs; no overwrite")
+        if previous != reader:
             stage=READER+"."+secrets.token_hex(8)+".tmp"
             try:
                 f.storbinary("STOR "+stage,io.BytesIO(reader))
                 if read(stage)!=reader:raise RuntimeError("stage mismatch")
-                # Do not overwrite an existing concurrent deployment.
-                try: read(READER)
+                # Compare the previously read bytes immediately before the atomic rename.
+                try: current=read(READER)
                 except ftplib.error_perm as e:
                     if not str(e).startswith("550"):raise
-                else: raise RuntimeError("reader appeared")
+                    current=None
+                if current!=previous:raise RuntimeError("reader changed concurrently")
                 f.rename(stage,READER)
             finally:
                 try:f.delete(stage)

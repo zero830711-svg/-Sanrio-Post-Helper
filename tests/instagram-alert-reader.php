@@ -16,4 +16,11 @@ check(iga_code('https://instagram.com.evil.invalid/p/abcde/')===null);
 $draft=['translation'=>'香港の店内紹介','xShort'=>'海外グッズ情報 香港の店内紹介','xLong'=>'海外グッズ情報 香港の店内紹介','threads'=>'海外グッズ情報 香港の店内紹介','kind'=>'goods'];
 check(iga_validate_drafts($draft,'香港の店内紹介')['kind']==='goods');
 try{iga_validate_drafts(array_merge($draft,['xShort'=>'海外グッズ情報 500円']), '香港の店内紹介');throw new LogicException('accepted unsupported number');}catch(RuntimeException $e){}
+$decorated=array_merge($draft,['xShort'=>'🎀【海外グッズ情報】✨ 香港の店内紹介','xLong'=>'香港の店内紹介','threads'=>'🌸 海外イベント情報 香港の店内紹介']);
+$normalized=iga_validate_drafts($decorated,'香港の店内紹介');
+check($normalized['xShort']==="海外グッズ情報\n香港の店内紹介");
+check($normalized['xLong']==="海外サンリオ情報\n香港の店内紹介");
+check($normalized['threads']==="海外イベント情報\n香港の店内紹介");
+try{iga_validate_drafts(array_merge($draft,['xShort'=>'🎀【海外グッズ情報】500円']), '香港の店内紹介');throw new LogicException('accepted unsupported number');}catch(RuntimeException $e){}
+try{iga_validate_drafts(array_merge($draft,['xShort'=>str_repeat('あ',145)]), '香港の店内紹介');throw new LogicException('accepted oversized normalized draft');}catch(RuntimeException $e){}
 echo "Instagram alert reader fixtures passed\n";

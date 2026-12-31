@@ -46,7 +46,18 @@ function iga_validate_drafts($d,string $source):array{
  foreach($limits as $key=>$max){
   $s=$d[$key]??null;if(!is_string($s)||!trim($s)||mb_strlen(trim($s))>$max||preg_match('~https?://|[<>]|\x60\x60\x60~u',$s))throw new RuntimeException('生成文の形式・文字数を確認できませんでした。');
   $s=trim($s);
-  if($key!=='translation'&&!str_starts_with($s,'海外'))throw new RuntimeException('海外情報の表示を確認できませんでした。');
+  if($key!=='translation'){
+   // The model often adds a colorful emoji/bracket before the requested label.
+   // Normalize presentation only; never invent a product, country, event or sale condition.
+   if(preg_match('/^[\\s\\p{So}\\p{Sk}\\p{Mn}【\\[（(]*(海外(?:グッズ情報|イベント情報|サンリオ情報))[】\\]）)]*[\\s\\p{So}\\p{Sk}\\p{Mn}]*/u',$s,$label)){
+    $body=trim(substr($s,strlen($label[0])));
+    if($body==='')throw new RuntimeException('生成文の形式・文字数を確認できませんでした。');
+    $s=$label[1]."\\n".$body;
+   }else{
+    $s="海外サンリオ情報\\n".$s;
+   }
+   if(mb_strlen($s)>$max)throw new RuntimeException('生成文の形式・文字数を確認できませんでした。');
+  }
   if($key!=='translation'&&preg_match('/#pr\b/i',$s))throw new RuntimeException('紹介リンクのない広告表記を検出しました。');
   preg_match_all('/[0-9０-９]+(?:[,，.．][0-9０-９]+)*/u',$s,$m);
   $norm=mb_convert_kana($source,'n','UTF-8');
