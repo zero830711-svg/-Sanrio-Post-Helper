@@ -59,7 +59,7 @@
 // Private observation feed: price candidates are based on same product and offer,
 // not on old X post prices. No notifications are sent for price-only changes.
 window.sphPriceMonitor=(()=>{
- let events=[],renderRun=0;
+ let events=[],renderRun=0,renderedSignature=null,activeRows=new Map();
  const valid=(e,now=Date.now())=>e&&typeof e.id==='string'&&/^(?:asin:[A-Z0-9]{10}|rakuten:[\w-]+:[\w.-]{2,80})$/.test(e.key||'')&&Number.isInteger(e.price)&&e.price>0&&Number.isInteger(e.oldPrice)&&e.oldPrice>e.price&&Number.isInteger(e.at)&&Number.isInteger(e.checkedAt)&&e.at<=e.checkedAt&&e.checkedAt*1000<=now+5000&&now-e.checkedAt*1000<6*3600000&&now-e.at*1000<86400000;
  const yen=n=>Number(n).toLocaleString('ja-JP')+'円';
  const store=e=>e.key.startsWith('asin:')?'Amazon':'楽天';
@@ -91,21 +91,28 @@ window.sphPriceMonitor=(()=>{
  async function render(){
   const token=++renderRun;
   let box=document.getElementById('workPriceDrops');
-  if(!box){const target=document.getElementById('workRestocks');if(!target)return;box=document.createElement('div');box.id='workPriceDrops';target.after(box);}
-  if(!events.length){box.replaceChildren();box.hidden=true;document.getElementById('todayActionTop')?.reflow?.();return;}
+  if(!box){const target=document.getElementById('workRestocks');if(!target)return;box=document.createElement('div');box.id='workPriceDrops';target.after(box);renderedSignature=null;}
+  if(!events.length){activeRows.clear();if(renderedSignature!=='[]'||box.childElementCount){box.replaceChildren();box.hidden=true;renderedSignature='[]';document.getElementById('todayActionTop')?.reflow?.();}return;}
   const all=await dbGetAll().catch(()=>[]);
   if(token!==renderRun)return;
-  box.replaceChildren();const list=rows(all);box.hidden=!list.length;
+  const list=rows(all);
+  activeRows=new Map(list.map(row=>[row.event.key,row]));
+  // Routine sync and Today paints can overlap. Do not detach a copy button
+  // if the actual offer, title, link and checked time did not change.
+  const signature=JSON.stringify(list.map(row=>[row.item.id,todayOps.title(row.item),row.event,row.link,priceCopy(row)]));
+  if(renderedSignature===signature)return;
+  renderedSignature=signature;box.replaceChildren();box.hidden=!list.length;
   if(list.length){
    const heading=document.createElement('strong');heading.textContent='値下げ確認 '+list.length+'件';box.append(heading);
    for(const row of list){
-    sphWork.row(box,todayOps.title(row.item),row.label+'・送料や条件は購入先で確認',()=>showTodayDetail(row.item));
+    sphWork.row(box,todayOps.title(row.item),row.label+'・送料や条件は購入先で確認',()=>{const current=activeRows.get(row.event.key);if(current&&valid(current.event))showTodayDetail(current.item);});
     const card=box.lastElementChild;
     if(!card)continue;
     const copy=document.createElement('button');copy.type='button';copy.className='small-btn';copy.textContent='値下げ案をコピー';
     copy.onclick=e=>{
-     if(!valid(row.event)||!events.some(x=>x.key===row.event.key&&x.price===row.event.price&&x.checkedAt===row.event.checkedAt)||todayOps.exactPriceLink(row.item,row.event.key)!==row.link){copy.textContent='情報を再確認してください';return;}
-     copyTextFromClick(priceCopy(row),e.currentTarget,'値下げ案をコピーしました');
+     const current=activeRows.get(row.event.key);
+     if(!current||!valid(current.event)||globalThis.sphWork?.match(current.item,current.event.at*1000)||!events.some(x=>x.key===current.event.key&&x.price===current.event.price&&x.checkedAt===current.event.checkedAt)||todayOps.exactPriceLink(current.item,current.event.key)!==current.link){copy.textContent='情報を再確認してください';return;}
+     copyTextFromClick(priceCopy(current),e.currentTarget,'値下げ案をコピーしました');
     };
     card.append(copy);
     globalThis.sphTodayBoard?.track(card,row.item,'price',{group:[row.item]});

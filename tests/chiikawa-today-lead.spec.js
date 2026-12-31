@@ -28,9 +28,12 @@ test('today lead has a source preview and opens the existing draft without selec
  await expect(lead).toContainText('掲載元の写真あり・利用可否は要確認');
  expect(await lead.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
  const open=lead.getByRole('button',{name:'投稿準備'});
- expect((await open.boundingBox()).height).toBeGreaterThanOrEqual(44);
+ // Source feeds can repaint the card while the photo is loading. Poll the
+ // live locator, rather than measuring one stale DOM node.
+ await expect.poll(async()=> (await open.boundingBox())?.height||0).toBeGreaterThanOrEqual(44);
  const preview=lead.getByRole('button',{name:'おすすめ候補の写真欄を開く'});
- expect((await preview.boundingBox()).width).toBeGreaterThanOrEqual(44);
+ await expect(preview).toBeEnabled();
+ await expect.poll(async()=> (await preview.boundingBox())?.width||0).toBeGreaterThanOrEqual(44);
  await preview.click();
  await expect(page.locator('#otaPhotosTitle')).toBeFocused();
  await expect(page.locator('#otaTitle')).toHaveText(picks[0].title);
@@ -152,8 +155,11 @@ test('daily growth slots include a future official dated collection, today launc
  const cards=page.locator('#otaTodayList article');
  await expect(cards).toHaveCount(3);
  await expect(cards.nth(0)).toContainText('今日：注目情報');
- await expect(cards.nth(1)).toContainText('新発表・注目情報');
- await expect(cards.nth(1)).toContainText('発売予定・公式掲載');
+ // 3819 expanded the dated schedule window to 14 days. Exact date now
+ // takes precedence over the generic announcement label.
+ await expect(cards.nth(1)).toContainText('今後の予定・注目情報');
+ await expect(cards.nth(1)).toContainText('発売間近');
+ await expect(cards.nth(1)).toContainText('発表 12/24');
  await expect(cards.nth(1)).toContainText('1/8');
  await expect(cards.nth(2)).toContainText('明日：発売・予定');
  await expect(page.locator('#otaTodayList')).not.toContainText('誤った発売予定');

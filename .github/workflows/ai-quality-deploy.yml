@@ -1,0 +1,79 @@
+name: Deploy AI quality monitoring
+on:
+  push:
+    branches: [main]
+    paths:
+      - server/lolipop/news.php
+      - server/lolipop/otaota.php
+      - .github/workflows/ai-quality-deploy.yml
+permissions:
+  contents: read
+concurrency:
+  group: lolipop-ai-quality-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: contains(github.event.head_commit.message, '[ai-quality]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+      LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+      LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+      LOLIPOP_TREND_DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check AI quality, evidence and Chiikawa APIs
+        run: |
+          php -l server/lolipop/news.php
+          php -l server/lolipop/otaota.php
+          php tests/ai-quality.php
+          php tests/product-variants.php
+          php tests/product-short-rewrite.php
+          php tests/news-parser.php
+          php tests/otaota.php
+          php -l scripts/verify-ai-quality.php
+          sudo apt-get update -qq && sudo apt-get install -y lftp
+      - name: Guarded deployment and authenticated readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          d=$(mktemp -d)
+          trap 'rm -rf "$d"' EXIT
+          function ftp() {
+            lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          $1
+          bye
+          LFTP
+          }
+          files=(news.php otaota.php)
+          for f in "${files[@]}"; do
+            ftp "get $f -o $d/$f.live"
+            git show HEAD^:server/lolipop/"$f" > "$d/$f.base"
+            if ! cmp -s "$d/$f.live" "$d/$f.base" && ! cmp -s "$d/$f.live" "server/lolipop/$f"; then echo "Concurrent or different deployed file: $f; no overwrite"; exit 1; fi
+            ftp "put server/lolipop/$f -o $f.aiquality-${GITHUB_RUN_ID}.tmp
+          get $f.aiquality-${GITHUB_RUN_ID}.tmp -o $d/$f.staged"
+            cmp -s "$d/$f.staged" "server/lolipop/$f"
+          done
+          ftp "get config.php -o $d/config.php"
+          for f in "${files[@]}"; do
+            ftp "get $f -o $d/$f.recheck"
+            cmp -s "$d/$f.live" "$d/$f.recheck"
+          done
+          for f in "${files[@]}"; do
+            ftp "mv $f.aiquality-${GITHUB_RUN_ID}.tmp $f
+          get $f -o $d/$f.deployed"
+            cmp -s "$d/$f.deployed" "server/lolipop/$f"
+          done
+          php scripts/verify-ai-quality.php "$d/config.php"

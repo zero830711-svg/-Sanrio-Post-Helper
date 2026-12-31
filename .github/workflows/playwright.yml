@@ -131,6 +131,7 @@ jobs:
           php -l server/lolipop/overseas.php
           php -l server/lolipop/news.php
           php tests/product-variants.php
+          php tests/ai-quality.php
           php -l server/lolipop/news-extra.php
           php -l server/lolipop/news-bandai.php
           php -l server/lolipop/news-gashapon.php

@@ -177,3 +177,15 @@ test('根拠照合を通過した2案だけを残し、種類・リンク・手�
  await page.locator('#lovelyAiChoices [data-ai-choice="1"]').click();
  await expect(page.locator('#lovelyPostText')).toHaveValue('手動で調整\n'+link+'\n#pr');
 });
+
+test('かんたん投稿準備 keeps the same draft, selection and exact links through share and switching layout',async({page})=>{
+ await setup(page);await page.setViewportSize({width:320,height:740});
+ await page.locator('#lovelyEditorQuickToggle').click();const compact=page.locator('#lovelyEditorQuickPanel');await expect(compact).toBeVisible();
+ await expect(compact.locator('#lovelyPostText')).toHaveCount(1);await expect(compact.locator('#lovelyPostShare')).toBeVisible();
+ const draft='🎀 手動編集の紹介文\n楽天：'+link+'\n#pr';await compact.locator('#lovelyPostText').fill(draft);
+ await compact.getByRole('button',{name:'写真を確認・変更'}).click();await page.locator('[data-lovely-image="0"]').check();await expect(page.locator('#lovelyPhotoCount')).toContainText('1枚準備済み');
+ await expect(compact.locator('.sph-quick-info')).toContainText('1枚');await expect(compact.locator('.sph-quick-info')).toContainText('楽天設定済み');
+ await compact.locator('#lovelyConfirmed').check();await compact.locator('#lovelyPostShare').click();expect(await page.evaluate(()=>window.sharedDraft)).toMatchObject({text:draft,files:[{name:'product-1.png'}]});
+ await page.locator('#lovelyEditorQuickToggle').click();await expect(compact).toBeHidden();await expect(page.locator('#lovelyPostText')).toHaveValue(draft);await expect(page.locator('[data-lovely-image="0"]')).toBeChecked();
+ await expect(page.locator('#lovelyRakuten')).toHaveValue(link);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

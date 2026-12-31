@@ -1567,7 +1567,7 @@ yoshikitty|ヨシキティ
   }
   async function generateProductAi(){
     const button=el('lovelyPostAi'),status=el('lovelyPostAiStatus');if(postAiPending)return;
-    let item,sequence,before,signature;
+    let item,sequence,before,signature,requested=false;
     try{
       const context=productAiContext();item=selected;sequence=chooseSequence;before=el('lovelyPostText').value;signature=linkSignature();
       postAiPending=true;button.disabled=true;status.textContent='AIで商品情報を確認して投稿案を作成中…';
@@ -1575,17 +1575,17 @@ yoshikitty|ヨシキティ
       const style=productStyleFromHistory(await dbGetAll().catch(()=>[]),item);
       const requestedPhoto=el('lovelyAiPhoto').checked;let photo='';try{photo=await productAiPhoto();}catch(_){status.textContent='写真の読取準備ができないため、商品資料だけで生成します。';}
       if(selected!==item||chooseSequence!==sequence)return;
-      const data=await newsAiPost('product-groq-draft',{...context,extendedProduct:true,text:'商品情報\n資料：'+evidence,style,regenerate:productAiVariants.length>0,...(photo?{photo}:{})});
+      requested=true;const data=await newsAiPost('product-groq-draft',{...context,extendedProduct:true,text:'商品情報\n資料：'+evidence,style,regenerate:productAiVariants.length>0,...(photo?{photo}:{})});
       if(selected!==item||chooseSequence!==sequence)return;
       if(!data.configured)throw new Error('ニュースの「AI設定」にGroqのキーを保存してください。');
       if(data.generation!=='verified-rewrite')throw new Error('商品情報との一致を確認できませんでした。本文は変更していません。');
-      const variants=productAiResult(data,context,evidence);
+      const variants=productAiResult(data,context,evidence);window.sphAiProductResult?.('sanrio',item.title,variants.length>0);requested=false;
       if(el('lovelyPostText').value!==before||linkSignature()!==signature){status.textContent='編集中の本文・リンクを優先しました。AI文は反映していません。';return;}
       productAiVariants=variants;productAiChoice=0;productAiSignature=signature;renderProductAiChoices();
       el('lovelyPostText').value=variants[0].text;postEdited=true;postLinks=signature;postStale=false;el('lovelyConfirmed').checked=false;persist(true);
       el('lovelyAiPhotoRead').textContent=data.photoStatus==='used'?'写真のAI読取（要目視確認）：'+(data.photoObservation||''):requestedPhoto?'写真を確認できなかったため文章資料のみで生成しました。':'';
       status.textContent='AI生成済み（商品資料との照合済み）。'+(variants.length===3?'3案を切り替えできます。':('照合を通過した'+variants.length+'案を表示（未確認の案は除外）。'))+(data.repaired?' 資料のみで自動再生成しました。':'')+(data.cached?' 保存済みの案を使用。':'')+(style&&data.copyQuality==='fan-v3'?' 類似投稿の反応傾向を構成にだけ反映。':'')+(Number.isInteger(data.callsToday)?' 本日AI '+data.callsToday+'/90回（照合含む）。':'')+' 本文・紹介リンクを確認してください。';
-    }catch(e){if(!item||(selected===item&&chooseSequence===sequence))status.textContent=e.message;}
+    }catch(e){if(requested&&item)window.sphAiProductResult?.('sanrio',item.title,false);if(!item||(selected===item&&chooseSequence===sequence))status.textContent=e.message;}
     finally{postAiPending=false;button.disabled=false;}
   }
   el('lovelyAiChoices')?.addEventListener('click',e=>{

@@ -78,6 +78,9 @@ test('confirmed sold-out comparison is separately held, retained when daily feed
  f.replace([]);await page.reload();await page.locator('#homeTodayTab').click();
  await expect(f.shelf.getByText('ブログの再入荷待ち・再確認')).toBeVisible();
  await f.shelf.getByText('ブログの再入荷待ち・再確認').click();
+ // Background rating and sync repaint must not close the expanded shelf.
+ await page.evaluate(()=>document.dispatchEvent(new Event('sph-ratings-ready')));
+ await expect(f.shelf.getByRole('button',{name:'在庫を再確認・投稿準備'})).toBeVisible();
  available=true;await f.shelf.getByRole('button',{name:'在庫を再確認・投稿準備'}).click();
  await expect(page.locator('#lovelyDailyStockStatus')).toContainText('直前確認済み');
  await expect(page.locator('#lovelyPostText')).toHaveValue(/編集済み内容/);
