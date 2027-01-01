@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2027-01-01T07:43:20.301725+00:00",
+  "fetchedAt": "2027-01-01T16:57:26.719315+00:00",
   "sources": [
     {
       "id": "tw0",
@@ -90,7 +90,7 @@
       "url": "https://www.sina.cn/media/2205447082",
       "mode": "auto",
       "state": "ok",
-      "count": 2
+      "count": 1
     },
     {
       "id": "alifish",
@@ -811,44 +811,6 @@
         {
           "kind": "entry",
           "text": "予約：阿里魚IPクラブの公式案内を確認"
-        }
-      ]
-    },
-    {
-      "url": "https://www.sina.cn/news/detail/5366302165435529.html",
-      "title": "MINISO × ちいかわ「松弛ブルー」シリーズ",
-      "originalTitle": "Chiikawa松弛蓝调系列🌟独家首发！ 松弛登场✨小可爱们换上全新皮肤！ 🗓️11月20日 全国MINISO SPACE、MINISO LAND、M",
-      "kind": "goods",
-      "date": "2026-11-17",
-      "dateFacts": {},
-      "schedule": "公式発表：2026/11/17",
-      "images": [
-        "https://wx1.sinaimg.cn/middle/837473aaly1ij52x55y0jj22kl3fh4qs.jpg",
-        "https://wx4.sinaimg.cn/middle/837473aaly1ij52x4hgwbj22kl3fhqv7.jpg",
-        "https://wx3.sinaimg.cn/middle/837473aagy1ij52y0wq73j22kl3fgqv8.jpg",
-        "https://wx1.sinaimg.cn/middle/837473aagy1ij52y5j24mj22w63uwb2e.jpg",
-        "https://wx4.sinaimg.cn/middle/837473aagy1ij52y96vzwj22w63uwx6y.jpg",
-        "https://wx2.sinaimg.cn/middle/837473aaly1ij52xuu3b2j22w63uwnpg.jpg"
-      ],
-      "photoState": "listed",
-      "sourceId": "miniso",
-      "source": "MINISO 名創優品",
-      "region": "CN",
-      "verification": "official",
-      "identity": "https://www.sina.cn/news/detail/5366302165435529.html",
-      "needsTranslation": false,
-      "details": [
-        {
-          "kind": "date",
-          "text": "11/20：MINISO SPACE・LAND等で発売の案内"
-        },
-        {
-          "kind": "date",
-          "text": "11/23：全チャネル販売開始の案内"
-        },
-        {
-          "kind": "notice",
-          "text": "入荷状況は各店舗の案内を確認"
         }
       ]
     },
