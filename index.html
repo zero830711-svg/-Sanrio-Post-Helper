@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.31-3816">
 <style>
 #accountApp .home-tabs.candidate-tabs{
-  grid-template-columns:repeat(9,minmax(44px,1fr));
+  grid-template-columns:repeat(10,minmax(44px,1fr));
   overflow-x:auto;scrollbar-width:none;
   gap:2px;
 }
@@ -588,6 +588,7 @@
 </header>
 <div class="home-tabs candidate-tabs" role="tablist" aria-label="投稿候補の切り替え">
 <button id="homeTodayTab" type="button" role="tab" aria-controls="todayHomePanel" aria-selected="true" aria-label="今日の候補">今日</button>
+<button id="homeOperationsTab" type="button" role="tab" aria-controls="operationsPanel" aria-selected="false" tabindex="-1">今日の<br>運営</button>
 <button id="homeSanrioOverseasTab" type="button" role="tab" aria-controls="sanrioOverseasPanel" aria-selected="false" tabindex="-1" aria-label="海外情報">海外情報</button>
 <button id="homePostQueueTab" type="button" role="tab" aria-controls="postQueuePanel" aria-selected="false" tabindex="-1" aria-label="投稿待ち">投稿待ち</button>
 <button id="homeNewsTab" type="button" role="tab" aria-controls="newsPanel" aria-selected="false" tabindex="-1" aria-label="新作ニュース">ニュース</button>
@@ -665,6 +666,12 @@
  <dialog id="soImageDialog" class="so-image-dialog"><button id="soImageClose" type="button" class="small-btn">閉じる</button><img id="soLargeImage" alt="まとめ画像の拡大プレビュー"></dialog>
 </div>
 </section>
+<style>
+#operationsPanel[hidden]{display:none!important}
+#operationsPanel article{display:grid;gap:5px;padding:12px;margin:9px 0;background:#fff8fc;border:1px solid #f1dce7;border-radius:14px;overflow-wrap:anywhere;font-size:14px}
+#operationsPanel small{color:#76566c}#operationsPanel h3{font-size:16px;margin:16px 0 6px}#operationsPanel p{font-size:13px;line-height:1.6}#operationsPanel button{min-height:44px;margin:3px}#operationsPanel a{color:#873262}
+</style>
+<section id="operationsPanel" class="card" role="tabpanel" aria-labelledby="homeOperationsTab" hidden><div class="today-group-head"><h2 class="section-title">今日の運営</h2><button id="opsRefresh" class="small-btn" type="button">分析を更新</button></div><div class="opsContent" aria-live="polite"></div></section>
 <section id="todayHomePanel" class="card today-card" role="tabpanel" aria-labelledby="homeTodayTab">
 <div class="today-head">
 <div>
@@ -1485,7 +1492,7 @@
 <script src="./archive-score.js?v=3775"></script>
 <script src="./product-copy-style.js?v=2026.12.31-3816"></script>
 <script src="./today-plus.js?v=3780"></script>
-<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=3818"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=4"></script><script src="./app.js?v=2027.01.01-3827"></script>
+<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=3828"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=4"></script><script src="./app.js?v=2027.01.01-3828"></script>
 <script src="./candidate-edit.js?v=2027.01.01-3827"></script>
 <script src="./reuse-draft.js?v=2026.12.31-3816"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>

@@ -200,6 +200,54 @@ function drawThemes(body){
 function setCommerce(rows){commerce=Array.isArray(rows)?rows:[];draw();}
 function setDaily(rows){daily=Array.isArray(rows)?rows.map(r=>({...r,productKeys:[...(r.productKeys||[]),'article:'+r.id.slice(5)]})):[];draw()}
 const node=(tag,t,cls)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;if(cls)n.className=cls;return n};
+function renderOperations(selected){
+ const root=document.getElementById('operationsPanel');
+ if(!root||root.hidden)return;
+ const target=root.querySelector('.opsContent');
+ const live=active()&&!loading;
+ const add=(tag,t,c)=>{const e=node(tag,t,c);target.append(e);return e};
+ target.replaceChildren();
+ const go=(label,id)=>{
+  const b=add('button',label,'small-btn');b.type='button';
+  b.onclick=()=>{document.getElementById('homeTodayTab').click();
+   const dest=document.getElementById(id);if(!dest)return;
+   if(dest.tagName==='DETAILS')dest.open=true;
+   dest.scrollIntoView({block:'start'})};
+ };
+ add('h3','今日の優先行動');
+ const todo=live?selected:selected.filter(x=>!x.url&&['再投稿','ブログ誘導','販売状況を確認','再入荷確認'].includes(x.label));
+ for(const x of todo){const row=add('article');row.append(node('small',x.label),node('strong',x.title),node('span',x.reason))}
+ if(!todo.length)add('p','候補の読み込み中、または該当なし');
+ go('優先行動を開く','todayPriorityActions');
+ go('ブログ候補を確認','todayDailyPipeline');
+ add('h3','ブログと購入先へのクリック');
+ add('p',!keyNow()?'管理でロリポップ同期を設定してください':loading?'分析を更新中…':!live?'分析データ未取得。更新をお試しください。':'直近7日分の集計 · GA4は日本時間、検索は米国太平洋時間');
+ if(!live)return;
+ const fmt=n=>Number.isFinite(n)?n.toLocaleString('ja-JP'):'—';
+ const period=m=>m?.end?m.end+'まで · '+fmt(m.observed)+'/7日'+(m.observed<7?'（一部欠測）':''):'期間未取得';
+ for(const [k,name] of [['sanrio','サンリオ'],['smart','Smart Work Lab']]){
+  const site=data.sites?.[k], w=site?.periods?.['7'],card=add('article');
+  card.append(node('strong',name));
+  if(site?.status!=='ok'||!w){card.append(node('span','集計未取得'));continue}
+  const g=w.ga,q=w.search,a=g?.affiliate;
+  card.append(node('span','閲覧 '+fmt(g?.end?g.pv:null)+' PV'),node('small',period(g)),
+   node('span','検索 '+fmt(q?.end?q.clicks:null)+' クリック ／ '+fmt(q?.end?q.impressions:null)+' 表示'),node('small',period(q)),
+   node('span','Amazon '+fmt(a?.observed?a.amazon:null)+' ／ 楽天 '+fmt(a?.observed?a.rakuten:null)+' クリック'),
+   node('small','購入先イベント記録 '+fmt(a?.observed)+'日'));
+  if(site.index?.latest)card.append(node('small','登録済み '+fmt(site.index.indexed)+' / 検査 '+fmt(site.index.sample)+'件 · '+site.index.latest));
+ }
+ add('p','— は未確認。購入先クリックは報酬に含めません。確定額は成果レポートで確認してください。');
+ const queue=seoQueue(data);
+ add('h3','記事改善候補 '+queue.ready.length+'件 ／ 保留 '+queue.hold.length+'件');
+ add('small','各最大15件。優先順に上位3件を表示');
+ for(const x of queue.ready.slice(0,3)){
+  const row=add('article'),link=node('a',(x.key==='smart'?'Smart Work Lab':'サンリオ')+' · '+new URL(x.url).pathname);
+  link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';row.append(link,node('span',x.reason));
+ }
+}
+document.addEventListener('sph-operations',()=>{draw();window.sphActionInsights.loadIfNeeded()});
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('opsRefresh');if(b)b.onclick=refresh});
+window.addEventListener('storage',e=>{if(!e.key||e.key==='sanrioCloudSyncKey')draw()});
 function draw(){
  if(!panel)return;
  const body=panel.querySelector('.tai-rows');if(!body)return;
@@ -219,6 +267,7 @@ function draw(){
   if(!morning&&selected.length<4)for(const link of ready.filter(r=>!seen.has(r.id)&&bonus(r.item).article).sort((a,b)=>bonus(b.item).bonus-bonus(a.item).bonus)){if(pick(link,'ブログ誘導',bonus(link.item).reasons.join(' ／ ')))break}
   const seo=seoCandidates(data)[0];if(seo&&selected.length<5)selected.push({id:seo.url,label:'SEO確認',title:(seo.key==='smart'?'Smart Work Lab':'サンリオ')+' '+new URL(seo.url).pathname,reason:seo.reason,url:seo.url});
  }
+ renderOperations(selected);
  body.replaceChildren();
  for(const r of selected){
   const row=node('article',null,'tai-row'),main=node('div'),label=node('small',r.label,'tai-label');
