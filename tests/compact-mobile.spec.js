@@ -226,11 +226,14 @@ test('投稿待ちで保存候補を絞り込み、公式の日付と月だけ�
  await expect(dates.getByRole('link',{name:'公式情報',exact:true}).first()).toHaveAttribute('href',readyUrl);
 });
 
-test('投稿用の上部9タブはスマホ幅で横スクロールせず2段に収まる',async({page})=>{
+test('投稿用の上部10タブはスマホ幅で横スクロールせず2段に収まる',async({page})=>{
  await page.goto('/');
  const tablist=page.getByRole('tablist',{name:'投稿候補の切り替え'});
  const tabs=tablist.getByRole('tab');
- await expect(tabs).toHaveCount(9);
+ await expect(tabs).toHaveCount(10);
+ await tablist.getByRole('tab',{name:/今日の\s*運営/}).click();
+ await expect(page.locator('#operationsPanel')).toBeVisible();
+ await expect(page.locator('#opsRefresh')).toBeVisible();
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   const layout=await tablist.evaluate(list=>{
