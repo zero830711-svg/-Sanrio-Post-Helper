@@ -42,3 +42,11 @@ flashCheck(count($base['rows'])===count($second['rows']),'First advance scan is 
 $new=flashScanUpdate($base,['ナカジマ（卸）'=>[$advance,array_replace($advance,['url'=>'https://nakajima-btob.com/product.php?id=11'])]],['ナカジマ（卸）'=>true],$now+900000);
 flashCheck($new['rows'][0]['category']==='卸売先行情報'&&$new['rows'][0]['date']===''&&$new['rows'][0]['schedule']===$advance['schedule'],'New advance detection keeps release and discovery dates distinct');
 echo "Flash scanner bootstrap, dedup, freshness and public snapshot tests passed.\n";
+
+$probe=flashPublicSnapshot(['coverage'=>['A'=>'empty','B'=>'failed','C'=>'invalid'],'previousChecked'=>$prior]+$second);
+flashCheck($probe['coverage']===['A'=>'empty','B'=>'failed']&&$probe['previousChecked']===$prior,'Only known source states are public');
+foreach(['キタンクラブ','ブシカプ！','ベネリックカプセルトイ','サンスター文具'] as $maker){
+ flashCheck(in_array($maker,FLASH_SOURCES,true),'Missing maker');
+ $base=flashScanUpdate([],[$maker=>[$recent]],[$maker=>true],$prior);
+ flashCheck(!$base['rows'],'Do not replay catalog on first scan');
+}

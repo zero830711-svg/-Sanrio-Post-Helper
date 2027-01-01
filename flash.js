@@ -75,7 +75,15 @@
   status.textContent=(stale?(failed?'取得失敗':'更新遅れ')+'・前回 '+items.length+'件':immediate.length+'件'+(ahead.length?'・先行発見 '+ahead.length+'件':''))+'・最終取得 '+stamp(checked);
   if(stale)button.title='公開済みの速報データを再読み込みします';
   else button.removeAttribute('title');
-  $('flashDetail').textContent='5分ごとに確認予定（遅延あり）。直近24時間に初めて検出した記事を表示。時刻は検出時刻です。今回取得できた情報元 '+active.length+'/'+sourceCount+'件　'+active.map(sourceLabel).join('、');
+  const coverage=Object.entries(snapshot.coverage||{}), gap=snapshot.previousChecked>0?Math.round((checked-snapshot.previousChecked)/60000):null;
+  const parts=['直近24時間の初検出。発売・掲載時刻とは異なります。',gap>0?'前回から約'+gap+'分':'5分ごとに確認予定（遅延あり）'];
+  if(coverage.length){
+   for(const [key,label] of Object.entries({ok:'該当あり',empty:'該当なし',partial:'一部失敗',failed:'取得失敗',unknown:'未確認'})){
+    const names=coverage.filter(([,state])=>state===key).map(([source])=>sourceLabel(source));
+    if(names.length)parts.push(label+' '+names.length+'件 '+names.join('、'));
+   }
+  }else parts.push('対象データあり '+active.length+'/'+sourceCount+'件 '+active.map(sourceLabel).join('、'));
+  $('flashDetail').textContent=parts.join(' ／ ');
   const wasOpen=list.querySelector?.('details[data-flash-previous]')?.open===true;
   list.replaceChildren();
   if(stale){

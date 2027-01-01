@@ -7,7 +7,7 @@ if(!in_array(PHP_SAPI,['cli','cgi-fcgi'],true)||isset($_SERVER['REQUEST_METHOD']
 }
 require_once __DIR__.'/flash-store.php';
 
-const FLASH_SOURCES=['サンリオ公式','PR TIMES','バンダイ キャンディ','バンダイ おもちゃ','ガシャポン公式','リーメント','サンキューマート','タカラトミーアーツ','IP4','ナカジマ（卸）','GoodsMart（卸）','あみあみ（予約）','グルマンディーズ（予約）','shopぬい（予約）','Tokyo Otaku Mode（予約）','チャッピー（ガチャ卸・予約）','F&S（ガチャ予約）','ホビーライフ（ガチャ予約）','ノリーズコレクション（ガチャ予約）','遊you（ガチャ予約）','SMARQUE（ガチャ予約）','A-TOYS（ガチャ仮予約）','あミューズ（ガチャ卸・予約）'];
+const FLASH_SOURCES=['サンリオ公式','PR TIMES','バンダイ キャンディ','バンダイ おもちゃ','ガシャポン公式','リーメント','サンキューマート','タカラトミーアーツ','IP4','ナカジマ（卸）','GoodsMart（卸）','あみあみ（予約）','グルマンディーズ（予約）','shopぬい（予約）','Tokyo Otaku Mode（予約）','チャッピー（ガチャ卸・予約）','F&S（ガチャ予約）','ホビーライフ（ガチャ予約）','ノリーズコレクション（ガチャ予約）','遊you（ガチャ予約）','SMARQUE（ガチャ予約）','A-TOYS（ガチャ仮予約）','あミューズ（ガチャ卸・予約）','キタンクラブ','ブシカプ！','ベネリックカプセルトイ','サンスター文具'];
 const FLASH_HOUR=3600000;
 const FLASH_DAY=86400000;
 
@@ -96,7 +96,7 @@ try{
   $db->exec('CREATE TABLE IF NOT EXISTS '.FLASH_SCAN_TABLE.' (id TINYINT UNSIGNED NOT NULL PRIMARY KEY, val MEDIUMTEXT NOT NULL) ENGINE=InnoDB');
   $previous=flashLocalSnapshot($db);$bootstrap=$previous===null;
   if($bootstrap){try{$previous=flashGithubSnapshot();}catch(Throwable $ignored){$previous=[];}}
-  $feeds=[];$healthy=[];
+  $feeds=[];$healthy=[];$coverage=array_fill_keys(FLASH_SOURCES,'unknown');
   // Fetch the selected feeds concurrently, including shared dependencies only once.
   $batch=function_exists('news_select_many_source_feeds')?news_list('',FLASH_SOURCES):null;
   foreach(FLASH_SOURCES as $source){
@@ -106,9 +106,12 @@ try{
    if(in_array($state,['ok','partial'],true)&&is_array($data['items']??null)){
     $feeds[$source]=array_values(array_filter($data['items'],static fn($item)=>in_array($source,[$item['source']??'',$item['publisher']??'',$item['retailer']??''],true)));
    }
+   $coverage[$source]=($state==='ok'?(!empty($feeds[$source])?'ok':'empty'):(in_array($state,['partial','failed'],true)?$state:'unknown'));
    if($state==='ok')$healthy[$source]=true;
   }
   $snapshot=flashScanUpdate($previous,$feeds,$healthy,(int)(microtime(true)*1000),$bootstrap);
+  $snapshot['coverage']=$coverage;
+  $snapshot['previousChecked']=$previous['checked']??0;
   if(!$snapshot['active'])throw new RuntimeException('No active flash sources');
   flashPublishSnapshot($db,$snapshot);
   $status=200;

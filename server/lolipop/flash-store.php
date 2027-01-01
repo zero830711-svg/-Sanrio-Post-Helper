@@ -35,7 +35,11 @@ function flashPublicSnapshot(array $snapshot):array{
   if(!is_array($row))continue;
   $rows[]=array_intersect_key($row,array_flip(['source','title','url','date','at','schedule','category']));
  }
- return ['active'=>$snapshot['active'],'checked'=>$snapshot['checked'],'sourceCount'=>$snapshot['sourceCount']??8,'rows'=>$rows];
+ $coverage=[];
+ foreach(($snapshot['coverage']??[]) as $source=>$state){
+  if(is_string($source)&&in_array($state,['ok','empty','partial','failed','unknown'],true))$coverage[$source]=$state;
+ }
+ return ['coverage'=>$coverage,'previousChecked'=>(int)($snapshot['previousChecked']??0),'active'=>$snapshot['active'],'checked'=>$snapshot['checked'],'sourceCount'=>$snapshot['sourceCount']??8,'rows'=>$rows];
 }
 function flashPublishSnapshot(PDO $db,array $snapshot):void{
  $query=$db->prepare('INSERT INTO '.FLASH_SCAN_TABLE.' (id,val) VALUES (1,?) ON DUPLICATE KEY UPDATE val=VALUES(val)');
