@@ -97,9 +97,18 @@ try{
   $previous=flashLocalSnapshot($db);$bootstrap=$previous===null;
   if($bootstrap){try{$previous=flashGithubSnapshot();}catch(Throwable $ignored){$previous=[];}}
   $feeds=[];$healthy=[];$coverage=array_fill_keys(FLASH_SOURCES,'unknown');
-  // Fetch the selected feeds concurrently, including shared dependencies only once.
-  $batch=function_exists('news_select_many_source_feeds')?news_list('',FLASH_SOURCES):null;
-  foreach(FLASH_SOURCES as $source){
+  // Keep shared enrichment sources together. Isolate a slow or failed group.
+  $groups=[
+   ['ナカジマ（卸）','GoodsMart（卸）','あみあみ（予約）','グルマンディーズ（予約）','shopぬい（予約）'],
+   ['サンリオ公式','サンキューマート'],
+   ['ガシャポン公式','リーメント','キタンクラブ','IP4','タカラトミーアーツ'],
+   ['PR TIMES'],
+  ];
+  $rest=array_values(array_diff(FLASH_SOURCES,array_merge(...$groups)));
+  foreach(array_merge($groups,array_chunk($rest,4)) as $group){
+   try{$batch=function_exists('news_select_many_source_feeds')?news_list('',$group):null;}
+   catch(Throwable $ignored){foreach($group as $source)$coverage[$source]='failed';continue;}
+   foreach($group as $source){
    // Keep the earlier per-source scanner working during staggered deployment.
    try{$data=$batch??news_list($source);}catch(Throwable $ignored){error_log('Flash source unavailable: '.$source);continue;}
    $state=$data['sourceStatuses'][$source]['state']??'';
@@ -108,6 +117,7 @@ try{
    }
    $coverage[$source]=($state==='ok'?(!empty($feeds[$source])?'ok':'empty'):(in_array($state,['partial','failed'],true)?$state:'unknown'));
    if($state==='ok')$healthy[$source]=true;
+  }
   }
   $snapshot=flashScanUpdate($previous,$feeds,$healthy,(int)(microtime(true)*1000),$bootstrap);
   $snapshot['coverage']=$coverage;
