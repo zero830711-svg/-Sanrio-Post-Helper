@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T01:36:38+00:00",
+    "fetchedAt": "2027-01-01T22:27:17+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -71,6 +71,27 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG6073/",
+            "title": "(サンリオキャラクターズ) キーホルダーチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/073/rg6073-03_1.jpg",
+            "price": "2,640円",
+            "preorder": false,
+            "stock": {
+                "variant-97727820": false,
+                "variant-97727821": false,
+                "variant-97612508": false,
+                "variant-97628381": false,
+                "variant-97727822": false
+            },
+            "prices": {
+                "sku-03": 2640,
+                "sku-04": 2640,
+                "sku-01": 2640,
+                "sku-02": 2640,
+                "sku-05": 2640
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RG3651/",
             "title": "(サンリオキャラクターズ)BIG KITTY リュック",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/651/rg3651-01_1.jpg",
@@ -83,27 +104,6 @@
             "prices": {
                 "sku-01": 7040,
                 "sku-02": 7040
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG6073/",
-            "title": "(サンリオキャラクターズ) キーホルダーチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/073/rg6073-03_1.jpg",
-            "price": "2,640円",
-            "preorder": false,
-            "stock": {
-                "variant-97727820": false,
-                "variant-97727821": false,
-                "variant-97612508": true,
-                "variant-97628381": false,
-                "variant-97727822": false
-            },
-            "prices": {
-                "sku-03": 2640,
-                "sku-04": 2640,
-                "sku-01": 2640,
-                "sku-02": 2640,
-                "sku-05": 2640
             }
         },
         {

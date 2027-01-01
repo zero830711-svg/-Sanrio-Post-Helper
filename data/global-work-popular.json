@@ -1,7 +1,22 @@
 {
-    "fetchedAt": "2027-01-01T13:04:28+00:00",
+    "fetchedAt": "2027-01-01T22:27:05+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR3340/",
+            "title": "【HELLO KITTY】ラインニットプルオーバー/640863",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tr3340-02_1.jpg",
+            "price": "3,592円",
+            "preorder": false,
+            "stock": {
+                "variant-100244857": true,
+                "variant-100244858": true
+            },
+            "prices": {
+                "sku-02": 3592,
+                "sku-01": 3592
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/QJ5287/",
             "title": "HELLO KITTY/アクリルセットチャーム/595372",
@@ -17,21 +32,6 @@
                 "sku-01": 1344,
                 "sku-02": 1344,
                 "sku-03": 1344
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR3340/",
-            "title": "【HELLO KITTY】ラインニットプルオーバー/640863",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/340/tr3340-02_1.jpg",
-            "price": "3,592円",
-            "preorder": false,
-            "stock": {
-                "variant-100244857": true,
-                "variant-100244858": true
-            },
-            "prices": {
-                "sku-02": 3592,
-                "sku-01": 3592
             }
         },
         {

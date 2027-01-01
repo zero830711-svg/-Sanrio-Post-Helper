@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T13:00:38+00:00",
+    "fetchedAt": "2027-01-01T22:23:46+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -47,40 +47,6 @@
                 "sku-03": 4127,
                 "sku-02": 4127,
                 "sku-01": 4127
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QD9210/",
-            "title": "'HELLO KITTY' ニュースペーパー プリントロンT 25AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/210/qd9210-02_1.jpg",
-            "price": "3,536円",
-            "preorder": false,
-            "stock": {
-                "variant-96427001": false,
-                "variant-96427003": false
-            },
-            "prices": {
-                "sku-02": 3536,
-                "sku-01": 3536
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/MR2621/",
-            "title": "\"HELLO KITTY\" SWEAT SHIRT 24AW",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/621/mr2621-04_1.jpg",
-            "price": "2,028円",
-            "preorder": false,
-            "stock": {
-                "variant-93553500": false,
-                "variant-93553501": false,
-                "variant-93553502": false,
-                "variant-93553504": false
-            },
-            "prices": {
-                "sku-04": 2028,
-                "sku-03": 2028,
-                "sku-02": 2028,
-                "sku-01": 2028
             }
         },
         {

@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2027-01-01T13:29:03+00:00",
+    "fetchedAt": "2027-01-01T22:50:27+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SH7683/",
-            "title": "【マイメロディ】チェックジャカードニットワンピース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/683/sh7683-03_1.jpg",
-            "price": "12,650円",
-            "preorder": false,
-            "stock": {
-                "variant-98974684": false,
-                "variant-98974682": true,
-                "variant-98974685": true,
-                "variant-98974683": true
-            },
-            "prices": {
-                "sku-03": 12650,
-                "sku-01": 12650
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SH7682/",
             "title": "【マイメロディ】ツイードずきんぬいぐるみチャーム",
@@ -53,6 +36,23 @@
                 "sku-03": 12540,
                 "sku-02": 12540,
                 "sku-01": 12540
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7683/",
+            "title": "【マイメロディ】チェックジャカードニットワンピース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/683/sh7683-03_1.jpg",
+            "price": "12,650円",
+            "preorder": false,
+            "stock": {
+                "variant-98974684": false,
+                "variant-98974682": true,
+                "variant-98974685": true,
+                "variant-98974683": true
+            },
+            "prices": {
+                "sku-03": 12650,
+                "sku-01": 12650
             }
         },
         {

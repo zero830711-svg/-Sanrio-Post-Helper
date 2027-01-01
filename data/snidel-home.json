@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T01:29:23+00:00",
+    "fetchedAt": "2027-01-01T22:21:04+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -26,8 +26,8 @@
             "price": "8,316円",
             "preorder": false,
             "stock": {
-                "variant-99297764": true,
-                "variant-99297766": true,
+                "variant-99297764": false,
+                "variant-99297766": false,
                 "variant-99297767": false
             },
             "prices": {
@@ -83,38 +83,6 @@
             "prices": {
                 "sku-02": 7546,
                 "sku-01": 7546
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU0979/",
-            "title": "【Cinnamoroll】タンブラー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/979/su0979-02_1.jpg",
-            "price": "6,776円",
-            "preorder": false,
-            "stock": {
-                "variant-99297772": false,
-                "variant-99297774": false
-            },
-            "prices": {
-                "sku-02": 6776,
-                "sku-01": 6776
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU0978/",
-            "title": "【Cinnamoroll】ベロアシュシュ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/978/su0978-03_1.jpg",
-            "price": "3,465円",
-            "preorder": false,
-            "stock": {
-                "variant-99297760": false,
-                "variant-99297761": false,
-                "variant-99297762": false
-            },
-            "prices": {
-                "sku-03": 3465,
-                "sku-02": 3465,
-                "sku-01": 3465
             }
         },
         {
@@ -200,23 +168,6 @@
                 "sku-03": 6776,
                 "sku-02": 6776,
                 "sku-01": 6776
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU0972/",
-            "title": "【Cinnamoroll】ベロアバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/972/su0972-03_1.jpg",
-            "price": "5,005円",
-            "preorder": false,
-            "stock": {
-                "variant-99297780": false,
-                "variant-99297781": false,
-                "variant-99297782": false
-            },
-            "prices": {
-                "sku-03": 5005,
-                "sku-02": 5005,
-                "sku-01": 5005
             }
         },
         {
@@ -347,7 +298,7 @@
             "stock": {
                 "variant-99297740": true,
                 "variant-99297741": true,
-                "variant-99297742": true
+                "variant-99297742": false
             },
             "prices": {
                 "sku-03": 6468,

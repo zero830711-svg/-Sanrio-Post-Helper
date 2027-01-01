@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T13:17:21+00:00",
+    "fetchedAt": "2027-01-01T22:39:43+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -48,20 +48,6 @@
             "prices": {
                 "sku-07": 3557,
                 "sku-01": 3557
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/PW9318/",
-            "title": "[KIDS]【クロミ】3Pソックスセット",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/318/pw9318-01_1.jpg",
-            "price": "1,188円",
-            "preorder": false,
-            "stock": {
-                "variant-97217813": false,
-                "variant-97217814": false
-            },
-            "prices": {
-                "sku-01": 1188
             }
         },
         {
