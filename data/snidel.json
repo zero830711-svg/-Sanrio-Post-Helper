@@ -1,7 +1,37 @@
 {
-    "fetchedAt": "2027-01-01T01:37:24+00:00",
+    "fetchedAt": "2027-01-01T13:05:55+00:00",
     "trackingVersion": 2,
     "items": [
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2822/",
+            "title": "【クロミ】ボリュームシュシュ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/822/sw2822-02_1.jpg",
+            "price": "4,158円",
+            "preorder": false,
+            "stock": {
+                "variant-99348568": true,
+                "variant-99348572": true
+            },
+            "prices": {
+                "sku-02": 4158,
+                "sku-01": 4158
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2821/",
+            "title": "【クロミ】ビジューヘアピン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/821/sw2821-02_1.jpg",
+            "price": "4,158円",
+            "preorder": false,
+            "stock": {
+                "variant-99348684": false,
+                "variant-99348686": true
+            },
+            "prices": {
+                "sku-02": 4158,
+                "sku-01": 4158
+            }
+        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SW2820/",
             "title": "【クロミ】ビジューぬいぐるみチャーム",
@@ -42,36 +72,6 @@
                 "sku-03": 9570,
                 "sku-02": 9570,
                 "sku-01": 9570
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW2822/",
-            "title": "【クロミ】ボリュームシュシュ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/822/sw2822-02_1.jpg",
-            "price": "4,158円",
-            "preorder": false,
-            "stock": {
-                "variant-99348568": true,
-                "variant-99348572": true
-            },
-            "prices": {
-                "sku-02": 4158,
-                "sku-01": 4158
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW2821/",
-            "title": "【クロミ】ビジューヘアピン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/821/sw2821-02_1.jpg",
-            "price": "4,158円",
-            "preorder": false,
-            "stock": {
-                "variant-99348684": false,
-                "variant-99348686": true
-            },
-            "prices": {
-                "sku-02": 4158,
-                "sku-01": 4158
             }
         },
         {

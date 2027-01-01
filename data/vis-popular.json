@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T01:42:28+00:00",
+    "fetchedAt": "2027-01-01T13:10:53+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -15,6 +15,38 @@
             "prices": {
                 "sku-02": 3949,
                 "sku-01": 3949
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR3786/",
+            "title": "【HELLO KITTY*VIS】アソートエポチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/786/tr3786-02_1.jpg",
+            "price": "1,969円",
+            "preorder": false,
+            "stock": {
+                "variant-100198388": true,
+                "variant-100198389": true
+            },
+            "prices": {
+                "sku-02": 1969,
+                "sku-01": 1969
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR3785/",
+            "title": "【HELLO KITTY*VIS】キルティングチェーンバッグ/2WAY",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr3785-02_1.jpg",
+            "price": "7,909円",
+            "preorder": true,
+            "stock": {
+                "variant-100198498": true,
+                "variant-100198499": true,
+                "variant-100198500": true
+            },
+            "prices": {
+                "sku-02": 7909,
+                "sku-01": 7909,
+                "sku-03": 7909
             }
         },
         {
@@ -35,21 +67,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR3786/",
-            "title": "【HELLO KITTY*VIS】アソートエポチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/786/tr3786-02_1.jpg",
-            "price": "1,969円",
-            "preorder": false,
-            "stock": {
-                "variant-100198388": true,
-                "variant-100198389": true
-            },
-            "prices": {
-                "sku-02": 1969,
-                "sku-01": 1969
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TA1413/",
             "title": "【HELLO KITTY*VIS】日焼けデザイン ハローキティビッグTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/413/ta1413-01_1.jpg",
@@ -62,23 +79,6 @@
             "prices": {
                 "sku-01": 2963,
                 "sku-02": 2963
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR3785/",
-            "title": "【HELLO KITTY*VIS】キルティングチェーンバッグ/2WAY",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/785/tr3785-02_1.jpg",
-            "price": "7,909円",
-            "preorder": false,
-            "stock": {
-                "variant-100198498": true,
-                "variant-100198499": true,
-                "variant-100198500": true
-            },
-            "prices": {
-                "sku-02": 7909,
-                "sku-01": 7909,
-                "sku-03": 7909
             }
         },
         {
@@ -168,21 +168,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR3780/",
-            "title": "【HELLO KITTY*VIS】ツイードボリュームシュシュ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/780/tr3780-02_1.jpg",
-            "price": "2,959円",
-            "preorder": true,
-            "stock": {
-                "variant-100198693": true,
-                "variant-100198695": true
-            },
-            "prices": {
-                "sku-02": 2959,
-                "sku-01": 2959
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/RG9154/",
             "title": "【HELLO KITTY*VIS】ハートカットバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/154/rg9154-02_1.jpg",
@@ -195,6 +180,21 @@
             "prices": {
                 "sku-02": 7118,
                 "sku-01": 7118
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR3780/",
+            "title": "【HELLO KITTY*VIS】ツイードボリュームシュシュ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/780/tr3780-02_1.jpg",
+            "price": "2,959円",
+            "preorder": true,
+            "stock": {
+                "variant-100198693": true,
+                "variant-100198695": true
+            },
+            "prices": {
+                "sku-02": 2959,
+                "sku-01": 2959
             }
         }
     ]

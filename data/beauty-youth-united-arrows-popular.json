@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T01:50:09+00:00",
+    "fetchedAt": "2027-01-01T13:16:24+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -64,6 +64,19 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4508/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポチャッコ ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/508/tr4508-01_1.jpg",
+            "price": "2,750円",
+            "preorder": false,
+            "stock": {
+                "variant-100202333": true
+            },
+            "prices": {
+                "sku-01": 2750
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TD3893/",
             "title": "【別注】<sanrio characters * 6 * byeA.>BIGBAG/バッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/893/td3893-01_1.jpg",
@@ -76,6 +89,19 @@
             "prices": {
                 "sku-01": 8360,
                 "sku-02": 8360
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TR4513/",
+            "title": "<SANRIO CHARACTERS * NICE WEATHER>クリアポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/513/tr4513-01_1.jpg",
+            "price": "1,980円",
+            "preorder": false,
+            "stock": {
+                "variant-100201418": true
+            },
+            "prices": {
+                "sku-01": 1980
             }
         },
         {
@@ -168,32 +194,6 @@
                 "sku-03": 3520,
                 "sku-05": 3520,
                 "sku-06": 3520
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4508/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>ポチャッコ ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/508/tr4508-01_1.jpg",
-            "price": "2,750円",
-            "preorder": false,
-            "stock": {
-                "variant-100202333": true
-            },
-            "prices": {
-                "sku-01": 2750
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TR4513/",
-            "title": "<SANRIO CHARACTERS * NICE WEATHER>クリアポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/513/tr4513-01_1.jpg",
-            "price": "1,980円",
-            "preorder": false,
-            "stock": {
-                "variant-100201418": true
-            },
-            "prices": {
-                "sku-01": 1980
             }
         },
         {

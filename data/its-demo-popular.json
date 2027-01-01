@@ -1,12 +1,12 @@
 {
-    "fetchedAt": "2026-12-31T16:46:22+00:00",
+    "fetchedAt": "2027-01-01T13:15:31+00:00",
     "trackingVersion": 2,
     "items": [
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SN6372/",
             "title": "<ハローキティ>ひょっこりミニショルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/372/sn6372-01_1.jpg",
-            "price": "2,508円",
+            "price": "2,090円",
             "preorder": false,
             "stock": {
                 "variant-98977514": true,
@@ -14,16 +14,16 @@
                 "variant-98977518": true
             },
             "prices": {
-                "sku-01": 2508,
-                "sku-02": 2508,
-                "sku-03": 2508
+                "sku-01": 2090,
+                "sku-02": 2090,
+                "sku-03": 2090
             }
         },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SN6375/",
             "title": "<ハローキティ>ひょっこり2wayトート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/375/sn6375-01_1.jpg",
-            "price": "3,696円",
+            "price": "2,310円",
             "preorder": false,
             "stock": {
                 "variant-98977783": true,
@@ -31,9 +31,9 @@
                 "variant-98977785": true
             },
             "prices": {
-                "sku-01": 3696,
-                "sku-02": 3696,
-                "sku-03": 3696
+                "sku-01": 2310,
+                "sku-02": 2310,
+                "sku-03": 2310
             }
         },
         {

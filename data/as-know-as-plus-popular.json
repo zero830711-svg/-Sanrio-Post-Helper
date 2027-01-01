@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T01:35:14+00:00",
+    "fetchedAt": "2027-01-01T13:03:19+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -23,6 +23,23 @@
                 "sku-03": 2970,
                 "sku-04": 2970,
                 "sku-05": 2970
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ7808/",
+            "title": "☆【サンリオキャラクターズ】フェイクファー付きパーカー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/808/tj7808-01_1.jpg",
+            "price": "4,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99989851": true,
+                "variant-99989852": true,
+                "variant-99989853": true
+            },
+            "prices": {
+                "sku-01": 4200,
+                "sku-02": 4200,
+                "sku-03": 4200
             }
         },
         {
@@ -69,23 +86,6 @@
                 "sku-04": 2000,
                 "sku-05": 2000,
                 "sku-06": 2000
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ7808/",
-            "title": "☆【サンリオキャラクターズ】フェイクファー付きパーカー",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/808/tj7808-01_1.jpg",
-            "price": "4,200円",
-            "preorder": false,
-            "stock": {
-                "variant-99989851": true,
-                "variant-99989852": true,
-                "variant-99989853": true
-            },
-            "prices": {
-                "sku-01": 4200,
-                "sku-02": 4200,
-                "sku-03": 4200
             }
         },
         {

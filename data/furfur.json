@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2027-01-01T02:03:34+00:00",
+    "fetchedAt": "2027-01-01T13:29:32+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SH7686/",
-            "title": "【シナモロール】ぬいぐるみチャーム付きキルティングトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/686/sh7686-03_1.jpg",
-            "price": "17,930円",
-            "preorder": false,
-            "stock": {
-                "variant-98978565": false,
-                "variant-98978566": false
-            },
-            "prices": {
-                "sku-03": 17930,
-                "sku-02": 17930
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SH7685/",
             "title": "【シナモロール】ラインストーンTシャツ",
@@ -35,6 +20,38 @@
                 "sku-05": 4950,
                 "sku-03": 4950,
                 "sku-01": 4950
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7684/",
+            "title": "【シナモロール】サイドレーススウェットパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/684/sh7684-03_1.jpg",
+            "price": "7,700円",
+            "preorder": false,
+            "stock": {
+                "variant-98979008": false,
+                "variant-98979009": false,
+                "variant-98979010": false
+            },
+            "prices": {
+                "sku-03": 7700,
+                "sku-02": 7700,
+                "sku-01": 7700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SH7686/",
+            "title": "【シナモロール】ぬいぐるみチャーム付きキルティングトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/686/sh7686-03_1.jpg",
+            "price": "17,930円",
+            "preorder": false,
+            "stock": {
+                "variant-98978565": false,
+                "variant-98978566": false
+            },
+            "prices": {
+                "sku-03": 17930,
+                "sku-02": 17930
             }
         }
     ]
