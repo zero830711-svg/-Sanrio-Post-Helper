@@ -97,18 +97,13 @@ try{
   $previous=flashLocalSnapshot($db);$bootstrap=$previous===null;
   if($bootstrap){try{$previous=flashGithubSnapshot();}catch(Throwable $ignored){$previous=[];}}
   $feeds=[];$healthy=[];$coverage=array_fill_keys(FLASH_SOURCES,'unknown');
-  // Keep shared enrichment sources together. Isolate a slow or failed group.
-  $groups=[
-   ['ナカジマ（卸）','GoodsMart（卸）','あみあみ（予約）','グルマンディーズ（予約）','shopぬい（予約）'],
-   ['サンリオ公式','サンキューマート'],
-   ['ガシャポン公式','リーメント','キタンクラブ','IP4','タカラトミーアーツ'],
-   ['PR TIMES'],
-  ];
-  $rest=array_values(array_diff(FLASH_SOURCES,array_merge(...$groups)));
-  foreach(array_merge($groups,array_chunk($rest,4)) as $group){
-   try{$batch=function_exists('news_select_many_source_feeds')?news_list('',$group):null;}
-   catch(Throwable $ignored){foreach($group as $source)$coverage[$source]='failed';continue;}
-   foreach($group as $source){
+  // Fetch the selected feeds concurrently, including shared dependencies only once.
+  // Keep one parallel fetch, vary the leading sources so a slow tail isn't permanent.
+  $rotating=array_values(array_diff(FLASH_SOURCES,['サンリオ公式','PR TIMES','サンキューマート']));
+  $offset=(int)($previous['offset']??6)%count($rotating);
+  $ordered=array_merge(array_slice($rotating,$offset,5),['サンリオ公式','サンキューマート','PR TIMES'],array_slice($rotating,$offset+5),array_slice($rotating,0,$offset));
+  $batch=function_exists('news_select_many_source_feeds')?news_list('',$ordered):null;
+  foreach(FLASH_SOURCES as $source){
    // Keep the earlier per-source scanner working during staggered deployment.
    try{$data=$batch??news_list($source);}catch(Throwable $ignored){error_log('Flash source unavailable: '.$source);continue;}
    $state=$data['sourceStatuses'][$source]['state']??'';
@@ -118,8 +113,8 @@ try{
    $coverage[$source]=($state==='ok'?(!empty($feeds[$source])?'ok':'empty'):(in_array($state,['partial','failed'],true)?$state:'unknown'));
    if($state==='ok')$healthy[$source]=true;
   }
-  }
   $snapshot=flashScanUpdate($previous,$feeds,$healthy,(int)(microtime(true)*1000),$bootstrap);
+  $snapshot['offset']=($offset+5)%count($rotating);
   $snapshot['coverage']=$coverage;
   $snapshot['previousChecked']=$previous['checked']??0;
   if(!$snapshot['active'])throw new RuntimeException('No active flash sources');
