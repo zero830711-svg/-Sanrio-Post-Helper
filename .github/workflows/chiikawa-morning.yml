@@ -14,6 +14,7 @@ on:
   # Recovery: run current main when the morning scheduler is delayed.
   # The existing authenticated cache and stock freshness checks remain in force.
   # 2027-01-02: recover the delayed morning scheduled execution; no schedule or behavior change.
+  # Official collector refreshed; retry same-day guarded preparation once.
   workflow_dispatch:
 permissions:
   contents: read
