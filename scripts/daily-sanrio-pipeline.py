@@ -4,7 +4,7 @@ No external SNS posting, no new public thin posts, no edits to existing editoria
 import argparse, base64, datetime as dt, hashlib, html, importlib.util, json, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen, build_opener
 import time
 from html.parser import HTMLParser
 ROOT=Path(__file__).resolve().parent
@@ -23,6 +23,80 @@ def fresh(item, at):
     try:return dt.timedelta(0)<=at-dt.datetime.fromisoformat(item['checkedAt'])<=dt.timedelta(hours=4)
     except (TypeError,KeyError,ValueError):return False
 def normalized(s):return c.canonical_text(c.identity_title(s))
+AMAZON_TAG='ononbrothers2-22'
+AMAZON_STOCK='https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/amazon-creators.php?action=sanrio-stock'
+def valid_jan(value):
+    return bool(re.fullmatch(r'[0-9]{13}',value)) and (sum(int(v)*(1 if i%2==0 else 3) for i,v in enumerate(value[:12]))+int(value[-1]))%10==0
+def amazon_identity(raw):
+    # The retailer's API record is the evidence, not a guessed SKU from itemCode.
+    # Avoid selecting an individual ASIN from multi-variant or assortment pages.
+    text=html.unescape(str(raw.get('title',''))+'\n'+str(raw.get('caption','')))
+    jans=sorted({v for v in re.findall(r'(?:JAN(?:コード)?|バーコード)[:：\s]*([0-9]{13})(?![0-9])',text,re.I) if valid_jan(v)})
+    jans=sorted(set(jans)|{v for v in re.findall(r'(?<![0-9])[0-9]{13}(?![0-9])',str(raw.get('title',''))) if valid_jan(v)})
+    models={v.upper() for v in re.findall(r'(?:型番|品番|model)[:：\s]+([A-Z][A-Z0-9-]{3,32})(?![A-Z0-9-])',text,re.I) if re.search(r'[0-9]',v)}
+    url=urlsplit(str(raw.get('url','')))
+    maker='グルマンディーズ' if url.path.startswith('/gourmandise/') else ''
+    # This manufacturer uses series/model identifiers in its official shop URLs.
+    if maker and not models:
+        code=url.path.strip('/').split('/')[-1].upper()
+        if re.fullmatch(r'[A-Z]{3,8}-[0-9]{2,5}[A-Z]{0,4}',code):models.add(code)
+    model=next(iter(models)) if len(models)==1 else ''
+    ambiguous=len(jans)>1 or len(models)>1 or bool(re.search(r'全[0-9０-９]+種|[0-9０-９]+\s*(?:個|点|箱|本)セット|まとめ買い|アソート|ランダム|種類を選|カラーを選|色を選',text))
+    return {'jans':jans,'model':model,'maker':maker,'ambiguous':ambiguous}
+def amazon_stock_snapshot(config_path):
+    # Reuse the existing read-only short-lived stock cache; do not trigger
+    # discovery, consume extra provider quota or print private data.
+    if not config_path:return []
+    try:
+        key=subprocess.check_output(['php','-r','$c=require $argv[1];echo (string)($c["sync_key"]??"");',str(config_path)],stderr=subprocess.DEVNULL,text=True,timeout=5).strip()
+        if not key:return []
+        req=Request(AMAZON_STOCK,headers={'Authorization':'Bearer '+key,'Origin':'https://zero830711-svg.github.io'})
+        with build_opener(pub.NoRedirect()).open(req,timeout=15) as response:data=json.load(response)
+        if data.get('ok') is True and data.get('configured') is True and data.get('partnerTag')==AMAZON_TAG and isinstance(data.get('items'),list):return data['items'][:300]
+    except Exception:pass
+    print('Daily Amazon cache unavailable; exact-identity search fallback only.',flush=True)
+    return []
+def amazon_choice(item,stock,at):
+    identity=item.get('amazonIdentity') or {}
+    jans=identity.get('jans',[]);model=identity.get('model','');maker=identity.get('maker','')
+    # A verified unique JAN and recent, new, Amazon retail Buy Box stock are
+    # required for a direct product link. Model-only/variant matches stay searches.
+    urls=set()
+    if len(jans)==1 and not identity.get('ambiguous'):
+        for row in stock:
+            if not isinstance(row,dict) or row.get('jan')!=jans[0] or row.get('inStock') is not True or row.get('sellerId')!='AN1VRQENFRJN5' or row.get('seller')!='Amazon.co.jp':continue
+            if maker and row.get('maker')!=maker:continue
+            stamp=row.get('checkedAt')
+            if type(stamp)!=int or not 0<=at.timestamp()-stamp<1800:continue
+            if model and row.get('model') and row['model']!=model:continue
+            asin=row.get('asin','');url=row.get('url','');parts=urlsplit(url)
+            if not re.fullmatch(r'[A-Z0-9]{10}',asin) or parts.scheme!='https' or parts.netloc!='www.amazon.co.jp' or parts.fragment or parse_qs(parts.query).get('tag')!=[AMAZON_TAG] or not re.fullmatch(r'/dp/'+asin+r'/?',parts.path):continue
+            if re.search(r'中古|並行輸入|[0-9０-９]+\s*(?:個|点|箱|本)セット|まとめ買い',str(row.get('title',''))):continue
+            if not set(item.get('characters',[]))&{k for k in c.CHARACTERS if c.matches_character(str(row.get('title','')),k)}:continue
+            urls.add(url)
+    if len(urls)==1:return {'url':next(iter(urls)),'label':'Amazonで商品を見る'}
+    # A search is not a product match, price or stock assertion. Only search
+    # an explicit identifier, not a broad character keyword. Multiple distinct
+    # JANs are left alone unless the manufacturer series model is available.
+    if model:keyword=(' '.join(v for v in (maker,model) if v))
+    elif len(jans)==1 and not identity.get('ambiguous'):keyword=jans[0]
+    else:return None
+    return {'url':'https://www.amazon.co.jp/s?'+urlencode({'k':keyword,'tag':AMAZON_TAG}),'label':'Amazonで探す（販売状況は未確認）'}
+def amazon_button(item):
+    row=item.get('amazonChoice')
+    if not row:return ''
+    e=html.escape
+    return f'<a class="sf-daily-buy sf-daily-amazon" href="{e(row["url"],quote=True)}" rel="sponsored nofollow noopener" style="background:#ffb638;color:#202124!important;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center">{e(row["label"])}</a>'
+class AmazonLinks(HTMLParser):
+    def __init__(self,raw):
+        super().__init__();self.links=[];self.feed(raw)
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=='a' and 'sf-daily-amazon' in a.get('class','').split() and a.get('href'):
+            self.links.append(a['href'])
+def amazon_preserved(raw,rendered):
+    from collections import Counter
+    return not (Counter(AmazonLinks(raw).links)-Counter(AmazonLinks(rendered).links))
 def valid(raw,at,check_image):
     item=c.clean_candidate(raw)
     if not item or raw.get('available') is not True or not fresh(raw,at):return None
@@ -54,7 +128,7 @@ def valid(raw,at,check_image):
             date=dt.date(*map(int,match.groups()))
             if 0<=(at.astimezone(JST).date()-date).days<=7:release=match.group(0)
         except ValueError:pass
-    return {**item,'releaseInfo':release,'rating':raw.get('rating'),'topic':raw.get('topic',''),'archivePriority':raw.get('archivePriority',0),'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100],'photoCandidates':photos[:3],'snsFacts':[v for v in raw.get('snsFacts',[])[:4] if isinstance(v,str) and 5<=len(v)<=100] if isinstance(raw.get('snsFacts'),list) else [],'snsStyle':raw.get('snsStyle') if raw.get('snsStyle') in ('design','use','detail','fan') else ''}
+    return {**item,'amazonIdentity':amazon_identity(raw),'releaseInfo':release,'rating':raw.get('rating'),'topic':raw.get('topic',''),'archivePriority':raw.get('archivePriority',0),'url':url,'characters':characters,'checkedAt':raw['checkedAt'],'price':price,'specs':specs(str(raw.get('caption',''))),'shopLabel':str(raw.get('shopLabel',''))[:100],'photoCandidates':photos[:3],'snsFacts':[v for v in raw.get('snsFacts',[])[:4] if isinstance(v,str) and 5<=len(v)<=100] if isinstance(raw.get('snsFacts'),list) else [],'snsStyle':raw.get('snsStyle') if raw.get('snsStyle') in ('design','use','detail','fan') else ''}
 def specs(caption):
     # Extract short factual specification values only, not merchant's marketing prose.
     out={}
@@ -116,7 +190,7 @@ def hero_shop(item):
     e=html.escape
     day=dt.datetime.fromisoformat(item['checkedAt']).astimezone(JST).strftime('%Y/%m/%d %H:%M')
     price=f'{item["price"]:,}円' if item['price'] else '販売ページで確認'
-    return f'<div class="sf-daily-shop"><strong class="sf-daily-price">{e(price)}</strong><span>{e(item["shopLabel"])}</span><small>{day}確認・価格や在庫は変動します</small><a class="sf-daily-buy" href="{e(item["affiliate"],quote=True)}" rel="sponsored nofollow noopener">楽天で商品を見る</a></div>'
+    return f'<div class="sf-daily-shop"><strong class="sf-daily-price">{e(price)}</strong><span>{e(item["shopLabel"])}</span><small>{day}確認・価格や在庫は変動します</small><a class="sf-daily-buy" href="{e(item["affiliate"],quote=True)}" rel="sponsored nofollow noopener">楽天で商品を見る</a>{amazon_button(item)}</div>'
 def photo_block(item):
     e=html.escape;n=e(short_title(item));link=e(item['affiliate'],quote=True)
     figures=[]
@@ -158,7 +232,7 @@ def draft_payload(item,related_rows=()):
     rows={'キャラクター':who,'商品ジャンル':item['category'],**readable_specs(item),'掲載価格':price,'掲載店':item['shopLabel']}
     facts=''.join(f'<tr><th scope="row">{e(k)}</th><td>{e(v)}</td></tr>' for k,v in rows.items() if v)
     button=f'<a class="sf-daily-buy" href="{link}" rel="sponsored nofollow noopener">楽天で商品を見る</a>'
-    body=f'{MARK}{LAYOUT}<div class="sf-daily-layout"><p class="sf-daily-disclosure">PR｜このページにはアフィリエイトリンクが含まれます。</p>{photo_block(item)}<h2>商品のポイント</h2><p>{e(concrete_points(item))}</p><h2>商品情報</h2><table class="sf-daily-spec"><tbody>{facts}</tbody></table><p class="sf-daily-note">発売日は確認できていません。価格・送料・購入条件は販売ページでご確認ください。</p><div class="sf-daily-shop">{button}<a class="sf-daily-source" href="{src}">販売元の商品情報を確認</a></div><h2>関連グッズ</h2>{related_cards(item,related_rows)}<p class="sf-daily-browse"><a href="{e(related(item))}">{e(who)}のグッズ一覧</a> ／ <a href="https://sanrio-fan.site/goods/">商品カタログ</a></p></div><!-- source-code:{item["code"]} -->'
+    body=f'{MARK}{LAYOUT}<div class="sf-daily-layout"><p class="sf-daily-disclosure">PR｜このページにはアフィリエイトリンクが含まれます。</p>{photo_block(item)}<h2>商品のポイント</h2><p>{e(concrete_points(item))}</p><h2>商品情報</h2><table class="sf-daily-spec"><tbody>{facts}</tbody></table><p class="sf-daily-note">発売日は確認できていません。価格・送料・購入条件は販売ページでご確認ください。</p><div class="sf-daily-shop">{button}{amazon_button(item)}<a class="sf-daily-source" href="{src}">販売元の商品情報を確認</a></div><h2>関連グッズ</h2>{related_cards(item,related_rows)}<p class="sf-daily-browse"><a href="{e(related(item))}">{e(who)}のグッズ一覧</a> ／ <a href="https://sanrio-fan.site/goods/">商品カタログ</a></p></div><!-- source-code:{item["code"]} -->'
     if item.get('releaseInfo'):body=body.replace('発売日は確認できていません。','販売店の表記は「'+e(item['releaseInfo'])+'」です。')
     if item.get('partners'):
         start=body.index('<h2>商品のポイント')
@@ -244,7 +318,7 @@ def comparison_html(x):
     for p in products:
         name=e(short_title(p));img=e(p['image'],quote=True);url=e(p['affiliate'],quote=True)
         facts=' ／ '.join(e(k)+' '+e(v) for k,v in readable_specs(p).items() if v)
-        sections.append(f'<h3>{name}</h3><p><img src="{img}" alt="{name}" loading="lazy" width="320" style="max-width:100%;height:auto"></p><p><strong>{p["price"]:,}円</strong>（{e(p["shopLabel"])}）</p><p>{facts}</p><p><a href="{url}" class="sf-daily-buy" rel="sponsored nofollow noopener">楽天で{name}を見る</a></p>')
+        sections.append(f'<h3>{name}</h3><p><img src="{img}" alt="{name}" loading="lazy" width="320" style="max-width:100%;height:auto"></p><p><strong>{p["price"]:,}円</strong>（{e(p["shopLabel"])}）</p><p>{facts}</p><p><a href="{url}" class="sf-daily-buy" rel="sponsored nofollow noopener">楽天で{name}を見る</a></p>{amazon_button(p)}')
     return f'<h2>{e(x["topic"])}を価格順に比較</h2><p>{price_note}送料と最新の販売条件は各商品ページでご確認ください。</p>'+''.join(sections)
 def upgrade_pilot(wp,d,item,related_rows):
     # Only these three newly created posts; never modify older editorial articles.
@@ -283,7 +357,16 @@ def add_photos(raw,item):
         raise RuntimeError('Managed article source mismatch')
     if PHOTO_START in raw:
         if raw.count(PHOTO_START)!=1 or raw.count(PHOTO_END)!=1:raise RuntimeError('Unrecognized photo section')
-        return re.sub(re.escape(PHOTO_START)+r'.*?'+re.escape(PHOTO_END),lambda _:(photo_block(item) if LAYOUT in raw else legacy_photo_block(item)),raw,count=1,flags=re.S)
+        def refresh(match):
+            if LAYOUT not in raw:return legacy_photo_block(item)
+            # A retry may no longer have fresh Amazon stock. Retain the exact
+            # original generated/manual Amazon anchor instead of replacing it.
+            existing=re.findall(r'<a\b[^>]*class="[^"]*\bsf-daily-amazon\b[^"]*"[^>]*>.*?</a>',match.group(),re.S)
+            replacement=photo_block(dict(item,amazonChoice=None))
+            if existing:
+                replacement=replacement.replace('楽天で商品を見る</a></div>','楽天で商品を見る</a>'+''.join(existing)+'</div>',1)
+            return replacement
+        return re.sub(re.escape(PHOTO_START)+r'.*?'+re.escape(PHOTO_END),refresh,raw,count=1,flags=re.S)
     # The earlier draft used precisely one unmarked retailer image. Only replace that image figure.
     figures=re.findall(r'<figure(?:\s[^>]*)?>.*?</figure>',raw,re.S)
     matches=[f for f in figures if item['image'] in PostImages(f).images]
@@ -303,6 +386,7 @@ def publish_verified(wp,d,item):
         check=wp.call(route+'?context=edit&_fields=id,slug,status,content,link')
         if check['status']!='draft' or not (set(photo_urls(item))|{v['image'] for v in item.get('partners',[])}).issubset(PostImages(check['content']['rendered']).images):
             raise RuntimeError('Draft image render missing, publication withheld')
+        if not amazon_preserved(updated,check['content']['rendered']):raise RuntimeError('Draft Amazon links missing, publication withheld')
         if item['url'].rstrip('/') not in html.unescape(check['content']['raw']):
             raise RuntimeError('Article source missing, publication withheld')
         wp.call(route,{'status':'publish'})
@@ -316,7 +400,7 @@ def publish_verified(wp,d,item):
             with urlopen(Request(url,headers={'User-Agent':'SanrioDailyArticleVerifier/1.0'}),timeout=20) as resp:
                 if resp.status==200 and resp.geturl()==url:
                     content=resp.read().decode('utf-8','replace')
-                    if ({item['image']}|{v['image'] for v in item.get('partners',[])}).issubset(PostImages(content).images) and slug(item) in content and item['url'].rstrip('/') in html.unescape(content) and (LAYOUT not in saved['content']['raw'] or 'sf-daily-buy' in content):
+                    if ({item['image']}|{v['image'] for v in item.get('partners',[])}).issubset(PostImages(content).images) and slug(item) in content and item['url'].rstrip('/') in html.unescape(content) and (LAYOUT not in saved['content']['raw'] or 'sf-daily-buy' in content) and amazon_preserved(saved['content']['raw'],content):
                         print('Published verified product photo:',url,flush=True);return saved
         except Exception:
             pass
@@ -535,7 +619,7 @@ def make_current_theme(wp,raw,feed,at):
     plan=previous.get('plan') if isinstance(previous,dict) else None
     theme=make_theme(wp,rows,excluded,feed['day'],at,plan)
     return {**feed,'theme':theme}
-def prepare(wp,raw,out,apply,metrics=None):
+def prepare(wp,raw,out,apply,metrics=None,amazon_config=None):
     from concurrent.futures import ThreadPoolExecutor
     at=now();day=at.astimezone(JST).date().isoformat()
     metrics=metrics if metrics is not None else blogmetrics.unavailable(at)
@@ -593,6 +677,7 @@ def prepare(wp,raw,out,apply,metrics=None):
             print('Catalog verify incomplete:',type(error).__name__,str(error)[:160])
             catalog_status='needs_review'
     feed=[];published=0;withheld=0
+    amazon_stock=amazon_stock_snapshot(amazon_config) if apply and shortlist else []
     if day=='2026-12-27':
         for r in shortlist:
             if slug(r) in PILOT_SLUGS:
@@ -606,6 +691,9 @@ def prepare(wp,raw,out,apply,metrics=None):
                 matches=query(wp,'posts',{'context':'edit','status':'draft,publish,pending,future,private','slug':slug(x),'_fields':'id,slug,status,link,content'})
                 d=matches[0] if matches else existing_article(wp,x)
                 if d is None:
+                    for product in [x,*x.get('partners',[])]:
+                        product['amazonChoice']=amazon_choice(product,amazon_stock,now())
+                    print('Daily article Amazon links:',sum(bool(v.get('amazonChoice')) for v in [x,*x.get('partners',[])]),flush=True)
                     d=wp.call('/wp/v2/posts',draft_payload(x,rows))
                     if d['status']!='draft' or d['slug']!=slug(x):raise RuntimeError('Draft save mismatch')
                 if d['slug']!=slug(x):continue
@@ -626,9 +714,9 @@ def prepare(wp,raw,out,apply,metrics=None):
     out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog confirmed:',catalog_count,'catalog status:',catalog_status,'published articles:',published,'withheld:',withheld,'SNS candidates:',len(feed),'mode:',result['mode'])
     return result
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');p.add_argument('--article-metrics',type=Path);p.add_argument('--theme-only',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');p.add_argument('--article-metrics',type=Path);p.add_argument('--theme-only',action='store_true');p.add_argument('--amazon-config',type=Path);a=p.parse_args()
     if a.theme_only:
         data=make_current_theme(pub.WordPress(),json.loads(a.input.read_text()),json.loads(a.output.read_text()),now())
         temp=a.output.with_name(a.output.name+'.theme-next');temp.write_text(json.dumps(data,ensure_ascii=False));temp.replace(a.output)
         print('Theme-only verified items:',len((data.get('theme') or {}).get('items',[])),flush=True)
-    else:prepare(pub.WordPress(),json.loads(a.input.read_text()),a.output,a.apply,blogmetrics.load_snapshot(a.article_metrics))
+    else:prepare(pub.WordPress(),json.loads(a.input.read_text()),a.output,a.apply,blogmetrics.load_snapshot(a.article_metrics),a.amazon_config)
