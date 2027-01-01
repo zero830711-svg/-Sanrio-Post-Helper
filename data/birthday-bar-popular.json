@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T16:36:46+00:00",
+    "fetchedAt": "2027-01-01T01:35:47+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -69,21 +69,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC7934/",
-            "title": "POCHI ハローキティ  がまぐちポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/934/tc7934-01_1.jpg",
-            "price": "1,870円",
-            "preorder": false,
-            "stock": {
-                "variant-99655182": true,
-                "variant-99655183": true
-            },
-            "prices": {
-                "sku-01": 1870,
-                "sku-02": 1870
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC7933/",
             "title": "3D POCHI ハローキティ  がまぐちポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/933/tc7933-03_1.jpg",
@@ -98,6 +83,21 @@
                 "sku-03": 2420,
                 "sku-02": 2420,
                 "sku-01": 2420
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC7934/",
+            "title": "POCHI ハローキティ  がまぐちポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/934/tc7934-01_1.jpg",
+            "price": "1,870円",
+            "preorder": false,
+            "stock": {
+                "variant-99655182": true,
+                "variant-99655183": true
+            },
+            "prices": {
+                "sku-01": 1870,
+                "sku-02": 1870
             }
         }
     ]

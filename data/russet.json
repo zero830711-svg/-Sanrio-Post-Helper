@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T16:35:01+00:00",
+    "fetchedAt": "2027-01-01T01:33:35+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -11,7 +11,7 @@
             "stock": {
                 "variant-100036407": false,
                 "variant-100036408": true,
-                "variant-100036409": true
+                "variant-100036409": false
             },
             "prices": {
                 "sku-01": 31900,
@@ -66,7 +66,7 @@
             "title": "《 Hello Kitty × russet 》レザーバッグチャーム",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/258/tk4258-02_1.jpg",
             "price": "9,900円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
                 "variant-100037213": false,
                 "variant-100037214": true,
@@ -83,9 +83,9 @@
             "title": "《 Hello Kitty × russet 》リバーシブルビッグトートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/253/tk4253-01_1.jpg",
             "price": "36,300円",
-            "preorder": true,
+            "preorder": false,
             "stock": {
-                "variant-100037383": true,
+                "variant-100037383": false,
                 "variant-100037387": false
             },
             "prices": {

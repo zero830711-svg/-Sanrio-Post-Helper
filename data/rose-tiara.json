@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T16:48:58+00:00",
+    "fetchedAt": "2027-01-01T01:51:49+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -25,13 +25,13 @@
             "url": "https://brandavenue.rakuten.co.jp/item/SW6864/",
             "title": "【My Melody】 マイメロディ ロープショルダートートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/864/sw6864-01_1.jpg",
-            "price": "6,600円",
+            "price": "4,620円",
             "preorder": false,
             "stock": {
                 "variant-99443723": true
             },
             "prices": {
-                "sku-01": 6600
+                "sku-01": 4620
             }
         },
         {

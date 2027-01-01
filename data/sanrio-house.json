@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T06:46:28+00:00",
+    "fetchedAt": "2027-01-01T01:28:19+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -776,7 +776,7 @@
                 "variant-98047418": true,
                 "variant-98047419": true,
                 "variant-98047420": false,
-                "variant-98047421": false,
+                "variant-98047421": true,
                 "variant-98047423": false,
                 "variant-98047425": true,
                 "variant-98047427": true,
@@ -1751,8 +1751,8 @@
             "price": "3,960円",
             "preorder": false,
             "stock": {
-                "variant-99584639": false,
-                "variant-99584640": false,
+                "variant-99584639": true,
+                "variant-99584640": true,
                 "variant-99584641": false,
                 "variant-99584642": false
             },
@@ -1793,12 +1793,12 @@
                 "variant-99584074": false,
                 "variant-99584076": false,
                 "variant-99584077": false,
-                "variant-99584078": false,
+                "variant-99584078": true,
                 "variant-99584079": false,
                 "variant-99584080": false,
                 "variant-99584081": false,
                 "variant-99584082": false,
-                "variant-99584083": false,
+                "variant-99584083": true,
                 "variant-99584084": false,
                 "variant-99584085": false,
                 "variant-99584086": false,
@@ -1852,7 +1852,7 @@
             "preorder": false,
             "stock": {
                 "variant-99575436": false,
-                "variant-99575437": true
+                "variant-99575437": false
             },
             "prices": {
                 "sku-02": 4290,
@@ -4530,7 +4530,7 @@
                 "variant-98047422": false,
                 "variant-98047424": false,
                 "variant-98047426": true,
-                "variant-98047428": true
+                "variant-98047428": false
             },
             "prices": {
                 "sku-04": 12430,
@@ -5573,7 +5573,7 @@
             "preorder": false,
             "stock": {
                 "variant-98049191": true,
-                "variant-98049193": true,
+                "variant-98049193": false,
                 "variant-98049194": false,
                 "variant-98049197": false
             },

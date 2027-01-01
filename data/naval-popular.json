@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T16:46:10+00:00",
+    "fetchedAt": "2027-01-01T01:48:07+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -49,6 +49,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF8050/",
+            "title": "ハローキティ*マフラー / sqnzU HK DOT MUFFLER / ハローキティ マフラー ジャガード ドット ユニセックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/050/tf8050-01_1.jpg",
+            "price": "6,600円",
+            "preorder": false,
+            "stock": {
+                "variant-100093015": true,
+                "variant-100093018": true,
+                "variant-100093020": true
+            },
+            "prices": {
+                "sku-01": 6600,
+                "sku-02": 6600,
+                "sku-03": 6600
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN9493/",
             "title": "ハローキティ*ワッペンジップパーカー / sqnzU HK thermal applique zip p/k / ハローキティ ユニセックス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/493/tn9493-01_1.jpg",
@@ -65,23 +82,6 @@
             "prices": {
                 "sku-01": 8800,
                 "sku-04": 8800
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF8050/",
-            "title": "ハローキティ*マフラー / sqnzU HK DOT MUFFLER / ハローキティ マフラー ジャガード ドット ユニセックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/050/tf8050-01_1.jpg",
-            "price": "6,600円",
-            "preorder": false,
-            "stock": {
-                "variant-100093015": true,
-                "variant-100093018": true,
-                "variant-100093020": true
-            },
-            "prices": {
-                "sku-01": 6600,
-                "sku-02": 6600,
-                "sku-03": 6600
             }
         },
         {

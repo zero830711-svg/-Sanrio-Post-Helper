@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T16:46:53+00:00",
+    "fetchedAt": "2027-01-01T01:49:13+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -9,7 +9,7 @@
             "price": "3,245円",
             "preorder": false,
             "stock": {
-                "variant-98978069": true,
+                "variant-98978069": false,
                 "variant-98978070": true,
                 "variant-98978072": false
             },
@@ -58,23 +58,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0577/",
-            "title": "【ポチャッコ】裾ドロストボーダーロングTシャツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/577/sj0577-03_1.jpg",
-            "price": "3,960円",
-            "preorder": false,
-            "stock": {
-                "variant-98978118": true,
-                "variant-98978119": true,
-                "variant-98978120": true
-            },
-            "prices": {
-                "sku-03": 3960,
-                "sku-02": 3960,
-                "sku-01": 3960
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0575/",
             "title": "【ポチャッコ】カレッジプリントコンパクトTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/575/sj0575-04_1.jpg",
@@ -91,6 +74,23 @@
                 "sku-03": 3245,
                 "sku-02": 3245,
                 "sku-01": 3245
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0577/",
+            "title": "【ポチャッコ】裾ドロストボーダーロングTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/577/sj0577-03_1.jpg",
+            "price": "3,960円",
+            "preorder": false,
+            "stock": {
+                "variant-98978118": true,
+                "variant-98978119": true,
+                "variant-98978120": true
+            },
+            "prices": {
+                "sku-03": 3960,
+                "sku-02": 3960,
+                "sku-01": 3960
             }
         }
     ]

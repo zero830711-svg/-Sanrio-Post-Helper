@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T16:34:53+00:00",
+    "fetchedAt": "2027-01-01T01:33:29+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -26,6 +26,25 @@
             },
             "prices": {
                 "sku-01": 17600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8044/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】フラグメントケース",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/044/rr8044-04_1.jpg",
+            "price": "16,500円",
+            "preorder": false,
+            "stock": {
+                "variant-100010115": true,
+                "variant-98148113": false,
+                "variant-100010113": true,
+                "variant-98148114": true
+            },
+            "prices": {
+                "sku-04": 16500,
+                "sku-02": 16500,
+                "sku-03": 16500,
+                "sku-01": 16500
             }
         },
         {
@@ -61,22 +80,16 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8044/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】フラグメントケース",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/044/rr8044-04_1.jpg",
-            "price": "16,500円",
+            "url": "https://brandavenue.rakuten.co.jp/item/RR8123/",
+            "title": "【HELLO KITTY(ハローキティ)×ear】コラボ晴雨兼用折りたたみ傘",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/123/rr8123-01_1.jpg",
+            "price": "8,250円",
             "preorder": false,
             "stock": {
-                "variant-100010115": true,
-                "variant-98148113": false,
-                "variant-100010113": true,
-                "variant-98148114": true
+                "variant-98148400": false
             },
             "prices": {
-                "sku-04": 16500,
-                "sku-02": 16500,
-                "sku-03": 16500,
-                "sku-01": 16500
+                "sku-01": 8250
             }
         },
         {
@@ -90,36 +103,6 @@
             },
             "prices": {
                 "sku-01": 16500
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB1942/",
-            "title": "マルチケース サンリオキャラクターズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/942/tb1942-03_1.jpg",
-            "price": "8,800円",
-            "preorder": false,
-            "stock": {
-                "variant-99745320": true,
-                "variant-99745321": true,
-                "variant-99745322": false
-            },
-            "prices": {
-                "sku-03": 8800,
-                "sku-02": 8800,
-                "sku-01": 8800
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RR8123/",
-            "title": "【HELLO KITTY(ハローキティ)×ear】コラボ晴雨兼用折りたたみ傘",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/123/rr8123-01_1.jpg",
-            "price": "8,250円",
-            "preorder": false,
-            "stock": {
-                "variant-98148400": false
-            },
-            "prices": {
-                "sku-01": 8250
             }
         },
         {
@@ -150,6 +133,23 @@
                 "sku-01": 11440,
                 "sku-02": 11440,
                 "sku-03": 11440
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB1942/",
+            "title": "マルチケース サンリオキャラクターズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/942/tb1942-03_1.jpg",
+            "price": "8,800円",
+            "preorder": false,
+            "stock": {
+                "variant-99745320": true,
+                "variant-99745321": true,
+                "variant-99745322": false
+            },
+            "prices": {
+                "sku-03": 8800,
+                "sku-02": 8800,
+                "sku-01": 8800
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T16:43:48+00:00",
+    "fetchedAt": "2027-01-01T01:45:05+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -33,21 +33,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TN1168/",
-            "title": "<HELLO KITTY * UNITED ARROWS>リボン ポーチ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/168/tn1168-01_1.jpg",
-            "price": "6,160円",
-            "preorder": false,
-            "stock": {
-                "variant-100046918": true,
-                "variant-100046919": true
-            },
-            "prices": {
-                "sku-01": 6160,
-                "sku-02": 6160
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TN1183/",
             "title": "<HELLO KITTY * UNITED ARROWS>リボン ショルダーバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/183/tn1183-01_1.jpg",
@@ -60,6 +45,21 @@
             "prices": {
                 "sku-01": 10472,
                 "sku-02": 10472
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TN1168/",
+            "title": "<HELLO KITTY * UNITED ARROWS>リボン ポーチ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/168/tn1168-01_1.jpg",
+            "price": "6,160円",
+            "preorder": false,
+            "stock": {
+                "variant-100046918": true,
+                "variant-100046919": true
+            },
+            "prices": {
+                "sku-01": 6160,
+                "sku-02": 6160
             }
         },
         {
@@ -92,6 +92,21 @@
             "prices": {
                 "sku-03": 4158,
                 "sku-01": 4158
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TA1567/",
+            "title": "<HELLO KITTY * UNITED ARROWS>エンブロイダリー カーディガン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/567/ta1567-02_1.jpg",
+            "price": "17,358円",
+            "preorder": false,
+            "stock": {
+                "variant-99597724": false,
+                "variant-99597725": false
+            },
+            "prices": {
+                "sku-02": 17358,
+                "sku-01": 17358
             }
         },
         {
@@ -131,21 +146,6 @@
                 "sku-02": 2002,
                 "sku-06": 2002,
                 "sku-01": 2002
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TA1567/",
-            "title": "<HELLO KITTY * UNITED ARROWS>エンブロイダリー カーディガン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/567/ta1567-02_1.jpg",
-            "price": "17,358円",
-            "preorder": false,
-            "stock": {
-                "variant-99597724": false,
-                "variant-99597725": false
-            },
-            "prices": {
-                "sku-02": 17358,
-                "sku-01": 17358
             }
         },
         {

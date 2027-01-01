@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2026-12-31T16:32:05+00:00",
+    "fetchedAt": "2027-01-01T01:29:46+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -13,19 +13,6 @@
             },
             "prices": {
                 "sku-01": 4158
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0573/",
-            "title": "【ハンギョドン】【HOMME】ルームシューズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/573/sj0573-01_1.jpg",
-            "price": "5,313円",
-            "preorder": false,
-            "stock": {
-                "variant-98978011": false
-            },
-            "prices": {
-                "sku-01": 5313
             }
         },
         {
