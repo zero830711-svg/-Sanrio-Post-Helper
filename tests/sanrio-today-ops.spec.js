@@ -68,6 +68,7 @@ test('Sanrio today keeps review separate, filters completed sale, preserves arch
  });
  const cards=page.locator('#todayList article.today-news-row');
  await expect(cards).toHaveCount(5);
+ await page.locator('#todayList > details[data-reuse-group]').first().locator('summary').first().click();
  await expect(cards.first()).toContainText('販売確認済み');
  await expect(cards.first().getByRole('link',{name:'ブログ記事'})).toHaveAttribute('href','https://sanrio-fan.site/sugarbunnies-mini-sticker-book-keychain/');
  await expect(page.locator('#todayList')).toContainText('販売状況・写真の確認待ち');

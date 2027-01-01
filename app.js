@@ -3226,6 +3226,7 @@ async function renderToday(){
   todayPicksById=new Map(items.map(x=>[String(x.id),x]));
 
   todayRepresentativeById=new Map(items.flatMap(x=>visibleGroup(x).map(member=>[String(member.id),String(x.id)])));
+  const openGroups=new Set([...root.querySelectorAll(':scope > details[data-reuse-group][open]')].map(d=>d.dataset.reuseGroup));
   root.innerHTML=items.map((x,i)=>{
     const imgs=catalogPhotos(x);
     const vids=mediaArray(x.videos);
@@ -3281,7 +3282,7 @@ async function renderToday(){
     const rows=[...root.querySelectorAll(':scope > article.today-news-row')],held=rows.filter(c=>!c.dataset.postingReady),extraReady=rows.filter(c=>c.dataset.postingReady).slice(3);
     root.querySelectorAll(':scope > .today-reuse-review-title,:scope > .catalog-divider').forEach(e=>{if(e.tagName!=='DETAILS')e.remove();});
     for(const [list,label] of [[extraReady,'ほかの販売確認済み'],[held,'販売状況・写真の確認待ち']])if(list.length){
-      const d=document.createElement('details'),s=document.createElement('summary');s.textContent=label+' '+list.length+'件';d.append(s,...list);root.append(d);
+      const d=document.createElement('details'),s=document.createElement('summary');s.textContent=label+' '+list.length+'件';d.dataset.reuseGroup=label;d.open=openGroups.has(label);d.append(s,...list);root.append(d);
     }
   }
   // Compare image contents only when original URLs differ and title/collab

@@ -269,9 +269,9 @@
     if(feed!=='focus')return;
     host.replaceChildren();
     const ready=cards.filter(({item})=>!globalThis.sphWork?.match(item)&&!newsState.marks[item.url]&&!(el('flashRows')&&Array.from(el('flashRows').querySelectorAll('a')).some(a=>a.href===item.url)));
-    const monitor=el('todayNewMonitoring');if(monitor)monitor.replaceChildren();
+    const monitor=el('todayNewMonitoring'),wasOpen=monitor?.querySelector('details')?.open;if(monitor)monitor.replaceChildren();
     const waiting=ready.filter(({item})=>!postingReady(item));
-    if(waiting.length&&monitor){const d=document.createElement('details'),s=document.createElement('summary');s.textContent='新着・写真／情報元確認待ち '+waiting.length+'件';d.append(s,...waiting.map(x=>x.card));monitor.append(d);}
+    if(waiting.length&&monitor){const d=document.createElement('details'),s=document.createElement('summary');s.textContent='新着・写真／情報元確認待ち '+waiting.length+'件';d.open=!!wasOpen;d.append(s,...waiting.map(x=>x.card));monitor.append(d);}
     const usable=ready.filter(({item})=>postingReady(item));
     if(!usable.length)return;
     const heading=document.createElement('h3');heading.className='today-group-title';heading.textContent='本日の厳選商品（'+Math.min(usable.length,3)+'件）';host.append(heading);
