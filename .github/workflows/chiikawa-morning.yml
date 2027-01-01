@@ -13,6 +13,7 @@ on:
     - cron: '5 23 * * *'
   # Recovery: run current main when the morning scheduler is delayed.
   # The existing authenticated cache and stock freshness checks remain in force.
+  # 2027-01-02: recover the delayed morning scheduled execution; no schedule or behavior change.
   workflow_dispatch:
 permissions:
   contents: read
