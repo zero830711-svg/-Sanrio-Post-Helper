@@ -17,4 +17,8 @@ if(sf_daily_remote_photo(1)!==$picture||sf_daily_remote_photo(2)!==''||sf_daily_
 if(!str_contains($hooks['post_thumbnail_html']('',1,0,'thumbnail',[]),$picture))throw new RuntimeException('Remote photo missing');
 if($hooks['post_thumbnail_html']('existing',1,7,'thumbnail',[])!=='existing'||$hooks['post_thumbnail_html']('',2,0,'thumbnail',[])!=='')throw new RuntimeException('Existing post altered');
 if(!$hooks['has_post_thumbnail'](false,1,0)||$hooks['has_post_thumbnail'](false,2,0))throw new RuntimeException('Thumbnail check scope');
+foreach(['casmin','cocobeaumo','sun-star','marushin-onlineshop','unknown'] as $shop){
+ $posts[4]=(object)['post_type'=>'post','post_name'=>'sf-daily-product-0123456789abcdef0123','post_content'=>str_replace('sanrio',$shop,$body)];
+ if(sf_daily_remote_photo(4)!==($shop==='unknown'?'':str_replace('sanrio',$shop,$picture)))throw new RuntimeException('Shop allowlist scope');
+}
 echo "Managed remote-photo preview passed\n";

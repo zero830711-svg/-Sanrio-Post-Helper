@@ -9,7 +9,7 @@ function sf_daily_remote_photo($post): string {
  if(!$p || $p->post_type!=='post' || !preg_match('/^sf-daily-product-[a-f0-9]{20}$/D',(string)$p->post_name))return '';
  $body=(string)$p->post_content;
  if(!preg_match('/<!-- source-code:([a-zA-Z0-9_-]+):[a-zA-Z0-9_-]+ -->/',$body,$code))return '';
- if(!in_array($code[1],['sanrio','thank-you-mart','gourmandise'],true))return '';
+ if(!in_array($code[1],['sanrio','thank-you-mart','gourmandise','casmin','cocobeaumo','sun-star','marushin-onlineshop'],true))return '';
  if(!preg_match('~<!-- sf-daily-product-photos:start -->.*?<img\b[^>]*\bsrc="([^"]+)"~s',$body,$m))return '';
  $url=html_entity_decode($m[1],ENT_QUOTES|ENT_HTML5,'UTF-8');
  $parts=wp_parse_url($url);

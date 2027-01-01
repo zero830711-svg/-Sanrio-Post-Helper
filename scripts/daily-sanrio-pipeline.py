@@ -17,6 +17,9 @@ MARK='<!-- sf-daily-sanrio-pipeline:v1 -->'
 STATE_SLUG='sf-daily-sanrio-pipeline-state-v1'
 CATALOG_LIMIT=12
 DRAFT_LIMIT=3
+THEME_SHOPS={'sanrio','thank-you-mart','gourmandise'}
+DAILY_MAKERS={'gourmandise':'グルマンディーズ','casmin':'スケーター','cocobeaumo':'粧美堂','sun-star':'サンスター文具','marushin-onlineshop':'丸眞'}
+DAILY_SHOPS=THEME_SHOPS|set(DAILY_MAKERS)
 JST=dt.timezone(dt.timedelta(hours=9))
 def now():return dt.datetime.now(dt.timezone.utc)
 def fresh(item, at):
@@ -35,9 +38,9 @@ def amazon_identity(raw):
     jans=sorted(set(jans)|{v for v in re.findall(r'(?<![0-9])[0-9]{13}(?![0-9])',str(raw.get('title',''))) if valid_jan(v)})
     models={v.upper() for v in re.findall(r'(?:型番|品番|model)[:：\s]+([A-Z][A-Z0-9-]{3,32})(?![A-Z0-9-])',text,re.I) if re.search(r'[0-9]',v)}
     url=urlsplit(str(raw.get('url','')))
-    maker='グルマンディーズ' if url.path.startswith('/gourmandise/') else ''
+    maker=DAILY_MAKERS.get(url.path.strip('/').split('/')[0],'')
     # This manufacturer uses series/model identifiers in its official shop URLs.
-    if maker and not models:
+    if maker=='グルマンディーズ' and not models:
         code=url.path.strip('/').split('/')[-1].upper()
         if re.fullmatch(r'[A-Z]{3,8}-[0-9]{2,5}[A-Z]{0,4}',code):models.add(code)
     model=next(iter(models)) if len(models)==1 else ''
@@ -105,7 +108,7 @@ def valid(raw,at,check_image):
     # API itemCode and URL slug independently identify the same API record; the
     # seller's internal numeric ID is not necessarily the public URL segment.
     url=str(raw.get('url',''));parts=urlsplit(url)
-    if shop not in {'sanrio','thank-you-mart','gourmandise'} or parts.scheme!='https' or parts.netloc!='item.rakuten.co.jp' or parts.query or parts.fragment or not re.fullmatch('/'+re.escape(shop)+r'/[a-zA-Z0-9_-]+/',parts.path):return None
+    if shop not in DAILY_SHOPS or parts.scheme!='https' or parts.netloc!='item.rakuten.co.jp' or parts.query or parts.fragment or not re.fullmatch('/'+re.escape(shop)+r'/[a-zA-Z0-9_-]+/',parts.path):return None
     if not urlsplit(item['image']).path.startswith('/'+shop+'/'):return None
     target=parse_qs(urlsplit(item['affiliate']).query).get('pc',[])
     if target:
@@ -267,7 +270,7 @@ def read_search_signal():
 
 def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=(),blog_evaluate=lambda _:None,search_terms=()):
     picked=[];seen=set();attempted=set()
-    while len(picked)<limit and len(attempted)<24:
+    while len(picked)<limit and len(attempted)<48:
         slot=len(picked)
         def rank(x):
             used_chars={k for p in picked for k in p['characters']}
@@ -289,7 +292,7 @@ def diverse_shortlist(rows,exists,limit=DRAFT_LIMIT,old_keys=(),recent=(),blog_e
                 goal=(value>=50,value)
             else:goal=(bool(comparison_partners(x,rows,seen)),category)
             return (goal[0],different,goal[1:],category,shop,price,draft_score(x))
-        eligible=[x for x in rows if x['specs'] and x['code'] not in attempted and not seen&c.identity_keys(x) and not any(p['characters']==x['characters'] and p['code'].split(':')[0]==x['code'].split(':')[0] for p in picked)]
+        eligible=[x for x in rows if x['price'] and x['specs'] and x['code'] not in attempted and not seen&c.identity_keys(x) and not any(p['characters']==x['characters'] and p['code'].split(':')[0]==x['code'].split(':')[0] for p in picked)]
         if not eligible:break
         x=max(eligible,key=rank);attempted.add(x['code'])
         if exists(x):continue
@@ -414,13 +417,22 @@ def publish_verified(wp,d,item):
 def existing_article(wp,item):
     # Read only matching published/draft posts; exact source/normalized title match, not mere keyword similarity.
     fields='id,slug,status,title,content'
-    for search in (item['code'].split(':',1)[1],title(item)[:60]):
+    identity=item.get('amazonIdentity') or {}
+    jan=(identity.get('jans') or [])
+    model=identity.get('model','')
+    extra=[] if identity.get('ambiguous') else (jan[:1] + ([model] if model and len(model)>=5 else []))
+    for search in dict.fromkeys([item['code'].split(':',1)[1],title(item)[:60],*extra]):
         rows=query(wp,'posts',{'context':'edit','status':'publish,draft,pending,future,private','search':search,'per_page':30,'_fields':fields})
         for p in rows:
             content=html.unescape(p.get('content',{}).get('raw',''))
             t=p.get('title',{}).get('raw','')
             if item['url'].rstrip('/') in content or item['affiliate'] in content or ('source-code:'+item['code']) in content or normalized(t.split('｜')[0])==normalized(title(item)):
                 return p
+            # A unique explicit JAN, or exact maker/model with the same character,
+            # is sufficient to withhold an alternate-shop duplicate.
+            if search in extra and re.search(r'(?<![A-Z0-9])'+re.escape(search)+r'(?![A-Z0-9])',t+' '+content,re.I):
+                if search in jan or (identity.get('maker') and identity['maker'] in t+' '+content and any(c.matches_character(t,k) for k in item['characters'])):
+                    return p
     return None
 def get_state(wp):
     rows=query(wp,'pages',{'context':'edit','status':'draft,publish,private,pending,future','slug':STATE_SLUG,'_fields':'id,slug,status,content'})
@@ -536,7 +548,7 @@ def theme_title(item):
 def theme_plan(rows,excluded,day,prior=None):
     exclude_codes={x.get('code') for x in excluded};exclude_urls={x.get('url') for x in excluded}
     excluded_keys=set().union(*(c.identity_keys(x) for x in excluded if all(x.get(k) for k in ('code','title','image')))) if excluded else set()
-    pool=[x for x in rows if x['code'] not in exclude_codes and x['url'] not in exclude_urls and not c.identity_keys(x)&excluded_keys and theme_title(x)]
+    pool=[x for x in rows if x['code'].split(':')[0] in THEME_SHOPS and x['code'] not in exclude_codes and x['url'] not in exclude_urls and not c.identity_keys(x)&excluded_keys and theme_title(x)]
     if isinstance(prior,dict) and prior.get('kind') in THEME_NAMES:
         kind=prior['kind'];codes=prior.get('codes',[])
         if not isinstance(codes,list) or not 3<=len(codes)<=4 or len(set(codes))!=len(codes):return None
@@ -619,7 +631,15 @@ def make_current_theme(wp,raw,feed,at):
     plan=previous.get('plan') if isinstance(previous,dict) else None
     theme=make_theme(wp,rows,excluded,feed['day'],at,plan)
     return {**feed,'theme':theme}
-def prepare(wp,raw,out,apply,metrics=None,amazon_config=None):
+def can_retry_empty(wp,state,day,apply,retry_empty):
+    # Only a deliberate same-day recovery of a fully empty checkpoint.
+    if not (apply and retry_empty and state.get('day')==day and state.get('editorialCodes')==[] and state.get('catalogCodes')==[] and state.get('plans')=={} and not state.get('emptyRetryDone')):return False
+    start=dt.datetime.combine(dt.date.fromisoformat(day),dt.time.min,tzinfo=JST)
+    # Check authenticated WordPress across non-trash statuses, including pending drafts.
+    posts=query(wp,'posts',{'context':'edit','status':'publish,draft,pending,future,private','after':(start-dt.timedelta(seconds=1)).isoformat(),'before':(start+dt.timedelta(days=1)).isoformat(),'per_page':100,'_fields':'id,status'})
+    return posts==[]
+
+def prepare(wp,raw,out,apply,metrics=None,amazon_config=None,retry_empty=False):
     from concurrent.futures import ThreadPoolExecutor
     at=now();day=at.astimezone(JST).date().isoformat()
     metrics=metrics if metrics is not None else blogmetrics.unavailable(at)
@@ -630,9 +650,9 @@ def prepare(wp,raw,out,apply,metrics=None,amazon_config=None):
         if isinstance(x,dict):buckets.setdefault(str(x.get('code','')).split(':')[0],[]).append(x)
     for bucket in buckets.values():bucket.sort(key=lambda x:x.get("archivePriority",0),reverse=True)
     sample=[]
-    while len(sample)<60 and any(buckets.values()):
+    while len(sample)<84 and any(buckets.values()):
         for bucket in buckets.values():
-            if bucket and len(sample)<60:sample.append(bucket.pop(0))
+            if bucket and len(sample)<84:sample.append(bucket.pop(0))
     with ThreadPoolExecutor(max_workers=2) as executor:
         rows=[v for v in executor.map(lambda x:valid(x,at,c.verify_image),sample) if v]
     if not rows:
@@ -646,11 +666,14 @@ def prepare(wp,raw,out,apply,metrics=None,amazon_config=None):
     if state.get('day')==day and 'plans' not in state:
         preview=diverse_shortlist([dict(x) for x in rows],lambda x:x['code'] in state['editorialCodes'],old_keys=set().union(*(c.identity_keys(o) for o in old)))
         print('Editorial preview:',[(x['role'],len(x.get('partners',[])),len(draft_payload(x,rows)['content'])) for x in preview])
-    if state.get('day')!=day:
-        plan=choose(rows,old)
+    recover=can_retry_empty(wp,state,day,apply,retry_empty)
+    if state.get('day')!=day or recover:
+        print('Explicit empty-checkpoint retry:',recover,flush=True)
+        plan=[] if recover else choose(rows,old)
         # Blog/SNS shortlist favors fresh, verified useful facts and actual same-item links.
         shortlist=diverse_shortlist(rows,lambda x:existing_article(wp,x),old_keys=set().union(*(c.identity_keys(o) for o in old)),recent=state.get('editorialCodes',[]),blog_evaluate=blog_evaluate,search_terms=read_search_signal() if apply else ())
         state={'day':day,'catalogCodes':[x['code'] for x in plan],'editorialCodes':[x['code'] for x in shortlist],'plans':{x['code']:[x['role'],[v['code'] for v in x.get('partners',[])]] for x in shortlist},'blogEvidence':{x['code']:x['blogEvidence'] for x in shortlist if x.get('blogEvidence')},'themePlan':theme_plan(rows,[v for x in shortlist for v in [x,*x.get('partners',[])]],day)}
+        if recover:state['emptyRetryDone']=True
         if apply:page=save_state(wp,page,state)
     catalog=choose([x for x in rows if x['code'] in state['catalogCodes']],old)
     by_code={x['code']:x for x in rows}
@@ -714,9 +737,9 @@ def prepare(wp,raw,out,apply,metrics=None,amazon_config=None):
     out.write_text(json.dumps(result,ensure_ascii=False));print('Daily verified:',len(rows),'catalog confirmed:',catalog_count,'catalog status:',catalog_status,'published articles:',published,'withheld:',withheld,'SNS candidates:',len(feed),'mode:',result['mode'])
     return result
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');p.add_argument('--article-metrics',type=Path);p.add_argument('--theme-only',action='store_true');p.add_argument('--amazon-config',type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('input',type=Path);p.add_argument('output',type=Path);p.add_argument('--apply',action='store_true');p.add_argument('--article-metrics',type=Path);p.add_argument('--theme-only',action='store_true');p.add_argument('--amazon-config',type=Path);p.add_argument('--retry-empty',action='store_true');a=p.parse_args()
     if a.theme_only:
         data=make_current_theme(pub.WordPress(),json.loads(a.input.read_text()),json.loads(a.output.read_text()),now())
         temp=a.output.with_name(a.output.name+'.theme-next');temp.write_text(json.dumps(data,ensure_ascii=False));temp.replace(a.output)
         print('Theme-only verified items:',len((data.get('theme') or {}).get('items',[])),flush=True)
-    else:prepare(pub.WordPress(),json.loads(a.input.read_text()),a.output,a.apply,blogmetrics.load_snapshot(a.article_metrics),a.amazon_config)
+    else:prepare(pub.WordPress(),json.loads(a.input.read_text()),a.output,a.apply,blogmetrics.load_snapshot(a.article_metrics),a.amazon_config,a.retry_empty)

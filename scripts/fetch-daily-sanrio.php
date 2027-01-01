@@ -33,6 +33,18 @@ function daily_candidate(array $row,array $shop,array $names,bool $availabilityF
  $caption=html_entity_decode(strip_tags(str_ireplace(['<br>','<br/>','<br />'],"\n",(string)($row['itemCaption']??''))),ENT_QUOTES|ENT_HTML5,'UTF-8');
  return $item+['url'=>$p['url'],'shopLabel'=>$shop['name'],'caption'=>mb_substr($caption,0,3000),'snsFacts'=>sp_copy_facts($caption),'price'=>max(0,(int)($row['itemPrice']??0)),'available'=>true,'affiliateConfirmed'=>true,'checkedAt'=>gmdate('c')];
 }
+function daily_shops():array {
+ // Official manufacturer-operated shops, verified against the shop company information.
+ $shops=LW_MARKET_SHOPS;
+ foreach([
+  'gourmandise'=>'グルマンディーズ 楽天市場店',
+  'casmin'=>'スケーター公式ショップ',
+  'cocobeaumo'=>'粧美堂 ONLINE STORE',
+  'sun-star'=>'サンスター文具公式ショップ',
+  'marushin-onlineshop'=>'丸眞オンラインショップ'
+ ] as $code=>$name)$shops[$code]=['code'=>$code,'name'=>$name,'keyword'=>'サンリオ'];
+ return $shops;
+}
 function daily_search(array $shop,array $settings):array {
  $params=['applicationId'=>$settings['applicationId'],'affiliateId'=>$settings['affiliateId'],'shopCode'=>$shop['code'],'availability'=>1,'imageFlag'=>1,'hits'=>30,'formatVersion'=>2,'elements'=>'count,itemCode,itemName,itemUrl,itemCaption,itemPrice,availability,mediumImageUrls,affiliateUrl,shopName','sort'=>'-updateTimestamp'];
  if($shop['keyword']!==''){$params['keyword']=$shop['keyword'];if($shop['code']==='thank-you-mart')$params['orFlag']=1;}
@@ -83,8 +95,7 @@ if($argc!==3){fwrite(STDERR,"Usage: fetch-daily-sanrio.php SETTINGS OUTPUT\n");e
 try{
  $settings=lw_validate_settings(require $argv[1]);$names=['サンリオ','Sanrio'];
  foreach(pf_catalog_characters() as [$primary,$aliases])$names=array_merge($names,$aliases);
- $shops=LW_MARKET_SHOPS;
- $shops['gourmandise']=['code'=>'gourmandise','name'=>'グルマンディーズ 楽天市場店','keyword'=>'サンリオ'];
+ $shops=daily_shops();
  $items=[];$success=0;
  foreach($shops as $shop){
   try{

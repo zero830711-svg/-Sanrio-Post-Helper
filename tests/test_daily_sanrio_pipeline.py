@@ -17,6 +17,22 @@ class TestDaily(unittest.TestCase):
         opaque=raw()|{'affiliate':raw()['affiliate'].split('?')[0]}
         self.assertIsNone(valid(opaque));self.assertIsNotNone(valid(opaque|{'affiliateConfirmed':True}))
         self.assertIsNotNone(valid(raw()|{'code':'sanrio:10012345'}));self.assertIsNone(valid(raw()|{'code':'other:10012345'}))
+    def test_new_official_shops_and_scope(self):
+        for shop in ('casmin','cocobeaumo','sun-star','marushin-onlineshop','unknown'):
+            x={k:v.replace('sanrio',shop) if isinstance(v,str) else v for k,v in raw().items()}
+            self.assertEqual(valid(x) is not None,shop!='unknown')
+    def test_empty_checkpoint_recovery_once(self):
+        day='2027-01-02'
+        state={'day':day,'editorialCodes':[],'catalogCodes':[],'plans':{}}
+        with patch.object(m,'query',return_value=[]) as q:
+            self.assertTrue(m.can_retry_empty(None,state,day,True,True))
+            self.assertFalse(m.can_retry_empty(None,state|{'emptyRetryDone':True},day,True,True))
+            self.assertFalse(m.can_retry_empty(None,state|{'editorialCodes':['sanrio:kitty']},day,True,True))
+            self.assertFalse(m.can_retry_empty(None,state,day,True,False))
+            self.assertFalse(m.can_retry_empty(None,state,day,False,True))
+            self.assertEqual(q.call_count,1)
+        with patch.object(m,'query',return_value=[{'id':7,'status':'publish'}]):
+            self.assertFalse(m.can_retry_empty(None,state,day,True,True))
     def test_duplicate_and_limit(self):
         a=valid(raw());b=valid(raw('kitty2'));z=valid(raw('cinn','シナモロール マスコット'))
         self.assertEqual(m.choose([a,b,z],[a]),[z]);self.assertEqual(len(m.choose([a,b,z],[],1)),1)
