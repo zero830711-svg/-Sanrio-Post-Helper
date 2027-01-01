@@ -42,7 +42,7 @@ test('キャラ別新着は同一商品をまとめ、予約で絞り込み、�
       const label=range.getBoundingClientRect();
       return {x,y,right,height,labelFits:label.left>=x&&label.right<=right};
     }));
-    expect(positions).toHaveLength(9);expect(new Set(positions.map(p=>p.y)).size).toBe(2);
+    expect(positions).toHaveLength(10);expect(new Set(positions.map(p=>p.y)).size).toBe(2);
     expect(positions[6].x).toBeGreaterThan(positions[5].x);
     expect(positions[5].right).toBeLessThanOrEqual(width);
     expect(positions.every(position=>position.height>=44&&position.labelFits)).toBe(true);

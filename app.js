@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2027.01.01-3828";
+const APP_VERSION="2027.01.01-3829";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -4953,7 +4953,7 @@ $("closeModal").addEventListener("click",closeImages);
 $("imageModal").addEventListener("click",e=>{if(e.target===$("imageModal"))closeImages()});
 
 
-const homeTabViews=[["today","homeTodayTab","todayHomePanel"],["operations","homeOperationsTab","operationsPanel"],["overseas","homeSanrioOverseasTab","sanrioOverseasPanel"],["queue","homePostQueueTab","postQueuePanel"],["news","homeNewsTab","newsPanel"],["flow","homeProductFlowTab","productFlowPanel"],["new","homeNewTab","lovelyPanel"],["fashion","homeFashionTab","fashionPanel"],["character","homeCharacterTab","characterPanel"],["recall","homeRecallTab","recallPanel"]];
+const homeTabViews=[["today","homeTodayTab","todayHomePanel"],["overseas","homeSanrioOverseasTab","sanrioOverseasPanel"],["operations","homeOperationsTab","operationsPanel"],["queue","homePostQueueTab","postQueuePanel"],["news","homeNewsTab","newsPanel"],["flow","homeProductFlowTab","productFlowPanel"],["new","homeNewTab","lovelyPanel"],["fashion","homeFashionTab","fashionPanel"],["character","homeCharacterTab","characterPanel"],["recall","homeRecallTab","recallPanel"]];
 function setHomeView(view){
  const active=homeTabViews.find(tab=>tab[0]===view)||homeTabViews[0];
  if(view!=="character"&&typeof newsBatch!=="undefined"&&newsBatch.draft?.product)newsBatchBack(false);
