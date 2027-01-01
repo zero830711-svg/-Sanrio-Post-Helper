@@ -1,5 +1,5 @@
 /* Sanrio (not Chiikawa): verified Amazon retail and documented marketplace offers, separate from the daily
-   three blog publications. Source images are comparison-only; no auto attachment. */
+   three blog publications. Amazon previews are comparison-only; independent archive photos are prepared separately. */
 (function(root){
 'use strict';
 const MAKERS=['スケーター','グルマンディーズ','ナカジマコーポレーション','粧美堂','カミオジャパン','ティーズファクトリー','ケイカンパニー','マリモクラフト','サンアート','サンスター文具','丸眞','エンスカイ','バンダイ','サン・アロー','サンリオ','タカラトミー','リーメント','ハシートップイン','エフトイズ','アイプランニング','グッドスマイルカンパニー'];
@@ -117,9 +117,44 @@ function linkFor(row,article,links){
 }
 function weighted(s){let n=0;for(const c of s.replace(/https?:\/\/\S+/g,()=>{n+=23;return ''}))n+=c.codePointAt(0)<=4351?1:2;return n;}
 function defaultBody(row){
- let t=String(row.title).replace(/\s+/g,' ').trim();const chars=Array.from(t);
+ let t=displayTitle(row).replace(/\s+(?:[A-Z]{1,5}\d{5,}|\d{8,})$/,'').trim();
+ const ch=t.match(/マイメロディ|シナモロール|リトルツインスターズ|ポムポムプリン|ポチャッコ|ハローキティ|クロミ|マイスウィートピアノ|ハンギョドン/gu)||[];
+ const type=t.match(/ルームシューズ|フェイスタオル|3連アクリルキーホルダー|マスコットホルダー|ペンケース|キーホルダー|ポーチ|マグカップ|弁当箱|ぬいぐるみ/);
+ const one=[...new Set(ch)];
+ if(one.length===1&&type&&!/セット|BOX|全\d|ペア|[××]/i.test(t)){
+  const label=one[0]+'の'+type[0];
+  const note=type[0]==='ルームシューズ'?'おうち時間にも推しを🎀':type[0]==='フェイスタオル'?'毎日使える推しグッズ✨':type[0]==='3連アクリルキーホルダー'?'バッグやポーチに添えたくなる可愛さ💖':'気になる方はチェックしてみてください✨';
+  return '🎀💖【'+label+'】💖🎀\n'+note;
+ }
+ const chars=Array.from(t);
  if(chars.length>55)t=chars.slice(0,54).join('')+'…';
  return '🎀💖【サンリオグッズ】💖🎀\n'+t+'✨';
+}
+// Only the user's own already archived media from exact, single-product posts.
+// Amazon thumbnails, retailer previews, arbitrary URLs and multi-item posts
+// are never automatically reused as files.
+function archivePhotos(row,ids){
+ const photos=[];
+ for(const p of list(row.matched)){
+  if(!exact(row,p,ids)||p.excluded||p.deleted||p._deleted||p.deletedAt||p.isDeleted)continue;
+  if(list(ids(p)).filter(v=>String(v).startsWith('rakuten:')).length>1)continue;
+  for(const src of list(p.images||(p.image?[p.image]:[]))){
+   const u=url(src);if(!u)continue;
+   if(u.hostname==='pbs.twimg.com'&&/^\/media\/[A-Za-z0-9_-]+(?:\.(?:png|jpe?g|webp))?$/i.test(u.pathname)||
+      u.hostname==='fan-info.zombie.jp'&&/^\/sanrio-fan\/.*\/media\/\d+\/[a-f0-9]{64}\.(?:png|jpe?g|webp)$/i.test(u.pathname))photos.push(src);
+  }
+ }
+ return [...new Set(photos)].slice(0,4);
+}
+// These are independently verified manufacturer references, not image licenses.
+const MAKER_REFERENCE={
+ '丸眞':{'3785006100':'https://sunheart-shop.com/c/gr1/sanrio/my_melody/3785006100','3005049600':'https://marushinbb.com/product.php?id=10304'},
+ 'サンスター文具':{'S8353174':'https://www.sun-star-st.jp/items/260801131005/'}
+};
+function makerReference(row){
+ const codes=MAKER_REFERENCE[row.maker]||{};
+ const match=Object.keys(codes).filter(k=>row.model===k||new RegExp('(?:^|[^A-Za-z0-9])'+k+'(?:$|[^A-Za-z0-9])','i').test(row.title));
+ return match.length===1?codes[match[0]]:'';
 }
 function compose(body,link){
  const label=blogUrl(link)?'🔎 詳細・購入先はブログでチェック':/\/s(?:\?|\/|$)|\/gp\/search/.test(link)?'🛍️ Amazonで探す':'🛍️ Amazonでチェック';
@@ -145,28 +180,55 @@ function displayTitle(row){
  if(model&&t.endsWith(' '+model))t=t.slice(0,-model.length-1).trim();
  return t.length>=3?t:full;
 }
-const api={eligible,exact,rank,linkFor,compose,defaultBody,displayTitle};
+const api={eligible,exact,rank,linkFor,compose,defaultBody,displayTitle,archivePhotos};
 if(typeof module==='object'&&module.exports){module.exports=api;return;}
 root.sphSanrioAmazon=api;
 const $=id=>document.getElementById(id);
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,fn){const n=node('button',text,'small-btn');n.type='button';n.onclick=fn;return n;}
 function anchor(text,href){const a=node('a',text,'small-btn link-btn');a.href=href;a.target='_blank';a.rel='noopener noreferrer'+(blogUrl(href)?'':' sponsored nofollow');return a;}
-let host,notes,cards,editor,refreshBtn,checked=null,queryBusy=false,lastGet=0,rotation=0,openRow=null,history=[];
+let host,notes,cards,editor,reference,referenceList,refreshBtn,checked=null,queryBusy=false,lastGet=0,rotation=0,openRow=null,history=[];
+const photoCache=new Map();let photoBusy=0;
+function prepared(row){return archivePhotos(row,postIds).map(src=>photoCache.get(src)?.file).filter(Boolean);}
+async function preparePhotos(row){
+ const sources=archivePhotos(row,postIds);
+ if(!sources.length||sources.some(src=>photoCache.get(src)?.file||photoCache.get(src)?.pending)||sources.every(src=>photoCache.has(src))||photoCache.size>=32||photoBusy>=3)return;
+ photoBusy++;
+ // Prepare at most one request per candidate per render, cap total storage.
+ for(const src of sources){
+  const cached=photoCache.get(src);if(cached){if(cached.file)break;continue;}
+  if(photoCache.size>=32)break;
+  photoCache.set(src,{pending:true});
+  try{
+   const blob=await imageBlob(src);
+   const jpeg=await sharePhotoJpeg(blob);
+   const file=new File([jpeg],'sanrio-'+row.asin+'.jpg',{type:'image/jpeg'});
+   const objectUrl=URL.createObjectURL(file),img=new Image();
+   try{img.src=objectUrl;await img.decode();if(Math.max(img.naturalWidth,img.naturalHeight)<600||Math.min(img.naturalWidth,img.naturalHeight)<250)throw Error('低解像度');}
+   finally{URL.revokeObjectURL(objectUrl);}
+   photoCache.set(src,{file,preview:URL.createObjectURL(file)});break;
+  }catch{photoCache.set(src,{failed:true});}
+ }
+ photoBusy--;if(focus()&&!openRow)render();
+}
 const focus=()=>!document.hidden&&!$('todayHomePanel')?.hidden&&$('accountSanrio')?.getAttribute('aria-pressed')==='true'&&(!$('todayHomePanel')?.dataset.feed||$('todayHomePanel').dataset.feed==='focus'||$('todayHomePanel').dataset.emptyStock==='true');
 function mount(){
  if(host||!$('todayDailyPipeline'))return;
  host=node('section');host.id='sanrioAmazonToday';host.style.cssText='margin-top:10px;min-width:0';
- const heading=node('div',null,'today-group-head'),headingText=node('h3','Amazon収益化候補（最大3件）','today-group-title');
+ const heading=node('div',null,'today-group-head'),headingText=node('h3','Amazon投稿候補（最大3件）','today-group-title');
  refreshBtn=button('次の2メーカーを確認',()=>load(true));refreshBtn.id='sanrioAmazonRefresh';heading.append(headingText,refreshBtn);
  notes=node('p','確認済みのAmazon候補を読み込み中…','backup-note');notes.id='sanrioAmazonStatus';notes.setAttribute('role','status');
- cards=node('div');cards.id='sanrioAmazonCards';editor=node('div');editor.id='sanrioAmazonEditor';editor.hidden=true;
- const help=node('details',null,'today-selection-help');help.append(node('summary','Amazon候補の選び方'),node('p','メーカーと販売元を照合したAmazon新品（Amazon直販または運営会社の販売店IDを確認し、楽天同一商品をJAN・型番で照合した店舗）・取得時在庫ありの商品だけ。掲載画像は確認用で投稿に添付しません。購入可能情報は30分まで、価格・在庫は購入先で再確認してください。ブログ既存記事を商品IDで識別できた場合はリンクを活用し、新規記事は自動作成しません。','backup-note'));
+ cards=node('div');cards.id='sanrioAmazonCards';reference=node('details',null,'san-am-reference');reference.id='sanrioAmazonReference';reference.append(node('summary','商品確認のみ（写真待ち）'));referenceList=node('div');reference.append(referenceList);reference.hidden=true;cards.append(reference);editor=node('div');editor.id='sanrioAmazonEditor';editor.hidden=true;
+ const help=node('details',null,'today-selection-help');help.append(node('summary','Amazon候補の選び方'),node('p','メーカーと販売元を照合したAmazon新品（Amazon直販または運営会社の販売店IDを確認し、楽天同一商品をJAN・型番で照合した店舗）・取得時在庫ありの商品だけ。Amazon画像は商品確認専用です。同一商品の過去投稿写真を実際に取得できた候補だけを投稿候補にし、写真待ちは別枠にします。新作とは限りません。購入可能情報は30分まで、価格・在庫は購入先で再確認してください。ブログ既存記事を商品IDで識別できた場合はリンクを活用し、新規記事は自動作成しません。','backup-note'));
  host.append(heading,notes,cards,editor,help);$('todayDailyPipeline').after(host);
  const style=node('style',`
 #todayHomePanel[data-feed]:not([data-feed="focus"]):not([data-empty-stock="true"]) #sanrioAmazonToday{display:none}
 #sanrioAmazonToday textarea{width:100%;box-sizing:border-box;padding:10px;min-height:110px}
 #sanrioAmazonToday h3{overflow-wrap:anywhere}
+#sanrioAmazonEditor .san-am-file-preview{display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:8px;margin:5px auto}
+#sanrioAmazonEditor .san-am-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sanrioAmazonEditor .san-am-editor-actions>*{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#sanrioAmazonReference summary{color:var(--muted);font-weight:600}
 #sanrioAmazonCards .san-am-card{display:block;min-width:0;padding:10px 0;margin:0}
 #sanrioAmazonCards .san-am-overview{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:start;min-width:0}
 #sanrioAmazonCards .san-am-photo{display:block;width:100%;aspect-ratio:1;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;background:#fff}
@@ -209,22 +271,27 @@ function blocked(row){
 }
 function render(){
  mount();if(!host||openRow)return;
- cards.replaceChildren();if(!checked){root.sphActionInsights?.setCommerce([]);return;}
+ cards.replaceChildren();referenceList.replaceChildren();reference.hidden=true;if(!checked){root.sphActionInsights?.setCommerce([]);return;}
  const now=Date.now(),pool=list(checked.items),checks=list(checked.makerChecks).filter(v=>v.checkedAt>now/1000-TTL);
  if(!checked.configured){root.sphActionInsights?.setCommerce([]);notes.textContent='Amazon APIの設定が確認できません。楽天・通常の投稿候補は利用できます。';return;}
  let idx;try{idx=productRevenueIndex();}catch{idx=new Map();}
  const ranked=rank(pool,checked.partnerTag,history,{now,ids:postIds,reward:r=>idx.get('asin:'+r.asin)||0,rate:r=>root.sphRating?.rate(r),features:r=>root.sphRating?.features(r),demand:r=>root.sphActionInsights?.bonus(r),blocked});
- root.sphActionInsights?.setCommerce(ranked.slice(0,30).map(r=>({id:'amazon:'+r.asin,item:r,title:displayTitle(r),reason:'Amazon・取得時在庫確認・'+r.price.toLocaleString('ja-JP')+'円'+(r.reasons?.length?' ／ '+r.reasons.join(' ／ '):''),available:true,photos:true,hasLink:true,done:false,expires:(r.checkedAt+TTL)*1000,productKeys:['asin:'+r.asin,...(r.jan?['gtin:'+r.jan]:[])],open:()=>open(r)})));
+ const ready=ranked.filter(r=>prepared(r).length>0),heldRows=ranked.filter(r=>!prepared(r).length);
+ const pending=heldRows.filter(r=>archivePhotos(r,postIds).some(src=>!photoCache.has(src))&&!archivePhotos(r,postIds).some(src=>photoCache.get(src)?.pending)).slice(0,6);
+ for(const r of pending)void preparePhotos(r);
+ root.sphActionInsights?.setCommerce(ready.slice(0,3).map(r=>({id:'amazon:'+r.asin,item:r,title:displayTitle(r),reason:'Amazon・取得時在庫確認・'+r.price.toLocaleString('ja-JP')+'円'+(r.reasons?.length?' ／ '+r.reasons.join(' ／ '):''),available:true,photos:true,hasLink:true,done:false,expires:(r.checkedAt+TTL)*1000,productKeys:['asin:'+r.asin,...(r.jan?['gtin:'+r.jan]:[])],open:()=>open(r)})));
  const count=pool.filter(r=>eligible(r,checked.partnerTag,now)).length;
  const errors=checked.nextAt>now/1000;
- notes.textContent=checks.length?'取得時在庫確認 '+count+'件 ／ '+checks.length+'メーカー ／ 推薦 '+Math.min(3,ranked.length)+'件'+(errors?'（一部API確認保留）':''):errors?'Amazon API確認保留中。未確認商品は表示しません。':'在庫確認済みのAmazon商品はありません。';
+ notes.textContent=checks.length?'取得時在庫確認 '+count+'件 ／ '+checks.length+'メーカー ／ 投稿準備OK '+Math.min(3,ready.length)+'件'+(errors?'（一部API確認保留）':''):errors?'Amazon API確認保留中。未確認商品は表示しません。':'在庫確認済みのAmazon商品はありません。';
  const held=checks.reduce((n,x)=>n+Number(x.marketHeld||0),0);if(held)notes.textContent+=' ／ 同一商品未照合 '+held+'件保留';
  if(checks.length===0&&!errors&&lastGet)notes.textContent+=' 次のメーカーを確認できます。';
- for(const row of ranked.slice(0,3)){
+ if(ready.length===0&&heldRows.length)notes.textContent+=' ／ 投稿写真付き候補なし';
+ for(const row of [...ready.slice(0,3),...heldRows.slice(0,3)]){
+  const isReady=prepared(row).length>0;
   const article=dailyArticle(row),card=node('article',null,'flow-card san-am-card');card.dataset.asin=row.asin;
   const overview=node('div',null,'san-am-overview'),preview=anchor('',row.url),img=node('img');
-  preview.className='san-am-photo';preview.setAttribute('aria-label','Amazonの商品確認用画像を開く');
-  img.src=row.image;img.alt='Amazon商品確認用画像';img.loading='lazy';img.referrerPolicy='no-referrer';preview.append(img);
+  preview.className='san-am-photo';preview.setAttribute('aria-label',isReady?'同一商品の写真・Amazon商品情報':'Amazonの商品確認用画像を開く');
+  const readySrc=isReady?archivePhotos(row,postIds).find(src=>photoCache.get(src)?.file):'';img.src=(readySrc&&photoCache.get(readySrc)?.preview)||row.image;img.alt=isReady?'同一商品の過去投稿写真':'Amazon商品確認用画像';img.loading='lazy';img.referrerPolicy='no-referrer';preview.append(img);
   const info=node('div',null,'san-am-info'),title=node('h3',displayTitle(row),'san-am-title');title.title=row.title;
   const seller=node('p',row.maker+' ／ '+row.seller,'san-am-seller'),state=node('div',null,'san-am-state');
   state.append(node('span','取得時 '+row.price.toLocaleString('ja-JP')+'円','san-am-chip san-am-price'),
@@ -234,14 +301,18 @@ function render(){
   const reasons=node('div',null,'san-am-reasons');
   if(row.price<=1000)reasons.append(node('span','1,000円以下','san-am-chip'));
   for(const reason of row.reasons)reasons.append(node('span',reason,'san-am-chip'));
+  if(!isReady)reasons.append(node('span','写真待ち・新作未確認','san-am-chip'));else reasons.append(node('span','同一商品・写真あり','san-am-chip'));
   card.append(reasons);
-  const actions=node('div',null,'san-am-primary');actions.append(button('投稿準備',()=>open(row)),anchor('Amazonで確認',row.url));card.append(actions);
-  const extra=node('div',null,'san-am-extra');
+  const actions=node('div',null,'san-am-primary');actions.append(button(isReady?'投稿準備':'写真・本文を準備',()=>open(row)),anchor('Amazonで確認',row.url));card.append(actions);
+  const extra=node('div',null,'san-am-extra');const manufacturer=makerReference(row);if(manufacturer)extra.append(anchor('メーカー商品情報',manufacturer));
   if(article&&blogUrl(article.url))extra.append(anchor('既存ブログ',article.url));
   if(row.rakutenMatch)extra.append(anchor('楽天同一'+row.rakutenMatch.kind+'照合',row.rakutenMatch.url),anchor('販売店運営元確認',row.sellerEvidence));
   if(extra.childElementCount)card.append(extra);
-  cards.append(card);globalThis.sphTodayBoard?.track(card,row,'amazon');
+  if(isReady){cards.append(card);globalThis.sphTodayBoard?.track(card,row,'amazon');}else referenceList.append(card);
  }
+ reference.querySelector('summary').textContent='商品確認のみ・写真待ち '+heldRows.length+'件（最大3件表示）';
+ reference.hidden=!heldRows.length;
+ if(heldRows.length)cards.append(reference);
 }
 async function load(manual=false){
  mount();if(!host||(!manual&&!focus())||queryBusy||openRow)return;
@@ -281,19 +352,41 @@ function open(row){
  const chosen=saved&&((ownLink(saved.link)&&(!asin(saved.link)||asin(saved.link)===row.asin))||blogUrl(saved.link)===blogUrl(article?.url)&&blogUrl(saved.link))?saved.link:link;
  const text=node('textarea');text.id='sanrioAmazonDraft';text.rows=4;text.value=typeof saved?.body==='string'?saved.body:defaultBody(row);
  const dest=node('p',chosen,'backup-note');dest.style.overflowWrap='anywhere';
- const status=node('p','写真はAmazonの商品確認用です。投稿写真はご自身で用意してください。','backup-note');status.id='sanrioAmazonDraftStatus';status.setAttribute('role','status');
+ const status=node('p','Amazonの商品確認用画像は投稿に使いません。','backup-note');status.id='sanrioAmazonDraftStatus';status.setAttribute('role','status');
  const preview=node('textarea');preview.id='sanrioAmazonFinal';preview.readOnly=true;preview.rows=5;
  const composeSafe=()=>{const raw=text.value.trim();if(!raw||/https?:\/\/|#pr\b|#サンリオ/i.test(raw)){preview.value='';status.textContent='本文欄ではリンクと広告表記を入れず、下の完成文をご利用ください。';return '';}
   const value=compose(raw,chosen);preview.value=value;if(weighted(value)>280){status.textContent='X換算280文字を超えています。本文を短くしてください。';return '';}return value;};
  function persist(){root.sphWork?.put('draft',draftKey,{body:text.value,link:chosen,time:Date.now()});}
- const close=()=>{editor.hidden=true;cards.hidden=false;openRow=null;refreshBtn.disabled=false;editor.replaceChildren();render();};
+ const fileUrls=[];let files=prepared(row).slice(0,4);
+ const photoBox=node('div');photoBox.id='sanrioAmazonPostPhotos';
+ const fileStatus=node('p',null,'backup-note');fileStatus.id='sanrioAmazonPhotoStatus';
+ const picker=node('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.multiple=true;picker.id='sanrioAmazonPhotoPicker';
+ const fileLabel=node('label','投稿写真を選び直す（任意）');fileLabel.htmlFor=picker.id;
+ const refreshPhotos=()=>{for(const u of fileUrls.splice(0))URL.revokeObjectURL(u);photoBox.replaceChildren();for(const f of files){const img=node('img');const u=URL.createObjectURL(f);fileUrls.push(u);img.src=u;img.alt='投稿用写真';img.className='san-am-file-preview';photoBox.append(img);}fileStatus.textContent=files.length?files.length+'枚の投稿用写真を準備済み。商品・柄を確認してください。':'投稿用写真なし（本文だけ共有できます）';sharePhotos.disabled=savePhotos.disabled=!files.length;shareText.textContent=files.length?'本文・写真を共有':'本文だけ共有';};
+ const close=()=>{for(const u of fileUrls.splice(0))URL.revokeObjectURL(u);editor.hidden=true;cards.hidden=false;openRow=null;refreshBtn.disabled=false;editor.replaceChildren();render();};
  text.oninput=()=>composeSafe();
  const save=button('本文保存',()=>{if(composeSafe()){persist();status.textContent='本文を保存しました。';}});
  const copy=button('投稿文コピー',()=>{const value=composeSafe();if(!value)return;if(!eligible(row,checked?.partnerTag)){status.textContent='在庫確認から30分経過しました。戻って最新の販売状況を確認してください。';return;}persist();copyTextFromClick(value,copy,'コピーしました');});
+ function share(value,onlyPhotos=false){
+  if(!eligible(row,checked?.partnerTag)){status.textContent='販売状況を再確認してください。';return;}
+  if(!value&&!onlyPhotos)return;
+  const data=onlyPhotos?{files}:files.length?{files,text:value}:{text:value};
+  let supported=false;try{supported=!!navigator.share&&(!navigator.canShare||navigator.canShare(data));}catch{}
+  if(!supported){if(value)copyTextFromClick(value,copy,'コピーしました');status.textContent='共有非対応です。本文コピーと写真保存をご利用ください。';return;}
+  if(value)persist();
+  // Share synchronously in the click event. No automatic publishing.
+  try{Promise.resolve(navigator.share(data)).then(()=>{status.textContent='共有先で投稿内容を確認してください。';}).catch(e=>{status.textContent=e?.name==='AbortError'?'共有をキャンセルしました。':'共有できませんでした。本文コピーと写真保存をご利用ください。';});}catch{status.textContent='共有できませんでした。';}
+ }
+ const shareText=button('本文・写真を共有',()=>share(composeSafe()));
+ const sharePhotos=button('写真だけ共有',()=>share('',true));
+ const xText=button('Xで本文を開く',()=>{const value=composeSafe();if(!value||!eligible(row,checked?.partnerTag)){status.textContent='本文と販売状況を確認してください。';return;}persist();const u=new URL('https://twitter.com/intent/tweet');u.searchParams.set('text',value);window.open(u.href,'_blank','noopener,noreferrer');});
+ const savePhotos=button('写真を保存',()=>{for(const f of files){const a=node('a');const u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);}});
+ picker.onchange=async()=>{const selected=Array.from(picker.files||[]).slice(0,4);if(!selected.length)return;const valid=[];for(const f of selected){if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>15000000)continue;const u=URL.createObjectURL(f);try{const img=new Image();img.src=u;await img.decode();if(img.naturalWidth&&img.naturalHeight)valid.push(f);}catch{}finally{URL.revokeObjectURL(u);}}if(openRow!==row)return;if(valid.length){files=valid;refreshPhotos();}else fileStatus.textContent='写真を読み込めませんでした。';picker.value='';};
  const posted=button('投稿済みにする',()=>{if(composeSafe())persist();root.sphWork?.mark({...row,productUrl:row.url,affiliateUrl:chosen},'done','sanrio-amazon-today');close();});
  const skip=button('見送る',()=>{if(composeSafe())persist();root.sphWork?.mark({...row,productUrl:row.url,affiliateUrl:chosen},'skip','sanrio-amazon-today');close();});
- editor.append(node('h3',row.title),anchor('Amazonで商品・販売状況を確認',row.url),node('p',article?'既存ブログへ誘導します（保存済みリンクがある場合は保持）。':'販売先へのリンクを用意しました。','backup-note'),dest,text,preview,status,save,copy,posted,skip,button('一覧へ戻る',close));
- composeSafe();editor.scrollIntoView({block:'start'});
+ const actionBox=node('div',null,'san-am-editor-actions');actionBox.append(shareText,sharePhotos,xText,savePhotos,copy,save,posted,skip,button('一覧へ戻る',close));
+ editor.append(node('h3',row.title),anchor('Amazonで商品・販売状況を確認',row.url));const manufacturer=makerReference(row);if(manufacturer)editor.append(anchor('メーカー商品情報',manufacturer));editor.append(node('p',article?'既存ブログへ誘導します（保存済みリンクがある場合は保持）。':'販売先へのリンクを用意しました。','backup-note'),dest,text,preview,status,fileStatus,photoBox,fileLabel,picker,actionBox);
+ refreshPhotos();composeSafe();editor.scrollIntoView({block:'start'});
 }
 document.addEventListener('DOMContentLoaded',()=>{mount();void load();});
 root.sphSanrioAmazonFallback=()=>{if(checked)render();void load();};

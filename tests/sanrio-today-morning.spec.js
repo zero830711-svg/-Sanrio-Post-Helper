@@ -62,9 +62,9 @@ test('zero-result auto recovery refreshes once and keeps only verified buyable A
  await expect.poll(()=>page.evaluate(()=>window.retryCount)).toBe(1);
  await expect(page.locator('#todayFeed')).not.toContainText('弁当箱');
  await expect(page.locator('#sanrioAmazonCards article')).toHaveCount(1);
- await expect(page.locator('#sanrioAmazonCards article')).toBeVisible();
- await expect(page.locator('#sanrioAmazonCards').getByRole('link',{name:'Amazonで確認'})).toHaveAttribute('href',item.url);
+ await expect(page.locator('#sanrioAmazonReference summary')).toBeVisible();
+ await expect(page.locator('#sanrioAmazonCards a').filter({hasText:'Amazonで確認'})).toHaveAttribute('href',item.url);
  await page.locator('#todayModes').getByRole('button',{name:'意外な新作',exact:true}).click();
- await expect(page.locator('#sanrioAmazonCards article')).toBeVisible();
+ await expect(page.locator('#sanrioAmazonReference summary')).toBeVisible();
  expect(await page.evaluate(()=>window.retryCount)).toBe(1);
 });

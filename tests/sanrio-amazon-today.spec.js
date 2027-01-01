@@ -14,7 +14,7 @@ test('rank exact CTR and ASIN commission, exclude unknown stock/conflicting IDs/
  expect(api.linkFor({...a,matched:[posts[0]]},null,()=>[{kind:'amazon',url:'https://www.amazon.co.jp/s?k=キティ&tag=mine-22'}])).toBe('https://www.amazon.co.jp/s?k=キティ&tag=mine-22');
  expect(api.linkFor(a,{url:'https://sanrio-fan.site/exact-article/'},()=>[])).toBe('https://sanrio-fan.site/exact-article/');
 });
-test('Today shows only fresh stock, exact article link, source-only photo and no auto publication',async({page})=>{
+test('Today shows only fresh stock, exact article link, source-only photo in separate reference and no auto publication',async({page})=>{
  const item=make(1,'ハローキティ 弁当箱'),bad=make(2,'クロミ バッグ',{inStock:false});
  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
@@ -25,15 +25,21 @@ test('Today shows only fresh stock, exact article link, source-only photo and no
  await page.goto('/');
  const section=page.locator('#sanrioAmazonToday');
  await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(1);
+ await expect(section.locator('#sanrioAmazonCards [data-today-card=amazon]')).toHaveCount(0);
+ await expect(section.locator('#sanrioAmazonStatus')).toContainText('投稿準備OK 0件');
+ await expect(section.locator('#sanrioAmazonReference')).not.toHaveAttribute('open','');
  await expect(section.locator('article .san-am-price')).toHaveText('取得時 880円');
  await expect(section.locator('article .san-am-stock')).toHaveText('在庫あり');
- await expect(section.getByRole('link',{name:'既存ブログ'})).toHaveAttribute('href','https://sanrio-fan.site/exact-article/');
- await section.getByRole('button',{name:'投稿準備'}).click();
+ await expect(section.locator('a').filter({hasText:'既存ブログ'})).toHaveAttribute('href','https://sanrio-fan.site/exact-article/');
+ await section.locator('#sanrioAmazonReference summary').click();
+ await section.getByRole('button',{name:'写真・本文を準備'}).click();
  await expect(section.locator('#sanrioAmazonFinal')).toHaveValue(/https:\/\/sanrio-fan\.site\/exact-article\//);
- await expect(section.locator('#sanrioAmazonDraftStatus')).toContainText('写真はAmazonの商品確認用');
+ await expect(section.locator('#sanrioAmazonDraftStatus')).toContainText('Amazonの商品確認用画像は投稿に使いません');
  await expect(section.locator('#sanrioAmazonEditor img')).toHaveCount(0);
+ await expect(section.getByRole('button',{name:'本文だけ共有'})).toBeVisible();
+ await expect(section.getByRole('button',{name:'写真だけ共有'})).toBeDisabled();
  await section.getByRole('button',{name:'一覧へ戻る'}).click();
- await section.getByRole('button',{name:'投稿準備'}).click();
+ await section.getByRole('button',{name:'写真・本文を準備'}).click();
  await section.getByRole('button',{name:'投稿済みにする'}).click();
  await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(0);
 });
@@ -63,9 +69,10 @@ test('verified marketplace proof visible, unsupported merchant or expired proof 
  await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(1);
  await expect(section.locator('article')).toContainText('あみあみ');
  await expect(section.locator('#sanrioAmazonStatus')).toContainText('未照合 1件保留');
- await expect(section.getByRole('link',{name:'楽天同一型番照合'})).toHaveAttribute('href',item.rakutenMatch.url);
- await expect(section.getByRole('link',{name:'販売店運営元確認'})).toHaveAttribute('href',sellerEvidence);
- await section.getByRole('button',{name:'投稿準備'}).click();
+ await expect(section.locator('a').filter({hasText:'楽天同一型番照合'})).toHaveAttribute('href',item.rakutenMatch.url);
+ await expect(section.locator('a').filter({hasText:'販売店運営元確認'})).toHaveAttribute('href',sellerEvidence);
+ await section.locator('#sanrioAmazonReference summary').click();
+ await section.getByRole('button',{name:'写真・本文を準備'}).click();
  await expect(section.locator('#sanrioAmazonFinal')).toHaveValue(/amazon.co.jp\/dp\/B000000007\?tag=test-22/);
  await expect(section.locator('#sanrioAmazonEditor img')).toHaveCount(0);
 });
@@ -85,6 +92,7 @@ test('iPhone Amazon cards keep large photos inside the left column, compact name
  await page.goto('/');
  const cards=page.locator('#sanrioAmazonCards article');
  await expect(cards).toHaveCount(3);
+ await page.locator('#sanrioAmazonReference summary').click();
  await expect(cards.first().locator('img')).toHaveJSProperty('complete',true);
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:844});
@@ -112,7 +120,32 @@ test('iPhone Amazon cards keep large photos inside the left column, compact name
  await expect(pair).toContainText('1,000円以下');
  await expect(cards.filter({has:page.locator('h3[title*="8枚セット"]')}).locator('h3')).toHaveText('ボンボンドロップシール ミニ 8枚セット');
  await expect(pair.getByRole('link',{name:'Amazonで確認'})).toHaveAttribute('href',items[1].url);
- await pair.getByRole('button',{name:'投稿準備'}).click();
+ await pair.getByRole('button',{name:'写真・本文を準備'}).click();
  await expect(page.locator('#sanrioAmazonEditor h3')).toHaveText(items[1].title);
  await expect(page.locator('#sanrioAmazonFinal')).toHaveValue(new RegExp(items[1].asin));
+});
+
+test('only exact own archive photo qualifies; Amazon thumbnail and conflicting ASIN never qualify',()=>{
+ const row=make(11,'マイメロディ ポーチ');
+ const good={id:'a',productIds:['asin:'+row.asin],images:['https://pbs.twimg.com/media/good.jpg','https://m.media-amazon.com/images/I/copy.jpg']};
+ const bad={...good,id:'b',productIds:['asin:'+row.asin,'asin:B000000012'],images:['https://pbs.twimg.com/media/wrong.jpg']};
+ expect(api.archivePhotos({...row,matched:[good,bad]},p=>p.productIds)).toEqual(['https://pbs.twimg.com/media/good.jpg']);
+});
+test('actual independent photo becomes ready; share includes the prepared file and original link, not thumbnail',async({page})=>{
+ const item=make(99,'マイメロディ ルームシューズ'),pics='https://pbs.twimg.com/media/real.jpg';
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');Object.defineProperty(navigator,'canShare',{value:()=>true});Object.defineProperty(navigator,'share',{value:async data=>{window.shared={text:data.text,files:(data.files||[]).map(f=>({name:f.name,type:f.type,size:f.size}))};}});});
+ await page.route(/^https:\/\//,r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,configured:true,partnerTag:tag,makerChecks:[{maker:item.maker,checkedAt:item.checkedAt,count:1}],items:[item],nextAt:0}}));
+ // Mock a byte-decodable independent archive image (not the Amazon hostname).
+ await page.route(pics,r=>r.fulfill({headers:{'Access-Control-Allow-Origin':'*','Content-Type':'image/svg+xml'},body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="800"><rect width="900" height="800" fill="pink"/></svg>'}));
+ await page.goto('/');
+ await page.evaluate(async({item,pics})=>{await dbPutMany([{id:'archive-ready',title:item.title,text:'マイメロディ ルームシューズ',amazon:item.url,postedAt:'2025-01-01T00:00:00Z',images:[pics]}]);}, {item,pics});
+ await page.reload();
+ await expect(page.locator('#sanrioAmazonCards [data-today-card=amazon]')).toHaveCount(1,{timeout:20000});
+ await page.locator('#sanrioAmazonCards').getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#sanrioAmazonPostPhotos img')).toHaveCount(1);
+ await page.getByRole('button',{name:'本文・写真を共有'}).click();
+ const shared=await page.evaluate(()=>window.shared);
+ expect(shared.text).toContain(item.url);expect(shared.files).toHaveLength(1);expect(shared.files[0].name).toContain(item.asin);
+ await expect(page.locator('#sanrioAmazonDraftStatus')).toContainText('共有先で投稿内容を確認');
 });
