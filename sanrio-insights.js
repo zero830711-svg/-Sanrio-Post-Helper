@@ -99,7 +99,7 @@ async function load(){
 }
 refresh.onclick=load;
 document.addEventListener('DOMContentLoaded',()=>{
- document.querySelector('#todayHomePanel .today-head')?.after(box);
+ document.querySelector('#operationsPanel .opsContent')?.after(box);
  document.head.append(make('style','#sphInsights{padding:12px;margin:10px 0;background:#fff8fb;color:#493347;border:1px solid #efcfdf;border-radius:14px;overflow-wrap:anywhere;font-size:14px}#sphInsights summary{font-weight:700;cursor:pointer}#sphInsights .ssi-legacy-nav{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}#sphInsights button{font-size:13px;padding:7px 9px;min-height:38px;width:auto}#sphInsights [aria-pressed=false]{background:white;color:#87365e;border:1px solid #dfb5c7}#sphInsights article{background:white;border-radius:8px;padding:10px;margin:5px 0;line-height:1.65}#sphInsights a{color:#8d295a}'));
  load()
 });

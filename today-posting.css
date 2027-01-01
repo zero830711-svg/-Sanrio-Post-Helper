@@ -1,0 +1,28 @@
+#todayHomePanel[data-feed]:not([data-feed=focus]) #todayTopPicks{display:none}
+.today-top-picks{margin:8px 0 14px;padding:10px;border:1px solid #ecc5d7;border-radius:13px;background:#fff7fa}
+.today-top-picks>h3{font-size:17px;margin:0 0 4px;color:#763b58}
+.today-top-picks>p{margin:3px 0}
+.today-top-pick{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #ead8e1;min-width:0}
+.today-top-pick img{width:54px;height:54px;object-fit:contain;border-radius:6px}
+.today-top-pick small{font-size:12px;font-weight:700;color:#8c3e64}
+.today-top-pick h4{font-size:14px;line-height:1.35;overflow-wrap:anywhere;margin:3px 0}
+.today-top-pick button{min-height:44px;max-width:88px;padding:6px 8px;font-size:13px;white-space:normal}
+.today-monitoring{border:1px solid #ead6df;border-radius:12px;background:#fff9fb;padding:10px;margin:12px 0}
+.today-monitoring>summary{font-weight:700;font-size:16px;color:#75415b;cursor:pointer;padding:8px 0}
+.today-monitoring details{margin:6px 0}
+#todayMonitorSections>details>summary,#todayFlashMonitoring>details>summary,#todayNewMonitoring>details>summary,#todayList>details>summary{padding:8px 0;cursor:pointer;font-weight:600}
+#todayHomePanel[data-feed]:not([data-feed=focus]):not([data-feed=reuse]) #todayMonitoring{display:none}
+#operationsPanel details.today-selection-help,#operationsPanel #workExtras{margin:10px 0}
+#todayMonitorSections #sanrioAmazonReference .san-am-overview{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px}
+#todayMonitorSections #sanrioAmazonReference .san-am-photo img{width:100%;object-fit:contain}
+#todayMonitorSections #sanrioAmazonReference .san-am-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#todayMonitorSections #sanrioAmazonReference .san-am-photo{display:block;min-width:0;height:74px;border-radius:6px;overflow:hidden}
+#todayMonitorSections #sanrioAmazonReference .san-am-photo img{height:100%}
+#todayMonitorSections #sanrioAmazonReference .san-am-info{min-width:0}
+#todayMonitorSections #sanrioAmazonReference .san-am-title{font-size:14px;overflow-wrap:anywhere;margin:0}
+#todayMonitorSections #sanrioAmazonReference .san-am-primary>*{min-height:44px;min-width:0;white-space:normal}
+.today-compact-category{border:1px solid #eadbe2;border-radius:12px;padding:8px 10px;margin:8px 0}
+.today-compact-category>summary{min-height:30px;line-height:30px;font-weight:700;color:#75415b;cursor:pointer}
+#todayHomePanel[data-feed]:not([data-feed=focus]):not([data-empty-stock=true]) .today-compact-category{display:none}
+#todayHomePanel[data-empty-stock=true] .today-compact-category:has(#sanrioAmazonToday){display:block}
+#workRestocks .today-restock-photo{display:block;flex:0 0 54px;width:54px;height:54px;object-fit:contain;border-radius:6px}

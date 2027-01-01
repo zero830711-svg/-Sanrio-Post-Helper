@@ -17,6 +17,7 @@ test('Dot private inbox separates accounts, shows unknowns, reviews without SNS 
  // Ensure specific endpoint route takes precedence over generic mock.
  await page.unroute('https://fan-info.zombie.jp/**');
  await page.goto('/');
+ await page.locator('#todayMonitoring>summary').click();
  const s=page.locator('#dotResearch-sanrio');
  await expect(s).toContainText('サンリオ 先行テスト');await expect(s).toContainText('商品写真未公開');await expect(s).toContainText('未確認');
  await expect(s.getByText('写真を確認 1')).toHaveCount(0);
@@ -69,6 +70,7 @@ async function setupReady(page){
 }
 test('ready Dot Sanrio item opens native product editor, keeps original affiliate draft and private handoff edits',async({page})=>{
  const {san,stale,pending,calls}=await setupReady(page);
+ await page.locator('#todayMonitoring>summary').click();
  const box=page.locator('#dotResearch-sanrio'),ready=box.locator('[data-dot-id="'+san.id+'"]');
  await expect(ready.getByRole('button',{name:'投稿準備',exact:true})).toBeVisible();
  for(const row of [stale,pending])await expect(box.locator('[data-dot-id="'+row.id+'"]').getByRole('button',{name:'投稿準備',exact:true})).toHaveCount(0);

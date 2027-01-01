@@ -13,7 +13,7 @@ function mount(){
  section=n('details',null,'today-selection-help');section.id='sanrioBlogMetrics';
  section.append(n('summary','ブログ誘導の実績（操作あり閲覧・購入先クリック）'));
  body=n('div');body.id='sanrioBlogMetricsBody';body.style.cssText='overflow-wrap:anywhere;min-width:0;margin-top:8px';section.append(body);
- $('todayDailyPipeline').after(section);
+ $('operationsPanel').append(section);
  document.head.append(n('style','#todayHomePanel[data-feed]:not([data-feed="focus"]) #sanrioBlogMetrics{display:none} #sanrioBlogMetrics article{padding:8px 0;border-bottom:1px solid #eadfe6} #sanrioBlogMetrics article>a{font-size:14px;overflow-wrap:anywhere} #sanrioBlogMetrics article>p{margin:4px 0}'));
 }
 const format=v=>Number(v).toLocaleString('ja-JP');

@@ -48,6 +48,10 @@
   const value=x.image||x.thumbnail||x.images?.[0];
   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port?u.href:'';}catch{return '';}
  }
+ function ready(x){
+  if(!photo(x)||/(?:logo|placeholder|dummy|no[_-]?image)/i.test(photo(x))||/卸|GoodsMart/i.test(x.source||'')||/在庫なし|在庫切れ|売り切れ|完売|受付終了|販売終了|予約掲載/.test(x.schedule||''))return false;
+  return domesticCandidates.trusted(x.url)||/在庫あり|予約受付中|販売中|注文受付中/.test(x.schedule||'');
+ }
  function flashRow(x){
   const row=document.createElement('div'),link=document.createElement('a'),go=document.createElement('button');
   row.className='today-action-row today-source-row';
@@ -60,9 +64,9 @@
   row.append(caption,go);return row;
  }
  function appendGroup(host,g,tracked){
-  if(g.items.length===1){const x=g.items[0],row=flashRow(x);host.append(row);if(tracked)globalThis.sphTodayBoard?.track(row,x,'flash');return;}
+  if(g.items.length===1){const x=g.items[0],row=flashRow(x);host.append(row);if(tracked){row.dataset.postingReady='速報';globalThis.sphTodayBoard?.track(row,x,'flash');}return;}
   const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=g.title+'（'+g.items.length+'種）';detail.append(summary);
-  for(const x of g.items){const row=flashRow(x);detail.append(row);if(tracked)globalThis.sphTodayBoard?.track(row,x,'flash');}
+  for(const x of g.items){const row=flashRow(x);detail.append(row);if(tracked){row.dataset.postingReady='速報';globalThis.sphTodayBoard?.track(row,x,'flash');}}
   host.append(detail);
  }
  function render(){
@@ -70,9 +74,9 @@
   const {checked,active,rows,sourceCount=8}=snapshot;
   const items=rows.filter(x=>Date.now()-x.at<86400000&&!newsState.marks[x.url]&&!globalThis.sphWork?.match(x)&&/^https:\/\//.test(x.url));
   const stale=Date.now()-checked>1200000||failed||!active.length;
-  const immediate=group(items.filter(x=>!early(x))),ahead=group(items.filter(x=>early(x)));
+  const immediate=group(items.filter(x=>!early(x)&&ready(x))),waiting=group(items.filter(x=>!early(x)&&!ready(x))),ahead=group(items.filter(x=>early(x)));
   if(typeof todayOps!=='undefined')todayOps.setCount('flash',stale?0:immediate.length,stale?'更新待ち':'');
-  status.textContent=(stale?(failed?'取得失敗':'更新遅れ')+'・前回 '+items.length+'件':immediate.length+'件'+(ahead.length?'・先行発見 '+ahead.length+'件':''))+'・最終取得 '+stamp(checked);
+  status.textContent=(stale?(failed?'取得失敗':'更新遅れ')+'・前回 '+items.length+'件':'投稿準備 '+immediate.length+'件'+(waiting.length?'・確認待ち '+waiting.length+'件':'')+(ahead.length?'・先行発見 '+ahead.length+'件':''))+'・最終取得 '+stamp(checked);
   if(stale)button.title='公開済みの速報データを再読み込みします';
   else button.removeAttribute('title');
   const coverage=Object.entries(snapshot.coverage||{}), gap=snapshot.previousChecked>0?Math.round((checked-snapshot.previousChecked)/60000):null;
@@ -84,26 +88,28 @@
    }
   }else parts.push('対象データあり '+active.length+'/'+sourceCount+'件 '+active.map(sourceLabel).join('、'));
   $('flashDetail').textContent=parts.join(' ／ ');
-  const wasOpen=list.querySelector?.('details[data-flash-previous]')?.open===true;
-  list.replaceChildren();
+  const monitor=$('todayFlashMonitoring')||list;
+  const wasOpen=monitor.querySelector?.('details[data-flash-previous]')?.open===true, waitingOpen=monitor.querySelector('details[data-flash-waiting]')?.open, aheadOpen=monitor.querySelector('details[data-flash-ahead]')?.open;
+  list.replaceChildren();if(monitor!==list)monitor.replaceChildren();
   if(stale){
    const note=document.createElement('p');note.className='backup-note';
    note.textContent='最新結果待ち・自動再確認中。前回の速報は新着扱いしません。';
    list.append(note);appendBackup(list,new Set(items.map(x=>x.url)));officialBackup();
   }
   const previous=document.createElement('details'),previousLabel=document.createElement('summary');
-  if(stale){previous.dataset&&(previous.dataset.flashPrevious='1');previous.open=wasOpen;previousLabel.textContent='前回の速報（'+items.length+'件）';previous.append(previousLabel);list.append(previous);}
+  if(stale){previous.dataset&&(previous.dataset.flashPrevious='1');previous.open=wasOpen;previousLabel.textContent='前回の速報（'+items.length+'件）';previous.append(previousLabel);monitor.append(previous);}
   const more=document.createElement('details'),label=document.createElement('summary');
   label.textContent='残り'+Math.max(0,immediate.length-3)+'件を見る';more.append(label);
-  if(stale){for(const g of [...immediate,...ahead])appendGroup(previous,g,false);}
+  if(stale){for(const g of [...immediate,...waiting,...ahead])appendGroup(previous,g,false);}
   else{
    immediate.forEach((g,i)=>appendGroup(i<3?list:more,g,true));
    if(immediate.length>3)list.append(more);
+   if(waiting.length){const d=document.createElement('details'),s=document.createElement('summary');d.dataset.flashWaiting='1';d.open=!!waitingOpen;s.textContent='速報・写真／販売確認待ち '+waiting.length+'件';d.append(s);for(const g of waiting)appendGroup(d,g,false);monitor.append(d);}
    if(ahead.length){
     const earlyList=document.createElement('details'),summary=document.createElement('summary');
-    summary.textContent='先行発見（卸掲載・7日より先） '+ahead.length+'件';earlyList.append(summary);
+    summary.textContent='先行発見（卸掲載・7日より先） '+ahead.length+'件';earlyList.append(summary);earlyList.dataset.flashAhead='1';earlyList.open=!!aheadOpen;
     for(const g of ahead)appendGroup(earlyList,g,false);
-    list.append(earlyList);
+    monitor.append(earlyList);
    }
   }
 

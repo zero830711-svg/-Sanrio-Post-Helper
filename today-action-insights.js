@@ -209,9 +209,9 @@ function renderOperations(selected){
  target.replaceChildren();
  const go=(label,id)=>{
   const b=add('button',label,'small-btn');b.type='button';
-  b.onclick=()=>{document.getElementById('homeTodayTab').click();
+  b.onclick=()=>{if(id!=='todayPriorityActions')document.getElementById('homeTodayTab').click();
    const dest=document.getElementById(id);if(!dest)return;
-   if(dest.tagName==='DETAILS')dest.open=true;
+   if(dest.tagName==='DETAILS')dest.open=true;for(let p=dest.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
    dest.scrollIntoView({block:'start'})};
  };
  add('h3','今日の優先行動');
@@ -288,7 +288,7 @@ function refresh(){
  Promise.resolve(loader()).catch(()=>{}).finally(()=>{loading=false;draw()});
 }
 function mount(){
- const p=document.querySelector('#todayHomePanel #workQuick');if(!p||panel)return;
+ const p=document.querySelector('#operationsPanel .opsContent');if(!p||panel)return;
  panel=node('details',null,'tai-panel');panel.id='todayPriorityActions';
  const summary=node('summary');summary.append(node('strong','今日の優先行動（0件）','tai-count'));
  const inside=node('div',null,'tai-inside'),status=node('p','確認中','tai-status'),button=node('button','分析を更新','small-btn');

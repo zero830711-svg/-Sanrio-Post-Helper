@@ -16,7 +16,7 @@ async function setup(page,{items=[],daily=null,monitor=null}={}){
 test('Amazon source-only candidates are not counted as ready and remain folded; previous-day blog shows pending rather than today zero',async({page})=>{
  const items=[make(1,'キティ 弁当箱','スケーター',800),make(2,'クロミ ポーチ','マリモクラフト',1700),make(3,'ポチャッコ マグ','スケーター',2500)];
  await setup(page,{items,daily:{ok:true,day:'2026-12-30',checkedAt:'2026-12-30T02:08:00Z',items:[],publishedCount:3}});
- await expect(page.locator('#sanrioAmazonCards article')).toHaveCount(3);
+ await expect(page.locator('#sanrioAmazonReference article')).toHaveCount(3);
  await expect(page.locator('#workQuick [data-work-go=todayNow]')).not.toHaveText('今すぐ投稿 3件');
  await expect(page.locator('#sanrioAmazonCards [data-today-card=amazon]')).toHaveCount(0);
  await expect(page.locator('#sanrioAmazonReference summary')).toContainText('写真待ち 3件');

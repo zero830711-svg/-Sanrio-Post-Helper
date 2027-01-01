@@ -24,24 +24,25 @@ test('Today shows only fresh stock, exact article link, source-only photo in sep
  await page.route('https://m.media-amazon.com/**',r=>r.fulfill({status:404}));
  await page.goto('/');
  const section=page.locator('#sanrioAmazonToday');
- await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(1);
+ await page.locator('#todayMonitoring>summary').click();
+ await expect(page.locator('#sanrioAmazonReference article')).toHaveCount(1);
  await expect(section.locator('#sanrioAmazonCards [data-today-card=amazon]')).toHaveCount(0);
  await expect(section.locator('#sanrioAmazonStatus')).toContainText('投稿準備OK 0件');
- await expect(section.locator('#sanrioAmazonReference')).not.toHaveAttribute('open','');
- await expect(section.locator('article .san-am-price')).toHaveText('取得時 880円');
- await expect(section.locator('article .san-am-stock')).toHaveText('在庫あり');
- await expect(section.locator('a').filter({hasText:'既存ブログ'})).toHaveAttribute('href','https://sanrio-fan.site/exact-article/');
- await section.locator('#sanrioAmazonReference summary').click();
- await section.getByRole('button',{name:'写真・本文を準備'}).click();
+ await expect(page.locator('#sanrioAmazonReference')).not.toHaveAttribute('open','');
+ await expect(page.locator('#sanrioAmazonReference article .san-am-price')).toHaveText('取得時 880円');
+ await expect(page.locator('#sanrioAmazonReference article .san-am-stock')).toHaveText('在庫あり');
+ await expect(page.locator('#sanrioAmazonReference a').filter({hasText:'既存ブログ'})).toHaveAttribute('href','https://sanrio-fan.site/exact-article/');
+ await page.locator('#sanrioAmazonReference summary').click();
+ await page.locator('#sanrioAmazonReference').getByRole('button',{name:'写真・本文を準備'}).click();
  await expect(section.locator('#sanrioAmazonFinal')).toHaveValue(/https:\/\/sanrio-fan\.site\/exact-article\//);
  await expect(section.locator('#sanrioAmazonDraftStatus')).toContainText('Amazonの商品確認用画像は投稿に使いません');
  await expect(section.locator('#sanrioAmazonEditor img')).toHaveCount(0);
  await expect(section.getByRole('button',{name:'本文だけ共有'})).toBeVisible();
  await expect(section.getByRole('button',{name:'写真だけ共有'})).toBeDisabled();
  await section.getByRole('button',{name:'一覧へ戻る'}).click();
- await section.getByRole('button',{name:'写真・本文を準備'}).click();
+ await page.locator('#sanrioAmazonReference').getByRole('button',{name:'写真・本文を準備'}).click();
  await section.getByRole('button',{name:'投稿済みにする'}).click();
- await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(0);
+ await expect(page.locator('#sanrioAmazonReference article')).toHaveCount(0);
 });
 test('API failure or old stock is never displayed as current offer',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
@@ -50,7 +51,8 @@ test('API failure or old stock is never displayed as current offer',async({page}
  const old=make(1,'シナモロール バッグ',{checkedAt:Math.floor(time/1000)-1900});
  await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,configured:true,partnerTag:tag,makerChecks:[],items:[old],nextAt:Math.floor(time/1000)+600,upstreamStatus:429}}));
  await page.goto('/');
- const section=page.locator('#sanrioAmazonToday');await expect(section.locator('#sanrioAmazonStatus')).toContainText('API確認保留中');await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(0);
+ const section=page.locator('#sanrioAmazonToday');
+ await page.locator('#todayMonitoring>summary').click();await expect(section.locator('#sanrioAmazonStatus')).toContainText('API確認保留中');await expect(page.locator('#sanrioAmazonReference article')).toHaveCount(0);
 });
 test('verified marketplace proof visible, unsupported merchant or expired proof held',async({page})=>{
  const checkedAt=Math.floor(Date.now()/1000),sellerEvidence='https://www.amiami.jp/top/page/t/fakesite.html';
@@ -66,13 +68,14 @@ test('verified marketplace proof visible, unsupported merchant or expired proof 
  await page.route('https://m.media-amazon.com/**',r=>r.fulfill({status:404}));
  await page.goto('/');
  const section=page.locator('#sanrioAmazonToday');
- await expect(section.locator('#sanrioAmazonCards article')).toHaveCount(1);
- await expect(section.locator('article')).toContainText('あみあみ');
+ await page.locator('#todayMonitoring>summary').click();
+ await expect(page.locator('#sanrioAmazonReference article')).toHaveCount(1);
+ await expect(page.locator('#sanrioAmazonReference article')).toContainText('あみあみ');
  await expect(section.locator('#sanrioAmazonStatus')).toContainText('未照合 1件保留');
- await expect(section.locator('a').filter({hasText:'楽天同一型番照合'})).toHaveAttribute('href',item.rakutenMatch.url);
- await expect(section.locator('a').filter({hasText:'販売店運営元確認'})).toHaveAttribute('href',sellerEvidence);
- await section.locator('#sanrioAmazonReference summary').click();
- await section.getByRole('button',{name:'写真・本文を準備'}).click();
+ await expect(page.locator('#sanrioAmazonReference a').filter({hasText:'楽天同一型番照合'})).toHaveAttribute('href',item.rakutenMatch.url);
+ await expect(page.locator('#sanrioAmazonReference a').filter({hasText:'販売店運営元確認'})).toHaveAttribute('href',sellerEvidence);
+ await page.locator('#sanrioAmazonReference summary').click();
+ await page.locator('#sanrioAmazonReference').getByRole('button',{name:'写真・本文を準備'}).click();
  await expect(section.locator('#sanrioAmazonFinal')).toHaveValue(/amazon.co.jp\/dp\/B000000007\?tag=test-22/);
  await expect(section.locator('#sanrioAmazonEditor img')).toHaveCount(0);
 });
@@ -90,7 +93,8 @@ test('iPhone Amazon cards keep large photos inside the left column, compact name
  // A large-source-sized photo must not render at its intrinsic width.
  await page.route('https://m.media-amazon.com/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000"><rect width="1400" height="1000" fill="pink"/></svg>'}));
  await page.goto('/');
- const cards=page.locator('#sanrioAmazonCards article');
+ await page.locator('#todayMonitoring>summary').click();
+ const cards=page.locator('#sanrioAmazonReference article');
  await expect(cards).toHaveCount(3);
  await page.locator('#sanrioAmazonReference summary').click();
  await expect(cards.first().locator('img')).toHaveJSProperty('complete',true);

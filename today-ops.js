@@ -272,7 +272,7 @@ const todayOps=(()=>{
  }
  const counts={dates:null,flash:null,reuse:null};
  function setCount(kind,n,label=''){counts[kind]=Number.isInteger(n)?{n,label}:null;const box=document.getElementById('todayTaskCounts');if(!box)return;
-  box.textContent=[['dates','発売等'],['flash','速報'],['reuse','再投稿']].map(([k,t])=>counts[k]?t+' '+counts[k].n+'件'+(counts[k].label?'（'+counts[k].label+'）':''):t+' 確認中').join(' ／ ');
+  box.textContent=[['dates','発売等'],['flash','速報（投稿準備）'],['reuse','再投稿（準備OK）']].map(([k,t])=>counts[k]?t+' '+counts[k].n+'件'+(counts[k].label?'（'+counts[k].label+'）':''):t+' 確認中').join(' ／ ');
  }
  function revenueScore(item,index){
   const clicks=metricNumber(item.urlClicks??item.clicks),imps=metricNumber(item.impressions);

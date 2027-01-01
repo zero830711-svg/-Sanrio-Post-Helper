@@ -3194,7 +3194,8 @@ async function renderToday(){
      for(const group of urgentGroups){
        const x=group[0];
        sphWork.row(urgent,todayOps.title(x),'再入荷確認',()=>showTodayDetail(x));
-       globalThis.sphTodayBoard?.track(urgent.lastElementChild,x,'restock',{group});
+       const card=urgent.lastElementChild,photo=catalogPhotos(x)[0];if(photo&&todayAffiliateLinks(x).length){card.dataset.postingReady='再入荷確認';card.dataset.postingTitle=todayOps.title(x);card.insertAdjacentHTML('afterbegin',listImageHtml(photo,'today-restock-photo'));}
+       globalThis.sphTodayBoard?.track(card,x,'restock',{group});
        if(group.length>1){
         const details=document.createElement('details'),summary=document.createElement('summary');
         summary.textContent='元投稿'+group.length+'件を見る'+todayHistoryStats(group);
@@ -3210,9 +3211,9 @@ async function renderToday(){
   const remaining=Math.max(0,dailyRanked.length-items.length);
   more.textContent=(feed==="focus"?"再投稿候補を探す":"もっと見る")+"（あと"+remaining+"件）";
   status.textContent=(query||todayAdditionalLimit)?(items.length+"件を表示"+(more.hidden?" ・ すべて表示しました":"")):"";
-  const verifiedShown=items.filter(x=>todayOps.checkStatus(x).kind==="available").length;
+  const verifiedShown=items.filter(x=>todayOps.checkStatus(x).kind==="available"&&hasPhoto(x)&&todayAffiliateLinks(x).length).length;
   $("todayReuseSummary").textContent=verifiedShown+"件確認済み ／ 要確認 "+(items.length-verifiedShown)+"件";
-  if(feed==="focus")todayOps.setCount("reuse",items.length);
+  if(feed==="focus")todayOps.setCount("reuse",items.filter(x=>todayOps.checkStatus(x).kind==="available"&&hasPhoto(x)&&todayAffiliateLinks(x).length).length);
   if(feed==="focus"&&$("accountSanrio")?.getAttribute("aria-pressed")==="true"&&!$("todayHomePanel").hidden)todayOps.autoCheck(archiveWatch,globalThis.sphWork?[]:waiting);
   if(!query)todayOps.loadBlog();
   if(!items.length){
@@ -3274,7 +3275,14 @@ async function renderToday(){
   }).join("");
   for(const card of root.querySelectorAll('article.today-news-row')){
     const id=card.querySelector(':scope > button[data-today-action="detail"]')?.dataset.id,x=todayPicksById.get(id);
-    if(x)globalThis.sphTodayBoard?.track(card,x,'reuse',{group:groupById.get(String(x.id))||[x]});
+    if(x){if(todayOps.checkStatus(x).kind==='available'&&hasPhoto(x)&&todayAffiliateLinks(x).length)card.dataset.postingReady='再投稿・販売確認';globalThis.sphTodayBoard?.track(card,x,'reuse',{group:groupById.get(String(x.id))||[x]});}
+  }
+  if(feed==='focus'){
+    const rows=[...root.querySelectorAll(':scope > article.today-news-row')],held=rows.filter(c=>!c.dataset.postingReady),extraReady=rows.filter(c=>c.dataset.postingReady).slice(3);
+    root.querySelectorAll(':scope > .today-reuse-review-title,:scope > .catalog-divider').forEach(e=>{if(e.tagName!=='DETAILS')e.remove();});
+    for(const [list,label] of [[extraReady,'ほかの販売確認済み'],[held,'販売状況・写真の確認待ち']])if(list.length){
+      const d=document.createElement('details'),s=document.createElement('summary');s.textContent=label+' '+list.length+'件';d.append(s,...list);root.append(d);
+    }
   }
   // Compare image contents only when original URLs differ and title/collab
   // evidence already relates the visible candidates. Re-render on a confirmed

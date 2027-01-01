@@ -229,26 +229,26 @@ function mount(){
 #sanrioAmazonEditor .san-am-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #sanrioAmazonEditor .san-am-editor-actions>*{min-height:44px;white-space:normal;overflow-wrap:anywhere}
 #sanrioAmazonReference summary{color:var(--muted);font-weight:600}
-#sanrioAmazonCards .san-am-card{display:block;min-width:0;padding:10px 0;margin:0}
-#sanrioAmazonCards .san-am-overview{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:start;min-width:0}
-#sanrioAmazonCards .san-am-photo{display:block;width:100%;aspect-ratio:1;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;background:#fff}
-#sanrioAmazonCards .san-am-photo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;box-sizing:border-box}
-#sanrioAmazonCards .san-am-info{min-width:0;display:grid;gap:4px}
-#sanrioAmazonCards .san-am-title{font-size:15px;line-height:1.35;margin:0;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-#sanrioAmazonCards .san-am-seller{margin:0;font-size:11px;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
-#sanrioAmazonCards .san-am-state{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;min-width:0;font-size:11px;margin:0;line-height:1.3}
-#sanrioAmazonCards .san-am-chip{display:inline-block;border-radius:6px;padding:3px 5px;max-width:100%;overflow-wrap:anywhere;background:#f5eff2;color:#765966}
-#sanrioAmazonCards .san-am-price{font-size:13px;font-weight:800;color:var(--text)}
-#sanrioAmazonCards .san-am-stock{color:#30694c;background:#eaf4ed;font-weight:700}
-#sanrioAmazonCards .san-am-time{color:var(--muted);font-size:11px}
-#sanrioAmazonCards .san-am-reasons{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0;min-width:0;font-size:11px;line-height:1.35}
-#sanrioAmazonCards .san-am-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
-#sanrioAmazonCards .san-am-primary>*,
-#sanrioAmazonCards .san-am-extra>*{box-sizing:border-box;min-width:0;min-height:44px;padding:6px 4px;font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;text-align:center;margin:0;border-radius:12px}
-#sanrioAmazonCards .san-am-primary button{background:#903e64;color:white;border-color:#903e64}
-#sanrioAmazonCards .san-am-extra{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-#sanrioAmazonCards .san-am-extra>*{flex:1 1 100px}
-@media(max-width:360px){#sanrioAmazonCards .san-am-overview{grid-template-columns:74px minmax(0,1fr);gap:8px}}
+#sanrioAmazonToday .san-am-card{display:block;min-width:0;padding:10px 0;margin:0}
+#sanrioAmazonToday .san-am-overview{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+#sanrioAmazonToday .san-am-photo{display:block;width:100%;aspect-ratio:1;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;background:#fff}
+#sanrioAmazonToday .san-am-photo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;box-sizing:border-box}
+#sanrioAmazonToday .san-am-info{min-width:0;display:grid;gap:4px}
+#sanrioAmazonToday .san-am-title{font-size:15px;line-height:1.35;margin:0;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#sanrioAmazonToday .san-am-seller{margin:0;font-size:11px;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+#sanrioAmazonToday .san-am-state{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;min-width:0;font-size:11px;margin:0;line-height:1.3}
+#sanrioAmazonToday .san-am-chip{display:inline-block;border-radius:6px;padding:3px 5px;max-width:100%;overflow-wrap:anywhere;background:#f5eff2;color:#765966}
+#sanrioAmazonToday .san-am-price{font-size:13px;font-weight:800;color:var(--text)}
+#sanrioAmazonToday .san-am-stock{color:#30694c;background:#eaf4ed;font-weight:700}
+#sanrioAmazonToday .san-am-time{color:var(--muted);font-size:11px}
+#sanrioAmazonToday .san-am-reasons{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0;min-width:0;font-size:11px;line-height:1.35}
+#sanrioAmazonToday .san-am-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+#sanrioAmazonToday .san-am-primary>*,
+#sanrioAmazonToday .san-am-extra>*{box-sizing:border-box;min-width:0;min-height:44px;padding:6px 4px;font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;text-align:center;margin:0;border-radius:12px}
+#sanrioAmazonToday .san-am-primary button{background:#903e64;color:white;border-color:#903e64}
+#sanrioAmazonToday .san-am-extra{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+#sanrioAmazonToday .san-am-extra>*{flex:1 1 100px}
+@media(max-width:360px){#sanrioAmazonToday .san-am-overview{grid-template-columns:74px minmax(0,1fr);gap:8px}}
 `);
  document.head.append(style);
 }
@@ -308,11 +308,11 @@ function render(){
   if(article&&blogUrl(article.url))extra.append(anchor('既存ブログ',article.url));
   if(row.rakutenMatch)extra.append(anchor('楽天同一'+row.rakutenMatch.kind+'照合',row.rakutenMatch.url),anchor('販売店運営元確認',row.sellerEvidence));
   if(extra.childElementCount)card.append(extra);
-  if(isReady){cards.append(card);globalThis.sphTodayBoard?.track(card,row,'amazon');}else referenceList.append(card);
+  if(isReady){card.dataset.postingReady='Amazon販売確認';cards.append(card);globalThis.sphTodayBoard?.track(card,row,'amazon');}else referenceList.append(card);
  }
  reference.querySelector('summary').textContent='商品確認のみ・写真待ち '+heldRows.length+'件（最大3件表示）';
  reference.hidden=!heldRows.length;
- if(heldRows.length)cards.append(reference);
+ if(heldRows.length)(focus()&&$('todayHomePanel').dataset.feed==='focus'?$('todayMonitorSections')||cards:cards).append(reference);
 }
 async function load(manual=false){
  mount();if(!host||(!manual&&!focus())||queryBusy||openRow)return;
@@ -346,7 +346,7 @@ async function load(manual=false){
 }
 function open(row){
  if(!eligible(row,checked?.partnerTag)){notes.textContent='取得から30分以上経過しました。販売状況を再確認してください。';render();return;}
- openRow=row;cards.hidden=true;editor.hidden=false;refreshBtn.disabled=true;editor.replaceChildren();
+ openRow=row;for(let p=editor.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;reference.hidden=true;cards.hidden=true;editor.hidden=false;refreshBtn.disabled=true;editor.replaceChildren();
  const article=dailyArticle(row),link=linkFor(row,article,todayAffiliateLinks),draftKey='sanrio-amazon-today:'+row.asin;
  const saved=root.sphWork?.values('draft')?.[draftKey];
  const chosen=saved&&((ownLink(saved.link)&&(!asin(saved.link)||asin(saved.link)===row.asin))||blogUrl(saved.link)===blogUrl(article?.url)&&blogUrl(saved.link))?saved.link:link;

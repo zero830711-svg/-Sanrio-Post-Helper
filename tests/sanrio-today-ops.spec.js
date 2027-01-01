@@ -40,7 +40,7 @@ test('Sanrio today puts dated release with photo and price first, opens same rec
  await expect(flash).toContainText('更新遅れ');
  await expect(flash).toContainText('最終取得');
  await expect(flash.getByText('以前の速報',{exact:false})).toBeHidden();
- await expect(flash.locator('summary',{hasText:'前回の速報'})).toBeVisible();
+ await page.locator('#todayMonitoring>summary').click();await expect(page.locator('#todayFlashMonitoring').locator('summary',{hasText:'前回の速報'})).toBeVisible();
  await expect(flash).toContainText('代替確認：本日の公式掲載');
  await expect(flash).toContainText(backup.title);
  for(const width of [320,390]){
@@ -70,7 +70,7 @@ test('Sanrio today keeps review separate, filters completed sale, preserves arch
  await expect(cards).toHaveCount(5);
  await expect(cards.first()).toContainText('販売確認済み');
  await expect(cards.first().getByRole('link',{name:'ブログ記事'})).toHaveAttribute('href','https://sanrio-fan.site/sugarbunnies-mini-sticker-book-keychain/');
- await expect(page.locator('#todayList')).toContainText('販売状況の確認候補');
+ await expect(page.locator('#todayList')).toContainText('販売状況・写真の確認待ち');
  await expect(page.locator('#todayList')).not.toContainText('古いセール');
  await expect(cards.locator('h3').filter({hasText:'終了商品'})).toHaveCount(0);
  expect(await page.evaluate(async()=> (await dbGetAll()).some(x=>x.id==='manual-ended'))).toBe(true);
