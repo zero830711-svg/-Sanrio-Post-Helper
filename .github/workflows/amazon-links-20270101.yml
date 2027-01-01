@@ -1,0 +1,48 @@
+name: Add Amazon links to Jan 1 Sanrio articles
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/amazon-links-20270101.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-amazon-links-20270101
+  cancel-in-progress: false
+jobs:
+  update:
+    if: contains(github.event.head_commit.message, '[amazon-links-20270101]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+      LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+      LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+      LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+      LOLIPOP_TREND_DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare authorized catalog lookup configuration and update only two posts
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends lftp
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP || echo "Catalog lookup currently unavailable; use labeled search URLs."
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          get config.php -o "$temp/config.php"
+          bye
+          LFTP
+          python3 -m py_compile scripts/amazon-links-20270101.py
+          python3 scripts/amazon-links-20270101.py "$temp/config.php"
