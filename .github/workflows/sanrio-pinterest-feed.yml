@@ -2,7 +2,11 @@ name: Sanrio Pinterest blog article RSS
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/sanrio-pinterest-feed.yml']
+    paths:
+      - '.github/workflows/sanrio-pinterest-feed.yml'
+      - 'scripts/sanrio-pinterest-feed.py'
+      - 'config/pinterest-approved-photos.json'
+      - 'tests/test_pinterest_photo_feed.py'
   schedule:
     - cron: '15 0,3 * * *'
   workflow_dispatch:
@@ -20,145 +24,15 @@ jobs:
       LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
       LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Install Japanese typeface and image renderer
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           python3 -m pip install --quiet Pillow
-      - name: Publish one distinct original editorial image and RSS entry per Japan day
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import datetime as dt, email.utils, ftplib, html, io, json, os, re, ssl, urllib.parse, urllib.request, xml.etree.ElementTree as ET
-          from PIL import Image, ImageDraw, ImageFont
-          from html.parser import HTMLParser
-          HOME='https://sanrio-fan.site/'
-          FILE='sf-pinterest-feed.xml'
-          DIR='sf-pinterest-pins'
-          JST=dt.timezone(dt.timedelta(hours=9))
-          today=dt.datetime.now(JST).date()
-          START=dt.date(2026,12,27)
-          FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
-          BOLD='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
-          def fetch(s,timeout=25):
-              with urllib.request.urlopen(urllib.request.Request(s,headers={'User-Agent':'Sanrio fan info editorial RSS verification/1.0'}),timeout=timeout) as r:
-                  assert r.status==200
-                  return r.read()
-          def clean(s):
-              return ' '.join(html.unescape(re.sub(r'<[^>]+>',' ',s or '')).split())
-          def art(title):
-              im=Image.new('RGB',(1000,1500),'#fff7f9');d=ImageDraw.Draw(im)
-              d.rounded_rectangle((48,48,952,1452),radius=56,fill='#ffffff',outline='#e7b9cb',width=5)
-              d.rounded_rectangle((90,105,910,300),radius=38,fill='#f5dce6')
-              def font(n,b=False):return ImageFont.truetype(BOLD if b else FONT,n)
-              def ctr(t,y,f,fill):d.text((500,y),t,font=f,fill=fill,anchor='mt')
-              ctr('Sanrio fan info JP',143,font(47,True),'#793957')
-              ctr('非公式ファン情報・商品ガイド',214,font(31),'#684e5c')
-              ctr('商品情報',390,font(42,True),'#b34e77')
-              def wrap(text,f):
-                  lines=[];s=''
-                  for c in text:
-                      if s and d.textlength(s+c,font=f)>785:lines.append(s);s=c
-                      else:s+=c
-                  if s:lines.append(s)
-                  return lines
-              for n in (79,72,65,58,51):
-                  f=font(n,True); lines=wrap(title,f)
-                  if len(lines)<=6:break
-              if len(lines)>6:raise ValueError('Title does not fit original card')
-              y=500
-              for line in lines:
-                  ctr(line,y,f,'#362931');y+=n+24
-              d.rounded_rectangle((134,1128,866,1260),radius=42,fill='#864365')
-              ctr('商品情報・購入先をチェック',1172,font(39,True),'#ffffff')
-              ctr('sanrio-fan.site',1308,font(37,True),'#614c59')
-              ctr('広告を含む記事へのリンク',1368,font(28),'#71606b')
-              buf=io.BytesIO();im.save(buf,'PNG',optimize=True)
-              out=buf.getvalue()
-              test=Image.open(io.BytesIO(out));assert test.size==(1000,1500) and test.format=='PNG'
-              return out
-          def datestr(d):return email.utils.format_datetime(d.astimezone(dt.timezone.utc))
-          def itemday(i):
-              return email.utils.parsedate_to_datetime(i.findtext('pubDate')).astimezone(JST).date()
-          def parsefeed(data):
-              root=ET.fromstring(data)
-              assert root.tag=='rss' and root.findtext('./channel/link')==HOME
-              items=root.findall('./channel/item');assert len(items)<=10
-              seen=set(); days=set()
-              for i in items:
-                  u=i.findtext('link'); assert re.fullmatch(r'https://sanrio-fan.site/sf-daily-product-[a-f0-9]{20}/',u or '')
-                  assert i.findtext('guid')==u and u not in seen
-                  day=itemday(i);assert day not in days and day>=START
-                  seen.add(u);days.add(day)
-                  enc=i.findall('enclosure');assert len(enc)==1 and enc[0].get('type')=='image/png'
-                  assert re.fullmatch(r'https://sanrio-fan.site/sf-pinterest-pins/\d+\.png',enc[0].get('url',''))
-              return items
-          def build(items):
-              root=ET.Element('rss',version='2.0');ch=ET.SubElement(root,'channel')
-              for k,v in [('title','Sanrio fan info JP | Pinterest 商品ガイド'),('link',HOME),('description','非公式のサンリオ商品ガイド。掲載記事は広告を含みます。'),('language','ja'),('lastBuildDate',datestr(dt.datetime.now(dt.timezone.utc)))]:ET.SubElement(ch,k).text=v
-              for item in items:ch.append(item)
-              out=ET.tostring(root,encoding='utf-8',xml_declaration=True)
-              parsefeed(out);return out
-          def get(ftp,n):
-              b=io.BytesIO();ftp.retrbinary('RETR '+n,b.write);return b.getvalue()
-          def putnew(ftp,name,data):
-              tmp=name+'.'+os.environ['GITHUB_RUN_ID']+'.tmp'
-              ftp.storbinary('STOR '+tmp,io.BytesIO(data))
-              if get(ftp,tmp)!=data:
-                  ftp.delete(tmp);raise RuntimeError('Upload integrity failure')
-              ftp.rename(tmp,name)
-              assert get(ftp,name)==data
-          host=os.environ['LOLIPOP_FTP_HOST'];ep=urllib.parse.urlsplit(host if '://' in host else 'ftp://'+host)
-          api=HOME+'wp-json/wp/v2/posts?per_page=30&_fields=id,slug,title,link,date,date_gmt,excerpt'
-          posts=json.loads(fetch(api));assert isinstance(posts,list)
-          with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=45) as ftp:
-              ftp.connect(ep.hostname,ep.port or 21)
-              ftp.login(os.environ['LOLIPOP_FTP_USER'],os.environ['LOLIPOP_FTP_PASSWORD']);ftp.prot_p()
-              ftp.cwd('sanrio-fan')
-              if get(ftp,'robots.txt')!=fetch(HOME+'robots.txt') or 'wp-config.php' not in ftp.nlst():raise RuntimeError('WordPress root identity mismatch')
-              names=ftp.nlst()
-              old=get(ftp,FILE) if FILE in names else None
-              items=parsefeed(old) if old else []
-              if today<START:raise RuntimeError('Date guard')
-              if any(itemday(i)==today for i in items):
-                  print('Today already has one RSS entry. No repeat.');exit(0)
-              used={i.findtext('link') for i in items}
-              candidates=[]
-              for p in posts:
-                  if not re.fullmatch(r'sf-daily-product-[a-f0-9]{20}',p.get('slug','')):continue
-                  if p.get('link')!=HOME+p['slug']+'/' or p['link'] in used:continue
-                  try:when=dt.datetime.fromisoformat(p['date_gmt']).replace(tzinfo=dt.timezone.utc)
-                  except (ValueError,KeyError,TypeError):continue
-                  if when.astimezone(JST).date()!=today:continue
-                  title=clean(p['title']['rendered'])
-                  if not title or len(title)>75:continue
-                  candidates.append((p,when,title))
-              if not candidates:
-                  print('No eligible article published today; no pin added.');exit(0)
-              # Earliest reviewed daily product article. Do not mine historical archives.
-              p,when,title=min(candidates,key=lambda x:(x[1],x[0]['id']))
-              page=fetch(p['link']).decode('utf-8','replace')
-              if title not in html.unescape(page) or not re.search(r'アフィリエイト|広告を含',page):raise RuntimeError('Live article identity or disclosure not confirmed')
-              picture=art(title); filename=str(int(p['id']))+'.png'
-              if DIR not in names:
-                  ftp.mkd(DIR)
-              ftp.cwd(DIR)
-              if filename in ftp.nlst():
-                  if get(ftp,filename)!=picture:raise RuntimeError('Existing original card differs; stop')
-              else:putnew(ftp,filename,picture)
-              ftp.cwd('..')
-              imgurl=HOME+DIR+'/'+filename
-              assert fetch(imgurl)==picture
-              item=ET.Element('item')
-              ET.SubElement(item,'title').text=title+'｜商品情報'
-              ET.SubElement(item,'link').text=p['link']
-              ET.SubElement(item,'guid',isPermaLink='true').text=p['link']
-              ET.SubElement(item,'description').text=title+'の商品情報と購入先を紹介する非公式ファンブログの記事です。広告・アフィリエイトリンクを含みます。'
-              ET.SubElement(item,'pubDate').text=datestr(when)
-              ET.SubElement(item,'enclosure',url=imgurl,length=str(len(picture)),type='image/png')
-              new=build([item]+items[:9])
-              putnew(ftp,FILE,new)
-              public=fetch(HOME+FILE+'?check='+os.environ['GITHUB_RUN_ID'])
-              parsed=parsefeed(public);assert parsed[0].findtext('link')==p['link'] and parsed[0].find('enclosure').get('url')==imgurl
-              print('Verified Pinterest RSS with one current-day original information card; article:',p['link'],'image:',imgurl)
-          PY
+      - name: Validate photo rights, feed preservation and renderer
+        run: python3 -m unittest discover -s tests -p test_pinterest_photo_feed.py
+      - name: Publish at most one approved photo-led RSS pin per Japan day
+        run: python3 scripts/sanrio-pinterest-feed.py
