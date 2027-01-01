@@ -247,7 +247,7 @@ function renderOperations(selected){
 }
 document.addEventListener('sph-operations',()=>{draw();window.sphActionInsights.loadIfNeeded()});
 document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('opsRefresh');if(b)b.onclick=refresh});
-window.addEventListener('storage',e=>{if(!e.key||e.key==='sanrioCloudSyncKey')draw()});
+window.addEventListener?.('storage',e=>{if(!e.key||e.key==='sanrioCloudSyncKey')draw()});
 function draw(){
  if(!panel)return;
  const body=panel.querySelector('.tai-rows');if(!body)return;
