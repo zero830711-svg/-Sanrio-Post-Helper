@@ -2162,3 +2162,32 @@ test('Chiikawa share controls stay in document flow and never cover the photo se
  await page.getByRole('checkbox',{name:'写真4を選択'}).uncheck();
  await expect(page.getByRole('checkbox',{name:'写真4を選択'})).not.toBeChecked();
 });
+
+test('Agatsuma opens five verified detail photos instead of the old 288px listing image',async({page})=>{
+ const url='https://www.agatsuma.co.jp/product/chiikawa/2171';
+ const thumb='https://agatsuma.co.jp/product/new_goods/image/chiikawa/list-thumb.png';
+ const gallery=Array.from({length:5},(_,i)=>'https://www.agatsuma.co.jp/_next/image?'+new URLSearchParams({url:'https://agatsuma.co.jp/product/new_goods/image/chiikawa/detail-'+i+'.jpg',w:'1920',q:'90'}));
+ const item={url,title:'ラブあみ ちいかわ マスコットメーカー',source:'アガツマ',extraSource:'agatsuma',manual:true,otaTopic:'chiikawa',image:thumb,catalogOnly:true};
+ await page.setViewportSize({width:390,height:750});
+ await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','fixture'));
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/otaota.php?**',r=>r.fulfill({json:{ok:true,items:[],failed:[]}}));
+ await page.route('**/chiikawa-collect.php?source=feeds',r=>r.fulfill({json:{ok:true,feeds:{agatsuma:{items:[item],failed:[]}}}}));
+ await page.route('https://*.agatsuma.co.jp/**',r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.route('**/chiikawa-collect.php?source=gallery&**',async r=>{
+  expect(new URL(r.request().url()).searchParams.get('feed')).toBe('agatsuma');
+  return r.fulfill({json:{ok:true,images:gallery}});
+ });
+ await page.route('**/chiikawa-collect.php?source=photo&**',r=>r.fulfill({contentType:'image/png',body:otaFixturePng}));
+ await page.goto('/');await page.locator('#accountOta').click();await page.locator('#otaMakerTab').click();
+ const row=page.locator('#otaMakerList article').filter({hasText:item.title});
+ await row.getByRole('button',{name:'投稿準備'}).click();
+ await expect(page.locator('#otaGalleryNote')).toContainText('取得した商品写真 5枚');
+ await expect(page.locator('#otaImages img')).toHaveCount(5);
+ expect(await page.locator('#otaImages img').evaluateAll(els=>els.map(i=>i.src))).toEqual(gallery);
+ await page.locator('#otaImages button.ota-photo-zoom').first().click();
+ await expect(page.locator('#otaPhotoPreviewTitle')).toHaveText('写真 1 / 5');
+ await page.locator('#otaPreviewClose').click();
+ await page.locator('#otaBatch').click();
+ await expect(page.locator('#otaPhotoStatus')).toContainText('選んだ写真 5枚を準備しました');
+});
