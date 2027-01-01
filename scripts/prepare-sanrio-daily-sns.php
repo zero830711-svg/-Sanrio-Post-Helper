@@ -160,7 +160,7 @@ function sd_request(string $path,string $key,?array $data=null):array{
 // only from the same official Rakuten listing. No WordPress or stock mutation.
 function sd_current_caption(array $item,array $settings):array{
  $url=(string)($item['url']??'');$code=(string)($item['code']??'');
- if(!preg_match('~\Ahttps://item\.rakuten\.co\.jp/(sanrio|thank-you-mart|gourmandise)/[a-zA-Z0-9_-]+/\z~D',$url,$m)||!preg_match('/^'.preg_quote($m[1],'/').':[a-zA-Z0-9_-]+$/D',$code))return [];
+ if(!preg_match('~\Ahttps://item\.rakuten\.co\.jp/(sanrio|thank-you-mart|gourmandise|casmin|cocobeaumo|sun-star|marushin-onlineshop)/[a-zA-Z0-9_-]+/\z~D',$url,$m)||!preg_match('/^'.preg_quote($m[1],'/').':[a-zA-Z0-9_-]+$/D',$code))return [];
  if(empty($settings['applicationId'])||empty($settings['accessKey']))return [];
  $params=['applicationId'=>$settings['applicationId'],'itemCode'=>$code,'formatVersion'=>2,'availability'=>0,'hits'=>30,'elements'=>'count,itemCode,itemUrl,itemCaption'];
  $c=curl_init('https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'.http_build_query($params,'','&',PHP_QUERY_RFC3986));$body='';

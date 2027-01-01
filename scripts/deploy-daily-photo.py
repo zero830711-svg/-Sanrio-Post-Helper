@@ -15,7 +15,7 @@ with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=45) as ftp:
     ftp.cwd('wp-content/mu-plugins')
     if name in ftp.nlst():
         old=get(ftp,name)
-        if old!=data and hashlib.sha256(old).hexdigest()!='502b33e3010e5ebfa7a5d08ad8b4ff9afc107fd351826672005420d564e070db':
+        if old!=data and hashlib.sha256(old).hexdigest() not in ('502b33e3010e5ebfa7a5d08ad8b4ff9afc107fd351826672005420d564e070db','4359f44afc6685e12d54c86152c33a39f84e562a355a6bd35ce9ae97646ee4fb'):
             raise RuntimeError('Unknown existing daily-photo plugin; refuse overwrite')
     else:old=None
     if old==data:print('Daily remote-photo plugin already verified.')

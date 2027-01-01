@@ -19,4 +19,10 @@ check_daily($good['snsFacts']===['デザイン：キティのリボン柄','バ�
 check_daily(sp_copy_exact_facts(['items'=>[$described]],$row['itemCode'],$url)===$good['snsFacts'],'exact product description');
 check_daily(sp_copy_exact_facts(['items'=>[$described]],'sanrio:other',$url)===[],'wrong-code description rejected');
 check_daily(sp_copy_exact_facts(['items'=>[$described]],$row['itemCode'],'https://item.rakuten.co.jp/sanrio/other/')===[],'wrong-URL description rejected');
+check_daily(count(daily_shops())===7,'Seven verified official shops');
+foreach(['casmin','cocobeaumo','sun-star','marushin-onlineshop'] as $code){
+ $new=json_decode(str_replace('sanrio',$code,json_encode($row,JSON_UNESCAPED_UNICODE)),true);
+ check_daily(daily_candidate($new,daily_shops()[$code],['ハローキティ'])!==null,'Official shop exact item: '.$code);
+ check_daily(daily_candidate($new,$shop,['ハローキティ'])===null,'Cross-shop item rejected');
+}
 echo "Daily stock and exact affiliate validation passed\n";

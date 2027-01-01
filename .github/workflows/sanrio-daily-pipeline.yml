@@ -113,6 +113,7 @@ jobs:
     env:
       SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
       SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+      DAILY_EMPTY_RETRY: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-empty-retry]') }}
       DAILY_SNS_ONLY: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[daily-sns-only]') }}
       LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
       LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
@@ -161,7 +162,9 @@ jobs:
             fi
           else
             php scripts/fetch-daily-sanrio.php "$temp/settings.php" "$temp/candidates.json"
-            python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --apply --article-metrics "$temp/metrics.json" --amazon-config "$temp/config.php"
+            retry=()
+            if [[ "$DAILY_EMPTY_RETRY" == true ]]; then retry+=(--retry-empty); fi
+            python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --apply --article-metrics "$temp/metrics.json" --amazon-config "$temp/config.php" "${retry[@]}"
             php scripts/prepare-sanrio-daily-sns.php "$temp/config.php" "$temp/feed.json" || echo "Daily SNS incomplete; verified blog feed retained."
           fi
           python3 - "$temp/feed.json" "$temp/daily-pipeline-data.php" <<'PY'
