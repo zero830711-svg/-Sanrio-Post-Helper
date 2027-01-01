@@ -27,7 +27,9 @@ function boot(){
   timer=0;
   if(panel.dataset.feed!=='focus'){const ref=$('sanrioAmazonReference');if(panel.dataset.emptyStock==='true'){if(ref&&!ref.hidden&&ref.parentElement!==$('sanrioAmazonCards'))$('sanrioAmazonCards').append(ref);const wrapper=$('sanrioAmazonToday')?.closest('details');if(wrapper)wrapper.open=true;}return;}
   const ref=$('sanrioAmazonReference');if(ref&&!ref.hidden&&ref.parentElement!==monitor)monitor.append(ref);
-  compact('todayDailyPipeline','ブログ',!!$('todayDailyPipelineList')?.querySelector('[data-today-card=blog]')||!$('todayDailyEditor')?.hidden);
+  const daily=$('todayDailyPipelineList');
+  const dailyWaiting=[...daily?.querySelectorAll(':scope > details > summary')||[]].some(s=>s.textContent.startsWith('ブログの再入荷待ち・再確認'));
+  compact('todayDailyPipeline','ブログ',!!daily?.querySelector('[data-today-card=blog]')||dailyWaiting||!$('todayDailyEditor')?.hidden);
   compact('todaySignals','再入荷・値下げ',!!$('workRestocks')?.querySelector('[data-today-card]')||!!$('workPriceDrops')?.querySelector('[data-today-card]'));
   compact('sanrioAmazonToday','Amazon投稿候補',!!$('sanrioAmazonCards')?.querySelector('[data-today-card=amazon]')||!$('sanrioAmazonEditor')?.hidden);
   const candidates=[...panel.querySelectorAll('[data-posting-ready],#todayDailyPipelineList [data-today-card=blog]')].map(c=>{
