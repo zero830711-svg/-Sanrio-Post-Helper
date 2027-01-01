@@ -119,7 +119,7 @@ function chii_maru_enrich(array $rows,string $html):array{
 }
 // Scope galleries to the exact displayed product, never related products or logos.
 function chii_maker_gallery_supported(string $k):bool{
- return in_array($k,['agatsuma','heart','shobido','lec','maxfactory','sunstar','yamaka','morishita','bushiroad','skater'],true)||isset(CHII_MARKET_VENDOR_MAKERS[$k]);
+ return in_array($k,['agatsuma','heart','shobido','lec','maxfactory','sunstar','yamaka','morishita','bushiroad','skater','marumiya'],true)||isset(CHII_MARKET_VENDOR_MAKERS[$k]);
 }
 function chii_maker_photo_detail(string $k,array $row,string $html):array{
  $x=news_doc($html);$url=$row['url']??'';$title=(string)($row['title']??'');$photos=[];
@@ -151,6 +151,11 @@ function chii_maker_photo_detail(string $k,array $row,string $html):array{
   foreach($x->query('//figure[contains(concat(" ",normalize-space(@class)," ")," c-photo-variable-grid__photo ")]//img/@src') as $n){
    $u=chii_catalog_image($k,$n->nodeValue);if($u)$add($u);
   }
+ }elseif($k==='marumiya'){
+  $canonTitle=news_text($x->query('//div[contains(concat(" ",normalize-space(@class)," ")," breadCrum ")]/span[last()]')->item(0));
+  $normalize=static fn(string $v)=>preg_replace('/[\s\p{Z}]+/u','',mb_convert_kana($v,'as','UTF-8'));
+  if(!$canonTitle||$normalize($canonTitle)!==$normalize($title))return [];
+  foreach($x->query('//*[@id="pokemonMain"]//img[contains(concat(" ",normalize-space(@class)," ")," package_image ")]/@data-image') as $n)$add($n->nodeValue);
  }elseif($k==='sunstar'){
   $canon=news_text($x->query('//link[@rel="canonical"]/@href')->item(0));
   if($canon!==$url)return [];

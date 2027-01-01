@@ -144,3 +144,7 @@ catalogs_ok(chii_maker_photo_detail('heart',$hrow,'<link rel="canonical" href="'
 catalogs_ok(chii_skater_original('https://thumbnail.image.rakuten.co.jp/@0_mall/casmin/cabinet/cross14/iikawa_994205_c1.jpg?_ex=128x128')==='https://image.rakuten.co.jp/casmin/cabinet/cross14/iikawa_994205_c1.jpg','Skater same original cabinet file');
 catalogs_ok(chii_skater_original('https://thumbnail.image.rakuten.co.jp/@0_mall/casmin/cabinet/../other.jpg')==='','Reject changed paths');
 echo "Maker gallery full-resolution and wrong-product tests passed\n";
+$mr=chii_partner_row('marumiya','https://www.marumiya.co.jp/cms/web/viewitem/5943/1','期間限定 アニメちいかわ ほうれんそうのポタージュ',[],'公式');
+$mp=['https://static.marumiya.co.jp/uploads/images/19762425456ab5c6f9d00099.90881603.jpg','https://static.marumiya.co.jp/uploads/images/7064109736ab5c75359e094.13740502.jpg'];
+$mh='<div class="breadCrum">トップ &gt; <span>期間限定アニメちいかわほうれんそうのポタージュ</span></div><div id="pokemonMain"><img class="package_image" data-image="'.$mp[0].'"><img class="package_image" data-image="'.$mp[1].'"></div><img src="https://static.marumiya.co.jp/uploads/images/123.jpg">';
+catalogs_ok(chii_maker_photo_detail('marumiya',$mr,$mh)===$mp,'Marumiya exact title and front/back packaging only');

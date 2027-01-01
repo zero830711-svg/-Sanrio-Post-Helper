@@ -2840,9 +2840,9 @@ $('otaMarketDraft').hidden=!isMarket||!!item.seriesSummary;$('otaMarketDraftNote
   $('otaFacts').textContent=[item.schedule,item.price?'掲載価格：'+item.price:'','予約・販売・開催の最新条件は掲載元でご確認ください。'].filter(Boolean).join(' / ');
   photoUrls=itemPhotos(item);
   photoOrder=(Array.isArray(v.photos)?v.photos:[]).map(u=>photoUrls.indexOf(u)).filter(i=>i>=0).slice(0,collageLimit());
-  if(['gourmandise','parade_prize','parade_caps','agatsuma','heart','shobido','lec','maxfactory','sunstar','yamaka','morishita','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','bushiroad','skater'].includes(item.extraSource)&&(v.photos||[]).some(u=>!photoUrls.includes(u)))photoSelectionUnresolved=true;
+  if(['gourmandise','parade_prize','parade_caps','agatsuma','heart','shobido','lec','maxfactory','sunstar','yamaka','morishita','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','bushiroad','skater','marumiya'].includes(item.extraSource)&&(v.photos||[]).some(u=>!photoUrls.includes(u)))photoSelectionUnresolved=true;
   renderPhotos();loadPhotos();
-  if(['gourmandise','parade_prize','parade_caps','agatsuma','heart','shobido','lec','maxfactory','sunstar','yamaka','morishita','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','bushiroad','skater'].includes(item.extraSource))loadOfficialGallery(item,seq,v.photos||[]);
+  if(['gourmandise','parade_prize','parade_caps','agatsuma','heart','shobido','lec','maxfactory','sunstar','yamaka','morishita','marimo','kamio','smallplanet','marushin','osk','beverly','tamadenco','bushiroad','skater','marumiya'].includes(item.extraSource))loadOfficialGallery(item,seq,v.photos||[]);
   $('otaEditorStatus').textContent='確認できた情報で本文案を用意しました。投稿前に掲載元をご確認ください。';return;
  }
  if(item.ideaShop){$('otaFacts').textContent=item.evergreen?'販売中の商品紹介候補（発売日は未確認）・'+item.evergreen.shop+' ／ 取得時点で在庫あり。投稿前に販売状況を確認してください。':'通販検索の候補です。価格・在庫・発売日はリンク先で確認してください。';$('otaOfficialAiMake').disabled=false;$('otaPhotosTitle').textContent='商品の写真';$('otaEditorStatus').textContent='商品・紹介リンクを確認して投稿してください。';showShopPhoto(item,seq,v);return;}if(item.manual&&!item.manufacturer){$('otaFacts').textContent='公式ページを開き、発売日や内容をご確認ください。';$('otaPhotoStatus').textContent='公式ページで画像の利用条件を確認してください。';$('otaEditorStatus').textContent='公式ページを見ながら本文を入力してください。この記事はAI生成・画像取得に対応していません。';return;}
