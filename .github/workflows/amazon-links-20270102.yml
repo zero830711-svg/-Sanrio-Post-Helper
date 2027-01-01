@@ -1,0 +1,26 @@
+name: Add exact JAN Amazon searches to Jan 2 Sanrio articles
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/amazon-links-20270102.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sanrio-amazon-links-20270102
+  cancel-in-progress: false
+jobs:
+  update:
+    if: contains(github.event.head_commit.message, '[amazon-links-20270102]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      SANRIO_WP_USER: ${{ secrets.SANRIO_WP_USER }}
+      SANRIO_WP_APP_PASSWORD: ${{ secrets.SANRIO_WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Add only the verified JAN affiliate searches to three articles
+        run: |
+          python3 -m py_compile scripts/amazon-links-20270102.py
+          python3 scripts/amazon-links-20270102.py
