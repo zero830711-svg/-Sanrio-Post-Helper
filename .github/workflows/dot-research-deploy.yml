@@ -1,0 +1,83 @@
+name: Dot research inbox validation and deploy
+on:
+  pull_request:
+    paths:
+      - server/lolipop/dot-research.php
+      - dot-research.js
+      - dot-research.css
+      - tests/dot-research.php
+      - tests/dot-research.spec.js
+      - .github/workflows/dot-research-deploy.yml
+  push:
+    branches: [main]
+    paths:
+      - server/lolipop/dot-research.php
+      - dot-research.js
+      - dot-research.css
+      - tests/dot-research.php
+      - tests/dot-research.spec.js
+      - .github/workflows/dot-research-deploy.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dot-research-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          php -l server/lolipop/dot-research.php
+          php tests/dot-research.php
+          node --check dot-research.js
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test tests/dot-research.spec.js
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      LOLIPOP_FTP_HOST: ${{ secrets.LOLIPOP_FTP_HOST }}
+      LOLIPOP_FTP_USER: ${{ secrets.LOLIPOP_FTP_USER }}
+      LOLIPOP_FTP_PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+      LOLIPOP_TREND_DIR: ${{ secrets.LOLIPOP_TREND_DIR }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update -qq && sudo apt-get install --yes lftp
+      - name: Deploy only the dedicated candidate endpoint and verify read access
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          lftp -u "$LOLIPOP_FTP_USER","$LOLIPOP_FTP_PASSWORD" "$LOLIPOP_FTP_HOST" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 1
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          cd "$LOLIPOP_TREND_DIR"
+          put server/lolipop/dot-research.php -o dot-research-next.php
+          mv dot-research-next.php dot-research.php
+          get config.php -o "$tmp/config.php"
+          bye
+          LFTP
+          php -r '
+          $cfg=require $argv[1];$url="https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/dot-research.php?action=list";
+          $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>20,CURLOPT_FOLLOWLOCATION=>false]);curl_exec($ch);
+          if(curl_getinfo($ch,CURLINFO_RESPONSE_CODE)!==401)throw new RuntimeException("Public inbox was not rejected");
+          curl_setopt($ch,CURLOPT_HTTPHEADER,["Authorization: Bearer ".$cfg["sync_key"],"Origin: https://zero830711-svg.github.io"]);$d=json_decode((string)curl_exec($ch),true);
+          if(curl_getinfo($ch,CURLINFO_RESPONSE_CODE)!==200||empty($d["ok"])||!is_array($d["items"]??null))throw new RuntimeException("App inbox GET not verified");
+          curl_close($ch);echo "Unauthenticated GET rejected; authenticated app read verified. No candidate data logged.\n";
+          ' "$tmp/config.php"
