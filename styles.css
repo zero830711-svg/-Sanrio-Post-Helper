@@ -842,3 +842,21 @@ textarea{resize:vertical}.primary{border:0;border-radius:14px;padding:14px;font-
 #flashRows details>summary{cursor:pointer;font-size:12px;font-weight:650;padding:7px 2px;overflow-wrap:anywhere}
 #todayHomePanel[data-empty-stock=true] :is(#todayList,#todayMore,#todayMoreStatus,#plusBlogBox,#archiveInsights,#workExtras,#todayThemeShelf){display:none}
 #recentUsedSummary{cursor:pointer;font-weight:750;min-height:32px;line-height:32px}
+
+
+/* Repost: missing affiliate link discovery. Keep all existing source links intact. */
+#candidateFindMissing{width:100%;min-height:44px;background:#8a405f;color:white;font-weight:700;margin:5px 0}
+#candidateFindMissing[hidden],#candidateShopUseSearch[hidden]{display:none}
+.candidate-shop-search{display:grid;gap:7px;margin:4px 0 12px;padding:10px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.candidate-shop-search label{font-weight:700}
+#candidateShopQuery{width:100%;min-width:0;box-sizing:border-box;min-height:44px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:9px}
+.candidate-shop-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.candidate-shop-actions .small-btn{min-width:0;min-height:44px;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:12px;display:flex;align-items:center;justify-content:center}
+#candidateShopStatus{margin:0;overflow-wrap:anywhere}
+#candidateShopStatus:empty{display:none}
+#candidateShopResults{display:grid;gap:7px}
+.candidate-shop-result{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.candidate-shop-result img{width:64px;height:64px;object-fit:contain}
+.candidate-shop-result>div{min-width:0;overflow-wrap:anywhere}
+.candidate-shop-result p{margin:0 0 4px}
+.candidate-shop-result .small-btn{font-size:11px;min-height:44px;white-space:normal}
