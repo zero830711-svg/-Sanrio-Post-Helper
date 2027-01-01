@@ -27,6 +27,17 @@ function call_extra_chii(string $base,string $key,array $sources):array{
   curl_multi_remove_handle($multi,$c);curl_close($c);
  }curl_multi_close($multi);return $results;
 }
+if(($argv[2]??'')==='priority'){
+ $ok=0;
+ foreach([['list','takara','bandai'],['stale','shindaikin','gashaonline'],['kitan','parade_caps','gourmandise']] as $group){
+  foreach(call_extra_chii($base,$key,$group) as $src=>$r){
+   $quality=$r['quality']??'failed';
+   if(in_array($quality,['live','partial'],true))$ok++;
+   echo sprintf("%s: %s; new %d, changed %d\n",$src,in_array($quality,['live','partial','failed'],true)?$quality:'other',(int)($r['new']??0),(int)($r['changed']??0));
+  }
+ }
+ exit($ok?0:1);
+}
 $bad=false;$extra=array_keys(CHII_EXTRA_FEEDS);$stats=[];
 foreach(['market','list','bandai','takara'] as $source)$stats[$source]=call_chii($base,$key,$source,true);
 // A blocked optional feed must not stop the other feeds from being stored and shown.
