@@ -37,6 +37,23 @@ class TestFeed(unittest.TestCase):
             with Image.open(io.BytesIO(b)) as out:self.assertEqual((out.size,out.format),((1000,1500),'PNG'))
             if n==1:self.assertGreater(len(b),10000)
         with self.assertRaises(ValueError):pin.art(sample(),[])
+    def test_original_pin_bytes(self):
+        a=sample()
+        p=a['photos'][0]
+        p.update(rights='licensed_for_pinterest_original',evidence='https://example.com/image-policy',original_allowed=True,composite_allowed=False)
+        self.assertEqual(pin.read_manifest(manifest(a)),[a])
+        self.assertEqual(pin.original_photo(p,lambda _:DATA[0]),(DATA[0],'png','image/png'))
+        buf=io.BytesIO()
+        Image.new('RGB',(800,900),'pink').save(buf,'JPEG',quality=91)
+        jpg=buf.getvalue();p['sha256']=hashlib.sha256(jpg).hexdigest()
+        self.assertEqual(pin.original_photo(p,lambda _:jpg),(jpg,'jpg','image/jpeg'))
+        item=pin.make_item(a,pin.HOME+'sf-pinterest-pins/9740-original.jpg',len(jpg),NOW,'image/jpeg')
+        parsed=pin.parsefeed(pin.build([item],NOW))
+        self.assertEqual(parsed[0].find('enclosure').get('type'),'image/jpeg')
+        self.assertIn(p['credit'],parsed[0].findtext('description'))
+        self.assertEqual(pin.choose([a],[],{'9740-original.jpg'},NOW.date()),[])
+        p['original_allowed']=False
+        with self.assertRaises(ValueError):pin.read_manifest(manifest(a))
     def test_duplicate_guard(self):
         a=sample();yesterday=NOW-dt.timedelta(days=1)
         old=pin.make_item(a,pin.HOME+'sf-pinterest-pins/9740.png',500,yesterday)

@@ -68,7 +68,7 @@ def read_manifest(raw):
                 raise ValueError('photo identity')
             urls.add(photo['url'])
             rights=photo.get('rights');evidence=photo.get('evidence')
-            if photo.get('composite_allowed') is not True or rights not in ('owner_photo','licensed_for_pinterest_composite'):
+            if rights not in ('owner_photo','licensed_for_pinterest_composite','licensed_for_pinterest_original') or (rights!='licensed_for_pinterest_original' and photo.get('composite_allowed') is not True) or (rights=='licensed_for_pinterest_original' and photo.get('original_allowed') is not True):
                 raise ValueError('photo rights')
             if rights=='owner_photo':
                 if evidence!='owner-confirmed':raise ValueError('owner permission not confirmed')
@@ -90,6 +90,16 @@ def approved_image(photo,loader=fetch):
         im=ImageOps.exif_transpose(original).convert('RGBA')
     if min(im.size)<400 or max(im.size)<650:raise ValueError('photo resolution')
     return im
+
+def original_photo(photo,loader=fetch):
+    # Retain the exact licensed file bytes. No card, resizing, crop or re-encoding.
+    data=loader(photo['url'])
+    approved_image(photo,lambda _:data)
+    with Image.open(io.BytesIO(data)) as source:
+        fmt=source.format
+        source.verify()
+    if fmt not in ('JPEG','PNG'):raise ValueError('original Pinterest format')
+    return data,('jpg' if fmt=='JPEG' else 'png'),('image/jpeg' if fmt=='JPEG' else 'image/png')
 
 def art(item,images):
     if len(images)!=len(item['photos']) or not images:raise ValueError('photo required')
@@ -145,7 +155,9 @@ def parsefeed(data):
     for i in items:
         u=i.findtext('link');day=itemday(i);enc=i.findall('enclosure')
         if not article_url(u) or i.findtext('guid')!=u or u in seen or day in days or day<START:raise ValueError('RSS duplicate or identity')
-        if len(enc)!=1 or enc[0].get('type')!='image/png' or not re.fullmatch(r'https://sanrio-fan\.site/sf-pinterest-pins/\d+(?:-photo)?\.png',enc[0].get('url','')):raise ValueError('RSS image')
+        if len(enc)!=1:raise ValueError('RSS image')
+        image=enc[0].get('url','');mime=enc[0].get('type')
+        if not ((mime=='image/png' and re.fullmatch(r'https://sanrio-fan\.site/sf-pinterest-pins/\d+(?:-photo|-original)?\.png',image)) or (mime=='image/jpeg' and re.fullmatch(r'https://sanrio-fan\.site/sf-pinterest-pins/\d+-original\.jpg',image))):raise ValueError('RSS image')
         seen.add(u);days.add(day)
     return items
 
@@ -155,20 +167,20 @@ def build(items,now=None):
     for item in items:ch.append(item)
     out=ET.tostring(root,encoding='utf-8',xml_declaration=True);parsefeed(out);return out
 
-def make_item(item,imgurl,length,now):
+def make_item(item,imgurl,length,now,mime='image/png'):
     i=ET.Element('item');title=item['short_title'];link=item['article_url']
     ET.SubElement(i,'title').text=title+'｜'+('特集' if item['kind']=='theme' else '商品情報')
     ET.SubElement(i,'link').text=link;ET.SubElement(i,'guid',isPermaLink='true').text=link
-    ET.SubElement(i,'description').text=title+'の商品情報を紹介する非公式ファンブログです。広告・アフィリエイトリンクを含みます。'
+    ET.SubElement(i,'description').text=title+'の商品情報を紹介する非公式ファンブログです。広告・アフィリエイトリンクを含みます。'+(' 写真：'+item['photos'][0]['credit'] if item['photos'][0].get('credit') else '')
     ET.SubElement(i,'pubDate').text=datestr(now)
-    ET.SubElement(i,'enclosure',url=imgurl,length=str(length),type='image/png')
+    ET.SubElement(i,'enclosure',url=imgurl,length=str(length),type=mime)
     return i
 
 def choose(approved,items,names,today):
     if any(itemday(i)==today for i in items):return []
     used={i.findtext('link') for i in items}
     # Old rendered card filenames persist even after rolling out of the feed.
-    return [p for p in approved if p['article_url'] not in used and f"{p['article_id']}.png" not in names and f"{p['article_id']}-photo.png" not in names]
+    return [p for p in approved if p['article_url'] not in used and f"{p['article_id']}.png" not in names and f"{p['article_id']}-photo.png" not in names and f"{p['article_id']}-original.png" not in names and f"{p['article_id']}-original.jpg" not in names]
 
 def get(ftp,n):
     b=io.BytesIO();ftp.retrbinary('RETR '+n,b.write);return b.getvalue()
@@ -216,15 +228,14 @@ def main():
         for item in pending[:10]:
             try:
                 read_article(item)
-                photos=[approved_image(photo) for photo in item['photos']]
-                picture=art(item,photos)
+                picture,extension,mime=original_photo(item['photos'][0])
             except (OSError,ValueError,KeyError,TypeError) as e:
                 print('Approved candidate held: identity, image or design check failed',type(e).__name__)
                 continue
-            selected=(item,picture);break
+            selected=(item,picture,extension,mime);break
         if selected is None:
             print('No photo candidate passed checks; existing RSS preserved.');return
-        item,picture=selected;filename=f"{int(item['article_id'])}-photo.png"
+        item,picture,extension,mime=selected;filename=f"{int(item['article_id'])}-original.{extension}"
         if DIR not in names:ftp.mkd(DIR)
         ftp.cwd(DIR)
         if filename in ftp.nlst():raise RuntimeError('Image appeared; do not duplicate')
@@ -232,11 +243,11 @@ def main():
         ftp.cwd('..');imgurl=HOME+DIR+'/'+filename
         if fetch(imgurl)!=picture:raise RuntimeError('photo public readback')
         if old is not None and get(ftp,FILE)!=old:raise RuntimeError('Feed changed concurrently; do not overwrite')
-        new=build([make_item(item,imgurl,len(picture),now)]+items[:9],now)
+        new=build([make_item(item,imgurl,len(picture),now,mime)]+items[:9],now)
         putnew(ftp,FILE,new)
         actual=fetch(HOME+FILE+'?check='+os.environ['GITHUB_RUN_ID'])
         if actual!=new:raise RuntimeError('Feed readback')
         parsed=parsefeed(actual)
         if parsed[0].findtext('link')!=item['article_url'] or parsed[0].find('enclosure').get('url')!=imgurl:raise RuntimeError('Article/image mismatch')
-        print('Verified new photo-led pin: article',item['article_url'],'image',imgurl,'photos',len(item['photos']))
+        print('Verified original unmodified photo pin: article',item['article_url'],'image',imgurl,'photos',1)
 if __name__=='__main__':main()
