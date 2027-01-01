@@ -160,7 +160,7 @@ jobs:
             fi
           else
             php scripts/fetch-daily-sanrio.php "$temp/settings.php" "$temp/candidates.json"
-            python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --apply --article-metrics "$temp/metrics.json"
+            python3 scripts/daily-sanrio-pipeline.py "$temp/candidates.json" "$temp/feed.json" --apply --article-metrics "$temp/metrics.json" --amazon-config "$temp/config.php"
             php scripts/prepare-sanrio-daily-sns.php "$temp/config.php" "$temp/feed.json" || echo "Daily SNS incomplete; verified blog feed retained."
           fi
           python3 - "$temp/feed.json" "$temp/daily-pipeline-data.php" <<'PY'

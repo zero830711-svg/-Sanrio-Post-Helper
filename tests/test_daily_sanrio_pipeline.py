@@ -79,6 +79,42 @@ class TestDaily(unittest.TestCase):
         self.assertIn(m.html.escape(y['affiliate'],quote=True),body)
         self.assertIn('sf-daily-layout:v2',body)
         self.assertNotIn('Amazon',body)
+    def test_amazon_exact_fresh_and_safe_fallback(self):
+        jan='4550213153476'
+        x=valid(raw()|{'caption':raw()['caption']+'\nJANコード：'+jan+'\n型番：SANG-754MP'})
+        self.assertEqual(x['amazonIdentity']['jans'],[jan])
+        row={'jan':jan,'model':'SANG-754MP','sellerId':'AN1VRQENFRJN5','seller':'Amazon.co.jp','inStock':True,
+             'checkedAt':int(at.timestamp()),'asin':'B0EXAMPLE1','url':'https://www.amazon.co.jp/dp/B0EXAMPLE1?tag='+m.AMAZON_TAG,'title':'ハローキティ マスコット'}
+        choice=m.amazon_choice(x,[row],at)
+        self.assertEqual(choice['label'],'Amazonで商品を見る')
+        for bad in [dict(inStock=False),dict(checkedAt=row['checkedAt']-1801),dict(jan='4550213129846'),dict(model='OTHER-1'),dict(sellerId='OTHER'),dict(title='クロミ マスコット'),dict(url=row['url'].replace(m.AMAZON_TAG,'wrong-22')),dict(title='ハローキティ 2個セット')]:
+            choice=m.amazon_choice(x,[row|bad],at)
+            self.assertIn('販売状況は未確認',choice['label'])
+            self.assertIn('/s?',choice['url'])
+        self.assertIsNone(m.amazon_choice(valid(raw()),[row],at))
+        self.assertIn('/s?',m.amazon_choice(x,[],at)['url'])
+        self.assertIn('/s?',m.amazon_choice(x|{'amazonIdentity':x['amazonIdentity']|{'ambiguous':True}},[row],at)['url'])
+        self.assertIsNone(m.amazon_choice(x|{'amazonIdentity':{'jans':[jan,'4550213129846'],'model':'','ambiguous':True}},[row],at))
+    def test_amazon_links_hero_refresh_and_comparison(self):
+        x=valid(raw());y=valid(raw('cinn','シナモロール ポーチ'))
+        x['amazonChoice']={'url':'https://www.amazon.co.jp/s?k=ABC-01&tag='+m.AMAZON_TAG,'label':'Amazonで探す（販売状況は未確認）'}
+        y['amazonChoice']={'url':'https://www.amazon.co.jp/s?k=DEF-02&tag='+m.AMAZON_TAG,'label':'Amazonで探す（販売状況は未確認）'}
+        body=m.draft_payload(x)['content']
+        self.assertEqual(m.AmazonLinks(body).links,[x['amazonChoice']['url']]*2)
+        self.assertEqual(body.replace(m.amazon_button(x),''),m.draft_payload(x|{'amazonChoice':None})['content'])
+        refreshed=m.add_photos(body,x|{'amazonChoice':None})
+        self.assertEqual(refreshed,body)
+        self.assertFalse(m.amazon_preserved(body,body.replace(m.amazon_button(x),'',1)))
+        combo=m.draft_payload(x|{'partners':[y],'topic':'ポーチ'})['content']
+        self.assertEqual(m.AmazonLinks(combo).links.count(x['amazonChoice']['url']),2)
+        self.assertEqual(m.AmazonLinks(combo).links.count(y['amazonChoice']['url']),1)
+        self.assertEqual(m.add_photos(combo,x|{'amazonChoice':None}),combo)
+        self.assertTrue(m.amazon_preserved(combo,combo))
+    def test_amazon_model_from_official_gourmandise_url(self):
+        ident=m.amazon_identity({'url':'https://item.rakuten.co.jp/gourmandise/sang-754mp/','title':'マイスウィートピアノ USB充電器','caption':''})
+        self.assertEqual(ident['model'],'SANG-754MP')
+        self.assertEqual(ident['maker'],'グルマンディーズ')
+        self.assertEqual(m.amazon_identity({'url':'https://item.rakuten.co.jp/sanrio/sang-754mp/'})['model'],'')
     def test_archive_roles(self):
         a=valid(raw());a['releaseInfo']='2026年12月26日発売'
         b=valid(raw('cinn','シナモロール マスコット'));b['rating']={'score':82}
