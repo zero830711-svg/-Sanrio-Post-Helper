@@ -65,6 +65,7 @@ on:
   # Recovery: run current main when a scheduled run is delayed. The live
   # concurrency group and daily WordPress checkpoint preserve publication limits.
   # 2027-01-01 JST recovery: scheduled run absent; retain the same production safeguards.
+  # 2027-01-02 JST recovery: scheduled run absent at 08:00; preserve daily checkpoint.
   workflow_dispatch:
 permissions:
   contents: read
