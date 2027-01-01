@@ -65,7 +65,11 @@ test('repost missing links are discoverable, selectable and retained without tou
  await open();
  await expect(page.locator('#candidateFindMissing')).toHaveText('Amazon・楽天の紹介リンクを探す');
  await page.locator('#candidateFindMissing').click();await expect(page.locator('#candidateShopQuery')).toHaveValue('サンリオ お手ふきタオル');
- await expect(page.locator('#candidateShopAmazonWeb')).toHaveAttribute('href',/amazon\.co\.jp\/s\?k=/);
+ const keyword=encodeURIComponent('サンリオ お手ふきタオル');
+ await expect(page.locator('#candidateShopAmazonWeb')).toHaveAttribute('href','googlechromes://www.amazon.co.jp/s?k='+keyword+'&nodl=1');
+ await expect(page.locator('#candidateShopRakutenWeb')).toHaveAttribute('href','googlechromes://search.rakuten.co.jp/search/mall/'+keyword+'/');
+ expect(await page.locator('#candidateShopAmazonWeb').getAttribute('target')).toBeNull();
+ expect(await page.locator('#candidateShopRakutenWeb').getAttribute('target')).toBeNull();
  await page.locator('#candidateShopAmazon').click();
  await expect(page.locator('#candidateShopResults .candidate-shop-result')).toHaveCount(1);
  await page.locator('#candidateShopResults button').click();
