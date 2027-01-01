@@ -13,16 +13,17 @@ async function setup(page,{items=[],daily=null,monitor=null}={}){
  await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,configured:true,partnerTag:tag,makerChecks:[{maker:'スケーター',checkedAt:Math.floor(now/1000),count:2},{maker:'マリモクラフト',checkedAt:Math.floor(now/1000),count:1}],items,nextAt:0}}));
  await page.goto('/');
 }
-test('Amazon ready candidates count and open from Today; previous-day blog shows pending rather than today zero',async({page})=>{
+test('Amazon source-only candidates are not counted as ready and remain folded; previous-day blog shows pending rather than today zero',async({page})=>{
  const items=[make(1,'キティ 弁当箱','スケーター',800),make(2,'クロミ ポーチ','マリモクラフト',1700),make(3,'ポチャッコ マグ','スケーター',2500)];
  await setup(page,{items,daily:{ok:true,day:'2026-12-30',checkedAt:'2026-12-30T02:08:00Z',items:[],publishedCount:3}});
  await expect(page.locator('#sanrioAmazonCards article')).toHaveCount(3);
- await expect(page.locator('#workQuick [data-work-go=todayNow]')).toHaveText('今すぐ投稿 3件');
+ await expect(page.locator('#workQuick [data-work-go=todayNow]')).not.toHaveText('今すぐ投稿 3件');
+ await expect(page.locator('#sanrioAmazonCards [data-today-card=amazon]')).toHaveCount(0);
+ await expect(page.locator('#sanrioAmazonReference summary')).toContainText('写真待ち 3件');
  await expect(page.locator('#todayDailyPipelineStatus')).toContainText('本日分の準備待ち');
  await expect(page.locator('#todayDailyPipelineStatus')).toContainText('前回公開 3件');
  await expect(page.locator('#workQuick [data-work-go=todayDailyPipeline]')).toHaveText('ブログ 準備待ち');
- await page.locator('#workQuick [data-work-go=todayNow]').click();
- await expect(page.locator('#sanrioAmazonToday')).toBeInViewport();
+ await expect(page.locator('#sanrioAmazonReference')).not.toHaveAttribute('open','');
 });
 test('fresh exact monitor stock promotes real linked items, negative results remain separate, unbound search and stale data never promote',async({page})=>{
  const at=Math.floor(now/1000),monitor={ok:true,checked:at,checks:{'asin:B000000001':{at,result:'在庫あり'},'asin:B000000002':{at,result:'在庫なし'},'asin:B000000003':{at,result:'在庫あり'},'asin:B000000004':{at:at-3601,result:'在庫あり'}}};
