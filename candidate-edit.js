@@ -107,8 +107,13 @@ function candidateShopWeb(k,q){
 }
 function candidateShopUpdateWeb(){
  const q=$('candidateShopQuery').value.trim();
+ const iosChrome=/iPad|iPhone|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  for(const [k,id] of [['amazon','candidateShopAmazonWeb'],['rakuten','candidateShopRakutenWeb']]){
-  const a=$(id);a.href=candidateShopWeb(k,q);
+  const a=$(id),url=candidateShopWeb(k,q);
+  // Explicit Chrome scheme avoids iOS universal-link activation of the shopping app.
+  a.href=iosChrome?url.replace(/^https:/,'googlechromes:'):url;
+  if(iosChrome){a.removeAttribute('target');a.title='Chromeで開く';}
+  else{a.setAttribute('target','_blank');a.title='ブラウザで開く';}
  }
 }
 function candidateShopClear(){
