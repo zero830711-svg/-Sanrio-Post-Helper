@@ -1726,7 +1726,7 @@ test('photo preview displays originals, navigates without selecting, and restore
  await expect(preview.getByRole('button',{name:'前の写真'})).toBeDisabled();
  await preview.getByRole('button',{name:'次の写真'}).click();
  await expect(preview.locator('img')).toHaveAttribute('src',images[0]);
- await expect(preview.locator('#otaPreviewStatus')).toHaveText('未選択');
+ await expect(preview.locator('#otaPreviewStatus')).toHaveText('未選択 ／ 1 × 1 px（元画像が小さいです）');
  await expect(preview.getByRole('button',{name:'次の写真'})).toBeDisabled();
  await expect(preview.getByRole('button',{name:'閉じる'})).toBeInViewport();
  await page.keyboard.press('Escape');await expect(preview).toBeHidden();await expect(open).toBeFocused();
