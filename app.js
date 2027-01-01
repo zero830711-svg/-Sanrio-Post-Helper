@@ -50,7 +50,7 @@ function characterDefForQuery(query){
 }
 
 let trendRangeHours=24;
-const APP_VERSION="2027.01.01-3825";
+const APP_VERSION="2027.01.01-3826";
 let rewriteContextItems=[];
 let archiveFilter="all";
 let archiveView="posts";
@@ -3740,6 +3740,7 @@ function renderTodayDetailLinks(item){
   $("detailText").textContent=item._candidateOriginalText??item.text??"";
   $("detailTextPreview").textContent=String(item._candidateOriginalText??item.text??"").replace(/\n{3,}/g,"\n\n");
   window.sphReuseDraft?.refresh(item);
+  candidateRenderMissing(item);
 }
 async function showTodayDetail(item,continueQueue=false){
   if(!item)return;

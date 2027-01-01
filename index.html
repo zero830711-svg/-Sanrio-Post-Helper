@@ -9,7 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Sanrio Post Helper</title>
-<link rel="stylesheet" href="./styles.css?v=2026.12.31-3816">
+<link rel="stylesheet" href="./styles.css?v=2027.01.01-3826">
 <link rel="stylesheet" href="./sanrio-overseas.css?v=2026.12.31-3816">
 <style>
 #accountApp .home-tabs.candidate-tabs{
@@ -1419,8 +1419,18 @@
 <details class="backup-note"><summary>ChatGPTが共有先に出ない場合</summary><p>写真だけを共有し、コピー済みの投稿依頼文をChatGPTで貼り付けてください。</p><button id="detailChatGPTPhotosShare" class="small-btn" type="button">写真のみ共有</button></details>
 <div id="detailExtraTools" class="detail-top-tools" aria-label="リンク・保存・候補の操作"><div id="detailCandidateTools"></div><div class="detail-action-row"><button id="detailRepostNext" class="small-btn" type="button">再投稿済み → 次の候補</button><button id="detailCandidateSkip" class="small-btn" type="button">見送る</button><button id="detailCandidateExclude" class="small-btn" type="button">候補にしない</button><button id="detailStockWait" class="small-btn" type="button">在庫切れ → 再入荷待ち</button></div></div>
 
+<button id="candidateFindMissing" type="button" class="small-btn candidate-find-missing" hidden>紹介リンクを探す</button>
 <details id="candidateLinkEditor" class="backup-note">
-<summary>Amazon・楽天リンクを更新（任意）</summary>
+<summary>Amazon・楽天リンクを追加・更新（任意）</summary>
+<section id="candidateShopSearch" class="candidate-shop-search" aria-label="紹介リンク検索">
+<label for="candidateShopQuery">商品名・JANで探す</label>
+<input id="candidateShopQuery" type="search" maxlength="80" autocomplete="off" placeholder="商品名・型番・JAN">
+<div class="candidate-shop-actions"><button id="candidateShopAmazon" class="small-btn" type="button">Amazonで探す</button><button id="candidateShopRakuten" class="small-btn" type="button">楽天で探す</button></div>
+<div class="candidate-shop-actions"><a id="candidateShopAmazonWeb" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">Amazonブラウザ</a><a id="candidateShopRakutenWeb" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">楽天ブラウザ</a></div>
+<p id="candidateShopStatus" role="status"></p>
+<button id="candidateShopUseSearch" type="button" class="small-btn" hidden>検索結果の紹介リンクを使う</button>
+<div id="candidateShopResults"></div>
+</section>
 <form id="candidateLinkForm">
 <p>空欄の店舗は保存済みリンクを使います。</p>
 <label for="candidateAmazonLink">Amazonの新しいリンク</label>
@@ -1475,8 +1485,8 @@
 <script src="./archive-score.js?v=3775"></script>
 <script src="./product-copy-style.js?v=2026.12.31-3816"></script>
 <script src="./today-plus.js?v=3780"></script>
-<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=3818"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=4"></script><script src="./app.js?v=2027.01.01-3825"></script>
-<script src="./candidate-edit.js?v=2026.12.31-3816"></script>
+<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=3818"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=4"></script><script src="./app.js?v=2027.01.01-3826"></script>
+<script src="./candidate-edit.js?v=2027.01.01-3826"></script>
 <script src="./reuse-draft.js?v=2026.12.31-3816"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
 <script src="./revenue-insights.js?v=20260929-3366"></script>
