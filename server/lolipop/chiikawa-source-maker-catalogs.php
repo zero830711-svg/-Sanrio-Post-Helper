@@ -76,7 +76,17 @@ function chii_catalog_entries(string $k,string $html):array{
   if($k==='epoch'&&str_starts_with($image,'img/catalog/item/'))$image=$prefix.$image;
   $v=$price?news_text($x->query($price,$n)->item(0)):'';
   $out[$url]=chii_partner_row($k,$url,$title,[],'メーカー公式の商品掲載',chii_catalog_image($k,$image),chii_catalog_price($v));
-  if($k==='shobido')$out[$url]['catalogRank']=count($out);
+  if($k==='shobido'){
+   $out[$url]['catalogRank']=count($out);
+   $id=$n->getAttribute('data-product-id');$photos=[];
+   if(ctype_digit($id)){
+    $id=sprintf('%012d',(int)$id);
+    foreach($x->query('.//figure['.$class('fs-c-productImageModalCarousel__figure').']/img/@data-src',$n) as $im){
+     $u=$im->nodeValue;if(chii_extra_image($k,$u)&&str_contains($u,'/'.$id.'/'.$id.'-'))$photos[$u]=true;
+    }
+   }
+   if($photos){$out[$url]['images']=array_keys($photos);$out[$url]['image']=$out[$url]['images'][0];}
+  }
   if(in_array($k,['epoch','heart','marumiya','dreams'],true))$out[$url]['catalogOnly']=true;
   if($k==='heart')chii_heart_date($out[$url],news_text($x->query('.//p['.$class('c-post-item__date-txt').']',$n)->item(0)));
  }
@@ -106,6 +116,87 @@ function chii_maru_enrich(array $rows,string $html):array{
   if(preg_match('/販売期間は、?\s*(20\d{2}年\d{1,2}月\d{1,2}日)[^～〜]*[～〜]\s*(20\d{2}年\d{1,2}月\d{1,2}日)/u',$period,$m))$row['schedule']='メーカー掲載の販売期間（予定）：'.$m[1].'〜'.$m[2];
  }
  unset($row);return array_values($rows);
+}
+// Scope galleries to the exact displayed product, never related products or logos.
+function chii_maker_gallery_supported(string $k):bool{
+ return in_array($k,['agatsuma','heart','shobido','lec','maxfactory','sunstar','yamaka','morishita','bushiroad','skater','marumiya'],true)||isset(CHII_MARKET_VENDOR_MAKERS[$k]);
+}
+function chii_maker_photo_detail(string $k,array $row,string $html):array{
+ $x=news_doc($html);$url=$row['url']??'';$title=(string)($row['title']??'');$photos=[];
+ if(!chii_url($k,$url)||!$title)return [];
+ $add=static function(string $u)use($k,&$photos):void{
+  if(chii_extra_image($k,$u))$photos[$u]=true;
+ };
+ if($k==='agatsuma'){
+  if(news_text($x->query('//main//h1')->item(0))!==$title)return [];
+  foreach($x->query('//main//button[starts-with(@aria-label,"画像") and contains(@aria-label,"を表示")]//img/@src') as $n){
+   $v=$n->nodeValue;if(str_starts_with($v,'/_next/image?'))$v='https://www.agatsuma.co.jp'.$v;$add($v);
+  }
+ }elseif($k==='heart'){
+  if(news_text($x->query('//link[@rel="canonical"]/@href')->item(0))!==$url)return [];
+  foreach($x->query('//button[contains(concat(" ",normalize-space(@class)," ")," p-single-data__thumbnails-item-link ")]/@data-src') as $n)$add($n->nodeValue);
+  if(!$photos)foreach($x->query('//img[contains(concat(" ",normalize-space(@class)," ")," p-single-figure__link-img ")]/@src') as $n)$add($n->nodeValue);
+ }elseif(in_array($k,['shobido','lec'],true)){
+  $canon=news_text($x->query('//link[@rel="canonical"]/@href')->item(0));
+  $host=$k==='shobido'?'www.sho-bionlinestore.jp':'www.lec-online.com';
+  if(parse_url($canon,PHP_URL_HOST)!==$host||basename($canon)!==basename($url))return [];
+  $id=news_text($x->query('//*[contains(concat(" ",normalize-space(@class)," ")," fs-system-product ") and @data-product-id]/@data-product-id')->item(0));
+  if(!ctype_digit($id))return [];$id=sprintf('%012d',(int)$id);
+  // Same product's full-size published carousel, not variant thumbnails from related rows.
+  foreach($x->query('//*[@id="fs_productCarouselMainImage"]//figure//img/@src') as $n){
+   $u=$n->nodeValue;if(str_contains($u,'/'.$id.'/'.$id.'-'))$add($u);
+  }
+ }elseif($k==='maxfactory'){
+  if(!chii_catalog_detail($k,$row,$html,new DateTimeImmutable('now')))return [];
+  foreach($x->query('//figure[contains(concat(" ",normalize-space(@class)," ")," c-photo-variable-grid__photo ")]//img/@src') as $n){
+   $u=chii_catalog_image($k,$n->nodeValue);if($u)$add($u);
+  }
+ }elseif($k==='marumiya'){
+  $canonTitle=news_text($x->query('//div[contains(concat(" ",normalize-space(@class)," ")," breadCrum ")]/span[last()]')->item(0));
+  $normalize=static fn(string $v)=>preg_replace('/[\s\p{Z}]+/u','',mb_convert_kana($v,'as','UTF-8'));
+  if(!$canonTitle||$normalize($canonTitle)!==$normalize($title))return [];
+  foreach($x->query('//*[@id="pokemonMain"]//img[contains(concat(" ",normalize-space(@class)," ")," package_image ")]/@data-image') as $n)$add($n->nodeValue);
+ }elseif($k==='sunstar'){
+  $canon=news_text($x->query('//link[@rel="canonical"]/@href')->item(0));
+  if($canon!==$url)return [];
+  foreach($x->query('//article[contains(@class,"main-wrapper-single")]//div[contains(@class,"-box-body-box-thumb")]//img/@src') as $n)$add($n->nodeValue);
+ }
+ return array_slice(array_keys($photos),0,24);
+}
+function chii_skater_original(string $u):string{
+ if(!chii_extra_image('skater',$u))return '';
+ $p=parse_url($u);parse_str((string)($p['query']??''),$q);
+ if(!preg_match('~^/(?:@0_mall/)?(casmin/cabinet/[A-Za-z0-9_./%-]+\.(?:png|jpe?g|webp))$~iD',$p['path']??'',$m)||preg_match('~(?:\.\.|%2e|%2f|%5c)~i',$m[1])||isset($p['fragment']))return '';
+ if($q&&(count($q)!==1||!is_string($q['_ex']??null)||!preg_match('/^\d{1,4}x\d{1,4}$/D',$q['_ex'])))return '';
+ return 'https://image.rakuten.co.jp/'.$m[1];
+}
+function chii_maker_gallery(PDO $db,string $k,string $url):array{
+ if(!chii_maker_gallery_supported($k)||!chii_url($k,$url))throw new RuntimeException('invalid item');
+ $source=chii_storage_source($k);$q=$db->prepare('SELECT item_key,item_json FROM sph_chii_listings WHERE source=? AND url=? ORDER BY last_seen DESC LIMIT 1');
+ $q->execute([$source,$url]);$entry=$q->fetch(PDO::FETCH_ASSOC);
+ if(!$entry)throw new RuntimeException('unknown listing');
+ $row=json_decode($entry['item_json'],true);
+ if(($row['url']??'')!==$url||empty($row['title']))throw new RuntimeException('wrong listing');
+ if(($row['makerGalleryAt']??0)>time()-1800&&!empty($row['images']))return $row['images'];
+ if($k==='skater'){
+  $images=[];foreach(chii_extra_photo_list($k,$row) as $small){
+   $u=chii_skater_original($small);if(!$u)continue;
+   try{[, $b]=chii_image_bytes($u);$size=getimagesizefromstring($b);if($size&&max($size[0],$size[1])>=640)$images[]=$u;}catch(Throwable){}
+  }
+ }elseif(isset(CHII_MARKET_VENDOR_MAKERS[$k])||$k==='bushiroad'){
+  $r=chii_expand_shopify_detail($k,$url,news_fetch($url.'.js'));$images=$r['images']??[];
+ }elseif($k==='morishita'){
+  $r=chii_household_morishita_detail($row,news_fetch($url.'.js'));$images=$r['images']??[];
+ }elseif($k==='yamaka'){
+  $r=chii_household_yamaka_detail($row,news_fetch($url));$images=$r['images']??[];
+ }else $images=chii_maker_photo_detail($k,$row,news_fetch($url));
+ $images=array_slice(array_values(array_unique(array_filter($images,static fn($im)=>is_string($im)&&chii_extra_image($k,$im)))),0,24);
+ if(!$images)throw new RuntimeException('gallery unavailable');
+ $row['image']=$images[0];$row['images']=$images;unset($row['thumbnail']);$row['makerGalleryAt']=time();
+ $w=$db->prepare('UPDATE sph_chii_listings SET item_json=? WHERE source=? AND item_key=? AND BINARY item_json=?');
+ $w->execute([chii_json($row),$source,$entry['item_key'],$entry['item_json']]);
+ if(!$w->rowCount())foreach($images as $image)if(!chii_photo_registered($db,$k,$url,$image))throw new RuntimeException('listing refreshed');
+ return $images;
 }
 function chii_catalog_detail(string $k,array $row,string $html,DateTimeImmutable $now):?array{
  $x=news_doc($html);$url=$row['url'];
@@ -219,7 +310,7 @@ function chii_catalog_list(string $key):array {
    foreach($batch as $i=>$r){
     if(!is_string($bodies[$i]??null)){$failed[]=$key.'-detail';if(!in_array($key,['maxfactory','dreams'],true))$items[]=$r;continue;}
     $item=chii_catalog_detail($key,$r,$bodies[$i],$now);
-    if($item)$items[]=$item;else {$failed[]=$key.'-detail';if($key==='heart')$items[]=$r;}
+    if($item){if(in_array($key,['agatsuma','heart','maxfactory'],true)&&($photos=chii_maker_photo_detail($key,$item,$bodies[$i]))){$item['images']=$photos;$item['image']=$photos[0];} $items[]=$item;}else {$failed[]=$key.'-detail';if($key==='heart')$items[]=$r;}
    }
   }
  }catch(RuntimeException){$failed[]=$key.'-catalog';}

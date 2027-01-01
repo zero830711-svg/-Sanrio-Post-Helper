@@ -228,6 +228,9 @@ jobs:
             }
             ' "$ota_tmp/config.php"
           fi
+          if [[ "${{ contains(github.event.head_commit.message, '[verify-maker-photo-quality]') }}" == true ]]; then
+            php scripts/chiikawa-maker-photo-quality.php "$ota_tmp/config.php"
+          fi
           if [[ "${{ contains(github.event.head_commit.message, '[audit-chiikawa-photos]') }}" == true ]]; then
             php scripts/chiikawa-image-audit.php "$ota_tmp/config.php"
           fi
