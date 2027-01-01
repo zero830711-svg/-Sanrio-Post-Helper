@@ -3,6 +3,9 @@ declare(strict_types=1);
 // Dot discovery inbox: independent from posts, drafts, analytics and crawler state.
 const DOT_RESEARCH_FINGERPRINT='6e123003223cbb79a8ff626096c1c057c0426c99077a499c5653316fbedd6ccf';
 const DOT_RESEARCH_MAX=500;
+// Availability is transient; a previously confirmed purchase page cannot stay ready forever.
+const DOT_RESEARCH_SALE_TTL=86400;
+const DOT_RESEARCH_SALE_STATES=['unverified','preorder','available','soldout','closed'];
 function dr_text($v,int $n):string {
  if($v===null)return '';
  if(!is_string($v)||strlen($v)>$n*4||!preg_match('//u',$v)||preg_match('/[\x00-\x08\x0B-\x1F\x7F]/',$v))throw new InvalidArgumentException('text');
@@ -25,6 +28,41 @@ function dr_jan($v):string {
  if((10-$sum%10)%10!==(int)$v[12])throw new InvalidArgumentException('JAN check');
  return $v;
 }
+function dr_sale_fields(array $d):array {
+ $status=$d['saleState']??'unverified';if(!in_array($status,DOT_RESEARCH_SALE_STATES,true))throw new InvalidArgumentException('saleState');
+ $at=$d['saleCheckedAt']??0;$url=dr_url($d['saleEvidenceUrl']??null);$evidence=dr_text($d['saleEvidence']??null,400);
+ if(!is_int($at)||$at<0||$at>time()+300)throw new InvalidArgumentException('saleCheckedAt');
+ if($status!=='unverified'){
+  if(!$at||$url===''||$evidence==='')throw new InvalidArgumentException('sale evidence');
+  // The authenticated researcher must supply a direct matching retail listing, not a search result.
+  // This does not fetch external pages or infer availability from URLs alone.
+  $u=parse_url($url);$h=strtolower($u['host']??'');$path=$u['path']??'';
+  if($path===''||$path==='/'||str_starts_with($h,'search.')||(($h==='amazon.co.jp'||str_ends_with($h,'.amazon.co.jp'))&&($path==='/s'||str_starts_with($path,'/s/'))))throw new InvalidArgumentException('direct sale evidence');
+ }else{$at=0;$url='';$evidence='';}
+ return ['saleState'=>$status,'saleCheckedAt'=>$at,'saleEvidenceUrl'=>$url,'saleEvidence'=>$evidence];
+}
+function dr_sale_fresh(array $r,?int $now=null):bool {
+ $now??=time();$at=$r['saleCheckedAt']??0;
+ return in_array($r['saleState']??'unverified',['preorder','available','soldout','closed'],true)&&is_int($at)&&$at>0&&$at<=$now&&$now-$at<=DOT_RESEARCH_SALE_TTL&&($r['saleEvidenceUrl']??'')!==''&&($r['saleEvidence']??'')!=='';
+}
+function dr_effective_state(array $r,?int $now=null):string {
+ $state=$r['state']??'watch';$sale=$r['saleState']??'unverified';
+ // Explicit overseas/old references remain references, never auto-post candidates.
+ if($state==='reference')return 'reference';
+ if($sale==='soldout')return 'restock';
+ if($sale==='closed')return 'watch';
+ if(dr_sale_fresh($r,$now)&&in_array($sale,['preorder','available'],true)){
+  return ($r['imageState']??'unverified')==='verified'&&!empty($r['imageUrls'])?'ready':'watch';
+ }
+ // Legacy rows and expired sale checks are not ready, but retain previously recorded facts.
+ return $state==='ready'?'watch':$state;
+}
+function dr_public_item(array $r,?int $now=null):array {
+ // JSON body migration is lazy; GET never mutates old rows or other tables.
+ $r+=['saleState'=>'unverified','saleCheckedAt'=>0,'saleEvidenceUrl'=>'','saleEvidence'=>''];
+ $r['state']=dr_effective_state($r,$now);$r['saleFresh']=dr_sale_fresh($r,$now);
+ return $r;
+}
 function dr_item($d):array {
  if(!is_array($d))throw new InvalidArgumentException('item');
  $ip=$d['ip']??'';if(!in_array($ip,['sanrio','chiikawa'],true))throw new InvalidArgumentException('ip');
@@ -42,6 +80,8 @@ function dr_item($d):array {
  // Dates are evidence strings, not coerced to launch dates. Server stamps actual ingestion.
  $r['foundAt']=dr_text($d['foundAt']??null,100);
  if($r['foundAt']==='')throw new InvalidArgumentException('foundAt');
+ $r+=dr_sale_fields($d);
+ $r['state']=dr_effective_state($r);
  return $r;
 }
 function dr_norm(string $s):string{return preg_replace('/[\p{P}\p{Z}\s]+/u','',mb_strtolower(mb_convert_kana($s,'asKV','UTF-8'),'UTF-8'))??'';}
@@ -57,19 +97,27 @@ function dr_merge(array $old,array $new):array {
  // Preserve first observation and previously selected links. Unknowns never erase evidence.
  $out=$old;
  foreach($new as $k=>$v){
-  if(in_array($k,['foundAt','sourceUrls','jans','imageUrls','amazonUrl','rakutenUrl','imageState','state'],true))continue;
+  if(in_array($k,['foundAt','sourceUrls','jans','imageUrls','amazonUrl','rakutenUrl','imageState','state','saleState','saleCheckedAt','saleEvidenceUrl','saleEvidence'],true))continue;
   if($v!=='')$out[$k]=$v;
  }
  foreach(['sourceUrls'=>8,'jans'=>20] as $k=>$max)$out[$k]=array_slice(array_values(array_unique(array_merge($old[$k],$new[$k]))),0,$max);
  foreach(['amazonUrl','rakutenUrl'] as $k)if($old[$k]===''&&$new[$k]!=='')$out[$k]=$new[$k];
  if($new['imageState']==='verified'&&$new['imageUrls']){$out['imageState']='verified';$out['imageUrls']=$new['imageUrls'];}
  elseif($new['imageState']==='restricted'){$out['imageState']='restricted';$out['imageUrls']=[];}
- elseif($old['imageState']!=='verified'&&$new['imageUrls']){$out['imageState']=$new['imageState'];$out['imageUrls']=$new['imageUrls'];}
- $out['state']=$new['state'];if($out['state']==='ready'&&($out['imageState']!=='verified'||!$out['imageUrls']))$out['state']='watch';
+ elseif(!in_array($old['imageState'],['verified','restricted'],true)&&$new['imageState']==='placeholder'){$out['imageState']='placeholder';$out['imageUrls']=[];}
+ // Generic unknowns never erase earlier verification. A later explicit sale check replaces
+ // the entire group atomically, including sold-out/closed; old/out-of-order checks cannot win.
+ $out+=['saleState'=>'unverified','saleCheckedAt'=>0,'saleEvidenceUrl'=>'','saleEvidence'=>''];
+ if(($new['saleState']??'unverified')!=='unverified'&&($new['saleCheckedAt']??0)>=(int)$out['saleCheckedAt']){
+  foreach(['saleState','saleCheckedAt','saleEvidenceUrl','saleEvidence'] as $k)$out[$k]=$new[$k];
+ }
+ $out['state']=$new['state'];$out['state']=dr_effective_state($out);
  return $out;
 }
 function dr_material(array $r):string {
- return hash('sha256',json_encode(array_intersect_key($r,array_flip(['state','price','release','reservation','amazonUrl','rakutenUrl','imageState','imageUrls','jans'])),JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
+ $r=dr_public_item($r);
+ // Reconfirming the same sale refreshes expiry without re-opening a reviewed card every hour.
+ return hash('sha256',json_encode(array_intersect_key($r,array_flip(['state','price','release','reservation','amazonUrl','rakutenUrl','imageState','imageUrls','jans','saleState','saleEvidenceUrl'])),JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
 }
 function dr_auth(string $tok,string $sync):array {
  $dot=$tok!==''&&hash_equals(DOT_RESEARCH_FINGERPRINT,hash('sha256',$tok));
@@ -106,7 +154,7 @@ try{
   $ip=$_GET['ip']??'';if($ip!==''&&!in_array($ip,['sanrio','chiikawa'],true))throw new InvalidArgumentException('ip');
   $q=$db->prepare("SELECT id,first_at,last_at,revision,review_state,body FROM sph_dot_research_v1 ".($ip===''?'':"WHERE ip=? ")."ORDER BY last_at DESC LIMIT ".DOT_RESEARCH_MAX);
   $q->execute($ip===''?[]:[$ip]);$rows=[];
-  while($row=$q->fetch(PDO::FETCH_ASSOC)){$body=json_decode($row['body'],true,32,JSON_THROW_ON_ERROR);unset($row['body']);$rows[]=$body+['id'=>$row['id'],'firstAt'=>(int)$row['first_at'],'lastAt'=>(int)$row['last_at'],'revision'=>(int)$row['revision'],'reviewState'=>$row['review_state']];}
+  while($row=$q->fetch(PDO::FETCH_ASSOC)){$body=json_decode($row['body'],true,32,JSON_THROW_ON_ERROR);unset($row['body']);$rows[]=dr_public_item($body)+['id'=>$row['id'],'firstAt'=>(int)$row['first_at'],'lastAt'=>(int)$row['last_at'],'revision'=>(int)$row['revision'],'reviewState'=>$row['review_state']];}
   dr_out(['ok'=>true,'items'=>$rows,'checkedAt'=>time()]);
  }
  if($action==='review'){
