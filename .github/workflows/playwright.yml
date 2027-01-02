@@ -130,6 +130,8 @@ jobs:
           php -l scripts/verify-sanrio-shop.php
           php -l server/lolipop/overseas.php
           php -l server/lolipop/news.php
+          php -l server/lolipop/sanrio-ig-alert-candidates.php
+          php tests/instagram-alert-reader.php
           php tests/product-variants.php
           php tests/ai-quality.php
           php -l server/lolipop/news-extra.php
@@ -150,7 +152,8 @@ jobs:
           node tests/news-progress.test.cjs
           node tests/news-skip.test.cjs
           node --test tests/product-group.test.cjs tests/product-group-tabs.test.cjs
-          node --test tests/news-flash.test.cjs
+          node --test tests/news-flash.test.cjs tests/instagram-alert-inbox.test.cjs
+          python3 -m unittest discover -s tests -p test_instagram_alert_pilot.py
 
       - name: Install locked dependencies
         run: npm ci

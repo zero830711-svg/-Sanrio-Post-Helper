@@ -1,6 +1,7 @@
 """Read one Google Alerts Atom feed; never log URLs or assume post authorship."""
 import datetime as dt
 import hashlib
+from html.parser import HTMLParser
 import os
 import re
 import sys
@@ -51,6 +52,26 @@ def candidate_code(url):
     post = candidate_post(url)
     return post[0] if post else None
 
+class PlainExcerpt(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.ignored = 0
+    def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style"}:
+            self.ignored += 1
+    def handle_endtag(self, tag):
+        if tag in {"script", "style"}:
+            self.ignored = max(0, self.ignored - 1)
+    def handle_data(self, text):
+        if not self.ignored:
+            self.parts.append(text)
+
+def indexed_text(value, limit):
+    parser = PlainExcerpt()
+    parser.feed(value or "")
+    return " ".join(" ".join(parser.parts).split())[:limit]
+
 def inspect_feed(raw):
     if len(raw) > MAX_BYTES or re.search(rb"<!\s*(?:DOCTYPE|ENTITY)", raw, re.I):
         raise ValueError("unsafe feed")
@@ -60,6 +81,7 @@ def inspect_feed(raw):
     codes = set()
     urls = {}
     alert_days = {}
+    excerpts = {}
     candidate_entries = 0
     entries = root.findall(ATOM + "entry")
     for entry in entries:
@@ -72,6 +94,15 @@ def inspect_feed(raw):
                 urls.setdefault(code, canonical)
         if not entry_codes:
             continue
+        # Only attach Google-indexed text to a single exact post in this entry.
+        # It is NOT proof of authorship or full post content.
+        if len(entry_codes) == 1:
+            code = next(iter(entry_codes))
+            title = indexed_text(entry.findtext(ATOM+"title"), 160)
+            summary = indexed_text(entry.findtext(ATOM+"summary") or entry.findtext(ATOM+"content"), 800)
+            # Require the monitored handle in the entry itself, not merely in the feed query.
+            if ACCOUNT in (title+" "+summary).lower() and len(summary) >= 30:
+                excerpts.setdefault(code, {"searchTitle": title, "searchExcerpt": summary})
         candidate_entries += 1
         codes.update(entry_codes)
         # Atom dates reflect Google Alerts, NOT publication dates on Instagram.
@@ -81,7 +112,7 @@ def inspect_feed(raw):
                 alert_days[code] = date
     digest = hashlib.sha256("\n".join(sorted(codes)).encode()).hexdigest()[:16]
     return {
-        "candidates": [{"url": urls[code], "alertDay": alert_days.get(code)} for code in sorted(codes)[:100]],
+        "candidates": [{"url": urls[code], "alertDay": alert_days.get(code), **excerpts.get(code,{})} for code in sorted(codes)[:100]],
         "entries": len(entries), "unique": len(codes), "baseline": len(codes & BASELINE),
         "reference": len(codes & REFERENCE), "reference_total": len(REFERENCE),
         "non_candidate_entries": len(entries) - candidate_entries,

@@ -23,4 +23,13 @@ check($normalized['xLong']==="海外サンリオ情報\n香港の店内紹介");
 check($normalized['threads']==="海外イベント情報\n香港の店内紹介");
 try{iga_validate_drafts(array_merge($draft,['xShort'=>'🎀【海外グッズ情報】500円']), '香港の店内紹介');throw new LogicException('accepted unsupported number');}catch(RuntimeException $e){}
 try{iga_validate_drafts(array_merge($draft,['xShort'=>str_repeat('あ',145)]), '香港の店内紹介');throw new LogicException('accepted oversized normalized draft');}catch(RuntimeException $e){}
+$reviewed=iga_snapshot([row('2027-01-03','ok',[
+ ['url'=>'https://www.instagram.com/p/abcde/','searchTitle'=>'検索見出し','searchExcerpt'=>'検索抜粋']
+])],$now);
+check($reviewed['rows'][0]['ownerVerified']===false);
+check($reviewed['rows'][0]['searchExcerpt']==='検索抜粋');
+$proof=iga_review_payload(['url'=>'https://www.instagram.com/p/abcde/','account'=>'sanriogiftgatehk','title'=>'公式の見出し','memo'=>'公式投稿で確認した十分な内容です。'],$reviewed);
+check($proof['kind']==='official_embed');
+try{iga_review_payload(['url'=>'https://www.instagram.com/p/wrong/','account'=>'sanriogiftgatehk','title'=>'別投稿','memo'=>'公式投稿で確認した十分な内容です。'],$reviewed);throw new LogicException('accepted foreign candidate');}catch(RuntimeException $e){}
+try{iga_review_payload(['url'=>'https://www.instagram.com/p/abcde/','account'=>'other','title'=>'別投稿','memo'=>'公式投稿で確認した十分な内容です。'],$reviewed);throw new LogicException('accepted foreign author');}catch(RuntimeException $e){}
 echo "Instagram alert reader fixtures passed\n";
