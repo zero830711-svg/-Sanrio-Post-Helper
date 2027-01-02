@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-02T06:45:13+00:00",
+    "fetchedAt": "2027-01-02T15:30:50+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -288,10 +288,10 @@
             "price": "3,080円",
             "preorder": false,
             "stock": {
-                "variant-99271478": true,
+                "variant-99271478": false,
                 "variant-99271475": false,
                 "variant-99271472": false,
-                "variant-99271469": true,
+                "variant-99271469": false,
                 "variant-99271466": false,
                 "variant-99271479": true,
                 "variant-99271476": true,
@@ -338,6 +338,45 @@
             "prices": {
                 "sku-01": 495,
                 "sku-02": 495
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SX8366/",
+            "title": "【サンリオキャラクターズ】アソートプリントチュニックTシャツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/366/sx8366-01_1.jpg",
+            "price": "1,782円",
+            "preorder": false,
+            "stock": {
+                "variant-99423739": true,
+                "variant-99423735": true,
+                "variant-99423731": true,
+                "variant-99423727": true,
+                "variant-99423723": true,
+                "variant-99423718": true,
+                "variant-99423740": true,
+                "variant-99423736": true,
+                "variant-99423732": true,
+                "variant-99423728": true,
+                "variant-99423719": true,
+                "variant-99423724": true,
+                "variant-99423741": true,
+                "variant-99423737": true,
+                "variant-99423733": false,
+                "variant-99423729": true,
+                "variant-99423720": true,
+                "variant-99423725": true,
+                "variant-99423738": false,
+                "variant-99423734": false,
+                "variant-99423730": true,
+                "variant-99423742": false,
+                "variant-99423722": true,
+                "variant-99423726": true
+            },
+            "prices": {
+                "sku-01": 1782,
+                "sku-19": 1782,
+                "sku-13": 1782,
+                "sku-08": 1782
             }
         },
         {

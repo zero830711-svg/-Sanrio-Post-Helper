@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-02T06:59:45+00:00",
+    "fetchedAt": "2027-01-02T15:46:33+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -85,21 +85,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TF8127/",
-            "title": "ハローキティ*ラインストーンキャップ / sqnz HK RHINESTONE CAP / ハローキティ 刺繍 ユニセックス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/127/tf8127-01_1.jpg",
-            "price": "4,950円",
-            "preorder": false,
-            "stock": {
-                "variant-100092986": true,
-                "variant-100092987": true
-            },
-            "prices": {
-                "sku-01": 4950,
-                "sku-02": 4950
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TF8046/",
             "title": "ハローキティ*ラインストーンジップパーカー / sqnzU HK thermal zip p/k / ハローキティ 小花柄 ユニセックス",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/046/tf8046-01_1.jpg",
@@ -116,6 +101,21 @@
             "prices": {
                 "sku-01": 7700,
                 "sku-04": 7700
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TF8127/",
+            "title": "ハローキティ*ラインストーンキャップ / sqnz HK RHINESTONE CAP / ハローキティ 刺繍 ユニセックス",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/127/tf8127-01_1.jpg",
+            "price": "4,950円",
+            "preorder": false,
+            "stock": {
+                "variant-100092986": true,
+                "variant-100092987": true
+            },
+            "prices": {
+                "sku-01": 4950,
+                "sku-02": 4950
             }
         },
         {

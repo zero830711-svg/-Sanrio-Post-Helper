@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-02T06:47:56+00:00",
+    "fetchedAt": "2027-01-02T15:33:39+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -69,21 +69,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TJ7341/",
-            "title": "【SANRIO CHARACTERS × FRAY I.D】ツイードレースシュシュ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/341/tj7341-02_1.jpg",
-            "price": "6,050円",
-            "preorder": false,
-            "stock": {
-                "variant-99981535": true,
-                "variant-99981536": true
-            },
-            "prices": {
-                "sku-02": 6050,
-                "sku-01": 6050
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TJ7342/",
             "title": "【SANRIO CHARACTERS × FRAY I.D】ツイードレースワッペンポーチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/342/tj7342-02_1.jpg",
@@ -113,6 +98,21 @@
                 "sku-03": 7480,
                 "sku-02": 7480,
                 "sku-01": 7480
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TJ7341/",
+            "title": "【SANRIO CHARACTERS × FRAY I.D】ツイードレースシュシュ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/341/tj7341-02_1.jpg",
+            "price": "6,050円",
+            "preorder": false,
+            "stock": {
+                "variant-99981535": true,
+                "variant-99981536": true
+            },
+            "prices": {
+                "sku-02": 6050,
+                "sku-01": 6050
             }
         },
         {

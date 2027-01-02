@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-02T06:45:58+00:00",
+    "fetchedAt": "2027-01-02T15:31:32+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -74,31 +74,6 @@
                 "sku-18": 1992,
                 "sku-19": 1992,
                 "sku-20": 1992
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RW0620/",
-            "title": "【サンリオキャラクターズ】ヘアバンス",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/620/rw0620-07_1.jpg",
-            "price": "1,992円",
-            "preorder": false,
-            "stock": {
-                "variant-98315029": false,
-                "variant-98315030": true,
-                "variant-98315031": true,
-                "variant-98315032": true,
-                "variant-98315033": false,
-                "variant-98315034": false,
-                "variant-98315035": true
-            },
-            "prices": {
-                "sku-07": 1992,
-                "sku-06": 1992,
-                "sku-05": 1992,
-                "sku-04": 1992,
-                "sku-03": 1992,
-                "sku-02": 1992,
-                "sku-01": 1992
             }
         },
         {

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-02T06:49:56+00:00",
+    "fetchedAt": "2027-01-02T15:35:34+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -111,6 +111,23 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU7417/",
+            "title": "(サンリオキャラクターズ)トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/417/su7417-01_1.jpg",
+            "price": "3,762円",
+            "preorder": false,
+            "stock": {
+                "variant-99270835": false,
+                "variant-99270836": false,
+                "variant-99693436": true
+            },
+            "prices": {
+                "sku-01": 3762,
+                "sku-02": 3762,
+                "sku-03": 3762
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ8145/",
             "title": "(HELLO KITTY) Face Tシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/145/sj8145-03_1.jpg",
@@ -167,23 +184,6 @@
                 "sku-01": 6435,
                 "sku-03": 6435,
                 "sku-05": 6435
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU7417/",
-            "title": "(サンリオキャラクターズ)トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/417/su7417-01_1.jpg",
-            "price": "3,762円",
-            "preorder": false,
-            "stock": {
-                "variant-99270835": false,
-                "variant-99270836": false,
-                "variant-99693436": true
-            },
-            "prices": {
-                "sku-01": 3762,
-                "sku-02": 3762,
-                "sku-03": 3762
             }
         },
         {

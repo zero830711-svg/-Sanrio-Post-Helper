@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-02T06:50:45+00:00",
+    "fetchedAt": "2027-01-02T15:36:20+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -10,7 +10,7 @@
             "preorder": false,
             "stock": {
                 "variant-99347574": true,
-                "variant-99347575": true,
+                "variant-99347575": false,
                 "variant-99347576": true,
                 "variant-99347577": false
             },
@@ -64,6 +64,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW2822/",
+            "title": "【クロミ】ボリュームシュシュ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/822/sw2822-02_1.jpg",
+            "price": "4,158円",
+            "preorder": false,
+            "stock": {
+                "variant-99348568": true,
+                "variant-99348572": true
+            },
+            "prices": {
+                "sku-02": 4158,
+                "sku-01": 4158
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SW2818/",
             "title": "【クロミ】ビッグTシャツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/818/sw2818-03_1.jpg",
@@ -78,21 +93,6 @@
                 "sku-03": 5940,
                 "sku-02": 5940,
                 "sku-01": 5940
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW2822/",
-            "title": "【クロミ】ボリュームシュシュ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/822/sw2822-02_1.jpg",
-            "price": "4,158円",
-            "preorder": false,
-            "stock": {
-                "variant-99348568": true,
-                "variant-99348572": true
-            },
-            "prices": {
-                "sku-02": 4158,
-                "sku-01": 4158
             }
         },
         {
