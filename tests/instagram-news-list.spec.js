@@ -36,3 +36,30 @@ test('Instagram URL candidates are ordinary news rows, filterable, and absent fr
  await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();
  await expect(page.locator('#newsList > .sph-ig-news-row')).toHaveCount(3);
 });
+test('verified Instagram candidate requires no URL input, memo input, local write or checkbox to generate drafts',async({page})=>{
+ const url='https://www.instagram.com/p/DhmzS0Mxdal/';
+ const posts=[{url,alertDay:'2026-12-31',firstSeenDay:'2027-01-01',ownerVerified:true,reviewed:{kind:'official_embed',checkedDay:'2027-01-03',title:'香港 APITA 新年特設売場',memo:'香港の新年特設売場。'}}];
+ let sent=null;
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='sphInstagramImportsV1'||key==='sphInstagramAlertListStateV1')throw new DOMException('The quota has been exceeded.','QuotaExceededError');return set.call(this,key,value);};});
+ await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/news.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
+ await page.route('**/sanrio-ig-alert-candidates.php',async r=>{
+  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'GET, POST, OPTIONS'};
+  if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});
+  if(r.request().method()==='POST'){sent=r.request().postDataJSON();return r.fulfill({headers,json:{ok:true,configured:true,draft:{translation:'香港の新年売場',xShort:'海外イベント情報 香港の新年売場',xLong:'海外イベント情報 香港の新年売場',threads:'海外イベント情報 香港の新年売場',kind:'event'}}});}
+  return r.fulfill({headers,json:{ok:true,schema:1,account:'sanriogiftgatehk',state:'ok',lastSuccessAt:'2027-01-02T00:46:19Z',rows:posts}});
+ });
+ await page.route('https://www.instagram.com/**',r=>r.fulfill({contentType:'text/html',body:'<p>Fixture official post</p>'}));
+ await page.goto('/');await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();
+ const row=page.locator('#newsList .sph-ig-news-row');await expect(row).toHaveCount(1);
+ await expect(row).toContainText('香港 APITA 新年特設売場');
+ await row.getByRole('button',{name:'投稿準備',exact:true}).click();
+ await expect(page.locator('#sphIgImportForm')).toBeHidden();
+ await expect(page.locator('#sphIgImportMemo')).toHaveValue('香港の新年特設売場。');
+ await expect(page.locator('#sphIgAlertConfirmed')).toBeHidden();
+ await page.getByRole('button',{name:'AI投稿文3案',exact:true}).click();
+ await expect(page.locator('#sphIgAlertOutputs')).toBeVisible();
+ expect(sent).toEqual({url,useReviewed:true});
+ await page.locator('#sphIgImportClose').click();
+ await expect(page.locator('#sphIgImportDialog')).toBeHidden();
+});

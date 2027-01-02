@@ -20,8 +20,8 @@ pilot = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(pilot)
 HOST_URL = "https://fan-info.zombie.jp/sanrio-fan/sanrio-sync/"
 READER = "sanrio-ig-alert-candidates.php"
-# Only the exact 3824 reader previously deployed by this pilot may be replaced.
-PREVIOUS_READER_SHA256 = "8e714cf6daae0758d344fa19ee643b33b464a9415bc7dff8ceb5e2712b8e5918"
+# Only previously verified deployment hashes may be replaced.
+PREVIOUS_READER_SHA256 = {"8e714cf6daae0758d344fa19ee643b33b464a9415bc7dff8ceb5e2712b8e5918","371f0c75934be0c23757d8a4a76a92778670ca37ad04a4727d6e3d5c6fa31c19"}
 # Temporary writer: one-time random authorization, expiration, strict source and row validation.
 WRITER = r'''<?php
 ini_set('display_errors','0');
@@ -42,6 +42,7 @@ try {
   $date=$r['alertDay']??null;if($date!==null&&(!is_string($date)||!preg_match('/^20\d{2}-\d{2}-\d{2}$/D',$date)))throw new Exception();
   if(!isset($rows[$m[1]]))$rows[$m[1]]=['url'=>$r['url'],'alertDay'=>$date];
   elseif($rows[$m[1]]['alertDay']===null&&$date!==null)$rows[$m[1]]['alertDay']=$date;
+  foreach(['searchTitle'=>160,'searchExcerpt'=>800] as $field=>$max){if(is_string($r[$field]??null)&&trim($r[$field])!=='')$rows[$m[1]][$field]=mb_substr(trim($r[$field]),0,$max);}
  }
  $payload=['at'=>$v['at'],'state'=>$v['state'],'lastSuccessAt'=>$v['state']==='ok'?$v['at']:($old['lastSuccessAt']??null),'rows'=>array_slice(array_values($rows),0,100)];
  $encoded=json_encode($payload,JSON_THROW_ON_ERROR);
@@ -66,6 +67,7 @@ try {
  if(($v['verifyAI']??false)===true){
   // Smoke test only on one of the public posts Work already checked on the profile.
   $verifiedSources=[
+   'https://www.instagram.com/p/DhmNh34BMq0/'=>'香港の福袋型のお年玉袋。',
    'https://www.instagram.com/p/DhnBBv0BFQr/'=>'香港の荃灣千色の新年テーマ売場の案内。',
    'https://www.instagram.com/p/DhmzS0Mxdal/'=>'香港のAPITA太古城店の新年テーマ売場の案内。',
    'https://www.instagram.com/p/Dhk0VDJBlw7/'=>'サンリオの旧正月DIY飾りセットの紹介。'
@@ -73,7 +75,8 @@ try {
   $ai='no_verified_sample';
   foreach($verifiedSources as $url=>$memo){
    if(!in_array($url,array_column($snapshot['rows'],'url'),true))continue;
-   [$status,$response,$aiCors]=iga_probe($endpoint,$origin,(string)$c['sync_key'],['url'=>$url,'title'=>'','memo'=>$memo,'confirmed'=>true]);
+   $reviewed=false;foreach($snapshot['rows'] as $r){if($r['url']===$url&&($r['ownerVerified']??false)===true)$reviewed=true;}
+   [$status,$response,$aiCors]=iga_probe($endpoint,$origin,(string)$c['sync_key'],$reviewed?['url'=>$url,'useReviewed'=>true]:['url'=>$url,'title'=>'','memo'=>$memo,'confirmed'=>true]);
    $ai=$status===200&&$aiCors===$origin&&($response['ok']??false)===true&&($response['configured']??false)===true&&is_array($response['draft']??null)?'verified':($status===200&&($response['configured']??null)===false?'not_configured':'failed_http_'.(int)$status);
    if($ai!=='verified'){
     $reasons=[
@@ -121,7 +124,7 @@ def persist(state, rows):
         except ftplib.error_perm as e:
             if not str(e).startswith("550"):raise
             previous=None
-        if previous is not None and previous != reader and hashlib.sha256(previous).hexdigest()!=PREVIOUS_READER_SHA256:
+        if previous is not None and previous != reader and hashlib.sha256(previous).hexdigest() not in PREVIOUS_READER_SHA256:
             raise RuntimeError("reader differs; no overwrite")
         if previous != reader:
             stage=READER+"."+secrets.token_hex(8)+".tmp"

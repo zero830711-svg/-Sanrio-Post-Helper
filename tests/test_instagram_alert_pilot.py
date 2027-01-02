@@ -53,6 +53,17 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(records,[("ok",observation["candidates"])])
         self.assertNotIn("https://",output.getvalue())
         self.assertNotIn("abcde",output.getvalue())
+    def test_indexed_excerpt_is_single_post_and_handle_bound(self):
+        raw = b"""<feed xmlns="http://www.w3.org/2005/Atom"><title>sanriogiftgatehk</title>
+        <entry><link href="https://www.instagram.com/p/abcde/"/><title>sanriogiftgatehk - new year</title><summary>&lt;b&gt;sanriogiftgatehk&lt;/b&gt; public search excerpt, not original text.&lt;script&gt;bad&lt;/script&gt;</summary></entry>
+        <entry><link href="https://www.instagram.com/p/fghij/"/><title>another account</title><summary>long unrelated text with no monitored handle</summary></entry>
+        <entry><link href="https://www.instagram.com/p/zzzzz/"/><link href="https://www.instagram.com/p/yyyyy/"/><title>sanriogiftgatehk</title><summary>sanriogiftgatehk ambiguous matching text.</summary></entry></feed>"""
+        rows = pilot.inspect_feed(raw)["candidates"]
+        bycode = {row["url"].split("/")[-2]:row for row in rows}
+        self.assertEqual(bycode["abcde"]["searchTitle"],"sanriogiftgatehk - new year")
+        self.assertNotIn("bad",bycode["abcde"]["searchExcerpt"])
+        for code in ["fghij","zzzzz","yyyyy"]:
+            self.assertNotIn("searchExcerpt",bycode[code])
     def test_empty_and_invalid(self):
         self.assertEqual(pilot.parse_feed(b'<feed xmlns="http://www.w3.org/2005/Atom"><title>sanriogiftgatehk</title></feed>')[:3], (0, 0, 0))
         for raw in [b"<html/>", b"<!DOCTYPE a><a/>", b"<broken"]:

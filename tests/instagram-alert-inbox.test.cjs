@@ -67,3 +67,17 @@ test('quota errors cannot prevent opening and temporary use; IndexedDB adapter p
  let notified=false;const memory=createInboxStorage(primary,Promise.resolve(null),()=>{notified=true;});
  await memory.ready;addAlertRecord(memory,record.url);assert.equal(readRecords(memory).length,1);assert.equal(await memory.flush(),false);assert.equal(notified,true);
 });
+test('exact reviewed facts become named news rows; indexed snippets never imply verified authorship',()=>{
+ const s={getItem:()=>null,setItem:()=>{}};
+ const f=fixture();f.rows=[
+ {url:'https://www.instagram.com/p/DhmzS0Mxdal/',ownerVerified:true,reviewed:{kind:'official_embed',checkedDay:'2027-01-03',title:'香港 APITA 新年特設売場',memo:'公式の確認メモ'}},
+ {url:'https://www.instagram.com/p/abcde/',ownerVerified:false,searchTitle:'検索見出し',searchExcerpt:'検索抜粋です。原文未確認。'},
+ {url:'https://www.instagram.com/p/zzzzz/',ownerVerified:true,reviewed:{kind:'untrusted',checkedDay:'2027-01-03',title:'偽',memo:'偽'}}
+ ];
+ const rows=makeAlertNewsEntries(readAlertSnapshot(f),s);
+ assert.equal(rows.length,2);assert.equal(rows[0].title,'香港 APITA 新年特設売場');
+ assert.equal(rows[0].reviewedSource.memo,'公式の確認メモ');
+ assert.equal(rows[0].draft,false);assert.equal(rows[0].confirmed,false);
+ assert.equal(rows[1].title,'検索見出し');assert.equal(rows[1].reviewedSource,null);
+ assert.equal(rows[1].confirmed,false);
+});
