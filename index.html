@@ -1485,7 +1485,7 @@
 <script src="./archive-score.js?v=3775"></script>
 <script src="./product-copy-style.js?v=2026.12.31-3816"></script>
 <script src="./today-plus.js?v=3780"></script>
-<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=2027.01.02-3833"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=2027.01.02-3833"></script><script src="./app.js?v=2027.01.03-3837"></script>
+<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=2027.01.02-3833"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=2027.01.02-3833"></script><script src="./app.js?v=2027.01.03-3838"></script>
 <script src="./candidate-edit.js?v=2027.01.01-3827"></script>
 <script src="./reuse-draft.js?v=2027.01.02-3835"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
@@ -1525,7 +1525,7 @@ window.addEventListener("load",()=>{
 <link rel="stylesheet" href="./post-quick.css?v=3821"><script src="./post-quick.js?v=3821"></script><script src="./ai-quality-view.js?v=3821"></script>
 <script src="./recall.js?v=2026.12.31-3816"></script>
 <script src="./x-zip-update.js?v=4"></script>
-<link rel="stylesheet" href="./instagram-import.css?v=2027.01.03-3837">
+<link rel="stylesheet" href="./instagram-import.css?v=2027.01.03-3838">
 <dialog id="sphIgImportDialog" aria-labelledby="sphIgImportHeading">
   <div class="sph-ig-heading"><h2 id="sphIgImportHeading">Instagram URL取り込み</h2><button id="sphIgImportClose" class="small-btn" type="button" autofocus>閉じる</button></div>
   <p id="sphIgImportAccount" class="backup-note"></p>
@@ -1539,6 +1539,7 @@ window.addEventListener("load",()=>{
     <div class="sph-ig-actions"><a id="sphIgImportOriginal" href="#" class="small-btn link-btn" target="_blank" rel="noopener noreferrer">元投稿を開く</a><button id="sphIgImportPreviewBtn" class="small-btn" type="button">公式表示を再確認</button></div>
     <p id="sphIgImportPreviewStatus" class="backup-note" role="status" aria-live="polite"></p>
     <div id="sphIgImportPreview" hidden></div>
+    <details id="sphIgComposeDetails"><summary>投稿文を作る（本文確認済みの場合）</summary>
     <label>商品名・テーマ（任意）<input id="sphIgImportTitle" maxlength="160" placeholder="商品名・キャラクターなど"></label>
     <label>原文で確認した情報・メモ（任意）<textarea id="sphIgImportMemo" rows="4" maxlength="6000" placeholder="発売日・価格・地域など、確認済み情報"></textarea></label>
     <div class="sph-ig-actions"><button id="sphIgImportSaveMemo" class="small-btn" type="button">メモを保存</button><button id="sphIgImportCopy" class="small-btn primary" type="button">ChatGPT依頼文をコピー</button><button id="sphIgImportRemove" class="small-btn" type="button">候補を削除</button></div>
@@ -1556,12 +1557,13 @@ window.addEventListener("load",()=>{
       </div>
     </section>
     <textarea id="sphIgImportPromptText" aria-label="コピー用の依頼文" readonly rows="5" hidden></textarea>
+    </details>
   </section>
-  <h3 id="sphIgImportCount">保存済み 0件</h3>
+  <div id="sphIgSavedSection"><h3 id="sphIgImportCount">保存済み 0件</h3>
   <p class="backup-note">この端末だけに保存します。Instagramのログイン・画像ダウンロード・自動投稿は行いません。</p>
-  <div id="sphIgImportList" aria-label="保存済みのInstagram投稿"></div>
+  <div id="sphIgImportList" aria-label="保存済みのInstagram投稿"></div></div>
 </dialog>
-<script src="./instagram-import.js?v=2027.01.03-3837"></script>
+<script src="./instagram-import.js?v=2027.01.03-3838"></script>
 <link rel="stylesheet" href="./dot-research.css?v=3831"><link rel="stylesheet" href="./today-posting.css?v=3833"><script src="./today-posting.js?v=3833"></script><script src="./dot-research.js?v=2027.01.02-3833"></script>
 </body>
 </html>

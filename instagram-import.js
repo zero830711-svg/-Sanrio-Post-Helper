@@ -94,6 +94,53 @@
     return next;
   }
   const LIST_STATE='sphInstagramAlertListStateV1';
+  // Only Instagram inbox data uses this small, independent store. Never clear other app data.
+  function createInboxStorage(primary,backendPromise=Promise.resolve(null),onFailure=()=>{}) {
+    const cache=new Map(),keys=[KEY,LIST_STATE];let backend=null,pending=Promise.resolve(true);
+    const ready=Promise.resolve(backendPromise).then(async db=>{
+      backend=db;
+      if(db)for(const k of keys){const value=await db.get(k);if(typeof value==='string'&&!cache.has(k))cache.set(k,value);}
+    }).catch(()=>{backend=null;});
+    return {
+      ready,
+      getItem(k){if(cache.has(k))return cache.get(k);try{return primary.getItem(k);}catch{return null;}},
+      setItem(k,v){
+        cache.set(k,String(v));
+        pending=pending.catch(()=>false).then(async()=>{
+          await ready;
+          try{
+            if(backend)await backend.put(k,String(v));else primary.setItem(k,String(v));
+            return true;
+          }catch{onFailure(k);return false;}
+        });
+      },
+      flush(){return pending;}
+    };
+  }
+  function openInboxDb(factory){
+    if(!factory)return Promise.resolve(null);
+    return new Promise(resolve=>{
+      let settled=false,req;
+      const finish=v=>{if(settled)return;settled=true;clearTimeout(timer);resolve(v);};
+      const timer=setTimeout(()=>finish(null),1800);
+      try{
+        req=factory.open('sphInstagramInboxV1',1);
+        req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('kv'))req.result.createObjectStore('kv');};
+        req.onerror=()=>finish(null);req.onblocked=()=>finish(null);
+        req.onsuccess=()=>{
+          const db=req.result;
+          if(settled){db.close();return;}
+          const operation=(mode,key,val)=>new Promise((res,rej)=>{
+            const tx=db.transaction('kv',mode),os=tx.objectStore('kv');
+            const q=mode==='readonly'?os.get(key):os.put(val,key);
+            const timeout=setTimeout(()=>{try{tx.abort();}catch{}rej(Error('端末保存に時間がかかっています。'));},1500);
+            tx.oncomplete=()=>{clearTimeout(timeout);res(q.result);};tx.onerror=tx.onabort=()=>{clearTimeout(timeout);rej(Error('端末保存に失敗しました。'));};
+          });
+          finish({get:k=>operation('readonly',k),put:(k,v)=>operation('readwrite',k,v)});
+        };
+      }catch{finish(null);}
+    });
+  }
   function readListState(storage) {
     try{const d=JSON.parse(storage.getItem(LIST_STATE)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{};}catch{return {};}
   }
@@ -137,7 +184,7 @@
   }
   // CommonJS entry is for offline unit tests; no browser globals are needed by these functions.
   if (typeof module === 'object' && module.exports) {
-    module.exports={parsePost,postId,readRecords,addRecord,addAlertRecord,readAlertSnapshot,updateRecord,setAlertConfirmation,makeAlertNewsEntries,filterAlertNewsRows,setListState,removeRecord,embedUrl,apiUrl,makePrompt,KEY};
+    module.exports={parsePost,postId,readRecords,addRecord,addAlertRecord,readAlertSnapshot,updateRecord,setAlertConfirmation,makeAlertNewsEntries,filterAlertNewsRows,setListState,createInboxStorage,removeRecord,embedUrl,apiUrl,makePrompt,KEY};
     return;
   }
   const byId=id=>document.getElementById(id);
@@ -147,8 +194,13 @@
   const selectedBox=byId('sphIgImportSelected'), selectedTitle=byId('sphIgImportTitle'), selectedMemo=byId('sphIgImportMemo');
   const preview=byId('sphIgImportPreview'), previewStatus=byId('sphIgImportPreviewStatus'), original=byId('sphIgImportOriginal');
   const promptText=byId('sphIgImportPromptText');
-  let account='sanrio', selected=null, request=null, generation=0, lastLauncher=null;
+  let account='sanrio', selected=null, request=null, generation=0, lastLauncher=null,candidateMode=false,opening=false;
   const msg=value=>{status.textContent=value;};
+  const form=byId('sphIgImportForm'),savedSection=byId('sphIgSavedSection'),compose=byId('sphIgComposeDetails');
+  const storage=createInboxStorage(localStorage,openInboxDb(globalThis.indexedDB),k=>{
+    if(k===KEY&&dialog.open)msg('端末に保存できません。元投稿の閲覧・コピーは可能です。');
+  });
+  storage.ready.then(()=>renderAlerts());
   let alertData=null,alertLoadedAt=0,alertKey="",alertLoading=false,aiSeq=0,aiController=null;
   const alertStatus=byId('sphIgAlertsStatus'),newsPanel=byId('newsPanel');
   let lastAlertCode=null;
@@ -165,14 +217,14 @@
     if(!aiBox||aiBox.hidden)return;
     resetAi();
     if(selected?.alertConfirmed===true){
-      try{selected=setAlertConfirmation(localStorage,selected.id,false);renderAlerts();}
+      try{selected=setAlertConfirmation(storage,selected.id,false);renderAlerts();}
       catch{aiStatus.textContent='確認状態を更新できませんでした。メモを保存して再確認してください。';}
     }
   }
-  function newsRows(){return syncKey()===alertKey?makeAlertNewsEntries(alertData,localStorage):[];}
+  function newsRows(){return syncKey()===alertKey?makeAlertNewsEntries(alertData,storage):[];}
   function renderAlerts(){if(!dialog.open)document.dispatchEvent(new Event('sph-ig-news-changed'));}
   function markReviewed(codes){
-    try{setListState(localStorage,codes,{reviewed:true});}catch{}
+    try{setListState(storage,codes,{reviewed:true});}catch{}
   }
   function renderNewsRow(row){
     const article=document.createElement('article');article.className='news-row sph-ig-news-row';article.dataset.url=row.url;article.dataset.igCode=row.code;
@@ -185,22 +237,14 @@
     state.textContent=(row.confirmed?'本人・原文確認済み（手動）':'投稿内容・写真未確認')+(row.skipped?' ・ 見送り':'')+' ・ '+row.code;
     info.append(title,source,state);
     const actions=document.createElement('div');actions.className='news-row-actions';
-    const b=document.createElement('button');b.type='button';b.className='small-btn';b.dataset.sphIgAccount='sanrio';b.textContent=row.draft?'続きを編集':'投稿準備';
-    b.addEventListener('click',()=>{
-      if(dialog.open)return;
-      openInbox(b);lastAlertCode=row.code;
-      try{
-        const result=addAlertRecord(localStorage,row.url);
-        markReviewed([row.code]);selectRecord(result.record.id,true);
-        msg(result.record.alertConfirmed===true?'確認済み候補を開きました。':'元投稿を開き、投稿者・原文を確認してください。');
-      }catch(e){msg(e.message||'候補を保存できませんでした。');}
-    });
+    const b=document.createElement('button');b.type='button';b.className='small-btn';b.dataset.sphIgAccount='sanrio';b.textContent=row.draft?'続きを編集':row.confirmed?'投稿準備':'投稿を見る';
+    b.addEventListener('click',()=>openInbox(b,row));
     actions.append(b);
     const menu=document.createElement('details'),summary=document.createElement('summary');menu.className='news-row-menu';menu.setAttribute('name','news-row-actions');
     summary.className='small-btn';summary.textContent='…';summary.setAttribute('aria-label','Instagram候補の操作');
     const originalLink=document.createElement('a');originalLink.className='small-btn';originalLink.href=row.url;originalLink.target='_blank';originalLink.rel='noopener noreferrer';originalLink.textContent='元投稿を開く';
     const skip=document.createElement('button');skip.type='button';skip.className='small-btn';skip.textContent=row.skipped?'戻す':'見送り';
-    skip.onclick=()=>{try{setListState(localStorage,[row.code],{skipped:!row.skipped,reviewed:true});renderAlerts();}catch{skip.textContent='保存失敗';}};
+    skip.onclick=()=>{try{setListState(storage,[row.code],{skipped:!row.skipped,reviewed:true});renderAlerts();}catch{skip.textContent='保存失敗';}};
     menu.append(summary,originalLink,skip);actions.append(menu);
     article.append(media,info,actions);return article;
   }
@@ -264,9 +308,9 @@
     selectedTitle.addEventListener('input',updateAiInput);selectedMemo.addEventListener('input',updateAiInput);
     aiConfirmed.addEventListener('change',()=>{
       const checked=aiConfirmed.checked;
-      if(!selected?.alertCandidate||!saveMemo()){resetAi();return;}
+      if(!selected?.alertCandidate||!saveMemo(false,checked)){resetAi();return;}
       try{
-        selected=setAlertConfirmation(localStorage,selected.id,checked);
+        selected=setAlertConfirmation(storage,selected.id,checked);
         resetAi(true);renderAlerts();
         if(checked)aiStatus.textContent='本人・原文の確認状態をこの端末に保存しました。';
       }catch(e){resetAi();aiStatus.textContent=e.message||'確認状態を保存できませんでした。';}
@@ -287,18 +331,24 @@
     previewStatus.textContent='';
     byId('sphIgImportPreviewBtn').disabled=false;
   }
-  function saveMemo(announce=false) {
+  function saveMemo(announce=false,ensure=false) {
     if (!selected) return true;
     try {
-      selected=updateRecord(localStorage,selected.id,selectedTitle.value,selectedMemo.value);
-      if (announce) msg('確認メモをこの端末に保存しました。');
+      const title=selectedTitle.value.trim(),memo=selectedMemo.value.trim();
+      if(candidateMode&&!announce&&!ensure&&title===selected.title&&memo===selected.memo)return true;
+      if(candidateMode&&(!readRecords(storage).some(r=>r.id===selected.id&&r.alertCandidate===true))){
+        if(!title&&!memo&&!ensure)return true;
+        selected=addAlertRecord(storage,selected.url,selected.addedAt).record;
+      }
+      selected=updateRecord(storage,selected.id,title,memo);
+      if(announce){msg('確認メモを保存中…');storage.flush().then(ok=>{if(dialog.open)msg(ok?'確認メモをこの端末に保存しました。':'端末に保存できません。コピーして残してください。');});}
       return true;
-    } catch { msg('保存できませんでした。入力したメモをコピーして残してください。'); return false; }
+    } catch { msg('端末に保存できません。元投稿の閲覧は可能です。入力したメモはコピーしてください。'); return false; }
   }
   function listRecords() {
     list.replaceChildren();
     try {
-      const rows=readRecords(localStorage).filter(r=>r.account===account).sort((a,b)=>b.addedAt-a.addedAt);
+      const rows=readRecords(storage).filter(r=>r.account===account).sort((a,b)=>b.addedAt-a.addedAt);
       byId('sphIgImportCount').textContent='保存済み '+rows.length+'件';
       if (!rows.length) {
         const p=document.createElement('p');p.className='backup-note';p.textContent='保存済みの投稿はありません。';list.append(p);return;
@@ -315,8 +365,13 @@
     } catch {msg('端末内の保存済み投稿を読み込めませんでした。データは変更していません。');}
   }
   function selectRecord(id,showPreview=false) {
-    try {selected=readRecords(localStorage).find(r=>r.id===id&&r.account===account)||null;}
+    let record=null;
+    try {record=readRecords(storage).find(r=>r.id===id&&r.account===account)||null;}
     catch {msg('保存した投稿を読み込めませんでした。');return;}
+    displayRecord(record,showPreview);
+  }
+  function displayRecord(record,showPreview=false){
+    selected=record;
     cancelPreview();
     promptText.hidden=true;
     selectedBox.hidden=!selected;
@@ -326,8 +381,13 @@
     selectedMemo.value=selected.memo;
     original.href=selected.url;
     byId('sphIgImportSelectedUrl').textContent=selected.url;
-    listRecords();
-    if(showPreview)loadPreview();
+    if(!candidateMode)listRecords();
+    if(showPreview){
+      if(candidateMode){
+        previewStatus.textContent='Instagramの公式表示です。表示されない場合は「元投稿を開く」を押してください。';
+        showOfficialFrame(selected);
+      }else loadPreview();
+    }
   }
   function showOfficialFrame(record) {
     // Third-party content is isolated on Instagram's own origin; never inject oEmbed HTML or scripts into SPH.
@@ -350,7 +410,7 @@
       const r=await fetch(apiUrl(record),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctl.signal});
       if(seq!==generation)return;
       if(!r.ok) {
-        previewStatus.textContent=r.status===429?'取得制限中です。URLは保存済みです。':r.status===401||r.status===403?'Metaが埋め込みアクセスを許可しませんでした。URLは保存済みです。':'公式埋め込みを取得できませんでした。非公開・削除・埋め込み不可等の場合があります。URLは保存済みです。';
+        previewStatus.textContent=r.status===429?'取得制限中です。元投稿を開いてください。':r.status===401||r.status===403?'Metaが埋め込みアクセスを許可しませんでした。元投稿を開いてください。':'公式埋め込みを取得できませんでした。非公開・削除・埋め込み不可等の場合があります。';
         return;
       }
       const d=await r.json();
@@ -370,18 +430,40 @@
       if(seq===generation){request=null;byId('sphIgImportPreviewBtn').disabled=false;}
     }
   }
-  function openInbox(launcher) {
-    if(dialog.open)return;
-    lastLauncher=launcher;lastAlertCode=null;account=launcher.dataset.sphIgAccount==='chiikawa'?'chiikawa':'sanrio';
-    byId('sphIgImportAccount').textContent=ACCOUNT_LABELS[account]+' に保存';
-    input.value='';selected=null;selectedBox.hidden=true;promptText.hidden=true;msg('');
-    cancelPreview();resetAi();listRecords();dialog.showModal();
-    // Don't open the iPhone keyboard automatically; user taps the field or explicit paste.
-    byId('sphIgImportClose').focus({preventScroll:true});
+  async function openInbox(launcher,row=null) {
+    if(dialog.open||opening)return;
+    opening=true;
+    try{
+      await Promise.race([storage.ready,new Promise(resolve=>setTimeout(resolve,1500))]);
+      lastLauncher=launcher;lastAlertCode=row?.code||null;candidateMode=!!row;
+      account=launcher.dataset.sphIgAccount==='chiikawa'?'chiikawa':'sanrio';
+      byId('sphIgImportHeading').textContent=candidateMode?'Instagram 投稿詳細':'Instagram URL取り込み';
+      byId('sphIgImportAccount').textContent=candidateMode?'Sanrio Gift Gate HK ・ 香港（検出候補）':ACCOUNT_LABELS[account]+' に保存';
+      form.hidden=candidateMode;savedSection.hidden=candidateMode;
+      byId('sphIgImportSelectedUrl').hidden=candidateMode;
+      byId('sphIgImportRemove').hidden=candidateMode;
+      compose.open=!candidateMode||!!row?.draft;
+      input.value='';selected=null;selectedBox.hidden=true;promptText.hidden=true;msg('');
+      cancelPreview();resetAi();
+      if(candidateMode){
+        // URL came from our authenticated private snapshot. Viewing never depends on a write or a copy/paste.
+        const post=parsePost(row.url);let saved=null;
+        try{saved=readRecords(storage).find(r=>r.id===postId('sanrio',post))||null;}catch{}
+        const record={...(saved||{id:postId('sanrio',post),account:'sanrio',url:post.url,code:post.code,title:'',memo:'',addedAt:Date.now()}),alertCandidate:true};
+        displayRecord(record,true);
+        markReviewed([post.code]);
+      }else listRecords();
+      dialog.showModal();
+      byId('sphIgImportClose').focus({preventScroll:true});
+    }finally{opening=false;}
   }
   document.querySelectorAll('[data-sph-ig-account]').forEach(b=>b.addEventListener('click',()=>openInbox(b)));
-  byId('sphIgImportClose').addEventListener('click',()=>{if(saveMemo())dialog.close();});
-  dialog.addEventListener('cancel',event=>{if(!saveMemo())event.preventDefault();});
+  function closeInbox(){
+    // Optional memo writes are memory-first; a full browser store must not trap the user in this dialog.
+    if(saveMemo()&&dialog.open)dialog.close();
+  }
+  byId('sphIgImportClose').addEventListener('click',closeInbox);
+  dialog.addEventListener('cancel',event=>{event.preventDefault();closeInbox();});
   dialog.addEventListener('close',()=>{cancelPreview();selected=null;resetAi();renderAlerts();const target=lastAlertCode?[...document.querySelectorAll('#newsList [data-ig-code]')].find(r=>r.dataset.igCode===lastAlertCode)?.querySelector('button'):lastLauncher;(target||byId('homeNewsTab'))?.focus({preventScroll:true});lastAlertCode=null;});
   byId('sphIgImportPaste').addEventListener('click',async()=>{
     try {const value=await navigator.clipboard.readText();if(dialog.open){input.value=value.slice(0,2048);msg('URLを貼り付けました。「取り込む」を押してください。');}}
@@ -391,16 +473,16 @@
     event.preventDefault();
     if(!saveMemo())return;
     try {
-      const result=addRecord(localStorage,account,input.value);
+      const result=addRecord(storage,account,input.value);
       input.value='';selectRecord(result.record.id,true);
-      msg(result.duplicate?'同じ投稿は既に保存されています。保存済みの候補を開きました。':'投稿URLをこの端末に保存しました。');
+      msg('投稿を開きました。');storage.flush().then(ok=>{if(dialog.open&&!ok)msg('端末に保存できませんが、元投稿は確認できます。');});
     } catch(error) {msg(error.message||'保存できませんでした。');}
   });
-  byId('sphIgImportSaveMemo').addEventListener('click',()=>{if(saveMemo(true))listRecords();});
+  byId('sphIgImportSaveMemo').addEventListener('click',()=>{if(saveMemo(true)&&!candidateMode)listRecords();});
   byId('sphIgImportPreviewBtn').addEventListener('click',loadPreview);
   byId('sphIgImportRemove').addEventListener('click',()=>{
     if(!selected||!window.confirm('この端末の保存候補を削除しますか？ Instagramの元投稿は削除されません。'))return;
-    try{removeRecord(localStorage,selected.id);selected=null;selectedBox.hidden=true;cancelPreview();resetAi();listRecords();renderAlerts();msg('保存候補を削除しました。');}
+    try{removeRecord(storage,selected.id);selected=null;selectedBox.hidden=true;cancelPreview();resetAi();listRecords();renderAlerts();msg('保存候補を削除しました。');}
     catch{msg('候補を削除できませんでした。');}
   });
   byId('sphIgImportCopy').addEventListener('click',async()=>{

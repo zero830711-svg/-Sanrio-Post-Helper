@@ -33,3 +33,5 @@
 .sph-ig-source-tools {margin-top:8px;padding-top:6px;border-top:1px solid #e8dce4}
 .sph-ig-news-row .sph-ig-alert-state {display:block;white-space:normal;overflow-wrap:anywhere;font-size:11px}
 .sph-ig-news-row .news-row-menu a {display:block;text-align:center;text-decoration:none}
+#sphIgComposeDetails {margin-top:10px;border-top:1px solid #eadce4;padding-top:8px}
+#sphIgComposeDetails summary {cursor:pointer;font-weight:600;min-height:40px;display:list-item;line-height:1.4;padding:6px 0;box-sizing:border-box}

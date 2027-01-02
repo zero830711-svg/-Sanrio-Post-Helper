@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
-const {parsePost,addRecord,addAlertRecord,updateRecord,setAlertConfirmation,makeAlertNewsEntries,filterAlertNewsRows,setListState,readRecords,readAlertSnapshot,makePrompt}=require('../instagram-import.js');
+const {parsePost,addRecord,addAlertRecord,updateRecord,setAlertConfirmation,makeAlertNewsEntries,filterAlertNewsRows,setListState,createInboxStorage,readRecords,readAlertSnapshot,makePrompt}=require('../instagram-import.js');
 const fixture=()=>({ok:true,schema:1,account:'sanriogiftgatehk',state:'ok',rows:[
  {url:'https://www.instagram.com/p/abcde/',alertDay:'2027-01-01',firstSeenDay:'2027-01-01',ownerVerified:false},
  {url:'https://www.instagram.com/p/abcde/',alertDay:'2027-01-01',firstSeenDay:'2027-01-01',ownerVerified:false},
@@ -54,4 +54,16 @@ test('Instagram news rows respect All, Instagram, unread, draft, skipped, releas
  setListState(s,[rows()[0].code],{skipped:true,reviewed:true});
  assert.equal(filter().length,1);assert.equal(filter({filter:'hidden'}).length,1);assert.equal(filter({filter:'all'}).length,2);
  assert.equal(rows()[0].confirmed,true);assert.equal(rows()[0].title,'実物を確認');
+});
+
+test('quota errors cannot prevent opening and temporary use; IndexedDB adapter persists without localStorage writes',async()=>{
+ const primary={getItem:()=>null,setItem:()=>{throw Error('QuotaExceededError')}};
+ const values=new Map(),db={get:async k=>values.get(k),put:async(k,v)=>values.set(k,v)};
+ const s=createInboxStorage(primary,Promise.resolve(db));
+ await s.ready;
+ const {record}=addAlertRecord(s,'https://www.instagram.com/p/abcde/');assert.equal(readRecords(s)[0].url,record.url);
+ assert.equal(await s.flush(),true);
+ const next=createInboxStorage(primary,Promise.resolve(db));await next.ready;assert.equal(readRecords(next).length,1);
+ let notified=false;const memory=createInboxStorage(primary,Promise.resolve(null),()=>{notified=true;});
+ await memory.ready;addAlertRecord(memory,record.url);assert.equal(readRecords(memory).length,1);assert.equal(await memory.flush(),false);assert.equal(notified,true);
 });

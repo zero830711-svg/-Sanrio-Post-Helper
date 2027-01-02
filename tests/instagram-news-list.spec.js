@@ -2,11 +2,12 @@ const {test,expect}=require('@playwright/test');
 test('Instagram URL candidates are ordinary news rows, filterable, and absent from Overseas',async({page})=>{
  const native={source:'サンリオ公式',title:'一覧の通常ニュース',url:'https://www.sanrio.co.jp/news/goods/ig-list-test/',date:'2027-01-01',images:[],facts:[]};
  const posts=['abcde1','abcde2','abcde3'].map((code,i)=>({url:'https://www.instagram.com/'+(i===2?'reel':'p')+'/'+code+'/',alertDay:'2026-12-31',firstSeenDay:'2027-01-01',ownerVerified:false}));
- await page.addInitScript(()=>localStorage.setItem('sanrioCloudSyncKey','test-key'));
+ await page.addInitScript(()=>{localStorage.setItem('sanrioCloudSyncKey','test-key');const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='sphInstagramImportsV1'||key==='sphInstagramAlertListStateV1')throw new DOMException('The quota has been exceeded.','QuotaExceededError');return set.call(this,key,value);};});
  await page.route('**/api2580.php?**',r=>r.fulfill({json:{ok:true,items:[]}}));
  await page.route('**/news.php?**',r=>r.fulfill({json:{ok:true,items:[native],sourceStatuses:{'サンリオ公式':{state:'ok',count:1}}}}));
  await page.route('**/sanrio-ig-alert-candidates.php',r=>r.fulfill({headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization','Access-Control-Allow-Methods':'GET, OPTIONS'},json:{ok:true,schema:1,account:'sanriogiftgatehk',state:'ok',lastSuccessAt:'2027-01-02T00:46:19Z',rows:posts}}));
  await page.route('https://graph.facebook.com/**',r=>r.fulfill({status:403,json:{error:'Fixture only'}}));
+ await page.route('https://www.instagram.com/**',r=>r.fulfill({contentType:'text/html',body:'<p>Fixture embed</p>'}));
  await page.goto('/');
  await page.getByRole('tab',{name:'新作ニュース',exact:true}).click();
  await expect(page.locator('#newsList > article')).toHaveCount(4);
@@ -19,8 +20,12 @@ test('Instagram URL candidates are ordinary news rows, filterable, and absent fr
  await expect(page.locator('#newsList > article')).toHaveCount(3);
  await expect(page.locator('#newsList')).not.toContainText(native.title);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await page.locator('#newsList > article').first().getByRole('button',{name:'投稿準備',exact:true}).click();
+ await page.locator('#newsList > article').first().getByRole('button',{name:'投稿を見る',exact:true}).click();
  await expect(page.locator('#sphIgImportDialog')).toBeVisible();
+ await expect(page.locator('#sphIgImportHeading')).toHaveText('Instagram 投稿詳細');
+ await expect(page.locator('#sphIgImportForm')).toBeHidden();
+ await expect(page.locator('#sphIgSavedSection')).toBeHidden();
+ await expect(page.locator('#sphIgImportPreview iframe')).toHaveAttribute('src',posts[0].url+'embed/captioned/');
  await expect(page.locator('#sphIgImportOriginal')).toHaveAttribute('href',posts[0].url);
  await page.locator('#sphIgImportClose').click();
  await expect(page.locator('#sphIgImportDialog')).toBeHidden();
