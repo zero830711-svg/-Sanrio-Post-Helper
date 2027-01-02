@@ -6,6 +6,14 @@ $raw=['url'=>'https://item.rakuten.co.jp/sanrio/kitty/','code'=>'sanrio:100023']
 $t=ds_target($raw);ds_assert($t!==null,'real URL and matching store code');
 foreach(['https://example.com/sanrio/kitty/','https://item.rakuten.co.jp/sanrio/kitty/?variantId=2','https://item.rakuten.co.jp/sanrio/kitty/#a','https://item.rakuten.co.jp/foreign/kitty/'] as $bad)ds_assert(ds_target(['url'=>$bad])===null,'unsafe destination');
 ds_assert(ds_target(['url'=>$raw['url'],'code'=>'gourmandise:100023'])===null,'cross shop code');
+foreach(['casmin','cocobeaumo','sun-star','marushin-onlineshop'] as $shop){
+ $new=['url'=>'https://item.rakuten.co.jp/'.$shop.'/sample-123/','code'=>$shop.':100123'];
+ $target=ds_target($new);ds_assert($target!==null,'expanded daily manufacturer shop supported');
+ $match=['itemUrl'=>$new['url'],'itemCode'=>$new['code'],'shopCode'=>$shop,'itemName'=>'サンリオ商品','availability'=>1,'itemPrice'=>1200];
+ ds_assert(ds_result($target,['items'=>[$match]],42)['status']==='in_stock','exact available in expanded shop');
+ ds_assert(ds_result($target,['items'=>[array_replace($match,['availability'=>0])]],42)['status']==='out_of_stock','exact sold out in expanded shop');
+ ds_assert(ds_target(['url'=>$new['url'],'code'=>'sanrio:100123'])===null,'cross shop still rejected');
+}
 $row=['itemUrl'=>$raw['url'],'itemCode'=>$raw['code'],'shopCode'=>'sanrio','itemName'=>'キティ ポーチ','availability'=>1,'itemPrice'=>1200];
 $check=fn($r)=>ds_result($t,['items'=>$r],42);
 ds_assert($check([$row])===['url'=>$raw['url'],'status'=>'in_stock','price'=>1200,'checkedAt'=>42],'exact available');

@@ -54,12 +54,20 @@ jobs:
           $headers=["Authorization: Bearer ".$config["sync_key"],"Origin: https://zero830711-svg.github.io","Content-Type: application/json"];
           curl_setopt_array($c,[CURLOPT_URL=>$url."daily-pipeline.php",CURLOPT_HTTPHEADER=>$headers]);
           $feed=json_decode((string)curl_exec($c),true);
-          $item=$feed["items"][0]??null;
-          if(!$item){echo "Authorized feed has no items; stock API authorization verified.\n";exit;}
-          curl_setopt_array($c,[CURLOPT_URL=>$url."daily-stock-check.php",CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode(["items"=>[["url"=>$item["url"],"code"=>$item["code"]]]])]);
-          $d=json_decode((string)curl_exec($c),true);
-          $r=$d["items"][0]??[];
-          if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==200||!($d["ok"]??false)||($r["url"]??"")!==$item["url"]||!in_array($r["status"]??"",["in_stock","out_of_stock","unknown"],true))throw new RuntimeException("Stock API mismatch");
-          if($r["status"]==="in_stock"&&(!is_int($r["price"]??null)||$r["price"]<1))throw new RuntimeException("Stock price missing");
-          echo "Stock API authorized response: ".$r["status"]."\n";
+          $items=array_slice($feed["items"]??[],0,3);
+          if(!$items){echo "Authorized feed has no items; stock API authorization verified.\n";exit;}
+          foreach($items as $i=>$item){
+            $products=count($item["comparison"]??[])>1?$item["comparison"]:[$item];
+            $targets=array_map(fn($p)=>["url"=>$p["url"],"code"=>$p["code"]??($p["url"]===$item["url"]?$item["code"]:"")],$products);
+            curl_setopt_array($c,[CURLOPT_URL=>$url."daily-stock-check.php",CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode(["items"=>$targets])]);
+            $d=json_decode((string)curl_exec($c),true);
+            $rows=$d["items"]??[];
+            if(curl_getinfo($c,CURLINFO_RESPONSE_CODE)!==200||!($d["ok"]??false)||count($rows)!==count($targets))throw new RuntimeException("Stock API mismatch");
+            foreach($targets as $j=>$target){
+              $r=$rows[$j];
+              if(($r["url"]??"")!==$target["url"]||!in_array($r["status"]??"",["in_stock","out_of_stock","unknown"],true))throw new RuntimeException("Stock API mismatch");
+              if($r["status"]==="in_stock"&&(!is_int($r["price"]??null)||$r["price"]<1))throw new RuntimeException("Stock price missing");
+              echo "Article ".($i+1)." product ".($j+1)." authorized response: ".$r["status"]."\n";
+            }
+          }
           ' "$t/config.php"

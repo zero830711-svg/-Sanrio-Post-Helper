@@ -86,3 +86,41 @@ test('confirmed sold-out comparison is separately held, retained when daily feed
  await expect(page.locator('#lovelyPostText')).toHaveValue(/編集済み内容/);
  await expect(page.locator('#lovelyRakuten')).toHaveValue(affiliate);
 });
+test('unknown stock permits only an explicit neutral blog share without overwriting draft',async({page})=>{
+ await fixture(page,item(),()=>({status:'unknown',price:null}));
+ await expect(page.locator('#lovelyDailySafeShare')).toBeVisible();
+ const original='キティ ポーチ 1,200円 在庫あり 購入可能です。\n'+blog+'\n#pr';
+ await page.locator('#lovelyPostText').fill(original);
+ await page.locator('#lovelyConfirmed').check();
+ await page.locator('#lovelyDailySafeShare').click();
+ await expect.poll(()=>page.evaluate(()=>window.__shared)).toContain(blog);
+ const shared=await page.evaluate(()=>window.__shared);
+ expect(shared).toContain('キティ ポーチ');
+ expect(shared).toMatch(/#pr$/);
+ expect(shared).not.toMatch(/1,200円|在庫あり|購入可能/);
+ await expect(page.locator('#lovelyPostText')).toHaveValue(original);
+});
+test('API error offers neutral share, but confirmed sold out never offers it even after retry error',async({page})=>{
+ let status='out_of_stock';
+ await fixture(page,item(),()=>({status,price:null}));
+ await expect(page.locator('#lovelyDailyStockStatus')).toContainText('再入荷待ちに記録');
+ await expect(page.locator('#lovelyDailySafeShare')).toBeHidden();
+ await page.route('**/daily-stock-check.php',r=>r.fulfill({status:400,json:{ok:false}}));
+ await page.locator('#lovelyDailyStockCheck').click();
+ await expect(page.locator('#lovelyDailyStockStatus')).toContainText('確認できませんでした');
+ await expect(page.locator('#lovelyDailySafeShare')).toBeHidden();
+ await page.locator('#lovelyConfirmed').check();
+ await page.locator('#lovelyPostShare').click();
+ expect(await page.evaluate(()=>window.__shared)).toBeUndefined();
+});
+test('HTTP 400 check failure still supports explicit neutral share for a published blog',async({page})=>{
+ await fixture(page,item(),()=>({status:'unknown',price:null}));
+ await expect(page.locator('#lovelyDailySafeShare')).toBeVisible();
+ await page.route('**/daily-stock-check.php',r=>r.fulfill({status:400,json:{ok:false}}));
+ await page.locator('#lovelyDailyStockCheck').click();
+ await expect(page.locator('#lovelyDailyStockStatus')).toContainText('確認できませんでした');
+ await expect(page.locator('#lovelyDailySafeShare')).toBeVisible();
+ await page.locator('#lovelyConfirmed').check();
+ await page.locator('#lovelyDailySafeShare').click();
+ await expect.poll(()=>page.evaluate(()=>window.__shared)).toContain(blog);
+});
