@@ -613,13 +613,13 @@
  <details id="soShelf" hidden><summary id="soShelfSummary">下書きの続き</summary><div id="soShelfList"></div></details>
  <div class="today-head"><h2 class="section-title">海外のサンリオ情報</h2><button class="small-btn" type="button" id="soRefresh">更新</button></div>
  <button id="sphIgAlertsLauncher" type="button" class="small-btn sph-ig-launch" data-sph-ig-account="sanrio">Instagram URL取り込み</button>
- <section id="sphIgAlerts" aria-labelledby="sphIgAlertsTitle">
+ <div id="sphIgAlertsOverseasMount"><section id="sphIgAlerts" aria-labelledby="sphIgAlertsTitle">
    <div class="sph-ig-alert-head"><div><h3 id="sphIgAlertsTitle">Instagram 新着候補</h3><small>香港 · @sanriogiftgatehk</small></div><button id="sphIgAlertsRefresh" class="small-btn" type="button">更新</button></div>
    <p id="sphIgAlertsStatus" class="backup-note" role="status">開くと取得します。</p>
    <div id="sphIgAlertsList"></div>
    <button id="sphIgAlertsMore" type="button" class="small-btn" hidden>もっと見る</button>
-   <p class="backup-note">Google Alertsによる検証中の候補です。投稿日・投稿者・全件取得は保証されません。</p>
- </section>
+   <p class="backup-note">Google Alertsによる検証中の候補です。投稿日・投稿者・全件取得は保証されません。確認状態はこの端末に保存します。</p>
+ </section></div>
  <p id="soStatus" class="backup-note" aria-live="polite">公式情報を確認中…</p>
  <div class="so-buttons so-regions" role="group" aria-label="地域">
   <button type="button" data-so-region="all" aria-pressed="true">すべて</button><button type="button" data-so-region="TW">台湾</button><button type="button" data-so-region="KR">韓国</button><button type="button" data-so-region="CN">中国</button><button type="button" data-so-region="HK">香港</button>
@@ -820,7 +820,8 @@
 <section id="newsPanel" class="card" role="tabpanel" aria-labelledby="homeNewsTab" hidden>
 <div id="newsBrowse" class="news-compact"><div class="today-head"><h2 id="newsBrowseTitle" class="section-title">新作ニュース</h2><button id="newsRefresh" class="small-btn" type="button">更新</button></div>
 <p id="newsBrowseDescription" class="backup-note">公式ニュース・メーカー新作から投稿を準備</p>
-<button type="button" class="small-btn sph-ig-launch" data-sph-ig-account="sanrio">Instagram URL取り込み</button>
+<button id="sphIgAlertsNewsLauncher" type="button" class="small-btn sph-ig-launch" data-sph-ig-account="sanrio">Instagram URL取り込み</button>
+<div id="sphIgAlertsNewsMount"></div>
 <div id="newsQuickFilters" class="news-quick-filters" role="group" aria-label="新作ニュースのクイック絞り込み">
 <button type="button" id="newsUnreadOnly" class="news-filter-button" aria-pressed="false">未確認</button>
 <button type="button" id="newsTodayOnly" class="news-filter-button" aria-pressed="false">今日発売・予約</button>
@@ -1494,7 +1495,7 @@
 <script src="./archive-score.js?v=3775"></script>
 <script src="./product-copy-style.js?v=2026.12.31-3816"></script>
 <script src="./today-plus.js?v=3780"></script>
-<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=2027.01.02-3833"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=2027.01.02-3833"></script><script src="./app.js?v=2027.01.02-3835"></script>
+<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=2027.01.02-3833"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=2027.01.02-3833"></script><script src="./app.js?v=2027.01.03-3836"></script>
 <script src="./candidate-edit.js?v=2027.01.01-3827"></script>
 <script src="./reuse-draft.js?v=2027.01.02-3835"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
@@ -1534,7 +1535,7 @@ window.addEventListener("load",()=>{
 <link rel="stylesheet" href="./post-quick.css?v=3821"><script src="./post-quick.js?v=3821"></script><script src="./ai-quality-view.js?v=3821"></script>
 <script src="./recall.js?v=2026.12.31-3816"></script>
 <script src="./x-zip-update.js?v=4"></script>
-<link rel="stylesheet" href="./instagram-import.css?v=2027.01.01-3824">
+<link rel="stylesheet" href="./instagram-import.css?v=2027.01.03-3836">
 <dialog id="sphIgImportDialog" aria-labelledby="sphIgImportHeading">
   <div class="sph-ig-heading"><h2 id="sphIgImportHeading">Instagram URL取り込み</h2><button id="sphIgImportClose" class="small-btn" type="button" autofocus>閉じる</button></div>
   <p id="sphIgImportAccount" class="backup-note"></p>
@@ -1570,7 +1571,7 @@ window.addEventListener("load",()=>{
   <p class="backup-note">この端末だけに保存します。Instagramのログイン・画像ダウンロード・自動投稿は行いません。</p>
   <div id="sphIgImportList" aria-label="保存済みのInstagram投稿"></div>
 </dialog>
-<script src="./instagram-import.js?v=2027.01.01-3824"></script>
+<script src="./instagram-import.js?v=2027.01.03-3836"></script>
 <link rel="stylesheet" href="./dot-research.css?v=3831"><link rel="stylesheet" href="./today-posting.css?v=3833"><script src="./today-posting.js?v=3833"></script><script src="./dot-research.js?v=2027.01.02-3833"></script>
 </body>
 </html>

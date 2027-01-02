@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
-const {parsePost,addRecord,addAlertRecord,updateRecord,readRecords,readAlertSnapshot,makePrompt}=require('../instagram-import.js');
+const {parsePost,addRecord,addAlertRecord,updateRecord,setAlertConfirmation,mountAlertPanel,readRecords,readAlertSnapshot,makePrompt}=require('../instagram-import.js');
 const fixture=()=>({ok:true,schema:1,account:'sanriogiftgatehk',state:'ok',rows:[
  {url:'https://www.instagram.com/p/abcde/',alertDay:'2027-01-01',firstSeenDay:'2027-01-01',ownerVerified:false},
  {url:'https://www.instagram.com/p/abcde/',alertDay:'2027-01-01',firstSeenDay:'2027-01-01',ownerVerified:false},
@@ -25,4 +25,34 @@ test('manual links still normalize, profile and non Instagram rejected',()=>{
  assert.equal(parsePost('https://www.instagram.com/p/abcde/?igsh=x').url,'https://www.instagram.com/p/abcde/');
  assert.throws(()=>parsePost('https://www.instagram.com/sanriogiftgatehk/'));
  assert.throws(()=>parsePost('https://instagram.com.evil.invalid/p/abcde/'));
+});
+
+test('manual confirmation requires a memo, is local, persists, and expires after change',()=>{
+ const values=new Map(),s={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+ const {record}=addAlertRecord(s,'https://www.instagram.com/p/abcde/',123);
+ assert.throws(()=>setAlertConfirmation(s,record.id,true));
+ updateRecord(s,record.id,'商品名','本人の原文を確認したメモ');
+ assert.equal(setAlertConfirmation(s,record.id,true).alertConfirmed,true);
+ assert.equal(readRecords(s)[0].alertConfirmed,true);
+ assert.equal(addAlertRecord(s,record.url).record.alertConfirmed,true);
+ assert.equal(updateRecord(s,record.id,'商品名','本人の原文を確認したメモ').alertConfirmed,true);
+ assert.equal(updateRecord(s,record.id,'商品名','変更メモ').alertConfirmed,false);
+ assert.equal(setAlertConfirmation(s,record.id,true).alertConfirmed,true);
+ assert.equal(setAlertConfirmation(s,record.id,false).alertConfirmed,false);
+ const manual=addRecord(s,'sanrio','https://www.instagram.com/p/ghijk/').record;
+ assert.throws(()=>setAlertConfirmation(s,manual.id,true));
+});
+test('one candidate panel mounts in News and Overseas with same DOM and state',()=>{
+ const root={parentNode:null,rows:[1,2,3]},createMount=()=>({append(node){node.parentNode=this;}});
+ const news={panel:{hidden:true},mount:createMount()},overseas={panel:{hidden:false},mount:createMount()};
+ const views=[news,overseas];
+ assert.equal(mountAlertPanel(root,views),overseas);
+ assert.equal(root.parentNode,overseas.mount);
+ overseas.panel.hidden=true;news.panel.hidden=false;
+ assert.equal(mountAlertPanel(root,views),news);
+ assert.equal(root.parentNode,news.mount);
+ assert.deepEqual(root.rows,[1,2,3]);
+ news.panel.hidden=true;assert.equal(mountAlertPanel(root,views),null);
+ overseas.panel.hidden=false;assert.equal(mountAlertPanel(root,views),overseas);
+ assert.equal(root.parentNode,overseas.mount);
 });

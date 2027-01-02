@@ -79,8 +79,25 @@
     const entries=readRecords(storage), record=entries.find(r=>r.id===id);
     if (!record) throw new Error('保存済みの投稿が見つかりません。');
     const next={...record,title:String(title).trim().slice(0,160),memo:String(memo).trim().slice(0,6000)};
-    if (next.title!==record.title||next.memo!==record.memo) writeRecords(storage, entries.map(r=>r.id===id?next:r));
+    if (next.title!==record.title||next.memo!==record.memo) {
+      if(record.alertCandidate===true)next.alertConfirmed=false;
+      writeRecords(storage, entries.map(r=>r.id===id?next:r));
+    }
     return next;
+  }
+  function setAlertConfirmation(storage,id,confirmed) {
+    const entries=readRecords(storage),record=entries.find(r=>r.id===id);
+    if(!record||record.alertCandidate!==true||record.account!=='sanrio')throw Error('確認する候補が見つかりません。');
+    if(confirmed===true&&!record.memo.trim())throw Error('元投稿を確認し、原文・メモを入力してください。');
+    const next={...record,alertConfirmed:confirmed===true};
+    if(record.alertConfirmed!==next.alertConfirmed)writeRecords(storage,entries.map(r=>r.id===id?next:r));
+    return next;
+  }
+  function mountAlertPanel(root,views) {
+    const active=views.find(v=>v.panel&&!v.panel.hidden&&v.mount);
+    if(!root||!active)return null;
+    if(root.parentNode!==active.mount)active.mount.append(root);
+    return active;
   }
   function removeRecord(storage,id) { writeRecords(storage,readRecords(storage).filter(r=>r.id!==id)); }
   function embedUrl(record) { return parsePost(record.url).url+'embed/captioned/'; }
@@ -101,7 +118,7 @@
   }
   // CommonJS entry is for offline unit tests; no browser globals are needed by these functions.
   if (typeof module === 'object' && module.exports) {
-    module.exports={parsePost,postId,readRecords,addRecord,addAlertRecord,readAlertSnapshot,updateRecord,removeRecord,embedUrl,apiUrl,makePrompt,KEY};
+    module.exports={parsePost,postId,readRecords,addRecord,addAlertRecord,readAlertSnapshot,updateRecord,setAlertConfirmation,mountAlertPanel,removeRecord,embedUrl,apiUrl,makePrompt,KEY};
     return;
   }
   const byId=id=>document.getElementById(id);
@@ -113,37 +130,49 @@
   const promptText=byId('sphIgImportPromptText');
   let account='sanrio', selected=null, request=null, generation=0, lastLauncher=null;
   const msg=value=>{status.textContent=value;};
-  let alertData=null,alertLoadedAt=0,alertLoading=false,alertExpanded=false,aiSeq=0,aiController=null;
+  let alertData=null,alertLoadedAt=0,alertKey="",alertLoading=false,alertExpanded=false,aiSeq=0,aiController=null;
   const alertRoot=byId('sphIgAlerts'),alertList=byId('sphIgAlertsList'),alertStatus=byId('sphIgAlertsStatus');
+  const alertViews=[
+    {panel:byId('newsPanel'),mount:byId('sphIgAlertsNewsMount'),launcher:byId('sphIgAlertsNewsLauncher'),refresh:byId('newsRefresh')},
+    {panel:byId('sanrioOverseasPanel'),mount:byId('sphIgAlertsOverseasMount')||alertRoot?.parentNode,launcher:byId('sphIgAlertsLauncher'),refresh:byId('soRefresh')}
+  ];
+  let activeAlertView=null;
   const aiBox=byId('sphIgAlertAi'), aiStatus=byId('sphIgAlertAiStatus'), aiConfirmed=byId('sphIgAlertConfirmed'), aiGenerate=byId('sphIgAlertGenerate'), aiOutput=byId('sphIgAlertOutputs');
   function syncKey(){try{return localStorage.getItem('sanrioCloudSyncKey')?.trim()||'';}catch{return '';}}
-  function resetAi(){
+  function resetAi(restoreConfirmation=false){
     aiSeq++;aiController?.abort();aiController=null;
     if(!aiBox)return;
-    aiConfirmed.checked=false;aiGenerate.disabled=false;aiStatus.textContent='';aiOutput.hidden=true;
+    aiConfirmed.checked=restoreConfirmation&&selected?.alertConfirmed===true&&!!selected?.memo.trim();aiGenerate.disabled=false;aiStatus.textContent='';aiOutput.hidden=true;
     for(const t of aiOutput.querySelectorAll('textarea'))t.value='';
     aiBox.hidden=selected?.alertCandidate!==true;
   }
   function updateAiInput(){
     if(!aiBox||aiBox.hidden)return;
     resetAi();
+    if(selected?.alertConfirmed===true){
+      try{selected=setAlertConfirmation(localStorage,selected.id,false);renderAlerts();}
+      catch{aiStatus.textContent='確認状態を更新できませんでした。メモを保存して再確認してください。';}
+    }
   }
-  function makeAlertButton(row,saved){
+  function makeAlertButton(row,record){
+    const confirmed=record?.alertConfirmed===true&&!!record.memo.trim();
     const article=document.createElement('article');article.className='sph-ig-alert-row';
     const info=document.createElement('div');
-    const label=document.createElement('strong');label.textContent=row.type==='reel'?'Instagram リール候補':'Instagram 投稿候補';
-    const sub=document.createElement('small');sub.textContent=(row.alertDay?'Google検出日 '+row.alertDay:'Google検出日 不明')+' ・ '+(saved?'保存済み':'投稿者未確認');
-    info.append(label,sub);
-    const b=document.createElement('button');b.type='button';b.className='small-btn';b.textContent=saved?'確認する':'取り込む';
+    const label=document.createElement('strong');label.textContent=confirmed&&record.title?record.title:(row.type==='reel'?'Instagram リール候補':'Instagram 投稿候補');
+    const sub=document.createElement('small');sub.textContent=(row.alertDay?'Google検出日 '+row.alertDay:'Google検出日 不明');
+    const state=document.createElement('small');state.className='sph-ig-alert-state';state.dataset.confirmed=String(confirmed);
+    state.textContent=confirmed?'本人・原文確認済み（手動）':record?'保存済み・未確認':'投稿者・原文未確認';
+    info.append(label,sub,state);
+    const b=document.createElement('button');b.type='button';b.className='small-btn';b.textContent=confirmed?'投稿案を作る':record?'確認する':'取り込む';
     b.addEventListener('click',()=>{
-      const launcher=byId('sphIgAlertsLauncher');
+      const launcher=activeAlertView?.launcher||byId('sphIgAlertsLauncher');
       if(!launcher)return;
       if(dialog.open)return;
       openInbox(launcher);
       try{
         const result=addAlertRecord(localStorage,row.url);
         selectRecord(result.record.id,true);
-        msg(result.duplicate?'保存済み候補を開きました。元投稿と投稿者を確認してください。':'未確認候補を保存しました。元投稿と投稿者を確認してください。');
+        msg(result.record.alertConfirmed===true?'確認済み候補を開きました。必要に応じて元投稿を再確認してください。':result.duplicate?'保存済み候補を開きました。元投稿と投稿者を確認してください。':'未確認候補を保存しました。元投稿と投稿者を確認してください。');
         renderAlerts();
       }catch(e){msg(e.message||'候補を保存できませんでした。');}
     });
@@ -154,16 +183,18 @@
     alertList.replaceChildren();
     const more=byId('sphIgAlertsMore');
     const rows=alertData?.rows||[];
-    let saved=new Set();try{saved=new Set(readRecords(localStorage).filter(r=>r.account==='sanrio').map(r=>r.code));}catch{}
+    let saved=new Map();try{saved=new Map(readRecords(localStorage).filter(r=>r.account==='sanrio').map(r=>[r.code,r]));}catch{}
     const ordered=[...rows].sort((a,b)=>Number(saved.has(a.code))-Number(saved.has(b.code)));
     const limit=alertExpanded?100:3;
-    ordered.slice(0,limit).forEach(r=>alertList.append(makeAlertButton(r,saved.has(r.code))));
+    ordered.slice(0,limit).forEach(r=>alertList.append(makeAlertButton(r,saved.get(r.code))));
     more.hidden=rows.length<=3;more.textContent=alertExpanded?'閉じる':'残り '+Math.max(0,rows.length-3)+' 件を見る';
   }
   async function loadAlerts(force=false){
-    if(!alertRoot||alertLoading||(!force&&Date.now()-alertLoadedAt<300000))return;
+    if(!alertRoot)return;
     const key=syncKey();
-    if(!key){alertData=null;alertStatus.textContent='管理で既存の同期キーを設定すると自動候補を表示します。';renderAlerts();return;}
+    if(key!==alertKey){alertData=null;alertLoadedAt=0;alertKey=key;renderAlerts();}
+    if(!key){alertStatus.textContent='管理で既存の同期キーを設定すると自動候補を表示します。';return;}
+    if(alertLoading||(!force&&alertLoadedAt&&Date.now()-alertLoadedAt<300000))return;
     alertLoading=true;byId('sphIgAlertsRefresh').disabled=true;alertStatus.textContent='Google Alerts候補を確認中…';
     const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
     try{
@@ -185,6 +216,7 @@
   async function generateAlertDraft(){
     if(!selected?.alertCandidate||!aiConfirmed.checked||!selectedMemo.value.trim()){aiStatus.textContent='元投稿が @sanriogiftgatehk 本人の投稿であることを確認し、原文・メモを入力してください。';return;}
     if(!saveMemo())return;
+    if(selected.alertConfirmed!==true){aiStatus.textContent='メモが変更されています。本人・原文を再確認してください。';aiConfirmed.checked=false;return;}
     const key=syncKey();if(!key){aiStatus.textContent='同期キーを設定してください。';return;}
     const seq=++aiSeq,record=selected,ctl=new AbortController();
     aiController=ctl;aiGenerate.disabled=true;aiOutput.hidden=true;aiStatus.textContent='原文の翻訳・投稿案を作成中…';
@@ -208,14 +240,29 @@
   if(alertRoot){
     byId('sphIgAlertsRefresh').addEventListener('click',()=>loadAlerts(true));
     byId('sphIgAlertsMore').addEventListener('click',()=>{alertExpanded=!alertExpanded;renderAlerts();});
-    const panel=byId('sanrioOverseasPanel');
-    if(panel){new MutationObserver(()=>{if(!panel.hidden)loadAlerts();}).observe(panel,{attributes:true,attributeFilter:['hidden']});if(!panel.hidden)loadAlerts();}
-    byId('soRefresh')?.addEventListener('click',()=>loadAlerts(true));
+    const activate=()=>{
+      activeAlertView=mountAlertPanel(alertRoot,alertViews);
+      if(activeAlertView)loadAlerts();
+    };
+    const observer=new MutationObserver(activate);
+    for(const view of alertViews){
+      if(view.panel)observer.observe(view.panel,{attributes:true,attributeFilter:['hidden']});
+      view.refresh?.addEventListener('click',()=>{if(view===activeAlertView)loadAlerts(true);});
+    }
+    activate();
   }
   if(aiBox){
     aiGenerate.addEventListener('click',generateAlertDraft);
     selectedTitle.addEventListener('input',updateAiInput);selectedMemo.addEventListener('input',updateAiInput);
-    aiConfirmed.addEventListener('change',()=>{if(!aiConfirmed.checked){aiSeq++;aiController?.abort();aiController=null;aiGenerate.disabled=false;aiOutput.hidden=true;aiStatus.textContent='';}});
+    aiConfirmed.addEventListener('change',()=>{
+      const checked=aiConfirmed.checked;
+      if(!selected?.alertCandidate||!saveMemo()){resetAi();return;}
+      try{
+        selected=setAlertConfirmation(localStorage,selected.id,checked);
+        resetAi(true);renderAlerts();
+        if(checked)aiStatus.textContent='本人・原文の確認状態をこの端末に保存しました。';
+      }catch(e){resetAi();aiStatus.textContent=e.message||'確認状態を保存できませんでした。';}
+    });
     aiOutput.querySelectorAll('[data-ig-copy]').forEach(b=>b.addEventListener('click',async()=>{
       const field=aiOutput.querySelector('textarea[data-ig-draft="'+b.dataset.igCopy+'"]');
       if(!field?.value.trim())return;
@@ -265,7 +312,7 @@
     cancelPreview();
     promptText.hidden=true;
     selectedBox.hidden=!selected;
-    resetAi();
+    resetAi(true);
     if (!selected) {listRecords();return;}
     selectedTitle.value=selected.title;
     selectedMemo.value=selected.memo;
