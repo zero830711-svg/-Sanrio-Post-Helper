@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
-const {parsePost,addRecord,addAlertRecord,updateRecord,setAlertConfirmation,mountAlertPanel,readRecords,readAlertSnapshot,makePrompt}=require('../instagram-import.js');
+const {parsePost,addRecord,addAlertRecord,updateRecord,setAlertConfirmation,makeAlertNewsEntries,filterAlertNewsRows,setListState,readRecords,readAlertSnapshot,makePrompt}=require('../instagram-import.js');
 const fixture=()=>({ok:true,schema:1,account:'sanriogiftgatehk',state:'ok',rows:[
  {url:'https://www.instagram.com/p/abcde/',alertDay:'2027-01-01',firstSeenDay:'2027-01-01',ownerVerified:false},
  {url:'https://www.instagram.com/p/abcde/',alertDay:'2027-01-01',firstSeenDay:'2027-01-01',ownerVerified:false},
@@ -42,17 +42,16 @@ test('manual confirmation requires a memo, is local, persists, and expires after
  const manual=addRecord(s,'sanrio','https://www.instagram.com/p/ghijk/').record;
  assert.throws(()=>setAlertConfirmation(s,manual.id,true));
 });
-test('one candidate panel mounts in News and Overseas with same DOM and state',()=>{
- const root={parentNode:null,rows:[1,2,3]},createMount=()=>({append(node){node.parentNode=this;}});
- const news={panel:{hidden:true},mount:createMount()},overseas={panel:{hidden:false},mount:createMount()};
- const views=[news,overseas];
- assert.equal(mountAlertPanel(root,views),overseas);
- assert.equal(root.parentNode,overseas.mount);
- overseas.panel.hidden=true;news.panel.hidden=false;
- assert.equal(mountAlertPanel(root,views),news);
- assert.equal(root.parentNode,news.mount);
- assert.deepEqual(root.rows,[1,2,3]);
- news.panel.hidden=true;assert.equal(mountAlertPanel(root,views),null);
- overseas.panel.hidden=false;assert.equal(mountAlertPanel(root,views),overseas);
- assert.equal(root.parentNode,overseas.mount);
+test('Instagram news rows respect All, Instagram, unread, draft, skipped, release and batch filters',()=>{
+ const values=new Map(),s={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+ const snap=readAlertSnapshot(fixture()),rows=()=>makeAlertNewsEntries(snap,s),filter=opts=>filterAlertNewsRows(rows(),opts);
+ assert.equal(filter().length,2);assert.equal(filter({source:'Instagram'}).length,2);
+ assert.equal(filter({source:'makers'}).length,0);assert.equal(filter({period:'today'}).length,0);assert.equal(filter({batch:true}).length,0);
+ assert.equal(filter({filter:'draft'}).length,0);assert.equal(filter({unreadOnly:true}).length,2);
+ const item=addAlertRecord(s,rows()[0].url).record;updateRecord(s,item.id,'実物を確認','原文');
+ setAlertConfirmation(s,item.id,true);
+ assert.equal(filter({unreadOnly:true}).length,1);assert.equal(filter({filter:'draft'}).length,1);
+ setListState(s,[rows()[0].code],{skipped:true,reviewed:true});
+ assert.equal(filter().length,1);assert.equal(filter({filter:'hidden'}).length,1);assert.equal(filter({filter:'all'}).length,2);
+ assert.equal(rows()[0].confirmed,true);assert.equal(rows()[0].title,'実物を確認');
 });

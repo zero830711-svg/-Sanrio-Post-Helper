@@ -21,22 +21,15 @@
 #sphIgImportSelectedUrl {font-size:12px;word-break:break-all}
 
 
-/* One shared candidate panel, mounted in News or Overseas. */
-#sphIgAlerts {border:1px solid #d9cad4;border-radius:12px;padding:10px;margin:4px 0 12px;min-width:0}
-#sphIgAlerts .sph-ig-alert-head {display:flex;justify-content:space-between;align-items:center;gap:8px}
-#sphIgAlerts h3 {font-size:16px;margin:0;line-height:1.3}
-#sphIgAlerts small {display:block;font-size:12px;overflow-wrap:anywhere}
-#sphIgAlerts p {margin:6px 0;font-size:12px;overflow-wrap:anywhere}
-#sphIgAlertsList {display:grid;gap:6px}
-#sphIgAlerts .sph-ig-alert-row {border-top:1px solid #d9cad4;padding-top:6px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
-#sphIgAlerts .sph-ig-alert-row strong {font-size:14px;line-height:1.3}
-#sphIgAlerts .sph-ig-alert-row>div {min-width:0}
-#sphIgAlerts .small-btn {min-height:44px;flex-shrink:0;white-space:normal}
-#sphIgAlerts [hidden] {display:none!important}
 #sphIgAlertAi {margin:12px 0 0;border-top:1px solid #eadce4;padding-top:10px}
 #sphIgImportDialog .sph-ig-confirm {display:flex;align-items:center;gap:10px;min-height:44px}
 #sphIgImportDialog .sph-ig-confirm input {width:20px;min-width:20px;height:20px;margin:0}
 
-#sphIgAlerts .sph-ig-alert-state {color:#77502d;font-weight:600}
-#sphIgAlerts .sph-ig-alert-state[data-confirmed=true] {color:#19734a}
-#sphIgAlerts .sph-ig-alert-row strong {overflow-wrap:anywhere}
+.sph-ig-news-row .sph-ig-alert-state {color:#77502d;font-weight:600}
+.sph-ig-news-row .sph-ig-alert-state[data-confirmed=true] {color:#19734a}
+.sph-ig-news-row .news-row-info strong {overflow-wrap:anywhere}
+
+.sph-ig-news-thumb {display:grid;place-items:center;background:#f2e6ed;color:#87506d;font-size:13px;font-weight:700;border-radius:6px;min-height:42px;box-sizing:border-box}
+.sph-ig-source-tools {margin-top:8px;padding-top:6px;border-top:1px solid #e8dce4}
+.sph-ig-news-row .sph-ig-alert-state {display:block;white-space:normal;overflow-wrap:anywhere;font-size:11px}
+.sph-ig-news-row .news-row-menu a {display:block;text-align:center;text-decoration:none}
