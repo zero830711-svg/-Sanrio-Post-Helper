@@ -142,3 +142,34 @@ test('sold-out post and duplicate move to persistent restock shelf; same product
  await expect(page.locator('#detailReuseText')).toHaveValue(/再入荷情報/);
  expect(await page.evaluate(async p=>{const row=(await dbGetAll()).find(x=>x.id===p.id);return [row.text,row.amazon,row.rakuten,row.lastRepostedAt||null]},p)).toEqual([p.text,p.amazon,p.rakuten,null]);
 });
+
+test('reuse AI variants preserve original affiliate URLs, manual edits, history and fail safely',async({page})=>{
+ await setup(page);
+ const drafts=[
+  {slot:0,text:'🎀 マスコットモバイルスタンド💖\n'+old+'\n'+rakuten+'\n#サンリオ #pr'},
+  {slot:1,text:'💖 お気に入りのスタンドで推し活🎀\n'+old+'\n'+rakuten+'\n#サンリオ #pr'},
+  {slot:2,text:'💖 サンリオのスタンドが可愛い🎀\n'+old+'\n'+rakuten+'\n#サンリオ #pr'}
+ ];
+ let payload,fail=false;
+ await page.route('**/news.php?action=product-groq-draft',r=>{
+  payload=r.request().postDataJSON();
+  return r.fulfill({json:fail?{ok:false,error:'一時的なエラー'}:{ok:true,configured:true,generation:'verified-rewrite',drafts}});
+ });
+ await page.evaluate(async f=>{await dbPutMany([f]);await showTodayDetail(f)},fixture);
+ await expect(page.locator('#detailReuseAi')).toBeVisible();
+ await page.locator('#detailReuseAi').click();
+ await expect(page.locator('#detailReuseAiStatus')).toContainText('AI案 3件');
+ expect(payload.mode).toBe('rewrite');expect(payload.variantCount).toBe(3);expect(payload.links.map(x=>x.url)).toEqual(expect.arrayContaining([old,rakuten]));expect(payload.text).toContain('好評発売中');expect(payload).not.toHaveProperty('urlClicks');
+ const editor=page.locator('#detailReuseText');
+ await expect(editor).toHaveValue(drafts[0].text);
+ await page.getByRole('button',{name:'華やか',exact:true}).click();await expect(editor).toHaveValue(drafts[1].text);
+ await editor.fill('手動編集した本文\n'+old+'\n'+rakuten+'\n#pr');
+ await page.locator('#detailReuseAi').click();await expect(page.locator('#detailReuseAiStatus')).toContainText('使う案を選ぶ');
+ await expect(editor).toHaveValue(/手動編集した本文/);
+ fail=true;await page.locator('#detailReuseAi').click();await expect(page.locator('#detailReuseAiStatus')).toContainText('現在の本文は保持');
+ await expect(editor).toHaveValue(/手動編集した本文/);
+ expect(await page.evaluate(async()=> (await dbGetAll()).find(x=>x.id==='stand').text)).toBe(fixture.text);
+ await page.reload();await page.evaluate(f=>showTodayDetail(f),fixture);await page.locator('#detailReuseEditor summary').click();
+ await expect(editor).toHaveValue(/手動編集した本文/);
+ for(const width of [320,390]){await page.setViewportSize({width,height:844});expect(await page.locator('#todayDetailModal').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);}
+});

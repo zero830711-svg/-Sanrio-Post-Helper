@@ -107,7 +107,7 @@ test('API error offers neutral share, but confirmed sold out never offers it eve
  await expect(page.locator('#lovelyDailySafeShare')).toBeHidden();
  await page.route('**/daily-stock-check.php',r=>r.fulfill({status:400,json:{ok:false}}));
  await page.locator('#lovelyDailyStockCheck').click();
- await expect(page.locator('#lovelyDailyStockStatus')).toContainText('確認できませんでした');
+ await expect(page.locator('#lovelyDailyStockStatus')).toContainText('再入荷を確認できるまで共有は保留');
  await expect(page.locator('#lovelyDailySafeShare')).toBeHidden();
  await page.locator('#lovelyConfirmed').check();
  await page.locator('#lovelyPostShare').click();

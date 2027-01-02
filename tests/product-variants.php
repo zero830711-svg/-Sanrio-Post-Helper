@@ -55,3 +55,15 @@ expect_variant(news_product_variants_supported($setDraft,$set,$setSource,'',$set
 $setDraft['drafts'][0]['evidenceIds']=['S1'];$setDraft['drafts'][0]['body'].=' 全8種';
 expect_variant(news_product_variants_supported($setDraft,$set,$setSource,'',$setSuffix,'')===[]);
 echo "Evidence ID and partial approval regression passed.\n";
+
+/* Archive-only rewrite: old prices and release/availability must not be revived. */
+$rewrite=post_ai_input(['mode'=>'rewrite','title'=>'はじめてのソーイングキット','text'=>"はじめてのソーイングキット\n発売予定 10月1日・1200円\n#pr",'links'=>[['url'=>'https://www.amazon.co.jp/s?k=sewing&tag=demo-22'],['url'=>'https://a.r10.to/example?x=1&y=2']]]);
+$rewriteSource=$rewrite['title']."\n".implode("\n",$rewrite['paragraphs']);
+$rewriteSuffix=news_product_variant_suffix($rewrite,'');
+expect_variant(str_contains($rewriteSuffix,'https://www.amazon.co.jp/s?k=sewing&tag=demo-22')&&str_contains($rewriteSuffix,'https://a.r10.to/example?x=1&y=2'));
+foreach(['今日発売','発売予定','10月1日','1200円','在庫あり','予約受付中'] as $badClaim){
+ $rejected=false;try{news_product_variant_row(['body'=>'🎀はじめてのソーイングキット '.$badClaim,'evidence'=>[$rewrite['title']]],0,$rewrite,$rewriteSource,'',$rewriteSuffix,'');}catch(RuntimeException){$rejected=true;}expect_variant($rejected);
+}
+expect_variant(str_contains(news_product_variant_row(['body'=>'🎀はじめてのソーイングキット、手作りが気になる方に💖','evidence'=>[$rewrite['title']]],0,$rewrite,$rewriteSource,'',$rewriteSuffix,'')['text'],'#pr'));
+$noLink=post_ai_input(['mode'=>'rewrite','title'=>'ソーイングキット','text'=>'ソーイングキット','links'=>[]]);
+expect_variant(!str_contains(news_product_variant_suffix($noLink,''),'#pr'));
