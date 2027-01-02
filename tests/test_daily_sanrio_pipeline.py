@@ -111,6 +111,25 @@ class TestDaily(unittest.TestCase):
         self.assertIn('/s?',m.amazon_choice(x,[],at)['url'])
         self.assertIn('/s?',m.amazon_choice(x|{'amazonIdentity':x['amazonIdentity']|{'ambiguous':True}},[row],at)['url'])
         self.assertIsNone(m.amazon_choice(x|{'amazonIdentity':{'jans':[jan,'4550213129846'],'model':'','ambiguous':True}},[row],at))
+    def test_amazon_skater_unlabelled_pattern_jan(self):
+        # Official item page 52196-6-AAC45 has this caption; the historic API
+        # payload was not retained. Exercise its flattened text representation.
+        jan='4973307521966';url='https://item.rakuten.co.jp/casmin/52196-6-aac45/'
+        x=raw('52196-6-aac45','スケーター ポチャッコ 透明アクリル箸 AAC45')
+        x={k:v.replace('sanrio','casmin') if isinstance(v,str) else v for k,v in x.items()}
+        x['caption']='長さ：21cm\n柄名: アフタースクール '+jan
+        item=valid(x);self.assertIsNotNone(item)
+        self.assertEqual(item['amazonIdentity']['jans'],[jan])
+        self.assertIn('k='+jan,m.amazon_choice(item,[],at)['url'])
+        self.assertIn('販売状況は未確認',m.amazon_choice(item,[],at)['label'])
+        # Unknown seller, wrong URL code, incorrect checksum, multiple JANs,
+        # or omitted label provide no new reliable identity.
+        for change in [{'url':url.replace('casmin','sanrio')},{'url':url.replace('52196-6','52197-3')},
+                       {'caption':'柄名: アフタースクール 4973307521967'},
+                       {'caption':x['caption']+'\n柄名: 別柄 4973307711626'},
+                       {'caption':jan},{'caption':''}]:
+            self.assertEqual(m.amazon_identity(x|change)['jans'],[])
+        self.assertIsNone(m.amazon_choice(item|{'amazonIdentity':item['amazonIdentity']|{'ambiguous':True}},[],at))
     def test_amazon_links_hero_refresh_and_comparison(self):
         x=valid(raw());y=valid(raw('cinn','シナモロール ポーチ'))
         x['amazonChoice']={'url':'https://www.amazon.co.jp/s?k=ABC-01&tag='+m.AMAZON_TAG,'label':'Amazonで探す（販売状況は未確認）'}

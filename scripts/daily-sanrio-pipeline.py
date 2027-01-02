@@ -39,6 +39,16 @@ def amazon_identity(raw):
     models={v.upper() for v in re.findall(r'(?:型番|品番|model)[:：\s]+([A-Z][A-Z0-9-]{3,32})(?![A-Z0-9-])',text,re.I) if re.search(r'[0-9]',v)}
     url=urlsplit(str(raw.get('url','')))
     maker=DAILY_MAKERS.get(url.path.strip('/').split('/')[0],'')
+    # Skater's official shop prints the actual JAN after 柄名 rather than
+    # a JAN label (e.g. 柄名: アフタースクール 4973307521966). Accept it
+    # only when the single valid JAN also matches the actual item URL code.
+    # Never derive a JAN from the URL alone or select one of multiple variants.
+    if maker=='スケーター' and url.scheme=='https' and url.netloc=='item.rakuten.co.jp' and not url.query and not url.fragment:
+        sku=re.fullmatch(r'/casmin/([0-9]{5})-([0-9])-[a-zA-Z0-9-]+/',url.path)
+        all_jans={v for v in re.findall(r'(?<![0-9])[0-9]{13}(?![0-9])',text) if valid_jan(v)}
+        pattern_jans={v for v in re.findall(r'柄名[ \t]*[:：][ \t]*[^\r\n]{1,120}?[ \t]+(4973307[0-9]{6})(?![0-9])',text) if valid_jan(v)}
+        if sku and len(all_jans)==1 and all_jans==pattern_jans and next(iter(all_jans))[-6:]==sku[1]+sku[2]:
+            jans=sorted(set(jans)|all_jans)
     # This manufacturer uses series/model identifiers in its official shop URLs.
     if maker=='グルマンディーズ' and not models:
         code=url.path.strip('/').split('/')[-1].upper()
