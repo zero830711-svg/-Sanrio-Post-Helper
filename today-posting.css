@@ -26,3 +26,5 @@
 #todayHomePanel[data-feed]:not([data-feed=focus]):not([data-empty-stock=true]) .today-compact-category{display:none}
 #todayHomePanel[data-empty-stock=true] .today-compact-category:has(#sanrioAmazonToday){display:block}
 #workRestocks .today-restock-photo{display:block;flex:0 0 54px;width:54px;height:54px;object-fit:contain;border-radius:6px}
+/* Keep the existing native detail purchase controls tappable after opening from a folded group. */
+#detailCandidateTools .today-affiliate-link-row>a{min-width:44px}

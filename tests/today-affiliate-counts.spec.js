@@ -65,6 +65,7 @@ test('同じ本の元投稿を展開し、元ごとの商品リンクで投稿�
   await renderToday();
  });
  await expect(page.locator('.today-news-row')).toHaveCount(2);
+ await page.locator('#todayList > details[data-reuse-group]').first().locator('summary').first().click();
  await page.getByText('元投稿2件を見る',{exact:true}).click();
  const alternative=page.locator('.today-original').filter({hasText:'サンリオキャラクターズ ボールペンイラスト帖'});
  await alternative.getByRole('button',{name:'この元投稿で準備',exact:true}).click();

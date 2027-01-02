@@ -25,6 +25,7 @@ function boot(){
  let timer=0,last='',latest=[];
  function update(){
   timer=0;
+  if(counts){if(panel.dataset.feed==='reuse'&&counts.parentElement!==panel)$('todayMoreStatus').after(counts);else if(panel.dataset.feed!=='reuse'&&counts.parentElement!==ops)ops.append(counts);}
   if(panel.dataset.feed!=='focus'){const ref=$('sanrioAmazonReference');if(panel.dataset.emptyStock==='true'){if(ref&&!ref.hidden&&ref.parentElement!==$('sanrioAmazonCards'))$('sanrioAmazonCards').append(ref);const wrapper=$('sanrioAmazonToday')?.closest('details');if(wrapper)wrapper.open=true;}return;}
   const ref=$('sanrioAmazonReference');if(ref&&!ref.hidden&&ref.parentElement!==monitor)monitor.append(ref);
   const daily=$('todayDailyPipelineList');
