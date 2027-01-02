@@ -26,8 +26,8 @@ function boot(){
  function update(){
   timer=0;
   if(counts){if(panel.dataset.feed==='reuse'&&counts.parentElement!==panel)$('todayMoreStatus').after(counts);else if(panel.dataset.feed!=='reuse'&&counts.parentElement!==ops)ops.append(counts);}
-  if(panel.dataset.feed!=='focus'){const ref=$('sanrioAmazonReference');if(panel.dataset.emptyStock==='true'){if(ref&&!ref.hidden&&ref.parentElement!==$('sanrioAmazonCards'))$('sanrioAmazonCards').append(ref);const wrapper=$('sanrioAmazonToday')?.closest('details');if(wrapper)wrapper.open=true;}return;}
-  const ref=$('sanrioAmazonReference');if(ref&&!ref.hidden&&ref.parentElement!==monitor)monitor.append(ref);
+  if(panel.dataset.feed!=='focus'){window.sphSanrioAmazonPlaceReference?.();if(panel.dataset.emptyStock==='true'){const wrapper=$('sanrioAmazonToday')?.closest('details');if(wrapper)wrapper.open=true;}return;}
+  window.sphSanrioAmazonPlaceReference?.();
   const daily=$('todayDailyPipelineList');
   const dailyWaiting=[...daily?.querySelectorAll(':scope > details > summary')||[]].some(s=>s.textContent.startsWith('ブログの再入荷待ち・再確認'));
   compact('todayDailyPipeline','ブログ',!!daily?.querySelector('[data-today-card=blog]')||dailyWaiting||!$('todayDailyEditor')?.hidden);

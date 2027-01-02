@@ -96,8 +96,12 @@ test('iPhone Amazon cards keep large photos inside the left column, compact name
  await page.locator('#todayMonitoring>summary').click();
  const cards=page.locator('#sanrioAmazonReference article');
  await expect(cards).toHaveCount(3);
- await page.locator('#sanrioAmazonReference summary').click();
+ await expect(page.locator('#todayMonitorSections #sanrioAmazonReference')).toBeVisible();
+ await page.locator('#todayMonitorSections #sanrioAmazonReference summary').click();
  await expect(cards.first().locator('img')).toHaveJSProperty('complete',true);
+ await page.evaluate(()=>{window.referenceCard=document.querySelector('#sanrioAmazonReference article');document.dispatchEvent(new Event('sph-ratings-ready'));document.dispatchEvent(new Event('sph-work-sync'));});
+ await expect.poll(()=>page.evaluate(()=>document.querySelector('#sanrioAmazonReference article')===window.referenceCard)).toBe(true);
+ await expect(page.locator('#sanrioAmazonReference')).toHaveAttribute('open','');
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:844});
   const readBoxes=()=>cards.evaluateAll(nodes=>nodes.map(card=>{
