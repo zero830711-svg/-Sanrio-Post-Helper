@@ -7,7 +7,7 @@ function ds_target(array $input):?array{
  $url=$input['url']??null;$code=$input['code']??'';
  if(!is_string($url)||!is_string($code)||!preg_match('~\Ahttps://item\.rakuten\.co\.jp/([a-zA-Z0-9_-]{1,80})/([a-zA-Z0-9_-]{2,80})/\z~D',$url,$m))return null;
  // Sanrio daily editorial feed is confined to direct manufacturer-store product pages.
- if(!in_array($m[1],['sanrio','thank-you-mart','gourmandise'],true))return null;
+ if(!in_array($m[1],['sanrio','thank-you-mart','gourmandise','casmin','cocobeaumo','sun-star','marushin-onlineshop'],true))return null;
  if($code!==''&&!preg_match('/^'.preg_quote($m[1],'/').':[a-zA-Z0-9_-]{1,100}$/D',$code))return null;
  return ['url'=>$url,'shop'=>$m[1],'slug'=>$m[2],'code'=>$code];
 }

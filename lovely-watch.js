@@ -1617,20 +1617,29 @@ yoshikitty|ヨシキティ
     const blog=dailyBlogUrl();if(!blog)return;
     // product-flow passes the untouched source feed for persistence/reopening.
     const raw=externalEditor.dailyItem||{url:item.url,code:item.productInfo?.itemCode,title:item.title,price:item.productInfo?.price,image:item.productInfo?.images?.[0],images:item.productInfo?.images,affiliate:item.ownRakuten,specs:item.productInfo?.specs,checkedAt:item.productInfo?.checkedAt,comparison:item.comparison,blogUrl:blog};
-    const session=dailyStockSession={item:structuredClone(raw),rows:[],inFlight:false,at:0,priceReview:false,staleText:'',priceKey:''};
+    const session=dailyStockSession={item:structuredClone(raw),rows:[],inFlight:false,at:0,priceReview:false,staleText:'',priceKey:'',unverified:false};
     const root=document.createElement('section');root.id='lovelyDailyStockGate';root.className='lovely-post-draft';
     const status=document.createElement('p');status.id='lovelyDailyStockStatus';status.className='backup-note';status.setAttribute('role','status');status.textContent='投稿直前に現在の在庫と価格を確認します。';
     const check=document.createElement('button');check.type='button';check.className='small-btn';check.id='lovelyDailyStockCheck';check.textContent='在庫・価格を今確認';check.onclick=()=>verifyDailyStock(session);
-    root.append(status,check);el('lovelyPostStatus').after(root);
+    const safeShare=document.createElement('button');safeShare.type='button';safeShare.className='small-btn';safeShare.id='lovelyDailySafeShare';safeShare.textContent='価格・在庫を書かずにXへ共有';safeShare.hidden=true;safeShare.onclick=()=>sharePost(true);
+    root.append(status,check,safeShare);el('lovelyPostStatus').after(root);
     // Start early so the normal iPhone share click can retain native activation.
     void verifyDailyStock(session);
   }
   function freshDailyStock(session){
     return session?.rows?.length>0&&session.rows.every(r=>r.status==='in_stock')&&Date.now()-session.at<60000;
   }
+  function dailySafeShareAllowed(session){
+    return !!(session&&session===dailyStockSession&&session.unverified&&!session.inFlight&&!session.rows.some(r=>r.status==='out_of_stock')&&!sphDailyStock.waiting(session.item));
+  }
+  function dailyNeutralShareText(blog){
+    const raw=selected.comparison?'サンリオグッズの比較':String(selected.title||'サンリオグッズ');
+    const name=/[0-9０-９,，.．]+\s*円|在庫|販売中|購入可能|購入可|再入荷|売り切れ|完売|予約受付|値下げ|割引|セール|限定|最安|送料無料|価格|https?:|#|[\r\n]/u.test(raw)?'サンリオグッズ':Array.from(raw.trim()).slice(0,72).join('');
+    return '🎀💖【'+(name||'サンリオグッズ')+'】💖🎀\n\n写真・商品情報・購入先はブログでチェック✨\n'+blog+'\n\n#サンリオ #pr';
+  }
   async function verifyDailyStock(session){
     if(session!==dailyStockSession||session.inFlight)return;
-    session.inFlight=true;session.at=0;const status=el('lovelyDailyStockStatus'),button=el('lovelyDailyStockCheck');button.disabled=true;status.textContent='現在の在庫・価格を確認中…';
+    session.inFlight=true;session.at=0;session.unverified=false;const status=el('lovelyDailyStockStatus'),button=el('lovelyDailyStockCheck'),safe=el('lovelyDailySafeShare');button.disabled=true;safe.hidden=true;status.textContent='現在の在庫・価格を確認中…';
     try{
       const rows=await sphDailyStock.check(session.item);
       // A check completed after switching editors may record a real hold, but
@@ -1643,7 +1652,7 @@ yoshikitty|ヨシキティ
         status.textContent=notes+'。売り切れの商品は再入荷待ちに記録しました。共有は保留です。';return;
       }
       if(rows.some(row=>row.status!=='in_stock')){
-        status.textContent=notes+'。未確認は在庫切れ扱いにしません。再確認してください。';return;
+        session.unverified=true;status.textContent=notes+'。未確認は在庫切れ扱いにしません。再確認するか、価格・在庫を書かないブログ紹介文で共有できます。';return;
       }
       session.at=Math.min(Date.now(),...rows.map(row=>row.checkedAt));
       const changed=rows.filter(row=>row.currentPrice!==row.price);
@@ -1659,8 +1668,8 @@ yoshikitty|ヨシキティ
       else if(selected.productInfo)selected.productInfo={...selected.productInfo,price:rows[0].currentPrice,checkedAt:new Date(rows[0].checkedAt).toISOString(),availability:1};
       if((changed.length||changedAgain)&&!postEdited)updatePostDraft(true);
       status.textContent=notes+(session.priceReview?'。価格が変わりました。本文の価格を見直し、確認欄を付け直してください。ブログの掲載時価格は変えていません。':'（直前確認済み）。共有できます。');
-    }catch(e){if(session===dailyStockSession){session.rows=[];status.textContent='在庫・価格を確認できませんでした。再確認してください。共有は保留です。';}}
-    finally{session.inFlight=false;if(session===dailyStockSession)button.disabled=false}
+    }catch(e){if(session===dailyStockSession){session.unverified=true;status.textContent='在庫・価格を確認できませんでした。再確認するか、価格・在庫を書かないブログ紹介文で共有できます。';}}
+    finally{session.inFlight=false;if(session===dailyStockSession){button.disabled=false;safe.hidden=!dailySafeShareAllowed(session);if(session.unverified&&safe.hidden)status.textContent='在庫の再確認ができませんでした。再入荷を確認できるまで共有は保留です。';}}
   }
   function requireDailyStock(text){
     if(!dailyBlogUrl())return true;
@@ -1700,10 +1709,13 @@ yoshikitty|ヨシキティ
     if(!/(?:^|\s)#pr\s*$/i.test(text))throw new Error('投稿文の最後に #pr を付けてください。');
     return text;
   }
-  function sharePost(){
+  function sharePost(neutral=false){
     const status=el('lovelyPostStatus');try{
-      const text=readyPost();
-      requireDailyStock(text);
+      let text=readyPost();
+      if(neutral===true){
+        if(!dailySafeShareAllowed(dailyStockSession))throw new Error('現在は価格・在庫なしの共有を利用できません。');
+        text=dailyNeutralShareText(dailyBlogUrl());
+      }else requireDailyStock(text);
       if(imageBusy||(imageChoices.size&&files.length!==imageChoices.size))throw new Error('選んだ写真の準備が終わっていません。再試行するか選択を外してください。');
       if(!files.length){
         if(navigator.share){navigator.share({text}).then(()=>{status.textContent='共有先でXを選び、本文を確認して投稿してください。';}).catch(e=>{if(e.name!=='AbortError')status.textContent='共有できませんでした。投稿文をコピーして使ってください。';});}
