@@ -32,7 +32,7 @@ test('global privacy control opts out without sending any event',async({page,con
  await page.locator('#view').click();await page.getByTestId('rk').click();await page.waitForTimeout(150);expect(events).toHaveLength(0);
 });
 test('private Today aggregate distinguishes unavailable, zero clicks on measured article, and partial row',async({page})=>{
- await page.goto('/');
+ await page.goto('/');await page.locator('#homeOperationsTab').click();
  const section=page.locator('#sanrioBlogMetrics');await expect(section).toHaveCount(1);
  await section.locator('summary').click();await expect(section).toContainText('未取得は0件とは異なります');
  const articleMetrics={source:'first_party_interaction_v1',site:origin+'/',state:'available',fromDate:'2026-12-02',toDate:'2026-12-29',checkedAt:'2026-12-30T01:00:00Z',rows:[

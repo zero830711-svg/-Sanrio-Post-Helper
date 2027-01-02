@@ -140,7 +140,7 @@ function buildCard(ip,r){
  }card.append(links);
  const acts=element('div','dot-research-actions');
  if(canPrepare){
-  const img=element('img','dot-research-thumb');img.src=photos(r)[0];img.alt='確認済み商品写真';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.hidden=true;};card.insertBefore(img,links);
+  const img=element('img','dot-research-thumb');img.src=photos(r)[0];img.alt='確認済み商品写真';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.hidden=true;};card.insertBefore(img,links);if(ip==='sanrio'&&r.reviewState==='new')card.dataset.postingReady='Dot確認済み';
   const prepare=btn('投稿準備',async()=>{prepare.disabled=true;try{await openReady(ip,r);}catch(e){const live=$('dotResearch-'+ip)?.querySelector('[data-dot-status]');if(live)live.textContent=e.message;else status.textContent=e.message;}finally{prepare.disabled=false;}});
   prepare.classList.add('dot-prepare');acts.append(prepare);const status=element('p','backup-note','');status.setAttribute('role','status');card.append(status);
  }
@@ -175,8 +175,8 @@ async function load(ip,force=false){
  catch(e){c.error=e.message;c.at=Math.floor(Date.now()/1000);}finally{c.loading=false;render(ip);}
 }
 function init(){
- const s=$('todayNow'),c=$('otaTodayList');if(s)create('sanrio',s);if(c)create('chiikawa',c);
- function visible(ip){const e=$('dotResearch-'+ip);return e&&e.getClientRects().length>0;}
+ const s=$('todayDotAnchor')||$('todayNow'),c=$('otaTodayList');if(s)create('sanrio',s);if(c)create('chiikawa',c);
+ function visible(ip){const e=$('dotResearch-'+ip);return e&&(ip==='sanrio'?!$('todayHomePanel').hidden&&$('accountSanrio').getAttribute('aria-pressed')==='true':e.getClientRects().length>0);}
  function active(){for(const ip of ['sanrio','chiikawa'])if(visible(ip))load(ip);}
  // Visibility only, no background refresh while an account/tab is hidden.
  document.addEventListener('click',()=>setTimeout(active,50),{passive:true});

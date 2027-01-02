@@ -87,6 +87,7 @@ test('reported three mascot mobile stand captions group despite different photos
  await expect(page.locator('.today-news-row')).toHaveCount(2);
  const group=page.locator('.today-news-row').filter({has:page.getByText('元投稿3件を見る',{exact:true})});
  await expect(group.locator('h3')).toHaveText('グルマンディーズ マスコットモバイルスタンド');
+ await page.locator('#todayList > details[data-reuse-group]').first().locator('summary').first().click();
  await group.getByText('元投稿3件を見る',{exact:true}).click();
  await expect(group.locator('.today-original')).toHaveCount(3);
  await group.locator('.today-original').filter({hasText:'人気商品ピックアップ'}).getByRole('button',{name:'この元投稿で準備'}).click();
@@ -121,6 +122,7 @@ test('sold-out post and duplicate move to persistent restock shelf; same product
  await page.reload();
  await expect(page.locator('#todayRestockSummary')).toHaveText('再入荷待ち（1件）');
  await expect(page.locator('#todayList')).not.toContainText('旅行日記');
+ await page.locator('#todayMonitoring>summary').click();
  await page.locator('#todayRestockSummary').click();
  await expect(page.locator('#todayRestockRows a[href="https://www.amazon.co.jp/dp/B0FX3B4VS4/"]')).toHaveCount(1);
  for(const width of [320,390]){await page.setViewportSize({width,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}

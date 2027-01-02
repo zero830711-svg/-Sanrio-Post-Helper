@@ -44,6 +44,7 @@ test('iPhone Today board orders four sections and shows each exact product once;
  const duplicate=page.locator('#todayList article').filter({hasText:item.title});
  const other=page.locator('#todayList article').filter({hasText:'クロミ マスコット'});
  await expect(daily).toBeVisible();
+ await page.locator('#todayList > details[data-reuse-group]').first().locator('summary').first().click();
  await expect(duplicate).toHaveAttribute('data-today-secondary','true');
  await expect(duplicate).toBeHidden();
  await expect(other).toBeVisible();
@@ -56,7 +57,7 @@ test('iPhone Today board orders four sections and shows each exact product once;
   await page.setViewportSize({width,height:844});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   for(const b of await page.locator('#workQuick button').all())expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  expect(await page.evaluate(()=>['todayNow','todayDailyPipeline','todaySignals','todayReuseHeading'].map(id=>document.getElementById(id).getBoundingClientRect().top).every((top,i,a)=>i===0||top>a[i-1]))).toBe(true);
+  expect(await page.evaluate(()=>['todayNow','todayDailyPipeline','todaySignals','todayReuseHeading'].map(id=>(document.getElementById(id).closest('.today-compact-category')||document.getElementById(id)).getBoundingClientRect().top).every((top,i,a)=>i===0||top>a[i-1]))).toBe(true);
  }
  // Repost mode deliberately reveals all original candidates, independently of
  // the Today dedup toggle.

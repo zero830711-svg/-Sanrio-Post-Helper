@@ -6,7 +6,7 @@ test('Today displays actual count, releases before wholesale variants and retain
  const items=[
   {source:'GoodsMart（卸）',title:'ボンボンドロップシール ミニ チェック ハローキティ ピンク (型番：S8825653)',url:base+'pink',schedule:'2027年6月 発売予定（卸掲載）',at:now-3600000},
   {source:'GoodsMart（卸）',title:'ボンボンドロップシール ミニ チェック ハローキティ 赤 (型番：S8825645)',url:base+'red',schedule:'2027年6月 発売予定（卸掲載）',at:now-3600000},
-  {source:'サンリオ公式',title:'今日のニュース',url:'https://www.sanrio.co.jp/news/goods/example/',at:now-60000}
+  {source:'サンリオ公式',title:'今日のニュース',url:'https://www.sanrio.co.jp/news/goods/example/',at:now-60000,image:'https://example.org/photo.png'}
  ];
  await page.route('**/flash-push.php?**',r=>r.fulfill({json:{checked:now,active:['GoodsMart','サンリオ公式'],rows:items}}));
  await page.route(/^https:\/\//,r=>r.fulfill({json:{ok:true,items:[]}}));
@@ -18,13 +18,14 @@ test('Today displays actual count, releases before wholesale variants and retain
  await page.evaluate(()=>document.dispatchEvent(new Event('sph-work-refresh')));
  await expect(page.locator('#todayActionTop')).toContainText('明日発売の商品');
  await expect(page.locator('#workQuick [data-work-go=todayActionTop]')).toHaveText('発売・予約 1件');
- await expect(page.locator('#flashStatus')).toContainText('1件・先行発見 1件');
- await expect(page.locator('#flashRows').getByText('先行発見（卸掲載・7日より先） 1件')).toBeVisible();
- await expect(page.locator('#flashRows').getByText(/S8825653/)).toBeHidden();
- await page.locator('#flashRows').getByText('先行発見（卸掲載・7日より先） 1件').click();
- await page.locator('#flashRows').getByText('ボンボンドロップシール ミニ チェック ハローキティ（2種）').click();
- await expect(page.locator('#flashRows a[href$="/pink"]')).toBeVisible();
- await expect(page.locator('#flashRows a[href$="/red"]')).toBeVisible();
+ await expect(page.locator('#flashStatus')).toContainText('投稿準備 1件・先行発見 1件');
+ await page.locator('#todayMonitoring>summary').click();
+ await expect(page.locator('#todayFlashMonitoring').getByText('先行発見（卸掲載・7日より先） 1件')).toBeVisible();
+ await expect(page.locator('#todayFlashMonitoring').getByText(/S8825653/)).toBeHidden();
+ await page.locator('#todayFlashMonitoring').getByText('先行発見（卸掲載・7日より先） 1件').click();
+ await page.locator('#todayFlashMonitoring').getByText('ボンボンドロップシール ミニ チェック ハローキティ（2種）').click();
+ await expect(page.locator('#todayFlashMonitoring a[href$="/pink"]')).toBeVisible();
+ await expect(page.locator('#todayFlashMonitoring a[href$="/red"]')).toBeVisible();
  expect(await page.locator('#todayActionTop').evaluate(el=>el.compareDocumentPosition(document.querySelector('#flashBox'))&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:844});
@@ -55,16 +56,18 @@ test('zero-result auto recovery refreshes once and keeps only verified buyable A
  const old={...item,asin:'B000000002',url:'https://www.amazon.co.jp/dp/B000000002?tag='+tag,checkedAt:checkedAt-1900};
  await page.route('**/amazon-creators.php?**',r=>r.fulfill({json:{ok:true,configured:true,partnerTag:tag,makerChecks:[{maker:item.maker,checkedAt,count:1}],items:[item,old],nextAt:0}}));
  await page.goto('/');
- await expect(page.locator('#sanrioAmazonCards article')).toHaveCount(1);
+ await expect(page.locator('#sanrioAmazonReference article')).toHaveCount(1);
  await page.evaluate(()=>{window.retryCount=0;window.newsLoad=async()=>{window.retryCount++;return true};lovelyWatch.refresh=async()=>true;});
  await page.locator('#todayModeDetails>summary').click();
  await page.locator('#todayModes').getByRole('button',{name:'本日発見',exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>window.retryCount)).toBe(1);
  await expect(page.locator('#todayFeed')).not.toContainText('弁当箱');
- await expect(page.locator('#sanrioAmazonCards article')).toHaveCount(1);
+ await expect(page.locator('#sanrioAmazonReference article')).toHaveCount(1);
+ await page.locator('#sanrioAmazonToday').evaluate(e=>e.closest('details')?.setAttribute('open',''));
  await expect(page.locator('#sanrioAmazonReference summary')).toBeVisible();
- await expect(page.locator('#sanrioAmazonCards a').filter({hasText:'Amazonで確認'})).toHaveAttribute('href',item.url);
+ await expect(page.locator('#sanrioAmazonReference a').filter({hasText:'Amazonで確認'})).toHaveAttribute('href',item.url);
  await page.locator('#todayModes').getByRole('button',{name:'意外な新作',exact:true}).click();
+ await page.locator('#sanrioAmazonToday').evaluate(e=>e.closest('details')?.setAttribute('open',''));
  await expect(page.locator('#sanrioAmazonReference summary')).toBeVisible();
  expect(await page.evaluate(()=>window.retryCount)).toBe(1);
 });

@@ -16,7 +16,7 @@ async function setup(page,{items=[],daily=null,monitor=null}={}){
 test('Amazon source-only candidates are not counted as ready and remain folded; previous-day blog shows pending rather than today zero',async({page})=>{
  const items=[make(1,'キティ 弁当箱','スケーター',800),make(2,'クロミ ポーチ','マリモクラフト',1700),make(3,'ポチャッコ マグ','スケーター',2500)];
  await setup(page,{items,daily:{ok:true,day:'2026-12-30',checkedAt:'2026-12-30T02:08:00Z',items:[],publishedCount:3}});
- await expect(page.locator('#sanrioAmazonCards article')).toHaveCount(3);
+ await expect(page.locator('#sanrioAmazonReference article')).toHaveCount(3);
  await expect(page.locator('#workQuick [data-work-go=todayNow]')).not.toHaveText('今すぐ投稿 3件');
  await expect(page.locator('#sanrioAmazonCards [data-today-card=amazon]')).toHaveCount(0);
  await expect(page.locator('#sanrioAmazonReference summary')).toContainText('写真待ち 3件');
@@ -43,7 +43,7 @@ test('fresh exact monitor stock promotes real linked items, negative results rem
  await expect(page.locator('#todayList')).toContainText('Amazon在庫確認');
  await expect(page.locator('#todayList')).not.toContainText('クロミ マグカップ');
  await expect(page.locator('#todayMonitorUnavailableSummary')).toContainText('1件');
- await page.locator('#todayMonitorUnavailableSummary').click();
+ await page.locator('#todayMonitoring>summary').click();await page.locator('#todayMonitorUnavailableSummary').click();
  await expect(page.locator('#todayMonitorUnavailableRows')).toContainText('クロミ マグカップ');
  expect(await page.evaluate(async()=> (await dbGetAll()).find(x=>x.id==='c').amazon)).toBe(search.amazon);
 });
@@ -73,6 +73,7 @@ test('PEZ screenshot groups independent overview cards, retains individual origi
  const card=page.locator('#todayList article.today-news-row').filter({hasText:'はぴだんぶい'});
  await expect(card).toHaveCount(1);
  await expect(card).toContainText('1,126クリック');
+ await page.locator('#todayList > details[data-reuse-group]').first().locator('summary').first().click();
  await card.locator('.today-originals summary').click();
  await expect(card.locator('.today-original')).toHaveCount(3);
  await card.locator('.today-original button[data-id="pez-one"]').click();

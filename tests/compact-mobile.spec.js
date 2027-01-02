@@ -30,6 +30,7 @@ test('詳細の操作を上部に表示し、本文と写真の拡大から戻�
 test('一覧は右の1ボタンで開き、詳細のリンクを横書きで確認できる',async({page})=>{
  for(const width of [390,375,320]){
   await page.setViewportSize({width,height:844});await seed(page);
+  await page.locator('#todayList > details[data-reuse-group]').first().locator('summary').first().click();
   const card=page.locator('.today-news-row').first();
   await expect(card.getByRole('button')).toHaveCount(1);
   await card.getByRole('button',{name:'投稿準備'}).click();

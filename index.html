@@ -680,6 +680,7 @@
 <div id="todayProgress" class="today-progress"></div><p id="todayTaskCounts" class="today-task-counts" aria-live="polite">発売等・速報・再投稿を確認中</p><button id="todayStockUndo" type="button" class="small-btn" hidden>販売状況の記録を取り消す</button>
 </div>
 </div>
+<section id="todayTopPicks" class="today-top-picks" aria-labelledby="todayTopPicksTitle"><h3 id="todayTopPicksTitle">今日のおすすめ（最大3件）</h3><p class="backup-note" id="todayTopPicksStatus">投稿に使える候補を確認中…</p><div id="todayTopPicksRows"></div></section>
 <nav id="workQuick" aria-label="今日の候補へ移動"><button type="button" class="small-btn" data-work-go="todayNow">今すぐ投稿</button><button type="button" class="small-btn" data-work-go="todayDailyPipeline">ブログ</button><button type="button" class="small-btn" data-work-go="todayActionTop">発売・予約</button><button type="button" class="small-btn" data-work-go="todaySignals">再入荷・値下げ</button><button type="button" class="small-btn" data-work-go="todayReuseHeading">再投稿</button></nav>
 <details id="todayModeDetails"><summary>詳しく絞り込む（意外な新作・本日発見など）</summary><div id="todayModes" class="mini-controls"></div></details><button id="todayDuplicateToggle" type="button" class="small-btn" aria-expanded="false" hidden>同じ商品・元投稿も表示</button>
 <section id="todayNow" class="today-board-section" aria-labelledby="todayNowHeading"><h3 id="todayNowHeading" class="today-board-label">今すぐ投稿・準備候補</h3>
@@ -707,6 +708,7 @@
 <div id="todayReuseHeading" class="today-group-head"><h3 class="today-group-title">再投稿おすすめ</h3><span id="todayReuseSummary" class="backup-note"></span></div>
 <div id="todayList" class="today-list"></div>
 <button id="todayMore" class="small-btn" type="button" hidden>もっと見る</button><p id="todayMoreStatus" class="backup-note" aria-live="polite"></p>
+<details id="todayMonitoring" class="today-monitoring"><summary>先行発見・確認待ち</summary><p class="backup-note">予約開始・再入荷・写真公開を確認してから投稿候補に移します。</p><div id="todayFlashMonitoring"></div><div id="todayNewMonitoring"></div><div id="todayDotAnchor"></div><div id="todayMonitorSections"></div></details>
 <div id="workExtras"><details><summary>クリック・成果実績から選ぶ</summary><div id="workRevenue"></div></details><details><summary>海外の注目商品</summary><div id="workOverseas"></div></details><details><summary>季節のおすすめ</summary><div id="workSeason"></div></details></div>
 <details id="plusBlogBox" hidden><summary>ブログ候補・最大3件</summary><div id="plusBlog"></div></details>
 <details id="archiveInsights" class="today-selection-help" hidden><summary>過去の実績から選ぶ・ブログ準備</summary><div></div></details>
@@ -1488,11 +1490,11 @@
 <script async src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 <script src="./domestic-candidates.js?v=2026.12.22-3712"></script>
 <script src="./candidate-backup.js?v=20261015-3533"></script>
-<script src="./work-sync.js?v=2026.12.31-3816"></script><script src="./product-group.js?v=2026.12.31-3816"></script><script src="./today-organization.js?v=2026.12.31-3816"></script><script src="./today-ops.js?v=2026.12.31-3817"></script>
+<script src="./work-sync.js?v=2026.12.31-3816"></script><script src="./product-group.js?v=2026.12.31-3816"></script><script src="./today-organization.js?v=2026.12.31-3816"></script><script src="./today-ops.js?v=2027.01.02-3833"></script>
 <script src="./archive-score.js?v=3775"></script>
 <script src="./product-copy-style.js?v=2026.12.31-3816"></script>
 <script src="./today-plus.js?v=3780"></script>
-<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=3828"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=4"></script><script src="./app.js?v=2027.01.02-3831"></script>
+<link rel="stylesheet" href="./sanrio-sites-dashboard.css?v=3818"><link rel="stylesheet" href="./today-action-insights.css?v=3818"><script src="./today-action-insights.js?v=2027.01.02-3833"></script><script src="./sanrio-sites-dashboard.js?v=3821-threads"></script><script src="./sanrio-insights.js?v=2027.01.02-3833"></script><script src="./app.js?v=2027.01.02-3833"></script>
 <script src="./candidate-edit.js?v=2027.01.01-3827"></script>
 <script src="./reuse-draft.js?v=2026.12.31-3816"></script>
 <script src="./amazon-reports.js?v=20261001-3390"></script>
@@ -1504,7 +1506,7 @@
 <script src="./news-collage.js?v=2026.12.16-3654"></script>
 <script src="./news.js?v=2026.12.31-3816"></script>
 <script src="./sanrio-overseas.js?v=2026.12.31-3816"></script>
-<script defer src="./flash.js?v=2027.01.01-3829"></script>
+<script defer src="./flash.js?v=2027.01.02-3833"></script>
 <script defer src="./flash-settings.js?v=2026.12.31-3821"></script>
 <script src="./post-ai.js?v=20261005-3451"></script>
 <script>
@@ -1522,13 +1524,13 @@ window.addEventListener("load",()=>{
 });
 </script>
 <script src="./blog-export.js?v=20261018-catalog2"></script>
-<script src="./sanrio-blog-metrics.js?v=2026.12.31-3816-insights"></script>
+<script src="./sanrio-blog-metrics.js?v=2027.01.02-3833"></script>
 <script src="./product-flow.js?v=2026.12.31-3821"></script>
 <script src="./sanrio-theme.js?v=2026.12.31-3816"></script>
 <script src="./amazon-product-search.js?v=2026.12.31-3816"></script>
-<script src="./sanrio-amazon-today.js?v=2027.01.02-3832"></script>
+<script src="./sanrio-amazon-today.js?v=2027.01.02-3833"></script>
 <script src="./surprise-picks.js?v=2026.12.16-3651"></script>
-<script src="./post-queue.js?v=2026.12.31-3816"></script>
+<script src="./post-queue.js?v=2027.01.02-3833"></script>
 <link rel="stylesheet" href="./post-quick.css?v=3821"><script src="./post-quick.js?v=3821"></script><script src="./ai-quality-view.js?v=3821"></script>
 <script src="./recall.js?v=2026.12.31-3816"></script>
 <script src="./x-zip-update.js?v=4"></script>
@@ -1569,7 +1571,7 @@ window.addEventListener("load",()=>{
   <div id="sphIgImportList" aria-label="保存済みのInstagram投稿"></div>
 </dialog>
 <script src="./instagram-import.js?v=2027.01.01-3824"></script>
-<link rel="stylesheet" href="./dot-research.css?v=3831"><script src="./dot-research.js?v=3831"></script>
+<link rel="stylesheet" href="./dot-research.css?v=3831"><link rel="stylesheet" href="./today-posting.css?v=3833"><script src="./today-posting.js?v=3833"></script><script src="./dot-research.js?v=2027.01.02-3833"></script>
 </body>
 </html>
 
