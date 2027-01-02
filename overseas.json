@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "fetchedAt": "2027-01-02T06:45:14.662566+00:00",
+  "fetchedAt": "2027-01-02T15:30:00.680661+00:00",
   "sources": [
     {
       "id": "tw_sanrio",
@@ -127,8 +127,9 @@
       "region": "KR",
       "url": "https://www.toytronmall.co.kr/goods/goods_list.?cateCd=018010",
       "mode": "auto",
-      "state": "ok",
-      "count": 3
+      "state": "stale",
+      "count": 3,
+      "note": "<urlopen error timed out>"
     },
     {
       "id": "gs25",
@@ -182,7 +183,7 @@
       "url": "https://gotoptoy.com/collections/sanrio?sort_by=created-descending",
       "mode": "auto",
       "state": "ok",
-      "count": 7
+      "count": 6
     },
     {
       "id": "popmart",
@@ -1613,7 +1614,8 @@
       "listing": true,
       "manualVerified": false,
       "firstSeen": "2026-12-26",
-      "photoState": "listed"
+      "photoState": "listed",
+      "previous": true
     },
     {
       "identity": "toptoy:d18fc6561189057304cf81be",
