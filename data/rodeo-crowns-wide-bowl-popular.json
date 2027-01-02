@@ -1,24 +1,7 @@
 {
-    "fetchedAt": "2027-01-01T22:27:17+00:00",
+    "fetchedAt": "2027-01-02T06:49:56+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG6069/",
-            "title": "(サンリオキャラクターズ)KITTY スリッポン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/069/rg6069-01_1.jpg",
-            "price": "7,040円",
-            "preorder": false,
-            "stock": {
-                "variant-97613043": false,
-                "variant-97613045": false,
-                "variant-97613044": false,
-                "variant-97613046": true
-            },
-            "prices": {
-                "sku-01": 7040,
-                "sku-03": 7040
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/TE2673/",
             "title": "(サンリオキャラクターズ)カーディガン",
@@ -51,6 +34,23 @@
                 "sku-05": 6435,
                 "sku-03": 6435,
                 "sku-01": 6435
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG6069/",
+            "title": "(サンリオキャラクターズ)KITTY スリッポン",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/069/rg6069-01_1.jpg",
+            "price": "7,040円",
+            "preorder": false,
+            "stock": {
+                "variant-97613043": false,
+                "variant-97613045": false,
+                "variant-97613044": false,
+                "variant-97613046": true
+            },
+            "prices": {
+                "sku-01": 7040,
+                "sku-03": 7040
             }
         },
         {
@@ -92,38 +92,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/RG3651/",
-            "title": "(サンリオキャラクターズ)BIG KITTY リュック",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/651/rg3651-01_1.jpg",
-            "price": "7,040円",
-            "preorder": false,
-            "stock": {
-                "variant-97599450": false,
-                "variant-97611578": false
-            },
-            "prices": {
-                "sku-01": 7040,
-                "sku-02": 7040
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SQ3639/",
-            "title": "(サンリオキャラクターズ)ミニトートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/639/sq3639-02_1.jpg",
-            "price": "2,200円",
-            "preorder": false,
-            "stock": {
-                "variant-99059505": false,
-                "variant-99059506": false,
-                "variant-99548752": false
-            },
-            "prices": {
-                "sku-02": 2200,
-                "sku-01": 2200,
-                "sku-03": 2200
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SK5835/",
             "title": "(サンリオキャラクターズ)サマーマスコットホルダー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/835/sk5835-01_1.jpg",
@@ -140,26 +108,6 @@
                 "sku-02": 2673,
                 "sku-03": 2673,
                 "sku-04": 2673
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SK5849/",
-            "title": "(HELLOKITTY)アップリケスウェットパンツ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/sk5849-01_1.jpg",
-            "price": "6,435円",
-            "preorder": false,
-            "stock": {
-                "variant-98885559": false,
-                "variant-98885562": true,
-                "variant-98885560": false,
-                "variant-98885563": true,
-                "variant-98885561": false,
-                "variant-98885564": true
-            },
-            "prices": {
-                "sku-01": 6435,
-                "sku-03": 6435,
-                "sku-05": 6435
             }
         },
         {
@@ -185,6 +133,43 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/SQ3639/",
+            "title": "(サンリオキャラクターズ)ミニトートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/639/sq3639-02_1.jpg",
+            "price": "2,200円",
+            "preorder": false,
+            "stock": {
+                "variant-99059505": false,
+                "variant-99059506": false,
+                "variant-99548752": false
+            },
+            "prices": {
+                "sku-02": 2200,
+                "sku-01": 2200,
+                "sku-03": 2200
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SK5849/",
+            "title": "(HELLOKITTY)アップリケスウェットパンツ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/849/sk5849-01_1.jpg",
+            "price": "6,435円",
+            "preorder": false,
+            "stock": {
+                "variant-98885559": false,
+                "variant-98885562": true,
+                "variant-98885560": false,
+                "variant-98885563": true,
+                "variant-98885561": false,
+                "variant-98885564": true
+            },
+            "prices": {
+                "sku-01": 6435,
+                "sku-03": 6435,
+                "sku-05": 6435
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SU7417/",
             "title": "(サンリオキャラクターズ)トートバッグ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/417/su7417-01_1.jpg",
@@ -199,6 +184,21 @@
                 "sku-01": 3762,
                 "sku-02": 3762,
                 "sku-03": 3762
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/RG3651/",
+            "title": "(サンリオキャラクターズ)BIG KITTY リュック",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/651/rg3651-01_1.jpg",
+            "price": "7,040円",
+            "preorder": false,
+            "stock": {
+                "variant-97599450": false,
+                "variant-97611578": false
+            },
+            "prices": {
+                "sku-01": 7040,
+                "sku-02": 7040
             }
         },
         {

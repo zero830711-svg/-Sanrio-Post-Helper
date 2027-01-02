@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T22:32:44+00:00",
+    "fetchedAt": "2027-01-02T06:55:20+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -13,21 +13,6 @@
             },
             "prices": {
                 "sku-01": 1320
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SA9180/",
-            "title": "Hello Kitty * SHIPS any: ハローキティ プリント トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/180/sa9180-02_1.jpg",
-            "price": "2,310円",
-            "preorder": false,
-            "stock": {
-                "variant-98469107": false,
-                "variant-98469108": true
-            },
-            "prices": {
-                "sku-02": 2310,
-                "sku-01": 2310
             }
         },
         {
@@ -45,6 +30,21 @@
                 "sku-01": 5500,
                 "sku-02": 5500,
                 "sku-03": 5500
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SA9180/",
+            "title": "Hello Kitty * SHIPS any: ハローキティ プリント トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/180/sa9180-02_1.jpg",
+            "price": "2,310円",
+            "preorder": false,
+            "stock": {
+                "variant-98469107": false,
+                "variant-98469108": true
+            },
+            "prices": {
+                "sku-02": 2310,
+                "sku-01": 2310
             }
         },
         {

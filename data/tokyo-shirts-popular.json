@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T22:40:06+00:00",
+    "fetchedAt": "2027-01-02T07:02:12+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -10,19 +10,6 @@
             "preorder": false,
             "stock": {
                 "variant-97197318": true
-            },
-            "prices": {
-                "sku-01": 3289
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QX6153/",
-            "title": "【ポチャッコ×TOKYO SHIRTS】 サンリオキャラクター ネクタイ チェンジタイ ビジネス ギフト BM15J500GHAM2PK-19-972",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/153/qx6153-01_1.jpg",
-            "price": "3,289円",
-            "preorder": false,
-            "stock": {
-                "variant-97196645": true
             },
             "prices": {
                 "sku-01": 3289
@@ -42,13 +29,13 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/QX6148/",
-            "title": "【HELLO KITTY×TOKYO SHIRTS】サンリオキャラクター ネクタイ チェンジタイ ビジネス ギフト BM15J500GHAM2PK-19-966",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/148/qx6148-01_1.jpg",
+            "url": "https://brandavenue.rakuten.co.jp/item/QX6153/",
+            "title": "【ポチャッコ×TOKYO SHIRTS】 サンリオキャラクター ネクタイ チェンジタイ ビジネス ギフト BM15J500GHAM2PK-19-972",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/153/qx6153-01_1.jpg",
             "price": "3,289円",
             "preorder": false,
             "stock": {
-                "variant-97197765": true
+                "variant-97196645": true
             },
             "prices": {
                 "sku-01": 3289
@@ -75,6 +62,19 @@
             "preorder": false,
             "stock": {
                 "variant-97198099": true
+            },
+            "prices": {
+                "sku-01": 3289
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QX6148/",
+            "title": "【HELLO KITTY×TOKYO SHIRTS】サンリオキャラクター ネクタイ チェンジタイ ビジネス ギフト BM15J500GHAM2PK-19-966",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/148/qx6148-01_1.jpg",
+            "price": "3,289円",
+            "preorder": false,
+            "stock": {
+                "variant-97197765": true
             },
             "prices": {
                 "sku-01": 3289

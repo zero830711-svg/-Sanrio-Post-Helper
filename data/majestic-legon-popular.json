@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T22:31:10+00:00",
+    "fetchedAt": "2027-01-02T06:53:17+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -63,6 +63,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/QV1507/",
+            "title": "ハローキティ クラシカルバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/507/qv1507-02_1.jpg",
+            "price": "4,851円",
+            "preorder": false,
+            "stock": {
+                "variant-97264148": true,
+                "variant-97264147": false
+            },
+            "prices": {
+                "sku-02": 4851,
+                "sku-01": 4851
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/PN8276/",
             "title": "サンリオキャラクターズ 総柄トート",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/276/pn8276-01_1.jpg",
@@ -77,6 +92,21 @@
                 "sku-01": 2899,
                 "sku-03": 2899,
                 "sku-02": 2899
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SE1969/",
+            "title": "ハローキティ ボディバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/969/se1969-02_1.jpg",
+            "price": "4,257円",
+            "preorder": false,
+            "stock": {
+                "variant-98859230": true,
+                "variant-98859231": true
+            },
+            "prices": {
+                "sku-02": 4257,
+                "sku-01": 4257
             }
         },
         {
@@ -96,36 +126,6 @@
                 "sku-02": 10120,
                 "sku-01": 10120,
                 "sku-03": 10120
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QV1507/",
-            "title": "ハローキティ クラシカルバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/507/qv1507-02_1.jpg",
-            "price": "4,851円",
-            "preorder": false,
-            "stock": {
-                "variant-97264148": true,
-                "variant-97264147": false
-            },
-            "prices": {
-                "sku-02": 4851,
-                "sku-01": 4851
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SE1969/",
-            "title": "ハローキティ ボディバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/969/se1969-02_1.jpg",
-            "price": "4,257円",
-            "preorder": false,
-            "stock": {
-                "variant-98859230": true,
-                "variant-98859231": true
-            },
-            "prices": {
-                "sku-02": 4257,
-                "sku-01": 4257
             }
         },
         {
@@ -159,6 +159,21 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/QY2384/",
+            "title": "ハローキティ  ツイードベレー帽",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/384/qy2384-02_1.jpg",
+            "price": "3,740円",
+            "preorder": false,
+            "stock": {
+                "variant-97264987": true,
+                "variant-97264985": true
+            },
+            "prices": {
+                "sku-02": 3740,
+                "sku-01": 3740
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/RA6714/",
             "title": "ハローキティ エンジェルデコスニーカー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/714/ra6714-02_1.jpg",
@@ -177,21 +192,6 @@
             "prices": {
                 "sku-02": 7700,
                 "sku-01": 7700
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QY2384/",
-            "title": "ハローキティ  ツイードベレー帽",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/384/qy2384-02_1.jpg",
-            "price": "3,740円",
-            "preorder": false,
-            "stock": {
-                "variant-97264987": true,
-                "variant-97264985": true
-            },
-            "prices": {
-                "sku-02": 3740,
-                "sku-01": 3740
             }
         }
     ]

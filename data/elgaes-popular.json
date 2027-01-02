@@ -1,22 +1,7 @@
 {
-    "fetchedAt": "2027-01-01T22:27:29+00:00",
+    "fetchedAt": "2027-01-02T06:50:13+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR5273/",
-            "title": "【WEB限定商品】sanrio(サンリオ)トートバッグ クロミ・ハローキティ SAN-0121",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/273/sr5273-01_1.jpg",
-            "price": "3,696円",
-            "preorder": false,
-            "stock": {
-                "variant-99110226": true,
-                "variant-99110227": true
-            },
-            "prices": {
-                "sku-01": 3696,
-                "sku-02": 3696
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/SS8561/",
             "title": "HELLO KITTY(ハローキティ) 口金ミニ財布 キルティング KT-W5272",
@@ -30,6 +15,21 @@
             "prices": {
                 "sku-01": 7150,
                 "sku-02": 7150
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR5273/",
+            "title": "【WEB限定商品】sanrio(サンリオ)トートバッグ クロミ・ハローキティ SAN-0121",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/273/sr5273-01_1.jpg",
+            "price": "3,696円",
+            "preorder": false,
+            "stock": {
+                "variant-99110226": true,
+                "variant-99110227": true
+            },
+            "prices": {
+                "sku-01": 3696,
+                "sku-02": 3696
             }
         },
         {
@@ -110,23 +110,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TB2427/",
-            "title": "Sanrio characters(サンリオキャラクターズ) プリントトートバッグ / ハローキティ KT-5301",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/427/tb2427-03_1.jpg",
-            "price": "1,430円",
-            "preorder": false,
-            "stock": {
-                "variant-99570824": true,
-                "variant-99570825": true,
-                "variant-99570826": true
-            },
-            "prices": {
-                "sku-03": 1430,
-                "sku-02": 1430,
-                "sku-01": 1430
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SV8204/",
             "title": "sanrio characters(サンリオキャラクターズ) マルチケースチャーム チャーム付き SAN-0073 / ハローキティ ギャルシリーズ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/204/sv8204-02_1.jpg",
@@ -158,6 +141,23 @@
             "prices": {
                 "sku-02": 15730,
                 "sku-01": 15730
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TB2427/",
+            "title": "Sanrio characters(サンリオキャラクターズ) プリントトートバッグ / ハローキティ KT-5301",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/427/tb2427-03_1.jpg",
+            "price": "1,430円",
+            "preorder": false,
+            "stock": {
+                "variant-99570824": true,
+                "variant-99570825": true,
+                "variant-99570826": true
+            },
+            "prices": {
+                "sku-03": 1430,
+                "sku-02": 1430,
+                "sku-01": 1430
             }
         },
         {
@@ -197,21 +197,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SR5274/",
-            "title": "【ELGAES限定】sanrio(サンリオ)ティニーバッグ クロミ・ハローキティ SAN-0122",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/274/sr5274-02_1.jpg",
-            "price": "2,552円",
-            "preorder": false,
-            "stock": {
-                "variant-99110216": true,
-                "variant-99110217": false
-            },
-            "prices": {
-                "sku-02": 2552,
-                "sku-01": 2552
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC5544/",
             "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY リールコード付きパスコインケース PJKT-W001",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/544/tc5544-02_1.jpg",
@@ -239,6 +224,21 @@
             "prices": {
                 "sku-02": 4180,
                 "sku-01": 4180
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SR5274/",
+            "title": "【ELGAES限定】sanrio(サンリオ)ティニーバッグ クロミ・ハローキティ SAN-0122",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/274/sr5274-02_1.jpg",
+            "price": "2,552円",
+            "preorder": false,
+            "stock": {
+                "variant-99110216": true,
+                "variant-99110217": false
+            },
+            "prices": {
+                "sku-02": 2552,
+                "sku-01": 2552
             }
         },
         {
@@ -274,21 +274,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TC5546/",
-            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY 口金ミニ財布 PJKT-W012",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/546/tc5546-01_1.jpg",
-            "price": "14,080円",
-            "preorder": false,
-            "stock": {
-                "variant-99643418": true,
-                "variant-99643419": true
-            },
-            "prices": {
-                "sku-01": 14080,
-                "sku-02": 14080
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TC5540/",
             "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY ランチトートバッグ サブバッグ PJKT-B004",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/540/tc5540-01_1.jpg",
@@ -301,6 +286,21 @@
             "prices": {
                 "sku-01": 5830,
                 "sku-02": 5830
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TC5546/",
+            "title": "PAUL & JOE ACCESSOIRES × HELLO KITTY 口金ミニ財布 PJKT-W012",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/546/tc5546-01_1.jpg",
+            "price": "14,080円",
+            "preorder": false,
+            "stock": {
+                "variant-99643418": true,
+                "variant-99643419": true
+            },
+            "prices": {
+                "sku-01": 14080,
+                "sku-02": 14080
             }
         }
     ]

@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T22:21:21+00:00",
+    "fetchedAt": "2027-01-02T06:44:43+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -43,23 +43,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SJ0571/",
-            "title": "【ハンギョドン】【HOMME】トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/571/sj0571-03_1.jpg",
-            "price": "3,465円",
-            "preorder": false,
-            "stock": {
-                "variant-98978115": true,
-                "variant-98978116": false,
-                "variant-98978117": true
-            },
-            "prices": {
-                "sku-03": 3465,
-                "sku-02": 3465,
-                "sku-01": 3465
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/SJ0569/",
             "title": "【ハンギョドン】【HOMME】総柄ハーフパンツ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/569/sj0569-05_1.jpg",
@@ -77,6 +60,23 @@
                 "sku-05": 4851,
                 "sku-03": 4851,
                 "sku-01": 4851
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SJ0571/",
+            "title": "【ハンギョドン】【HOMME】トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/571/sj0571-03_1.jpg",
+            "price": "3,465円",
+            "preorder": false,
+            "stock": {
+                "variant-98978115": true,
+                "variant-98978116": false,
+                "variant-98978117": true
+            },
+            "prices": {
+                "sku-03": 3465,
+                "sku-02": 3465,
+                "sku-01": 3465
             }
         }
     ]

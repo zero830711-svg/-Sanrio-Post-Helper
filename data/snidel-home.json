@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T22:21:04+00:00",
+    "fetchedAt": "2027-01-02T06:44:26+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -349,23 +349,6 @@
             "prices": {
                 "sku-02": 2475,
                 "sku-01": 2475
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SH7688/",
-            "title": "【クロミ】【接触冷感】カットセットアップ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/688/sh7688-03_1.jpg",
-            "price": "10,780円",
-            "preorder": false,
-            "stock": {
-                "variant-98978080": true,
-                "variant-98978081": true,
-                "variant-98978082": true
-            },
-            "prices": {
-                "sku-03": 10780,
-                "sku-02": 10780,
-                "sku-01": 10780
             }
         }
     ]

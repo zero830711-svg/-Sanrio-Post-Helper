@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T22:40:42+00:00",
+    "fetchedAt": "2027-01-02T07:03:10+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -15,38 +15,6 @@
             "prices": {
                 "sku-02": 3465,
                 "sku-01": 3465
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD6515/",
-            "title": "【リトルツインスターズ(キキ&ララ)】[L.B CANDY STOCK]2wayサテンミニバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/515/td6515-01_1.jpg",
-            "price": "15,950円",
-            "preorder": false,
-            "stock": {
-                "variant-99700323": true,
-                "variant-99700324": true,
-                "variant-99700325": true
-            },
-            "prices": {
-                "sku-01": 15950,
-                "sku-02": 15950,
-                "sku-03": 15950
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/TD6514/",
-            "title": "【リトルツインスターズ(キキ&ララ)】リバーシブルサテン刺繍スカジャン",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/514/td6514-01_1.jpg",
-            "price": "34,980円",
-            "preorder": false,
-            "stock": {
-                "variant-99700185": false,
-                "variant-99700186": true
-            },
-            "prices": {
-                "sku-01": 34980,
-                "sku-03": 34980
             }
         }
     ]

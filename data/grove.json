@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T22:24:06+00:00",
+    "fetchedAt": "2027-01-02T06:46:46+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -17,25 +17,6 @@
             "prices": {
                 "sku-01": 4752,
                 "sku-03": 4752
-            }
-        },
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/SU6915/",
-            "title": "【Lee別注*ハローキティ】スクエア2wayトート",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/915/su6915-01_1.jpg",
-            "price": "5,205円",
-            "preorder": false,
-            "stock": {
-                "variant-99267830": false,
-                "variant-99267831": false,
-                "variant-99267832": false,
-                "variant-99267834": true
-            },
-            "prices": {
-                "sku-01": 5205,
-                "sku-02": 5205,
-                "sku-03": 5205,
-                "sku-04": 5205
             }
         },
         {
@@ -75,7 +56,7 @@
             "price": "3,781円",
             "preorder": false,
             "stock": {
-                "variant-99267943": true,
+                "variant-99267943": false,
                 "variant-99267944": false,
                 "variant-99267945": false
             },
@@ -83,6 +64,25 @@
                 "sku-01": 3781,
                 "sku-02": 3781,
                 "sku-03": 3781
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SU6915/",
+            "title": "【Lee別注*ハローキティ】スクエア2wayトート",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/915/su6915-01_1.jpg",
+            "price": "5,205円",
+            "preorder": false,
+            "stock": {
+                "variant-99267830": false,
+                "variant-99267831": false,
+                "variant-99267832": false,
+                "variant-99267834": true
+            },
+            "prices": {
+                "sku-01": 5205,
+                "sku-02": 5205,
+                "sku-03": 5205,
+                "sku-04": 5205
             }
         },
         {

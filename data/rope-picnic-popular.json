@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T22:23:07+00:00",
+    "fetchedAt": "2027-01-02T06:45:52+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -43,6 +43,25 @@
             }
         },
         {
+            "url": "https://brandavenue.rakuten.co.jp/item/NV4666/",
+            "title": "【ROPE' PICNIC*Sanrio characters】軽くてやわらかいバレエシューズ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/666/nv4666-04_1.jpg",
+            "price": "2,744円",
+            "preorder": false,
+            "stock": {
+                "variant-94866601": false,
+                "variant-94866603": false,
+                "variant-94866605": false,
+                "variant-94866602": false,
+                "variant-94866604": false,
+                "variant-94866606": false
+            },
+            "prices": {
+                "sku-04": 2744,
+                "sku-01": 2744
+            }
+        },
+        {
             "url": "https://brandavenue.rakuten.co.jp/item/SE7466/",
             "title": "【サンリオキャラクターズ*ROPE' PICNIC】日焼けデザイン ワンポイント刺繍タオルハンカチ",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/466/se7466-02_1.jpg",
@@ -66,23 +85,13 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/NV4666/",
-            "title": "【ROPE' PICNIC*Sanrio characters】軽くてやわらかいバレエシューズ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/666/nv4666-04_1.jpg",
-            "price": "2,744円",
-            "preorder": false,
-            "stock": {
-                "variant-94866601": false,
-                "variant-94866603": false,
-                "variant-94866605": false,
-                "variant-94866602": false,
-                "variant-94866604": false,
-                "variant-94866606": false
-            },
-            "prices": {
-                "sku-04": 2744,
-                "sku-01": 2744
-            }
+            "url": "https://brandavenue.rakuten.co.jp/item/TR0696/",
+            "title": "【ハローキティ*ROPE' PICNIC】ジャガードニットプルオーバー",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/696/tr0696-02_1.jpg",
+            "price": "6,490円",
+            "preorder": true,
+            "stock": [],
+            "prices": []
         }
     ]
 }

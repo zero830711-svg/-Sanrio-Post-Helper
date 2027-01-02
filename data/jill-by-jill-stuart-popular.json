@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T22:39:22+00:00",
+    "fetchedAt": "2027-01-02T07:01:36+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -61,21 +61,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/SW7442/",
-            "title": "<ハローキティコラボ>チェックフリルトートミニ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/442/sw7442-01_1.jpg",
-            "price": "12,980円",
-            "preorder": false,
-            "stock": {
-                "variant-99370401": false,
-                "variant-99370402": false
-            },
-            "prices": {
-                "sku-01": 12980,
-                "sku-02": 12980
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TE8447/",
             "title": "<ハローキティコラボ>フェイクファー付きフーデイー",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/447/te8447-01_1.jpg",
@@ -88,6 +73,21 @@
             "prices": {
                 "sku-01": 14960,
                 "sku-02": 14960
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/SW7442/",
+            "title": "<ハローキティコラボ>チェックフリルトートミニ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/442/sw7442-01_1.jpg",
+            "price": "12,980円",
+            "preorder": false,
+            "stock": {
+                "variant-99370401": false,
+                "variant-99370402": false
+            },
+            "prices": {
+                "sku-01": 12980,
+                "sku-02": 12980
             }
         },
         {

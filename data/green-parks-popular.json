@@ -1,5 +1,5 @@
 {
-    "fetchedAt": "2027-01-01T22:22:02+00:00",
+    "fetchedAt": "2027-01-02T06:45:07+00:00",
     "trackingVersion": 2,
     "items": [
         {
@@ -20,23 +20,6 @@
             }
         },
         {
-            "url": "https://brandavenue.rakuten.co.jp/item/TG5434/",
-            "title": "Hello Kitty ぬいぐるみチャーム",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/434/tg5434-03_1.jpg",
-            "price": "3,490円",
-            "preorder": false,
-            "stock": {
-                "variant-100029377": true,
-                "variant-100029378": true,
-                "variant-100029379": true
-            },
-            "prices": {
-                "sku-03": 3490,
-                "sku-02": 3490,
-                "sku-01": 3490
-            }
-        },
-        {
             "url": "https://brandavenue.rakuten.co.jp/item/TG5438/",
             "title": "Hello Kitty フラグメントケース",
             "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/438/tg5438-03_1.jpg",
@@ -46,6 +29,23 @@
                 "variant-100028572": true,
                 "variant-100028573": true,
                 "variant-100028574": true
+            },
+            "prices": {
+                "sku-03": 3490,
+                "sku-02": 3490,
+                "sku-01": 3490
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/TG5434/",
+            "title": "Hello Kitty ぬいぐるみチャーム",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/434/tg5434-03_1.jpg",
+            "price": "3,490円",
+            "preorder": false,
+            "stock": {
+                "variant-100029377": true,
+                "variant-100029378": true,
+                "variant-100029379": true
             },
             "prices": {
                 "sku-03": 3490,

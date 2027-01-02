@@ -1,30 +1,7 @@
 {
-    "fetchedAt": "2027-01-01T22:25:59+00:00",
+    "fetchedAt": "2027-01-02T06:48:43+00:00",
     "trackingVersion": 2,
     "items": [
-        {
-            "url": "https://brandavenue.rakuten.co.jp/item/QQ9910/",
-            "title": "Sanrio characters と一緒ボールチェーンマスコット付トートバッグ",
-            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/910/qq9910-06_1.jpg",
-            "price": "2,970円",
-            "preorder": false,
-            "stock": {
-                "variant-96943898": false,
-                "variant-96943899": false,
-                "variant-96943900": false,
-                "variant-96943901": false,
-                "variant-96943902": false,
-                "variant-96943903": false
-            },
-            "prices": {
-                "sku-06": 2970,
-                "sku-01": 2970,
-                "sku-02": 2970,
-                "sku-03": 2970,
-                "sku-04": 2970,
-                "sku-05": 2970
-            }
-        },
         {
             "url": "https://brandavenue.rakuten.co.jp/item/RP9368/",
             "title": "Sanrio characters と一緒 マスコットボールチェーン 【Sanrio/サンリオ】",
@@ -86,6 +63,29 @@
                 "sku-02": 1600,
                 "sku-03": 1600,
                 "sku-04": 1600
+            }
+        },
+        {
+            "url": "https://brandavenue.rakuten.co.jp/item/QQ9910/",
+            "title": "Sanrio characters と一緒ボールチェーンマスコット付トートバッグ",
+            "thumbnail": "https://shop.r10s.jp/stylife/cabinet/item/910/qq9910-06_1.jpg",
+            "price": "2,970円",
+            "preorder": false,
+            "stock": {
+                "variant-96943898": false,
+                "variant-96943899": false,
+                "variant-96943900": false,
+                "variant-96943901": false,
+                "variant-96943902": false,
+                "variant-96943903": false
+            },
+            "prices": {
+                "sku-06": 2970,
+                "sku-01": 2970,
+                "sku-02": 2970,
+                "sku-03": 2970,
+                "sku-04": 2970,
+                "sku-05": 2970
             }
         },
         {
